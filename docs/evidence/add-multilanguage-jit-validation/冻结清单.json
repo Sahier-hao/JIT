@@ -1,0 +1,234 @@
+{
+  "copiedFromWorkspace": [
+    "browser/algorithms-multilanguage-1280.png",
+    "browser/algorithms-multilanguage-390.png",
+    "browser/docs-acceptance.json",
+    "browser/docs-multilanguage-1280.png",
+    "browser/docs-multilanguage-390.png",
+    "browser/mixed-language-python-rule-1280.png",
+    "browser/mixed-language-review-1280.png",
+    "browser/mixed-language-review-390.png",
+    "browser/multilanguage-acceptance.json",
+    "candidate-summary.json",
+    "commit-evaluation.json",
+    "comparison.json",
+    "environment.json",
+    "languages.json",
+    "line-baselines.json",
+    "line-shadow.json",
+    "matrix.json",
+    "method-matrix.json",
+    "README.md",
+    "source-index.json",
+    "status.json",
+    "verification/backend-full-suite.log",
+    "verification/backend-targeted.log",
+    "verification/browser-docs.log",
+    "verification/browser-multilanguage.log",
+    "verification/docs-links.log",
+    "verification/frontend-api-types-check.log",
+    "verification/frontend-api-types.log",
+    "verification/frontend-build.log",
+    "verification/frontend-docs-tests.log",
+    "verification/frontend-lint.log",
+    "verification/frontend-modules.log",
+    "verification/frontend-styles.log",
+    "verification/frontend-typecheck.log",
+    "verification/frontend-unit.log",
+    "verification/openapi-export.log",
+    "verification/openapi-paths.log",
+    "verification/openspec-all-validation.log",
+    "verification/openspec-list.json",
+    "verification/openspec-main-specs.log",
+    "verification/openspec-specs.txt",
+    "verification/openspec-validation.log",
+    "verification/README.md",
+    "verification-summary.json"
+  ],
+  "excluded": [
+    "fixtures/"
+  ],
+  "fileCount": 44,
+  "files": [
+    {
+      "path": "browser/algorithms-multilanguage-1280.png",
+      "sha256": "c36ddf74aed469a4fbbf4aed7e4c79dc9ddad34f7342608b570b341813399adc"
+    },
+    {
+      "path": "browser/algorithms-multilanguage-390.png",
+      "sha256": "5b538efa721e04e7f45fff59936cdcb3212ca837d517b109e053074f005677e1"
+    },
+    {
+      "path": "browser/docs-acceptance.json",
+      "sha256": "26a2cf9aa8a0ad79c0b222658d0e656e446035096220ee4d57a5a824848b4961"
+    },
+    {
+      "path": "browser/docs-multilanguage-1280.png",
+      "sha256": "d48be5455f4e76dee7d07fa1cf9cd869cbd25780ad56eb02fb010e3f23e7eb01"
+    },
+    {
+      "path": "browser/docs-multilanguage-390.png",
+      "sha256": "a6e18be42612cfcfb87f3320ee0abddd1e0fcda4fbcd28886dfc83f3b59fddb6"
+    },
+    {
+      "path": "browser/mixed-language-python-rule-1280.png",
+      "sha256": "3cef328ea6b00d6eebe80753cc8f0f784288f09c381603a3d7f8763e8b99b86c"
+    },
+    {
+      "path": "browser/mixed-language-review-1280.png",
+      "sha256": "cf231164f48bcdf816a7a505bb49394c8803a3e19dad975d1dc4012aef1d107f"
+    },
+    {
+      "path": "browser/mixed-language-review-390.png",
+      "sha256": "76c2a982cec278222fd800c144b6ab8c80a7cc68416b70acc0495b990b46881b"
+    },
+    {
+      "path": "browser/multilanguage-acceptance.json",
+      "sha256": "571ae12da5f26b5c7fd74dafbb2279f77087cb7e3a2ae633e0eac09dc0eec822"
+    },
+    {
+      "path": "candidate-summary.json",
+      "sha256": "1b91bbe5d5cfeedec1360309136436528e04ceff4fd50f19aa9d7d45dd7549d6"
+    },
+    {
+      "path": "commit-evaluation.json",
+      "sha256": "73f9dfd5c2210964ebddaaf215beacd57b115687c51e45d1d372465aa6d20df9"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "c4921d8bafcd9618b09f507a988b812e35cbd6b1d940aec53bb43fc9791e0ab4"
+    },
+    {
+      "path": "environment.json",
+      "sha256": "8fe128c7fd57e3b6aa8a74d586809cc87ffcd27dd52a2ebc7e8eeaf2d17ab4af"
+    },
+    {
+      "path": "languages.json",
+      "sha256": "517e209886609dc06281caa356cb212704b27cfd8a5e5a482b2f6a06e809bcd4"
+    },
+    {
+      "path": "line-baselines.json",
+      "sha256": "8416cbe05f363914cec4ba0033cda9c0560150bcc12d0a6afa9a7a099aa3dee2"
+    },
+    {
+      "path": "line-shadow.json",
+      "sha256": "76bb6d311ac803ba31c09d424779bdfd01219052e1fa632bbfc9b0c536178eee"
+    },
+    {
+      "path": "matrix.json",
+      "sha256": "9cacf2f9cf85f9900dcc6f1cfea6032baed9c2c72a73cf59a804a3983e0092b2"
+    },
+    {
+      "path": "method-matrix.json",
+      "sha256": "9cacf2f9cf85f9900dcc6f1cfea6032baed9c2c72a73cf59a804a3983e0092b2"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1929081a79fe7a476296a94e5b8ef27d3b079896f4c74bc88614017b3736d1f7"
+    },
+    {
+      "path": "source-index.json",
+      "sha256": "c928e66fd3602394551e1e1d504b3c2bb60e147189def68bb3c1d71cadc92422"
+    },
+    {
+      "path": "status.json",
+      "sha256": "3362117e80f7356b68aa078406d2f6d5b7f399fc55affac726488607bdda000b"
+    },
+    {
+      "path": "verification/backend-full-suite.log",
+      "sha256": "fa817ad69554f7c3cd0e1451a5ab88cb6e3da2575a1ea3a2f670b71a549b0b27"
+    },
+    {
+      "path": "verification/backend-targeted.log",
+      "sha256": "8923136bd359aa6fcbaf693a8baa069df881508dd62d0139cd60d4fad4c1059b"
+    },
+    {
+      "path": "verification/browser-docs.log",
+      "sha256": "50fee1c0814f4c1e836fea3fd398445fa54e0ff3c89a9d27529ae0ad28202338"
+    },
+    {
+      "path": "verification/browser-multilanguage.log",
+      "sha256": "3aaa694e8eb111837f94c7f1e9ad06b5324beedcebd63f526e933a67cd443d3c"
+    },
+    {
+      "path": "verification/docs-links.log",
+      "sha256": "bf16a81d5fe407561dddaae88d781ea1da4473c68a405dac63bcdf45e13ce8f1"
+    },
+    {
+      "path": "verification/frontend-api-types-check.log",
+      "sha256": "86bcc0a43a7f64bfa4386c32854304a9411d24f7b846aafa4ad834535c4226cb"
+    },
+    {
+      "path": "verification/frontend-api-types.log",
+      "sha256": "5894a90cfea6f45cd6ab5e5d8c336a6b4bc050f423cedd03ac2d09f3d901975e"
+    },
+    {
+      "path": "verification/frontend-build.log",
+      "sha256": "3142bc089ca1bddeb9a258cb8c9e88eacfc27ada8dedda4a2b1e2acbdbe2b7f2"
+    },
+    {
+      "path": "verification/frontend-docs-tests.log",
+      "sha256": "8ed77bc051b0803ca1efd4ead1cb630826cb9aef67a0ffeb9ab7ed2b20db87f7"
+    },
+    {
+      "path": "verification/frontend-lint.log",
+      "sha256": "b8d2f43fb23765ad62a7e046299551bc279d2ddb491ab161ec24579f0cfa2297"
+    },
+    {
+      "path": "verification/frontend-modules.log",
+      "sha256": "12d771ff168569568713bcf9cbe50c6010c8dd785e7e7fd42df6c555cc523ea3"
+    },
+    {
+      "path": "verification/frontend-styles.log",
+      "sha256": "f83ef79dc0be409f7660b002f2136421ebb5b5e36b07c81c67edd1b3a7dde948"
+    },
+    {
+      "path": "verification/frontend-typecheck.log",
+      "sha256": "39719cb86c800b9af7808c77f64076d670c11fd780cd9358d2c7f6ccb1697fc0"
+    },
+    {
+      "path": "verification/frontend-unit.log",
+      "sha256": "1ba1da621531a8200ee46aa911f096ffcbe303515af859e41d0f35584dbe2abb"
+    },
+    {
+      "path": "verification/openapi-export.log",
+      "sha256": "212565573f920f684ef75cda38cea6afeab7508a315121d357895a264690b783"
+    },
+    {
+      "path": "verification/openapi-paths.log",
+      "sha256": "9e1bb739e0afc84098fcc92bd1627d4cbb6b6d288bec1609fd7bfb4e78b0ebb9"
+    },
+    {
+      "path": "verification/openspec-all-validation.log",
+      "sha256": "6391affeae57177cbd7d7232094df5a670ed09af5f077911321cd0955f99daf6"
+    },
+    {
+      "path": "verification/openspec-list.json",
+      "sha256": "bfc54206a24b79fbd2bba4d58f39426220c832c5336aafa1b9861c179e7d5ea3"
+    },
+    {
+      "path": "verification/openspec-main-specs.log",
+      "sha256": "a6b8b3d2057cdc72ec5624a76ce27d8343c5806e21ee2615dd3411b27b68fde9"
+    },
+    {
+      "path": "verification/openspec-specs.txt",
+      "sha256": "363495fc95d4cc46e64cb624c73604b2ece440cf18590dba0957e4a441f4d2f7"
+    },
+    {
+      "path": "verification/openspec-validation.log",
+      "sha256": "e24360dc5f1d1b038099c2fde560914f74d2faa3600edb1d41a8d7c046766218"
+    },
+    {
+      "path": "verification/README.md",
+      "sha256": "fbf65d24c58c4813764c3c68488045abb0005ccfe83e5e3029d4a3bd179cfbe8"
+    },
+    {
+      "path": "verification-summary.json",
+      "sha256": "57839a70675e9da263cceaadfc181f36e3a73401a8cface0b75f865b48aa0d12"
+    }
+  ],
+  "frozenUtc": "2026-11-28T19:31:14.486445+00:00",
+  "kind": "verification-evidence-freeze",
+  "sourceRunId": "fdc10eb3fac430725874b08cfc5720c7c1580974375545b505803cdabe6b90e2",
+  "workspace": "docs/evidence/_run/multilanguage-jit-validation"
+}

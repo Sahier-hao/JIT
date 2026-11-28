@@ -1,0 +1,259 @@
+
+
+> jit-review-workbench@0.0.0 build
+
+> tsc -b && vite build
+
+
+
+vite v8.3.4 building client environment for production...
+
+transforming...
+
+✓ 4173 modules transformed.
+
+rendering chunks...
+
+computing gzip size...
+
+dist/index.html                                        2.61 kB │ gzip:   0.98 kB
+
+dist/assets/PullRequestJourney-legcy4jI.css            3.48 kB │ gzip:   0.75 kB
+
+dist/assets/index-CUUSiGI_.css                       121.82 kB │ gzip:  21.71 kB
+
+dist/assets/dist-D8Wfxh48.js                           0.15 kB │ gzip:   0.15 kB
+
+dist/assets/chevron-left-RtWkHKxx.js                   0.17 kB │ gzip:   0.17 kB
+
+dist/assets/plus-DxLT2tRO.js                           0.19 kB │ gzip:   0.17 kB
+
+dist/assets/arrow-down-DuGCpbm9.js                     0.20 kB │ gzip:   0.18 kB
+
+dist/assets/arrow-left-CkHOclFt.js                     0.20 kB │ gzip:   0.18 kB
+
+dist/assets/arrow-up-right-CdaA9av2.js                 0.20 kB │ gzip:   0.18 kB
+
+dist/assets/clock-3-DDngUtc6.js                        0.20 kB │ gzip:   0.19 kB
+
+dist/assets/search-aoYnEIp9.js                         0.21 kB │ gzip:   0.19 kB
+
+dist/assets/circle-check-_NlwlSI3.js                   0.25 kB │ gzip:   0.21 kB
+
+dist/assets/git-branch-BLTvP_dK.js                     0.26 kB │ gzip:   0.22 kB
+
+dist/assets/download-C89Q-69s.js                       0.27 kB │ gzip:   0.22 kB
+
+dist/assets/copy-DnkYUxif.js                           0.27 kB │ gzip:   0.23 kB
+
+dist/assets/external-link-BdC5W_YH.js                  0.29 kB │ gzip:   0.23 kB
+
+dist/assets/triangle-alert-w7aHmcqO.js                 0.33 kB │ gzip:   0.25 kB
+
+dist/assets/datasetLabel-_hl3hpo4.js                   0.38 kB │ gzip:   0.27 kB
+
+dist/assets/shield-alert-CHfaodF5.js                   0.39 kB │ gzip:   0.28 kB
+
+dist/assets/thresholdMetrics-DF94U9ya.js               0.39 kB │ gzip:   0.27 kB
+
+dist/assets/DocsHelpLink-DRwQz2LK.js                   0.43 kB │ gzip:   0.31 kB
+
+dist/assets/projectStatus-By6TniNa.js                  0.57 kB │ gzip:   0.35 kB
+
+dist/assets/dist-DEJnaayV.js                           0.61 kB │ gzip:   0.38 kB
+
+dist/assets/ConfirmDialog-BwI8Cg_B.js                  0.62 kB │ gzip:   0.37 kB
+
+dist/assets/textarea-D3GxnZL9.js                       0.64 kB │ gzip:   0.39 kB
+
+dist/assets/common-Bev6zC8a.js                         0.67 kB │ gzip:   0.41 kB
+
+dist/assets/dist-Cx-wM71L.js                           0.75 kB │ gzip:   0.46 kB
+
+dist/assets/CopyIdentifier-D7oqmGSq.js                 0.97 kB │ gzip:   0.60 kB
+
+dist/assets/ModelCardDialog-BdMiRDEf.js                1.06 kB │ gzip:   0.65 kB
+
+dist/assets/CommitEvidenceBadge-DPlsRaxl.js            1.22 kB │ gzip:   0.73 kB
+
+dist/assets/badge-Btol7AZQ.js                          1.27 kB │ gzip:   0.60 kB
+
+dist/assets/table-CRurvH22.js                          1.28 kB │ gzip:   0.49 kB
+
+dist/assets/native-select-CdCxUofn.js                  1.33 kB │ gzip:   0.66 kB
+
+dist/assets/EntryChrome-DE_7lF9S.js                    1.42 kB │ gzip:   0.64 kB
+
+dist/assets/apiContract-C_XUTYhg.js                    1.55 kB │ gzip:   0.75 kB
+
+dist/assets/projectClient-YaU_suvX.js                  2.20 kB │ gzip:   1.06 kB
+
+dist/assets/modelClient-CMIeP2VZ.js                    2.31 kB │ gzip:   0.97 kB
+
+dist/assets/JobProgress-DLJlade1.js                    2.55 kB │ gzip:   1.19 kB
+
+dist/assets/dist-CyOTinK6.js                           2.74 kB │ gzip:   1.19 kB
+
+dist/assets/createLucideIcon-D6TgrUTg.js               3.08 kB │ gzip:   1.47 kB
+
+dist/assets/trainingComparison-Cf0L51aZ.js             3.37 kB │ gzip:   1.56 kB
+
+dist/assets/mutation-pbyCBuBT.js                       3.44 kB │ gzip:   1.14 kB
+
+dist/assets/dist-Bi9uw-U6.js                           4.24 kB │ gzip:   1.86 kB
+
+dist/assets/alert-dialog-jO5euMOA.js                   4.27 kB │ gzip:   1.36 kB
+
+dist/assets/multiProjectReportContracts-DNYFWC6V.js    4.34 kB │ gzip:   1.66 kB
+
+dist/assets/switch-B4oBNJd7.js                         4.63 kB │ gzip:   1.92 kB
+
+dist/assets/checkbox-p_IZEDVd.js                       4.83 kB │ gzip:   2.01 kB
+
+dist/assets/toggle-group-D09kpHit.js                   4.89 kB │ gzip:   1.88 kB
+
+dist/assets/MyModelsPage-BdaRD5Iw.js                   5.04 kB │ gzip:   1.97 kB
+
+dist/assets/prReviewClient-B-qzWxm5.js                 5.05 kB │ gzip:   2.08 kB
+
+dist/assets/TrainingLossChart-D2WzvLCp.js              5.08 kB │ gzip:   2.14 kB
+
+dist/assets/AdminComparisonPage-CPSt-N4p.js            5.28 kB │ gzip:   1.97 kB
+
+dist/assets/AdminExperimentsPage-C9ErAfcN.js           6.04 kB │ gzip:   2.09 kB
+
+dist/assets/LoginPage-JrJ6tpnf.js                      6.26 kB │ gzip:   2.45 kB
+
+dist/assets/LandingPage-CGQgmP0B.js                    6.99 kB │ gzip:   2.41 kB
+
+dist/assets/curationContract-D3sBwSx5.js               7.41 kB │ gzip:   2.42 kB
+
+dist/assets/Skeletons-DfJ6Hj_J.js                      7.55 kB │ gzip:   1.17 kB
+
+dist/assets/apiClient-iiYXgIfc.js                      8.12 kB │ gzip:   3.48 kB
+
+dist/assets/predictionClient-B6h37s5C.js               8.27 kB │ gzip:   2.87 kB
+
+dist/assets/dist-DWnhYfVi.js                           8.62 kB │ gzip:   3.02 kB
+
+dist/assets/loader-circle-CpxRu63r.js                  8.89 kB │ gzip:   3.41 kB
+
+dist/assets/AnalysisComparison-wdhz6q6V.js             9.35 kB │ gzip:   3.78 kB
+
+dist/assets/VSCodePluginPage-Zynn37If.js               9.70 kB │ gzip:   3.70 kB
+
+dist/assets/PersonalWorks-CEwu-3sr.js                 10.09 kB │ gzip:   4.04 kB
+
+dist/assets/MyEvaluationPage-Br_yZeFX.js              10.33 kB │ gzip:   3.47 kB
+
+dist/assets/slider-C9yBvd2N.js                        11.17 kB │ gzip:   4.38 kB
+
+dist/assets/CommitDetail-B7INaW9J.js                  11.58 kB │ gzip:   3.70 kB
+
+dist/assets/LineResearchPage-LIpJdi-W.js              12.98 kB │ gzip:   4.72 kB
+
+dist/assets/DatasetPresentation-CdQyZWci.js           13.94 kB │ gzip:   4.47 kB
+
+dist/assets/AdminExperimentDetailPage-B50a7PqT.js     14.16 kB │ gzip:   4.08 kB
+
+dist/assets/ReviewWorkbench-Dq6bYER6.js               14.35 kB │ gzip:   4.95 kB
+
+dist/assets/prReview-CEqqCSJw.js                      14.50 kB │ gzip:   5.82 kB
+
+dist/assets/ModelEvaluationPage-B66HhEKe.js           17.44 kB │ gzip:   5.24 kB
+
+dist/assets/ModelCardView-QaWJgDlm.js                 18.99 kB │ gzip:   5.10 kB
+
+dist/assets/useQuery-C4LbXN5K.js                      22.70 kB │ gzip:   7.55 kB
+
+dist/assets/es2015-D3_XFsZh.js                        23.15 kB │ gzip:   8.31 kB
+
+dist/assets/select-Cxk8EUr2.js                        23.83 kB │ gzip:   7.98 kB
+
+dist/assets/dist-CckRVwee.js                          26.67 kB │ gzip:  10.29 kB
+
+dist/assets/AlgorithmLibraryPage-Dy-oliJg.js          27.07 kB │ gzip:   7.18 kB
+
+dist/assets/HistoricRepairEvidence-wuv6hmHK.js        35.90 kB │ gzip:  11.10 kB
+
+dist/assets/MyPredictionsPage-Czzi9JpA.js             37.91 kB │ gzip:   9.22 kB
+
+dist/assets/VerificationReport-BlK32QP2.js            41.19 kB │ gzip:  12.20 kB
+
+dist/assets/button-1cyxISTJ.js                        41.99 kB │ gzip:  14.19 kB
+
+dist/assets/ProjectsPage-390nHMWG.js                  43.30 kB │ gzip:  15.49 kB
+
+dist/assets/MyTrainingPage-Iq8a3E5P.js                44.50 kB │ gzip:  12.30 kB
+
+dist/assets/MyDataPage-C7_jeDF4.js                    68.51 kB │ gzip:  19.17 kB
+
+dist/assets/DocsPage-BHG2hW2p.js                      73.24 kB │ gzip:  27.96 kB
+
+dist/assets/date-picker-DiK6D1ID.js                   76.88 kB │ gzip:  22.70 kB
+
+dist/assets/ProjectPage-qpUXGVv6.js                  136.80 kB │ gzip:  37.68 kB
+
+dist/assets/AdminWorkspace-F0tCVgXt.js               159.55 kB │ gzip:  41.05 kB
+
+dist/assets/Markdown-DWy90Owx.js                     165.60 kB │ gzip:  49.84 kB
+
+dist/assets/PullRequestJourney-CSH75M08.js           250.39 kB │ gzip:  80.45 kB
+
+dist/assets/index-D5sJRQQT.js                        484.80 kB │ gzip: 148.04 kB
+
+dist/assets/EChartCanvas-IqB6GXVd.js                 570.24 kB │ gzip: 194.21 kB
+
+
+
+npm.cmd : [plugin builtin:vite-reporter]
+
+所在位置 行:2 字符: 598
+
++ ... STEXITCODE }; npm.cmd run build *> "$root\frontend-build.log"; exit $ ...
+
++                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    + CategoryInfo          : NotSpecified: ([plugin builtin:vite-reporter] :String) [], RemoteException
+
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+
+- Using dynamic import() to code-split the application
+
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeS
+
+plitting
+
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/features/projects/components/ProjectActivity.tsx is dynamically imported by s
+
+rc/app/App.tsx but also statically imported by src/components/layout/AppShell.tsx, dynamic import will not move module
+
+into another chunk.
+
+
+
+✓ built in 30.41s
+
+[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 2.8s of this 30.4s build (9%).
+
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is
+
+ included):
+
+  - plugin vite:css-post renderChunk (5%, 1.4s, 91 calls)
+
+Additional callback time came from the callbacks below and from callbacks under 1s.
+
+1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls.
+
+To find its cost, profile the build with `node --cpu-prof`:
+
+  - plugin vite:asset load (10 calls)
+
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.

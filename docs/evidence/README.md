@@ -5,6 +5,8 @@
 - `model-diagnostics/`：九个历史模型的三档诊断报告。
 - `model-card-benefits/`：与当前模型包身份绑定的审查收益报告。
 - `evaluation-matrix/`：多模型评价矩阵。
+- `add-author-method-reproduction/`：五套公开方法的作者输入、预测、指标与阻塞。
+- `add-multilanguage-jit-validation/`：七语言固定输入、完整候选、方法矩阵和行级门槛。
 - `review-benefit-2026-11-16/`、`label-observation-2026-11-15/` 等按 change 冻结的报告。
 - 其他按日期或 change 命名的目录：历史交付与验收证据，只读保留。
 

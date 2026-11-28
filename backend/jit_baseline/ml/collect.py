@@ -27,6 +27,7 @@ from urllib.parse import urlparse
 from . import admission
 
 from ..errors import BaselineError
+from ..multilang_languages import language_summary
 from ..schemas import resolve
 from .szz import (SZZ_FULL_LIMITATIONS, SZZ_FULL_RULE, SZZ_LINE_LIMITATIONS, SZZ_LINE_RULE,
                    build_resolver, label_repository as label_repository_lines)
@@ -470,7 +471,7 @@ def _iso_epoch(epoch):
 
 def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=False, szz="full",
             observe_through=None, revision=None, maturity_days=RECENT_DAYS,
-            schema=SCHEMA_NAME):
+            schema=SCHEMA_NAME, language_hint=None):
     """采集一个仓库的提交窗口；返回记录、标签统计、采集证据与 CSV 字节。
 
     `since`/`until` 只决定哪些提交进入样本；`observe_through` 决定修复观察到哪个时刻，
@@ -481,6 +482,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     """
     if schema not in SUPPORTED_SCHEMAS:
         raise BaselineError("SCHEMA_UNKNOWN", f"仓库采集不支持 schema：{schema}")
+    if language_hint not in (None, "c", "cpp"):
+        raise BaselineError("INPUT_INVALID", "language_hint 只支持 c 或 cpp")
     if szz not in ("full", "line", "simple"):
         raise BaselineError("INPUT_INVALID", "标签规则必须是 full、line 或 simple")
     if not isinstance(maturity_days, int) or isinstance(maturity_days, bool) or maturity_days < 0:
@@ -575,10 +578,15 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                 metrics = state.features(commit, schema=schema)
                 negative_file_ages += metrics.pop("_negativeFileAges", 0)
                 negative_author_ages += metrics.pop("_negativeAuthorAges", 0)
+                languages = language_summary(
+                    [item["path"] for item in commit["files"]], commit["files"],
+                    hint=language_hint,
+                )
                 records.append({"id": commit["id"], "epoch": commit["epoch"],
                                 "time": commit["time"].isoformat(timespec="seconds").replace("+00:00", "Z"),
                                 "subject": commit["subject"], "authorName": commit["author"],
-                                "filePaths": [item["path"] for item in commit["files"]], "metrics": metrics})
+                                "filePaths": [item["path"] for item in commit["files"]],
+                                "metrics": metrics, **languages})
         state.advance(commit)
         states[commit["id"]] = state
         if remaining[commit["id"]] == 0:
@@ -667,6 +675,20 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                 {"rule": SZZ_RULE, "pattern": SZZ_PATTERN, "fixCommits": fix_commits,
                  "labeledCommits": len(labels), "unresolved": dict(skipped),
                  "truncated": truncated})
+    language_counts = {}
+    file_language_counts = {}
+    files_by_language = {}
+    unknown_files = 0
+    mixed_commits = 0
+    for record in records:
+        for language in record["commitLanguages"]:
+            language_counts[language] = language_counts.get(language, 0) + 1
+        if record["mixedLanguage"]:
+            mixed_commits += 1
+        unknown_files += record["unknownLanguageFiles"]
+        for path, language in record["languageByPath"].items():
+            file_language_counts[language] = file_language_counts.get(language, 0) + 1
+            files_by_language.setdefault(language, set()).add(path)
     collection = {
         "kind": "git-repository",
         "repository": {"path": str(repo), "head": pinned, "branch": branch,
@@ -688,6 +710,15 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
             "rexpRule": REXP_RULES[schema],
             "decayYearDays": (REXP_DECAY_YEAR_DAYS
                               if schema == REXP_DECAY_SCHEMA else None),
+        },
+        "languages": {
+            "hint": language_hint,
+            "commitLanguageCounts": dict(sorted(language_counts.items())),
+            "fileLanguageCounts": dict(sorted(file_language_counts.items())),
+            "uniqueFilesByLanguage": {key: len(value)
+                                      for key, value in sorted(files_by_language.items())},
+            "unknownLanguageFiles": unknown_files,
+            "mixedLanguageCommits": mixed_commits,
         },
         "counts": {"commitsInWindow": len(window), "records": len(records),
                    "datasetRecords": len(status_records),
@@ -1061,7 +1092,7 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
                        dataset=None, register=False, limit=None, root=None,
                        allow_local=True, return_blob=False, with_text=False, szz="full",
                        observe_through=None, revision=None, maturity_days=RECENT_DAYS,
-                       storage=None, schema=SCHEMA_NAME):
+                       storage=None, schema=SCHEMA_NAME, language_hint=None):
     """采集 → 写 CSV 与逐提交状态旁车 → 可选登记；远程来源克隆到临时目录并在结束时清理。
 
     `allow_local=False` 时只接受公开 HTTP(S) 地址（同步接口使用）；
@@ -1087,7 +1118,8 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
                 target = clone
         collected = collect(target, since, until, branch, limit, with_text=with_text, szz=szz,
                             observe_through=observe_through, revision=revision,
-                            maturity_days=maturity_days, schema=schema)
+                            maturity_days=maturity_days, schema=schema,
+                            language_hint=language_hint)
         if not collected["records"]:
             raise BaselineError("DATASET_INVALID", "采集范围内没有可纳入的提交")
         blob = collected["csv"]

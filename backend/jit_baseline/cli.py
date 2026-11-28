@@ -62,6 +62,14 @@ def main():
                             help="JIT-Smart cross-project target project")
     author_report = commands.add_parser("author-report", help="Read a saved author reproduction run")
     author_report.add_argument("--run", type=Path, required=True)
+    multilang_inventory = commands.add_parser("multilang-inventory",
+                                              help="Inspect fixed seven-language JIT inputs")
+    multilang_inventory.add_argument("--registry", type=Path, default=None)
+    multilang_inventory.add_argument("--output", type=Path, default=None)
+    multilang_evaluate = commands.add_parser("multilang-evaluate",
+                                             help="Evaluate available seven-language baselines")
+    multilang_evaluate.add_argument("--registry", type=Path, default=None)
+    multilang_evaluate.add_argument("--output", type=Path, required=True)
     run = commands.add_parser("run")
     run.add_argument("--output", type=Path, default=DEFAULT_RUN)
     run.add_argument("--schema", default=None, help="具名特征 schema；默认 openstack-six-v1")
@@ -263,6 +271,8 @@ def main():
     collect.add_argument('--schema', choices=['kamei14-git-v2', 'kamei14-git-v3'],
                          default='kamei14-git-v2',
                          help='Feature schema; v3 uses time-decayed rexp; v2 remains default')
+    collect.add_argument('--language-hint', choices=['c', 'cpp'], default=None,
+                         help='Resolve ambiguous .h files for C/C++ collections')
     collect.add_argument('--repo', required=True, help='本地仓库路径或远程仓库地址')
     collect.add_argument('--since', default=None, help='起始时间（YYYY-MM-DD 或 ISO）')
     collect.add_argument('--until', default=None, help='样本截止时间（YYYY-MM-DD 或 ISO），之后提交不进入样本')
@@ -440,6 +450,7 @@ def main():
                                                   with_text=args.with_text, szz=args.szz,
                                                   observe_through=args.observe_through,
                                                   schema=args.schema, revision=args.revision,
+                                                  language_hint=args.language_hint,
                                                   maturity_days=(args.maturity_days
                                                                  if args.maturity_days is not None else 90))
         elif args.command == 'collect-batch':
@@ -760,6 +771,15 @@ def main():
         elif args.command == "author-report":
             from .author_repro.cli import report_result
             result = report_result(args.run)
+        elif args.command == "multilang-inventory":
+            from .multilanguage import inventory
+            result = inventory(args.registry)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, result)
+        elif args.command == "multilang-evaluate":
+            from .multilanguage import evaluate_registry
+            result = evaluate_registry(args.registry, args.output)
         else:
             import uvicorn
             uvicorn.run("jit_baseline.api:app", host="127.0.0.1", port=args.port, workers=1)

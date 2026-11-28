@@ -8,6 +8,22 @@ tags:
 - name: 现有历史回放
 - name: 目标共享产品
 paths:
+  /api/v1/capabilities/multilanguage:
+    get:
+      operationId: getMultilanguageCapabilities
+      summary: 七语言只读能力与证据摘要
+      description: 返回脱敏的固定输入、提交/行级能力、覆盖、研究状态和限制；不返回本机路径、原始候选或私有仓库信息，不提供可选模型。
+      security: []
+      tags: [目标共享产品]
+      responses:
+        '200':
+          description: 七语言研究能力摘要
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MultilanguageCapabilities'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/project-events:
     get:
       operationId: listProjectEvents
@@ -4029,6 +4045,96 @@ paths:
           $ref: '#/components/responses/NotFound'
 components:
   schemas:
+    MultilanguageId:
+      type: string
+      enum: [java, javascript, typescript, python, c, cpp, go]
+    MultilanguageProtocol:
+      type: object
+      additionalProperties: false
+      required: [splitPreset, minimumTestPositives, minimumCommitsWithPositives,
+                 minimumCandidateLines, minimumRepositoriesForGeneralization,
+                 releaseStatus, evidence]
+      properties:
+        splitPreset: {type: string, minLength: 1}
+        minimumTestPositives: {type: integer, minimum: 1}
+        minimumCommitsWithPositives: {type: integer, minimum: 1}
+        minimumCandidateLines: {type: integer, minimum: 1}
+        minimumRepositoriesForGeneralization: {type: integer, minimum: 1}
+        releaseStatus: {const: not-release-qualified}
+        evidence: {type: string, minLength: 1}
+    MultilanguageLanguageCapability:
+      type: object
+      additionalProperties: false
+      required: [id, label, repository, records, positives, testMembers, testPositives,
+                 commitAveragePrecision, commitRocAuc, candidateLines, candidatePositives,
+                 commitsWithCandidatesPositive, status, reason]
+      properties:
+        id: {$ref: '#/components/schemas/MultilanguageId'}
+        label: {type: string, minLength: 1}
+        repository: {type: string, minLength: 1}
+        records: {type: integer, minimum: 0}
+        positives: {type: integer, minimum: 0}
+        testMembers: {type: integer, minimum: 0}
+        testPositives: {type: integer, minimum: 0}
+        commitAveragePrecision:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        commitRocAuc:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        candidateLines: {type: integer, minimum: 0}
+        candidatePositives: {type: integer, minimum: 0}
+        commitsWithCandidatesPositive: {type: integer, minimum: 0}
+        status:
+          type: string
+          enum: [exploratory, single-repository-research, insufficient]
+        reason: {type: string, minLength: 1}
+    MultilanguageMethodCapability:
+      type: object
+      additionalProperties: false
+      required: [id, label, commitLanguages, lineLanguages, status, reason]
+      properties:
+        id: {type: string, enum: [kamei, deepjit, jitline, jitfine, jitsmart]}
+        label: {type: string, minLength: 1}
+        commitLanguages:
+          type: array
+          items: {$ref: '#/components/schemas/MultilanguageId'}
+        lineLanguages:
+          type: array
+          items: {$ref: '#/components/schemas/MultilanguageId'}
+        status:
+          type: string
+          enum: [research-baseline, author-input-only, research-preview]
+        reason: {type: string, minLength: 1}
+    MultilanguageCapabilities:
+      type: object
+      additionalProperties: false
+      required: [schema, generatedAt, protocol, modelSelection, selectableModels,
+                 languages, methods, boundaries]
+      properties:
+        schema: {const: multilanguage-jit-capabilities-v1}
+        generatedAt: {type: string, minLength: 1}
+        protocol: {$ref: '#/components/schemas/MultilanguageProtocol'}
+        modelSelection: {const: not-available}
+        selectableModels:
+          type: array
+          maxItems: 0
+          items: {type: string}
+        languages:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items: {$ref: '#/components/schemas/MultilanguageLanguageCapability'}
+        methods:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items: {$ref: '#/components/schemas/MultilanguageMethodCapability'}
+        boundaries:
+          type: array
+          items: {type: string, minLength: 1}
     TrainingThresholdSelection:
       type: object
       required: [strategy]

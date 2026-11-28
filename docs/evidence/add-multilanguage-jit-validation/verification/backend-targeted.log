@@ -1,0 +1,45 @@
+..................................                                       [100%]
+
+============================== warnings summary ===============================
+
+tests/test_collect.py::test_collect_records_mixed_language_metadata_and_header_hint
+
+  <repo>\backend\.venv\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-11 (_readerthread)
+
+
+
+  Traceback (most recent call last):
+
+    File "C:\Python314\Lib\threading.py", line 1082, in _bootstrap_inner
+
+      self._context.run(self.run)
+
+      ~~~~~~~~~~~~~~~~~^^^^^^^^^^
+
+    File "C:\Python314\Lib\threading.py", line 1024, in run
+
+      self._target(*self._args, **self._kwargs)
+
+      ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+    File "C:\Python314\Lib\subprocess.py", line 1613, in _readerthread
+
+      buffer.append(fh.read())
+
+                    ~~~~~~~^^
+
+  UnicodeDecodeError: 'gbk' codec can't decode byte 0x80 in position 38: illegal multibyte sequence
+
+
+
+  Enable tracemalloc to get traceback where the object was allocated.
+
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+
+34 passed, 1 warning in 25.03s
