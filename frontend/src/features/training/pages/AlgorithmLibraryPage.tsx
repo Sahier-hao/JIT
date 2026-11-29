@@ -10,6 +10,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { trainingMethods, type MethodChoice } from '@/features/models/modelClient'
 import { AlgorithmDiagram } from '@/features/training/components/AlgorithmDiagram'
+import { MultilanguageCapabilityPanel } from '@/features/training/components/MultilanguageCapabilityPanel'
 import type { Route } from '@/app/navigation'
 
 const CATEGORY_LABELS: Record<string, string> = { classic: '经典模型', deep: '深度模型' }
@@ -210,5 +211,6 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
         </div>
       </article> : null}
     </div>
+    <MultilanguageCapabilityPanel/>
   </section>
 }

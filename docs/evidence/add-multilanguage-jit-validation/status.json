@@ -1,0 +1,30 @@
+{
+  "schema": "multilanguage-status-v1",
+  "asOf": "2026-11-29",
+  "methodMatrixCells": 35,
+  "cellsRun": 11,
+  "cellsBlocked": 24,
+  "releaseStatus": "not-release-qualified",
+  "selectableModels": [],
+  "localizationGate": {
+    "applicableRepos": 2,
+    "conclusion": "未通过门槛：不足两个适用仓库在全部指标上稳定优于随机与文件顺序基线，保留研究预览，不接入 A3",
+    "passingRepos": [
+      "kamei14-git-v2-vue-core"
+    ],
+    "repositoriesBeatingAllBaselines": 1,
+    "thresholdEligibleRepos": 2,
+    "thresholdPassed": false,
+    "unseenEligible": [
+      "kamei14-git-v2-express",
+      "kamei14-git-v2-vue-core"
+    ],
+    "unseenEligibleRepos": 2
+  },
+  "nextActions": [
+    "? Java/C++/Go ?????????????????",
+    "?? JIT-Fine/JIT-Smart ??? 50 epoch ??? GPU ???",
+    "?? JITLine ?? train/test pickle ??????????",
+    "???????????????????? LLP-07 ???????"
+  ]
+}

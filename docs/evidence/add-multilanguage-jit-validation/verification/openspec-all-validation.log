@@ -1,0 +1,117 @@
+openspec.cmd : - Validating...
+
+所在位置 行:2 字符: 270
+
++ ... specs.txt'; openspec.cmd validate --all --strict *> 'docs\evidence\_r ...
+
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+    + CategoryInfo          : NotSpecified: (- Validating...:String) [], RemoteException
+
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+
+✓ spec/admin-training-workspace
+
+✓ spec/admin-workspace
+
+✓ spec/author-method-reproduction
+
+✓ spec/code-candidate-location
+
+✓ spec/code-semantic-features
+
+✓ spec/commit-persistence
+
+✓ spec/commit-risk-review
+
+✓ spec/commit-triggered-analysis
+
+✓ spec/configurable-training-parameters
+
+✓ spec/continuous-regression
+
+✓ spec/dataset-curation
+
+✓ spec/dataset-registry
+
+✓ spec/dataset-splitting
+
+✓ spec/defect-trend-dashboard
+
+✓ spec/feature-input-prediction
+
+✓ spec/feature-schema-versioning
+
+✓ spec/focused-project-review
+
+✓ spec/ide-report-consumption
+
+✓ spec/integration-test-delivery
+
+✓ spec/interface-presentation
+
+✓ spec/jit-benchmark-datasets
+
+✓ spec/label-maturity-policy
+
+✓ spec/line-level-prediction
+
+✓ spec/model-catalog
+
+✓ spec/model-release-qualification
+
+✓ spec/multi-dataset-evaluation
+
+✓ spec/multi-method-experiments
+
+✓ spec/multilanguage-jit-validation
+
+✓ spec/personal-review-work
+
+✓ spec/pr-check-report
+
+✗ spec/prediction-explanation
+
+  ⚠ [WARNING] requirements[12]: Requirement text is very long (>500 characters). Move examples and edge cases into scen
+
+arios, or split it into separate requirements that each state one behavior.
+
+✓ spec/product-documentation
+
+✓ spec/project-notifications
+
+✓ spec/project-pr-tracking
+
+✓ spec/project-risk-trends
+
+✓ spec/public-data-baseline
+
+✓ spec/public-pull-request-review
+
+✓ spec/repository-collection
+
+✓ spec/repository-overview
+
+✓ spec/repository-updates
+
+✓ spec/review-revisions
+
+✓ spec/training-task-management
+
+✓ spec/unit-test-delivery
+
+✓ spec/user-accounts
+
+✓ spec/user-data-workspace
+
+✓ spec/user-model-evaluation
+
+✓ spec/verification-evidence
+
+✓ spec/workspace-navigation
+
+Totals: 47 passed, 1 failed (48 items)
+
+Details: openspec validate prediction-explanation --type spec

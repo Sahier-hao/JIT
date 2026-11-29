@@ -1,0 +1,915 @@
+{
+  "schema": "multilanguage-commit-evidence-v1",
+  "languages": {
+    "java": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+      "schema": "kamei14-git-v2",
+      "testMembers": 435,
+      "testPositives": 17,
+      "testPositivesGate": false,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685",
+        "partitionCounts": {
+          "train": {
+            "records": 2029,
+            "positives": 112,
+            "start": "2022-01-30T20:04:16Z",
+            "end": "2025-08-30T11:21:47Z"
+          },
+          "validation": {
+            "records": 435,
+            "positives": 29,
+            "start": "2025-08-30T11:25:52Z",
+            "end": "2026-01-29T00:56:28Z"
+          },
+          "test": {
+            "records": 435,
+            "positives": 17,
+            "start": "2026-02-01T12:58:31Z",
+            "end": "2026-07-30T17:55:16Z"
+          }
+        },
+        "boundaries": [
+          1756553152,
+          1769950711
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 418,
+          "fn": 17
+        },
+        "rocAuc": {
+          "value": 0.6804109203490007,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.10873667224798367,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.11764705882352941,
+          "reason": null
+        },
+        "counts": {
+          "records": 435,
+          "positive": 17,
+          "negative": 418
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 28862,
+          "budgetLoc": 5772.400000000001,
+          "usedLoc": 5110,
+          "selectedCount": 20,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.03908045977011494,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 418,
+              "fn": 17
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8474758682829556,
+          "reason": null
+        },
+        "ifa": {
+          "value": 2,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 28862,
+          "areaModel": 0.8395427327607643,
+          "areaOracle": 0.9885846237878433,
+          "areaWorst": 0.011415376212157642,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    },
+    "javascript": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+      "schema": "kamei14-git-v2",
+      "testMembers": 817,
+      "testPositives": 78,
+      "testPositivesGate": true,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
+        "partitionCounts": {
+          "train": {
+            "records": 3821,
+            "positives": 621,
+            "start": "2009-06-26T18:56:18Z",
+            "end": "2014-04-24T20:46:51Z"
+          },
+          "validation": {
+            "records": 819,
+            "positives": 109,
+            "start": "2014-04-24T20:51:49Z",
+            "end": "2016-06-01T21:22:15Z"
+          },
+          "test": {
+            "records": 817,
+            "positives": 78,
+            "start": "2016-06-01T21:24:08Z",
+            "end": "2026-07-27T21:54:23Z"
+          }
+        },
+        "boundaries": [
+          1398372709,
+          1464816248
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": 0.15053763440860216,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.717948717948718,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.24888888888888888,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 56,
+          "fp": 316,
+          "tn": 423,
+          "fn": 22
+        },
+        "rocAuc": {
+          "value": 0.7056833558863328,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.19518451998925423,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.3076923076923077,
+          "reason": null
+        },
+        "counts": {
+          "records": 817,
+          "positive": 78,
+          "negative": 739
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 22281,
+          "budgetLoc": 4456.2,
+          "usedLoc": 4447,
+          "selectedCount": 104,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.09547123623011015,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 739,
+              "fn": 78
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8762012436404705,
+          "reason": null
+        },
+        "ifa": {
+          "value": 4,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 22281,
+          "areaModel": 0.8634000568496334,
+          "areaOracle": 0.9829862513651447,
+          "areaWorst": 0.01701374863486099,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    },
+    "typescript": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+      "schema": "kamei14-git-v2",
+      "testMembers": 435,
+      "testPositives": 68,
+      "testPositivesGate": true,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
+        "partitionCounts": {
+          "train": {
+            "records": 2032,
+            "positives": 740,
+            "start": "2022-01-04T09:09:13Z",
+            "end": "2024-08-28T09:55:48Z"
+          },
+          "validation": {
+            "records": 436,
+            "positives": 95,
+            "start": "2024-08-28T09:59:16Z",
+            "end": "2025-06-23T06:32:41Z"
+          },
+          "test": {
+            "records": 435,
+            "positives": 68,
+            "start": "2025-06-23T06:33:04Z",
+            "end": "2026-07-21T08:21:40Z"
+          }
+        },
+        "boundaries": [
+          1724839156,
+          1750660384
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": 0.25443786982248523,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.6323529411764706,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.3628691983122363,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 43,
+          "fp": 126,
+          "tn": 241,
+          "fn": 25
+        },
+        "rocAuc": {
+          "value": 0.7030373457284821,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.328320726432968,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.2647058823529412,
+          "reason": null
+        },
+        "counts": {
+          "records": 435,
+          "positive": 68,
+          "negative": 367
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 45007,
+          "budgetLoc": 9001.4,
+          "usedLoc": 8883,
+          "selectedCount": 49,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.15632183908045977,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 367,
+              "fn": 68
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8121327021675931,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 45007,
+          "areaModel": 0.785169039064511,
+          "areaOracle": 0.9568073724479459,
+          "areaWorst": 0.0431926275520541,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    },
+    "python": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+      "schema": "kamei14-git-v2",
+      "testMembers": 833,
+      "testPositives": 83,
+      "testPositivesGate": true,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d",
+        "partitionCounts": {
+          "train": {
+            "records": 3887,
+            "positives": 1150,
+            "start": "2017-05-03T21:23:41Z",
+            "end": "2024-05-01T12:37:58Z"
+          },
+          "validation": {
+            "records": 833,
+            "positives": 115,
+            "start": "2024-05-01T14:12:54Z",
+            "end": "2025-03-02T16:44:57Z"
+          },
+          "test": {
+            "records": 833,
+            "positives": 83,
+            "start": "2025-03-03T09:50:29Z",
+            "end": "2026-08-18T19:23:25Z"
+          }
+        },
+        "boundaries": [
+          1714572774,
+          1740995429
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": 0.34615384615384615,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.43373493975903615,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.3850267379679144,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 36,
+          "fp": 68,
+          "tn": 682,
+          "fn": 47
+        },
+        "rocAuc": {
+          "value": 0.783421686746988,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.3154879108571257,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.0963855421686747,
+          "reason": null
+        },
+        "counts": {
+          "records": 833,
+          "positive": 83,
+          "negative": 750
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 87204,
+          "budgetLoc": 17440.8,
+          "usedLoc": 16376,
+          "selectedCount": 16,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.09963985594237695,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 750,
+              "fn": 83
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.730679475897365,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 87204,
+          "areaModel": 0.7026325337126683,
+          "areaOracle": 0.9392079809536766,
+          "areaWorst": 0.06079201904632432,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    },
+    "c": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+      "schema": "kamei14-git-v2",
+      "testMembers": 352,
+      "testPositives": 68,
+      "testPositivesGate": true,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
+        "partitionCounts": {
+          "train": {
+            "records": 1643,
+            "positives": 424,
+            "start": "2022-01-01T15:45:13Z",
+            "end": "2025-03-18T22:17:44Z"
+          },
+          "validation": {
+            "records": 352,
+            "positives": 71,
+            "start": "2025-03-18T22:29:49Z",
+            "end": "2026-01-04T12:38:08Z"
+          },
+          "test": {
+            "records": 352,
+            "positives": 68,
+            "start": "2026-01-05T07:57:33Z",
+            "end": "2026-07-31T11:00:14Z"
+          }
+        },
+        "boundaries": [
+          1742336989,
+          1767599853
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": 0.4659090909090909,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.6029411764705882,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.5256410256410257,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 41,
+          "fp": 47,
+          "tn": 237,
+          "fn": 27
+        },
+        "rocAuc": {
+          "value": 0.7489125932062967,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.536094473571087,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.04411764705882353,
+          "reason": null
+        },
+        "counts": {
+          "records": 352,
+          "positive": 68,
+          "negative": 284
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 71396,
+          "budgetLoc": 14279.2,
+          "usedLoc": 13035,
+          "selectedCount": 3,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.19318181818181818,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 284,
+              "fn": 68
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8380260881831054,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 71396,
+          "areaModel": 0.7813497955067511,
+          "areaOracle": 0.9161658010170303,
+          "areaWorst": 0.08383419898297184,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    },
+    "cpp": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+      "schema": "kamei14-git-v2",
+      "testMembers": 114,
+      "testPositives": 7,
+      "testPositivesGate": false,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "998de47434e205412beda2110612c351edf6c0381f94b1ce2de244dbd96bf4e3",
+        "partitionCounts": {
+          "train": {
+            "records": 532,
+            "positives": 60,
+            "start": "2024-01-01T02:00:14Z",
+            "end": "2024-07-27T16:54:40Z"
+          },
+          "validation": {
+            "records": 114,
+            "positives": 12,
+            "start": "2024-07-27T18:15:41Z",
+            "end": "2024-09-04T13:43:05Z"
+          },
+          "test": {
+            "records": 114,
+            "positives": 7,
+            "start": "2024-09-04T14:29:41Z",
+            "end": "2024-10-01T20:39:00Z"
+          }
+        },
+        "boundaries": [
+          1722104141,
+          1725460181
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 107,
+          "fn": 7
+        },
+        "rocAuc": {
+          "value": 0.6582109479305741,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.09673962593850458,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.0,
+          "reason": null
+        },
+        "counts": {
+          "records": 114,
+          "positive": 7,
+          "negative": 107
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 4581,
+          "budgetLoc": 916.2,
+          "usedLoc": 911,
+          "selectedCount": 13,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.06140350877192982,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 107,
+              "fn": 7
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.5231883571979477,
+          "reason": null
+        },
+        "ifa": {
+          "value": 15,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 4581,
+          "areaModel": 0.5215642249041071,
+          "areaOracle": 0.9649795740169024,
+          "areaWorst": 0.03502042598309796,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    },
+    "go": {
+      "status": "succeeded",
+      "method": "logistic-regression-l2-v1",
+      "dataset": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+      "schema": "kamei14-git-v2",
+      "testMembers": 26,
+      "testPositives": 1,
+      "testPositivesGate": false,
+      "split": {
+        "id": "temporal-70-15-15",
+        "ratios": {
+          "train": 70,
+          "validation": 15,
+          "test": 15
+        },
+        "memberSha256": "48a7ea1d2b7e89ecbd16af8648dc5d6c9fe16c7facfc533a61e87dd5528ef02a",
+        "partitionCounts": {
+          "train": {
+            "records": 120,
+            "positives": 7,
+            "start": "2022-01-06T20:58:09Z",
+            "end": "2023-06-16T14:25:30Z"
+          },
+          "validation": {
+            "records": 26,
+            "positives": 3,
+            "start": "2023-06-19T16:16:18Z",
+            "end": "2023-11-12T18:07:59Z"
+          },
+          "test": {
+            "records": 26,
+            "positives": 1,
+            "start": "2023-11-13T16:55:06Z",
+            "end": "2024-08-24T23:02:44Z"
+          }
+        },
+        "boundaries": [
+          1687191378,
+          1699894506
+        ]
+      },
+      "metrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 25,
+          "fn": 1
+        },
+        "rocAuc": {
+          "value": 0.72,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.125,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.0,
+          "reason": null
+        },
+        "counts": {
+          "records": 26,
+          "positive": 1,
+          "negative": 25
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 673,
+          "budgetLoc": 134.6,
+          "usedLoc": 48,
+          "selectedCount": 1,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.038461538461538464,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 25,
+              "fn": 1
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.9040479760119942,
+          "reason": null
+        },
+        "ifa": {
+          "value": 7,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 673,
+          "areaModel": 0.9004457652303121,
+          "areaOracle": 0.9955423476968795,
+          "areaWorst": 0.004457652303120341,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "blocker": null
+    }
+  }
+}

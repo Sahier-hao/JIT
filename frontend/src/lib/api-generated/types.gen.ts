@@ -4,6 +4,69 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type MultilanguageId = 'java' | 'javascript' | 'typescript' | 'python' | 'c' | 'cpp' | 'go';
+
+export type MultilanguageProtocol = {
+    splitPreset: string;
+    minimumTestPositives: number;
+    minimumCommitsWithPositives: number;
+    minimumCandidateLines: number;
+    minimumRepositoriesForGeneralization: number;
+    releaseStatus: 'not-release-qualified';
+    evidence: string;
+};
+
+export type MultilanguageLanguageCapability = {
+    id: MultilanguageId;
+    label: string;
+    repository: string;
+    records: number;
+    positives: number;
+    testMembers: number;
+    testPositives: number;
+    commitAveragePrecision: number | null;
+    commitRocAuc: number | null;
+    candidateLines: number;
+    candidatePositives: number;
+    commitsWithCandidatesPositive: number;
+    status: 'exploratory' | 'single-repository-research' | 'insufficient';
+    reason: string;
+};
+
+export type MultilanguageMethodCapability = {
+    id: 'kamei' | 'deepjit' | 'jitline' | 'jitfine' | 'jitsmart';
+    label: string;
+    commitLanguages: Array<MultilanguageId>;
+    lineLanguages: Array<MultilanguageId>;
+    status: 'research-baseline' | 'author-input-only' | 'research-preview';
+    reason: string;
+};
+
+export type MultilanguageCapabilities = {
+    schema: 'multilanguage-jit-capabilities-v1';
+    generatedAt: string;
+    protocol: MultilanguageProtocol;
+    modelSelection: 'not-available';
+    selectableModels: Array<string>;
+    languages: [
+        MultilanguageLanguageCapability,
+        MultilanguageLanguageCapability,
+        MultilanguageLanguageCapability,
+        MultilanguageLanguageCapability,
+        MultilanguageLanguageCapability,
+        MultilanguageLanguageCapability,
+        MultilanguageLanguageCapability
+    ];
+    methods: [
+        MultilanguageMethodCapability,
+        MultilanguageMethodCapability,
+        MultilanguageMethodCapability,
+        MultilanguageMethodCapability,
+        MultilanguageMethodCapability
+    ];
+    boundaries: Array<string>;
+};
+
 export type TrainingThresholdSelection = {
     strategy: 'fixed' | 'max-f1' | 'target-recall';
     /**
@@ -3254,6 +3317,31 @@ export type ProjectPrPage = number;
 export type TrainingThresholdEvaluationRequest = TrainingThresholdSelection & {
     taskIds: Array<string>;
 };
+
+export type GetMultilanguageCapabilitiesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/capabilities/multilanguage';
+};
+
+export type GetMultilanguageCapabilitiesErrors = {
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetMultilanguageCapabilitiesError = GetMultilanguageCapabilitiesErrors[keyof GetMultilanguageCapabilitiesErrors];
+
+export type GetMultilanguageCapabilitiesResponses = {
+    /**
+     * 七语言研究能力摘要
+     */
+    200: MultilanguageCapabilities;
+};
+
+export type GetMultilanguageCapabilitiesResponse = GetMultilanguageCapabilitiesResponses[keyof GetMultilanguageCapabilitiesResponses];
 
 export type ListProjectEventsData = {
     body?: never;

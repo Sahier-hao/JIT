@@ -40,6 +40,8 @@ JIT 是 just-in-time 的缩写。JIT 缺陷预测在每次提交刚进入仓库�
 
 这些层级都不能直接推出“整个 PR 有某个百分比概率有缺陷”。
 
+语言支持也不是仓库级标签：某个仓库包含 TypeScript 文件，不代表该仓库的所有行都有 TypeScript 行级模型；论文验证过、作者代码复现过、我们测过和产品可选是四个不同事实。七语言当前证据见[多语言能力与证据](#/docs/multilanguage-capabilities?section=language-evidence)。
+
 ## 审查者怎么用 {#next-step}
 
 1. 先看固定的是哪个模型和哪次分析。
