@@ -77,6 +77,11 @@ def main():
                                     dest="resume", default=True,
                                     help="不复用已完成运行；遇到非空运行目录时报错")
     multilang_evaluate.add_argument("--output", type=Path, required=True)
+    multilang_compare = commands.add_parser(
+        "multilang-compare",
+        help="Compare local method runs on identical members and labels")
+    multilang_compare.add_argument("--runs-root", type=Path, default=None)
+    multilang_compare.add_argument("--output", type=Path, default=None)
     run = commands.add_parser("run")
     run.add_argument("--output", type=Path, default=DEFAULT_RUN)
     run.add_argument("--schema", default=None, help="具名特征 schema；默认 openstack-six-v1")
@@ -791,7 +796,14 @@ def main():
                                        resume=args.resume)
             if args.evidence_dir is not None:
                 from .multilang_evidence import export_evidence
-                export_evidence(result, args.evidence_dir)
+                export_evidence(result, args.evidence_dir,
+                                runs_root=args.runs_root)
+        elif args.command == "multilang-compare":
+            from .multilang_compare import compare_commits
+            result = compare_commits(args.runs_root)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, result)
         else:
             import uvicorn
             uvicorn.run("jit_baseline.api:app", host="127.0.0.1", port=args.port, workers=1)

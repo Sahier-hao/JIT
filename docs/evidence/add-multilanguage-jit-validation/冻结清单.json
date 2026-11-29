@@ -10,6 +10,7 @@
     "browser/mixed-language-review-390.png",
     "browser/multilanguage-acceptance.json",
     "candidate-summary.json",
+    "commit-comparison.json",
     "commit-evaluation.json",
     "comparison.json",
     "environment.json",
@@ -48,7 +49,7 @@
   "excluded": [
     "fixtures/"
   ],
-  "fileCount": 44,
+  "fileCount": 45,
   "files": [
     {
       "path": "browser/algorithms-multilanguage-1280.png",
@@ -91,6 +92,10 @@
       "sha256": "7238e890e27931fb0514fdac003105dad3ae6bdf522dbe96e9837e7fb5bc7da3"
     },
     {
+      "path": "commit-comparison.json",
+      "sha256": "5662257830ff18a340cc762822aa4a9174f991a9b977f898c50f5f099026e824"
+    },
+    {
       "path": "commit-evaluation.json",
       "sha256": "ffa60b7327dbb52d5bf3368cdaa569e5c991fbc9f16bd17c616d48fe133c1b66"
     },
@@ -116,15 +121,15 @@
     },
     {
       "path": "matrix.json",
-      "sha256": "8964c39a5309f61221cf66a57c5f4830105bed2f2af9bb2a580668bd8cf5b7dc"
+      "sha256": "f825508d3f8b313d15b50aa35ded1803685cd2153b0427ec9c27a453ee48653c"
     },
     {
       "path": "method-matrix.json",
-      "sha256": "8964c39a5309f61221cf66a57c5f4830105bed2f2af9bb2a580668bd8cf5b7dc"
+      "sha256": "f825508d3f8b313d15b50aa35ded1803685cd2153b0427ec9c27a453ee48653c"
     },
     {
       "path": "README.md",
-      "sha256": "5fc3a200a71328f22a692282fd0ae1b66a7e5988f6dd86087fd829c12b5863cb"
+      "sha256": "32d68363fbcfb1f87789f74c50cd831348dfbe31f7da96e4fe1c17e98870fa9c"
     },
     {
       "path": "source-index.json",
@@ -227,8 +232,8 @@
       "sha256": "57839a70675e9da263cceaadfc181f36e3a73401a8cface0b75f865b48aa0d12"
     }
   ],
-  "frozenUtc": "2026-11-29T19:33:36.477371+00:00",
+  "frozenUtc": "2026-11-29T19:43:53.335871+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "d3c5c7f77d85abc7f5795c11fcffe989d1a2775f87f2a603665b7699483d6b67",
+  "sourceRunId": "56f9ff2e4f1cc3620ae4dea4c9ae48e43a531716d401fe090a95c7882335de18",
   "workspace": "docs/evidence/_run/multilanguage-jit-validation"
 }

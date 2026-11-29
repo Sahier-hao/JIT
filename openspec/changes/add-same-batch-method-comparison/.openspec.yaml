@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-30
+goal: 在同一数据版本、同一测试成员和同一标签上比较 Kamei 本地基线、DeepJIT 迁移版与 JITLine
+  迁移版，并把作者权重/作者表结果与同批比较分开报告。
