@@ -27,7 +27,8 @@ const NAV: { label: string; items: { label: string; icon: LucideIcon; route: Rou
     { label: '我的训练', icon: TrendingUp, route: { name: 'my-training' } },
     { label: '算法库', icon: BookOpenText, route: { name: 'algorithms' } },
     { label: '我的模型', icon: SlidersHorizontal, route: { name: 'my-models' } },
-    { label: '模型试算', icon: Gauge, route: { name: 'my-predictions' } },
+    { label: '缺陷预测', icon: Gauge, route: { name: 'my-predictions' } },
+    { label: '模型评估', icon: Gauge, route: { name: 'model-evaluation' } },
   ] },
 ]
 
@@ -36,7 +37,8 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
   const label = route.name === 'notifications' ? '站内提醒' : route.name === 'my-reviews' ? '我的审查'
     : route.name === 'my-data' ? '我的数据' : route.name === 'my-data-clean' ? '数据清洗' : route.name === 'my-training' ? '我的训练'
     : route.name === 'algorithms' ? '算法库' : route.name === 'ide-plugin' ? 'IDE 插件' : route.name === 'my-models' ? '我的模型' : route.name === 'profile' ? '个人中心' : route.name === 'pr-work' ? 'PR 审查'
-    : route.name === 'my-predictions' ? '模型试算'
+    : route.name === 'my-predictions' ? '缺陷预测' : route.name === 'my-evaluation' ? '预测评估'
+    : route.name === 'model-evaluation' ? '模型评估'
     : route.name === 'sources' ? '新建项目' : route.name === 'analysis' ? '提交明细'
     : route.name === 'comparison' ? '分析对比' : '项目'
   const projectsActive = projectsNavActive(route)
@@ -87,7 +89,12 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
       <header className="sticky top-0 z-30 flex min-h-12 min-w-0 items-center justify-between gap-2 border-b border-border-soft bg-card px-3 py-1.5 sm:min-h-14 sm:px-6">
         <WorkspaceNavigation label={label}>{primaryNav}</WorkspaceNavigation>
         <span className="hidden min-w-0 truncate text-xs font-medium text-foreground-3 lg:inline">工作空间 <span className="opacity-60">/</span> <b className="font-medium text-foreground">{label}</b></span>
-        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2"><ActiveJobsIndicator jobs={activeJobs} navigate={navigate}/><UserAccount session={session} onChange={onSession} navigate={navigate} route={route}/><NotificationEntry navigate={navigate}/><AppearanceControl/></div>
+        <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
+          <Button variant="ghost" size="sm" asChild aria-label="打开产品文档">
+            <a href="#/docs" target="_blank" rel="noopener noreferrer"><BookOpenText aria-hidden="true" size={16}/><span className="hidden sm:inline">文档</span></a>
+          </Button>
+          <ActiveJobsIndicator jobs={activeJobs} navigate={navigate}/><UserAccount session={session} onChange={onSession} navigate={navigate} route={route}/><NotificationEntry navigate={navigate}/><AppearanceControl/>
+        </div>
       </header>
       <main id="product-main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-page-x py-6 pb-14 outline-none max-[640px]:px-page-x-narrow">{children}</main>
     </div>

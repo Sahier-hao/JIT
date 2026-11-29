@@ -34,8 +34,11 @@ const CurationPage = lazy(() => import('@/features/datasets/pages/CurationPage')
 const AlgorithmLibraryPage = lazy(() => import('@/features/training/pages/AlgorithmLibraryPage').then(module => ({ default: module.AlgorithmLibraryPage })))
 const MyModelsPage = lazy(() => import('@/features/models/pages/MyModelsPage').then(module => ({ default: module.MyModelsPage })))
 const MyPredictionsPage = lazy(() => import('@/features/predictions/pages/MyPredictionsPage').then(module => ({ default: module.MyPredictionsPage })))
+const ModelEvaluationPage = lazy(() => import('@/features/evaluation/pages/ModelEvaluationPage').then(module => ({ default: module.ModelEvaluationPage })))
+const MyEvaluationPage = lazy(() => import('@/features/predictions/pages/MyEvaluationPage').then(module => ({ default: module.MyEvaluationPage })))
 const LandingPage = lazy(() => import('@/features/account/pages/LandingPage').then(module => ({ default: module.LandingPage })))
 const LoginPage = lazy(() => import('@/features/account/pages/LoginPage').then(module => ({ default: module.LoginPage })))
+const DocsPage = lazy(() => import('@/features/docs/pages/DocsPage').then(module => ({ default: module.DocsPage })))
 const LineResearchPage = lazy(() => import('@/features/research/pages/LineResearchPage').then(module => ({ default: module.LineResearchPage })))
 const VSCodePluginPage = lazy(() => import('@/features/plugins/pages/VSCodePluginPage').then(module => ({ default: module.VSCodePluginPage })))
 
@@ -51,7 +54,7 @@ function Workspace() {
   const { route, navigate } = useRoute()
   const { session, setSession, generation, verifying } = useUserSession()
   const administrative = route.name === 'admin' || route.name === 'report'
-  const repositories = useRepositories(session?.authenticated === true && !administrative && route.name !== 'landing' && route.name !== 'login')
+  const repositories = useRepositories(session?.authenticated === true && !administrative && !['landing', 'login', 'docs'].includes(route.name))
   const account = session?.authenticated ? session.username : null
   const accountStatus: ReviewAccountStatus = session === null || verifying ? 'verifying' : session.status
   const accountValue = { status: accountStatus, account, generation }
@@ -62,6 +65,9 @@ function Workspace() {
   }
   if (route.name === 'login') {
     return <ErrorBoundary><Suspense fallback={<LoadingNotice label="正在加载页面"/>}><LoginPage route={route} session={session} navigate={navigate} onUser={setSession}/></Suspense></ErrorBoundary>
+  }
+  if (route.name === 'docs') {
+    return <ErrorBoundary><Suspense fallback={<LoadingNotice label="正在加载文档"/>}><DocsPage route={route} navigate={navigate}/></Suspense></ErrorBoundary>
   }
   // 研究预览是公开的独立页面，不属于用户工作区，也不参与项目分析。
   if (route.name === 'research-line') {
@@ -94,6 +100,8 @@ function Workspace() {
   else if (route.name === 'ide-plugin') content = <VSCodePluginPage/>
   else if (route.name === 'my-models') content = <MyModelsPage navigate={navigate} onLoginRequired={requestLogin}/>
   else if (route.name === 'my-predictions') content = <MyPredictionsPage key={`${route.batchId ?? 'new'}:${route.datasetVersion ?? ''}`} batchId={route.batchId} initialDatasetVersion={route.datasetVersion} navigate={navigate} onLoginRequired={requestLogin}/>
+  else if (route.name === 'model-evaluation') content = <ModelEvaluationPage key={`${route.source ?? 'none'}:${route.experimentId ?? ''}:${route.taskId ?? ''}:${route.batchId ?? ''}`} source={route.source} experimentId={route.experimentId} taskId={route.taskId} modelId={route.modelId} batchId={route.batchId} navigate={navigate} onLoginRequired={requestLogin}/>
+  else if (route.name === 'my-evaluation') content = <MyEvaluationPage key={`${route.batchId ?? 'none'}:${route.modelId ?? ''}:${route.partition ?? ''}`} route={route} navigate={navigate} onLoginRequired={requestLogin}/>
   else if (route.name === 'profile') content = <ProjectsPage navigate={navigate}/>
   else if (route.name === 'sources') content = <ProjectsPage navigate={navigate} createOpen/>
   else if (route.name === 'repository') content = <ProjectPage key={route.repositoryId} repositoryId={route.repositoryId} tab={route.tab} viewId={route.viewId} navigate={navigate}/>

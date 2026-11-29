@@ -54,6 +54,11 @@ function adminModels(query: URLSearchParams): Route {
   return { name: 'admin', view: 'models', ...(selectedModelId ? { selectedModelId } : {}) }
 }
 
+function docsRoute(params: Params, query: URLSearchParams): Route {
+  const section = text(query.get('section'))
+  return { name: 'docs', ...(params.slug ? { slug: params.slug } : {}), ...(section ? { section } : {}) }
+}
+
 function adminExperimentRuns(params: Params, query: URLSearchParams): Route {
   const offset = Number(query.get('offset'))
   return {
@@ -83,6 +88,8 @@ export const ROUTES: RouteObject[] = [
   { path: '/', handle: build(() => ({ name: 'landing' })) },
   { path: '/welcome', handle: build(() => ({ name: 'landing' })) },
   { path: '/login', handle: build((_params, query) => loginRoute(query)) },
+  { path: '/docs', handle: build(docsRoute) },
+  { path: '/docs/:slug', handle: build(docsRoute) },
   { path: '/reviews', handle: build(() => ({ name: 'my-reviews' })) },
   { path: '/reviews/:owner/:repositoryName/:number', handle: build(prWorkRoute) },
   { path: '/my-data', handle: build((_params, query) => myDataRoute(query)) },
@@ -117,6 +124,38 @@ export const ROUTES: RouteObject[] = [
     return { name: 'my-predictions', ...(datasetVersion ? { datasetVersion } : {}) }
   }) },
   { path: '/my-predictions/:batchId', handle: build(params => ({ name: 'my-predictions', batchId: params.batchId })) },
+  { path: '/model-evaluation', handle: build((_params, query) => {
+    const source = text(query.get('source'))
+    return {
+      name: 'model-evaluation',
+      ...(source === 'training' || source === 'prediction' ? { source } : {}),
+      ...(text(query.get('experimentId')) ? { experimentId: text(query.get('experimentId')) } : {}),
+      ...(text(query.get('taskId')) ? { taskId: text(query.get('taskId')) } : {}),
+      ...(text(query.get('modelId')) ? { modelId: text(query.get('modelId')) } : {}),
+      ...(text(query.get('batchId')) ? { batchId: text(query.get('batchId')) } : {}),
+    }
+  }) },
+  { path: '/defect-predictions', handle: build((_params, query) => {
+    const datasetVersion = text(query.get('datasetVersion'))
+    return { name: 'my-predictions', ...(datasetVersion ? { datasetVersion } : {}) }
+  }) },
+  { path: '/defect-predictions/:batchId', handle: build(params => ({ name: 'my-predictions', batchId: params.batchId })) },
+  { path: '/my-evaluation', handle: build((_params, query) => {
+    const partition = query.get('partition')
+    return {
+      name: 'my-evaluation',
+      ...(text(query.get('source')) === 'training' || text(query.get('source')) === 'prediction'
+        ? { source: text(query.get('source')) as 'training' | 'prediction' } : {}),
+      ...(text(query.get('experimentId')) ? { experimentId: text(query.get('experimentId')) } : {}),
+      ...(text(query.get('taskId')) ? { taskId: text(query.get('taskId')) } : {}),
+      ...(text(query.get('batchId')) ? { batchId: text(query.get('batchId')) } : {}),
+      ...(text(query.get('modelId')) ? { modelId: text(query.get('modelId')) } : {}),
+      ...(text(query.get('datasetVersion')) ? { datasetVersion: text(query.get('datasetVersion')) } : {}),
+      ...(partition === 'train' || partition === 'validation' || partition === 'test'
+        ? { partition } : {}),
+      ...(text(query.get('splitPreset')) ? { splitPreset: text(query.get('splitPreset')) } : {}),
+    }
+  }) },
   { path: '/profile', handle: build(() => ({ name: 'profile' })) },
   { path: '/research/line-model', handle: build(() => ({ name: 'research-line' })) },
   { path: '/notifications', handle: build(() => ({ name: 'notifications' })) },

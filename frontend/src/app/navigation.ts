@@ -5,6 +5,7 @@ import { routeFromLocation } from '@/app/routeTable'
 export type Route =
   | { name: 'landing' }
   | { name: 'login'; role?: 'user' | 'admin'; next?: string }
+  | { name: 'docs'; slug?: string; section?: string }
   | { name: 'my-reviews' }
   | { name: 'my-data'; view?: 'builds' | 'imports'; datasetVersion?: string; taskId?: string; buildProjectId?: string }
   | { name: 'my-data-clean'; version?: string }
@@ -13,6 +14,18 @@ export type Route =
   | { name: 'ide-plugin' }
   | { name: 'my-models' }
   | { name: 'my-predictions'; batchId?: string; datasetVersion?: string }
+  | { name: 'model-evaluation'; source?: 'training' | 'prediction'; experimentId?: string; taskId?: string; modelId?: string; batchId?: string }
+  | {
+      name: 'my-evaluation'
+      source?: 'training' | 'prediction'
+      experimentId?: string
+      taskId?: string
+      batchId?: string
+      modelId?: string
+      datasetVersion?: string
+      partition?: 'train' | 'validation' | 'test'
+      splitPreset?: string
+    }
   | { name: 'profile' }
   | { name: 'research-line' }
   | { name: 'pr-work'; owner: string; repositoryName: string; number: number; repositoryId?: string; snapshotId?: string; mode?: 'preview' }
@@ -69,6 +82,10 @@ export function parseHash(hash: string): Route {
       return { name: 'login', ...(role ? { role } : {}), ...(next ? { next } : {}) }
     }
     if (path === '/welcome') return { name: 'landing' }
+    if (path === '/docs') return { name: 'docs' }
+    if (parts[0] === 'docs' && parts.length === 2 && /^[A-Za-z0-9_-]+$/.test(parts[1])) {
+      return { name: 'docs', slug: parts[1], ...(params.get('section') ? { section: params.get('section')! } : {}) }
+    }
     if (path === '/reviews') return { name: 'my-reviews' }
     if (path === '/my-data') return {
       name: 'my-data',
@@ -99,11 +116,41 @@ export function parseHash(hash: string): Route {
     }
     if (path === '/plugins/vscode') return { name: 'ide-plugin' }
     if (path === '/my-models') return { name: 'my-models' }
-    if (path === '/my-predictions') return {
+    if (path === '/my-predictions' || path === '/defect-predictions') return {
       name: 'my-predictions',
       ...(params.get('datasetVersion') ? { datasetVersion: params.get('datasetVersion') as string } : {}),
     }
     if (parts[0] === 'my-predictions' && parts.length === 2) return { name: 'my-predictions', batchId: parts[1] }
+    if (path === '/model-evaluation') {
+      const source = params.get('source')
+      return {
+        name: 'model-evaluation',
+        ...(source === 'training' || source === 'prediction' ? { source } : {}),
+        ...(params.get('experimentId') ? { experimentId: params.get('experimentId')! } : {}),
+        ...(params.get('taskId') ? { taskId: params.get('taskId')! } : {}),
+        ...(params.get('modelId') ? { modelId: params.get('modelId')! } : {}),
+        ...(params.get('batchId') ? { batchId: params.get('batchId')! } : {}),
+      }
+    }
+    if ((parts[0] === 'my-predictions' || parts[0] === 'defect-predictions') && parts.length === 2) {
+      return { name: 'my-predictions', batchId: parts[1] }
+    }
+    if (path === '/my-evaluation') {
+      const partition = params.get('partition')
+      const source = params.get('source')
+      return {
+        name: 'my-evaluation',
+        ...(source === 'training' || source === 'prediction' ? { source } : {}),
+        ...(params.get('experimentId') ? { experimentId: params.get('experimentId')! } : {}),
+        ...(params.get('taskId') ? { taskId: params.get('taskId')! } : {}),
+        ...(params.get('batchId') ? { batchId: params.get('batchId')! } : {}),
+        ...(params.get('modelId') ? { modelId: params.get('modelId')! } : {}),
+        ...(params.get('datasetVersion') ? { datasetVersion: params.get('datasetVersion')! } : {}),
+        ...(partition === 'train' || partition === 'validation' || partition === 'test'
+          ? { partition } : {}),
+        ...(params.get('splitPreset') ? { splitPreset: params.get('splitPreset')! } : {}),
+      }
+    }
     if (path === '/profile') return { name: 'profile' }
     if (path === '/research/line-model') return { name: 'research-line' }
     if (path === '/notifications') return { name: 'notifications' }
@@ -165,6 +212,12 @@ export function hashFor(route: Route): string {
       if (route.next) params.set('next', route.next)
       return params.size ? `#/login?${params}` : '#/login'
     }
+    case 'docs': {
+      const path = route.slug ? `#/docs/${encodeURIComponent(route.slug)}` : '#/docs'
+      if (!route.section) return path
+      const params = new URLSearchParams({ section: route.section })
+      return `${path}?${params}`
+    }
     case 'my-reviews': return '#/reviews'
     case 'my-data': {
       const params = new URLSearchParams()
@@ -192,6 +245,27 @@ export function hashFor(route: Route): string {
       return route.datasetVersion
         ? `#/my-predictions?datasetVersion=${encodeURIComponent(route.datasetVersion)}`
         : '#/my-predictions'
+    }
+    case 'model-evaluation': {
+      const params = new URLSearchParams()
+      if (route.source) params.set('source', route.source)
+      if (route.experimentId) params.set('experimentId', route.experimentId)
+      if (route.taskId) params.set('taskId', route.taskId)
+      if (route.modelId) params.set('modelId', route.modelId)
+      if (route.batchId) params.set('batchId', route.batchId)
+      return params.size ? `#/model-evaluation?${params}` : '#/model-evaluation'
+    }
+    case 'my-evaluation': {
+      const params = new URLSearchParams()
+      if (route.source) params.set('source', route.source)
+      if (route.experimentId) params.set('experimentId', route.experimentId)
+      if (route.taskId) params.set('taskId', route.taskId)
+      if (route.batchId) params.set('batchId', route.batchId)
+      if (route.modelId) params.set('modelId', route.modelId)
+      if (route.datasetVersion) params.set('datasetVersion', route.datasetVersion)
+      if (route.partition) params.set('partition', route.partition)
+      if (route.splitPreset) params.set('splitPreset', route.splitPreset)
+      return params.size ? `#/my-evaluation?${params}` : '#/my-evaluation'
     }
     case 'profile': return '#/profile'
     case 'research-line': return '#/research/line-model'

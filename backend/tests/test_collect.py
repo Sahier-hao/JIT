@@ -77,6 +77,29 @@ def test_collect_computes_declared_metrics(tmp_path):
     assert modified["nuc"] == 1 and modified["ndev"] == 1 and modified["exp"] == 1
 
 
+def test_collect_v3_uses_decay_rexp_without_changing_v2(tmp_path):
+    repo = _make_repo(tmp_path / "repo")
+    first = _commit(repo, "add module", {"pkg/a.py": "value = 1\n"},
+                    "2024-01-01T00:00:00+00:00")
+    second = _commit(repo, "fix: adjust", {"pkg/a.py": "value = 2\n"},
+                     "2025-01-01T00:00:00+00:00")
+
+    v2 = collect(repo, since="2024-01-01", until="2025-01-10", szz="simple")
+    v3 = collect(repo, since="2024-01-01", until="2025-01-10", szz="simple",
+                 schema="kamei14-git-v3")
+    v2_record = next(record for record in v2["records"] if record["id"] == second)
+    v3_record = next(record for record in v3["records"] if record["id"] == second)
+
+    # The prior commit is outside v2's 90-day window but still contributes
+    # one year's decayed weight under v3.
+    assert v2_record["metrics"]["rexp"] == 0
+    assert v3_record["metrics"]["rexp"] == pytest.approx(
+        1.0 / (1.0 + 366.0 / 365.25), rel=1e-12)
+    assert v3["collection"]["featureSchema"]["name"] == "kamei14-git-v3"
+    assert v3["collection"]["featureSchema"]["decayYearDays"] == 365.25
+    assert v3["collection"]["counts"]["negativeAuthorAgeCommits"] == 0
+
+
 def test_szz_labels_the_previous_modification(tmp_path):
     repo = _make_repo(tmp_path / "repo")
     first = _commit(repo, "add module", {"pkg/a.py": LINES}, "2024-01-01T00:00:00+00:00")
@@ -211,6 +234,26 @@ def test_command_without_proxy_keeps_options(monkeypatch):
 
     assert not any(part.startswith("http.proxy=") for part in command)
     assert command[:4] == ["git", "--no-pager", "-c", "core.quotepath=false"]
+
+
+def test_command_uses_openssl_tls_backend_on_windows(monkeypatch):
+    module = _clear_proxy_env(monkeypatch)
+    monkeypatch.setattr(module.os, "name", "nt")
+    monkeypatch.setattr(module, "windows_proxy", lambda: None)
+
+    command = module._command("C:/repo", ["version"])
+
+    assert "http.sslBackend=openssl" in command
+
+
+def test_command_keeps_default_tls_backend_off_windows(monkeypatch):
+    module = _clear_proxy_env(monkeypatch)
+    monkeypatch.setattr(module.os, "name", "posix")
+    monkeypatch.setattr(module, "windows_proxy", lambda: None)
+
+    command = module._command("C:/repo", ["version"])
+
+    assert not any(part.startswith("http.sslBackend=") for part in command)
 
 
 def test_stall_seconds_defaults_and_overrides(monkeypatch):
@@ -504,6 +547,10 @@ def test_repository_cache_rejects_missing_branch_without_other_source(tmp_path, 
             pass
 
     assert raised.value.code == "REPOSITORY_UNAVAILABLE"
+    message = str(raised.value)
+    assert "分支 missing 不存在" in message
+    assert "可用分支" in message
+    assert "main" in message
 
 
 def test_recent_unobserved_commit_is_immature(tmp_path):
