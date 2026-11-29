@@ -1,6 +1,6 @@
 # 多语言 JIT 验证证据
 
-本目录对应 OpenSpec 变更 `add-multilanguage-jit-validation`。它在 2026-11-29 记录七种语言的固定输入、成熟标签、完整候选、提交基线、行级启发式、五方法矩阵和冻结行模型影子门槛。
+本目录对应 OpenSpec 变更 `add-multilanguage-jit-validation` 与后续纠正 `correct-multilanguage-method-evidence`。它在 2026-11-29 记录七种语言的固定输入、成熟标签、完整候选、提交基线、行级启发式、五方法矩阵和冻结行模型影子门槛；矩阵现已从真实运行目录派生。
 
 原始候选 JSONL、作者源码、模型权重和本地缓存不进入 Git。这里只保留可复核的脱敏摘要、哈希、指标、复跑命令和验证日志。原始候选位于被忽略的 `backend/artifacts/multilang/candidates/`，可由文末命令重新生成。
 
@@ -10,6 +10,7 @@
 | --- | --- | --- |
 | 接口/单元测试 | 多语言映射、混合语言采集、能力 API、前端证据面板 | 契约和状态转换可运行 |
 | 真实数据小跑/完整单仓库评估 | 七语言固定 revision 的成熟提交、完整候选和时间测试 | 该仓库、该 revision 的真实结果 |
+| 本地迁移 | DeepJIT/JITLine 在 JavaScript、TypeScript、C 和 Python 上的本地 diff 代码 adapter | 方法架构可迁移到本地数据；不是作者协议 |
 | 作者方法复现 | 另见 `add-author-method-reproduction` | 五方法作者输入、权重、输出和阻塞 |
 | 跨语言产品验证 | 只读能力面板和公开文档 | 用户能读到真实证据等级和限制 |
 
@@ -49,18 +50,19 @@
 
 - 候选由固定 revision 的完整 diff 新侧导出，保留路径、侧别、真实行号和文本。
 - C 候选重算为 226,593 行，其中 44,598 条是显式归入 C 的 `.h`；旁车旧计数仍保留在 `reportedLanguageCandidates`。
-- 行级启发式、文件顺序与固定随机基线全部保存在 `line-baselines.json`。
-- 冻结 `line-model-v1` 只支持 JavaScript/TypeScript；express 未在五项指标上全部优于基线，vue-core 通过全部指标，但合格未见仓库只有 1 个全部通过，LLP-07 未通过。
+- 通用结构、关键词、文件顺序和固定随机基线保存在 `line-baselines.json`，每组标为 `candidate-heuristic-baselines`、`methodOutput=false`。
+- JITLine/JIT-Fine/JIT-Smart 的作者行级结果放在方法格 `authorLineMetrics`，行单位是作者表索引，`gitLine=null`；不能与真实 Git 行号候选合并排名。
+- 冻结 `line-model-v1` 只支持 JavaScript/TypeScript；express 未在五项指标上全部优于基线，vue-core 通过全部指标，但两个仓库都已在历史观察中使用，fresh-unseen 合格仓库为 0，LLP-07 未通过。
 
 ### 方法矩阵
 
-35 格矩阵保存在 `method-matrix.json`：
+35 格矩阵保存在 `method-matrix.json`，每格由 `backend/artifacts/multilang/runs/<language>/<method>/<runId>/` 的运行清单、指标和预测派生。当前 19 格有真实运行，16 格明确阻塞，0 格通过正式评价门槛；所有语言仍只有 1 个仓库，仓库数门槛全部未通过。
 
-- Kamei：七语言提交输出，其中 Java/C++/Go 只有探索或不足结论；不提供行级。
-- DeepJIT：Java 作者权重推理；不提供行级；其他语言缺兼容词典/权重。
-- JITLine：Java 作者表变体与表索引行；原 pickle 缺失；其他语言缺词袋/行标签输入。
-- JIT-Fine：Java CPU 小跑与注意力行；无作者完整 50 epoch；其他语言缺 CodeBERT 迁移数据。
-- JIT-Smart：Java 联合小跑与逐行输出；完整 50 epoch/跨项目矩阵未完成；其他语言阻塞。
+- Kamei：七语言提交输出，全部标为 `exploratory-run`；Go 只有 1 个测试正例，低于门槛。
+- DeepJIT：作者 OpenStack 运行登记在 Python，`messageOnly=true`、`codeLevelAuthorProtocol=false`，blocker 记录代码列占位串；Java 格为 blocked，没有 Java 作者数据或本地迁移运行；JavaScript/TypeScript/C 使用本地 diff 代码迁移，标为 `migration=true`。
+- JITLine：Java 使用 JIT-Defect4J 作者固定基线，Python 使用 released OpenStack 表，C++ 使用 released Qt 表；JavaScript/TypeScript/C 使用本地迁移。原 train/test/dict pickle 缺失只写在 Java 作者表变体的 blocker。
+- JIT-Fine/JIT-Smart：Java 作者数据 CPU 小跑；其他语言缺 CodeBERT 微调数据或本地迁移运行，保持 blocked；50 epoch 作者协议未完成。
+- 通用结构/关键词/文件顺序/随机分数只保存在 `line-baselines.json`，标为 `candidate-heuristic-baselines`、`methodOutput=false`，不再写入方法格。作者表行级结果放在方法格 `authorLineMetrics`，保留表内索引与 `gitLine=null` 原因。
 
 `comparison.json` 明确拒绝把不同成员、不同候选总体或作者表索引拼成统一排名。
 
@@ -70,9 +72,9 @@
 - `commit-evaluation.json`：提交指标、切分身份和阻塞。
 - `line-baselines.json`：完整候选启发式、文件顺序和随机基线。
 - `candidate-summary.json`：按语言汇总候选行、正例、覆盖、不可覆盖和哈希，同时保留 C 的两套口径。
-- `method-matrix.json`：35 格方法能力。
+- `method-matrix.json`：35 格方法能力，每格引用运行标识、smokeType、门槛和材料哈希。
 - `matrix.json`：同一 35 格矩阵的稳定入口别名。
-- `comparison.json`：跨方法/行级可比性说明。
+- `comparison.json`：跨方法/行级可比性说明，区分方法输出、作者表索引和候选启发式。
 - `line-shadow.json`：冻结行模型影子评估。
 - `source-index.json`：公开来源和身份哈希。
 - `environment.json`：Python、平台、Git 与关键包版本。
@@ -85,21 +87,25 @@
 
 ```powershell
 ./.venv/Scripts/python.exe -m jit_baseline.cli multilang-inventory --output artifacts\multilang\inventory.json
-./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate --output artifacts\multilang\evaluation.json
+./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate `
+  --runs-root artifacts\multilang\runs `
+  --output artifacts\multilang\evaluation.json `
+  --evidence-dir ..\docs\evidence\add-multilanguage-jit-validation
 ./.venv/Scripts/python.exe -m jit_baseline.cli evaluate-line-shadow `
   --input artifacts\multilang\candidates\javascript-express.jsonl `
   --input artifacts\multilang\candidates\typescript-vue-core.jsonl `
   --output artifacts\multilang\line-shadow-evaluation.json
 ```
 
-`multilang-inventory` 会重新核对 manifest、CSV 和候选哈希；`multilang-evaluate` 会重跑每个可用语言的提交基线和完整候选基线；影子命令只读取冻结模型和候选。
+`multilang-inventory` 会重新核对 manifest、CSV 和候选哈希；`multilang-evaluate` 会为每个可用语言生成或复用 `artifacts/multilang/runs/<language>/<method>/<runId>/` 运行目录，登记已有作者运行，并重跑提交基线、候选基线和本地 adapter；相同材料与配置复用同一运行，失败运行保留在目录中。`--evidence-dir` 只导出摘要，不复制原始候选或模型。
 
 ## 下一步
 
-1. 为 Java、C++、Go 增加第二个满足门槛的固定仓库。
-2. 完成或明确记录 JITLine 作者 pickle、JIT-Fine/JIT-Smart 50 epoch 的设备与依赖阻塞。
-3. 在新仓库上看冻结行模型的 LLP-07 全指标门槛；未过时保持研究预览。
-4. 只有真实登记、发布资格和人工批准完成后，才把对应研究模型接入产品选择。
+1. 为七种语言各增加第二个满足门槛的固定仓库；当前七语言均只有 1 个。
+2. 为 JIT-Fine/JIT-Smart 补齐本地迁移，或记录完整 50 epoch 的设备阻塞；当前只有 Java 作者数据小跑。
+3. 为 C++/Go 增加可复核的本地 adapter 或明确样本不足；当前 C++ 只有 released Qt 表，Go 仍阻塞。
+4. 在第二个 fresh-unseen 仓库上复核冻结行模型的 LLP-07 全指标门槛；未通过时保持研究预览。
+5. 只有真实登记、发布资格和人工批准完成后，才把对应研究模型接入产品选择。
 
 ## 验证
 

@@ -1,8 +1,12 @@
 from pathlib import Path
 
+import json
+
 from jit_baseline.multilang_languages import (language_for_path, language_summary,
                                               SUPPORTED_LANGUAGES)
-from jit_baseline.multilanguage import _comparison, _method_cell, load_registry
+from jit_baseline.multilang_matrix import (_blocked_cell, _cell_from_run, _gate,
+                                           _repository_gate)
+from jit_baseline.multilanguage import _comparison, load_registry
 from jit_baseline.research.line_candidates import _commit_metrics, _score_rows
 
 
@@ -36,27 +40,68 @@ def test_registry_has_exactly_seven_languages_and_each_has_an_entry():
 
 
 def test_non_java_author_methods_are_explicitly_blocked_by_input_contract():
-    dataset = {"status": "ready"}
-    commit = {"status": "failed", "message": "insufficient positive commits"}
-    line = {"status": "succeeded"}
-    cell = _method_cell("deepjit", "python", dataset, commit, line, {})
+    gates = {
+        "minimumTestPositives": 20,
+        "minimumCommitsWithPositives": 20,
+        "minimumCandidateLines": 1000,
+        "minimumRepositoriesForGeneralization": 2,
+    }
+    cell = _blocked_cell("deepjit", "java", {"status": "ready", "id": "java-demo"},
+                         "DeepJIT 作者数据是 Python OpenStack",
+                         gates=gates, repositories=1)
     assert cell["material"] is True
     assert cell["inputContract"] is False
     assert cell["lineOutput"] is False
-    assert "没有 Python 兼容" in cell["blocker"]
+    assert cell["smokeType"] == "c"
+    assert cell["runId"] is None
+    assert "Python OpenStack" in cell["blocker"]
 
 
-def test_java_author_methods_keep_commit_and_line_capabilities_distinct():
-    cell = _method_cell(
-        "jitline", "java", {"status": "ready"},
-        {"status": "succeeded"}, {"status": "succeeded"}, {},
-    )
-    assert cell["inputContract"] is True
+def test_gates_are_executed_from_frozen_thresholds():
+    gates = {
+        "minimumTestPositives": 20,
+        "minimumCommitsWithPositives": 20,
+        "minimumCandidateLines": 1000,
+        "minimumRepositoriesForGeneralization": 2,
+    }
+    assert _gate("commit", {"testPositives": 19}, gates)["passed"] is False
+    assert _gate("commit", {"testPositives": 20}, gates)["passed"] is True
+    line = _gate("line", {"commitsWithPositives": 19, "candidates": 1000}, gates)
+    assert line["passed"] is False
+    assert _repository_gate(1, gates)["passed"] is False
+    assert _repository_gate(2, gates)["passed"] is True
+
+
+def test_cell_from_run_keeps_author_line_metrics_separate(tmp_path):
+    run_dir = tmp_path / "java" / "jitline" / "run-1"
+    run_dir.mkdir(parents=True)
+    (run_dir / "metrics.json").write_text(json.dumps({
+        "commit": {"samples": 500, "positives": 30, "metrics": {"averagePrecision": {"value": 0.4}}},
+        "line": {"samples": 600, "positives": 10,
+                 "coverage": {"testPositiveCommits": 30}},
+    }), encoding="utf-8")
+    run = {
+        "runId": "run-1", "directory": str(run_dir), "status": "completed",
+        "method": "jitline", "language": "java", "datasetVariant": "jitfine-baseline",
+        "smokeType": "b", "authorProtocol": False, "messageOnly": False,
+        "materialHashes": {"candidate": "a" * 64},
+    }
+    gates = {
+        "minimumTestPositives": 20,
+        "minimumCommitsWithPositives": 20,
+        "minimumCandidateLines": 1000,
+        "minimumRepositoriesForGeneralization": 2,
+    }
+    cell = _cell_from_run("jitline", "java", run, {"status": "ready", "id": "java-demo"},
+                          gates, repositories=1)
     assert cell["realSmoke"] is True
-    assert cell["commitOutput"] is True
-    assert cell["lineOutput"] is True
-    assert cell["authorProtocol"] is False
-    assert cell["status"] == "smoke-run-only"
+    assert cell["smokeType"] == "b"
+    assert cell["authorLineMetrics"]["lineMetricsSource"] == "method-output"
+    assert cell["authorLineMetrics"]["methodOutput"] is True
+    assert cell["authorLineMetrics"]["gitLine"] is None
+    assert cell["lineMetricsSource"] == "method-output"
+    assert cell["formalEvaluation"] is False
+    assert cell["formalGate"]["line"]["checks"][1]["actual"] == 600
 
 
 def test_file_order_metrics_keep_hit_at_k_and_positive_recall_distinct():

@@ -11,9 +11,9 @@
 - Java、JavaScript、TypeScript、Python 的第一批，以及 C、C++、Go 的第二批，均完成固定仓库输入、成熟 SZZ 标签、完整 diff 候选和仓库内时间切分。
 - 七语言都运行了统一 Kamei 14 字段提交基线；Java、C++、Go 的测试正例不足 20，只保留探索结论。
 - 七语言都运行了完整候选上的结构、关键词、文件顺序和固定随机基线；这些是候选排序启发式，不是 JITLine/JIT-Fine/JIT-Smart 作者模型。
-- 五方法×七语言矩阵共 35 格：11 格有真实方法运行，24 格因方法输入契约、依赖或编码器不兼容而阻塞。
+- 五方法×七语言矩阵共 35 格：19 格有真实运行，16 格保留具体阻塞；0 格通过正式评价门槛，因为七语言都只有 1 个仓库。
 - 当前没有新的多语言模型通过 `jit-release-v1`，也没有登记为默认或用户可选模型。
-- 行级影子门槛未通过：`express` 与 `vue-core` 样本足够，但只有 `vue-core` 五项指标全部优于文件顺序和三个随机基线。
+- 行级影子门槛未通过：`express` 与 `vue-core` 都已在历史观察中使用，当前没有满足样本与仓库数要求的 fresh-unseen 仓库；只有 `vue-core` 五项指标全部优于文件顺序和三个随机基线。
 
 ## 固定输入
 
@@ -92,27 +92,27 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 | express | 28,315 | 655 | 0.2584 | 0.6107 | 0.7770 | 0.6185 | 4.417 | 否 |
 | vue-core | 103,703 | 736 | 0.1349 | 0.3679 | 0.5128 | 0.4434 | 12.323 | 是 |
 
-两个仓库都被标为“相对冻结模型未见且样本足够”，但只有 1 个全部通过；LLP-07 要求至少两个，因此 **门槛未通过**。行级排序继续是研究阅读提示，不能宣称定位收益。
+两个仓库都已在历史观察中使用，不能重新称为未见盲测；当前 fresh-unseen 合格仓库为 0，LLP-07 要求至少两个，因此 **门槛未通过**。行级排序继续是研究阅读提示，不能宣称定位收益。
 
 ## 五方法×七语言矩阵
 
 | 方法 | Java | JavaScript | TypeScript | Python | C | C++ | Go |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kamei | 提交基线（探索） | 提交基线 | 提交基线 | 提交基线 | 提交基线 | 提交基线（探索） | 提交基线（不足） |
-| DeepJIT | 作者权重推理 / 无行级 | 输入阻塞 | 输入阻塞 | 输入阻塞 | 输入阻塞 | 输入阻塞 | 输入阻塞 |
-| JITLine | 表索引行 / 研究预览 | 词袋与行标签阻塞 | 词袋与行标签阻塞 | 词袋与行标签阻塞 | 词袋与行标签阻塞 | 词袋与行标签阻塞 | 词袋与行标签阻塞 |
-| JIT-Fine | CodeBERT 小跑 / 注意力行 | CodeBERT 数据阻塞 | CodeBERT 数据阻塞 | CodeBERT 数据阻塞 | CodeBERT 数据阻塞 | CodeBERT 数据阻塞 | CodeBERT 数据阻塞 |
-| JIT-Smart | 联合小跑 / 逐行输出 | 联合数据阻塞 | 联合数据阻塞 | 联合数据阻塞 | 联合数据阻塞 | 联合数据阻塞 | 联合数据阻塞 |
+| Kamei | 提交基线（探索） | 提交基线（探索） | 提交基线（探索） | 提交基线（探索） | 提交基线（探索） | 提交基线（探索） | 提交基线（不足） |
+| DeepJIT | 未运行（无 Java 数据） | 本地迁移（探索） | 本地迁移（探索） | 作者 OpenStack 消息推理 | 本地迁移（探索） | 阻塞 | 阻塞 |
+| JITLine | JIT-Defect4J 表 / 表索引行 | 本地迁移（探索） | 本地迁移（探索） | released OpenStack 表 / 表索引行 | 本地迁移（探索） | released Qt 表 / 表索引行 | 阻塞 |
+| JIT-Fine | CodeBERT 小跑 / 注意力行 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 |
+| JIT-Smart | 联合小跑 / 逐行输出 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 |
 
-矩阵的完整机器可读结果在 `method-matrix.json`，每格分别保存 `material`、`inputContract`、`dependencies`、`realSmoke`、`authorProtocol`、`formalEvaluation`、`commitOutput`、`lineOutput`、`status` 和阻塞原因。
+矩阵的完整机器可读结果在 `method-matrix.json`，每格保存 `runId`、`smokeType`、`authorProtocol`、`migration`、`messageOnly`、`materialHashes`、`formalGate`、`lineMetricsSource`、`status` 和阻塞原因。只有带真实运行目录的格才标为已运行；所有格都因仓库数门槛未通过而 `formalEvaluation=false`。
 
 ## 为什么不能做五方法统一排名
 
 - Kamei 七语言成员来自本项目的固定仓库时间切分。
-- DeepJIT 使用作者 OpenStack 权重和测试快照，未重训作者 25 epoch。
-- JITLine 使用 JIT-Fine 固定表变体或重建的发布表，原 train/test pickle 缺失。
-- JIT-Fine/JIT-Smart 只有 CPU 真实小跑，未完成作者 50 epoch。
-- 作者行表只有文件和表内索引，本项目候选使用真实 Git 新侧行号；二者不是同一候选总体。
+- DeepJIT 作者运行在 Python OpenStack 上，代码列是占位串，作者权重只消费提交消息；Java 没有作者数据；JavaScript/TypeScript/C 的本地迁移使用本地 diff 代码，不是作者协议。
+- JITLine 使用 JIT-Fine 固定表、released OpenStack/Qt 表或本地迁移，原 train/test pickle 缺失。
+- JIT-Fine/JIT-Smart 只有 Java CPU 真实小跑，其他语言缺本地迁移数据，未完成作者 50 epoch。
+- 作者行表只有文件和表内索引，本项目候选使用真实 Git 新侧行号；二者不是同一候选总体。通用结构/关键词/文件顺序/随机分数是候选启发式，不是方法输出。
 
 因此统一报告写入 `comparison.commit.directlyComparable=false` 和 `comparison.line.directlyComparable=false`，拒绝排行榜。差异本身是可复核结果，不是待删除的空项。
 
@@ -122,21 +122,24 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 ```powershell
 ./.venv/Scripts/python.exe -m jit_baseline.cli multilang-inventory --output artifacts\multilang\inventory.json
-./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate --output artifacts\multilang\evaluation.json
+./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate `
+  --runs-root artifacts\multilang\runs `
+  --output artifacts\multilang\evaluation.json `
+  --evidence-dir ..\docs\evidence\add-multilanguage-jit-validation
 ./.venv/Scripts/python.exe -m jit_baseline.cli evaluate-line-shadow `
   --input artifacts\multilang\candidates\javascript-express.jsonl `
   --input artifacts\multilang\candidates\typescript-vue-core.jsonl `
   --output artifacts\multilang\line-shadow-evaluation.json
 ```
 
-完整候选 JSONL、模型权重、作者数据和本地缓存不进入 Git。冻结证据只提交脱敏摘要、哈希、指标、命令和验证日志。
+完整候选 JSONL、模型权重、作者数据和本地缓存不进入 Git。冻结证据只提交脱敏摘要、哈希、指标、命令和验证日志。`multilang-evaluate` 会为每个方法语言组合生成或复用 `artifacts/multilang/runs/<language>/<method>/<runId>/`，失败运行也保留。
 
 ## 真实阻塞与下一任务
 
-1. Java、C++、Go 缺少第二个满足测试正例门槛的未见仓库；Go `gin` 首批只有 1 个成熟正例。
+1. 七种语言都缺少第二个满足测试正例和仓库数门槛的 fixed 仓库；Go `cobra` 只有 1 个测试正例，`gin` 首批也只有 1 个成熟正例。
 2. JITLine 原 train/test/dict pickle 不在可用 Zenodo 记录中；需要补齐或继续明确使用命名替代版本。
-3. JIT-Fine/JIT-Smart 的 50 epoch 需要兼容的 GPU/依赖环境；当前只有 CPU 小跑。
-4. JavaScript/TypeScript 行模型的第二个未见仓库尚未全部指标通过；不得用 `vue-core` 单仓库宣称定位收益。
+3. JIT-Fine/JIT-Smart 需要本地迁移数据或兼容的 GPU/依赖环境；当前只有 Java CPU 小跑。
+4. JavaScript/TypeScript/C/Python 的本地迁移已运行，但都没有第二个 fresh-unseen 仓库；不得用单仓库宣称跨项目定位收益。
 5. `C`/`C++` 头文件需要继续显式 hint；没有 hint 的历史描述保持 `unrecorded` 或 `other`，不静默回填。
 
 ## 产品与文档
