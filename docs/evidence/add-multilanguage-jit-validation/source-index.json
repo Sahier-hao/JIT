@@ -80,5 +80,5 @@
     }
   ],
   "authorEvidence": "docs/evidence/add-author-method-reproduction/README.md",
-  "rawCandidateNote": "?? JSONL ? .gitignore ?????? SHA-256??? multilang ???????"
+  "rawCandidateNote": "原始 JSONL 被 .gitignore 忽略，仅记录 SHA-256；可由 multilang 命令重新生成。"
 }

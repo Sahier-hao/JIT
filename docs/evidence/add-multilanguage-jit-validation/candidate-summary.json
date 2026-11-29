@@ -288,5 +288,5 @@
       "sha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929"
     }
   },
-  "note": "C ? languageCandidates ?? registry hint ???reportedLanguageCandidates ????????"
+  "note": "C 的 languageCandidates 是重算口径：226,593 = 181,995 + 44,598（显式归入 C 的 .h）；reportedLanguageCandidates 保留旁车旧计数 181,995。"
 }

@@ -88,7 +88,7 @@
     },
     {
       "path": "candidate-summary.json",
-      "sha256": "1b91bbe5d5cfeedec1360309136436528e04ceff4fd50f19aa9d7d45dd7549d6"
+      "sha256": "082a4e9019acfec2ffeecbbfd306f923281539701192d9ab6c2a869c13f74e14"
     },
     {
       "path": "commit-evaluation.json",
@@ -128,11 +128,11 @@
     },
     {
       "path": "source-index.json",
-      "sha256": "c928e66fd3602394551e1e1d504b3c2bb60e147189def68bb3c1d71cadc92422"
+      "sha256": "0886d0f0c78995a8f0468e920c6a52eb2b2cfccc2412206998b3d069534ad597"
     },
     {
       "path": "status.json",
-      "sha256": "3362117e80f7356b68aa078406d2f6d5b7f399fc55affac726488607bdda000b"
+      "sha256": "75c3cdb4073e409573085809eaf4536dd00cc78165dbaef730fff6468b55512f"
     },
     {
       "path": "verification/backend-full-suite.log",
@@ -227,8 +227,8 @@
       "sha256": "57839a70675e9da263cceaadfc181f36e3a73401a8cface0b75f865b48aa0d12"
     }
   ],
-  "frozenUtc": "2026-11-28T19:31:14.486445+00:00",
+  "frozenUtc": "2026-11-29T18:34:19.821151+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "fdc10eb3fac430725874b08cfc5720c7c1580974375545b505803cdabe6b90e2",
+  "sourceRunId": "2669d3fb8437f5c6f640cb1c632530be521a1e5ea7f9ea77372ce3e5c7a4800e",
   "workspace": "docs/evidence/_run/multilanguage-jit-validation"
 }
