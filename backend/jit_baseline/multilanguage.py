@@ -14,6 +14,9 @@ from .metrics import evaluate as evaluate_metrics
 from .ml.model import fit_model, predict_risks
 from .multilang_languages import (LANGUAGE_LABELS, SUPPORTED_LANGUAGES,
                                   language_for_path)
+from .multilang_runs import (RUN_ROOT, complete_run, fail_run, load_runs,
+                             log as run_log, read_metrics, register_author_run,
+                             select_run, start_run)
 from .research.line_candidates import _commit_metrics, _score_rows
 from .splits import resolve_preset, split_records
 
@@ -194,16 +197,18 @@ def inventory(path: str | Path | None = None) -> dict:
     }
 
 
-def _commit_baseline(entry: dict) -> dict:
+def _commit_baseline(entry: dict) -> tuple[dict, list[dict]]:
     manifest_path = _manifest(entry)
     try:
         dataset = load_dataset(manifest_path)
     except BaselineError as exc:
-        return {"status": "failed", "stage": "dataset", "code": exc.code, "message": str(exc)}
+        return {"status": "failed", "stage": "dataset", "code": exc.code,
+                "message": str(exc)}, []
     try:
         split, boundaries, policy = split_records(dataset["records"], SPLIT_PRESET)
     except BaselineError as exc:
-        return {"status": "failed", "stage": "split", "code": exc.code, "message": str(exc)}
+        return {"status": "failed", "stage": "split", "code": exc.code,
+                "message": str(exc)}, []
     policy_view = {
         "id": policy["id"],
         "ratios": policy["ratios"],
@@ -216,7 +221,7 @@ def _commit_baseline(entry: dict) -> dict:
         return {"status": "failed", "stage": "evaluation",
                 "code": "TEST_SINGLE_CLASS",
                 "message": "测试分区只有单一标签，不能计算提交级排序指标",
-                "split": policy_view}
+                "split": policy_view}, []
     try:
         model = fit_model(split["train"], schema=dataset["schema"],
                           algorithm=BASELINE_METHOD)
@@ -226,23 +231,31 @@ def _commit_baseline(entry: dict) -> dict:
     except Exception as exc:
         return {"status": "failed", "stage": "training",
                 "code": getattr(exc, "code", type(exc).__name__),
-                "message": str(exc), "split": policy_view}
+                "message": str(exc), "split": policy_view}, []
+    predictions = [
+        {"commitId": record.get("id"), "label": int(record["label"]),
+         "score": float(score)}
+        for record, score in zip(test_records, risks, strict=True)
+    ]
     return {
         "status": "succeeded",
         "method": BASELINE_METHOD,
         "dataset": dataset["version"],
         "schema": dataset["schema"].name,
+        "manifestSha256": dataset["manifestSha256"],
+        "csvSha256": dataset["csvSha256"],
         "testMembers": len(test_records),
         "testPositives": sum(record["label"] for record in test_records),
         "split": policy_view,
         "metrics": metrics,
         "testPositivesGate": sum(record["label"] for record in test_records) >= 20,
-    }
+    }, predictions
 
 
-def _line_baselines(entry: dict, language: str, candidate: dict) -> dict:
+def _line_baselines(entry: dict, language: str,
+                    candidate: dict) -> tuple[dict, list[dict]]:
     if candidate.get("status") != "ready":
-        return {"status": "blocked", "reason": candidate.get("reason")}
+        return {"status": "blocked", "reason": candidate.get("reason")}, []
     path = _candidate(entry)
     rows = []
     with path.open(encoding="utf-8") as handle:
@@ -255,20 +268,35 @@ def _line_baselines(entry: dict, language: str, candidate: dict) -> dict:
             if row["language"] == language:
                 rows.append(row)
     if not rows:
-        return {"status": "blocked", "reason": "没有该语言的候选行"}
+        return {"status": "blocked", "reason": "没有该语言的候选行"}, []
     scorers = {}
-    for scorer in ("structure-v1", "keyword-v1", "file-order-v1"):
+    structure_scores = _score_rows(rows, "structure-v1")
+    scorers["structure-v1"] = _commit_metrics(rows, structure_scores)
+    for scorer in ("keyword-v1", "file-order-v1"):
         scorers[scorer] = _commit_metrics(rows, _score_rows(rows, scorer))
     for seed in RANDOM_SEEDS:
         scorers[f"random-{seed}"] = _commit_metrics(
             rows, _score_rows(rows, "random", seed=seed))
+    predictions = [
+        {
+            "commitId": row.get("commitId"),
+            "path": row.get("path"),
+            "side": row.get("side"),
+            "line": row.get("line"),
+            "score": float(structure_scores[row["id"]]),
+            "labelStatus": row.get("labelStatus"),
+        }
+        for row in rows
+    ]
     return {
         "status": "succeeded",
         "candidates": len(rows),
         "positives": sum(row.get("labelStatus") == "positive" for row in rows),
         "commitsWithPositives": scorers["structure-v1"]["commitsWithPositive"],
+        "lineMetricsSource": "candidate-heuristic-baselines",
+        "methodOutput": False,
         "scorers": scorers,
-    }
+    }, predictions
 
 
 def _author_evidence() -> dict:
@@ -291,7 +319,8 @@ def _line_shadow_evidence() -> dict:
         return {}
 
 
-def _comparison(evidence: dict, languages: dict, shadow: dict) -> dict:
+def _comparison(evidence: dict, languages: dict, shadow: dict,
+                cells: list[dict] | None = None) -> dict:
     """只描述身份和差异，不把不同成员/候选拼成排名。"""
     kamei_sources = []
     for language, item in languages.items():
@@ -315,37 +344,89 @@ def _comparison(evidence: dict, languages: dict, shadow: dict) -> dict:
             "sameMembersAsKamei": False,
         }
 
-    deepjit = evidence.get("deepjit") or {}
-    jitline = (evidence.get("jitlineBaseline") or {}).get("commit") or {}
-    jitfine = (evidence.get("jitfineSmoke") or {}).get("commit") or {}
-    jitsmart = (evidence.get("jitsmartProjectSmoke") or {}).get("commit") or {}
-    commit_methods = [
-        {"method": "kamei", "source": "local seven-language temporal test split",
-         "sameMembersAsKamei": True, "members": kamei_sources},
-        metric_group("deepjit", "author OpenStack weights + author test snapshot",
-                     deepjit.get("samples"), deepjit.get("positives")),
-        metric_group("jitline", "JIT-Fine fixed JIT-Defect4J baseline variant",
-                     jitline.get("samples"), jitline.get("positives")),
-        metric_group("jitfine", "CPU smoke split", jitfine.get("samples"),
-                     jitfine.get("positives")),
-        metric_group("jitsmart", "CPU project/cross-project smoke split",
-                     jitsmart.get("samples"), jitsmart.get("positives")),
-    ]
-    line_outputs = [
-        {"method": "kamei", "lineOutput": False, "reason": "方法只提供提交预测"},
-        {"method": "deepjit", "lineOutput": False, "reason": "方法只提供提交预测"},
-    ]
-    for name, key in (("jitline", "jitlineBaseline"), ("jitfine", "jitfineSmoke"),
-                      ("jitsmart", "jitsmartProjectSmoke")):
-        line = ((evidence.get(key) or {}).get("line")) or {}
-        line_outputs.append({
-            "method": name,
-            "lineOutput": bool(line),
-            "lineUnit": "author table index (Git line unavailable)",
-            "samples": line.get("samples"),
-            "positives": line.get("positives"),
-            "candidateIdentity": "author-table",
-        })
+    if cells is not None:
+        commit_methods = [{"method": "kamei",
+                           "source": "local seven-language temporal test split",
+                           "sameMembersAsKamei": True, "members": kamei_sources}]
+        for cell in cells:
+            if cell.get("method") == "kamei" or not cell.get("runId"):
+                continue
+            commit_methods.append({
+                "method": cell.get("method"),
+                "language": cell.get("language"),
+                "source": cell.get("datasetVariant") or cell.get("runScope"),
+                "runId": cell.get("runId"),
+                "testMembers": cell.get("testMembers"),
+                "testPositives": cell.get("testPositives"),
+                "messageOnly": bool(cell.get("messageOnly")),
+                "sameMembersAsKamei": False,
+            })
+        line_outputs = [
+            {"method": "kamei", "lineOutput": False, "reason": "方法只提供提交预测"},
+            {"method": "deepjit", "lineOutput": False, "reason": "方法只提供提交预测"},
+        ]
+        for cell in cells:
+            line = cell.get("authorLineMetrics")
+            if not line:
+                continue
+            line_outputs.append({
+                "method": cell.get("method"),
+                "language": cell.get("language"),
+                "lineOutput": True,
+                "lineMetricsSource": "method-output",
+                "methodOutput": True,
+                "lineUnit": "author-table-index",
+                "gitLine": None,
+                "samples": line.get("samples"),
+                "positives": line.get("positives"),
+                "candidateIdentity": "author-table",
+                "runId": cell.get("runId"),
+            })
+        for language, item in languages.items():
+            for baseline in item.get("lineBaselines") or []:
+                line_outputs.append({
+                    "method": "candidate-heuristic",
+                    "language": language,
+                    "lineOutput": True,
+                    "lineMetricsSource": "candidate-heuristic-baselines",
+                    "methodOutput": False,
+                    "samples": baseline.get("candidates"),
+                    "positives": baseline.get("positives"),
+                    "candidateIdentity": "introduced-added-lines-v1",
+                    "runId": baseline.get("runId"),
+                })
+    else:
+        deepjit = evidence.get("deepjit") or {}
+        jitline = (evidence.get("jitlineBaseline") or {}).get("commit") or {}
+        jitfine = (evidence.get("jitfineSmoke") or {}).get("commit") or {}
+        jitsmart = (evidence.get("jitsmartProjectSmoke") or {}).get("commit") or {}
+        commit_methods = [
+            {"method": "kamei", "source": "local seven-language temporal test split",
+             "sameMembersAsKamei": True, "members": kamei_sources},
+            metric_group("deepjit", "author OpenStack weights + author test snapshot",
+                         deepjit.get("samples"), deepjit.get("positives")),
+            metric_group("jitline", "JIT-Fine fixed JIT-Defect4J baseline variant",
+                         jitline.get("samples"), jitline.get("positives")),
+            metric_group("jitfine", "CPU smoke split", jitfine.get("samples"),
+                         jitfine.get("positives")),
+            metric_group("jitsmart", "CPU project/cross-project smoke split",
+                         jitsmart.get("samples"), jitsmart.get("positives")),
+        ]
+        line_outputs = [
+            {"method": "kamei", "lineOutput": False, "reason": "方法只提供提交预测"},
+            {"method": "deepjit", "lineOutput": False, "reason": "方法只提供提交预测"},
+        ]
+        for name, key in (("jitline", "jitlineBaseline"), ("jitfine", "jitfineSmoke"),
+                          ("jitsmart", "jitsmartProjectSmoke")):
+            line = ((evidence.get(key) or {}).get("line")) or {}
+            line_outputs.append({
+                "method": name,
+                "lineOutput": bool(line),
+                "lineUnit": "author table index (Git line unavailable)",
+                "samples": line.get("samples"),
+                "positives": line.get("positives"),
+                "candidateIdentity": "author-table",
+            })
     if shadow:
         for entry in shadow.get("inputs") or []:
             line_outputs.append({
@@ -362,13 +443,14 @@ def _comparison(evidence: dict, languages: dict, shadow: dict) -> dict:
         "commit": {
             "directlyComparable": False,
             "reason": "Kamei 使用本项目七语言时间测试成员；其他方法使用作者 OpenStack、"
-                      "JIT-Defect4J 表或 CPU 小样本，成员、标签和候选总体均不同。",
+                      "JIT-Defect4J 表、released 表或本地迁移切分，成员、标签和候选总体均不同。",
             "methods": commit_methods,
             "differences": [
                 "Kamei 七个语言分别使用本地固定 revision 与 temporal-70-15-15 测试成员。",
-                "DeepJIT 使用作者 OpenStack 权重与作者测试快照，未重训 25 epoch。",
-                "JITLine 使用 JIT-Fine 固定表变体；作者 train/test pickle 缺失。",
+                "DeepJIT 使用作者 OpenStack 权重与作者测试快照；代码列是占位串，只消费消息。",
+                "JITLine 使用 JIT-Fine 固定表、released OpenStack/Qt 表或本地 adapter，原 pickle 缺失。",
                 "JIT-Fine/JIT-Smart 只有 CPU 真实小跑，未完成作者 50 epoch 协议。",
+                "本地 adapter 使用本项目数据训练，结果是迁移版本，不是作者协议复现。",
                 "这些差异足以拒绝跨方法统一排名，不能把任意最高分写成最佳方法。",
             ],
         },
@@ -380,6 +462,7 @@ def _comparison(evidence: dict, languages: dict, shadow: dict) -> dict:
             "frozenModelGate": (shadow.get("summary") or {}),
             "differences": [
                 "JITLine/JIT-Fine/JIT-Smart 行单位是作者表索引，不能冒充真实 Git 行号。",
+                "候选结构/关键词/文件顺序/随机分数是启发式基线，不是任何方法输出。",
                 "当前冻结行模型覆盖 express/vue-core 的完整 diff 候选，未覆盖 Java/C/C++/Go/Python。",
                 "未观测 SZZ 行不是已证实无缺陷行；没有共同可评分集合时不计算统一 Recall@K。",
             ],
@@ -387,143 +470,12 @@ def _comparison(evidence: dict, languages: dict, shadow: dict) -> dict:
     }
 
 
-def _method_cell(method: str, language: str, dataset: dict, commit: dict,
-                 line: dict, evidence: dict) -> dict:
-    is_java = language == "java"
-    common = {
-        "method": method,
-        "language": language,
-        "material": dataset.get("status") == "ready",
-        "inputContract": False,
-        "dependencies": False,
-        "realSmoke": False,
-        "authorProtocol": False,
-        "formalEvaluation": False,
-        "commitOutput": False,
-        "lineOutput": False,
-        "blocker": None,
-        "lineBlocker": None,
-    }
-    if method == "kamei":
-        common.update({
-            "inputContract": dataset.get("status") == "ready",
-            "dependencies": commit.get("status") == "succeeded",
-            "realSmoke": commit.get("status") == "succeeded",
-            "commitOutput": commit.get("status") == "succeeded",
-            "formalEvaluation": bool(commit.get("status") == "succeeded"
-                                     and commit.get("testPositivesGate")),
-            "blocker": None if commit.get("status") == "succeeded"
-                       else commit.get("message") or commit.get("reason"),
-            "lineBlocker": "方法只提供提交预测",
-        })
-        return common
-    if is_java:
-        common["inputContract"] = True
-        common["dependencies"] = True
-        common["realSmoke"] = True
-        common["authorProtocol"] = method == "deepjit"
-        common["commitOutput"] = True
-        common["lineOutput"] = method in ("jitline", "jitfine", "jitsmart")
-        if method == "jitline":
-            common["blocker"] = "作者 train/test pickle 缺失；使用 JIT-Fine 固定数据替代"
-        elif method in ("jitfine", "jitsmart"):
-            common["blocker"] = "CPU 无 GPU；仅真实小跑，50 epoch 未完成"
-        elif method == "deepjit":
-            common["blocker"] = "作者权重推理完成；25 epoch 训练未复跑"
-        else:
-            common["blocker"] = None
-        if not common["lineOutput"]:
-            common["lineBlocker"] = "方法只提供提交预测"
-    else:
-        common["blocker"] = f"没有 {LANGUAGE_LABELS[language]} 兼容的已迁移方法输入/编码器/权重"
-        if method == "jitline":
-            common["blocker"] = f"没有 {LANGUAGE_LABELS[language]} 兼容的词袋与行标签输入"
-        elif method == "deepjit":
-            common["blocker"] = f"没有 {LANGUAGE_LABELS[language]} 兼容的 DeepJIT 词典与权重"
-        elif method in ("jitfine", "jitsmart"):
-            common["blocker"] = f"没有 {LANGUAGE_LABELS[language]} 兼容的 CodeBERT 微调数据/产物"
-        common["lineBlocker"] = common["blocker"]
-    if not common["material"]:
-        common["status"] = "material-blocked"
-    elif not common["inputContract"]:
-        common["status"] = "input-blocked"
-    elif not common["dependencies"]:
-        common["status"] = "dependency-blocked"
-    elif common["formalEvaluation"]:
-        common["status"] = "formal-evaluation"
-    elif common["authorProtocol"]:
-        common["status"] = "author-protocol-only"
-    elif common["realSmoke"]:
-        common["status"] = "smoke-run-only"
-    else:
-        common["status"] = "implemented-not-run"
-    return common
-
-
-def evaluate_registry(path: str | Path | None = None, output: str | Path | None = None) -> dict:
-    registry = load_registry(path)
-    inv = inventory(path)
-    evidence = _author_evidence()
-    shadow = _line_shadow_evidence()
-    languages = {}
-    cells = []
-    for language in SUPPORTED_LANGUAGES:
-        entries = inv["languages"][language]["entries"]
-        commits = []
-        lines = []
-        for entry, dataset in zip(registry["languages"][language]["entries"], entries,
-                                  strict=True):
-            commits.append(_commit_baseline(entry))
-            lines.append(_line_baselines(entry, language, dataset["candidate"]))
-        languages[language] = {
-            "label": LANGUAGE_LABELS[language],
-            "datasets": entries,
-            "commitBaseline": commits,
-            "lineBaselines": lines,
-            "singleRepository": len(entries) == 1,
-            "formalRepositoryGate": len(entries) >= registry["gates"]["minimumRepositoriesForGeneralization"],
-        }
-        for method in ("kamei", "deepjit", "jitline", "jitfine", "jitsmart"):
-            dataset = entries[0]
-            cell = _method_cell(method, language, dataset, commits[0], lines[0], evidence)
-            if method == "kamei" and commits[0].get("status") == "succeeded":
-                cell["metrics"] = commits[0].get("metrics")
-            if method in ("jitline", "jitfine", "jitsmart") and language == "java":
-                cell["lineMetrics"] = lines[0] if lines else None
-            cells.append(cell)
-    report = {
-        "schema": "multilanguage-jit-evaluation-v1",
-        "generatedUtc": datetime.now(timezone.utc).isoformat(),
-        "registry": str(Path(path).resolve()) if path else str(REGISTRY),
-        "gates": registry["gates"],
-        "inventory": inv,
-        "languages": languages,
-        "methodMatrix": cells,
-        "methodMatrixShape": {"methods": 5, "languages": 7, "cells": len(cells)},
-        "comparison": _comparison(evidence, languages, shadow),
-        "summary": {
-            "languagesWithData": sum(item["status"] == "ready" for item in inv["languages"].values()),
-            "languagesWithCommitBaseline": sum(
-                any(entry.get("status") == "succeeded" for entry in item["commitBaseline"])
-                for item in languages.values()),
-            "languagesWithLineBaseline": sum(
-                any(entry.get("status") == "succeeded" for entry in item["lineBaselines"])
-                for item in languages.values()),
-            "cellsRun": sum(cell.get("realSmoke") for cell in cells),
-            "cellsBlocked": sum(not cell.get("inputContract") for cell in cells),
-        },
-        "limitations": [
-            "提交级和行级指标只在各语言仓库内部形成；不同语言不排名。",
-            "所有语言当前都只有一个有效仓库，不能声明未见仓库泛化。",
-            "Kamei 结果只是统一表格基线，不是 Kamei 作者原论文复现。",
-            "深度/行级作者方法只在 Java 作者输入上有真实小跑；其他语言是明确阻塞。",
-            "Go cobra 仅 11 个成熟正例，即使运行成功也只能视为探索性。",
-            "C/C++ .h 文件按 registry languageHint 归属；旧描述未记录语言时明确显示。",
-        ],
-    }
-    if output is not None:
-        target = Path(output)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                          encoding="utf-8")
-    return report
+def evaluate_registry(path: str | Path | None = None,
+                      output: str | Path | None = None,
+                      runs_root: str | Path | None = None,
+                      *, resume: bool = True) -> dict:
+    """从真实运行目录派生矩阵；运行目录契约见 `multilang_matrix`。"""
+    from .multilang_matrix import evaluate_with_runs
+    return evaluate_with_runs(path, output,
+                              runs_root=Path(runs_root) if runs_root else None,
+                              resume=resume)

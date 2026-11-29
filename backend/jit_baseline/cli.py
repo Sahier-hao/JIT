@@ -69,6 +69,13 @@ def main():
     multilang_evaluate = commands.add_parser("multilang-evaluate",
                                              help="Evaluate available seven-language baselines")
     multilang_evaluate.add_argument("--registry", type=Path, default=None)
+    multilang_evaluate.add_argument("--runs-root", type=Path, default=None,
+                                    help="运行产物根目录；默认 backend/artifacts/multilang/runs")
+    multilang_evaluate.add_argument("--evidence-dir", type=Path, default=None,
+                                    help="同时导出 method-matrix/status 等证据文件到该目录")
+    multilang_evaluate.add_argument("--no-resume", action="store_false",
+                                    dest="resume", default=True,
+                                    help="不复用已完成运行；遇到非空运行目录时报错")
     multilang_evaluate.add_argument("--output", type=Path, required=True)
     run = commands.add_parser("run")
     run.add_argument("--output", type=Path, default=DEFAULT_RUN)
@@ -779,7 +786,12 @@ def main():
                 write_json(args.output, result)
         elif args.command == "multilang-evaluate":
             from .multilanguage import evaluate_registry
-            result = evaluate_registry(args.registry, args.output)
+            result = evaluate_registry(args.registry, args.output,
+                                       runs_root=args.runs_root,
+                                       resume=args.resume)
+            if args.evidence_dir is not None:
+                from .multilang_evidence import export_evidence
+                export_evidence(result, args.evidence_dir)
         else:
             import uvicorn
             uvicorn.run("jit_baseline.api:app", host="127.0.0.1", port=args.port, workers=1)

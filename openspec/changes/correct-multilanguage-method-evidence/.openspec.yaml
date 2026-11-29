@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-11-30
+goal: 让 35 格方法矩阵由真实运行产物派生，纠正 DeepJIT 与 JITLine 的语言/数据语义，统一行级指标来源与四道门槛，并让失败可续跑。

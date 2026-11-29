@@ -1,162 +1,203 @@
 {
-  "schema": "multilanguage-comparison-evidence-v1",
   "comparison": {
     "commit": {
-      "directlyComparable": false,
-      "reason": "Kamei 使用本项目七语言时间测试成员；其他方法使用作者 OpenStack、JIT-Defect4J 表或 CPU 小样本，成员、标签和候选总体均不同。",
-      "methods": [
-        {
-          "method": "kamei",
-          "source": "local seven-language temporal test split",
-          "sameMembersAsKamei": true,
-          "members": [
-            {
-              "language": "java",
-              "dataset": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
-              "testMembers": 435,
-              "testPositives": 17,
-              "memberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685"
-            },
-            {
-              "language": "javascript",
-              "dataset": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
-              "testMembers": 817,
-              "testPositives": 78,
-              "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570"
-            },
-            {
-              "language": "typescript",
-              "dataset": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
-              "testMembers": 435,
-              "testPositives": 68,
-              "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10"
-            },
-            {
-              "language": "python",
-              "dataset": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
-              "testMembers": 833,
-              "testPositives": 83,
-              "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d"
-            },
-            {
-              "language": "c",
-              "dataset": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
-              "testMembers": 352,
-              "testPositives": 68,
-              "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9"
-            },
-            {
-              "language": "cpp",
-              "dataset": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
-              "testMembers": 114,
-              "testPositives": 7,
-              "memberSha256": "998de47434e205412beda2110612c351edf6c0381f94b1ce2de244dbd96bf4e3"
-            },
-            {
-              "language": "go",
-              "dataset": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
-              "testMembers": 26,
-              "testPositives": 1,
-              "memberSha256": "48a7ea1d2b7e89ecbd16af8648dc5d6c9fe16c7facfc533a61e87dd5528ef02a"
-            }
-          ]
-        },
-        {
-          "method": "deepjit",
-          "source": "author OpenStack weights + author test snapshot",
-          "testMembers": 1331,
-          "testPositives": 163,
-          "sameMembersAsKamei": false
-        },
-        {
-          "method": "jitline",
-          "source": "JIT-Fine fixed JIT-Defect4J baseline variant",
-          "testMembers": 5480,
-          "testPositives": 475,
-          "sameMembersAsKamei": false
-        },
-        {
-          "method": "jitfine",
-          "source": "CPU smoke split",
-          "testMembers": 16,
-          "testPositives": 8,
-          "sameMembersAsKamei": false
-        },
-        {
-          "method": "jitsmart",
-          "source": "CPU project/cross-project smoke split",
-          "testMembers": 4,
-          "testPositives": 2,
-          "sameMembersAsKamei": false
-        }
-      ],
       "differences": [
         "Kamei 七个语言分别使用本地固定 revision 与 temporal-70-15-15 测试成员。",
-        "DeepJIT 使用作者 OpenStack 权重与作者测试快照，未重训 25 epoch。",
-        "JITLine 使用 JIT-Fine 固定表变体；作者 train/test pickle 缺失。",
+        "DeepJIT 使用作者 OpenStack 权重与作者测试快照；代码列是占位串，只消费消息。",
+        "JITLine 使用 JIT-Fine 固定表、released OpenStack/Qt 表或本地 adapter，原 pickle 缺失。",
         "JIT-Fine/JIT-Smart 只有 CPU 真实小跑，未完成作者 50 epoch 协议。",
+        "本地 adapter 使用本项目数据训练，结果是迁移版本，不是作者协议复现。",
         "这些差异足以拒绝跨方法统一排名，不能把任意最高分写成最佳方法。"
-      ]
-    },
-    "line": {
+      ],
       "directlyComparable": false,
-      "reason": "作者行表只有文件和表内索引；本项目候选使用真实 Git 新侧行号。二者不是同一候选总体，且当前冻结行模型只支持 JavaScript/TypeScript。",
       "methods": [
         {
+          "members": [
+            {
+              "dataset": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+              "language": "java",
+              "memberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685",
+              "testMembers": 435,
+              "testPositives": 17
+            },
+            {
+              "dataset": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+              "language": "javascript",
+              "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
+              "testMembers": 817,
+              "testPositives": 78
+            },
+            {
+              "dataset": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+              "language": "typescript",
+              "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
+              "testMembers": 435,
+              "testPositives": 68
+            },
+            {
+              "dataset": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+              "language": "python",
+              "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d",
+              "testMembers": 833,
+              "testPositives": 83
+            },
+            {
+              "dataset": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+              "language": "c",
+              "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
+              "testMembers": 352,
+              "testPositives": 68
+            },
+            {
+              "dataset": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+              "language": "cpp",
+              "memberSha256": "998de47434e205412beda2110612c351edf6c0381f94b1ce2de244dbd96bf4e3",
+              "testMembers": 114,
+              "testPositives": 7
+            },
+            {
+              "dataset": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+              "language": "go",
+              "memberSha256": "48a7ea1d2b7e89ecbd16af8648dc5d6c9fe16c7facfc533a61e87dd5528ef02a",
+              "testMembers": 26,
+              "testPositives": 1
+            }
+          ],
           "method": "kamei",
-          "lineOutput": false,
-          "reason": "方法只提供提交预测"
+          "sameMembersAsKamei": true,
+          "source": "local seven-language temporal test split"
         },
         {
-          "method": "deepjit",
-          "lineOutput": false,
-          "reason": "方法只提供提交预测"
-        },
-        {
+          "language": "java",
+          "messageOnly": false,
           "method": "jitline",
-          "lineOutput": true,
-          "lineUnit": "author table index (Git line unavailable)",
-          "samples": 594,
-          "positives": 92,
-          "candidateIdentity": "author-table"
+          "runId": "5435accd2d70d1e078be",
+          "sameMembersAsKamei": false,
+          "source": "jitfine-baseline",
+          "testMembers": 5480,
+          "testPositives": 475
         },
         {
+          "language": "java",
+          "messageOnly": false,
           "method": "jitfine",
-          "lineOutput": true,
-          "lineUnit": "author table index (Git line unavailable)",
-          "samples": 93,
-          "positives": 6,
-          "candidateIdentity": "author-table"
+          "runId": "75ffa3b1528d2333df0c",
+          "sameMembersAsKamei": false,
+          "source": "jit-defect4j-author-input",
+          "testMembers": 16,
+          "testPositives": 8
         },
         {
+          "language": "java",
+          "messageOnly": false,
           "method": "jitsmart",
-          "lineOutput": true,
-          "lineUnit": "author table index (Git line unavailable)",
-          "samples": 121,
-          "positives": 3,
-          "candidateIdentity": "author-table"
+          "runId": "cfb16b9334a64a6ae37f",
+          "sameMembersAsKamei": false,
+          "source": "jit-defect4j-author-input",
+          "testMembers": 4,
+          "testPositives": 2
         },
         {
-          "method": "frozen-line-research-model",
-          "lineOutput": true,
-          "repo": "kamei14-git-v2-express",
-          "candidateSha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852",
-          "samples": 28315,
-          "positives": 3562,
-          "candidateIdentity": "introduced-added-lines-v1",
-          "thresholdEligible": true
+          "language": "javascript",
+          "messageOnly": false,
+          "method": "deepjit",
+          "runId": "73baef7ea3439ae864c7",
+          "sameMembersAsKamei": false,
+          "source": "local-kamei14-git-v2",
+          "testMembers": 817,
+          "testPositives": 78
         },
         {
-          "method": "frozen-line-research-model",
-          "lineOutput": true,
-          "repo": "kamei14-git-v2-vue-core",
-          "candidateSha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929",
-          "samples": 103703,
-          "positives": 6131,
-          "candidateIdentity": "introduced-added-lines-v1",
-          "thresholdEligible": true
+          "language": "javascript",
+          "messageOnly": false,
+          "method": "jitline",
+          "runId": "2034a5afb222ecfd4cc9",
+          "sameMembersAsKamei": false,
+          "source": "local-kamei14-git-v2",
+          "testMembers": 817,
+          "testPositives": 78
+        },
+        {
+          "language": "typescript",
+          "messageOnly": false,
+          "method": "deepjit",
+          "runId": "eb015123e7427b161387",
+          "sameMembersAsKamei": false,
+          "source": "local-kamei14-git-v2",
+          "testMembers": 435,
+          "testPositives": 68
+        },
+        {
+          "language": "typescript",
+          "messageOnly": false,
+          "method": "jitline",
+          "runId": "a26a05b6378a9da12633",
+          "sameMembersAsKamei": false,
+          "source": "local-kamei14-git-v2",
+          "testMembers": 435,
+          "testPositives": 68
+        },
+        {
+          "language": "python",
+          "messageOnly": true,
+          "method": "deepjit",
+          "runId": "9acc00358581855b8165",
+          "sameMembersAsKamei": false,
+          "source": "openstack-author",
+          "testMembers": 1331,
+          "testPositives": 163
+        },
+        {
+          "language": "python",
+          "messageOnly": false,
+          "method": "jitline",
+          "runId": "d64f0b8e1d14b538199e",
+          "sameMembersAsKamei": false,
+          "source": "released-openstack",
+          "testMembers": 5371,
+          "testPositives": 500
+        },
+        {
+          "language": "c",
+          "messageOnly": false,
+          "method": "deepjit",
+          "runId": "fbab1142e4b43452fbd2",
+          "sameMembersAsKamei": false,
+          "source": "local-kamei14-git-v2",
+          "testMembers": 352,
+          "testPositives": 68
+        },
+        {
+          "language": "c",
+          "messageOnly": false,
+          "method": "jitline",
+          "runId": "925e6e5e678c4eef4486",
+          "sameMembersAsKamei": false,
+          "source": "local-kamei14-git-v2",
+          "testMembers": 352,
+          "testPositives": 68
+        },
+        {
+          "language": "cpp",
+          "messageOnly": false,
+          "method": "jitline",
+          "runId": "1a0d2e322d518562595b",
+          "sameMembersAsKamei": false,
+          "source": "released-qt",
+          "testMembers": 6431,
+          "testPositives": 236
         }
       ],
+      "reason": "Kamei 使用本项目七语言时间测试成员；其他方法使用作者 OpenStack、JIT-Defect4J 表、released 表或本地迁移切分，成员、标签和候选总体均不同。"
+    },
+    "line": {
+      "differences": [
+        "JITLine/JIT-Fine/JIT-Smart 行单位是作者表索引，不能冒充真实 Git 行号。",
+        "候选结构/关键词/文件顺序/随机分数是启发式基线，不是任何方法输出。",
+        "当前冻结行模型覆盖 express/vue-core 的完整 diff 候选，未覆盖 Java/C/C++/Go/Python。",
+        "未观测 SZZ 行不是已证实无缺陷行；没有共同可评分集合时不计算统一 Recall@K。"
+      ],
+      "directlyComparable": false,
       "frozenModelGate": {
         "applicableRepos": 2,
         "conclusion": "未通过门槛：不足两个适用仓库在全部指标上稳定优于随机与文件顺序基线，保留研究预览，不接入 A3",
@@ -172,11 +213,182 @@
         ],
         "unseenEligibleRepos": 2
       },
-      "differences": [
-        "JITLine/JIT-Fine/JIT-Smart 行单位是作者表索引，不能冒充真实 Git 行号。",
-        "当前冻结行模型覆盖 express/vue-core 的完整 diff 候选，未覆盖 Java/C/C++/Go/Python。",
-        "未观测 SZZ 行不是已证实无缺陷行；没有共同可评分集合时不计算统一 Recall@K。"
-      ]
+      "methods": [
+        {
+          "lineOutput": false,
+          "method": "kamei",
+          "reason": "方法只提供提交预测"
+        },
+        {
+          "lineOutput": false,
+          "method": "deepjit",
+          "reason": "方法只提供提交预测"
+        },
+        {
+          "candidateIdentity": "author-table",
+          "gitLine": null,
+          "language": "java",
+          "lineMetricsSource": "method-output",
+          "lineOutput": true,
+          "lineUnit": "author-table-index",
+          "method": "jitline",
+          "methodOutput": true,
+          "positives": 92,
+          "runId": "5435accd2d70d1e078be",
+          "samples": 594
+        },
+        {
+          "candidateIdentity": "author-table",
+          "gitLine": null,
+          "language": "java",
+          "lineMetricsSource": "method-output",
+          "lineOutput": true,
+          "lineUnit": "author-table-index",
+          "method": "jitfine",
+          "methodOutput": true,
+          "positives": 6,
+          "runId": "75ffa3b1528d2333df0c",
+          "samples": 93
+        },
+        {
+          "candidateIdentity": "author-table",
+          "gitLine": null,
+          "language": "java",
+          "lineMetricsSource": "method-output",
+          "lineOutput": true,
+          "lineUnit": "author-table-index",
+          "method": "jitsmart",
+          "methodOutput": true,
+          "positives": 17,
+          "runId": "cfb16b9334a64a6ae37f",
+          "samples": 187
+        },
+        {
+          "candidateIdentity": "author-table",
+          "gitLine": null,
+          "language": "python",
+          "lineMetricsSource": "method-output",
+          "lineOutput": true,
+          "lineUnit": "author-table-index",
+          "method": "jitline",
+          "methodOutput": true,
+          "positives": 18,
+          "runId": "d64f0b8e1d14b538199e",
+          "samples": 61
+        },
+        {
+          "candidateIdentity": "author-table",
+          "gitLine": null,
+          "language": "cpp",
+          "lineMetricsSource": "method-output",
+          "lineOutput": true,
+          "lineUnit": "author-table-index",
+          "method": "jitline",
+          "methodOutput": true,
+          "positives": 2054,
+          "runId": "1a0d2e322d518562595b",
+          "samples": 3998
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "java",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 731,
+          "runId": "723c35993504c20c477c",
+          "samples": 76290
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "javascript",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 3562,
+          "runId": "134f1dd249abe7096e63",
+          "samples": 28315
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "typescript",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 5835,
+          "runId": "26a617705fc54d972c09",
+          "samples": 99934
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "python",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 7620,
+          "runId": "b037aa3cd5b7ccb206ef",
+          "samples": 105955
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "c",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 6712,
+          "runId": "48d201a3aba6a1016986",
+          "samples": 226593
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "cpp",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 122,
+          "runId": "67322e0202fe2e72af3c",
+          "samples": 10939
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "language": "go",
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "lineOutput": true,
+          "method": "candidate-heuristic",
+          "methodOutput": false,
+          "positives": 39,
+          "runId": "48f8aa4109124892abc8",
+          "samples": 4243
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "candidateSha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852",
+          "lineOutput": true,
+          "method": "frozen-line-research-model",
+          "positives": 3562,
+          "repo": "kamei14-git-v2-express",
+          "samples": 28315,
+          "thresholdEligible": true
+        },
+        {
+          "candidateIdentity": "introduced-added-lines-v1",
+          "candidateSha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929",
+          "lineOutput": true,
+          "method": "frozen-line-research-model",
+          "positives": 6131,
+          "repo": "kamei14-git-v2-vue-core",
+          "samples": 103703,
+          "thresholdEligible": true
+        }
+      ],
+      "reason": "作者行表只有文件和表内索引；本项目候选使用真实 Git 新侧行号。二者不是同一候选总体，且当前冻结行模型只支持 JavaScript/TypeScript。"
     }
-  }
+  },
+  "schema": "multilanguage-comparison-evidence-v1"
 }

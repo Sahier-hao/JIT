@@ -322,7 +322,7 @@
     },
     {
       "path": "status.json",
-      "sha256": "8af8a4d6a8ad9f8eee9a500dbd0a2e38a6310734b35d4d3b0575cf3be3f5e136"
+      "sha256": "42d892d9385887025e894fe9eaa8c6744609792c9ced9e192c0fba5609da69bd"
     },
     {
       "path": "v3-pydantic/dataset-manifest.json",
@@ -357,8 +357,8 @@
       "sha256": "87b0e646ca355b16c002b350e22136df6199b12b8181d92f2341a563ee14272b"
     }
   ],
-  "frozenUtc": "2026-11-29T18:34:09.019510+00:00",
+  "frozenUtc": "2026-11-29T19:33:40.020894+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "6928a7afbf6be955be5a38c308bcb588f13551e00106f312326f07476aeb6570",
+  "sourceRunId": "08ef47b08e574685e216e2d15afd14f8ae1d675f3a8ab30077d59bba7a9aa609",
   "workspace": "docs/evidence/_run/author-repro-20261128"
 }
