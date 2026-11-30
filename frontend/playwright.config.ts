@@ -26,6 +26,8 @@ const dedicatedSpecs = [
   '**/pr-account-continuation.spec.ts',
   '**/shadcn-workspaces.spec.ts',
   '**/prediction-workflows.spec.ts',
+  '**/guided-model-review-evidence.spec.ts',
+  '**/training-model-evaluation.spec.ts',
 ]
 
 export default defineConfig({

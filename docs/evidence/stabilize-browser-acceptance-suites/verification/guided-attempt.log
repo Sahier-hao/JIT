@@ -1,0 +1,257 @@
+
+> jit-review-workbench@0.0.0 test:e2e:guided-evidence
+> playwright test --config playwright.regression-pr.config.ts --project=guided-evidence
+
+[WebServer] INFO:     Started server process [24800]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18860 (Press CTRL+C to quit)
+
+Running 1 test using 1 worker
+
+[WebServer] INFO jit.catalog operation=POST requestId=ecfd40a6-f5d6-474b-9012-a37d61b0bd89 status=201 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=POST requestId=818279a4-a9b4-409e-ab28-39f9050c4a57 status=201 modelId=None runId=None batchId=guided-evidence-2012-10-12_2012-10-12
+[WebServer] INFO jit.catalog operation=GET requestId=09236557-ba4c-4182-a64e-f9cea9106c92 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=06954c73-43bd-4cc7-b74c-e6e1aa94f7ac status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9719bd7d-fc51-430e-9085-9d05f245c1c4 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=689c811b-59c0-4030-865f-6345a94f271b status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c674e83f-c543-4501-8cb8-4ef95321a14d status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=499629f4-9064-4990-8574-69b12b36d3fe status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ec9e8df3-cefc-42a2-b037-45b3f4166220 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b6d65876-4aab-492d-ab0a-7b652a598ce3 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4a8ae705-9a9d-4b70-8658-b8268d59166b status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=5010324c-2e50-46cc-84a8-f78d01101648 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=617ccd50-0045-4c2c-a440-140c47c7bd31 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f4fa2d22-6c41-429b-b401-b5ccde94b656 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dd1e22aa-b957-41ae-8cf8-bbf695af179a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d5d97985-5ede-4bd8-96f5-c7ef3d64b262 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=738e43ef-8c0a-47bc-9bae-abbc62561ff4 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=cb772e1f-b286-41cc-b4b6-00f05bec829e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4a04e87c-f3ce-4f20-b9b5-ce0ec3951283 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6141200b-de03-42ba-b722-71f4de4a7f30 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=15f7d0ae-e3cf-4cf2-9229-4c8bdfdb2dc4 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=50796bb1-2ed3-4541-8d17-3deb2a689ffe status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=722aac00-3c9b-4d76-994b-c9c386b9aa2f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1996ccbe-e372-42e5-9879-3d3e40cfb885 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d3451611-b0a0-4e7d-9e2e-968676347e0d status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dec0ec8a-9035-4399-bd79-425ab39f402c status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=be599691-e7ec-4029-b939-9a3badc98dbf status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=204461c1-8d13-415a-83fe-36613761a5f7 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ea5fe0f7-0b7b-4dc9-859c-8102bb516676 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b2fdf7a5-a99c-4651-b55c-8318038ce603 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=76d1db15-ed56-4bea-b562-f4e6cedf1ff0 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d2b5400b-bd3b-4588-aaa7-4da8fdf8de23 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=5244a948-2987-4798-ab4f-2bb464d95378 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e72dffab-1fb3-405d-ac3e-a66010c3a01f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4183dd95-2e85-4ff6-927e-4b3469062ee9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d6270282-b60a-4b23-ae72-8da757085a75 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=eab113a2-51d7-4ec8-bde6-4a495d5cfb47 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=612fe0e4-a357-4950-bab5-606867a765cd status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=7d8f9960-2afe-4f3a-98d4-d55440f0e179 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ad4446d7-f83d-4aed-a50d-8131b62e0fc6 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=db455146-76df-43b6-b4a2-a1eff2e4ff36 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=216ca7fd-8373-4bc8-a7e8-c102550c1d4f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e5090b4b-e2d0-4422-b9f0-5339b7cc5f45 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e4efab78-350f-4010-9f34-c8a37cc7880a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=POST requestId=4f5e36d4-2ae7-4ea7-83a4-a95244879b74 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=7deafae8-db52-4814-add8-e281a8d50786 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=cda7a69e-a258-48aa-b3c6-db40b47cee32 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d1fac19a-0dd5-47c0-bf1b-13e8af6d7534 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f3d26180-d777-4047-9858-b99c03615634 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ebfd1e39-f638-4e0e-88cc-ce0f883aacc3 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f93b9687-41b9-48ac-ba98-97d7f9e71653 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=93153b33-c165-4126-b177-f35d1da55a9e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=15bbb755-38bc-4c09-ac36-bfa81fa165b9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1a6378c8-053c-42bb-b53a-8487cfb20379 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=7164d427-8529-4242-b910-62f268836c6e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=99bd27ab-67e8-47d4-b896-76dcc131335f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e9f8c800-a3b6-4834-8ac5-241ea17ef8b4 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9a838c35-d11d-420c-a8b2-b8f81718caac status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e88e6190-36bf-426c-81fd-3ec175838bfd status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=985281df-fdf5-416e-974b-c462cc1629d9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=576022da-760b-454f-811e-0fee2c53820f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=edb3b75a-54c6-41b5-bb73-ccc2b0135ac9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=bfadf81a-ef4d-4f39-8b91-e94398d889ac status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ac6313fd-4273-47af-a8e9-912b8fdb395b status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=43b38f37-9e60-4ff6-8f0a-827f273b82f6 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b5d5f500-4814-456d-bd6d-cf51faa8b8c2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=5ee18918-eeb8-4a6f-8e98-ef6cd4a68fc9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f6752d6b-da40-4137-940a-9dff52172070 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=00430c72-a7aa-4c94-8d44-8e623afb0fe9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6f57359f-b176-47c8-9d80-cc2b7e76541a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=232c1bed-11f0-4cfb-8c06-948cc4ddee0f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=18fb9b6d-5318-436c-9db4-69caaacfd6eb status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=564b55fb-f9b1-400b-9e34-adb0efea3173 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dacd4689-e3e1-4709-8f64-d3b0bde45f6d status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=5bb652f6-9ea9-43be-b0ad-30e3183fa63d status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=acd4a354-4471-48ed-a832-0d453c7964ab status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d1f75507-4e85-4968-8268-1288a2cdc26e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=067cca7f-74f8-4663-9073-32477b7a0fbf status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1fca1c43-6b03-4916-a470-6e8b7d2e3f30 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=64d0e405-9dac-4a78-8d91-9200ef2fb1a5 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=827f8a32-e0ac-4316-967d-e4a24437924a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=de22d973-f64e-4303-99c1-34fb39e0ca02 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=7d6a8180-be0a-47ea-a112-6260cb1e75b9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=223bef56-5760-4c9e-abd7-e8ce50c54d7b status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2d6c2983-42a6-4d51-84d0-5d07dc97ea51 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f64c5830-fab4-46b1-9086-8e436d5f5091 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f759550d-c46e-4c3f-b27d-46ab76c3e6cb status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6a98debe-6e8f-4f3a-b7a7-72e1e9526ef2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ac794d5c-a8e2-45eb-958f-dd89f5f2e6a1 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=360fa567-4d9a-4996-9d21-a62e893bdd3e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8fc5f797-8915-483f-b3b9-a981398afd1f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2bb9fae4-512a-4b53-b6ba-1385306c647f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e6464392-31d3-4306-8fc5-be6b0e96fecd status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1c650b2f-7f71-4acb-bd82-dd18a1e54d1a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=30ba191f-9dd8-430d-ab78-7bbfd551c9b1 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=7bb1d657-0590-4df2-bc45-b3aef6d9cb84 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6a0297d6-58ec-48d3-ac03-d1ed5ca1edc5 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=641244b8-2878-45a5-affa-26cfad8d3884 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1cc693db-d548-49ae-bb6f-a87469dc7505 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b053fdf2-abb8-40a4-a634-77adfd75bf97 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a2816b3e-b057-4ae1-ab8f-5ce1d00a6e30 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=006e7aab-8bdf-4c60-8204-48624344b49a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=177e63a5-d32c-40be-bf82-e8b289b3914d status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=26988988-40f6-4afb-a20b-2023efb77639 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8e0443e4-f2d8-4415-b07d-cf429acea07a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=941f95e4-b024-4013-9c0b-41abd76baa84 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c6c87864-f8ec-4c11-a25d-6d41211ba4b2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=3ef77e19-44f2-41a9-bfd0-8856090c484f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d2ae375f-0bba-4345-a9ef-4332bf8e8edf status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=ae030292-6db1-4e0f-a897-dff6d3cb7eff status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4d42d53a-5842-40b7-900f-535827071416 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=69c93a67-538d-48ce-85ab-841d41185619 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f604e7eb-6ae4-4ec1-912c-4b0cc1556118 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=03edd0ea-6294-41c0-8a11-21b9fd5cb655 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=90d28efa-09ba-44a6-80c3-ac101992d103 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c89027a1-58f9-4270-a9b2-7ab471fec251 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6bd6e354-7fc4-49eb-a7de-4d80cfd3be8c status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8407e086-c74c-4e7a-b4c4-be5a91b397a6 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8a5901b6-0bd3-4337-930e-c2fb4abd87a2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9a80ea7c-4376-4fc4-98a7-604ea2993e71 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=385c89ca-9300-4834-8c06-46d5f713d43a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=3960f457-0c3e-4b89-9d42-82ceef75a473 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=5754f30c-23b3-401b-9ba1-4a972cdceddb status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b7c34db8-f9cb-463a-b06b-fac3a7355428 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a5b33263-d6df-4051-89ec-0975d9714050 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8b5ed44c-fe04-4b0f-a09d-16f048ecff2e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1af968a0-7193-447c-a406-62fef42ba1da status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=619bf6b3-f5a2-4203-84b8-61e16cc2866e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9be6b2ba-b0db-40d8-97ac-934735cb6511 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2d24e0fb-e3e4-4c71-8586-13eceb16364b status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d31e7d22-98cc-4752-ab1c-0200c86cd6ce status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=3e2f8963-dfc8-4942-a0e1-1814de6214f5 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2d0565b8-e8c1-4b90-bb30-3c4304cd466f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6a11bcc7-9773-4e83-89c8-e0c70d090a8c status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8aaf5cd3-2d67-458a-946f-9047df18fa50 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d0400221-8f9b-4fb8-8ab4-a7a15c4a64fc status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=5e40c60e-2b41-4b61-ae94-5672d5526e8e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c591d97e-2de3-4fc5-be12-616107f9d9e7 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f25e9b36-51e6-4baf-81af-103a6747a11a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4320b00f-7f98-4743-b9aa-84f72048bbd6 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=18ef7e15-ec46-49e8-8325-3c4e8c6a8ab9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b2ae54c1-b733-45cf-8e72-a39198da5890 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c9b2f797-6c37-4c3b-b890-e7b26b2ca897 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a72c6027-bea3-470e-8f8b-47c65bf87189 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2ca89bcb-c647-4311-81a1-f44f4f5dd69c status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c1acb60c-565a-4eff-aab1-740cadb1820e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=cf450a19-8373-4902-8cea-a91ec44ae4a8 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4f001947-cd09-4e58-a40c-c84c8f7d0480 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9833d40b-bdd6-44f9-8bc2-e72e95b0c8ab status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dc0b96f6-2e6f-4f3d-9bc3-e071e04f8bee status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9ccdbe1c-e1f5-4e56-b16a-f3870d216432 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=58e2dcca-c7cd-4c41-8a23-9e467c9bdad3 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9c18d759-7f4d-4d1d-a937-21d5966557d1 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f6540a43-0203-40f5-8fbf-ad69d4aa678a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d28ae0ad-0018-4da1-a6b0-1b932c9dcb73 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f6ef516b-68ac-4d42-98a3-144fb35aae14 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=67137cfd-8206-40b7-9861-e7dd58a88a1e status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b88d38af-90c8-4d11-a3ce-2badcc99c842 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a1f70c3a-7bd7-49b1-a20c-e80dfa2c27c7 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=0aaca1e9-4021-40fb-8c61-e4cd59f43114 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2293bfe1-5896-4192-852b-19d1d9de7170 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=541e0be2-937a-4a57-8c24-affd0570e695 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=402406c3-dd47-4894-8617-bd9fec193acc status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=9f8306a5-a6aa-4093-8718-642d061f4845 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=65c5373f-1072-4dcf-a658-a6e2ac55ea12 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=67b0c312-7c71-4fd8-a4cd-de101f71c29f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c1318995-de88-4c04-81fe-234dba7601d8 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=65b1b6d1-4bcc-48a8-b9cc-47607240d0ca status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dd73d04a-a2ea-4db3-b10c-264e8923e070 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=4e78c5b2-1158-413f-ac72-2818fe0cd029 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d985e3a4-7789-4032-a47c-a98ef0045bee status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6fa3495a-4d83-438b-b458-e4da70ff12cb status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a455257f-a730-4729-a65e-38231f9af912 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6a88897a-0f15-4880-98bc-c73a1fc50993 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a0b4bdd4-ed22-42c1-aa2a-4e25c9417bb2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=2ef71e12-2c27-4c75-aea8-6fbf9190ebb3 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=7fd49719-c758-410d-bbf5-21f3e97b263a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=a9a77a96-c9e7-46c5-8e47-7fbee53d6d95 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=41cd4c76-2ff9-4530-9d4b-b8d0d4236eb2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=d49fb9ef-05c7-47c9-9825-5a9c98eccbb2 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b348ed91-9231-4e4f-8c6a-775abb446dd5 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=8a2e0cce-a03d-4a50-b316-ff82dacdf35b status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=e4c3bff9-2a3d-4525-bdfa-df15918ef176 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=61c8a676-f3ee-4acc-b36a-6655435ed7af status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dc1743bc-c333-41aa-84f4-8cdd4c6ef1f5 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=1d6f549e-4c84-48a5-ba20-1598fed0a5c6 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=235007d8-b11e-40f1-a7db-11fd5a55ae87 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=710c9a02-8bd1-43f4-a2df-e10f9bcfb53f status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dd235b85-1319-45e0-af1d-626f854db958 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=6724a448-1a64-42bc-b89d-ad9120df64e9 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=f0cf381b-fd62-4042-9602-86bab3d01869 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=c7883fba-22a9-4753-8ee7-df1942f44a6a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=dd6d2d90-806a-4ab4-b5a0-c7a59ec2ad7a status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=0bcabcf8-bcac-4eb8-abc1-9ef2fb9a2c38 status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=015f7feb-34ab-49f6-8c9c-806f739566be status=200 modelId=None runId=None batchId=None
+[WebServer] INFO jit.catalog operation=GET requestId=b679b941-bf32-4106-ab99-ebfe02a5feea status=200 modelId=None runId=None batchId=None
+  x  1 [guided-evidence] › e2e\guided-model-review-evidence.spec.ts:13:1 › guides training, exposes the IDE page and verifies fixed PR/commit line evidence (5.0m)
+
+
+  1) [guided-evidence] › e2e\guided-model-review-evidence.spec.ts:13:1 › guides training, exposes the IDE page and verifies fixed PR/commit line evidence
+
+    Test timeout of 300000ms exceeded.
+
+    Error: page.waitForRequest: Test timeout of 300000ms exceeded.
+
+      103 |   })
+      104 |   await page.getByLabel('预览文件').selectOption('review.ts')
+    > 105 |   const requestForFirst = page.waitForRequest(request => request.url().includes('/line-evidence?')
+          |                                ^
+      106 |     && new URL(request.url()).searchParams.get('path') === 'review.ts')
+      107 |   await page.getByRole('tab', { name: '行级排序', exact: true }).click()
+      108 |   await requestForFirst
+        at D:\code\jit-defect-prediction\frontend\e2e\guided-model-review-evidence.spec.ts:105:32
+
+    Error: locator.click: Test timeout of 300000ms exceeded.
+    Call log:
+      - waiting for getByRole('tab', { name: '行级排序', exact: true })
+
+
+      105 |   const requestForFirst = page.waitForRequest(request => request.url().includes('/line-evidence?')
+      106 |     && new URL(request.url()).searchParams.get('path') === 'review.ts')
+    > 107 |   await page.getByRole('tab', { name: '行级排序', exact: true }).click()
+          |                                                              ^
+      108 |   await requestForFirst
+      109 |   await page.getByLabel('预览文件').selectOption('review2.ts')
+      110 |   await page.getByRole('tab', { name: '行级排序', exact: true }).click()
+        at D:\code\jit-defect-prediction\frontend\e2e\guided-model-review-evidence.spec.ts:107:62
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\docs\evidence\_run\regression-pr\results\guided-model-review-eviden-9b76a-xed-PR-commit-line-evidence-guided-evidence\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\docs\evidence\_run\regression-pr\results\guided-model-review-eviden-9b76a-xed-PR-commit-line-evidence-guided-evidence\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\docs\evidence\_run\regression-pr\results\guided-model-review-eviden-9b76a-xed-PR-commit-line-evidence-guided-evidence\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\docs\evidence\_run\regression-pr\results\guided-model-review-eviden-9b76a-xed-PR-commit-line-evidence-guided-evidence\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [guided-evidence] › e2e\guided-model-review-evidence.spec.ts (5.0m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [guided-evidence] › e2e\guided-model-review-evidence.spec.ts:13:1 › guides training, exposes the IDE page and verifies fixed PR/commit line evidence

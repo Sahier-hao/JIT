@@ -203,7 +203,7 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 ## 验证与证据
 
-后端全量为 1,222 passed、0 failed、0 errors；本轮修复了与当前切分契约不一致的 multi-project、sprint2 和 end-to-end 夹具，没有放宽产品默认行为。前端全量 730 项通过，类型检查、文档测试、生产构建、OpenAPI 路由/类型检查通过。真实生产预览浏览器验收通过匿名文档、中文搜索、稳定小节、多语言能力面板、混合语言 PR 的提交分/静态规则/行级定位/未覆盖状态/刷新恢复和 1280/390px 无页面横向溢出。
+后端全量为 1,222 passed、0 failed、0 errors；本轮修复了与当前切分契约不一致的 multi-project、sprint2 和 end-to-end 夹具，没有放宽产品默认行为。本轮前端相关测试：ProjectPullRequests 17、LineRiskPanel 3、algorithmLibraryPage 4 通过，`tsc -b` 通过。真实后端浏览器验收单独记录，不把组件 mock 全绿写成产品验证。
 
 最终证据目录包含：
 

@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-11-30
+goal: 浏览器验收只运行与该隔离服务匹配的用例；专用服务或专用夹具的 spec 不得混入 acceptance 项目。
