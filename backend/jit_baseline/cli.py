@@ -107,6 +107,13 @@ def main():
         help="Compare local method runs on identical members and labels")
     multilang_compare.add_argument("--runs-root", type=Path, default=None)
     multilang_compare.add_argument("--output", type=Path, default=None)
+    multilang_capabilities = commands.add_parser(
+        "multilang-capabilities",
+        help="Generate the read-only capability summary from an evaluation report")
+    multilang_capabilities.add_argument("--evaluation", type=Path, required=True)
+    multilang_capabilities.add_argument("--evidence-dir", type=Path, required=True)
+    multilang_capabilities.add_argument("--evidence-readme", default=None)
+    multilang_capabilities.add_argument("--output", type=Path, required=True)
     run = commands.add_parser("run")
     run.add_argument("--output", type=Path, default=DEFAULT_RUN)
     run.add_argument("--schema", default=None, help="具名特征 schema；默认 openstack-six-v1")
@@ -854,6 +861,13 @@ def main():
             if args.output is not None:
                 args.output.parent.mkdir(parents=True, exist_ok=True)
                 write_json(args.output, result)
+        elif args.command == "multilang-capabilities":
+            from .multilanguage import capabilities_from_evaluation
+            report = json.loads(args.evaluation.read_text(encoding="utf-8"))
+            result = capabilities_from_evaluation(
+                report, args.evidence_dir, report_path=args.evaluation,
+                evidence_readme=args.evidence_readme)
+            write_json(args.output, result)
         else:
             import uvicorn
             uvicorn.run("jit_baseline.api:app", host="127.0.0.1", port=args.port, workers=1)

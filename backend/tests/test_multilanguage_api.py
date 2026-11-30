@@ -20,3 +20,7 @@ def test_multilanguage_capabilities_are_read_only_and_expose_no_models(tmp_path)
         "java", "javascript", "typescript", "python", "c", "cpp", "go",
     }
     assert all(item["status"] != "release-qualified" for item in body["languages"])
+    python = next(item for item in body["languages"] if item["id"] == "python")
+    assert python["repositoryCount"] == 2
+    assert python["formalCells"] == 1
+    assert body["evidence"]["statusSha256"]

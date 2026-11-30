@@ -173,8 +173,12 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 ./.venv/Scripts/python.exe -m jit_baseline.cli multilang-inventory --output artifacts\multilang\inventory.json
 ./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate `
   --runs-root artifacts\multilang\runs `
-  --output artifacts\multilang\evaluation.json `
-  --evidence-dir ..\docs\evidence\add-multilanguage-jit-validation
+  --output artifacts\multilang\evaluation-second-repo.json `
+  --evidence-dir ..\docs\evidence\add-second-language-repositories
+./.venv/Scripts/python.exe -m jit_baseline.cli multilang-capabilities `
+  --evaluation artifacts\multilang\evaluation-second-repo.json `
+  --evidence-dir ..\docs\evidence\add-second-language-repositories `
+  --output jit_baseline\multilanguage_capabilities.json
 ./.venv/Scripts/python.exe -m jit_baseline.cli evaluate-line-shadow `
   --input artifacts\multilang\candidates\javascript-express.jsonl `
   --input artifacts\multilang\candidates\typescript-vue-core.jsonl `
@@ -193,7 +197,7 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 ## 产品与文档
 
-算法库新增只读“多语言证据”区块，数据来自 `/api/v1/capabilities/multilanguage`，只展示语言、方法、覆盖和限制；`selectableModels=[]`，不改变现有模型选择、默认模型或 PR 结果。公开文档新增[多语言能力与证据](../frontend/content/docs/articles/multilanguage-capabilities.md)，并在风险读法、标签指标、数据训练和 FAQ 中补充链接。
+算法库新增只读“多语言证据”区块，数据来自 `/api/v1/capabilities/multilanguage`，只展示语言、方法、覆盖和限制。能力摘要不再手写：`multilang-capabilities` 从最新评价报告和 registry 生成，加载时校验 `status.json` 的 SHA-256；`selectableModels` 从发布登记派生，当前没有 release-qualified 研究模型，因此为空，不改变现有模型选择、默认模型或 PR 结果。公开文档新增[多语言能力与证据](../frontend/content/docs/articles/multilanguage-capabilities.md)，并在风险读法、标签指标、数据训练和 FAQ 中补充链接。
 
 论文验证过、作者方法复现过、本项目的目标语言测试过、产品里可选择，是四个不同事实；页面和报告分别标注，不用一个“支持”概括。
 

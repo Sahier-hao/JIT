@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-11-30
+goal: 多语言能力摘要从 registry/evaluate 结果生成，绑定冻结证据哈希；可选模型必须来自真实发布登记，不得硬编码为空或研究结果。

@@ -6,7 +6,7 @@ JIT 的“支持某种语言”不是一个二选一标签。论文里验证过�
 | --- | --- | --- |
 | 论文验证过 | 原论文报告了什么 | 五种方法都有论文或作者材料，但数据、划分和实验协议不同 |
 | 作者方法复现过 | 我们是否真的运行了作者入口 | Kamei、DeepJIT 有真实作者输入运行；JITLine、JIT-Fine、JIT-Smart 有真实小跑和明确阻塞 |
-| 在目标语言上测过 | 是否有该语言的固定仓库、标签和候选 | 七种语言都有一组单仓库的 Kamei 提交基线与完整候选启发式基线 |
+| 在目标语言上测过 | 是否有该语言的固定仓库、标签和候选 | 七种语言都有固定仓库；Python 有两个，其余六种各一个 |
 | 产品里可以选择 | 是否有已登记、兼容、可加载的模型 | 本轮没有新的多语言研究模型通过发布资格或进入选择器 |
 
 因此，“仓库里有 C++ 文件”不等于“C++ 行级模型可用”，“我们跑过 C++ 数据”也不等于“产品支持 C++ 行级定位”。
@@ -20,14 +20,15 @@ JIT 的“支持某种语言”不是一个二选一标签。论文里验证过�
 | Java | `apache/commons-lang` | 2,899 / 158 | 17 | 0.1087 | 0.6804 | 76,290 / 731 | 探索性：测试正例少于 20 |
 | JavaScript | `expressjs/express` | 5,457 / 808 | 78 | 0.1952 | 0.7057 | 28,315 / 3,562 | 单仓库研究 |
 | TypeScript | `vuejs/core` | 2,903 / 903 | 68 | 0.3283 | 0.7030 | 99,934 / 5,835 | 单仓库研究 |
-| Python | `pydantic/pydantic` | 5,553 / 1,348 | 83 | 0.3155 | 0.7834 | 105,955 / 7,620 | 单仓库研究 |
+| Python | `pydantic/pydantic` | 5,553 / 1,348 | 83 | 0.3155 | 0.7834 | 105,955 / 7,620 | 两仓库之一，prior-used |
+| Python | `scikit-learn/scikit-learn` | 6,027 / 585 | 63 | 0.3439 | 0.7918 | 122,196 / 3,386 | 两仓库之一，prior-used |
 | C | `redis/redis` | 2,347 / 563 | 68 | 0.5361 | 0.7489 | 226,593 / 6,712 | 单仓库研究 |
 | C++ | `fmtlib/fmt` | 760 / 79 | 7 | 0.0967 | 0.6582 | 10,939 / 122 | 探索性：测试正例少于 20 |
 | Go | `spf13/cobra` | 172 / 11 | 1 | 0.1250 | 0.7200 | 4,243 / 39 | 不足：正例和含正例提交都少于门槛 |
 
 JavaScript 与 TypeScript 分开统计，C 与 C++ 也分开统计。C 列包含按 `c` 解释的 `.h` 文件；跨语言仓库中的 `.h` 没有显式语言提示时保留为 `other`，不会按仓库主语言猜测。
 
-所有语言当前只有一组有效仓库，故“仓库内研究”不能写成“未见仓库泛化”。`express`、`vue-core`、`pydantic` 等曾在过去观察中使用，不能重新包装成全新盲测。
+Python 已有两个有效仓库，其余六种语言各一个；所有仓库都在过去训练或观察中使用，不能重新包装成全新盲测。Python Kamei 的两个仓库都达到测试正例门槛，因此该格标为正式评价，但这仍不是未见仓库泛化。
 
 ## 五套方法能做到哪一层 {#method-capabilities}
 
@@ -78,7 +79,7 @@ LLP-07 要求至少两个此前未见、样本充足的仓库在约定指标上�
 
 - `express`：28,315 个适用候选，样本充足；五项指标没有全部超过所有基线。
 - `vue-core`：103,703 个适用候选，样本充足；五项指标全部超过文件顺序和三个随机基线。
-- 合格未见仓库为 2 个，但只有 1 个仓库全部通过，因此 **门槛未通过**。
+- 行模型适用的 fresh-unseen 仓库为 0 个：`express`、`vue-core` 都已观察；`fmt`/`cobra` 虽为 fresh-unseen，但冻结行模型不支持 C++/Go。因此 **门槛未通过**。
 
 这不是“模型没有价值”的结论，而是“还不能按产品规则宣称定位收益”。行级排序继续作为研究阅读提示，且只覆盖 JavaScript/TypeScript。
 
@@ -88,14 +89,15 @@ LLP-07 要求至少两个此前未见、样本充足的仓库在约定指标上�
 
 ```powershell
 ./.venv/Scripts/python.exe -m jit_baseline.cli multilang-inventory --output artifacts\multilang\inventory.json
-./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate --output artifacts\multilang\evaluation.json
+./.venv/Scripts/python.exe -m jit_baseline.cli multilang-evaluate --output artifacts\multilang\evaluation-second-repo.json --evidence-dir ..\docs\evidence\add-second-language-repositories
+./.venv/Scripts/python.exe -m jit_baseline.cli multilang-capabilities --evaluation artifacts\multilang\evaluation-second-repo.json --evidence-dir ..\docs\evidence\add-second-language-repositories --output jit_baseline\multilanguage_capabilities.json
 ./.venv/Scripts/python.exe -m jit_baseline.cli evaluate-line-shadow `
   --input artifacts\multilang\candidates\javascript-express.jsonl `
   --input artifacts\multilang\candidates\typescript-vue-core.jsonl `
   --output artifacts\multilang\line-shadow-evaluation.json
 ```
 
-原始候选 JSONL、作者数据和模型权重不进入公开构建；公开页面只保留脱敏摘要、哈希和复跑命令。冻结证据见[多语言 JIT 验证证据](https://github.com/Sahier-hao/JIT/blob/main/docs/evidence/add-multilanguage-jit-validation/README.md)。
+原始候选 JSONL、作者数据和模型权重不进入公开构建；公开页面只保留脱敏摘要、哈希和复跑命令。冻结证据见[第二仓库与历史用途](https://github.com/Sahier-hao/JIT/blob/main/docs/evidence/add-second-language-repositories/README.md)和[多语言 JIT 验证证据](https://github.com/Sahier-hao/JIT/blob/main/docs/evidence/add-multilanguage-jit-validation/README.md)。
 
 ## 相关阅读 {#related}
 

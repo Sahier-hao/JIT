@@ -60,10 +60,162 @@ def load_capabilities(path: str | Path | None = None) -> dict:
     if not isinstance(value.get("languages"), list) or not isinstance(value.get("methods"), list):
         raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
                             "多语言能力摘要缺少语言或方法列表")
-    if value.get("selectableModels") != []:
+    models = value.get("selectableModels")
+    if not isinstance(models, list):
         raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                            "多语言研究摘要不得声明可选模型")
+                            "selectableModels 必须是列表")
+    for model in models:
+        if (not isinstance(model, dict)
+                or model.get("releaseStatus") != "release-qualified"
+                or not isinstance(model.get("evidenceSha256"), str)
+                or len(model["evidenceSha256"]) != 64):
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
+                                "可选模型必须带 release 资格和证据哈希")
+    evidence = value.get("evidence")
+    if not isinstance(evidence, dict):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "能力摘要缺少证据绑定")
+    status_path = evidence.get("statusPath")
+    status_sha = evidence.get("statusSha256")
+    if not isinstance(status_path, str) or not isinstance(status_sha, str) or len(status_sha) != 64:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "能力摘要证据路径或哈希无效")
+    root = BACKEND.parent.resolve()
+    candidate = (root / status_path).resolve()
+    if not candidate.is_relative_to(root) or not candidate.is_file():
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "能力摘要证据文件不存在")
+    if sha256(candidate.read_bytes()) != status_sha:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "能力摘要证据哈希不匹配")
     return value
+
+
+def _short_repository(url: str | None) -> str:
+    value = str(url or "")
+    return value.removeprefix("https://github.com/").removesuffix(".git")
+
+
+def _capability_status(cells: list[dict], repositories: int) -> tuple[str, str]:
+    if any(cell.get("formalEvaluation") for cell in cells):
+        return "formal-evaluation", "至少一个方法格通过正式评价门槛；仍需按方法分别阅读。"
+    if repositories == 1:
+        return "single-repository-research", "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。"
+    return "exploratory", "多仓库数据已登记，但方法格尚未通过全部正式门槛。"
+
+
+def _capability_languages(report: dict) -> list[dict]:
+    result = []
+    for language in SUPPORTED_LANGUAGES:
+        item = report["languages"][language]
+        datasets = item.get("datasets") or []
+        cells = [cell for cell in report["methodMatrix"] if cell.get("language") == language]
+        baselines = [entry for entry in item.get("commitBaseline") or []
+                     if isinstance(entry, dict) and entry.get("status") == "succeeded"]
+        baseline = max(baselines, key=lambda entry: entry.get("testPositives") or 0,
+                       default={})
+        metrics = baseline.get("metrics") or {}
+        candidate_lines = sum(((dataset.get("candidate") or {}).get("languageCandidates") or 0)
+                              for dataset in datasets)
+        candidate_positives = sum(((dataset.get("candidate") or {}).get("languagePositives") or 0)
+                                  for dataset in datasets)
+        positive_commits = sum(((dataset.get("candidate") or {}).get("languageCommitsWithPositives") or 0)
+                               for dataset in datasets)
+        status, reason = _capability_status(cells, len(datasets))
+        result.append({
+            "id": language,
+            "label": LANGUAGE_LABELS[language],
+            "repository": " + ".join(_short_repository(dataset.get("url")) for dataset in datasets),
+            "repositoryCount": len(datasets),
+            "records": sum(dataset.get("records") or 0 for dataset in datasets),
+            "positives": sum(dataset.get("positives") or 0 for dataset in datasets),
+            "testMembers": baseline.get("testMembers"),
+            "testPositives": baseline.get("testPositives"),
+            "commitAveragePrecision": (metrics.get("averagePrecision") or {}).get("value"),
+            "commitRocAuc": (metrics.get("rocAuc") or {}).get("value"),
+            "candidateLines": candidate_lines,
+            "candidatePositives": candidate_positives,
+            "commitsWithCandidatesPositive": positive_commits,
+            "formalCells": sum(1 for cell in cells if cell.get("formalEvaluation")),
+            "runCells": sum(1 for cell in cells if cell.get("realSmoke")),
+            "blockedCells": sum(1 for cell in cells if cell.get("status") == "blocked"),
+            "status": status,
+            "reason": reason,
+        })
+    return result
+
+
+def _capability_methods(report: dict) -> list[dict]:
+    labels = {"kamei": "Kamei 提交基线", "deepjit": "DeepJIT", "jitline": "JITLine",
+              "jitfine": "JIT-Fine", "jitsmart": "JIT-Smart"}
+    result = []
+    for method in ("kamei", "deepjit", "jitline", "jitfine", "jitsmart"):
+        cells = [cell for cell in report["methodMatrix"] if cell.get("method") == method]
+        commit_languages = [cell["language"] for cell in cells if cell.get("commitOutput")]
+        line_languages = [cell["language"] for cell in cells if cell.get("lineOutput")]
+        if any(cell.get("formalEvaluation") for cell in cells):
+            status = "formal-evaluation"
+        elif any(cell.get("authorProtocol") for cell in cells):
+            status = "author-protocol-run"
+        elif any(cell.get("realSmoke") for cell in cells):
+            status = "exploratory-run"
+        else:
+            status = "blocked"
+        blocker = next((cell.get("blocker") for cell in cells if cell.get("blocker")), None)
+        result.append({
+            "id": method,
+            "label": labels[method],
+            "commitLanguages": commit_languages,
+            "lineLanguages": line_languages,
+            "status": status,
+            "reason": blocker or "按方法格阅读；迁移/作者协议边界见证据。",
+        })
+    return result
+
+
+def release_models(path: str | Path | None = None) -> list[dict]:
+    """Return release-qualified models from the optional release registry."""
+    source = Path(path) if path is not None else BACKEND / "jit_baseline" / "multilanguage_release.json"
+    if not source.is_file():
+        return []
+    value = json.loads(source.read_text(encoding="utf-8"))
+    models = value.get("models") if isinstance(value, dict) else None
+    return [model for model in models or [] if isinstance(model, dict)]
+
+
+def capabilities_from_evaluation(report: dict, evidence_dir: str | Path, *,
+                                 report_path: str | Path | None = None,
+                                 evidence_readme: str | None = None) -> dict:
+    """Build the read-only capability summary from a real evaluation report."""
+    evidence_dir = Path(evidence_dir)
+    status = evidence_dir / "status.json"
+    if not status.is_file():
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "证据目录缺少 status.json")
+    root = BACKEND.parent.resolve()
+    status_absolute = status.resolve()
+    if not status_absolute.is_relative_to(root):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "证据目录不在项目内")
+    report_sha = sha256(Path(report_path).read_bytes()) if report_path else sha256(
+        json.dumps(report, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))
+    gates = report["gates"]
+    return {
+        "schema": "multilanguage-jit-capabilities-v1",
+        "generatedAt": str(report.get("generatedUtc", ""))[:10],
+        "protocol": {
+            "splitPreset": SPLIT_PRESET,
+            **{name: gates[name] for name in (
+                "minimumTestPositives", "minimumCommitsWithPositives",
+                "minimumCandidateLines", "minimumRepositoriesForGeneralization")},
+            "releaseStatus": "not-release-qualified",
+            "evidence": evidence_readme or "docs/evidence/add-second-language-repositories/README.md",
+        },
+        "modelSelection": "not-available",
+        "selectableModels": release_models(),
+        "evidence": {
+            "reportSha256": report_sha,
+            "statusPath": status_absolute.relative_to(root).as_posix(),
+            "statusSha256": sha256(status_absolute.read_bytes()),
+        },
+        "languages": _capability_languages(report),
+        "methods": _capability_methods(report),
+        "boundaries": list(report.get("limitations") or []),
+    }
 
 
 def _resolve(path: str) -> Path:

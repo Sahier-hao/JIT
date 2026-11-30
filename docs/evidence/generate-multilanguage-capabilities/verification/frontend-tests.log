@@ -1,0 +1,16 @@
+
+> jit-review-workbench@0.0.0 test
+> vitest run --run src/features/training/algorithmLibraryPage.test.tsx
+
+
+ RUN  v5.1.1 D:/code/jit-defect-prediction/frontend
+
+ ✓ src/features/training/algorithmLibraryPage.test.tsx (4 tests) 656ms
+   ✓ browses visual algorithm structures and method details 399ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  10:15:36
+   Duration  3.07s (environment 50%, tests 22%, import 15%, setup 11%, transform 2%)
+
+JSON report written to D:/code/jit-defect-prediction/docs/evidence/_run/unit-results.json

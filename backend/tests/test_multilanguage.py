@@ -9,6 +9,7 @@ from jit_baseline.multilang_languages import (language_for_path, language_summar
 from jit_baseline.multilang_matrix import (_blocked_cell, _cell_from_run, _gate,
                                            _repository_gate, _run_repository_count)
 from jit_baseline.multilanguage import (PRIOR_USE_CLASSES, _comparison,
+                                        capabilities_from_evaluation, load_capabilities,
                                         load_registry)
 from jit_baseline.research.line_candidates import _commit_metrics, _score_rows
 
@@ -189,3 +190,59 @@ def test_comparison_refuses_ranking_when_members_and_candidates_differ():
     assert result["line"]["directlyComparable"] is False
     assert result["commit"]["methods"][0]["members"][0]["memberSha256"] == "a" * 64
     assert "作者" in result["line"]["reason"] or "作者" in result["commit"]["reason"]
+
+
+def test_capabilities_are_generated_from_evaluation_and_bound_to_evidence(tmp_path):
+    report = {
+        "generatedUtc": "2026-11-30T00:00:00+00:00",
+        "gates": {"minimumTestPositives": 20, "minimumCommitsWithPositives": 20,
+                  "minimumCandidateLines": 1000,
+                  "minimumRepositoriesForGeneralization": 2},
+        "languages": {
+            language: {"datasets": [], "commitBaseline": [], "lineBaselines": []}
+            for language in SUPPORTED_LANGUAGES
+        },
+        "methodMatrix": [],
+        "limitations": [],
+    }
+    work = Path(__file__).resolve().parents[1] / ".pytest-tmp" / "capabilities" / tmp_path.name
+    work.mkdir(parents=True, exist_ok=True)
+    status = work / "status.json"
+    status.write_text('{"ok": true}', encoding="utf-8")
+    result = capabilities_from_evaluation(report, work)
+    assert result["selectableModels"] == []
+    assert result["evidence"]["statusSha256"]
+    assert len(result["languages"]) == 7
+    path = tmp_path / "capabilities.json"
+    path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    assert load_capabilities(path)["schema"] == "multilanguage-jit-capabilities-v1"
+    result["evidence"]["statusSha256"] = "0" * 64
+    path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(BaselineError) as raised:
+        load_capabilities(path)
+    assert raised.value.code == "MULTILANG_CAPABILITIES_INVALID"
+
+
+def test_capabilities_reject_non_release_model(tmp_path):
+    report = {
+        "generatedUtc": "2026-11-30T00:00:00+00:00",
+        "gates": {"minimumTestPositives": 20, "minimumCommitsWithPositives": 20,
+                  "minimumCandidateLines": 1000,
+                  "minimumRepositoriesForGeneralization": 2},
+        "languages": {
+            language: {"datasets": [], "commitBaseline": [], "lineBaselines": []}
+            for language in SUPPORTED_LANGUAGES
+        },
+        "methodMatrix": [],
+        "limitations": [],
+    }
+    work = Path(__file__).resolve().parents[1] / ".pytest-tmp" / "capabilities" / tmp_path.name
+    work.mkdir(parents=True, exist_ok=True)
+    status = work / "status.json"
+    status.write_text('{"ok": true}', encoding="utf-8")
+    result = capabilities_from_evaluation(report, work)
+    result["selectableModels"] = [{"modelId": "research-only", "releaseStatus": "research"}]
+    path = tmp_path / "capabilities.json"
+    path.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(BaselineError):
+        load_capabilities(path)

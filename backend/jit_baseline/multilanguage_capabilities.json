@@ -1,178 +1,246 @@
 {
-  "schema": "multilanguage-jit-capabilities-v1",
-  "generatedAt": "2026-11-29",
-  "protocol": {
-    "splitPreset": "temporal-70-15-15",
-    "minimumTestPositives": 20,
-    "minimumCommitsWithPositives": 20,
-    "minimumCandidateLines": 1000,
-    "minimumRepositoriesForGeneralization": 2,
-    "releaseStatus": "not-release-qualified",
-    "evidence": "docs/evidence/add-multilanguage-jit-validation/README.md"
+  "boundaries": [
+    "提交级和行级指标只在各语言仓库内部形成；不同语言不排名。",
+    "所有语言当前都只有一个有效仓库，不能声明未见仓库泛化。",
+    "Kamei 结果只是统一表格基线，不是 Kamei 作者原论文复现。",
+    "DeepJIT 作者权重只消费 OpenStack 提交消息，代码列是占位串。",
+    "JITLine 作者表行单位是文件与表内索引，不是真实 Git 行号。",
+    "候选启发式基线不是 JITLine/JIT-Fine/JIT-Smart 的方法输出。",
+    "Go cobra 含正例提交不足，行级结果只能视为探索性。",
+    "C/C++ .h 文件按 registry languageHint 归属；旧描述未记录语言时明确显示。"
+  ],
+  "evidence": {
+    "reportSha256": "f371b05c9bce96c94e4ebeca0ffddc6db1b819f39528456f040685416ae4115f",
+    "statusPath": "docs/evidence/add-second-language-repositories/status.json",
+    "statusSha256": "e3e4cb8935efb738bd34457d977bc5b7b2ea4e28e72a68e68ee4cf7b7e19048e"
   },
-  "modelSelection": "not-available",
-  "selectableModels": [],
+  "generatedAt": "2026-11-30",
   "languages": [
     {
-      "id": "java",
-      "label": "Java",
-      "repository": "apache/commons-lang",
-      "records": 2899,
-      "positives": 158,
-      "testMembers": 435,
-      "testPositives": 17,
-      "commitAveragePrecision": 0.1087,
-      "commitRocAuc": 0.6804,
+      "blockedCells": 1,
       "candidateLines": 76290,
       "candidatePositives": 731,
+      "commitAveragePrecision": 0.10873667224798367,
+      "commitRocAuc": 0.6804109203490007,
       "commitsWithCandidatesPositive": 132,
-      "status": "exploratory",
-      "reason": "测试正例 17，低于冻结门槛 20；且只有单仓库"
+      "formalCells": 0,
+      "id": "java",
+      "label": "Java",
+      "positives": 158,
+      "reason": "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。",
+      "records": 2899,
+      "repository": "apache/commons-lang",
+      "repositoryCount": 1,
+      "runCells": 4,
+      "status": "single-repository-research",
+      "testMembers": 435,
+      "testPositives": 17
     },
     {
-      "id": "javascript",
-      "label": "JavaScript",
-      "repository": "expressjs/express",
-      "records": 5457,
-      "positives": 808,
-      "testMembers": 817,
-      "testPositives": 78,
-      "commitAveragePrecision": 0.1952,
-      "commitRocAuc": 0.7057,
+      "blockedCells": 2,
       "candidateLines": 28315,
       "candidatePositives": 3562,
+      "commitAveragePrecision": 0.19518451998925423,
+      "commitRocAuc": 0.7056833558863328,
       "commitsWithCandidatesPositive": 655,
+      "formalCells": 0,
+      "id": "javascript",
+      "label": "JavaScript",
+      "positives": 808,
+      "reason": "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。",
+      "records": 5457,
+      "repository": "expressjs/express",
+      "repositoryCount": 1,
+      "runCells": 3,
       "status": "single-repository-research",
-      "reason": "仓库内样本满足门槛，但只有单仓库，不能声明未见仓库泛化"
+      "testMembers": 817,
+      "testPositives": 78
     },
     {
-      "id": "typescript",
-      "label": "TypeScript",
-      "repository": "vuejs/core",
-      "records": 2903,
-      "positives": 903,
-      "testMembers": 435,
-      "testPositives": 68,
-      "commitAveragePrecision": 0.3283,
-      "commitRocAuc": 0.7030,
+      "blockedCells": 2,
       "candidateLines": 99934,
       "candidatePositives": 5835,
+      "commitAveragePrecision": 0.328320726432968,
+      "commitRocAuc": 0.7030373457284821,
       "commitsWithCandidatesPositive": 736,
+      "formalCells": 0,
+      "id": "typescript",
+      "label": "TypeScript",
+      "positives": 903,
+      "reason": "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。",
+      "records": 2903,
+      "repository": "vuejs/core",
+      "repositoryCount": 1,
+      "runCells": 3,
       "status": "single-repository-research",
-      "reason": "仓库内样本满足门槛，但只有单仓库，不能声明未见仓库泛化"
+      "testMembers": 435,
+      "testPositives": 68
     },
     {
+      "blockedCells": 2,
+      "candidateLines": 228151,
+      "candidatePositives": 11006,
+      "commitAveragePrecision": 0.3154879108571257,
+      "commitRocAuc": 0.783421686746988,
+      "commitsWithCandidatesPositive": 1376,
+      "formalCells": 1,
       "id": "python",
       "label": "Python",
-      "repository": "pydantic/pydantic",
-      "records": 5553,
-      "positives": 1348,
+      "positives": 1933,
+      "reason": "至少一个方法格通过正式评价门槛；仍需按方法分别阅读。",
+      "records": 11580,
+      "repository": "pydantic/pydantic + scikit-learn/scikit-learn",
+      "repositoryCount": 2,
+      "runCells": 3,
+      "status": "formal-evaluation",
       "testMembers": 833,
-      "testPositives": 83,
-      "commitAveragePrecision": 0.3155,
-      "commitRocAuc": 0.7834,
-      "candidateLines": 105955,
-      "candidatePositives": 7620,
-      "commitsWithCandidatesPositive": 898,
-      "status": "single-repository-research",
-      "reason": "仓库内样本满足门槛，但只有单仓库，不能声明未见仓库泛化"
+      "testPositives": 83
     },
     {
-      "id": "c",
-      "label": "C",
-      "repository": "redis/redis",
-      "records": 2347,
-      "positives": 563,
-      "testMembers": 352,
-      "testPositives": 68,
-      "commitAveragePrecision": 0.5361,
-      "commitRocAuc": 0.7489,
+      "blockedCells": 2,
       "candidateLines": 226593,
       "candidatePositives": 6712,
+      "commitAveragePrecision": 0.536094473571087,
+      "commitRocAuc": 0.7489125932062967,
       "commitsWithCandidatesPositive": 505,
+      "formalCells": 0,
+      "id": "c",
+      "label": "C",
+      "positives": 563,
+      "reason": "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。",
+      "records": 2347,
+      "repository": "redis/redis",
+      "repositoryCount": 1,
+      "runCells": 3,
       "status": "single-repository-research",
-      "reason": "仓库内样本满足门槛，但只有单仓库，不能声明未见仓库泛化"
+      "testMembers": 352,
+      "testPositives": 68
     },
     {
-      "id": "cpp",
-      "label": "C++",
-      "repository": "fmtlib/fmt",
-      "records": 760,
-      "positives": 79,
-      "testMembers": 114,
-      "testPositives": 7,
-      "commitAveragePrecision": 0.0967,
-      "commitRocAuc": 0.6582,
+      "blockedCells": 3,
       "candidateLines": 10939,
       "candidatePositives": 122,
+      "commitAveragePrecision": 0.09673962593850458,
+      "commitRocAuc": 0.6582109479305741,
       "commitsWithCandidatesPositive": 51,
-      "status": "exploratory",
-      "reason": "测试正例 7，低于冻结门槛 20；且只有单仓库"
+      "formalCells": 0,
+      "id": "cpp",
+      "label": "C++",
+      "positives": 79,
+      "reason": "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。",
+      "records": 760,
+      "repository": "fmtlib/fmt",
+      "repositoryCount": 1,
+      "runCells": 2,
+      "status": "single-repository-research",
+      "testMembers": 114,
+      "testPositives": 7
     },
     {
-      "id": "go",
-      "label": "Go",
-      "repository": "spf13/cobra",
-      "records": 172,
-      "positives": 11,
-      "testMembers": 26,
-      "testPositives": 1,
-      "commitAveragePrecision": 0.125,
-      "commitRocAuc": 0.72,
+      "blockedCells": 4,
       "candidateLines": 4243,
       "candidatePositives": 39,
+      "commitAveragePrecision": 0.125,
+      "commitRocAuc": 0.72,
       "commitsWithCandidatesPositive": 9,
-      "status": "insufficient",
-      "reason": "测试仅 1 个正例、9 个含正例提交；gin 首批仅 1 个成熟正例"
+      "formalCells": 0,
+      "id": "go",
+      "label": "Go",
+      "positives": 11,
+      "reason": "仓库内样本可运行，但只有单仓库，不能声明未见仓库泛化。",
+      "records": 172,
+      "repository": "spf13/cobra",
+      "repositoryCount": 1,
+      "runCells": 1,
+      "status": "single-repository-research",
+      "testMembers": 26,
+      "testPositives": 1
     }
   ],
   "methods": [
     {
+      "commitLanguages": [
+        "java",
+        "javascript",
+        "typescript",
+        "python",
+        "c",
+        "cpp",
+        "go"
+      ],
       "id": "kamei",
-      "label": "Kamei 提交级基线",
-      "commitLanguages": ["java", "javascript", "typescript", "python", "c", "cpp", "go"],
+      "label": "Kamei 提交基线",
       "lineLanguages": [],
-      "status": "research-baseline",
-      "reason": "七语言均有真实仓库内提交基线；全部为单仓库，且 Java/C++/Go 样本不足"
+      "reason": "按方法格阅读；迁移/作者协议边界见证据。",
+      "status": "formal-evaluation"
     },
     {
+      "commitLanguages": [
+        "javascript",
+        "typescript",
+        "python",
+        "c"
+      ],
       "id": "deepjit",
       "label": "DeepJIT",
-      "commitLanguages": ["java"],
       "lineLanguages": [],
-      "status": "author-input-only",
-      "reason": "仅 Java 作者输入完成真实推理；其他语言缺兼容词典/权重"
+      "reason": "DeepJIT 作者数据是 Python OpenStack；没有 Java 作者数据或本地迁移运行",
+      "status": "author-protocol-run"
     },
     {
+      "commitLanguages": [
+        "java",
+        "javascript",
+        "typescript",
+        "python",
+        "c",
+        "cpp"
+      ],
       "id": "jitline",
       "label": "JITLine",
-      "commitLanguages": ["java"],
-      "lineLanguages": ["java"],
-      "status": "research-preview",
-      "reason": "Java 作者数据版本可用；原 train/test pickle 与真实 Git 行号仍缺失"
+      "lineLanguages": [
+        "java",
+        "python",
+        "cpp"
+      ],
+      "reason": "本地 JavaScript JITLine 迁移：代码文本来自本地 diff，标签与切分来自本地数据集；不是作者协议，也不输出作者表行索引。",
+      "status": "exploratory-run"
     },
     {
+      "commitLanguages": [
+        "java"
+      ],
       "id": "jitfine",
       "label": "JIT-Fine",
-      "commitLanguages": ["java"],
-      "lineLanguages": ["java"],
-      "status": "research-preview",
-      "reason": "Java 真实小跑；完整 50 epoch 受 CPU/无 GPU 限制"
+      "lineLanguages": [
+        "java"
+      ],
+      "reason": "没有 JavaScript 的 CodeBERT 微调数据或本地 adapter 运行",
+      "status": "exploratory-run"
     },
     {
+      "commitLanguages": [
+        "java"
+      ],
       "id": "jitsmart",
       "label": "JIT-Smart",
-      "commitLanguages": ["java"],
-      "lineLanguages": ["java"],
-      "status": "research-preview",
-      "reason": "Java 联合真实小跑；完整协议与全跨项目矩阵未完成"
+      "lineLanguages": [
+        "java"
+      ],
+      "reason": "没有 JavaScript 的 CodeBERT 微调数据或本地 adapter 运行",
+      "status": "exploratory-run"
     }
   ],
-  "boundaries": [
-    "没有新的语言模型通过发布资格，不能出现在普通用户模型选择中。",
-    "仓库内时间切分不是未见仓库泛化。",
-    "Kamei、DeepJIT 不提供行级输出。",
-    "行级排序不是缺陷概率，未观测行不是已证实无缺陷。",
-    "所有结果都来自历史快照，不代表线上效果或合并决策。"
-  ]
+  "modelSelection": "not-available",
+  "protocol": {
+    "evidence": "docs/evidence/add-second-language-repositories/README.md",
+    "minimumCandidateLines": 1000,
+    "minimumCommitsWithPositives": 20,
+    "minimumRepositoriesForGeneralization": 2,
+    "minimumTestPositives": 20,
+    "releaseStatus": "not-release-qualified",
+    "splitPreset": "temporal-70-15-15"
+  },
+  "schema": "multilanguage-jit-capabilities-v1",
+  "selectableModels": []
 }
