@@ -1,0 +1,15 @@
+
+> jit-review-workbench@0.0.0 test
+> vitest run --run src/features/reviews/components/LineRiskPanel.test.tsx
+
+
+ RUN  v5.1.1 D:/code/jit-defect-prediction/frontend
+
+ ✓ src/features/reviews/components/LineRiskPanel.test.tsx (3 tests) 486ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:50:34
+   Duration  3.02s (environment 49%, import 20%, tests 17%, setup 11%, transform 3%)
+
+JSON report written to D:/code/jit-defect-prediction/docs/evidence/_run/unit-results.json

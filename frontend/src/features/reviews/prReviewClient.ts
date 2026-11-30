@@ -26,7 +26,7 @@ export type PRCodeLocation = Pick<PRCandidate, 'side' | 'line'>
 export interface PRFileCoverage { path: string; side: PRCandidate['side']; reason: string | null }
 export interface PRCandidates {
   snapshotId: string
-  coverage: { files: PRFileCoverage[]; analyzerVersion: string } | null
+  coverage: { files: PRFileCoverage[]; analyzerVersion: string; selected?: number; totalFiles?: number } | null
   candidates: PRCandidate[]
   ruleSet: PRRuleSet | null
 }
@@ -133,7 +133,11 @@ function candidates(raw: unknown, snapshotId: string): PRCandidates {
     ...(Array.isArray(coverage.analyzed) ? coverage.analyzed.map(path => ({ path: text(path), side, reason: null })) : []),
     ...recordList(coverage.skipped).map(item => ({ path: text(item.path), side, reason: text(item.reason) })),
   ] : recordList(coverage.files).map(item => ({ path: text(item.path), side: candidateSide(item.side), reason: textOrNull(item.reason) }))
-  return { snapshotId, coverage: { files, analyzerVersion: text(coverage.analyzerVersion) }, candidates: items, ruleSet }
+  return { snapshotId, coverage: {
+    files, analyzerVersion: text(coverage.analyzerVersion),
+    selected: coverage.selected === undefined ? undefined : integer(coverage.selected),
+    totalFiles: coverage.totalFiles === undefined ? undefined : integer(coverage.totalFiles),
+  }, candidates: items, ruleSet }
 }
 
 export async function getPRCandidates(snapshotId: string, signal?: AbortSignal): Promise<PRCandidates> {

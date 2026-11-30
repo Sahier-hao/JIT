@@ -177,6 +177,10 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         </div>
         <TabsContent value="checks" className="min-h-0 overflow-auto">
           {analysisError ? <p className="px-4 py-3 text-xs text-rose-deep" role="alert">{errorMessage(analysisError)}</p> : null}
+          {checks.coverage?.selected != null && checks.coverage.totalFiles != null
+            && checks.coverage.selected < checks.coverage.totalFiles
+            ? <p className="border-b border-border-soft px-4 py-2 text-xs text-amber-deep">静态规则只检查了 {checks.coverage.selected}/{checks.coverage.totalFiles} 个文件；未覆盖文件不代表没有问题。</p>
+            : null}
           {result.candidates.length ? <ReviewCandidates candidates={result.candidates} ruleSet={result.ruleSet} target={target} onLocate={locate}
             onAdd={candidate => { onAdd(candidate); if (drafts) openInspector('drafts') }}
             decisionsByKey={decisions} onDecision={onDecision}/> :

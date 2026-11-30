@@ -24,3 +24,4 @@ backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.csv -text
 docs/evidence/preserve-model-identity-on-retry/** -text
 docs/evidence/generate-multilanguage-capabilities/** -text
+docs/evidence/label-static-rule-coverage/** -text

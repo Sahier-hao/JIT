@@ -49,12 +49,14 @@ export function usePRCandidateChecks(snapshotId: string) {
     const candidates = saved.data?.candidates.filter(item => item.path === path && item.side === 'head') ?? []
     const lines = new Set(candidates.map(item => item.line)).size
     const reason = coverage?.reason
+    const supported = path.endsWith('.py')
     const label = currentCheck === path && check.isPending ? '正在检查'
       : reason ? '未覆盖'
       : lines ? `${lines} 处可疑`
-      : coverage ? '无规则命中' : ''
+      : coverage ? '无规则命中'
+      : supported ? '' : '仅支持 Python 文件'
     return {
-      candidates, label,
+      candidates, label, supported,
       reason: reason ? reasons[reason] ?? '源码暂时无法检查' : undefined,
       ruleSet: saved.data?.ruleSet ?? null,
     }
@@ -62,6 +64,7 @@ export function usePRCandidateChecks(snapshotId: string) {
 
   return {
     fileResult,
+    coverage: saved.data?.coverage ?? null,
     canCheck: Boolean(snapshotId) && !(currentCheck && check.isPending),
     run: (path: string) => check.mutate({ key: queryKey, path }),
     error: (path: string) => currentCheck === path && check.error ? check.error : saved.error,

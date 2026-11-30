@@ -86,3 +86,21 @@ it('is reachable from the PR code reading toolbar', async () => {
   await userEvent.click(screen.getByRole('button', { name: '行级排序' }))
   expect(await screen.findByRole('heading', { name: '行级研究排序' })).toBeVisible()
 })
+
+it('shows the static-rule file selection cap instead of implying full coverage', async () => {
+  const pythonFile: PRFile = {
+    path: 'src/app.py', previousPath: null, blobSha: 'e'.repeat(40), status: 'modified',
+    additions: 1, deletions: 0, patch: '@@ -1 +1,2 @@\n x = 1\n+y = 2\n', patchComplete: true,
+  }
+  const checks = {
+    fileResult: () => ({ candidates: [], label: '', ruleSet: null }),
+    coverage: { files: [], analyzerVersion: 'python-ast-v1', selected: 20, totalFiles: 35 },
+    error: () => undefined,
+    run: vi.fn(),
+    canCheck: true,
+  } as unknown as PRCandidateChecks
+  render(<ReviewCode source={snapshot} file={pythonFile} checks={checks} view="unified"
+    onViewChange={vi.fn()} onAdd={vi.fn()}/>)
+  await userEvent.click(screen.getByRole('button', { name: '检查文件' }))
+  expect(await screen.findByText(/静态规则只检查了 20\/35 个文件/)).toBeVisible()
+})
