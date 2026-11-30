@@ -1,29 +1,44 @@
 {
   "copiedFromWorkspace": [
+    "deepjit-cpu-25-epoch.json",
     "deepjit-cpu-timing.json",
     "README.md",
-    "verification/deepjit-train-full-1.log"
+    "verification/deepjit-train-full-1.log",
+    "verification/deepjit-train-full-25-test.log",
+    "verification/deepjit-train-full-25.log"
   ],
   "excluded": [
     "fixtures/"
   ],
-  "fileCount": 3,
+  "fileCount": 6,
   "files": [
+    {
+      "path": "deepjit-cpu-25-epoch.json",
+      "sha256": "3e1c5793054a01cf67f3d31f08789b13db07bb6d7bdf7ccd8ce1f1fa1ff3c957"
+    },
     {
       "path": "deepjit-cpu-timing.json",
       "sha256": "81f15c6097e79b7524344e708df0f5d9fc7bf3cc384f7d5c6116a86acfdaf4c0"
     },
     {
       "path": "README.md",
-      "sha256": "cfc7403aee71f2438629bfe315a7b5fb360fe85f849eef7ce8ff6bfa6bca52da"
+      "sha256": "679fcc70495dcd5a2901a9235ade2cde8942a48715845ecbee007a24ad32256a"
     },
     {
       "path": "verification/deepjit-train-full-1.log",
       "sha256": "4fae858ca554225cff3fb6d68fafd4b1ab028158cf46464ef0983742e714524d"
+    },
+    {
+      "path": "verification/deepjit-train-full-25-test.log",
+      "sha256": "8e34e25f9b3df1dd7b2ed322a7ab2b9bc089a623870bfadc5f0e59f0b035c271"
+    },
+    {
+      "path": "verification/deepjit-train-full-25.log",
+      "sha256": "9df41ca0e66fdb5edb7949033384a232ad8344a31b918382c758ba935db42f81"
     }
   ],
-  "frozenUtc": "2026-11-30T04:27:10.299897+00:00",
+  "frozenUtc": "2026-11-30T07:51:50.841588+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "59484bcb8bd30ebd567dcc51fef7dbadfd097c248aa116724e23452991625cc7",
+  "sourceRunId": "249b9ec890a566760e1ef530e97f95a506508eea1c142cb5b5ca604166899eca",
   "workspace": "docs/evidence/_run/complete-author-protocol-runs"
 }

@@ -1,0 +1,248 @@
+{
+  "authorDefault": {
+    "batchSize": 64,
+    "epochs": 25,
+    "source": "DeepJIT main.py num_epochs/batch_size defaults"
+  },
+  "authorWeightsTestReference": {
+    "averagePrecision": 0.250559327325653,
+    "positives": 163,
+    "rocAuc": 0.7511135389528532,
+    "runId": "99f0165d108b4683b560",
+    "samples": 1331,
+    "thresholdNote": "作者权重全部输出低于 0.5，固定阈值 0.5 下 precision 未定义、recall 为 0；只比较 AP/AUC。"
+  },
+  "batchSize": 64,
+  "batchesPerEpoch": 188,
+  "blocker": null,
+  "completedUtc": "2026-11-30T07:44:00.517562+00:00",
+  "device": "cpu",
+  "epochLosses": [
+    0.685198,
+    0.666781,
+    0.636143,
+    0.625705,
+    0.617598,
+    0.615126,
+    0.614564,
+    0.613897,
+    0.614021,
+    0.61286,
+    0.610122,
+    0.613136,
+    0.603011,
+    0.610852,
+    0.614005,
+    0.60538,
+    0.607169,
+    0.602002,
+    0.606935,
+    0.606977,
+    0.598397,
+    0.612703,
+    0.600253,
+    0.601088,
+    0.604448
+  ],
+  "epochs": 25,
+  "fidelity": "real-smoke",
+  "fullProtocol": false,
+  "fullProtocolReason": "作者 OpenStack 代码列全部是占位串 added _ code removed _ code，模型实际只消费提交消息；25 epoch 计划完成不等于代码级作者协议复现。",
+  "lastEpochCompletedUtc": "2026-11-30T07:43:07.924307+00:00",
+  "limitations": [
+    "训练与测试都使用作者 OpenStack 表；代码列是占位串，模型实际只消费提交消息。",
+    "训练模式在同一训练集上打分，训练集指标不代表泛化性能；测试集指标来自单独的本地 checkpoint 推理。",
+    "作者表没有逐提交 LOC 成本，Popt 与 Recall@20%LOC 不可定义。",
+    "学习率沿用作者代码的实际行为：把 l2_reg_lambda=1e-5 传给 Adam，learning_rate 未使用。"
+  ],
+  "materialHashes": {
+    "deepjit-openstack-dict": {
+      "md5": "4211e5ffd0fa08793bf2732a3c56a4c5"
+    },
+    "deepjit-openstack-model": {
+      "md5": "d569bef94da08184048baa393fb9ee7e"
+    },
+    "deepjit-openstack-test": {
+      "md5": "bad168282ac4273f62bf58c7ecc1be5b"
+    },
+    "deepjit-openstack-train": {
+      "md5": "7c23832a5d3022dabe363f6974a67931"
+    }
+  },
+  "maxEpochSeconds": 282.8,
+  "meanEpochSeconds": 251.6,
+  "metricsOnTrainingData": {
+    "averagePrecision": {
+      "reason": null,
+      "value": 0.29452715573559185
+    },
+    "confusion": {
+      "fn": 148,
+      "fp": 5713,
+      "tn": 4796,
+      "tp": 1316
+    },
+    "effort": {
+      "budgetLoc": 0.0,
+      "name": "Recall@20%LOC (risk-ranked)",
+      "ordering": "risk-desc,time-desc,id-asc",
+      "policy": "whole-commit-prefix-stop",
+      "selectedCount": 11973,
+      "totalLoc": 0.0,
+      "usedLoc": 0.0
+    },
+    "f1": {
+      "reason": null,
+      "value": 0.30990227245967267
+    },
+    "ifa": {
+      "reason": null,
+      "value": 0
+    },
+    "popt": {
+      "reason": "总工作量为零",
+      "value": null
+    },
+    "positives": 1464,
+    "precision": {
+      "reason": null,
+      "value": 0.18722435623844075
+    },
+    "recall": {
+      "reason": null,
+      "value": 0.8989071038251366
+    },
+    "recall20Loc": {
+      "reason": "总工作量为零",
+      "value": null
+    },
+    "reference": {
+      "allNegative": {
+        "confusion": {
+          "fn": 1464,
+          "fp": 0,
+          "tn": 10509,
+          "tp": 0
+        },
+        "f1": {
+          "reason": null,
+          "value": 0.0
+        },
+        "precision": {
+          "reason": "没有预测为正的提交",
+          "value": null
+        },
+        "recall": {
+          "reason": null,
+          "value": 0.0
+        }
+      },
+      "apNoInformation": 0.12227511901779002
+    },
+    "rocAuc": {
+      "reason": null,
+      "value": 0.7613072804627
+    },
+    "samples": 11973,
+    "threshold": 0.5
+  },
+  "minEpochSeconds": 199.2,
+  "mode": "train",
+  "modelBytes": 29721823,
+  "modelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+  "positives": 1464,
+  "predictionSeconds": 52.6,
+  "runId": "77cc8c193713e603b25a",
+  "samples": 11973,
+  "scheduleMatchesAuthorDefault": true,
+  "schema": "deepjit-cpu-full-25-epoch-v1",
+  "startedUtc": "2026-11-30T05:58:17.417718+00:00",
+  "status": "completed",
+  "testEvaluation": {
+    "completedUtc": "2026-11-30T07:46:25.002151+00:00",
+    "fidelity": "local-checkpoint",
+    "metrics": {
+      "averagePrecision": {
+        "reason": null,
+        "value": 0.23762086228952417
+      },
+      "confusion": {
+        "fn": 14,
+        "fp": 623,
+        "tn": 545,
+        "tp": 149
+      },
+      "effort": {
+        "budgetLoc": 0.0,
+        "name": "Recall@20%LOC (risk-ranked)",
+        "ordering": "risk-desc,time-desc,id-asc",
+        "policy": "whole-commit-prefix-stop",
+        "selectedCount": 1331,
+        "totalLoc": 0.0,
+        "usedLoc": 0.0
+      },
+      "f1": {
+        "reason": null,
+        "value": 0.31871657754010696
+      },
+      "ifa": {
+        "reason": null,
+        "value": 3
+      },
+      "popt": {
+        "reason": "总工作量为零",
+        "value": null
+      },
+      "positives": 163,
+      "precision": {
+        "reason": null,
+        "value": 0.19300518134715025
+      },
+      "recall": {
+        "reason": null,
+        "value": 0.9141104294478528
+      },
+      "recall20Loc": {
+        "reason": "总工作量为零",
+        "value": null
+      },
+      "reference": {
+        "allNegative": {
+          "confusion": {
+            "fn": 163,
+            "fp": 0,
+            "tn": 1168,
+            "tp": 0
+          },
+          "f1": {
+            "reason": null,
+            "value": 0.0
+          },
+          "precision": {
+            "reason": "没有预测为正的提交",
+            "value": null
+          },
+          "recall": {
+            "reason": null,
+            "value": 0.0
+          }
+        },
+        "apNoInformation": 0.12246431254695718
+      },
+      "rocAuc": {
+        "reason": null,
+        "value": 0.7441959408353642
+      },
+      "samples": 1331,
+      "threshold": 0.5
+    },
+    "modelFile": "D:\\code\\jit-defect-prediction\\.cache\\author-repro\\runs\\deepjit-train-full-25\\model.pt",
+    "positives": 163,
+    "runId": "9d3f45f0b8ad655add81",
+    "samples": 1331,
+    "startedUtc": "2026-11-30T07:46:18.977675+00:00",
+    "status": "completed"
+  },
+  "trainingSeconds": 6290.5,
+  "wallSeconds": 6343.1
+}
