@@ -60,8 +60,33 @@ def main():
     author_run.add_argument("--smote-k", type=int, default=9)
     author_run.add_argument("--test-project", default=None,
                             help="JIT-Smart cross-project target project")
+    author_run.add_argument("--test-commits", default=None,
+                            help="Comma-separated commit ids for a fixed line-comparison batch")
     author_report = commands.add_parser("author-report", help="Read a saved author reproduction run")
     author_report.add_argument("--run", type=Path, required=True)
+    author_line_identity = commands.add_parser(
+        "author-line-identity",
+        help="Map author line indices to real Git new-side line numbers")
+    author_line_identity.add_argument("--run", type=Path, required=True)
+    author_line_identity.add_argument("--repo", action="append", default=[],
+                                      metavar="PROJECT=PATH",
+                                      help="Project repository; repeat for each project")
+    author_line_identity.add_argument("--default-repo", type=Path, default=None,
+                                      help="Repository used when a row has no project")
+    author_line_identity.add_argument("--output", type=Path, default=None)
+    author_line_score = commands.add_parser(
+        "author-line-score",
+        help="Emit unified commit/path/line/score/label rows from an identity output")
+    author_line_score.add_argument("--run", type=Path, required=True)
+    author_line_score.add_argument("--method", required=True)
+    author_line_score.add_argument("--output", type=Path, required=True)
+    author_line_compare = commands.add_parser(
+        "author-line-compare",
+        help="Compare author line scores on the exact common line keys")
+    author_line_compare.add_argument("--method", action="append", default=[],
+                                     metavar="NAME=PATH",
+                                     help="Score JSONL; repeat for each method")
+    author_line_compare.add_argument("--output", type=Path, required=True)
     multilang_inventory = commands.add_parser("multilang-inventory",
                                               help="Inspect fixed seven-language JIT inputs")
     multilang_inventory.add_argument("--registry", type=Path, default=None)
@@ -783,6 +808,31 @@ def main():
         elif args.command == "author-report":
             from .author_repro.cli import report_result
             result = report_result(args.run)
+        elif args.command == "author-line-identity":
+            from .author_repro.line_identity import author_project_lookup, map_run
+            repos = {}
+            for spec in args.repo:
+                project, separator, path = spec.partition("=")
+                if not separator or not project or not path:
+                    parser.error("--repo 需要 PROJECT=PATH")
+                repos[project] = Path(path)
+            if args.default_repo is not None:
+                repos["*"] = args.default_repo
+            output = args.output or (args.run / "line-identity")
+            result = map_run(args.run, repos, output=output,
+                             project_lookup=author_project_lookup())
+        elif args.command == "author-line-score":
+            from .author_repro.line_scoring import score_run
+            result = score_run(args.run, args.method, output=args.output)
+        elif args.command == "author-line-compare":
+            from .author_repro.line_scoring import compare_methods
+            inputs = {}
+            for spec in args.method:
+                name, separator, path = spec.partition("=")
+                if not separator or not name or not path:
+                    parser.error("--method 需要 NAME=PATH")
+                inputs[name] = Path(path)
+            result = compare_methods(inputs, output=args.output)
         elif args.command == "multilang-inventory":
             from .multilanguage import inventory
             result = inventory(args.registry)

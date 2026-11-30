@@ -129,7 +129,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "32d68363fbcfb1f87789f74c50cd831348dfbe31f7da96e4fe1c17e98870fa9c"
+      "sha256": "9f912e439831d06fa37343ad36420e0219fbcddf73d8c99ee419e2d6ff1b406b"
     },
     {
       "path": "source-index.json",
@@ -209,7 +209,7 @@
     },
     {
       "path": "verification/openspec-list.json",
-      "sha256": "bfc54206a24b79fbd2bba4d58f39426220c832c5336aafa1b9861c179e7d5ea3"
+      "sha256": "1195617a2be13dde4f030d555a1bf607cb2a6fbaf9d3ddf986918252e62c2e25"
     },
     {
       "path": "verification/openspec-main-specs.log",
@@ -232,8 +232,8 @@
       "sha256": "57839a70675e9da263cceaadfc181f36e3a73401a8cface0b75f865b48aa0d12"
     }
   ],
-  "frozenUtc": "2026-11-29T19:43:53.335871+00:00",
+  "frozenUtc": "2026-11-30T00:18:30.693449+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "56f9ff2e4f1cc3620ae4dea4c9ae48e43a531716d401fe090a95c7882335de18",
-  "workspace": "docs/evidence/_run/multilanguage-jit-validation"
+  "sourceRunId": "4de41bac8a7a64cebfdbb6eb772b6a2d9fbc3c4581f126a26e817f6a34cc02c9",
+  "workspace": "docs/evidence/_run/add-multilanguage-jit-validation-rebuild"
 }

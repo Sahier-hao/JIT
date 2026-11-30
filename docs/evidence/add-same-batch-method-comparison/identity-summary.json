@@ -1,0 +1,66 @@
+{
+  "mappingRule": "same commit and file; whitespace-normalized text equals an added (new-side) line, else whitespace/underscore-compacted text; unique match -> matched, repeated text -> ambiguous, absent -> unmatched; JIT-Fine rows without a file column search all files in the commit",
+  "runs": {
+    "jitfine": {
+      "ambiguous": 31,
+      "coverage": 0.9017341040462428,
+      "duplicateAuthorRows": 0,
+      "matched": 312,
+      "matchedByMethod": {
+        "text": 4,
+        "textCompact": 308
+      },
+      "revisions": {
+        "ant-ivy": "e82f1882b1fdc580fc1c5dcd0935115ad963a747"
+      },
+      "rows": 346,
+      "runId": "07a0a5275af8384890bc",
+      "scoreCommits": 2,
+      "scorePositives": 30,
+      "scoreRows": 312,
+      "sourceRun": "jitfine-aligned-1",
+      "unmatched": 3
+    },
+    "jitline": {
+      "ambiguous": 42,
+      "coverage": 0.9158249158249159,
+      "duplicateAuthorRows": 0,
+      "matched": 544,
+      "matchedByMethod": {
+        "text": 544,
+        "textCompact": 0
+      },
+      "revisions": {
+        "ant-ivy": "e82f1882b1fdc580fc1c5dcd0935115ad963a747"
+      },
+      "rows": 594,
+      "runId": "ba2bb49fc0993cbc1132",
+      "scoreCommits": 10,
+      "scorePositives": 82,
+      "scoreRows": 544,
+      "sourceRun": "jitline-full-1",
+      "unmatched": 8
+    },
+    "jitsmart": {
+      "ambiguous": 49,
+      "coverage": 0.8183139534883721,
+      "duplicateAuthorRows": 27,
+      "matched": 563,
+      "matchedByMethod": {
+        "text": 563,
+        "textCompact": 0
+      },
+      "revisions": {
+        "ant-ivy": "e82f1882b1fdc580fc1c5dcd0935115ad963a747"
+      },
+      "rows": 688,
+      "runId": "6624bc29f8d4ca071ac4",
+      "scoreCommits": 10,
+      "scorePositives": 82,
+      "scoreRows": 536,
+      "sourceRun": "jitsmart-aligned-1",
+      "unmatched": 76
+    }
+  },
+  "schema": "author-line-identity-summary-v1"
+}

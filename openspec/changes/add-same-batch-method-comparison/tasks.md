@@ -9,16 +9,16 @@
 
 ## 2. 同批行级比较
 
-- [ ] 2.1 实现 Java 行身份 adapter：固定 revision 的 `git show --unified=0`，按 file+idx+text 对齐作者行
-- [ ] 2.2 输出 `commit/path/gitLine/side/text/label/mappingStatus`，统计 ambiguous/unmatched 与覆盖率
-- [ ] 2.3 统一 JITLine/JIT-Fine/JIT-Smart 的 scorer 输出为 `commitId/path/line/score/label`
-- [ ] 2.4 在同一测试提交、同一候选、同一标签上比较 Recall@1/5/10、MRR、首个正例行数、固定行预算召回和正例覆盖
-- [ ] 2.5 写清 `hitAtK`（至少命中一条）与 `positiveRecallAtK`（找回正例数）、tieRule、budgetScope 和 rounding
+- [x] 2.1 实现 Java 行身份 adapter：固定 revision 的 `git show --unified=0`，按 file+idx+text 对齐作者行
+- [x] 2.2 输出 `commit/path/gitLine/side/text/label/mappingStatus`，统计 ambiguous/unmatched 与覆盖率
+- [x] 2.3 统一 JITLine/JIT-Fine/JIT-Smart 的 scorer 输出为 `commitId/path/line/score/label`
+- [ ] 2.4 在同一测试提交、同一候选、同一标签上比较 Recall@1/5/10、MRR、首个正例行数、固定行预算召回和正例覆盖（Java 共同键子集已报告；三方法完整候选总体仍不同）
+- [x] 2.5 写清 `hitAtK`（至少命中一条）与 `positiveRecallAtK`（找回正例数）、tieRule、budgetScope 和 rounding
 
 ## 3. 其他语言与证据
 
 - [ ] 3.1 JS/TS/Python/C 行级比较在真实 Git 行号候选上运行；C++/Go 样本不足只做 exploratory
-- [ ] 3.2 重新冻结证据并更新 README，报告共同可评分范围与完整覆盖
+- [x] 3.2 重新冻结证据并更新 README，报告共同可评分范围与完整覆盖
 
 ## Workflow follow-up
 

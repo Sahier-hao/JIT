@@ -29,6 +29,8 @@ def prepare_result(method):
 
 def run_method(args):
     method = args.method
+    test_commits = ([item.strip() for item in args.test_commits.split(",") if item.strip()]
+                    if getattr(args, "test_commits", None) else None)
     if method == "kamei":
         from .kamei import run_kamei
         mode = args.mode if args.mode in ("author", "unified14") else "author"
@@ -58,6 +60,7 @@ def run_method(args):
             output=args.output, seed=args.seed, max_train=args.max_train or 32,
             max_valid=args.max_valid or 16, max_test=args.max_test or 32,
             epochs=args.epochs, batch_size=args.batch_size or 2, argv=None,
+            test_commits=test_commits,
         )
     if method == "jitsmart":
         from .jitsmart import run_jitsmart
@@ -65,7 +68,7 @@ def run_method(args):
             output=args.output, seed=args.seed, max_train=args.max_train or 16,
             max_valid=args.max_valid or 8, max_test=args.max_test or 16,
             epochs=args.epochs, batch_size=args.batch_size or 1, argv=None,
-            test_project=args.test_project,
+            test_project=args.test_project, test_commits=test_commits,
         )
     raise BaselineError("AUTHOR_METHOD_UNKNOWN", f"未知作者方法：{method}")
 

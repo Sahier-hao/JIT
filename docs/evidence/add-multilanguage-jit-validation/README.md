@@ -72,7 +72,7 @@
 - 候选由固定 revision 的完整 diff 新侧导出，保留路径、侧别、真实行号和文本。
 - C 候选重算为 226,593 行，其中 44,598 条是显式归入 C 的 `.h`；旁车旧计数仍保留在 `reportedLanguageCandidates`。
 - 通用结构、关键词、文件顺序和固定随机基线保存在 `line-baselines.json`，每组标为 `candidate-heuristic-baselines`、`methodOutput=false`。
-- JITLine/JIT-Fine/JIT-Smart 的作者行级结果放在方法格 `authorLineMetrics`，行单位是作者表索引，`gitLine=null`；不能与真实 Git 行号候选合并排名。
+- JITLine/JIT-Fine/JIT-Smart 的作者行级结果放在方法格 `authorLineMetrics`，行单位是作者表索引，`gitLine=null`；不能与真实 Git 行号候选合并排名。作者表到 Git 行号的身份映射和 Java 同批行比较另见 `docs/evidence/add-same-batch-method-comparison/`。
 - 冻结 `line-model-v1` 只支持 JavaScript/TypeScript；express 未在五项指标上全部优于基线，vue-core 通过全部指标，但两个仓库都已在历史观察中使用，fresh-unseen 合格仓库为 0，LLP-07 未通过。
 
 ### 方法矩阵

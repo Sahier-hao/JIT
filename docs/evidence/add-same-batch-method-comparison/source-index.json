@@ -1,0 +1,28 @@
+{
+  "authorDataset": "JIT-Defect4J 584799fd (author test split 5,480 commits)",
+  "authorRepositories": {
+    "jitfine": {
+      "ant-ivy": "e82f1882b1fdc580fc1c5dcd0935115ad963a747"
+    },
+    "jitline": {
+      "ant-ivy": "e82f1882b1fdc580fc1c5dcd0935115ad963a747"
+    },
+    "jitsmart": {
+      "ant-ivy": "e82f1882b1fdc580fc1c5dcd0935115ad963a747"
+    }
+  },
+  "notes": [
+    "Repository clones are local caches and are not distributed.",
+    "JIT-Fine and JIT-Smart aligned runs use 1-epoch smoke checkpoints, not the 50-epoch author protocol."
+  ],
+  "reports": {
+    "line-comparison-aligned.json": "d95d886c181fcdabbfefc30b1f56aacab09d9f65f85b3d13ec58b1abaf9a770e",
+    "line-comparison-jitline-jitsmart.json": "0cbf3affca0138e11c8dbd66176cb9f5f44e4736fe4b5fd31bfab111ae23d89c"
+  },
+  "runIds": {
+    "jitfine": "07a0a5275af8384890bc",
+    "jitline": "ba2bb49fc0993cbc1132",
+    "jitsmart": "6624bc29f8d4ca071ac4"
+  },
+  "schema": "same-batch-line-source-index-v1"
+}
