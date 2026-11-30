@@ -26,3 +26,4 @@ docs/evidence/preserve-model-identity-on-retry/** -text
 docs/evidence/generate-multilanguage-capabilities/** -text
 docs/evidence/label-static-rule-coverage/** -text
 docs/evidence/stabilize-backend-test-fixtures/** -text
+docs/evidence/enrich-model-registration-contract/** -text

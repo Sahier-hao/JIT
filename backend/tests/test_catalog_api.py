@@ -87,6 +87,11 @@ def test_admin_model_detail_returns_verified_metrics_and_lineage(settings):
         assert body['artifactKey'] == 'baseline'
         assert body['metrics']['averagePrecision']['value'] is not None
         assert body['source']['files']
+        assert body['language'] is None
+        assert body['applicableTasks'] == ['repository-analysis']
+        assert body['inputContract']['featureSchemaVersion'] == body['featureSchemaVersion']
+        assert len(body['artifactSha256']) == 64
+        assert body['releaseStatus'] in ('not-evaluated', 'qualified', 'unqualified')
         assert str(settings['artifact_root']) not in detail.text
         (settings['artifact_root'] / 'baseline/model.joblib').unlink()
         unavailable = client.get(f"/api/v1/models/{model['modelId']}")
@@ -177,6 +182,10 @@ def test_release_report_requires_admin_and_missing_report_is_explicit(settings):
         assert evaluated.json()['available'] is True
         assert evaluated.json()['reportId'] == report['reportId']
         assert evaluated.json()['report']['status'] == 'unqualified'
+        detail = client.get(f"/api/v1/models/{model['modelId']}").json()
+        assert detail['releaseStatus'] == 'unqualified'
+        assert detail['releaseReportId'] == report['reportId']
+        assert detail['evidenceReport'] == 'release-report.json'
     with PublicTestClient(create_app(**settings)) as public:
         assert public.get(
             f"/api/v1/models/{model['modelId']}/release"

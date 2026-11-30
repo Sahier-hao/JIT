@@ -692,6 +692,32 @@ class ModelCatalog:
                             if isinstance(value, str)],
         }
 
+    def _registration_contract(self, payload, directory, threshold=None):
+        schema = payload.get('featureSchemaVersion')
+        compatibility = self._compatibility(schema)['state']
+        tasks = (['repository-analysis'] if compatibility == 'repository-analysis'
+                 else ['offline-benchmark'] if compatibility == 'offline-only' else [])
+        release = None
+        report_path = directory / 'release-report.json'
+        if report_path.is_file() and not report_path.is_symlink():
+            try:
+                release = read_json(report_path)
+            except (BaselineError, OSError, ValueError):
+                release = None
+        return {
+            'language': payload.get('language'),
+            'applicableTasks': tasks,
+            'inputContract': {
+                'featureSchemaVersion': schema,
+                'jsonPredictionSupported': bool(payload.get('jsonPredictionSupported')),
+                'threshold': threshold,
+            },
+            'artifactSha256': payload.get('sha256'),
+            'releaseStatus': (release or {}).get('status') or 'not-evaluated',
+            'releaseReportId': (release or {}).get('reportId'),
+            'evidenceReport': 'release-report.json' if release else None,
+        }
+
     def detail(self, model_id):
         """Read-only model details from the verified preferred run location."""
         snapshot, payload = self.load_model(model_id)
@@ -703,9 +729,12 @@ class ModelCatalog:
         dataset_version = summary.get('datasetVersion')
         if dataset_version != payload.get('artifactDatasetVersion'):
             raise RequestError('ARTIFACT_INVALID')
+        artifact_key = self._row(model_id)['relative_key']
+        directory = self._nested_directory(artifact_key)
+        registration = self._registration_contract(payload, directory, summary.get('threshold'))
         return dict(
             payload,
-            artifactKey=self._row(model_id)['relative_key'],
+            artifactKey=artifact_key,
             artifactDatasetVersion=dataset_version,
             metrics=metrics,
             trainingSeconds=summary.get('trainingSeconds'),
@@ -717,6 +746,7 @@ class ModelCatalog:
             source=summary.get('source'),
             limitations=summary.get('limitations') or payload.get('limitations') or [],
             featureSchemaVersion=snapshot.schema.name,
+            **registration,
         )
 
     def default_model_id(self):
