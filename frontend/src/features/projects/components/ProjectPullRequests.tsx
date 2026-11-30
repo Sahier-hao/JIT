@@ -220,10 +220,15 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }
   async function analyzeOne(pr: ProjectPR) {
     if (analyzingNumber !== null) return
+    const retry = analysisGroup(pr.analysisStatus) === 'failed'
+    const targetModel = retry && pr.modelId ? pr.modelId : modelId
+    if (retry && pr.modelId && !models.some(model => model.modelId === pr.modelId && usableModel(model))) {
+      setAnalysisError('原模型已不可用，请使用“重新分析”显式选择模型')
+      return
+    }
     setAnalyzingNumber(pr.number); setAnalysisError('')
     try {
-      const retry = analysisGroup(pr.analysisStatus) === 'failed'
-      trackActiveSyncs(await analyzeProjectPR(repositoryId, pr.number, modelId, retry), pr)
+      trackActiveSyncs(await analyzeProjectPR(repositoryId, pr.number, targetModel, retry), pr)
       setAttempt(value => value + 1)
     } catch (failure) {
       setAnalysisError(failure instanceof Error ? failure.message : `提交 #${pr.number} 分析失败`)

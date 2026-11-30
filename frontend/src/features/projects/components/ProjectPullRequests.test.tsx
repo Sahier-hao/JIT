@@ -281,3 +281,41 @@ it('keeps pagination available when the status filter is empty on this page', as
   expect(await screen.findByRole('heading', { name: '#12 修复边界' })).toBeVisible()
   expect(screen.getByRole('combobox', { name: '本页分析状态' })).toHaveValue('unscored')
 })
+
+it('retries a failed PR with its recorded model instead of the current project model', async () => {
+  const submitted: unknown[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname.endsWith('/repository-models')) return response({ models: modelChoices })
+    if (url.pathname.endsWith('/pull-requests')) return response(prPage({ pullRequests: [{ number: 12, title: '修复边界', author: 'author', url: 'https://github.com/example/project/pull/12', updatedAt: NOW, remoteState: 'open', draft: false, snapshotId: 'v1', analysisStatus: 'failed', modelId: 'model-original', syncId: 's1' }] }))
+    if (url.pathname.endsWith('/pull-requests/12/analyze')) { submitted.push(JSON.parse(String(init?.body))); return response(tracking()) }
+    if (url.pathname.includes('/pull-request-batches')) return response(null)
+    return response(tracking())
+  })
+  render(<ProjectPullRequests repositoryId={PROJECT} modelId="model-new" navigate={vi.fn()}/>)
+  const user = userEvent.setup()
+  await screen.findByRole('button', { name: '查看 PR' })
+  await user.click(screen.getByRole('button', { name: '查看 PR' }))
+  await user.click(await screen.findByRole('button', { name: '重试分析' }))
+  await waitFor(() => expect(submitted).toHaveLength(1))
+  expect(submitted[0]).toEqual({ modelId: 'model-original', retry: true })
+})
+
+it('blocks retry when the PR model is no longer available', async () => {
+  const submitted: unknown[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname.endsWith('/repository-models')) return response({ models: modelChoices })
+    if (url.pathname.endsWith('/pull-requests')) return response(prPage({ pullRequests: [{ number: 12, title: '修复边界', author: 'author', url: 'https://github.com/example/project/pull/12', updatedAt: NOW, remoteState: 'open', draft: false, snapshotId: 'v1', analysisStatus: 'failed', modelId: 'model-disabled', syncId: 's1' }] }))
+    if (url.pathname.endsWith('/pull-requests/12/analyze')) { submitted.push(JSON.parse(String(init?.body))); return response(tracking()) }
+    if (url.pathname.includes('/pull-request-batches')) return response(null)
+    return response(tracking())
+  })
+  render(<ProjectPullRequests repositoryId={PROJECT} modelId="model-new" navigate={vi.fn()}/>)
+  const user = userEvent.setup()
+  await screen.findByRole('button', { name: '查看 PR' })
+  await user.click(screen.getByRole('button', { name: '查看 PR' }))
+  await user.click(await screen.findByRole('button', { name: '重试分析' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('原模型已不可用')
+  expect(submitted).toHaveLength(0)
+})

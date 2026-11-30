@@ -1,0 +1,18 @@
+
+> jit-review-workbench@0.0.0 test
+> vitest run --run src/features/projects/components/ProjectPullRequests.test.tsx
+
+
+ RUN  v5.1.1 D:/code/jit-defect-prediction/frontend
+
+ ✓ src/features/projects/components/ProjectPullRequests.test.tsx (17 tests) 4191ms
+   ✓ retries failed discovery and paginates closed and all ranges explicitly 392ms
+   ✓ requires an explicit existing PR confirmation and pins the selected model rather than the new default 504ms
+   ✓ submits a limited batch from the PR toolbar and preserves the chosen model on retry 813ms
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  09:13:05
+   Duration  8.30s (tests 52%, environment 26%, import 13%, setup 6%, transform 4%)
+
+JSON report written to D:/code/jit-defect-prediction/docs/evidence/_run/unit-results.json
