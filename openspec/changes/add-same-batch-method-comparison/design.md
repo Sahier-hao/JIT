@@ -25,6 +25,7 @@
 3. **迁移身份显式。** 每个方法记录 `datasetVariant`、`runId`、`migration`、`authorProtocol` 和 `methodVersion`；DeepJIT 本地迁移和 JITLine 本地迁移不能写成作者协议。
 4. **作者结果单独报告。** DeepJIT 作者消息推理、JITLine 作者表变体和 released 表不在同批比较中；它们的成员不同，保留在 `comparison.json` 的差异说明里。
 5. **行级身份 adapter。** 对作者测试提交在固定 revision 执行 `git show --unified=0`，按路径收集新侧行号与文本，与作者 `file+idx+text` 对齐；输出 `commit/path/gitLine/side/text/label/mappingStatus`。失配标 `ambiguous` 或 `unmatched`，并统计覆盖率。没有固定仓库时不产生映射。
+6. **行级比较只在完全相同的键上并列。** 三个方法的作者输出先统一为 `commitId/path/line/score/label`，再取 `(commit, path, line)` 交集；补不齐的行不进入共同指标。JIT-Fine 行表没有文件列，不能借用 JIT-Smart 的 `idx` 推断路径，必须在提交全部文件中按文本唯一匹配。
 
 ## Risks / Trade-offs
 
@@ -38,4 +39,4 @@
 
 ## Open Questions
 
-Java 行身份 adapter 需要的 JIT-Defect4J 项目仓库当前只有 `commons-lang` 本地缓存；其余项目需要固定 revision 获取后运行，未获取前保留阻塞。
+Java 行身份 adapter 已获取 `ant-ivy`、`commons-io`、`commons-compress`、`commons-math` 的固定仓库，`commons-lang` 使用本地缓存裸克隆。当前同批比较只使用 `ant-ivy` 的 10 个作者测试提交；三方法完整候选总体仍不同，共同范围只有 2 个提交（三方法）或 10 个提交（JITLine/JIT-Smart），因此 2.4 的完整候选比较仍未完成。JS/TS/Python/C 的行级比较需要各方法在这些语言上的真实行级 scorer，当前只有 Java 作者行输出。
