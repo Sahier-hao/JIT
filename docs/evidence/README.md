@@ -11,6 +11,7 @@
 - `add-second-language-repositories/`：历史用途结构化、Python 第二仓库和重新评价矩阵。
 - `generate-multilanguage-capabilities/`：能力摘要从评价报告生成并绑定证据哈希。
 - `label-static-rule-coverage/`：静态规则能力预显示和 20 文件上限提示。
+- `stabilize-backend-test-fixtures/`：与当前切分契约一致的后端回归夹具修复。
 - `preserve-model-identity-on-retry/`：单 PR 重试沿用原模型，原模型不可用时阻止提交。
 - `review-benefit-2026-11-16/`、`label-observation-2026-11-15/` 等按 change 冻结的报告。
 - 其他按日期或 change 命名的目录：历史交付与验收证据，只读保留。

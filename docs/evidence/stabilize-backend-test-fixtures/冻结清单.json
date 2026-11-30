@@ -1,0 +1,39 @@
+{
+  "copiedFromWorkspace": [
+    "README.md",
+    "verification/full-suite.exit",
+    "verification/full-suite.log",
+    "verification/targeted.exit",
+    "verification/targeted.log"
+  ],
+  "excluded": [
+    "fixtures/"
+  ],
+  "fileCount": 5,
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "779c154d8508c062ecc2fa767e446a7c2304817834c28eeaefc9545e427c4b5f"
+    },
+    {
+      "path": "verification/full-suite.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "verification/full-suite.log",
+      "sha256": "e81380e0ac0a9541d128f4ce1d12e47de8990a17debbb4148dfbafbb7d617906"
+    },
+    {
+      "path": "verification/targeted.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "verification/targeted.log",
+      "sha256": "183b5de9914ec26a322fe8d2f72e3dac5667b4b5e39a4fbb0e7fe4025d9afb69"
+    }
+  ],
+  "frozenUtc": "2026-11-30T03:20:38.620640+00:00",
+  "kind": "verification-evidence-freeze",
+  "sourceRunId": "ba0d7c278af25ee2220468be59b5dc247f26eb8059552e65fbe60031e9bd0816",
+  "workspace": "docs/evidence/_run/stabilize-backend-test-fixtures"
+}

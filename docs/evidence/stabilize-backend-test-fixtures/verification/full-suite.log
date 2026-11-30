@@ -1,0 +1,64 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+........................................................................ [ 82%]
+........................................................................ [ 88%]
+........................................................................ [ 94%]
+......................................................................   [100%]
+============================== warnings summary ===============================
+tests/test_deep.py::test_adapter_fits_predicts_and_round_trips[ft-transformer-kwargs2]
+  D:\code\jit-defect-prediction\backend\jit_baseline\ml\deep.py:73: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+    self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=layers)
+
+tests/test_model_packages.py::test_archive_control_entries_are_rejected[duplicate]
+  C:\Python314\Lib\zipfile\__init__.py:1721: UserWarning: Duplicate name: 'models/000/model.joblib'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+tests/test_repository_explanation.py::test_read_does_not_infer_and_explicit_generation_saves_exact_model_explanation
+  D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x000002A2FC6B9340>: None
+
+  Traceback (most recent call last):
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "C:\Python314\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+
+
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+tests/test_repository_explanation.py::test_read_does_not_infer_and_explicit_generation_saves_exact_model_explanation
+  D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x000002A2FC6B9040>: None
+
+  Traceback (most recent call last):
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "C:\Python314\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+
+
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1222 passed, 4 warnings in 1026.94s (0:17:06)

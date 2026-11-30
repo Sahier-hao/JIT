@@ -623,7 +623,7 @@ def test_split_records_boundary_keeps_same_timestamp_group_in_one_partition():
         {"id": "f" * 40, "epoch": 500, "time": "2020-01-05T00:00:00Z", "label": 1},
         {"id": "g" * 40, "epoch": 500, "time": "2020-01-05T00:00:00Z", "label": 0},
     ]
-    split, boundaries, _ = split_records(records, "temporal-60-20-20")
+    split, boundaries, _ = split_records(records, "temporal-60-20-20", require_classes=False)
     assert [[record["id"] for record in split[name]]
             for name in ("train", "validation", "test")] == [
         ["a" * 40, "b" * 40, "c" * 40, "d" * 40],
@@ -707,6 +707,7 @@ def test_preset_view_normal_returns_frozen_ratios():
     """正常路径：预设视图必须返回固定比例、时区和稳定标识。"""
     assert preset_view("temporal-80-10-10") == {
         "id": "temporal-80-10-10",
+        "kind": "preset",
         "ratios": {"train": 80, "validation": 10, "test": 10},
         "timezone": "UTC",
     }
