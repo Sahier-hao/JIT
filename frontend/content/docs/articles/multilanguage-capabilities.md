@@ -99,6 +99,7 @@ LLP-07 要求至少两个此前未见、样本充足的仓库在约定指标上�
 
 ## 相关阅读 {#related}
 
+- [参考论文与来源](#/docs/references?section=commit-level-methods)
 - [缺陷标签与评估指标](#/docs/labels-and-metrics?section=formal-vs-exploratory)
 - [怎么看风险分和代码线索](#/docs/reading-results?section=line-research)
 - [从数据到训练、预测与评估](#/docs/data-training-evaluation?section=models)
