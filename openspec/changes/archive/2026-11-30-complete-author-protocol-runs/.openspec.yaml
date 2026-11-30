@@ -1,0 +1,3 @@
+schema: spec-driven
+created: 2026-11-30
+goal: 用实测估算 DeepJIT 25 epoch CPU 可行性并运行可复现子集；为 JIT-Fine/JIT-Smart 记录硬件阻塞和 GPU runbook，不把 smoke 写成作者协议。

@@ -1,0 +1,108 @@
+{
+  "batchSize": 64,
+  "batchesPerEpoch": 188,
+  "blocker": "时间预算：25 epoch 估算约 1h45m，本轮未启动长跑；不是 GPU 阻塞。",
+  "completedUtc": "2026-11-30T04:25:14.604947+00:00",
+  "device": "cpu",
+  "epochCompletedUtc": "2026-11-30T04:24:13.834861+00:00",
+  "epochs": 1,
+  "estimated25EpochMinutes": 104,
+  "fullProtocol": false,
+  "materialHashes": {
+    "deepjit-openstack-dict": {
+      "md5": "4211e5ffd0fa08793bf2732a3c56a4c5"
+    },
+    "deepjit-openstack-model": {
+      "md5": "d569bef94da08184048baa393fb9ee7e"
+    },
+    "deepjit-openstack-test": {
+      "md5": "bad168282ac4273f62bf58c7ecc1be5b"
+    },
+    "deepjit-openstack-train": {
+      "md5": "7c23832a5d3022dabe363f6974a67931"
+    }
+  },
+  "metricsOnTrainingData": {
+    "averagePrecision": {
+      "reason": null,
+      "value": 0.2515751909693228
+    },
+    "confusion": {
+      "fn": 89,
+      "fp": 7032,
+      "tn": 3477,
+      "tp": 1375
+    },
+    "effort": {
+      "budgetLoc": 0.0,
+      "name": "Recall@20%LOC (risk-ranked)",
+      "ordering": "risk-desc,time-desc,id-asc",
+      "policy": "whole-commit-prefix-stop",
+      "selectedCount": 11973,
+      "totalLoc": 0.0,
+      "usedLoc": 0.0
+    },
+    "f1": {
+      "reason": null,
+      "value": 0.2785938608043765
+    },
+    "ifa": {
+      "reason": null,
+      "value": 0
+    },
+    "popt": {
+      "reason": "总工作量为零",
+      "value": null
+    },
+    "positives": 1464,
+    "precision": {
+      "reason": null,
+      "value": 0.16355418103960984
+    },
+    "recall": {
+      "reason": null,
+      "value": 0.9392076502732241
+    },
+    "recall20Loc": {
+      "reason": "总工作量为零",
+      "value": null
+    },
+    "reference": {
+      "allNegative": {
+        "confusion": {
+          "fn": 1464,
+          "fp": 0,
+          "tn": 10509,
+          "tp": 0
+        },
+        "f1": {
+          "reason": null,
+          "value": 0.0
+        },
+        "precision": {
+          "reason": "没有预测为正的提交",
+          "value": null
+        },
+        "recall": {
+          "reason": null,
+          "value": 0.0
+        }
+      },
+      "apNoInformation": 0.12227511901779002
+    },
+    "rocAuc": {
+      "reason": null,
+      "value": 0.7321901289916996
+    },
+    "samples": 11973,
+    "threshold": 0.5
+  },
+  "mode": "train",
+  "positives": 1464,
+  "runId": "555d0448b26e7d27f11c",
+  "samples": 11973,
+  "schema": "deepjit-cpu-timing-v1",
+  "startedUtc": "2026-11-30T04:20:03.120483+00:00",
+  "status": "completed",
+  "wallSeconds": 311.48
+}
