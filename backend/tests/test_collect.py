@@ -100,6 +100,19 @@ def test_collect_v3_uses_decay_rexp_without_changing_v2(tmp_path):
     assert v3["collection"]["counts"]["negativeAuthorAgeCommits"] == 0
 
 
+def test_collect_records_mixed_language_metadata_and_header_hint(tmp_path):
+    repo = _make_repo(tmp_path / "repo")
+    _commit(repo, "add source", {"include/a.h": "int a;\n", "src/a.go": "package a\n"},
+            "2024-01-01T00:00:00+00:00")
+    collected = collect(repo, since="2024-01-01", until="2024-01-05",
+                        szz="simple", language_hint="c")
+    record = collected["records"][0]
+    assert record["commitLanguages"] == ["c", "go"]
+    assert record["languageByPath"]["include/a.h"] == "c"
+    assert record["mixedLanguage"] is True
+    assert collected["collection"]["languages"]["commitLanguageCounts"] == {"c": 1, "go": 1}
+
+
 def test_szz_labels_the_previous_modification(tmp_path):
     repo = _make_repo(tmp_path / "repo")
     first = _commit(repo, "add module", {"pkg/a.py": LINES}, "2024-01-01T00:00:00+00:00")

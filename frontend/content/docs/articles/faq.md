@@ -29,6 +29,12 @@
 
 原选模型停用、未开放或不再兼容时，页面会保留一个禁用项并要求重新选择，不会静默换成默认模型。详见[从数据到训练、预测与评估](#/docs/data-training-evaluation?section=paths)。
 
+## 支持哪些语言，为什么行级排序只有 JavaScript/TypeScript {#language-support}
+
+提交级分析取决于所选模型的特征 schema 和输入契约，不由仓库主语言自动决定。七种语言目前都有固定仓库的真实研究证据，但只有 JavaScript/TypeScript 有当前冻结的行级研究模型；JITLine、JIT-Fine、JIT-Smart 的作者表行索引也不能冒充真实 Git 行号。
+
+没有行级排序时，先确认页面显示的是“方法不提供”“语言未覆盖”还是“候选不足”。这些状态不能视为零风险，也不能用另一个模型的提交分补造行级结果。当前门槛、证据和混合语言示例见[多语言能力与证据](#/docs/multilanguage-capabilities?section=four-facts)。
+
 ## 仓库读取限流怎么办 {#rate-limit}
 
 项目概览和 PR 列表保留上次成功缓存，并说明限流或来源暂时不可用。可以：

@@ -1,0 +1,292 @@
+{
+  "schema": "multilanguage-candidate-summary-v1",
+  "languages": {
+    "c": {
+      "repository": "https://github.com/redis/redis",
+      "datasetVersion": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+      "candidates": 276629,
+      "positives": 8243,
+      "commits": 2570,
+      "commitsWithCandidates": 2171,
+      "languageCandidates": 226593,
+      "reportedLanguageCandidates": 181995,
+      "languagePositives": 6712,
+      "languageCommitsWithPositives": 505,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 0,
+      "uncoverableReasons": {},
+      "exclusions": {
+        "binary": 9,
+        "empty": 399,
+        "generatedPath": 1,
+        "missingDiff": 0,
+        "noise": 28139,
+        "skippedPath": 2581
+      },
+      "byLanguage": {
+        "c": 181995,
+        "cpp": 136,
+        "javascript": 30,
+        "json": 18071,
+        "other": 68902,
+        "python": 1963,
+        "ruby": 111,
+        "shell": 2140,
+        "toml": 65,
+        "yaml": 3216
+      },
+      "derivedByLanguage": {
+        "c": 226593,
+        "cpp": 136,
+        "javascript": 30,
+        "json": 18071,
+        "other": 24304,
+        "python": 1963,
+        "ruby": 111,
+        "shell": 2140,
+        "toml": 65,
+        "yaml": 3216
+      },
+      "sha256": "28831cdafae9436756ca6d31cb566ee15cd7bdf805b5d74d362752ab069064c6"
+    },
+    "cpp": {
+      "repository": "https://github.com/fmtlib/fmt",
+      "datasetVersion": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+      "candidates": 12079,
+      "positives": 170,
+      "commits": 871,
+      "commitsWithCandidates": 634,
+      "languageCandidates": 10939,
+      "reportedLanguageCandidates": 10939,
+      "languagePositives": 122,
+      "languageCommitsWithPositives": 51,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 13,
+      "uncoverableReasons": {
+        "path-excluded": 13
+      },
+      "exclusions": {
+        "binary": 3,
+        "empty": 237,
+        "generatedPath": 0,
+        "missingDiff": 0,
+        "noise": 956,
+        "skippedPath": 588
+      },
+      "byLanguage": {
+        "cpp": 10939,
+        "other": 163,
+        "python": 760,
+        "yaml": 217
+      },
+      "derivedByLanguage": {
+        "cpp": 10939,
+        "other": 163,
+        "python": 760,
+        "yaml": 217
+      },
+      "sha256": "30cb9b5a8e9a6daa0ad1e21a562a0015e500fe703d5a999a10b81880a3216b8f"
+    },
+    "go": {
+      "repository": "https://github.com/spf13/cobra",
+      "datasetVersion": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+      "candidates": 4481,
+      "positives": 44,
+      "commits": 186,
+      "commitsWithCandidates": 135,
+      "languageCandidates": 4243,
+      "reportedLanguageCandidates": 4243,
+      "languagePositives": 39,
+      "languageCommitsWithPositives": 9,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 0,
+      "uncoverableReasons": {},
+      "exclusions": {
+        "binary": 1,
+        "empty": 51,
+        "generatedPath": 0,
+        "missingDiff": 0,
+        "noise": 542,
+        "skippedPath": 127
+      },
+      "byLanguage": {
+        "go": 4243,
+        "other": 44,
+        "yaml": 194
+      },
+      "derivedByLanguage": {
+        "go": 4243,
+        "other": 44,
+        "yaml": 194
+      },
+      "sha256": "5229f8e3d98c2a7a1b7b1b4f34197a1edee62157f4080b4b74d61d0f366b9afa"
+    },
+    "java": {
+      "repository": "https://github.com/apache/commons-lang",
+      "datasetVersion": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+      "candidates": 80968,
+      "positives": 792,
+      "commits": 3472,
+      "commitsWithCandidates": 2703,
+      "languageCandidates": 76290,
+      "reportedLanguageCandidates": 76290,
+      "languagePositives": 731,
+      "languageCommitsWithPositives": 132,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 0,
+      "uncoverableReasons": {},
+      "exclusions": {
+        "binary": 15,
+        "empty": 769,
+        "generatedPath": 0,
+        "missingDiff": 0,
+        "noise": 2802,
+        "skippedPath": 3339
+      },
+      "byLanguage": {
+        "html": 16,
+        "java": 76290,
+        "other": 3387,
+        "yaml": 1275
+      },
+      "derivedByLanguage": {
+        "html": 16,
+        "java": 76290,
+        "other": 3387,
+        "yaml": 1275
+      },
+      "sha256": "5824e1af80a4e935d0e6c65d0ccb0cfcb1815a2f24b2d75a99d4862ab9654722"
+    },
+    "javascript": {
+      "repository": "https://github.com/expressjs/express",
+      "datasetVersion": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+      "candidates": 33932,
+      "positives": 3835,
+      "commits": 5701,
+      "commitsWithCandidates": 3870,
+      "languageCandidates": 28315,
+      "reportedLanguageCandidates": 28315,
+      "languagePositives": 3562,
+      "languageCommitsWithPositives": 655,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 0,
+      "uncoverableReasons": {},
+      "exclusions": {
+        "binary": 54,
+        "empty": 1831,
+        "generatedPath": 0,
+        "missingDiff": 0,
+        "noise": 4100,
+        "skippedPath": 6080
+      },
+      "byLanguage": {
+        "javascript": 28315,
+        "json": 1319,
+        "other": 2758,
+        "shell": 21,
+        "yaml": 1519
+      },
+      "derivedByLanguage": {
+        "javascript": 28315,
+        "json": 1319,
+        "other": 2758,
+        "shell": 21,
+        "yaml": 1519
+      },
+      "sha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852"
+    },
+    "python": {
+      "repository": "https://github.com/pydantic/pydantic",
+      "datasetVersion": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+      "candidates": 207944,
+      "positives": 12528,
+      "commits": 5910,
+      "commitsWithCandidates": 4527,
+      "languageCandidates": 105955,
+      "reportedLanguageCandidates": 105955,
+      "languagePositives": 7620,
+      "languageCommitsWithPositives": 898,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 9,
+      "uncoverableReasons": {
+        "path-excluded": 9
+      },
+      "exclusions": {
+        "binary": 134,
+        "empty": 1383,
+        "generatedPath": 0,
+        "missingDiff": 0,
+        "noise": 23095,
+        "skippedPath": 15146
+      },
+      "byLanguage": {
+        "html": 189,
+        "javascript": 275,
+        "json": 38,
+        "other": 3252,
+        "python": 105955,
+        "rust": 85558,
+        "shell": 97,
+        "toml": 2451,
+        "yaml": 10129
+      },
+      "derivedByLanguage": {
+        "html": 189,
+        "javascript": 275,
+        "json": 38,
+        "other": 3252,
+        "python": 105955,
+        "rust": 85558,
+        "shell": 97,
+        "toml": 2451,
+        "yaml": 10129
+      },
+      "sha256": "2ef1b871490372a02794f37dfc49e77f35959450e82efb0f2c510c91a980f220"
+    },
+    "typescript": {
+      "repository": "https://github.com/vuejs/core",
+      "datasetVersion": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+      "candidates": 176967,
+      "positives": 8452,
+      "commits": 3077,
+      "commitsWithCandidates": 2927,
+      "languageCandidates": 99934,
+      "reportedLanguageCandidates": 99934,
+      "languagePositives": 5835,
+      "languageCommitsWithPositives": 736,
+      "mappedLineRatio": 1.0,
+      "uncoverable": 0,
+      "uncoverableReasons": {},
+      "exclusions": {
+        "binary": 2,
+        "empty": 150,
+        "generatedPath": 0,
+        "missingDiff": 0,
+        "noise": 17452,
+        "skippedPath": 352
+      },
+      "byLanguage": {
+        "css": 7,
+        "html": 443,
+        "javascript": 3769,
+        "json": 3669,
+        "other": 17036,
+        "toml": 3,
+        "typescript": 99934,
+        "yaml": 52106
+      },
+      "derivedByLanguage": {
+        "css": 7,
+        "html": 443,
+        "javascript": 3769,
+        "json": 3669,
+        "other": 17036,
+        "toml": 3,
+        "typescript": 99934,
+        "yaml": 52106
+      },
+      "sha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929"
+    }
+  },
+  "note": "C 的 languageCandidates 是重算口径：226,593 = 181,995 + 44,598（显式归入 C 的 .h）；reportedLanguageCandidates 保留旁车旧计数 181,995。"
+}

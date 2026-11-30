@@ -1,0 +1,31 @@
+{
+  "schema": "multilanguage-status-v1",
+  "asOf": "2026-11-29",
+  "methodMatrixCells": 35,
+  "cellsRun": 11,
+  "cellsBlocked": 24,
+  "releaseStatus": "not-release-qualified",
+  "selectableModels": [],
+  "localizationGate": {
+    "applicableRepos": 2,
+    "conclusion": "未通过门槛：不足两个适用仓库在全部指标上稳定优于随机与文件顺序基线，保留研究预览，不接入 A3",
+    "passingRepos": [
+      "kamei14-git-v2-vue-core"
+    ],
+    "repositoriesBeatingAllBaselines": 1,
+    "thresholdEligibleRepos": 2,
+    "thresholdPassed": false,
+    "unseenEligible": [
+      "kamei14-git-v2-express",
+      "kamei14-git-v2-vue-core"
+    ],
+    "unseenEligibleRepos": 2
+  },
+  "nextActions": [
+    "为 Java、C++、Go 增加第二个满足门槛的固定仓库。",
+    "完成或明确记录 JIT-Fine/JIT-Smart 完整 50 epoch 的设备与依赖阻塞。",
+    "补齐 JITLine 作者 train/test/dict pickle，或明确记录不可获得。",
+    "在新仓库上复核冻结行模型的 LLP-07 全指标门槛；未通过时保持研究预览。",
+    "只有真实登记、发布资格和人工批准完成后，才把对应研究模型接入产品选择。"
+  ]
+}

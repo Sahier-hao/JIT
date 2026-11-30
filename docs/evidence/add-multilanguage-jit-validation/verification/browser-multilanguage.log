@@ -1,0 +1,101 @@
+{
+
+  "base": "http://127.0.0.1:14273",
+
+  "screenshots": [
+
+    "docs-multilanguage-1280.png",
+
+    "algorithms-multilanguage-1280.png",
+
+    "algorithms-multilanguage-390.png",
+
+    "mixed-language-python-rule-1280.png",
+
+    "mixed-language-review-1280.png",
+
+    "mixed-language-review-390.png",
+
+    "docs-multilanguage-390.png"
+
+  ],
+
+  "desktop": {
+
+    "search": "多语言 -> multilanguage-capabilities",
+
+    "anchor": {
+
+      "initial": 92,
+
+      "reloaded": 92
+
+    },
+
+    "overflow": {
+
+      "scrollWidth": 1280,
+
+      "clientWidth": 1280
+
+    },
+
+    "capabilityPanel": "seven-language evidence visible; no model selector added"
+
+  },
+
+  "mobile": {
+
+    "algorithmsOverflow": {
+
+      "scrollWidth": 390,
+
+      "clientWidth": 390
+
+    },
+
+    "overflow": {
+
+      "scrollWidth": 390,
+
+      "clientWidth": 390
+
+    },
+
+    "table": {
+
+      "overflowX": "auto",
+
+      "scrollWidth": 544,
+
+      "clientWidth": 358
+
+    },
+
+    "docsOverflow": {
+
+      "scrollWidth": 390,
+
+      "clientWidth": 390
+
+    }
+
+  },
+
+  "pr": {
+
+    "commitScore": "model score 0.820 visible on the mixed-language PR",
+
+    "staticRule": "Python bare-except rule shown at src/api.py:9",
+
+    "typescript": "supported line evidence rendered and located",
+
+    "python": "explicit unsupported-language state",
+
+    "cpp": "explicit unsupported-language state; no fabricated score",
+
+    "reload": "draft question returned after reload"
+
+  }
+
+}

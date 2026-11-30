@@ -37,6 +37,7 @@ MESSAGES = {
     'PR_VERSION_CHANGED': '读取期间 PR 版本发生变化，请重新检查；旧版本保持不变',
     'PR_SOURCE_TOO_LARGE': 'PR 响应或文件列表过大，未取得完整来源，请重试或在 GitHub 核对',
     'PR_CONTENT_UNAVAILABLE': '该文件是二进制、过大或非 UTF-8 文本，无法完整显示；不能计入已阅读范围',
+    'MULTILANG_CAPABILITIES_INVALID': '多语言能力摘要暂时不可用，请检查证据产物',
     'NOT_FOUND': '指定资源不存在',
     'INPUT_INVALID': '请求格式或字段值无效',
     'INPUT_SCHEMA_MISMATCH': '输入与所选模型的 schema 不匹配或未支持',
@@ -146,6 +147,8 @@ class RequestError(BaselineError):
 
 
 def managed_path(path):
+    if path == '/api/v1/capabilities/multilanguage':
+        return True
     if path == '/api/v1/project-events' or re.fullmatch(
             r'/api/v1/repositories/[^/]+/(?:overview|events|pull-requests(?:/(?:refresh|analyze|count|\d+/analyze))?|pull-request-batches(?:/(?:latest|[^/]+(?:/(?:retry|cancel))?))?|pr-tracking(?:/check)?|trend-groups|trend-views(?:/[^/]+(?:/commits)?)?|dataset-builds(?:/[^/]+(?:/(?:cancel|retry))?)?)', path):
         return True

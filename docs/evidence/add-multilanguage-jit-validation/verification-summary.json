@@ -1,0 +1,105 @@
+{
+  "schema": "multilanguage-verification-summary-v1",
+  "asOf": "2026-11-29",
+  "checks": [
+    {
+      "id": "backend-targeted",
+      "command": "python -m pytest tests/test_multilanguage.py tests/test_multilanguage_api.py tests/test_collect.py::test_collect_records_mixed_language_metadata_and_header_hint tests/test_author_repro.py tests/test_line_candidates.py tests/test_line_shadow.py tests/test_api_route_coverage.py tests/test_openapi_operation_inventory.py -q",
+      "exitCode": 0,
+      "result": "34 passed",
+      "log": "verification/backend-targeted.log"
+    },
+    {
+      "id": "backend-full",
+      "command": "python -m pytest -q -p no:cacheprovider --basetemp=<system-temp>",
+      "exitCode": 1,
+      "result": "1193 passed, 8 failed, 2 errors",
+      "knownFailures": [
+        "tests/test_end_to_end.py fixture setup (2 errors)",
+        "tests/test_multi_project.py multi-project split fixtures (4 failures)",
+        "tests/test_sprint2_unit_core.py split fixtures (2 failures)",
+        "tests/test_verification_guard.py pwsh WinError 1920 (2 failures)"
+      ],
+      "log": "verification/backend-full-suite.log"
+    },
+    {
+      "id": "frontend-unit",
+      "command": "npm.cmd test",
+      "exitCode": 0,
+      "result": "92 files, 730 tests passed",
+      "log": "verification/frontend-unit.log"
+    },
+    {
+      "id": "frontend-typecheck",
+      "command": "npm.cmd run typecheck",
+      "exitCode": 0,
+      "log": "verification/frontend-typecheck.log"
+    },
+    {
+      "id": "frontend-lint",
+      "command": "npm.cmd run lint",
+      "exitCode": 0,
+      "result": "no errors; existing warnings retained",
+      "log": "verification/frontend-lint.log"
+    },
+    {
+      "id": "frontend-build",
+      "command": "npm.cmd run build",
+      "exitCode": 0,
+      "log": "verification/frontend-build.log"
+    },
+    {
+      "id": "docs-tests",
+      "command": "npm.cmd run check:docs",
+      "exitCode": 0,
+      "result": "16 tests passed",
+      "log": "verification/frontend-docs-tests.log"
+    },
+    {
+      "id": "api-types",
+      "command": "npm.cmd run check:api-types",
+      "exitCode": 0,
+      "log": "verification/frontend-api-types-check.log"
+    },
+    {
+      "id": "openapi-paths",
+      "command": "python scripts/check_openapi_paths.py",
+      "exitCode": 0,
+      "result": "157 exported operations; curated differences retained",
+      "log": "verification/openapi-paths.log"
+    },
+    {
+      "id": "openspec",
+      "command": "openspec.cmd validate --strict",
+      "exitCode": 0,
+      "result": "change and three modified main specs passed; all-spec validation has one pre-existing prediction-explanation failure",
+      "logs": [
+        "verification/openspec-validation.log",
+        "verification/openspec-main-specs.log",
+        "verification/openspec-all-validation.log"
+      ]
+    },
+    {
+      "id": "browser-multilanguage",
+      "command": "node scripts/multilanguage-acceptance.mjs",
+      "exitCode": 0,
+      "result": "anonymous docs, Chinese search, stable section, algorithm evidence, mixed-language PR, desktop and 390px all passed",
+      "log": "verification/browser-multilanguage.log",
+      "evidence": "browser/multilanguage-acceptance.json"
+    },
+    {
+      "id": "browser-docs",
+      "command": "node scripts/docs-acceptance.mjs",
+      "exitCode": 0,
+      "result": "existing documentation and workbench journey passed",
+      "log": "verification/browser-docs.log",
+      "evidence": "browser/docs-acceptance.json"
+    }
+  ],
+  "notClaimed": [
+    "The seven-language Kamei results are not author Kamei protocol reproduction.",
+    "The seven-language row heuristics are not JITLine, JIT-Fine or JIT-Smart.",
+    "No new model passed jit-release-v1 or entered product model selection.",
+    "The mixed-language PR browser journey uses a desensitized fixture, not a live customer repository."
+  ]
+}

@@ -4,9 +4,9 @@ import { expect, it } from 'vitest'
 import { DOC_ARTICLES, DOC_GROUPS, articleBySlug, articlesInGroup } from '@/features/docs/catalog'
 import { parseDocsArticle, searchDocs } from '@/features/docs/docsContent'
 
-it('publishes nine unique articles across all four navigation groups', () => {
-  expect(DOC_ARTICLES).toHaveLength(9)
-  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(9)
+it('publishes ten unique articles across all four navigation groups', () => {
+  expect(DOC_ARTICLES).toHaveLength(10)
+  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(10)
   expect(DOC_GROUPS).toHaveLength(4)
   for (const group of DOC_GROUPS) expect(articlesInGroup(group.id).length).toBeGreaterThan(0)
   expect(articleBySlug('first-pr-review')?.group).toBe('quick-start')
@@ -43,6 +43,7 @@ it('uses local public images that exist in the build input', () => {
 
 it('searches real Chinese terms and returns linkable context', () => {
   const checks = [
+    ['多语言', 'multilanguage-capabilities'],
     ['风险分', 'reading-results'],
     ['私有仓库', 'faq'],
     ['模型兼容', 'faq'],

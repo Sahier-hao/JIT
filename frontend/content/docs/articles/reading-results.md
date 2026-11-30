@@ -49,6 +49,8 @@ PR 预览和工作单里的“代码线索”可能是提交级分数、文件�
 
 下一步动作：把行级结果当作阅读提示，不当作自动定位结论。真正的问题仍需代码证据和人工判断。
 
+当前行级研究只覆盖 JavaScript／TypeScript；Python、Java、C、C++、Go 的提交级结果不能自动延伸成行级定位。混合语言 PR 中各文件应分别显示可用、未覆盖或方法不提供，示例见[混合语言 PR 怎么读](#/docs/multilanguage-capabilities?section=mixed-language-example)。
+
 ## 解释、修复证据和分数不要混在一起 {#explanation-and-evidence}
 
 | 页面信息 | 说明 | 不能推断 |

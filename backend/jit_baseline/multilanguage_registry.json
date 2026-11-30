@@ -1,0 +1,132 @@
+{
+  "schema": "multilanguage-jit-registry-v1",
+  "frozenAt": "2026-11-29",
+  "gates": {
+    "minimumTestPositives": 20,
+    "minimumCommitsWithPositives": 20,
+    "minimumCandidateLines": 1000,
+    "minimumRepositoriesForGeneralization": 2
+  },
+  "languages": {
+    "java": {
+      "label": "Java",
+      "entries": [{
+        "id": "java-commons-lang",
+        "url": "https://github.com/apache/commons-lang",
+        "revision": "00efc7500abe2d1a810cb7138995c2dfbe5fa9a2",
+        "manifest": "data/datasets/kamei14-git-v2-commons-lang/kamei14-git-v2-commons-lang-2022-01-30_2026-10-30.json",
+        "sourceRepo": ".cache/repositories/59a656f6c3339b63.git",
+        "candidatePath": "artifacts/multilang/candidates/java-commons-lang.jsonl",
+        "window": "2022-01-30_2026-10-30",
+        "license": "Apache-2.0",
+        "priorUse": "current multi-project baseline and prior public-project observations",
+        "role": "commit-and-line-evaluation",
+        "languageHint": null
+      }]
+    },
+    "javascript": {
+      "label": "JavaScript",
+      "entries": [{
+        "id": "javascript-express",
+        "url": "https://github.com/expressjs/express",
+        "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+        "manifest": "data/datasets/kamei14-git-v2-express/kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4.json",
+        "sourceRepo": ".cache/repositories/f12f3d8cb55abc01.git",
+        "candidatePath": "artifacts/multilang/candidates/javascript-express.jsonl",
+        "window": "2009-06-26_2026-11-02",
+        "license": "MIT",
+        "priorUse": "previously observed in line-candidate and research-preview experiments",
+        "role": "commit-and-line-evaluation",
+        "languageHint": null
+      }]
+    },
+    "typescript": {
+      "label": "TypeScript",
+      "entries": [{
+        "id": "typescript-vue-core",
+        "url": "https://github.com/vuejs/core",
+        "revision": "24c9d0bffb2299635b8112a978d74a38723aaa10",
+        "manifest": "data/datasets/kamei14-git-v2-vue-core/kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe.json",
+        "sourceRepo": ".cache/repositories/1b7f02a611c60c1c.git",
+        "candidatePath": "artifacts/multilang/candidates/typescript-vue-core.jsonl",
+        "window": "2022-01-04_2026-10-29",
+        "license": "MIT",
+        "priorUse": "four-project pooled baseline and prior line-candidate observation",
+        "role": "commit-and-line-evaluation",
+        "languageHint": null
+      }]
+    },
+    "python": {
+      "label": "Python",
+      "entries": [{
+        "id": "python-pydantic",
+        "url": "https://github.com/pydantic/pydantic",
+        "revision": "328b88b52694a64ecd05f3acc92f2b6a160bc2ee",
+        "manifest": "data/datasets/kamei14-git-v2-pydantic/kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e.json",
+        "sourceRepo": ".cache/repositories/6249314697cb9c14.git",
+        "candidatePath": "artifacts/multilang/candidates/python-pydantic.jsonl",
+        "window": "2017-05-03_2026-11-16",
+        "license": "MIT",
+        "priorUse": "repository collection and v3 decay experiment source",
+        "role": "commit-and-line-evaluation",
+        "languageHint": null
+      }]
+    },
+    "c": {
+      "label": "C",
+      "entries": [{
+        "id": "c-redis",
+        "url": "https://github.com/redis/redis",
+        "revision": "6a5fee67583480de1fec323649f43fd000001b49",
+        "manifest": "data/datasets/kamei14-git-v2-redis/kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a.json",
+        "sourceRepo": ".cache/repositories/8985d30578743c0c.git",
+        "candidatePath": "artifacts/multilang/candidates/c-redis.jsonl",
+        "window": "2022-01-01_2026-10-30",
+        "license": "RSALv2 OR SSPLv1 OR AGPLv3",
+        "priorUse": "four-project pooled baseline and prior line-candidate observation",
+        "role": "commit-and-line-evaluation",
+        "languageHint": "c"
+      }]
+    },
+    "cpp": {
+      "label": "C++",
+      "entries": [{
+        "id": "cpp-fmt",
+        "url": "https://github.com/fmtlib/fmt",
+        "revision": "066237840565ccb48cb192f3585f4fe634bce3c8",
+        "manifest": "data/datasets/kamei14-git-v2-fmt-lang-v1/kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27.json",
+        "sourceRepo": ".cache/author-repro/lang-repos/fmt",
+        "candidatePath": "artifacts/multilang/candidates/cpp-fmt-lang-v1.jsonl",
+        "window": "2024-01-01_2024-12-27",
+        "license": "MIT",
+        "priorUse": "new language input for this change",
+        "role": "commit-and-line-evaluation",
+        "languageHint": "cpp"
+      }]
+    },
+    "go": {
+      "label": "Go",
+      "entries": [{
+        "id": "go-cobra",
+        "url": "https://github.com/spf13/cobra",
+        "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "manifest": "data/datasets/kamei14-git-v2-cobra-lang-v1/kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28.json",
+        "sourceRepo": ".cache/author-repro/lang-repos/cobra",
+        "candidatePath": "artifacts/multilang/candidates/go-cobra-lang-v1.jsonl",
+        "window": "2022-01-06_2024-12-28",
+        "license": "Apache-2.0",
+        "priorUse": "new language input for this change",
+        "role": "commit-and-line-evaluation",
+        "languageHint": null,
+        "blockedInputs": [{
+          "id": "go-gin",
+          "url": "https://github.com/gin-gonic/gin",
+          "revision": "eb4d4b52e5a0cf794e915ac2a62f0b0e3c631fa8",
+          "reason": "2024 window yielded only 1 mature positive commit",
+          "eligibleRecords": 79,
+          "eligiblePositives": 1
+        }]
+      }]
+    }
+  }
+}

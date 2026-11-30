@@ -18,6 +18,58 @@ const DEFINITIONS: [string, string, 'classic' | 'deep', string][] = [
   ['wide-deep-v1', '宽深双塔', 'deep', 'wide-deep'],
 ]
 
+const CAPABILITIES = {
+  schema: 'multilanguage-jit-capabilities-v1',
+  generatedAt: '2026-11-29',
+  protocol: {
+    splitPreset: 'temporal-70-15-15',
+    minimumTestPositives: 20,
+    minimumCommitsWithPositives: 20,
+    minimumCandidateLines: 1000,
+    minimumRepositoriesForGeneralization: 2,
+    releaseStatus: 'not-release-qualified',
+    evidence: 'docs/evidence/add-multilanguage-jit-validation/README.md',
+  },
+  modelSelection: 'not-available',
+  selectableModels: [],
+  languages: [{
+    id: 'java', label: 'Java', repository: 'apache/commons-lang',
+    records: 2899, positives: 158, testMembers: 435, testPositives: 17,
+    commitAveragePrecision: 0.1087, commitRocAuc: 0.6804,
+    candidateLines: 76290, candidatePositives: 731,
+    commitsWithCandidatesPositive: 132, status: 'exploratory',
+    reason: '测试正例 17，低于冻结门槛 20；且只有单仓库',
+  }, {
+    id: 'javascript', label: 'JavaScript', repository: 'expressjs/express',
+    records: 5457, positives: 808, testMembers: 817, testPositives: 78,
+    commitAveragePrecision: 0.1952, commitRocAuc: 0.7057,
+    candidateLines: 28315, candidatePositives: 3562,
+    commitsWithCandidatesPositive: 655, status: 'single-repository-research',
+    reason: '仓库内样本满足门槛，但只有单仓库',
+  }],
+  methods: [{
+    id: 'kamei', label: 'Kamei 提交级基线',
+    commitLanguages: ['java', 'javascript'], lineLanguages: [],
+    status: 'research-baseline', reason: '七语言均为单仓库研究证据',
+  }, {
+    id: 'deepjit', label: 'DeepJIT', commitLanguages: ['java'], lineLanguages: [],
+    status: 'author-input-only', reason: '仅 Java 作者输入完成真实推理',
+  }],
+  boundaries: ['没有新的语言模型通过发布资格。', '仓库内时间切分不是未见仓库泛化。'],
+}
+
+function mockBackend() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const url = String(input)
+    if (url.includes('/training-methods')) return Response.json({
+      schema: 'kamei14-git-v2',
+      methods: DEFINITIONS.map(method),
+    })
+    if (url.includes('/capabilities/multilanguage')) return Response.json(CAPABILITIES)
+    return Response.json({})
+  })
+}
+
 function method([id, name, category, kind]: typeof DEFINITIONS[number], index: number): MethodChoice {
   return {
     method: id, name, label: name, category, available: id !== 'tabular-resnet-v1',
@@ -41,13 +93,7 @@ function method([id, name, category, kind]: typeof DEFINITIONS[number], index: n
 }
 
 it('browses visual algorithm structures and method details', async () => {
-  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-    if (String(input).includes('/training-methods')) return Response.json({
-      schema: 'kamei14-git-v2',
-      methods: DEFINITIONS.map(method),
-    })
-    return Response.json({})
-  })
+  const fetch = mockBackend()
   render(<AlgorithmLibraryPage onLoginRequired={vi.fn()}/>)
 
   expect(await screen.findByRole('heading', { name: '算法库', level: 1 })).toBeVisible()
@@ -65,17 +111,13 @@ it('browses visual algorithm structures and method details', async () => {
   expect(screen.getByRole('img', { name: /表格残差网络 算法结构图/ })).toBeVisible()
   expect(screen.getByText('缺少依赖：torch')).toBeVisible()
   expect(screen.getByText('特征标准化')).toBeVisible()
-  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(await screen.findByText('研究证据 · 未通过发布资格')).toBeVisible()
+  expect(screen.getByText('apache/commons-lang')).toBeVisible()
+  expect(fetch).toHaveBeenCalledTimes(2)
 })
 
 it('opens the method named by the address and hands it to training', async () => {
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-    if (String(input).includes('/training-methods')) return Response.json({
-      schema: 'kamei14-git-v2',
-      methods: DEFINITIONS.map(method),
-    })
-    return Response.json({})
-  })
+  mockBackend()
   const navigate = vi.fn()
   render(<AlgorithmLibraryPage method="random-forest-v1" navigate={navigate} onLoginRequired={vi.fn()}/>)
 
@@ -91,13 +133,7 @@ it('opens the method named by the address and hands it to training', async () =>
 })
 
 it('focuses the selected method parameter region and falls back for unknown methods', async () => {
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-    if (String(input).includes('/training-methods')) return Response.json({
-      schema: 'kamei14-git-v2',
-      methods: DEFINITIONS.map(method),
-    })
-    return Response.json({})
-  })
+  mockBackend()
   const view = render(<AlgorithmLibraryPage method="logistic-regression-l2-v1"
     onLoginRequired={vi.fn()}/>)
 
@@ -111,13 +147,7 @@ it('focuses the selected method parameter region and falls back for unknown meth
 })
 
 it('keeps an unavailable method from starting a training', async () => {
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
-    if (String(input).includes('/training-methods')) return Response.json({
-      schema: 'kamei14-git-v2',
-      methods: DEFINITIONS.map(method),
-    })
-    return Response.json({})
-  })
+  mockBackend()
   render(<AlgorithmLibraryPage method="tabular-resnet-v1" navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
 
   expect(await screen.findByRole('heading', { name: '表格残差网络', level: 2 })).toBeVisible()

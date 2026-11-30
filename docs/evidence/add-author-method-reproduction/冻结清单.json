@@ -82,7 +82,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "6abda041c4d56707126d1c64597349b53cb5267b4c2846e22b338dcee03eabab"
+      "sha256": "7f761232da1f911d04c028b3dcc7661c10820f152458c6c79aeb376865e20340"
     },
     {
       "path": "runs/deepjit-evaluate/command.txt",
@@ -357,8 +357,8 @@
       "sha256": "87b0e646ca355b16c002b350e22136df6199b12b8181d92f2341a563ee14272b"
     }
   ],
-  "frozenUtc": "2026-11-28T16:13:12.322508+00:00",
+  "frozenUtc": "2026-11-29T18:34:09.019510+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "70c275065e927170d4f6cd3522158e53058f6731fb486d9287b6e0851b272d68",
+  "sourceRunId": "6928a7afbf6be955be5a38c308bcb588f13551e00106f312326f07476aeb6570",
   "workspace": "docs/evidence/_run/author-repro-20261128"
 }

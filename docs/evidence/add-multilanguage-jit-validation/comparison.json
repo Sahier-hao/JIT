@@ -1,0 +1,182 @@
+{
+  "schema": "multilanguage-comparison-evidence-v1",
+  "comparison": {
+    "commit": {
+      "directlyComparable": false,
+      "reason": "Kamei 使用本项目七语言时间测试成员；其他方法使用作者 OpenStack、JIT-Defect4J 表或 CPU 小样本，成员、标签和候选总体均不同。",
+      "methods": [
+        {
+          "method": "kamei",
+          "source": "local seven-language temporal test split",
+          "sameMembersAsKamei": true,
+          "members": [
+            {
+              "language": "java",
+              "dataset": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+              "testMembers": 435,
+              "testPositives": 17,
+              "memberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685"
+            },
+            {
+              "language": "javascript",
+              "dataset": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+              "testMembers": 817,
+              "testPositives": 78,
+              "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570"
+            },
+            {
+              "language": "typescript",
+              "dataset": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+              "testMembers": 435,
+              "testPositives": 68,
+              "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10"
+            },
+            {
+              "language": "python",
+              "dataset": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+              "testMembers": 833,
+              "testPositives": 83,
+              "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d"
+            },
+            {
+              "language": "c",
+              "dataset": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+              "testMembers": 352,
+              "testPositives": 68,
+              "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9"
+            },
+            {
+              "language": "cpp",
+              "dataset": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+              "testMembers": 114,
+              "testPositives": 7,
+              "memberSha256": "998de47434e205412beda2110612c351edf6c0381f94b1ce2de244dbd96bf4e3"
+            },
+            {
+              "language": "go",
+              "dataset": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+              "testMembers": 26,
+              "testPositives": 1,
+              "memberSha256": "48a7ea1d2b7e89ecbd16af8648dc5d6c9fe16c7facfc533a61e87dd5528ef02a"
+            }
+          ]
+        },
+        {
+          "method": "deepjit",
+          "source": "author OpenStack weights + author test snapshot",
+          "testMembers": 1331,
+          "testPositives": 163,
+          "sameMembersAsKamei": false
+        },
+        {
+          "method": "jitline",
+          "source": "JIT-Fine fixed JIT-Defect4J baseline variant",
+          "testMembers": 5480,
+          "testPositives": 475,
+          "sameMembersAsKamei": false
+        },
+        {
+          "method": "jitfine",
+          "source": "CPU smoke split",
+          "testMembers": 16,
+          "testPositives": 8,
+          "sameMembersAsKamei": false
+        },
+        {
+          "method": "jitsmart",
+          "source": "CPU project/cross-project smoke split",
+          "testMembers": 4,
+          "testPositives": 2,
+          "sameMembersAsKamei": false
+        }
+      ],
+      "differences": [
+        "Kamei 七个语言分别使用本地固定 revision 与 temporal-70-15-15 测试成员。",
+        "DeepJIT 使用作者 OpenStack 权重与作者测试快照，未重训 25 epoch。",
+        "JITLine 使用 JIT-Fine 固定表变体；作者 train/test pickle 缺失。",
+        "JIT-Fine/JIT-Smart 只有 CPU 真实小跑，未完成作者 50 epoch 协议。",
+        "这些差异足以拒绝跨方法统一排名，不能把任意最高分写成最佳方法。"
+      ]
+    },
+    "line": {
+      "directlyComparable": false,
+      "reason": "作者行表只有文件和表内索引；本项目候选使用真实 Git 新侧行号。二者不是同一候选总体，且当前冻结行模型只支持 JavaScript/TypeScript。",
+      "methods": [
+        {
+          "method": "kamei",
+          "lineOutput": false,
+          "reason": "方法只提供提交预测"
+        },
+        {
+          "method": "deepjit",
+          "lineOutput": false,
+          "reason": "方法只提供提交预测"
+        },
+        {
+          "method": "jitline",
+          "lineOutput": true,
+          "lineUnit": "author table index (Git line unavailable)",
+          "samples": 594,
+          "positives": 92,
+          "candidateIdentity": "author-table"
+        },
+        {
+          "method": "jitfine",
+          "lineOutput": true,
+          "lineUnit": "author table index (Git line unavailable)",
+          "samples": 93,
+          "positives": 6,
+          "candidateIdentity": "author-table"
+        },
+        {
+          "method": "jitsmart",
+          "lineOutput": true,
+          "lineUnit": "author table index (Git line unavailable)",
+          "samples": 121,
+          "positives": 3,
+          "candidateIdentity": "author-table"
+        },
+        {
+          "method": "frozen-line-research-model",
+          "lineOutput": true,
+          "repo": "kamei14-git-v2-express",
+          "candidateSha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852",
+          "samples": 28315,
+          "positives": 3562,
+          "candidateIdentity": "introduced-added-lines-v1",
+          "thresholdEligible": true
+        },
+        {
+          "method": "frozen-line-research-model",
+          "lineOutput": true,
+          "repo": "kamei14-git-v2-vue-core",
+          "candidateSha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929",
+          "samples": 103703,
+          "positives": 6131,
+          "candidateIdentity": "introduced-added-lines-v1",
+          "thresholdEligible": true
+        }
+      ],
+      "frozenModelGate": {
+        "applicableRepos": 2,
+        "conclusion": "未通过门槛：不足两个适用仓库在全部指标上稳定优于随机与文件顺序基线，保留研究预览，不接入 A3",
+        "passingRepos": [
+          "kamei14-git-v2-vue-core"
+        ],
+        "repositoriesBeatingAllBaselines": 1,
+        "thresholdEligibleRepos": 2,
+        "thresholdPassed": false,
+        "unseenEligible": [
+          "kamei14-git-v2-express",
+          "kamei14-git-v2-vue-core"
+        ],
+        "unseenEligibleRepos": 2
+      },
+      "differences": [
+        "JITLine/JIT-Fine/JIT-Smart 行单位是作者表索引，不能冒充真实 Git 行号。",
+        "当前冻结行模型覆盖 express/vue-core 的完整 diff 候选，未覆盖 Java/C/C++/Go/Python。",
+        "未观测 SZZ 行不是已证实无缺陷行；没有共同可评分集合时不计算统一 Recall@K。"
+      ]
+    }
+  }
+}

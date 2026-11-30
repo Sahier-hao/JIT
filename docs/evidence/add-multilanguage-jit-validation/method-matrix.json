@@ -1,0 +1,1830 @@
+{
+  "schema": "multilanguage-jit-evaluation-v1",
+  "shape": {
+    "methods": 5,
+    "languages": 7,
+    "cells": 35
+  },
+  "gates": {
+    "minimumTestPositives": 20,
+    "minimumCommitsWithPositives": 20,
+    "minimumCandidateLines": 1000,
+    "minimumRepositoriesForGeneralization": 2
+  },
+  "cells": [
+    {
+      "method": "kamei",
+      "language": "java",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 418,
+          "fn": 17
+        },
+        "rocAuc": {
+          "value": 0.6804109203490007,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.10873667224798367,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.11764705882352941,
+          "reason": null
+        },
+        "counts": {
+          "records": 435,
+          "positive": 17,
+          "negative": 418
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 28862,
+          "budgetLoc": 5772.400000000001,
+          "usedLoc": 5110,
+          "selectedCount": 20,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.03908045977011494,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 418,
+              "fn": 17
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8474758682829556,
+          "reason": null
+        },
+        "ifa": {
+          "value": 2,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 28862,
+          "areaModel": 0.8395427327607643,
+          "areaOracle": 0.9885846237878433,
+          "areaWorst": 0.011415376212157642,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "java",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": true,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": "作者权重推理完成；25 epoch 训练未复跑",
+      "lineBlocker": "方法只提供提交预测",
+      "status": "author-protocol-only"
+    },
+    {
+      "method": "jitline",
+      "language": "java",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": true,
+      "blocker": "作者 train/test pickle 缺失；使用 JIT-Fine 固定数据替代",
+      "lineBlocker": null,
+      "status": "smoke-run-only",
+      "lineMetrics": {
+        "status": "succeeded",
+        "candidates": 76290,
+        "positives": 731,
+        "commitsWithPositives": 132,
+        "scorers": {
+          "structure-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 22.136363636363637,
+            "ifaMedian": 2,
+            "firstPositiveMeanRank1Based": 23.136363636363637,
+            "firstPositiveMedianRank1Based": 3,
+            "mrr": 0.4592540129740129,
+            "top": {
+              "top1": 0.3181818181818182,
+              "top5": 0.6287878787878788,
+              "top10": 0.7272727272727273
+            },
+            "hitAtK": {
+              "hitAt1": 0.3181818181818182,
+              "hitAt5": 0.6287878787878788,
+              "hitAt10": 0.7272727272727273
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.057455540355677154,
+              "positiveRecallAt5": 0.2024623803009576,
+              "positiveRecallAt10": 0.2982216142270862
+            },
+            "recall@10%": 0.2188782489740082,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 160
+            },
+            "recall@20%": 0.36114911080711354,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 264
+            }
+          },
+          "keyword-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 30.59090909090909,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 31.59090909090909,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.3905928519841585,
+            "top": {
+              "top1": 0.2803030303030303,
+              "top5": 0.5227272727272727,
+              "top10": 0.6363636363636364
+            },
+            "hitAtK": {
+              "hitAt1": 0.2803030303030303,
+              "hitAt5": 0.5227272727272727,
+              "hitAt10": 0.6363636363636364
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.0506155950752394,
+              "positiveRecallAt5": 0.16552667578659372,
+              "positiveRecallAt10": 0.2476060191518468
+            },
+            "recall@10%": 0.1354309165526676,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 99
+            },
+            "recall@20%": 0.23529411764705882,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 172
+            }
+          },
+          "file-order-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 33.43181818181818,
+            "ifaMedian": 5,
+            "firstPositiveMeanRank1Based": 34.43181818181818,
+            "firstPositiveMedianRank1Based": 6,
+            "mrr": 0.3391931026138205,
+            "top": {
+              "top1": 0.22727272727272727,
+              "top5": 0.44696969696969696,
+              "top10": 0.5833333333333334
+            },
+            "hitAtK": {
+              "hitAt1": 0.22727272727272727,
+              "hitAt5": 0.44696969696969696,
+              "hitAt10": 0.5833333333333334
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04103967168262654,
+              "positiveRecallAt5": 0.15321477428180574,
+              "positiveRecallAt10": 0.23392612859097128
+            },
+            "recall@10%": 0.09575923392612859,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 70
+            },
+            "recall@20%": 0.1600547195622435,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 117
+            }
+          },
+          "random-42": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 20.901515151515152,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 21.901515151515152,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.36376666381897477,
+            "top": {
+              "top1": 0.22727272727272727,
+              "top5": 0.5227272727272727,
+              "top10": 0.6742424242424242
+            },
+            "hitAtK": {
+              "hitAt1": 0.22727272727272727,
+              "hitAt5": 0.5227272727272727,
+              "hitAt10": 0.6742424242424242
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04103967168262654,
+              "positiveRecallAt5": 0.16689466484268126,
+              "positiveRecallAt10": 0.25991792065663477
+            },
+            "recall@10%": 0.08618331053351573,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 63
+            },
+            "recall@20%": 0.20656634746922026,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 151
+            }
+          },
+          "random-43": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 18.015151515151516,
+            "ifaMedian": 3,
+            "firstPositiveMeanRank1Based": 19.015151515151516,
+            "firstPositiveMedianRank1Based": 4,
+            "mrr": 0.4123755433058589,
+            "top": {
+              "top1": 0.30303030303030304,
+              "top5": 0.553030303030303,
+              "top10": 0.6363636363636364
+            },
+            "hitAtK": {
+              "hitAt1": 0.30303030303030304,
+              "hitAt5": 0.553030303030303,
+              "hitAt10": 0.6363636363636364
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.05471956224350205,
+              "positiveRecallAt5": 0.16552667578659372,
+              "positiveRecallAt10": 0.24350205198358413
+            },
+            "recall@10%": 0.1094391244870041,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 80
+            },
+            "recall@20%": 0.21477428180574556,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 157
+            }
+          },
+          "random-44": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 19.734848484848484,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 20.734848484848484,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.3761942723389796,
+            "top": {
+              "top1": 0.25,
+              "top5": 0.5151515151515151,
+              "top10": 0.6287878787878788
+            },
+            "hitAtK": {
+              "hitAt1": 0.25,
+              "hitAt5": 0.5151515151515151,
+              "hitAt10": 0.6287878787878788
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04514363885088919,
+              "positiveRecallAt5": 0.15595075239398085,
+              "positiveRecallAt10": 0.25170998632010944
+            },
+            "recall@10%": 0.08755129958960328,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 64
+            },
+            "recall@20%": 0.2051983584131327,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 150
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "jitfine",
+      "language": "java",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": true,
+      "blocker": "CPU 无 GPU；仅真实小跑，50 epoch 未完成",
+      "lineBlocker": null,
+      "status": "smoke-run-only",
+      "lineMetrics": {
+        "status": "succeeded",
+        "candidates": 76290,
+        "positives": 731,
+        "commitsWithPositives": 132,
+        "scorers": {
+          "structure-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 22.136363636363637,
+            "ifaMedian": 2,
+            "firstPositiveMeanRank1Based": 23.136363636363637,
+            "firstPositiveMedianRank1Based": 3,
+            "mrr": 0.4592540129740129,
+            "top": {
+              "top1": 0.3181818181818182,
+              "top5": 0.6287878787878788,
+              "top10": 0.7272727272727273
+            },
+            "hitAtK": {
+              "hitAt1": 0.3181818181818182,
+              "hitAt5": 0.6287878787878788,
+              "hitAt10": 0.7272727272727273
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.057455540355677154,
+              "positiveRecallAt5": 0.2024623803009576,
+              "positiveRecallAt10": 0.2982216142270862
+            },
+            "recall@10%": 0.2188782489740082,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 160
+            },
+            "recall@20%": 0.36114911080711354,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 264
+            }
+          },
+          "keyword-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 30.59090909090909,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 31.59090909090909,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.3905928519841585,
+            "top": {
+              "top1": 0.2803030303030303,
+              "top5": 0.5227272727272727,
+              "top10": 0.6363636363636364
+            },
+            "hitAtK": {
+              "hitAt1": 0.2803030303030303,
+              "hitAt5": 0.5227272727272727,
+              "hitAt10": 0.6363636363636364
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.0506155950752394,
+              "positiveRecallAt5": 0.16552667578659372,
+              "positiveRecallAt10": 0.2476060191518468
+            },
+            "recall@10%": 0.1354309165526676,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 99
+            },
+            "recall@20%": 0.23529411764705882,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 172
+            }
+          },
+          "file-order-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 33.43181818181818,
+            "ifaMedian": 5,
+            "firstPositiveMeanRank1Based": 34.43181818181818,
+            "firstPositiveMedianRank1Based": 6,
+            "mrr": 0.3391931026138205,
+            "top": {
+              "top1": 0.22727272727272727,
+              "top5": 0.44696969696969696,
+              "top10": 0.5833333333333334
+            },
+            "hitAtK": {
+              "hitAt1": 0.22727272727272727,
+              "hitAt5": 0.44696969696969696,
+              "hitAt10": 0.5833333333333334
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04103967168262654,
+              "positiveRecallAt5": 0.15321477428180574,
+              "positiveRecallAt10": 0.23392612859097128
+            },
+            "recall@10%": 0.09575923392612859,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 70
+            },
+            "recall@20%": 0.1600547195622435,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 117
+            }
+          },
+          "random-42": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 20.901515151515152,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 21.901515151515152,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.36376666381897477,
+            "top": {
+              "top1": 0.22727272727272727,
+              "top5": 0.5227272727272727,
+              "top10": 0.6742424242424242
+            },
+            "hitAtK": {
+              "hitAt1": 0.22727272727272727,
+              "hitAt5": 0.5227272727272727,
+              "hitAt10": 0.6742424242424242
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04103967168262654,
+              "positiveRecallAt5": 0.16689466484268126,
+              "positiveRecallAt10": 0.25991792065663477
+            },
+            "recall@10%": 0.08618331053351573,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 63
+            },
+            "recall@20%": 0.20656634746922026,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 151
+            }
+          },
+          "random-43": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 18.015151515151516,
+            "ifaMedian": 3,
+            "firstPositiveMeanRank1Based": 19.015151515151516,
+            "firstPositiveMedianRank1Based": 4,
+            "mrr": 0.4123755433058589,
+            "top": {
+              "top1": 0.30303030303030304,
+              "top5": 0.553030303030303,
+              "top10": 0.6363636363636364
+            },
+            "hitAtK": {
+              "hitAt1": 0.30303030303030304,
+              "hitAt5": 0.553030303030303,
+              "hitAt10": 0.6363636363636364
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.05471956224350205,
+              "positiveRecallAt5": 0.16552667578659372,
+              "positiveRecallAt10": 0.24350205198358413
+            },
+            "recall@10%": 0.1094391244870041,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 80
+            },
+            "recall@20%": 0.21477428180574556,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 157
+            }
+          },
+          "random-44": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 19.734848484848484,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 20.734848484848484,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.3761942723389796,
+            "top": {
+              "top1": 0.25,
+              "top5": 0.5151515151515151,
+              "top10": 0.6287878787878788
+            },
+            "hitAtK": {
+              "hitAt1": 0.25,
+              "hitAt5": 0.5151515151515151,
+              "hitAt10": 0.6287878787878788
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04514363885088919,
+              "positiveRecallAt5": 0.15595075239398085,
+              "positiveRecallAt10": 0.25170998632010944
+            },
+            "recall@10%": 0.08755129958960328,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 64
+            },
+            "recall@20%": 0.2051983584131327,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 150
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "jitsmart",
+      "language": "java",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": true,
+      "blocker": "CPU 无 GPU；仅真实小跑，50 epoch 未完成",
+      "lineBlocker": null,
+      "status": "smoke-run-only",
+      "lineMetrics": {
+        "status": "succeeded",
+        "candidates": 76290,
+        "positives": 731,
+        "commitsWithPositives": 132,
+        "scorers": {
+          "structure-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 22.136363636363637,
+            "ifaMedian": 2,
+            "firstPositiveMeanRank1Based": 23.136363636363637,
+            "firstPositiveMedianRank1Based": 3,
+            "mrr": 0.4592540129740129,
+            "top": {
+              "top1": 0.3181818181818182,
+              "top5": 0.6287878787878788,
+              "top10": 0.7272727272727273
+            },
+            "hitAtK": {
+              "hitAt1": 0.3181818181818182,
+              "hitAt5": 0.6287878787878788,
+              "hitAt10": 0.7272727272727273
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.057455540355677154,
+              "positiveRecallAt5": 0.2024623803009576,
+              "positiveRecallAt10": 0.2982216142270862
+            },
+            "recall@10%": 0.2188782489740082,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 160
+            },
+            "recall@20%": 0.36114911080711354,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 264
+            }
+          },
+          "keyword-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 30.59090909090909,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 31.59090909090909,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.3905928519841585,
+            "top": {
+              "top1": 0.2803030303030303,
+              "top5": 0.5227272727272727,
+              "top10": 0.6363636363636364
+            },
+            "hitAtK": {
+              "hitAt1": 0.2803030303030303,
+              "hitAt5": 0.5227272727272727,
+              "hitAt10": 0.6363636363636364
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.0506155950752394,
+              "positiveRecallAt5": 0.16552667578659372,
+              "positiveRecallAt10": 0.2476060191518468
+            },
+            "recall@10%": 0.1354309165526676,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 99
+            },
+            "recall@20%": 0.23529411764705882,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 172
+            }
+          },
+          "file-order-v1": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 33.43181818181818,
+            "ifaMedian": 5,
+            "firstPositiveMeanRank1Based": 34.43181818181818,
+            "firstPositiveMedianRank1Based": 6,
+            "mrr": 0.3391931026138205,
+            "top": {
+              "top1": 0.22727272727272727,
+              "top5": 0.44696969696969696,
+              "top10": 0.5833333333333334
+            },
+            "hitAtK": {
+              "hitAt1": 0.22727272727272727,
+              "hitAt5": 0.44696969696969696,
+              "hitAt10": 0.5833333333333334
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04103967168262654,
+              "positiveRecallAt5": 0.15321477428180574,
+              "positiveRecallAt10": 0.23392612859097128
+            },
+            "recall@10%": 0.09575923392612859,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 70
+            },
+            "recall@20%": 0.1600547195622435,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 117
+            }
+          },
+          "random-42": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 20.901515151515152,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 21.901515151515152,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.36376666381897477,
+            "top": {
+              "top1": 0.22727272727272727,
+              "top5": 0.5227272727272727,
+              "top10": 0.6742424242424242
+            },
+            "hitAtK": {
+              "hitAt1": 0.22727272727272727,
+              "hitAt5": 0.5227272727272727,
+              "hitAt10": 0.6742424242424242
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04103967168262654,
+              "positiveRecallAt5": 0.16689466484268126,
+              "positiveRecallAt10": 0.25991792065663477
+            },
+            "recall@10%": 0.08618331053351573,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 63
+            },
+            "recall@20%": 0.20656634746922026,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 151
+            }
+          },
+          "random-43": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 18.015151515151516,
+            "ifaMedian": 3,
+            "firstPositiveMeanRank1Based": 19.015151515151516,
+            "firstPositiveMedianRank1Based": 4,
+            "mrr": 0.4123755433058589,
+            "top": {
+              "top1": 0.30303030303030304,
+              "top5": 0.553030303030303,
+              "top10": 0.6363636363636364
+            },
+            "hitAtK": {
+              "hitAt1": 0.30303030303030304,
+              "hitAt5": 0.553030303030303,
+              "hitAt10": 0.6363636363636364
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.05471956224350205,
+              "positiveRecallAt5": 0.16552667578659372,
+              "positiveRecallAt10": 0.24350205198358413
+            },
+            "recall@10%": 0.1094391244870041,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 80
+            },
+            "recall@20%": 0.21477428180574556,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 157
+            }
+          },
+          "random-44": {
+            "candidates": 76290,
+            "positives": 731,
+            "commitsWithPositive": 132,
+            "ordering": "score-desc,path-asc,line-asc",
+            "ifaMean": 19.734848484848484,
+            "ifaMedian": 4,
+            "firstPositiveMeanRank1Based": 20.734848484848484,
+            "firstPositiveMedianRank1Based": 5,
+            "mrr": 0.3761942723389796,
+            "top": {
+              "top1": 0.25,
+              "top5": 0.5151515151515151,
+              "top10": 0.6287878787878788
+            },
+            "hitAtK": {
+              "hitAt1": 0.25,
+              "hitAt5": 0.5151515151515151,
+              "hitAt10": 0.6287878787878788
+            },
+            "positiveRecallAtK": {
+              "positiveRecallAt1": 0.04514363885088919,
+              "positiveRecallAt5": 0.15595075239398085,
+              "positiveRecallAt10": 0.25170998632010944
+            },
+            "recall@10%": 0.08755129958960328,
+            "budget@10%": {
+              "lines": 7629,
+              "positives": 64
+            },
+            "recall@20%": 0.2051983584131327,
+            "budget@20%": {
+              "lines": 15258,
+              "positives": 150
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "kamei",
+      "language": "javascript",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": true,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": 0.15053763440860216,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.717948717948718,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.24888888888888888,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 56,
+          "fp": 316,
+          "tn": 423,
+          "fn": 22
+        },
+        "rocAuc": {
+          "value": 0.7056833558863328,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.19518451998925423,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.3076923076923077,
+          "reason": null
+        },
+        "counts": {
+          "records": 817,
+          "positive": 78,
+          "negative": 739
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 22281,
+          "budgetLoc": 4456.2,
+          "usedLoc": 4447,
+          "selectedCount": 104,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.09547123623011015,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 739,
+              "fn": 78
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8762012436404705,
+          "reason": null
+        },
+        "ifa": {
+          "value": 4,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 22281,
+          "areaModel": 0.8634000568496334,
+          "areaOracle": 0.9829862513651447,
+          "areaWorst": 0.01701374863486099,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "javascript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 JavaScript 兼容的 DeepJIT 词典与权重",
+      "lineBlocker": "没有 JavaScript 兼容的 DeepJIT 词典与权重",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitline",
+      "language": "javascript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 JavaScript 兼容的词袋与行标签输入",
+      "lineBlocker": "没有 JavaScript 兼容的词袋与行标签输入",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitfine",
+      "language": "javascript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 JavaScript 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 JavaScript 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitsmart",
+      "language": "javascript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 JavaScript 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 JavaScript 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "kamei",
+      "language": "typescript",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": true,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": 0.25443786982248523,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.6323529411764706,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.3628691983122363,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 43,
+          "fp": 126,
+          "tn": 241,
+          "fn": 25
+        },
+        "rocAuc": {
+          "value": 0.7030373457284821,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.328320726432968,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.2647058823529412,
+          "reason": null
+        },
+        "counts": {
+          "records": 435,
+          "positive": 68,
+          "negative": 367
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 45007,
+          "budgetLoc": 9001.4,
+          "usedLoc": 8883,
+          "selectedCount": 49,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.15632183908045977,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 367,
+              "fn": 68
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8121327021675931,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 45007,
+          "areaModel": 0.785169039064511,
+          "areaOracle": 0.9568073724479459,
+          "areaWorst": 0.0431926275520541,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "typescript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 TypeScript 兼容的 DeepJIT 词典与权重",
+      "lineBlocker": "没有 TypeScript 兼容的 DeepJIT 词典与权重",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitline",
+      "language": "typescript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 TypeScript 兼容的词袋与行标签输入",
+      "lineBlocker": "没有 TypeScript 兼容的词袋与行标签输入",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitfine",
+      "language": "typescript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 TypeScript 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 TypeScript 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitsmart",
+      "language": "typescript",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 TypeScript 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 TypeScript 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "kamei",
+      "language": "python",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": true,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": 0.34615384615384615,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.43373493975903615,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.3850267379679144,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 36,
+          "fp": 68,
+          "tn": 682,
+          "fn": 47
+        },
+        "rocAuc": {
+          "value": 0.783421686746988,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.3154879108571257,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.0963855421686747,
+          "reason": null
+        },
+        "counts": {
+          "records": 833,
+          "positive": 83,
+          "negative": 750
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 87204,
+          "budgetLoc": 17440.8,
+          "usedLoc": 16376,
+          "selectedCount": 16,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.09963985594237695,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 750,
+              "fn": 83
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.730679475897365,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 87204,
+          "areaModel": 0.7026325337126683,
+          "areaOracle": 0.9392079809536766,
+          "areaWorst": 0.06079201904632432,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "python",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Python 兼容的 DeepJIT 词典与权重",
+      "lineBlocker": "没有 Python 兼容的 DeepJIT 词典与权重",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitline",
+      "language": "python",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Python 兼容的词袋与行标签输入",
+      "lineBlocker": "没有 Python 兼容的词袋与行标签输入",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitfine",
+      "language": "python",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Python 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 Python 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitsmart",
+      "language": "python",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Python 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 Python 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "kamei",
+      "language": "c",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": true,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": 0.4659090909090909,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.6029411764705882,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.5256410256410257,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 41,
+          "fp": 47,
+          "tn": 237,
+          "fn": 27
+        },
+        "rocAuc": {
+          "value": 0.7489125932062967,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.536094473571087,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.04411764705882353,
+          "reason": null
+        },
+        "counts": {
+          "records": 352,
+          "positive": 68,
+          "negative": 284
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 71396,
+          "budgetLoc": 14279.2,
+          "usedLoc": 13035,
+          "selectedCount": 3,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.19318181818181818,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 284,
+              "fn": 68
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8380260881831054,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 71396,
+          "areaModel": 0.7813497955067511,
+          "areaOracle": 0.9161658010170303,
+          "areaWorst": 0.08383419898297184,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "c",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C 兼容的 DeepJIT 词典与权重",
+      "lineBlocker": "没有 C 兼容的 DeepJIT 词典与权重",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitline",
+      "language": "c",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C 兼容的词袋与行标签输入",
+      "lineBlocker": "没有 C 兼容的词袋与行标签输入",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitfine",
+      "language": "c",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 C 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitsmart",
+      "language": "c",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 C 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "kamei",
+      "language": "cpp",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 107,
+          "fn": 7
+        },
+        "rocAuc": {
+          "value": 0.6582109479305741,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.09673962593850458,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.0,
+          "reason": null
+        },
+        "counts": {
+          "records": 114,
+          "positive": 7,
+          "negative": 107
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 4581,
+          "budgetLoc": 916.2,
+          "usedLoc": 911,
+          "selectedCount": 13,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.06140350877192982,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 107,
+              "fn": 7
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.5231883571979477,
+          "reason": null
+        },
+        "ifa": {
+          "value": 15,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 4581,
+          "areaModel": 0.5215642249041071,
+          "areaOracle": 0.9649795740169024,
+          "areaWorst": 0.03502042598309796,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "cpp",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C++ 兼容的 DeepJIT 词典与权重",
+      "lineBlocker": "没有 C++ 兼容的 DeepJIT 词典与权重",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitline",
+      "language": "cpp",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C++ 兼容的词袋与行标签输入",
+      "lineBlocker": "没有 C++ 兼容的词袋与行标签输入",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitfine",
+      "language": "cpp",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C++ 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 C++ 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitsmart",
+      "language": "cpp",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 C++ 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 C++ 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "kamei",
+      "language": "go",
+      "material": true,
+      "inputContract": true,
+      "dependencies": true,
+      "realSmoke": true,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": true,
+      "lineOutput": false,
+      "blocker": null,
+      "lineBlocker": "方法只提供提交预测",
+      "metrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 25,
+          "fn": 1
+        },
+        "rocAuc": {
+          "value": 0.72,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.125,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.0,
+          "reason": null
+        },
+        "counts": {
+          "records": 26,
+          "positive": 1,
+          "negative": 25
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 673,
+          "budgetLoc": 134.6,
+          "usedLoc": 48,
+          "selectedCount": 1,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.038461538461538464,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 25,
+              "fn": 1
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.9040479760119942,
+          "reason": null
+        },
+        "ifa": {
+          "value": 7,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 673,
+          "areaModel": 0.9004457652303121,
+          "areaOracle": 0.9955423476968795,
+          "areaWorst": 0.004457652303120341,
+          "policy": "trapezoid-full-range"
+        }
+      }
+    },
+    {
+      "method": "deepjit",
+      "language": "go",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Go 兼容的 DeepJIT 词典与权重",
+      "lineBlocker": "没有 Go 兼容的 DeepJIT 词典与权重",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitline",
+      "language": "go",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Go 兼容的词袋与行标签输入",
+      "lineBlocker": "没有 Go 兼容的词袋与行标签输入",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitfine",
+      "language": "go",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Go 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 Go 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    },
+    {
+      "method": "jitsmart",
+      "language": "go",
+      "material": true,
+      "inputContract": false,
+      "dependencies": false,
+      "realSmoke": false,
+      "authorProtocol": false,
+      "formalEvaluation": false,
+      "commitOutput": false,
+      "lineOutput": false,
+      "blocker": "没有 Go 兼容的 CodeBERT 微调数据/产物",
+      "lineBlocker": "没有 Go 兼容的 CodeBERT 微调数据/产物",
+      "status": "input-blocked"
+    }
+  ],
+  "summary": {
+    "languagesWithData": 7,
+    "languagesWithCommitBaseline": 7,
+    "languagesWithLineBaseline": 7,
+    "cellsRun": 11,
+    "cellsBlocked": 24
+  },
+  "limitations": [
+    "提交级和行级指标只在各语言仓库内部形成；不同语言不排名。",
+    "所有语言当前都只有一个有效仓库，不能声明未见仓库泛化。",
+    "Kamei 结果只是统一表格基线，不是 Kamei 作者原论文复现。",
+    "深度/行级作者方法只在 Java 作者输入上有真实小跑；其他语言是明确阻塞。",
+    "Go cobra 仅 11 个成熟正例，即使运行成功也只能视为探索性。",
+    "C/C++ .h 文件按 registry languageHint 归属；旧描述未记录语言时明确显示。"
+  ]
+}

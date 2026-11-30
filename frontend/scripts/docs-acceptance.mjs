@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { chromium } from 'playwright'
 
 const BASE = process.env.DOCS_PREVIEW_URL ?? 'http://127.0.0.1:14273'
-const OUT = resolve(process.cwd(), '../docs/evidence/add-product-documentation-center')
+const OUT = resolve(process.cwd(), process.env.DOCS_ACCEPTANCE_OUT
+  ?? '../docs/evidence/add-product-documentation-center')
 const SESSION = { authenticated: true, username: 'docs-acceptance', status: 'active' }
 const REPO = '11111111-1111-4111-8111-111111111111'
 const SYNC = '22222222-2222-4222-8222-222222222222'
@@ -254,6 +255,9 @@ try {
     if (path === '/api/v1/repositories') return json(route, { repositories: [], total: 0, limit: 100, offset: 0 })
     if (path === '/api/v1/repository-models') return json(route, { models: [] })
     if (path === '/api/v1/pr-snapshots/v1') return json(route, snapshot)
+    if (path === '/api/v1/pr-sources/example/project/12/refresh') {
+      return json(route, { snapshot, checkedAt: snapshot.capturedAt, remoteState: 'open' })
+    }
     if (path === '/api/v1/pr-snapshots/v1/analyses') return json(route, { snapshotId: 'v1', analyses: [] })
     if (path === '/api/v1/pr-snapshots/v1/candidates') return json(route, { snapshotId: 'v1', coverage: null, candidates: [] })
     if (path === '/api/v1/pr-snapshots/v1/context') {
@@ -270,6 +274,8 @@ try {
   }, { account: SESSION.username, key: workKey, value: work })
   await bench.goto(`${BASE}/#/reviews/example/project/12`, { waitUntil: 'domcontentloaded' })
   await bench.getByRole('heading', { name: 'Reset token' }).waitFor()
+  await bench.getByRole('button', { name: '行级排序' }).click()
+  await bench.getByText('问题草稿', { exact: true }).click()
   await bench.getByRole('textbox', { name: '个人笔记' }).waitFor()
   assert.equal(await bench.getByRole('textbox', { name: '个人笔记' }).inputValue(), 'Draft scratch text')
   assert.equal(await bench.getByRole('option', { name: /token.py/, selected: true }).getAttribute('aria-selected'), 'true')

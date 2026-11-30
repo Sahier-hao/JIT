@@ -65,6 +65,11 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     @app.get('/api/health', response_model=HealthResponse)
     def health():
         return {'status': 'ok'}
+
+    @app.get('/api/v1/capabilities/multilanguage')
+    def multilanguage_capabilities():
+        from ..multilanguage import load_capabilities
+        return load_capabilities()
     from ..api_errors import install_errors
     from ..catalog_schema import schema_info
     from ..catalog import ModelCatalog

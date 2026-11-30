@@ -7,6 +7,7 @@
 """
 import hashlib
 import json
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,6 +32,16 @@ MANIFEST_NAME = "冻结清单.json"
 
 FREEZE_KIND = "verification-evidence-freeze"
 CHECK_KIND = "verification-evidence-check"
+
+STRUCTURED_SUFFIXES = {".md", ".json", ".jsonl", ".yaml", ".yml", ".txt", ".csv"}
+"""冻结前必须人可读的结构化证据后缀。
+
+控制台日志（`.log`）不在本轮断言范围：它们的替换字符来自测试进程输出编码，
+需要重跑验证时修复，不能靠改写字节恢复。
+"""
+
+_QUESTION_RUN = re.compile(r"\?{2,}")
+"""连续问号是中文被错误编码成 ASCII 问号后的典型残留。"""
 
 
 def run_dir() -> Path:
@@ -68,6 +79,23 @@ def _run_identity(entries: list[dict]) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
+def _assert_readable_text(path: Path, payload: bytes) -> None:
+    """拒绝含替换字符或连续问号的结构化证据，避免乱码被冻结。"""
+    if path.suffix.lower() not in STRUCTURED_SUFFIXES:
+        return
+    try:
+        text = payload.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"证据文件不是有效 UTF-8：{path}") from exc
+    replacement = text.count("�")
+    question_runs = len(_QUESTION_RUN.findall(text))
+    if replacement or question_runs:
+        raise ValueError(
+            f"证据文件包含不可读文本：{path}"
+            f"（U+FFFD={replacement}，连续问号={question_runs}）"
+        )
+
+
 def freeze(target: Path, workspace: Path | None = None) -> dict:
     """把运行工作区中除运行期夹具外的证据冻结到 target。
 
@@ -85,6 +113,8 @@ def freeze(target: Path, workspace: Path | None = None) -> dict:
         relative = item.relative_to(source)
         if FIXTURES in relative.parts or relative.name == MANIFEST_NAME:
             continue
+        payload = item.read_bytes()
+        _assert_readable_text(relative, payload)
         destination = target / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(item, destination)
