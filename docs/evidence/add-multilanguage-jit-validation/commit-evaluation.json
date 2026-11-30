@@ -1,915 +1,1852 @@
 {
-  "schema": "multilanguage-commit-evidence-v1",
   "languages": {
-    "java": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
-      "schema": "kamei14-git-v2",
-      "testMembers": 435,
-      "testPositives": 17,
-      "testPositivesGate": false,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685",
-        "partitionCounts": {
-          "train": {
-            "records": 2029,
-            "positives": 112,
-            "start": "2022-01-30T20:04:16Z",
-            "end": "2025-08-30T11:21:47Z"
-          },
-          "validation": {
-            "records": 435,
-            "positives": 29,
-            "start": "2025-08-30T11:25:52Z",
-            "end": "2026-01-29T00:56:28Z"
-          },
-          "test": {
-            "records": 435,
-            "positives": 17,
-            "start": "2026-02-01T12:58:31Z",
-            "end": "2026-07-30T17:55:16Z"
-          }
-        },
-        "boundaries": [
-          1756553152,
-          1769950711
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": null,
-          "reason": "没有预测为正的提交"
-        },
-        "recall": {
-          "value": 0.0,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.0,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 0,
-          "fp": 0,
-          "tn": 418,
-          "fn": 17
-        },
-        "rocAuc": {
-          "value": 0.6804109203490007,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.10873667224798367,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.11764705882352941,
-          "reason": null
-        },
-        "counts": {
-          "records": 435,
-          "positive": 17,
-          "negative": 418
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 28862,
-          "budgetLoc": 5772.400000000001,
-          "usedLoc": 5110,
-          "selectedCount": 20,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.03908045977011494,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
-            },
-            "recall": {
-              "value": 0.0,
-              "reason": null
-            },
-            "f1": {
-              "value": 0.0,
-              "reason": null
-            },
-            "confusion": {
-              "tp": 0,
-              "fp": 0,
-              "tn": 418,
-              "fn": 17
-            }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.8474758682829556,
-          "reason": null
-        },
-        "ifa": {
-          "value": 2,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 28862,
-          "areaModel": 0.8395427327607643,
-          "areaOracle": 0.9885846237878433,
-          "areaWorst": 0.011415376212157642,
-          "policy": "trapezoid-full-range"
-        }
-      },
-      "blocker": null
-    },
-    "javascript": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
-      "schema": "kamei14-git-v2",
-      "testMembers": 817,
-      "testPositives": 78,
-      "testPositivesGate": true,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
-        "partitionCounts": {
-          "train": {
-            "records": 3821,
-            "positives": 621,
-            "start": "2009-06-26T18:56:18Z",
-            "end": "2014-04-24T20:46:51Z"
-          },
-          "validation": {
-            "records": 819,
-            "positives": 109,
-            "start": "2014-04-24T20:51:49Z",
-            "end": "2016-06-01T21:22:15Z"
-          },
-          "test": {
-            "records": 817,
-            "positives": 78,
-            "start": "2016-06-01T21:24:08Z",
-            "end": "2026-07-27T21:54:23Z"
-          }
-        },
-        "boundaries": [
-          1398372709,
-          1464816248
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": 0.15053763440860216,
-          "reason": null
-        },
-        "recall": {
-          "value": 0.717948717948718,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.24888888888888888,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 56,
-          "fp": 316,
-          "tn": 423,
-          "fn": 22
-        },
-        "rocAuc": {
-          "value": 0.7056833558863328,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.19518451998925423,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.3076923076923077,
-          "reason": null
-        },
-        "counts": {
-          "records": 817,
-          "positive": 78,
-          "negative": 739
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 22281,
-          "budgetLoc": 4456.2,
-          "usedLoc": 4447,
-          "selectedCount": 104,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.09547123623011015,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
-            },
-            "recall": {
-              "value": 0.0,
-              "reason": null
-            },
-            "f1": {
-              "value": 0.0,
-              "reason": null
-            },
-            "confusion": {
-              "tp": 0,
-              "fp": 0,
-              "tn": 739,
-              "fn": 78
-            }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.8762012436404705,
-          "reason": null
-        },
-        "ifa": {
-          "value": 4,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 22281,
-          "areaModel": 0.8634000568496334,
-          "areaOracle": 0.9829862513651447,
-          "areaWorst": 0.01701374863486099,
-          "policy": "trapezoid-full-range"
-        }
-      },
-      "blocker": null
-    },
-    "typescript": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
-      "schema": "kamei14-git-v2",
-      "testMembers": 435,
-      "testPositives": 68,
-      "testPositivesGate": true,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
-        "partitionCounts": {
-          "train": {
-            "records": 2032,
-            "positives": 740,
-            "start": "2022-01-04T09:09:13Z",
-            "end": "2024-08-28T09:55:48Z"
-          },
-          "validation": {
-            "records": 436,
-            "positives": 95,
-            "start": "2024-08-28T09:59:16Z",
-            "end": "2025-06-23T06:32:41Z"
-          },
-          "test": {
-            "records": 435,
-            "positives": 68,
-            "start": "2025-06-23T06:33:04Z",
-            "end": "2026-07-21T08:21:40Z"
-          }
-        },
-        "boundaries": [
-          1724839156,
-          1750660384
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": 0.25443786982248523,
-          "reason": null
-        },
-        "recall": {
-          "value": 0.6323529411764706,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.3628691983122363,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 43,
-          "fp": 126,
-          "tn": 241,
-          "fn": 25
-        },
-        "rocAuc": {
-          "value": 0.7030373457284821,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.328320726432968,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.2647058823529412,
-          "reason": null
-        },
-        "counts": {
-          "records": 435,
-          "positive": 68,
-          "negative": 367
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 45007,
-          "budgetLoc": 9001.4,
-          "usedLoc": 8883,
-          "selectedCount": 49,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.15632183908045977,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
-            },
-            "recall": {
-              "value": 0.0,
-              "reason": null
-            },
-            "f1": {
-              "value": 0.0,
-              "reason": null
-            },
-            "confusion": {
-              "tp": 0,
-              "fp": 0,
-              "tn": 367,
-              "fn": 68
-            }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.8121327021675931,
-          "reason": null
-        },
-        "ifa": {
-          "value": 0,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 45007,
-          "areaModel": 0.785169039064511,
-          "areaOracle": 0.9568073724479459,
-          "areaWorst": 0.0431926275520541,
-          "policy": "trapezoid-full-range"
-        }
-      },
-      "blocker": null
-    },
-    "python": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
-      "schema": "kamei14-git-v2",
-      "testMembers": 833,
-      "testPositives": 83,
-      "testPositivesGate": true,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d",
-        "partitionCounts": {
-          "train": {
-            "records": 3887,
-            "positives": 1150,
-            "start": "2017-05-03T21:23:41Z",
-            "end": "2024-05-01T12:37:58Z"
-          },
-          "validation": {
-            "records": 833,
-            "positives": 115,
-            "start": "2024-05-01T14:12:54Z",
-            "end": "2025-03-02T16:44:57Z"
-          },
-          "test": {
-            "records": 833,
-            "positives": 83,
-            "start": "2025-03-03T09:50:29Z",
-            "end": "2026-08-18T19:23:25Z"
-          }
-        },
-        "boundaries": [
-          1714572774,
-          1740995429
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": 0.34615384615384615,
-          "reason": null
-        },
-        "recall": {
-          "value": 0.43373493975903615,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.3850267379679144,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 36,
-          "fp": 68,
-          "tn": 682,
-          "fn": 47
-        },
-        "rocAuc": {
-          "value": 0.783421686746988,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.3154879108571257,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.0963855421686747,
-          "reason": null
-        },
-        "counts": {
-          "records": 833,
-          "positive": 83,
-          "negative": 750
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 87204,
-          "budgetLoc": 17440.8,
-          "usedLoc": 16376,
-          "selectedCount": 16,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.09963985594237695,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
-            },
-            "recall": {
-              "value": 0.0,
-              "reason": null
-            },
-            "f1": {
-              "value": 0.0,
-              "reason": null
-            },
-            "confusion": {
-              "tp": 0,
-              "fp": 0,
-              "tn": 750,
-              "fn": 83
-            }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.730679475897365,
-          "reason": null
-        },
-        "ifa": {
-          "value": 0,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 87204,
-          "areaModel": 0.7026325337126683,
-          "areaOracle": 0.9392079809536766,
-          "areaWorst": 0.06079201904632432,
-          "policy": "trapezoid-full-range"
-        }
-      },
-      "blocker": null
-    },
     "c": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
-      "schema": "kamei14-git-v2",
-      "testMembers": 352,
-      "testPositives": 68,
-      "testPositivesGate": true,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
-        "partitionCounts": {
-          "train": {
-            "records": 1643,
-            "positives": 424,
-            "start": "2022-01-01T15:45:13Z",
-            "end": "2025-03-18T22:17:44Z"
-          },
-          "validation": {
-            "records": 352,
-            "positives": 71,
-            "start": "2025-03-18T22:29:49Z",
-            "end": "2026-01-04T12:38:08Z"
-          },
-          "test": {
-            "records": 352,
-            "positives": 68,
-            "start": "2026-01-05T07:57:33Z",
-            "end": "2026-07-31T11:00:14Z"
-          }
-        },
-        "boundaries": [
-          1742336989,
-          1767599853
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": 0.4659090909090909,
-          "reason": null
-        },
-        "recall": {
-          "value": 0.6029411764705882,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.5256410256410257,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 41,
-          "fp": 47,
-          "tn": 237,
-          "fn": 27
-        },
-        "rocAuc": {
-          "value": 0.7489125932062967,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.536094473571087,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.04411764705882353,
-          "reason": null
-        },
-        "counts": {
-          "records": 352,
-          "positive": 68,
-          "negative": 284
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 71396,
-          "budgetLoc": 14279.2,
-          "usedLoc": 13035,
-          "selectedCount": 3,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.19318181818181818,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
-            },
-            "recall": {
-              "value": 0.0,
-              "reason": null
-            },
-            "f1": {
-              "value": 0.0,
-              "reason": null
+      "commitBaseline": [
+        {
+          "csvSha256": "eb35deb3182a0c473071b8a22534f24ae408f196636e6eb5e3619be83f1cf1cf",
+          "dataset": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+          "manifestSha256": "b416546559a9566271fbf876c2e580eb5fd0f9d1167f0878af94582c2e384df7",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.536094473571087
             },
             "confusion": {
-              "tp": 0,
-              "fp": 0,
-              "tn": 284,
-              "fn": 68
+              "fn": 27,
+              "fp": 47,
+              "tn": 237,
+              "tp": 41
+            },
+            "counts": {
+              "negative": 284,
+              "positive": 68,
+              "records": 352
+            },
+            "effort": {
+              "budgetLoc": 14279.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 3,
+              "totalLoc": 71396,
+              "usedLoc": 13035
+            },
+            "f1": {
+              "reason": null,
+              "value": 0.5256410256410257
+            },
+            "ifa": {
+              "reason": null,
+              "value": 0
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.8380260881831054
+            },
+            "poptEffort": {
+              "areaModel": 0.7813497955067511,
+              "areaOracle": 0.9161658010170303,
+              "areaWorst": 0.08383419898297184,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 71396
+            },
+            "precision": {
+              "reason": null,
+              "value": 0.4659090909090909
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.6029411764705882
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.04411764705882353
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 68,
+                  "fp": 0,
+                  "tn": 284,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.19318181818181818
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.7489125932062967
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1742336989,
+              1767599853
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
+            "partitionCounts": {
+              "test": {
+                "end": "2026-07-31T11:00:14Z",
+                "positives": 68,
+                "records": 352,
+                "start": "2026-01-05T07:57:33Z"
+              },
+              "train": {
+                "end": "2025-03-18T22:17:44Z",
+                "positives": 424,
+                "records": 1643,
+                "start": "2022-01-01T15:45:13Z"
+              },
+              "validation": {
+                "end": "2026-01-04T12:38:08Z",
+                "positives": 71,
+                "records": 352,
+                "start": "2025-03-18T22:29:49Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
             }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.8380260881831054,
-          "reason": null
-        },
-        "ifa": {
-          "value": 0,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 71396,
-          "areaModel": 0.7813497955067511,
-          "areaOracle": 0.9161658010170303,
-          "areaWorst": 0.08383419898297184,
-          "policy": "trapezoid-full-range"
+          },
+          "status": "succeeded",
+          "testMembers": 352,
+          "testPositives": 68,
+          "testPositivesGate": true
         }
-      },
-      "blocker": null
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 2347,
+              "excludedImmature": 167,
+              "excludedUnknown": 0,
+              "originalRecords": 2514,
+              "positivesEligible": 563,
+              "positivesOriginal": 570
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": true,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 0
+            },
+            "historyStatus": "complete",
+            "identity": "a535fe6a9cce2cde6db939b124c6fbc1693d103a6ed0292725a4708e3b0d111a",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1640995200,
+              "through": "2026-10-30T07:28:56Z",
+              "throughEpoch": 1793345336
+            },
+            "observedThrough": 1793345336,
+            "observedThroughIso": "2026-10-30T07:28:56Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "6a5fee67583480de1fec323649f43fd000001b49",
+            "revisionEpoch": 1793345336,
+            "sampleWindow": {
+              "endEpoch": 1794873600,
+              "since": "2022-01-01",
+              "startEpoch": 1640995200,
+              "until": "2026-11-17"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "c": 181995,
+              "cpp": 136,
+              "javascript": 30,
+              "json": 18071,
+              "other": 68902,
+              "python": 1963,
+              "ruby": 111,
+              "shell": 2140,
+              "toml": 65,
+              "yaml": 3216
+            },
+            "candidates": 276629,
+            "commits": 2570,
+            "commitsWithCandidates": 2171,
+            "datasetVersion": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+            "derivedByLanguage": {
+              "c": 226593,
+              "cpp": 136,
+              "javascript": 30,
+              "json": 18071,
+              "other": 24304,
+              "python": 1963,
+              "ruby": 111,
+              "shell": 2140,
+              "toml": 65,
+              "yaml": 3216
+            },
+            "exclusions": {
+              "binary": 9,
+              "empty": 399,
+              "generatedPath": 1,
+              "missingDiff": 0,
+              "noise": 28139,
+              "skippedPath": 2581
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 226593,
+            "languageClassification": {
+              "headerHint": "c",
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 1900,
+            "languageCommitsWithPositives": 505,
+            "languagePositives": 6712,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/c-redis.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 8243,
+            "repo": "kamei14-git-v2-redis",
+            "reportedByLanguage": {
+              "c": 181995,
+              "cpp": 136,
+              "javascript": 30,
+              "json": 18071,
+              "other": 68902,
+              "python": 1963,
+              "ruby": 111,
+              "shell": 2140,
+              "toml": 65,
+              "yaml": 3216
+            },
+            "reportedLanguageCandidates": 181995,
+            "revision": "6a5fee67583480de1fec323649f43fd000001b49",
+            "sha256": "28831cdafae9436756ca6d31cb566ee15cd7bdf805b5d74d362752ab069064c6",
+            "status": "ready",
+            "uncoverable": 0,
+            "uncoverableReasons": {}
+          },
+          "csvSha256": "eb35deb3182a0c473071b8a22534f24ae408f196636e6eb5e3619be83f1cf1cf",
+          "dataset": "kamei14-git-v2-redis",
+          "id": "c-redis",
+          "language": "c",
+          "languageHint": "c",
+          "languageLabel": "C",
+          "languageStatus": "legacy-unrecorded",
+          "license": "RSALv2 OR SSPLv1 OR AGPLv3",
+          "manifest": "backend/data/datasets/kamei14-git-v2-redis/kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a.json",
+          "manifestSha256": "b416546559a9566271fbf876c2e580eb5fd0f9d1167f0878af94582c2e384df7",
+          "positives": 563,
+          "priorUse": "four-project pooled baseline and prior line-candidate observation",
+          "recordedCommitLanguages": null,
+          "recordedUnknownFiles": null,
+          "records": 2347,
+          "revision": "6a5fee67583480de1fec323649f43fd000001b49",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/redis/redis",
+          "version": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+          "window": "2022-01-01_2026-10-30"
+        }
+      ],
+      "label": "C",
+      "repositoryCount": 1
     },
     "cpp": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
-      "schema": "kamei14-git-v2",
-      "testMembers": 114,
-      "testPositives": 7,
-      "testPositivesGate": false,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "998de47434e205412beda2110612c351edf6c0381f94b1ce2de244dbd96bf4e3",
-        "partitionCounts": {
-          "train": {
-            "records": 532,
-            "positives": 60,
-            "start": "2024-01-01T02:00:14Z",
-            "end": "2024-07-27T16:54:40Z"
-          },
-          "validation": {
-            "records": 114,
-            "positives": 12,
-            "start": "2024-07-27T18:15:41Z",
-            "end": "2024-09-04T13:43:05Z"
-          },
-          "test": {
-            "records": 114,
-            "positives": 7,
-            "start": "2024-09-04T14:29:41Z",
-            "end": "2024-10-01T20:39:00Z"
-          }
-        },
-        "boundaries": [
-          1722104141,
-          1725460181
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": null,
-          "reason": "没有预测为正的提交"
-        },
-        "recall": {
-          "value": 0.0,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.0,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 0,
-          "fp": 0,
-          "tn": 107,
-          "fn": 7
-        },
-        "rocAuc": {
-          "value": 0.6582109479305741,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.09673962593850458,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.0,
-          "reason": null
-        },
-        "counts": {
-          "records": 114,
-          "positive": 7,
-          "negative": 107
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 4581,
-          "budgetLoc": 916.2,
-          "usedLoc": 911,
-          "selectedCount": 13,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.06140350877192982,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
-            },
-            "recall": {
-              "value": 0.0,
-              "reason": null
-            },
-            "f1": {
-              "value": 0.0,
-              "reason": null
+      "commitBaseline": [
+        {
+          "csvSha256": "7199b689e1f006c65362dbf590ef32e3f458c467944ca07456d1051179776baa",
+          "dataset": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+          "manifestSha256": "0a1efa73a36e5367b07f4f1897f90915a1970ec55995e22c823d4f95f55c12f5",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.09673962593850458
             },
             "confusion": {
-              "tp": 0,
+              "fn": 7,
               "fp": 0,
               "tn": 107,
-              "fn": 7
-            }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.5231883571979477,
-          "reason": null
-        },
-        "ifa": {
-          "value": 15,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 4581,
-          "areaModel": 0.5215642249041071,
-          "areaOracle": 0.9649795740169024,
-          "areaWorst": 0.03502042598309796,
-          "policy": "trapezoid-full-range"
-        }
-      },
-      "blocker": null
-    },
-    "go": {
-      "status": "succeeded",
-      "method": "logistic-regression-l2-v1",
-      "dataset": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
-      "schema": "kamei14-git-v2",
-      "testMembers": 26,
-      "testPositives": 1,
-      "testPositivesGate": false,
-      "split": {
-        "id": "temporal-70-15-15",
-        "ratios": {
-          "train": 70,
-          "validation": 15,
-          "test": 15
-        },
-        "memberSha256": "48a7ea1d2b7e89ecbd16af8648dc5d6c9fe16c7facfc533a61e87dd5528ef02a",
-        "partitionCounts": {
-          "train": {
-            "records": 120,
-            "positives": 7,
-            "start": "2022-01-06T20:58:09Z",
-            "end": "2023-06-16T14:25:30Z"
-          },
-          "validation": {
-            "records": 26,
-            "positives": 3,
-            "start": "2023-06-19T16:16:18Z",
-            "end": "2023-11-12T18:07:59Z"
-          },
-          "test": {
-            "records": 26,
-            "positives": 1,
-            "start": "2023-11-13T16:55:06Z",
-            "end": "2024-08-24T23:02:44Z"
-          }
-        },
-        "boundaries": [
-          1687191378,
-          1699894506
-        ]
-      },
-      "metrics": {
-        "precision": {
-          "value": null,
-          "reason": "没有预测为正的提交"
-        },
-        "recall": {
-          "value": 0.0,
-          "reason": null
-        },
-        "f1": {
-          "value": 0.0,
-          "reason": null
-        },
-        "confusion": {
-          "tp": 0,
-          "fp": 0,
-          "tn": 25,
-          "fn": 1
-        },
-        "rocAuc": {
-          "value": 0.72,
-          "reason": null
-        },
-        "averagePrecision": {
-          "value": 0.125,
-          "reason": null
-        },
-        "recall20Loc": {
-          "value": 0.0,
-          "reason": null
-        },
-        "counts": {
-          "records": 26,
-          "positive": 1,
-          "negative": 25
-        },
-        "effort": {
-          "name": "Recall@20%LOC (risk-ranked)",
-          "totalLoc": 673,
-          "budgetLoc": 134.6,
-          "usedLoc": 48,
-          "selectedCount": 1,
-          "ordering": "risk-desc,time-desc,id-asc",
-          "policy": "whole-commit-prefix-stop"
-        },
-        "reference": {
-          "apNoInformation": 0.038461538461538464,
-          "allNegative": {
-            "precision": {
-              "value": null,
-              "reason": "没有预测为正的提交"
+              "tp": 0
             },
-            "recall": {
-              "value": 0.0,
-              "reason": null
+            "counts": {
+              "negative": 107,
+              "positive": 7,
+              "records": 114
+            },
+            "effort": {
+              "budgetLoc": 916.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 13,
+              "totalLoc": 4581,
+              "usedLoc": 911
             },
             "f1": {
-              "value": 0.0,
-              "reason": null
+              "reason": null,
+              "value": 0.0
+            },
+            "ifa": {
+              "reason": null,
+              "value": 15
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.5231883571979477
+            },
+            "poptEffort": {
+              "areaModel": 0.5215642249041071,
+              "areaOracle": 0.9649795740169024,
+              "areaWorst": 0.03502042598309796,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 4581
+            },
+            "precision": {
+              "reason": "没有预测为正的提交",
+              "value": null
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.0
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.0
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 7,
+                  "fp": 0,
+                  "tn": 107,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.06140350877192982
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.6582109479305741
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1722104141,
+              1725460181
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "998de47434e205412beda2110612c351edf6c0381f94b1ce2de244dbd96bf4e3",
+            "partitionCounts": {
+              "test": {
+                "end": "2024-10-01T20:39:00Z",
+                "positives": 7,
+                "records": 114,
+                "start": "2024-09-04T14:29:41Z"
+              },
+              "train": {
+                "end": "2024-07-27T16:54:40Z",
+                "positives": 60,
+                "records": 532,
+                "start": "2024-01-01T02:00:14Z"
+              },
+              "validation": {
+                "end": "2024-09-04T13:43:05Z",
+                "positives": 12,
+                "records": 114,
+                "start": "2024-07-27T18:15:41Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
+            }
+          },
+          "status": "succeeded",
+          "testMembers": 114,
+          "testPositives": 7,
+          "testPositivesGate": false
+        }
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 760,
+              "excludedImmature": 82,
+              "excludedUnknown": 0,
+              "originalRecords": 842,
+              "positivesEligible": 79,
+              "positivesOriginal": 83
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": false,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 0
+            },
+            "historyStatus": "complete",
+            "identity": "ad99ae3984dd2861641fd7b1ac69e11880f890d60e4c0bbb06dd16646129d096",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1704067200,
+              "through": "2025-01-01T00:00:00Z",
+              "throughEpoch": 1735689600
+            },
+            "observedThrough": 1735689600,
+            "observedThroughIso": "2025-01-01T00:00:00Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "066237840565ccb48cb192f3585f4fe634bce3c8",
+            "revisionEpoch": 1795870279,
+            "sampleWindow": {
+              "endEpoch": 1735689600,
+              "since": "2024-01-01",
+              "startEpoch": 1704067200,
+              "until": "2025-01-01"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "cpp": 10939,
+              "other": 163,
+              "python": 760,
+              "yaml": 217
+            },
+            "candidates": 12079,
+            "commits": 871,
+            "commitsWithCandidates": 634,
+            "datasetVersion": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+            "derivedByLanguage": {
+              "cpp": 10939,
+              "other": 163,
+              "python": 760,
+              "yaml": 217
+            },
+            "exclusions": {
+              "binary": 3,
+              "empty": 237,
+              "generatedPath": 0,
+              "missingDiff": 0,
+              "noise": 956,
+              "skippedPath": 588
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 10939,
+            "languageClassification": {
+              "headerHint": "cpp",
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 511,
+            "languageCommitsWithPositives": 51,
+            "languagePositives": 122,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/cpp-fmt-lang-v1.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 170,
+            "repo": "kamei14-git-v2-fmt-lang-v1",
+            "reportedByLanguage": {
+              "cpp": 10939,
+              "other": 163,
+              "python": 760,
+              "yaml": 217
+            },
+            "reportedLanguageCandidates": 10939,
+            "revision": "066237840565ccb48cb192f3585f4fe634bce3c8",
+            "sha256": "30cb9b5a8e9a6daa0ad1e21a562a0015e500fe703d5a999a10b81880a3216b8f",
+            "status": "ready",
+            "uncoverable": 13,
+            "uncoverableReasons": {
+              "path-excluded": 13
+            }
+          },
+          "csvSha256": "7199b689e1f006c65362dbf590ef32e3f458c467944ca07456d1051179776baa",
+          "dataset": "kamei14-git-v2-fmt-lang-v1",
+          "id": "cpp-fmt",
+          "language": "cpp",
+          "languageHint": "cpp",
+          "languageLabel": "C++",
+          "languageStatus": "recorded",
+          "license": "MIT",
+          "manifest": "backend/data/datasets/kamei14-git-v2-fmt-lang-v1/kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27.json",
+          "manifestSha256": "0a1efa73a36e5367b07f4f1897f90915a1970ec55995e22c823d4f95f55c12f5",
+          "positives": 79,
+          "priorUse": "new language input for this change",
+          "recordedCommitLanguages": {
+            "cpp": 566,
+            "javascript": 6,
+            "python": 66
+          },
+          "recordedUnknownFiles": 180,
+          "records": 760,
+          "revision": "066237840565ccb48cb192f3585f4fe634bce3c8",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/fmtlib/fmt",
+          "version": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+          "window": "2024-01-01_2024-12-27"
+        }
+      ],
+      "label": "C++",
+      "repositoryCount": 1
+    },
+    "go": {
+      "commitBaseline": [
+        {
+          "csvSha256": "f7cbb5970c8e5c21c8e4186743944682417b0e16aa8a39a9a2fb298bd84d5c67",
+          "dataset": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+          "manifestSha256": "20c77dcb4ec7f2d2cb11a28489a88233b7392fc5d628046443baf81432f6b30e",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.125
             },
             "confusion": {
-              "tp": 0,
+              "fn": 1,
               "fp": 0,
               "tn": 25,
-              "fn": 1
+              "tp": 0
+            },
+            "counts": {
+              "negative": 25,
+              "positive": 1,
+              "records": 26
+            },
+            "effort": {
+              "budgetLoc": 134.6,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 1,
+              "totalLoc": 673,
+              "usedLoc": 48
+            },
+            "f1": {
+              "reason": null,
+              "value": 0.0
+            },
+            "ifa": {
+              "reason": null,
+              "value": 7
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.9040479760119942
+            },
+            "poptEffort": {
+              "areaModel": 0.9004457652303121,
+              "areaOracle": 0.9955423476968795,
+              "areaWorst": 0.004457652303120341,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 673
+            },
+            "precision": {
+              "reason": "没有预测为正的提交",
+              "value": null
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.0
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.0
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 1,
+                  "fp": 0,
+                  "tn": 25,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.038461538461538464
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.72
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1687191378,
+              1699894506
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "48a7ea1d2b7e89ecbd16af8648dc5d6c9fe16c7facfc533a61e87dd5528ef02a",
+            "partitionCounts": {
+              "test": {
+                "end": "2024-08-24T23:02:44Z",
+                "positives": 1,
+                "records": 26,
+                "start": "2023-11-13T16:55:06Z"
+              },
+              "train": {
+                "end": "2023-06-16T14:25:30Z",
+                "positives": 7,
+                "records": 120,
+                "start": "2022-01-06T20:58:09Z"
+              },
+              "validation": {
+                "end": "2023-11-12T18:07:59Z",
+                "positives": 3,
+                "records": 26,
+                "start": "2023-06-19T16:16:18Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
             }
-          }
-        },
-        "threshold": 0.5,
-        "popt": {
-          "value": 0.9040479760119942,
-          "reason": null
-        },
-        "ifa": {
-          "value": 7,
-          "reason": null
-        },
-        "poptEffort": {
-          "name": "Popt (density-ranked, full-range)",
-          "ordering": "density-desc,time-desc,id-asc",
-          "totalLoc": 673,
-          "areaModel": 0.9004457652303121,
-          "areaOracle": 0.9955423476968795,
-          "areaWorst": 0.004457652303120341,
-          "policy": "trapezoid-full-range"
+          },
+          "status": "succeeded",
+          "testMembers": 26,
+          "testPositives": 1,
+          "testPositivesGate": false
         }
-      },
-      "blocker": null
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 172,
+              "excludedImmature": 10,
+              "excludedUnknown": 0,
+              "originalRecords": 182,
+              "positivesEligible": 11,
+              "positivesOriginal": 11
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": false,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 0
+            },
+            "historyStatus": "complete",
+            "identity": "b7144afd0adcabbae3a4e493c2ebbd4912b7ec794948dd818bbeac4b1d89ec17",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1640995200,
+              "through": "2025-01-01T00:00:00Z",
+              "throughEpoch": 1735689600
+            },
+            "observedThrough": 1735689600,
+            "observedThroughIso": "2025-01-01T00:00:00Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+            "revisionEpoch": 1783730587,
+            "sampleWindow": {
+              "endEpoch": 1735689600,
+              "since": "2022-01-01",
+              "startEpoch": 1640995200,
+              "until": "2025-01-01"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "go": 4243,
+              "other": 44,
+              "yaml": 194
+            },
+            "candidates": 4481,
+            "commits": 186,
+            "commitsWithCandidates": 135,
+            "datasetVersion": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+            "derivedByLanguage": {
+              "go": 4243,
+              "other": 44,
+              "yaml": 194
+            },
+            "exclusions": {
+              "binary": 1,
+              "empty": 51,
+              "generatedPath": 0,
+              "missingDiff": 0,
+              "noise": 542,
+              "skippedPath": 127
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 4243,
+            "languageClassification": {
+              "headerHint": null,
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 84,
+            "languageCommitsWithPositives": 9,
+            "languagePositives": 39,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/go-cobra-lang-v1.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 44,
+            "repo": "kamei14-git-v2-cobra-lang-v1",
+            "reportedByLanguage": {
+              "go": 4243,
+              "other": 44,
+              "yaml": 194
+            },
+            "reportedLanguageCandidates": 4243,
+            "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+            "sha256": "5229f8e3d98c2a7a1b7b1b4f34197a1edee62157f4080b4b74d61d0f366b9afa",
+            "status": "ready",
+            "uncoverable": 0,
+            "uncoverableReasons": {}
+          },
+          "csvSha256": "f7cbb5970c8e5c21c8e4186743944682417b0e16aa8a39a9a2fb298bd84d5c67",
+          "dataset": "kamei14-git-v2-cobra-lang-v1",
+          "id": "go-cobra",
+          "language": "go",
+          "languageHint": null,
+          "languageLabel": "Go",
+          "languageStatus": "recorded",
+          "license": "Apache-2.0",
+          "manifest": "backend/data/datasets/kamei14-git-v2-cobra-lang-v1/kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28.json",
+          "manifestSha256": "20c77dcb4ec7f2d2cb11a28489a88233b7392fc5d628046443baf81432f6b30e",
+          "positives": 11,
+          "priorUse": "new language input for this change",
+          "recordedCommitLanguages": {
+            "go": 93
+          },
+          "recordedUnknownFiles": 32,
+          "records": 172,
+          "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/spf13/cobra",
+          "version": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+          "window": "2022-01-06_2024-12-28"
+        }
+      ],
+      "label": "Go",
+      "repositoryCount": 1
+    },
+    "java": {
+      "commitBaseline": [
+        {
+          "csvSha256": "c94ef18278669d47d5b2bad27d2aec4896d97426fe2ecc979a706d9124ad053c",
+          "dataset": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+          "manifestSha256": "22ff99970be68cb6fef9d18beda39b79d06307c60158abc89edc5346a51b6175",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.10873667224798367
+            },
+            "confusion": {
+              "fn": 17,
+              "fp": 0,
+              "tn": 418,
+              "tp": 0
+            },
+            "counts": {
+              "negative": 418,
+              "positive": 17,
+              "records": 435
+            },
+            "effort": {
+              "budgetLoc": 5772.400000000001,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 20,
+              "totalLoc": 28862,
+              "usedLoc": 5110
+            },
+            "f1": {
+              "reason": null,
+              "value": 0.0
+            },
+            "ifa": {
+              "reason": null,
+              "value": 2
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.8474758682829556
+            },
+            "poptEffort": {
+              "areaModel": 0.8395427327607643,
+              "areaOracle": 0.9885846237878433,
+              "areaWorst": 0.011415376212157642,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 28862
+            },
+            "precision": {
+              "reason": "没有预测为正的提交",
+              "value": null
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.0
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.11764705882352941
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 17,
+                  "fp": 0,
+                  "tn": 418,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.03908045977011494
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.6804109203490007
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1756553152,
+              1769950711
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685",
+            "partitionCounts": {
+              "test": {
+                "end": "2026-07-30T17:55:16Z",
+                "positives": 17,
+                "records": 435,
+                "start": "2026-02-01T12:58:31Z"
+              },
+              "train": {
+                "end": "2025-08-30T11:21:47Z",
+                "positives": 112,
+                "records": 2029,
+                "start": "2022-01-30T20:04:16Z"
+              },
+              "validation": {
+                "end": "2026-01-29T00:56:28Z",
+                "positives": 29,
+                "records": 435,
+                "start": "2025-08-30T11:25:52Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
+            }
+          },
+          "status": "succeeded",
+          "testMembers": 435,
+          "testPositives": 17,
+          "testPositivesGate": false
+        }
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 2899,
+              "excludedImmature": 430,
+              "excludedUnknown": 0,
+              "originalRecords": 3329,
+              "positivesEligible": 158,
+              "positivesOriginal": 170
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": true,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 0
+            },
+            "historyStatus": "complete",
+            "identity": "eb63b15167ed683a5bffe32528ebbda2d61cae144f93e960efcb82273e599643",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1643500800,
+              "through": "2026-10-30T10:38:20Z",
+              "throughEpoch": 1793356700
+            },
+            "observedThrough": 1793356700,
+            "observedThroughIso": "2026-10-30T10:38:20Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "00efc7500abe2d1a810cb7138995c2dfbe5fa9a2",
+            "revisionEpoch": 1793356700,
+            "sampleWindow": {
+              "endEpoch": 1794873600,
+              "since": "2022-01-30",
+              "startEpoch": 1643500800,
+              "until": "2026-11-17"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "html": 16,
+              "java": 76290,
+              "other": 3387,
+              "yaml": 1275
+            },
+            "candidates": 80968,
+            "commits": 3472,
+            "commitsWithCandidates": 2703,
+            "datasetVersion": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+            "derivedByLanguage": {
+              "html": 16,
+              "java": 76290,
+              "other": 3387,
+              "yaml": 1275
+            },
+            "exclusions": {
+              "binary": 15,
+              "empty": 769,
+              "generatedPath": 0,
+              "missingDiff": 0,
+              "noise": 2802,
+              "skippedPath": 3339
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 76290,
+            "languageClassification": {
+              "headerHint": null,
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 1590,
+            "languageCommitsWithPositives": 132,
+            "languagePositives": 731,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/java-commons-lang.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 792,
+            "repo": "kamei14-git-v2-commons-lang",
+            "reportedByLanguage": {
+              "html": 16,
+              "java": 76290,
+              "other": 3387,
+              "yaml": 1275
+            },
+            "reportedLanguageCandidates": 76290,
+            "revision": "00efc7500abe2d1a810cb7138995c2dfbe5fa9a2",
+            "sha256": "5824e1af80a4e935d0e6c65d0ccb0cfcb1815a2f24b2d75a99d4862ab9654722",
+            "status": "ready",
+            "uncoverable": 0,
+            "uncoverableReasons": {}
+          },
+          "csvSha256": "c94ef18278669d47d5b2bad27d2aec4896d97426fe2ecc979a706d9124ad053c",
+          "dataset": "kamei14-git-v2-commons-lang",
+          "id": "java-commons-lang",
+          "language": "java",
+          "languageHint": null,
+          "languageLabel": "Java",
+          "languageStatus": "legacy-unrecorded",
+          "license": "Apache-2.0",
+          "manifest": "backend/data/datasets/kamei14-git-v2-commons-lang/kamei14-git-v2-commons-lang-2022-01-30_2026-10-30.json",
+          "manifestSha256": "22ff99970be68cb6fef9d18beda39b79d06307c60158abc89edc5346a51b6175",
+          "positives": 158,
+          "priorUse": "current multi-project baseline and prior public-project observations",
+          "recordedCommitLanguages": null,
+          "recordedUnknownFiles": null,
+          "records": 2899,
+          "revision": "00efc7500abe2d1a810cb7138995c2dfbe5fa9a2",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/apache/commons-lang",
+          "version": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+          "window": "2022-01-30_2026-10-30"
+        }
+      ],
+      "label": "Java",
+      "repositoryCount": 1
+    },
+    "javascript": {
+      "commitBaseline": [
+        {
+          "csvSha256": "c7c55027e02cb2222f596823459658dc4fc00c5ee27459d0a376285a1f671d69",
+          "dataset": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+          "manifestSha256": "15373df2ad46aa011a56aeea0e95918149fd40a16a9b89ac2aa9d9ac0407f985",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.19518451998925423
+            },
+            "confusion": {
+              "fn": 22,
+              "fp": 316,
+              "tn": 423,
+              "tp": 56
+            },
+            "counts": {
+              "negative": 739,
+              "positive": 78,
+              "records": 817
+            },
+            "effort": {
+              "budgetLoc": 4456.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 104,
+              "totalLoc": 22281,
+              "usedLoc": 4447
+            },
+            "f1": {
+              "reason": null,
+              "value": 0.24888888888888888
+            },
+            "ifa": {
+              "reason": null,
+              "value": 4
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.8762012436404705
+            },
+            "poptEffort": {
+              "areaModel": 0.8634000568496334,
+              "areaOracle": 0.9829862513651447,
+              "areaWorst": 0.01701374863486099,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 22281
+            },
+            "precision": {
+              "reason": null,
+              "value": 0.15053763440860216
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.717948717948718
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.3076923076923077
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 78,
+                  "fp": 0,
+                  "tn": 739,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.09547123623011015
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.7056833558863328
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1398372709,
+              1464816248
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
+            "partitionCounts": {
+              "test": {
+                "end": "2026-07-27T21:54:23Z",
+                "positives": 78,
+                "records": 817,
+                "start": "2016-06-01T21:24:08Z"
+              },
+              "train": {
+                "end": "2014-04-24T20:46:51Z",
+                "positives": 621,
+                "records": 3821,
+                "start": "2009-06-26T18:56:18Z"
+              },
+              "validation": {
+                "end": "2016-06-01T21:22:15Z",
+                "positives": 109,
+                "records": 819,
+                "start": "2014-04-24T20:51:49Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
+            }
+          },
+          "status": "succeeded",
+          "testMembers": 817,
+          "testPositives": 78,
+          "testPositivesGate": true
+        }
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 5457,
+              "excludedImmature": 28,
+              "excludedUnknown": 0,
+              "originalRecords": 5485,
+              "positivesEligible": 808,
+              "positivesOriginal": 808
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": true,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 10
+            },
+            "historyStatus": "complete",
+            "identity": "9c7d9ef422e5dd2777b98bc41edb61bafdb7369c6349236acc50c2d404ad1644",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1245974400,
+              "through": "2026-11-02T20:15:26Z",
+              "throughEpoch": 1793650526
+            },
+            "observedThrough": 1793650526,
+            "observedThroughIso": "2026-11-02T20:15:26Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+            "revisionEpoch": 1793650526,
+            "sampleWindow": {
+              "endEpoch": 1794873600,
+              "since": "2009-06-26",
+              "startEpoch": 1245974400,
+              "until": "2026-11-17"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "javascript": 28315,
+              "json": 1319,
+              "other": 2758,
+              "shell": 21,
+              "yaml": 1519
+            },
+            "candidates": 33932,
+            "commits": 5701,
+            "commitsWithCandidates": 3870,
+            "datasetVersion": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+            "derivedByLanguage": {
+              "javascript": 28315,
+              "json": 1319,
+              "other": 2758,
+              "shell": 21,
+              "yaml": 1519
+            },
+            "exclusions": {
+              "binary": 54,
+              "empty": 1831,
+              "generatedPath": 0,
+              "missingDiff": 0,
+              "noise": 4100,
+              "skippedPath": 6080
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 28315,
+            "languageClassification": {
+              "headerHint": null,
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 2168,
+            "languageCommitsWithPositives": 655,
+            "languagePositives": 3562,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/javascript-express.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 3835,
+            "repo": "kamei14-git-v2-express",
+            "reportedByLanguage": {
+              "javascript": 28315,
+              "json": 1319,
+              "other": 2758,
+              "shell": 21,
+              "yaml": 1519
+            },
+            "reportedLanguageCandidates": 28315,
+            "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+            "sha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852",
+            "status": "ready",
+            "uncoverable": 0,
+            "uncoverableReasons": {}
+          },
+          "csvSha256": "c7c55027e02cb2222f596823459658dc4fc00c5ee27459d0a376285a1f671d69",
+          "dataset": "kamei14-git-v2-express",
+          "id": "javascript-express",
+          "language": "javascript",
+          "languageHint": null,
+          "languageLabel": "JavaScript",
+          "languageStatus": "legacy-unrecorded",
+          "license": "MIT",
+          "manifest": "backend/data/datasets/kamei14-git-v2-express/kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4.json",
+          "manifestSha256": "15373df2ad46aa011a56aeea0e95918149fd40a16a9b89ac2aa9d9ac0407f985",
+          "positives": 808,
+          "priorUse": "previously observed in line-candidate and research-preview experiments",
+          "recordedCommitLanguages": null,
+          "recordedUnknownFiles": null,
+          "records": 5457,
+          "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/expressjs/express",
+          "version": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+          "window": "2009-06-26_2026-11-02"
+        }
+      ],
+      "label": "JavaScript",
+      "repositoryCount": 1
+    },
+    "python": {
+      "commitBaseline": [
+        {
+          "csvSha256": "78e3f0d4c906867d957e335c4a81d8739a59b7b2c4691bb799e343f121267c47",
+          "dataset": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+          "manifestSha256": "e50f50117d9af6694b0f11f841639dc58e9e1be92f4156aea0bd0212182f6c84",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.3154879108571257
+            },
+            "confusion": {
+              "fn": 47,
+              "fp": 68,
+              "tn": 682,
+              "tp": 36
+            },
+            "counts": {
+              "negative": 750,
+              "positive": 83,
+              "records": 833
+            },
+            "effort": {
+              "budgetLoc": 17440.8,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 16,
+              "totalLoc": 87204,
+              "usedLoc": 16376
+            },
+            "f1": {
+              "reason": null,
+              "value": 0.3850267379679144
+            },
+            "ifa": {
+              "reason": null,
+              "value": 0
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.730679475897365
+            },
+            "poptEffort": {
+              "areaModel": 0.7026325337126683,
+              "areaOracle": 0.9392079809536766,
+              "areaWorst": 0.06079201904632432,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 87204
+            },
+            "precision": {
+              "reason": null,
+              "value": 0.34615384615384615
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.43373493975903615
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.0963855421686747
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 83,
+                  "fp": 0,
+                  "tn": 750,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.09963985594237695
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.783421686746988
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1714572774,
+              1740995429
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d",
+            "partitionCounts": {
+              "test": {
+                "end": "2026-08-18T19:23:25Z",
+                "positives": 83,
+                "records": 833,
+                "start": "2025-03-03T09:50:29Z"
+              },
+              "train": {
+                "end": "2024-05-01T12:37:58Z",
+                "positives": 1150,
+                "records": 3887,
+                "start": "2017-05-03T21:23:41Z"
+              },
+              "validation": {
+                "end": "2025-03-02T16:44:57Z",
+                "positives": 115,
+                "records": 833,
+                "start": "2024-05-01T14:12:54Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
+            }
+          },
+          "status": "succeeded",
+          "testMembers": 833,
+          "testPositives": 83,
+          "testPositivesGate": true
+        }
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 5553,
+              "excludedImmature": 250,
+              "excludedUnknown": 0,
+              "originalRecords": 5803,
+              "positivesEligible": 1348,
+              "positivesOriginal": 1355
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": false,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 0
+            },
+            "historyStatus": "complete",
+            "identity": "d29fab2edb967943ed0fafa4cf5fe35df4a905f727d2f25392a56cfb961d3834",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1493769600,
+              "through": "2026-11-17T00:00:00Z",
+              "throughEpoch": 1794873600
+            },
+            "observedThrough": 1794873600,
+            "observedThroughIso": "2026-11-17T00:00:00Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "328b88b52694a64ecd05f3acc92f2b6a160bc2ee",
+            "revisionEpoch": 1795016590,
+            "sampleWindow": {
+              "endEpoch": 1794873600,
+              "since": "2017-05-03",
+              "startEpoch": 1493769600,
+              "until": "2026-11-17"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "html": 189,
+              "javascript": 275,
+              "json": 38,
+              "other": 3252,
+              "python": 105955,
+              "rust": 85558,
+              "shell": 97,
+              "toml": 2451,
+              "yaml": 10129
+            },
+            "candidates": 207944,
+            "commits": 5910,
+            "commitsWithCandidates": 4527,
+            "datasetVersion": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+            "derivedByLanguage": {
+              "html": 189,
+              "javascript": 275,
+              "json": 38,
+              "other": 3252,
+              "python": 105955,
+              "rust": 85558,
+              "shell": 97,
+              "toml": 2451,
+              "yaml": 10129
+            },
+            "exclusions": {
+              "binary": 134,
+              "empty": 1383,
+              "generatedPath": 0,
+              "missingDiff": 0,
+              "noise": 23095,
+              "skippedPath": 15146
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 105955,
+            "languageClassification": {
+              "headerHint": null,
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 2682,
+            "languageCommitsWithPositives": 898,
+            "languagePositives": 7620,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/python-pydantic.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 12528,
+            "repo": "kamei14-git-v2-pydantic",
+            "reportedByLanguage": {
+              "html": 189,
+              "javascript": 275,
+              "json": 38,
+              "other": 3252,
+              "python": 105955,
+              "rust": 85558,
+              "shell": 97,
+              "toml": 2451,
+              "yaml": 10129
+            },
+            "reportedLanguageCandidates": 105955,
+            "revision": "328b88b52694a64ecd05f3acc92f2b6a160bc2ee",
+            "sha256": "2ef1b871490372a02794f37dfc49e77f35959450e82efb0f2c510c91a980f220",
+            "status": "ready",
+            "uncoverable": 9,
+            "uncoverableReasons": {
+              "path-excluded": 9
+            }
+          },
+          "csvSha256": "78e3f0d4c906867d957e335c4a81d8739a59b7b2c4691bb799e343f121267c47",
+          "dataset": "kamei14-git-v2-pydantic",
+          "id": "python-pydantic",
+          "language": "python",
+          "languageHint": null,
+          "languageLabel": "Python",
+          "languageStatus": "legacy-unrecorded",
+          "license": "MIT",
+          "manifest": "backend/data/datasets/kamei14-git-v2-pydantic/kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e.json",
+          "manifestSha256": "e50f50117d9af6694b0f11f841639dc58e9e1be92f4156aea0bd0212182f6c84",
+          "positives": 1348,
+          "priorUse": "repository collection and v3 decay experiment source",
+          "recordedCommitLanguages": null,
+          "recordedUnknownFiles": null,
+          "records": 5553,
+          "revision": "328b88b52694a64ecd05f3acc92f2b6a160bc2ee",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/pydantic/pydantic",
+          "version": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+          "window": "2017-05-03_2026-11-16"
+        }
+      ],
+      "label": "Python",
+      "repositoryCount": 1
+    },
+    "typescript": {
+      "commitBaseline": [
+        {
+          "csvSha256": "22f42153511b4775abfabbd37544408044c8f048d706a71adfc3d36401bf0bb3",
+          "dataset": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+          "manifestSha256": "37d859d954d5777bf38b40f4af19edc6695fdc0eae7df3a01fd7326289f88616",
+          "method": "logistic-regression-l2-v1",
+          "metrics": {
+            "averagePrecision": {
+              "reason": null,
+              "value": 0.328320726432968
+            },
+            "confusion": {
+              "fn": 25,
+              "fp": 126,
+              "tn": 241,
+              "tp": 43
+            },
+            "counts": {
+              "negative": 367,
+              "positive": 68,
+              "records": 435
+            },
+            "effort": {
+              "budgetLoc": 9001.4,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 49,
+              "totalLoc": 45007,
+              "usedLoc": 8883
+            },
+            "f1": {
+              "reason": null,
+              "value": 0.3628691983122363
+            },
+            "ifa": {
+              "reason": null,
+              "value": 0
+            },
+            "popt": {
+              "reason": null,
+              "value": 0.8121327021675931
+            },
+            "poptEffort": {
+              "areaModel": 0.785169039064511,
+              "areaOracle": 0.9568073724479459,
+              "areaWorst": 0.0431926275520541,
+              "name": "Popt (density-ranked, full-range)",
+              "ordering": "density-desc,time-desc,id-asc",
+              "policy": "trapezoid-full-range",
+              "totalLoc": 45007
+            },
+            "precision": {
+              "reason": null,
+              "value": 0.25443786982248523
+            },
+            "recall": {
+              "reason": null,
+              "value": 0.6323529411764706
+            },
+            "recall20Loc": {
+              "reason": null,
+              "value": 0.2647058823529412
+            },
+            "reference": {
+              "allNegative": {
+                "confusion": {
+                  "fn": 68,
+                  "fp": 0,
+                  "tn": 367,
+                  "tp": 0
+                },
+                "f1": {
+                  "reason": null,
+                  "value": 0.0
+                },
+                "precision": {
+                  "reason": "没有预测为正的提交",
+                  "value": null
+                },
+                "recall": {
+                  "reason": null,
+                  "value": 0.0
+                }
+              },
+              "apNoInformation": 0.15632183908045977
+            },
+            "rocAuc": {
+              "reason": null,
+              "value": 0.7030373457284821
+            },
+            "threshold": 0.5
+          },
+          "schema": "kamei14-git-v2",
+          "split": {
+            "boundaries": [
+              1724839156,
+              1750660384
+            ],
+            "id": "temporal-70-15-15",
+            "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
+            "partitionCounts": {
+              "test": {
+                "end": "2026-07-21T08:21:40Z",
+                "positives": 68,
+                "records": 435,
+                "start": "2025-06-23T06:33:04Z"
+              },
+              "train": {
+                "end": "2024-08-28T09:55:48Z",
+                "positives": 740,
+                "records": 2032,
+                "start": "2022-01-04T09:09:13Z"
+              },
+              "validation": {
+                "end": "2025-06-23T06:32:41Z",
+                "positives": 95,
+                "records": 436,
+                "start": "2024-08-28T09:59:16Z"
+              }
+            },
+            "ratios": {
+              "test": 15,
+              "train": 70,
+              "validation": 15
+            }
+          },
+          "status": "succeeded",
+          "testMembers": 435,
+          "testPositives": 68,
+          "testPositivesGate": true
+        }
+      ],
+      "datasets": [
+        {
+          "admission": {
+            "available": true,
+            "counts": {
+              "eligibleRecords": 2903,
+              "excludedImmature": 108,
+              "excludedUnknown": 0,
+              "originalRecords": 3011,
+              "positivesEligible": 903,
+              "positivesOriginal": 913
+            },
+            "coverage": {
+              "complete": true,
+              "historyBounded": true,
+              "reason": null,
+              "truncated": false,
+              "unresolvedRanges": 0
+            },
+            "historyStatus": "complete",
+            "identity": "0940ebbe9ab245f63e70c5c01ebb5eacb6979164919cbdcdf4c7dc7194d6736b",
+            "maturityDays": 90,
+            "observationWindow": {
+              "fromEpoch": 1641254400,
+              "through": "2026-10-29T08:13:12Z",
+              "throughEpoch": 1793261592
+            },
+            "observedThrough": 1793261592,
+            "observedThroughIso": "2026-10-29T08:13:12Z",
+            "policy": "mature-observed-v1",
+            "protocol": "mature-observed-v1",
+            "reason": null,
+            "restricted": false,
+            "revision": "24c9d0bffb2299635b8112a978d74a38723aaa10",
+            "revisionEpoch": 1793261592,
+            "sampleWindow": {
+              "endEpoch": 1794873600,
+              "since": "2022-01-04",
+              "startEpoch": 1641254400,
+              "until": "2026-11-17"
+            },
+            "statusRule": "commit-label-status-v1"
+          },
+          "candidate": {
+            "byLanguage": {
+              "css": 7,
+              "html": 443,
+              "javascript": 3769,
+              "json": 3669,
+              "other": 17036,
+              "toml": 3,
+              "typescript": 99934,
+              "yaml": 52106
+            },
+            "candidates": 176967,
+            "commits": 3077,
+            "commitsWithCandidates": 2927,
+            "datasetVersion": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+            "derivedByLanguage": {
+              "css": 7,
+              "html": 443,
+              "javascript": 3769,
+              "json": 3669,
+              "other": 17036,
+              "toml": 3,
+              "typescript": 99934,
+              "yaml": 52106
+            },
+            "exclusions": {
+              "binary": 2,
+              "empty": 150,
+              "generatedPath": 0,
+              "missingDiff": 0,
+              "noise": 17452,
+              "skippedPath": 352
+            },
+            "format": "line-candidates-v1",
+            "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)",
+            "languageCandidates": 99934,
+            "languageClassification": {
+              "headerHint": null,
+              "rule": "path-extension-plus-registry-hint-v1"
+            },
+            "languageCommits": 1919,
+            "languageCommitsWithPositives": 736,
+            "languagePositives": 5835,
+            "mappedLineRatio": 1.0,
+            "path": "backend/artifacts/multilang/candidates/typescript-vue-core.jsonl",
+            "population": "introduced-added-lines-v1",
+            "positives": 8452,
+            "repo": "kamei14-git-v2-vue-core",
+            "reportedByLanguage": {
+              "css": 7,
+              "html": 443,
+              "javascript": 3769,
+              "json": 3669,
+              "other": 17036,
+              "toml": 3,
+              "typescript": 99934,
+              "yaml": 52106
+            },
+            "reportedLanguageCandidates": 99934,
+            "revision": "24c9d0bffb2299635b8112a978d74a38723aaa10",
+            "sha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929",
+            "status": "ready",
+            "uncoverable": 0,
+            "uncoverableReasons": {}
+          },
+          "csvSha256": "22f42153511b4775abfabbd37544408044c8f048d706a71adfc3d36401bf0bb3",
+          "dataset": "kamei14-git-v2-vue-core",
+          "id": "typescript-vue-core",
+          "language": "typescript",
+          "languageHint": null,
+          "languageLabel": "TypeScript",
+          "languageStatus": "legacy-unrecorded",
+          "license": "MIT",
+          "manifest": "backend/data/datasets/kamei14-git-v2-vue-core/kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe.json",
+          "manifestSha256": "37d859d954d5777bf38b40f4af19edc6695fdc0eae7df3a01fd7326289f88616",
+          "positives": 903,
+          "priorUse": "four-project pooled baseline and prior line-candidate observation",
+          "recordedCommitLanguages": null,
+          "recordedUnknownFiles": null,
+          "records": 2903,
+          "revision": "24c9d0bffb2299635b8112a978d74a38723aaa10",
+          "schema": "kamei14-git-v2",
+          "status": "ready",
+          "url": "https://github.com/vuejs/core",
+          "version": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+          "window": "2022-01-04_2026-10-29"
+        }
+      ],
+      "label": "TypeScript",
+      "repositoryCount": 1
     }
-  }
+  },
+  "schema": "multilanguage-commit-evidence-v1"
 }
