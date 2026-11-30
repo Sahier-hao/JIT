@@ -39,4 +39,4 @@
 
 ## Open Questions
 
-Java 行身份 adapter 已获取 `ant-ivy`、`commons-io`、`commons-compress`、`commons-math` 的固定仓库，`commons-lang` 使用本地缓存裸克隆。当前同批比较只使用 `ant-ivy` 的 10 个作者测试提交；三方法完整候选总体仍不同，共同范围只有 2 个提交（三方法）或 10 个提交（JITLine/JIT-Smart），因此 2.4 的完整候选比较仍未完成。JS/TS/Python/C 的行级比较需要各方法在这些语言上的真实行级 scorer，当前只有 Java 作者行输出。
+Java 行身份 adapter 已获取 `ant-ivy`、`commons-io`、`commons-compress`、`commons-math` 的固定仓库，`commons-lang` 使用本地缓存裸克隆。当前同批比较只使用 `ant-ivy` 的 10 个作者测试提交；三方法完整候选总体仍不同，共同范围只有 2 个提交（三方法）或 10 个提交（JITLine/JIT-Smart），因此报告只使用共同键并给出完整覆盖。JS/TS/Python/C 的行级比较移到后续 `add-cross-language-line-comparison`；当前只有 Java 作者行输出。
