@@ -20,6 +20,7 @@
         "window": "2022-01-30_2026-10-30",
         "license": "Apache-2.0",
         "priorUse": "current multi-project baseline and prior public-project observations",
+        "priorUseClass": "model-training",
         "role": "commit-and-line-evaluation",
         "languageHint": null
       }]
@@ -36,6 +37,7 @@
         "window": "2009-06-26_2026-11-02",
         "license": "MIT",
         "priorUse": "previously observed in line-candidate and research-preview experiments",
+        "priorUseClass": "experiment-observed",
         "role": "commit-and-line-evaluation",
         "languageHint": null
       }]
@@ -52,6 +54,7 @@
         "window": "2022-01-04_2026-10-29",
         "license": "MIT",
         "priorUse": "four-project pooled baseline and prior line-candidate observation",
+        "priorUseClass": "model-training",
         "role": "commit-and-line-evaluation",
         "languageHint": null
       }]
@@ -68,6 +71,20 @@
         "window": "2017-05-03_2026-11-16",
         "license": "MIT",
         "priorUse": "repository collection and v3 decay experiment source",
+        "priorUseClass": "model-training",
+        "role": "commit-and-line-evaluation",
+        "languageHint": null
+      }, {
+        "id": "python-scikit-learn",
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "revision": "583b8c40912b9b57f59fd4ab2f63d961e6dafe57",
+        "manifest": "data/datasets/kamei14-git-v2-scikit-learn/kamei14-git-v2-scikit-learn-2022-01-02_2026-10-29-d3b9da2d.json",
+        "sourceRepo": ".cache/repositories/8e773aa72402b28a.git",
+        "candidatePath": "artifacts/multilang/candidates/python-scikit-learn.jsonl",
+        "window": "2022-01-02_2026-10-29",
+        "license": "BSD-3-Clause",
+        "priorUse": "four-project pooled baseline and current schema model training",
+        "priorUseClass": "model-training",
         "role": "commit-and-line-evaluation",
         "languageHint": null
       }]
@@ -84,6 +101,7 @@
         "window": "2022-01-01_2026-10-30",
         "license": "RSALv2 OR SSPLv1 OR AGPLv3",
         "priorUse": "four-project pooled baseline and prior line-candidate observation",
+        "priorUseClass": "model-training",
         "role": "commit-and-line-evaluation",
         "languageHint": "c"
       }]
@@ -100,6 +118,7 @@
         "window": "2024-01-01_2024-12-27",
         "license": "MIT",
         "priorUse": "new language input for this change",
+        "priorUseClass": "fresh-unseen",
         "role": "commit-and-line-evaluation",
         "languageHint": "cpp"
       }]
@@ -116,6 +135,7 @@
         "window": "2022-01-06_2024-12-28",
         "license": "Apache-2.0",
         "priorUse": "new language input for this change",
+        "priorUseClass": "fresh-unseen",
         "role": "commit-and-line-evaluation",
         "languageHint": null,
         "blockedInputs": [{

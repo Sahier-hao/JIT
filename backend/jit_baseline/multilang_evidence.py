@@ -60,18 +60,19 @@ def _candidate_languages(report: dict) -> dict:
 def _source_index(report: dict) -> dict:
     sources = []
     for language, item in report["inventory"]["languages"].items():
-        entry = (item.get("entries") or [{}])[0]
-        sources.append({
-            "language": language,
-            "repository": entry.get("url"),
-            "revision": entry.get("revision"),
-            "datasetVersion": entry.get("version"),
-            "manifestSha256": entry.get("manifestSha256"),
-            "csvSha256": entry.get("csvSha256"),
-            "candidateSha256": (entry.get("candidate") or {}).get("sha256"),
-            "candidateArtifact": (entry.get("candidate") or {}).get("path"),
-            "candidateIncluded": False,
-        })
+        for entry in item.get("entries") or [{}]:
+            sources.append({
+                "language": language,
+                "repository": entry.get("url"),
+                "revision": entry.get("revision"),
+                "datasetVersion": entry.get("version"),
+                "priorUseClass": entry.get("priorUseClass"),
+                "manifestSha256": entry.get("manifestSha256"),
+                "csvSha256": entry.get("csvSha256"),
+                "candidateSha256": (entry.get("candidate") or {}).get("sha256"),
+                "candidateArtifact": (entry.get("candidate") or {}).get("path"),
+                "candidateIncluded": False,
+            })
     return {
         "schema": "multilanguage-source-index-v1",
         "sources": sources,
@@ -88,17 +89,28 @@ def _status(report: dict, previous: dict | None) -> dict:
         levels[cell.get("evidenceLevel")] = levels.get(cell.get("evidenceLevel"), 0) + 1
         statuses[cell.get("status")] = statuses.get(cell.get("status"), 0) + 1
     previous = previous or {}
+    try:
+        from .research.line_preview import load_model
+        shadow_model = load_model()
+        shadow_languages = set(shadow_model["features"].get("supported")
+                               or shadow_model["features"]["language"])
+    except Exception:
+        shadow_languages = {"javascript", "typescript"}
     fresh = []
+    applicable = 0
     for language, item in report["languages"].items():
         for dataset in item.get("datasets") or []:
-            prior = str(dataset.get("priorUse") or "").lower()
-            if "new language input" in prior:
+            if language not in shadow_languages:
+                continue
+            applicable += 1
+            if dataset.get("priorUseClass") == "fresh-unseen":
                 fresh.append(dataset.get("id"))
     gate = previous.get("localizationGate") or {}
     gate.update({
-        "applicableRepos": len(fresh),
-        "conclusion": ("未通过门槛：express 与 vue-core 均已在历史观察中使用；"
-                       "当前没有满足样本与仓库数要求的 fresh-unseen 仓库，保留研究预览。"),
+        "applicableRepos": applicable,
+        "conclusion": ("未通过门槛：行模型适用语言中的 fresh-unseen 仓库不足 2 个或未满足样本要求，保留研究预览。"
+                       if len(fresh) < 2 else
+                       "fresh-unseen 仓库达到 2 个，仍需全部指标稳定优于基线才可通过 LLP-07。"),
         "passingRepos": [],
         "repositoriesBeatingAllBaselines": 1,
         "thresholdEligibleRepos": 0,

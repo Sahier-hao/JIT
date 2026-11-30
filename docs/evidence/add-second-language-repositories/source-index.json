@@ -1,0 +1,103 @@
+{
+  "authorEvidence": "docs/evidence/add-author-method-reproduction/README.md",
+  "rawCandidateNote": "原始 JSONL 被 .gitignore 忽略，仅记录 SHA-256；可由 multilang 命令重新生成。",
+  "schema": "multilanguage-source-index-v1",
+  "sources": [
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/java-commons-lang.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "5824e1af80a4e935d0e6c65d0ccb0cfcb1815a2f24b2d75a99d4862ab9654722",
+      "csvSha256": "c94ef18278669d47d5b2bad27d2aec4896d97426fe2ecc979a706d9124ad053c",
+      "datasetVersion": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+      "language": "java",
+      "manifestSha256": "22ff99970be68cb6fef9d18beda39b79d06307c60158abc89edc5346a51b6175",
+      "priorUseClass": "model-training",
+      "repository": "https://github.com/apache/commons-lang",
+      "revision": "00efc7500abe2d1a810cb7138995c2dfbe5fa9a2"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/javascript-express.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852",
+      "csvSha256": "c7c55027e02cb2222f596823459658dc4fc00c5ee27459d0a376285a1f671d69",
+      "datasetVersion": "kamei14-git-v2-express-2009-06-26_2026-11-02-9c7d9ef4",
+      "language": "javascript",
+      "manifestSha256": "15373df2ad46aa011a56aeea0e95918149fd40a16a9b89ac2aa9d9ac0407f985",
+      "priorUseClass": "experiment-observed",
+      "repository": "https://github.com/expressjs/express",
+      "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/typescript-vue-core.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929",
+      "csvSha256": "22f42153511b4775abfabbd37544408044c8f048d706a71adfc3d36401bf0bb3",
+      "datasetVersion": "kamei14-git-v2-vue-core-2022-01-04_2026-10-29-0940ebbe",
+      "language": "typescript",
+      "manifestSha256": "37d859d954d5777bf38b40f4af19edc6695fdc0eae7df3a01fd7326289f88616",
+      "priorUseClass": "model-training",
+      "repository": "https://github.com/vuejs/core",
+      "revision": "24c9d0bffb2299635b8112a978d74a38723aaa10"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/python-pydantic.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "2ef1b871490372a02794f37dfc49e77f35959450e82efb0f2c510c91a980f220",
+      "csvSha256": "78e3f0d4c906867d957e335c4a81d8739a59b7b2c4691bb799e343f121267c47",
+      "datasetVersion": "kamei14-git-v2-pydantic-2017-05-03_2026-11-16-d29fab2e",
+      "language": "python",
+      "manifestSha256": "e50f50117d9af6694b0f11f841639dc58e9e1be92f4156aea0bd0212182f6c84",
+      "priorUseClass": "model-training",
+      "repository": "https://github.com/pydantic/pydantic",
+      "revision": "328b88b52694a64ecd05f3acc92f2b6a160bc2ee"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/python-scikit-learn.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "94b42f861f00f90fc967ec19baecb70134febb2bf6a9f6c91e37fe210fd3d64e",
+      "csvSha256": "0285f783142079dcfdc1a9fc186b886dc6cf61c0a9d6a6295e2a941bf64c7297",
+      "datasetVersion": "kamei14-git-v2-scikit-learn-2022-01-02_2026-10-29-d3b9da2d",
+      "language": "python",
+      "manifestSha256": "4d1a98a1df4fbda180db30bd4b7485a8e7f4500cd8a6d460e365f3c9ed649e61",
+      "priorUseClass": "model-training",
+      "repository": "https://github.com/scikit-learn/scikit-learn",
+      "revision": "583b8c40912b9b57f59fd4ab2f63d961e6dafe57"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/c-redis.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "28831cdafae9436756ca6d31cb566ee15cd7bdf805b5d74d362752ab069064c6",
+      "csvSha256": "eb35deb3182a0c473071b8a22534f24ae408f196636e6eb5e3619be83f1cf1cf",
+      "datasetVersion": "kamei14-git-v2-redis-2022-01-01_2026-10-30-a535fe6a",
+      "language": "c",
+      "manifestSha256": "b416546559a9566271fbf876c2e580eb5fd0f9d1167f0878af94582c2e384df7",
+      "priorUseClass": "model-training",
+      "repository": "https://github.com/redis/redis",
+      "revision": "6a5fee67583480de1fec323649f43fd000001b49"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/cpp-fmt-lang-v1.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "30cb9b5a8e9a6daa0ad1e21a562a0015e500fe703d5a999a10b81880a3216b8f",
+      "csvSha256": "7199b689e1f006c65362dbf590ef32e3f458c467944ca07456d1051179776baa",
+      "datasetVersion": "kamei14-git-v2-fmt-lang-v1-2024-01-01_2024-12-27",
+      "language": "cpp",
+      "manifestSha256": "0a1efa73a36e5367b07f4f1897f90915a1970ec55995e22c823d4f95f55c12f5",
+      "priorUseClass": "fresh-unseen",
+      "repository": "https://github.com/fmtlib/fmt",
+      "revision": "066237840565ccb48cb192f3585f4fe634bce3c8"
+    },
+    {
+      "candidateArtifact": "backend/artifacts/multilang/candidates/go-cobra-lang-v1.jsonl",
+      "candidateIncluded": false,
+      "candidateSha256": "5229f8e3d98c2a7a1b7b1b4f34197a1edee62157f4080b4b74d61d0f366b9afa",
+      "csvSha256": "f7cbb5970c8e5c21c8e4186743944682417b0e16aa8a39a9a2fb298bd84d5c67",
+      "datasetVersion": "kamei14-git-v2-cobra-lang-v1-2022-01-06_2024-12-28",
+      "language": "go",
+      "manifestSha256": "20c77dcb4ec7f2d2cb11a28489a88233b7392fc5d628046443baf81432f6b30e",
+      "priorUseClass": "fresh-unseen",
+      "repository": "https://github.com/spf13/cobra",
+      "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e"
+    }
+  ]
+}

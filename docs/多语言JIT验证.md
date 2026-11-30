@@ -2,18 +2,18 @@
 
 入口变更：`add-multilanguage-jit-validation`（已归档到
 `openspec/changes/archive/2026-11-29-add-multilanguage-jit-validation/`）。冻结证据见
-[docs/evidence/add-multilanguage-jit-validation/README.md](evidence/add-multilanguage-jit-validation/README.md)。
+[docs/evidence/add-multilanguage-jit-validation/README.md](evidence/add-multilanguage-jit-validation/README.md)。第二仓库与历史用途结构化见 [docs/evidence/add-second-language-repositories/README.md](evidence/add-second-language-repositories/README.md)。
 
-本文记录 2026-11-29 在本机实际运行过的七语言仓库内证据。它不把“有数据”写成“方法支持”，也不把“作者方法在 Java 小跑”外推到其他语言。
+本文记录 2026-11-30 在本机实际运行过的七语言仓库内证据。它不把“有数据”写成“方法支持”，也不把“作者方法在 Java 小跑”外推到其他语言。
 
 ## 当前结论
 
-- Java、JavaScript、TypeScript、Python 的第一批，以及 C、C++、Go 的第二批，均完成固定仓库输入、成熟 SZZ 标签、完整 diff 候选和仓库内时间切分。
+- Java、JavaScript、TypeScript、Python 的第一批，以及 C、C++、Go 的第二批，均完成固定仓库输入、成熟 SZZ 标签、完整 diff 候选和仓库内时间切分；Python 新增 `scikit-learn/scikit-learn` 第二仓库。
 - 七语言都运行了统一 Kamei 14 字段提交基线；Java、C++、Go 的测试正例不足 20，只保留探索结论。
 - 七语言都运行了完整候选上的结构、关键词、文件顺序和固定随机基线；这些是候选排序启发式，不是 JITLine/JIT-Fine/JIT-Smart 作者模型。
-- 五方法×七语言矩阵共 35 格：19 格有真实运行，16 格保留具体阻塞；0 格通过正式评价门槛，因为七语言都只有 1 个仓库。
+- 五方法×七语言矩阵共 35 格：19 格有真实运行，16 格保留具体阻塞；只有 Python Kamei 通过正式评价门槛（两仓库、两仓库均达到测试正例门槛），其余语言仍只有一个仓库。
 - 当前没有新的多语言模型通过 `jit-release-v1`，也没有登记为默认或用户可选模型。
-- 行级影子门槛未通过：`express` 与 `vue-core` 都已在历史观察中使用，当前没有满足样本与仓库数要求的 fresh-unseen 仓库；只有 `vue-core` 五项指标全部优于文件顺序和三个随机基线。
+- 行级影子门槛未通过：`express` 与 `vue-core` 都已在历史观察中使用，当前 fresh-unseen 合格仓库为 0；只有 `vue-core` 五项指标全部优于文件顺序和三个随机基线。`fmt`/`cobra` 是 fresh-unseen，但冻结行模型不支持 C++/Go，不能计入该门槛。
 
 ## 固定输入
 
@@ -23,6 +23,7 @@
 | JavaScript | `expressjs/express` | `43fca52d28a422c8be48fd489cbd4f2d6152bab6` | 2009-06-26–2026-11-02 | 5,457 / 808 | MIT | 过去行级候选/研究预览观察 |
 | TypeScript | `vuejs/core` | `24c9d0bffb2299635b8112a978d74a38723aaa10` | 2022-01-04–2026-10-29 | 2,903 / 903 | MIT | 既有四项目基线和行级候选观察 |
 | Python | `pydantic/pydantic` | `328b88b52694a64ecd05f3acc92f2b6a160bc2ee` | 2017-05-03–2026-11-16 | 5,553 / 1,348 | MIT | 仓库采集和 v3 衰减实验 |
+| Python | `scikit-learn/scikit-learn` | `583b8c40912b9b57f59fd4ab2f63d961e6dafe57` | 2022-01-02–2026-10-29 | 6,027 / 585 | BSD-3-Clause | 四项目 pooled 基线和当前 schema 训练 |
 | C | `redis/redis` | `6a5fee67583480de1fec323649f43fd000001b49` | 2022-01-01–2026-10-30 | 2,347 / 563 | RSALv2 / SSPLv1 / AGPLv3 | 既有四项目基线和行级候选观察 |
 | C++ | `fmtlib/fmt` | `066237840565ccb48cb192f3585f4fe634bce3c8` | 2024-01-01–2024-12-27 | 760 / 79 | MIT | 本变更新增固定输入 |
 | Go | `spf13/cobra` | `adbc8813901bba65827259daa8e22ff94ec1f30e` | 2022-01-06–2024-12-28 | 172 / 11 | Apache-2.0 | 本变更新增固定输入 |
@@ -60,7 +61,8 @@ C 的候选旁车旧计数为 `c=181,995`，按当前 `.h -> c` 规则重算为 
 | Java | 435 / 17 | 0.1087 | 0.6804 | 0.1176 | 0.8475 | 探索性：测试正例 < 20 |
 | JavaScript | 817 / 78 | 0.1952 | 0.7057 | 0.3077 | 0.8762 | 单仓库研究 |
 | TypeScript | 435 / 68 | 0.3283 | 0.7030 | 0.2647 | 0.8121 | 单仓库研究 |
-| Python | 833 / 83 | 0.3155 | 0.7834 | 0.0964 | 0.7307 | 单仓库研究 |
+| Python（pydantic） | 833 / 83 | 0.3155 | 0.7834 | 0.0964 | 0.7307 | 第二仓库之一，prior-used |
+| Python（scikit-learn） | 905 / 63 | 0.3439 | 0.7918 | 0.1429 | 0.7387 | 两仓库正式门槛，prior-used |
 | C | 352 / 68 | 0.5361 | 0.7489 | 0.0441 | 0.8380 | 单仓库研究 |
 | C++ | 114 / 7 | 0.0967 | 0.6582 | 0.0000 | 0.5232 | 探索性：测试正例 < 20 |
 | Go | 26 / 1 | 0.1250 | 0.7200 | 0.0000 | 0.9040 | 不足：无法形成语言结论 |
@@ -151,7 +153,7 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 | JIT-Fine | CodeBERT 小跑 / 注意力行 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 |
 | JIT-Smart | 联合小跑 / 逐行输出 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 | 阻塞 |
 
-矩阵的完整机器可读结果在 `method-matrix.json`，每格保存 `runId`、`smokeType`、`authorProtocol`、`migration`、`messageOnly`、`materialHashes`、`formalGate`、`lineMetricsSource`、`status` 和阻塞原因。只有带真实运行目录的格才标为已运行；所有格都因仓库数门槛未通过而 `formalEvaluation=false`。
+矩阵的完整机器可读结果在 `method-matrix.json`，每格保存 `runId`、`smokeType`、`authorProtocol`、`migration`、`messageOnly`、`materialHashes`、`formalGate`、`lineMetricsSource`、`status` 和阻塞原因。只有带真实运行目录的格才标为已运行；Python Kamei 因两个仓库都达到测试正例门槛而标为正式评价，其余格仍为探索性。
 
 ## 为什么不能做五方法统一排名
 
@@ -183,10 +185,10 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 ## 真实阻塞与下一任务
 
-1. 七种语言都缺少第二个满足测试正例和仓库数门槛的 fixed 仓库；Go `cobra` 只有 1 个测试正例，`gin` 首批也只有 1 个成熟正例。
+1. Python 已有 pydantic 与 scikit-learn 两个仓库，但两者都是 prior-used；其余六种语言仍只有一个仓库。Go `cobra` 只有 1 个测试正例，`gin` 首批也只有 1 个成熟正例。
 2. JITLine 原 train/test/dict pickle 不在可用 Zenodo 记录中；需要补齐或继续明确使用命名替代版本。
 3. JIT-Fine/JIT-Smart 需要本地迁移数据或兼容的 GPU/依赖环境；当前只有 Java CPU 小跑。
-4. JavaScript/TypeScript/C/Python 的本地迁移已运行，但都没有第二个 fresh-unseen 仓库；不得用单仓库宣称跨项目定位收益。
+4. JavaScript/TypeScript/C/Python 的本地迁移已运行，但都没有第二个 fresh-unseen 仓库；Python 的第二仓库是 prior-used，不得据此宣称跨项目定位收益。
 5. `C`/`C++` 头文件需要继续显式 hint；没有 hint 的历史描述保持 `unrecorded` 或 `other`，不静默回填。
 
 ## 产品与文档

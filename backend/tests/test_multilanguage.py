@@ -1,12 +1,15 @@
 from pathlib import Path
 
 import json
+import pytest
 
+from jit_baseline.errors import BaselineError
 from jit_baseline.multilang_languages import (language_for_path, language_summary,
                                               SUPPORTED_LANGUAGES)
 from jit_baseline.multilang_matrix import (_blocked_cell, _cell_from_run, _gate,
-                                           _repository_gate)
-from jit_baseline.multilanguage import _comparison, load_registry
+                                           _repository_gate, _run_repository_count)
+from jit_baseline.multilanguage import (PRIOR_USE_CLASSES, _comparison,
+                                        load_registry)
 from jit_baseline.research.line_candidates import _commit_metrics, _score_rows
 
 
@@ -37,6 +40,23 @@ def test_registry_has_exactly_seven_languages_and_each_has_an_entry():
     registry = load_registry()
     assert tuple(registry["languages"]) == SUPPORTED_LANGUAGES
     assert all(registry["languages"][language]["entries"] for language in SUPPORTED_LANGUAGES)
+
+
+def test_registry_prior_use_class_is_structured():
+    registry = load_registry()
+    for language in SUPPORTED_LANGUAGES:
+        for entry in registry["languages"][language]["entries"]:
+            assert entry["priorUseClass"] in PRIOR_USE_CLASSES
+
+
+def test_registry_rejects_unknown_prior_use_class(tmp_path):
+    registry = load_registry()
+    registry["languages"]["python"]["entries"][0]["priorUseClass"] = "maybe-seen"
+    path = tmp_path / "registry.json"
+    path.write_text(json.dumps(registry, ensure_ascii=False), encoding="utf-8")
+    with pytest.raises(BaselineError) as raised:
+        load_registry(path)
+    assert raised.value.code == "MULTILANG_REGISTRY_INVALID"
 
 
 def test_non_java_author_methods_are_explicitly_blocked_by_input_contract():
@@ -70,6 +90,22 @@ def test_gates_are_executed_from_frozen_thresholds():
     assert line["passed"] is False
     assert _repository_gate(1, gates)["passed"] is False
     assert _repository_gate(2, gates)["passed"] is True
+
+
+def test_repository_gate_counts_only_selected_variant_runs():
+    runs = [
+        {"method": "kamei", "language": "python", "status": "completed",
+         "datasetVariant": "local-kamei14-git-v2",
+         "split": {"memberSha256": "a" * 64}},
+        {"method": "kamei", "language": "python", "status": "completed",
+         "datasetVariant": "local-kamei14-git-v2",
+         "split": {"memberSha256": "b" * 64}},
+        {"method": "kamei", "language": "python",
+         "datasetVariant": "other-variant",
+         "split": {"memberSha256": "c" * 64}},
+    ]
+    selected = {"datasetVariant": "local-kamei14-git-v2"}
+    assert _run_repository_count(runs, "kamei", "python", selected) == 2
 
 
 def test_cell_from_run_keeps_author_line_metrics_separate(tmp_path):

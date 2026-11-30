@@ -1,0 +1,40 @@
+{
+  "asOf": "2026-11-30",
+  "cellStatuses": {
+    "author-input-run": 5,
+    "author-protocol-run": 1,
+    "blocked": 16,
+    "exploratory-run": 12,
+    "formal-evaluation": 1
+  },
+  "cellsBlocked": 16,
+  "cellsFormal": 1,
+  "cellsMessageOnly": 1,
+  "cellsRun": 19,
+  "evidenceLevels": {
+    "blocked": 16,
+    "exploratory": 18,
+    "formal": 1
+  },
+  "localizationGate": {
+    "applicableRepos": 2,
+    "conclusion": "未通过门槛：行模型适用语言中的 fresh-unseen 仓库不足 2 个或未满足样本要求，保留研究预览。",
+    "passingRepos": [],
+    "repositoriesBeatingAllBaselines": 1,
+    "thresholdEligibleRepos": 0,
+    "thresholdPassed": false,
+    "unseenEligible": [],
+    "unseenEligibleRepos": 0
+  },
+  "methodMatrixCells": 35,
+  "nextActions": [
+    "为七种语言各补充第二个满足门槛的固定仓库；当前七语言均只有 1 个仓库。",
+    "为 JIT-Fine/JIT-Smart 补齐本地迁移或记录完整 50 epoch 的设备阻塞；当前只有 Java 作者数据小跑。",
+    "为 C++/Go 增加可复核的本地 adapter 或明确样本不足；当前 C++ 只有 released Qt 表，Go 仍阻塞。",
+    "在 second fresh-unseen 仓库上复核冻结行模型的 LLP-07 全指标门槛；未通过时保持研究预览。",
+    "只有真实登记、发布资格和人工批准完成后，才把研究模型接入产品选择。"
+  ],
+  "releaseStatus": "not-release-qualified",
+  "schema": "multilanguage-status-v1",
+  "selectableModels": []
+}

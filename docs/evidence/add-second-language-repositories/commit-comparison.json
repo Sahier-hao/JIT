@@ -1,0 +1,566 @@
+{
+  "languages": {
+    "c": {
+      "available": true,
+      "differences": [],
+      "fingerprints": {
+        "deepjit": {
+          "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
+          "testPositives": 68,
+          "testRecords": 352
+        },
+        "jitline": {
+          "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
+          "testPositives": 68,
+          "testRecords": 352
+        },
+        "kamei": {
+          "memberSha256": "0451508e88e8030d698452a81bae62ed993478d28ba5adf3d62b44e4428f9ce9",
+          "testPositives": 68,
+          "testRecords": 352
+        }
+      },
+      "methods": [
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "kamei",
+          "methodVersion": null,
+          "metrics": {
+            "apNoInformation": 0.19318181818181818,
+            "averagePrecision": 0.536094473571087,
+            "confusion": {
+              "fn": 27,
+              "fp": 47,
+              "tn": 237,
+              "tp": 41
+            },
+            "effort": {
+              "budgetLoc": 14279.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 3,
+              "totalLoc": 71396,
+              "usedLoc": 13035
+            },
+            "f1": 0.5256410256410257,
+            "ifa": 0,
+            "popt": 0.8380260881831054,
+            "precision": 0.4659090909090909,
+            "recall": 0.6029411764705882,
+            "recall20Loc": 0.04411764705882353,
+            "rocAuc": 0.7489125932062967,
+            "threshold": 0.5
+          },
+          "migration": false,
+          "runArtifact": "backend/artifacts/multilang/runs/c/kamei/ec7ab39c14de482730b8",
+          "runId": "ec7ab39c14de482730b8",
+          "testMembers": 352,
+          "testPositives": 68
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "deepjit",
+          "methodVersion": "deepjit-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.19318181818181818,
+            "averagePrecision": 0.44456562602159666,
+            "confusion": {
+              "fn": 31,
+              "fp": 62,
+              "tn": 222,
+              "tp": 37
+            },
+            "effort": {
+              "budgetLoc": 14279.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 18,
+              "totalLoc": 71396,
+              "usedLoc": 14106
+            },
+            "f1": 0.4431137724550898,
+            "ifa": 0,
+            "popt": 0.8357887208574287,
+            "precision": 0.37373737373737376,
+            "recall": 0.5441176470588235,
+            "recall20Loc": 0.17647058823529413,
+            "rocAuc": 0.7173777961888981,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/c/deepjit/fbab1142e4b43452fbd2",
+          "runId": "fbab1142e4b43452fbd2",
+          "testMembers": 352,
+          "testPositives": 68
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "jitline",
+          "methodVersion": "jitline-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.19318181818181818,
+            "averagePrecision": 0.5220560421066173,
+            "confusion": {
+              "fn": 29,
+              "fp": 60,
+              "tn": 224,
+              "tp": 39
+            },
+            "effort": {
+              "budgetLoc": 14279.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 13,
+              "totalLoc": 71396,
+              "usedLoc": 14144
+            },
+            "f1": 0.46706586826347307,
+            "ifa": 0,
+            "popt": 0.8368741199383288,
+            "precision": 0.3939393939393939,
+            "recall": 0.5735294117647058,
+            "recall20Loc": 0.1323529411764706,
+            "rocAuc": 0.7594500828500415,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/c/jitline/925e6e5e678c4eef4486",
+          "runId": "925e6e5e678c4eef4486",
+          "testMembers": 352,
+          "testPositives": 68
+        }
+      ],
+      "sameMembers": true
+    },
+    "javascript": {
+      "available": true,
+      "differences": [],
+      "fingerprints": {
+        "deepjit": {
+          "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
+          "testPositives": 78,
+          "testRecords": 817
+        },
+        "jitline": {
+          "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
+          "testPositives": 78,
+          "testRecords": 817
+        },
+        "kamei": {
+          "memberSha256": "e3a89cb1ea827bb52749b46f6c6f0a39b5e0d06dd32ef7a8c3f09b70fc16b570",
+          "testPositives": 78,
+          "testRecords": 817
+        }
+      },
+      "methods": [
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "kamei",
+          "methodVersion": null,
+          "metrics": {
+            "apNoInformation": 0.09547123623011015,
+            "averagePrecision": 0.19518451998925423,
+            "confusion": {
+              "fn": 22,
+              "fp": 316,
+              "tn": 423,
+              "tp": 56
+            },
+            "effort": {
+              "budgetLoc": 4456.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 104,
+              "totalLoc": 22281,
+              "usedLoc": 4447
+            },
+            "f1": 0.24888888888888888,
+            "ifa": 4,
+            "popt": 0.8762012436404705,
+            "precision": 0.15053763440860216,
+            "recall": 0.717948717948718,
+            "recall20Loc": 0.3076923076923077,
+            "rocAuc": 0.7056833558863328,
+            "threshold": 0.5
+          },
+          "migration": false,
+          "runArtifact": "backend/artifacts/multilang/runs/javascript/kamei/bacd32082ad385a1edf2",
+          "runId": "bacd32082ad385a1edf2",
+          "testMembers": 817,
+          "testPositives": 78
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "deepjit",
+          "methodVersion": "deepjit-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.09547123623011015,
+            "averagePrecision": 0.16559775662550308,
+            "confusion": {
+              "fn": 75,
+              "fp": 4,
+              "tn": 735,
+              "tp": 3
+            },
+            "effort": {
+              "budgetLoc": 4456.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 87,
+              "totalLoc": 22281,
+              "usedLoc": 4439
+            },
+            "f1": 0.07058823529411765,
+            "ifa": 0,
+            "popt": 0.8445937856099117,
+            "precision": 0.42857142857142855,
+            "recall": 0.038461538461538464,
+            "recall20Loc": 0.23076923076923078,
+            "rocAuc": 0.5705388432046078,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/javascript/deepjit/73baef7ea3439ae864c7",
+          "runId": "73baef7ea3439ae864c7",
+          "testMembers": 817,
+          "testPositives": 78
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "jitline",
+          "methodVersion": "jitline-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.09547123623011015,
+            "averagePrecision": 0.18103868518971888,
+            "confusion": {
+              "fn": 64,
+              "fp": 36,
+              "tn": 703,
+              "tp": 14
+            },
+            "effort": {
+              "budgetLoc": 4456.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 73,
+              "totalLoc": 22281,
+              "usedLoc": 4403
+            },
+            "f1": 0.21875,
+            "ifa": 0,
+            "popt": 0.8618140186242238,
+            "precision": 0.28,
+            "recall": 0.1794871794871795,
+            "recall20Loc": 0.20512820512820512,
+            "rocAuc": 0.5934735088997607,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/javascript/jitline/2034a5afb222ecfd4cc9",
+          "runId": "2034a5afb222ecfd4cc9",
+          "testMembers": 817,
+          "testPositives": 78
+        }
+      ],
+      "sameMembers": true
+    },
+    "python": {
+      "available": true,
+      "differences": [
+        "方法运行的 memberSha256、测试记录数或正例数不一致"
+      ],
+      "fingerprints": {
+        "deepjit": {
+          "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d",
+          "testPositives": 83,
+          "testRecords": 833
+        },
+        "jitline": {
+          "memberSha256": "fdb2d837b2e3c7187f4703f0b56065c63678bda3cf48452fa997dd5ed6440b0d",
+          "testPositives": 83,
+          "testRecords": 833
+        },
+        "kamei": {
+          "memberSha256": "6f25e0535e1d7da82d2a39f10cc1cfc2a112b85d81bd9fc04dae9b31861cdbc1",
+          "testPositives": 63,
+          "testRecords": 905
+        }
+      },
+      "methods": [
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "kamei",
+          "methodVersion": null,
+          "metrics": {
+            "apNoInformation": 0.06961325966850829,
+            "averagePrecision": 0.34394153103065167,
+            "confusion": {
+              "fn": 39,
+              "fp": 40,
+              "tn": 802,
+              "tp": 24
+            },
+            "effort": {
+              "budgetLoc": 20920.2,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 15,
+              "totalLoc": 104601,
+              "usedLoc": 20075
+            },
+            "f1": 0.3779527559055118,
+            "ifa": 0,
+            "popt": 0.7386663236132687,
+            "precision": 0.375,
+            "recall": 0.38095238095238093,
+            "recall20Loc": 0.14285714285714285,
+            "rocAuc": 0.7918033404969272,
+            "threshold": 0.5
+          },
+          "migration": false,
+          "runArtifact": "backend/artifacts/multilang/runs/python/kamei/5ebcd5783aacbb3dd812",
+          "runId": "5ebcd5783aacbb3dd812",
+          "testMembers": 905,
+          "testPositives": 63
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "deepjit",
+          "methodVersion": "deepjit-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.09963985594237695,
+            "averagePrecision": 0.21166085496198403,
+            "confusion": {
+              "fn": 62,
+              "fp": 44,
+              "tn": 706,
+              "tp": 21
+            },
+            "effort": {
+              "budgetLoc": 17440.8,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 67,
+              "totalLoc": 87204,
+              "usedLoc": 17296
+            },
+            "f1": 0.28378378378378377,
+            "ifa": 0,
+            "popt": 0.7348129064323754,
+            "precision": 0.3230769230769231,
+            "recall": 0.25301204819277107,
+            "recall20Loc": 0.25301204819277107,
+            "rocAuc": 0.6052690763052208,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/python/deepjit/429dfd4e48852061b2ca",
+          "runId": "429dfd4e48852061b2ca",
+          "testMembers": 833,
+          "testPositives": 83
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "jitline",
+          "methodVersion": "jitline-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.09963985594237695,
+            "averagePrecision": 0.30783061016833313,
+            "confusion": {
+              "fn": 48,
+              "fp": 100,
+              "tn": 650,
+              "tp": 35
+            },
+            "effort": {
+              "budgetLoc": 17440.8,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 37,
+              "totalLoc": 87204,
+              "usedLoc": 16311
+            },
+            "f1": 0.3211009174311927,
+            "ifa": 0,
+            "popt": 0.7250494855624832,
+            "precision": 0.25925925925925924,
+            "recall": 0.42168674698795183,
+            "recall20Loc": 0.18072289156626506,
+            "rocAuc": 0.7666184738955824,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/python/jitline/5c887b402b39ad0c882a",
+          "runId": "5c887b402b39ad0c882a",
+          "testMembers": 833,
+          "testPositives": 83
+        }
+      ],
+      "sameMembers": false
+    },
+    "typescript": {
+      "available": true,
+      "differences": [],
+      "fingerprints": {
+        "deepjit": {
+          "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
+          "testPositives": 68,
+          "testRecords": 435
+        },
+        "jitline": {
+          "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
+          "testPositives": 68,
+          "testRecords": 435
+        },
+        "kamei": {
+          "memberSha256": "2c496a66fd8b3e5a441fa75488e0fa8918c08618f1722d46ddcb88a5ec672c10",
+          "testPositives": 68,
+          "testRecords": 435
+        }
+      },
+      "methods": [
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "kamei",
+          "methodVersion": null,
+          "metrics": {
+            "apNoInformation": 0.15632183908045977,
+            "averagePrecision": 0.328320726432968,
+            "confusion": {
+              "fn": 25,
+              "fp": 126,
+              "tn": 241,
+              "tp": 43
+            },
+            "effort": {
+              "budgetLoc": 9001.4,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 49,
+              "totalLoc": 45007,
+              "usedLoc": 8883
+            },
+            "f1": 0.3628691983122363,
+            "ifa": 0,
+            "popt": 0.8121327021675931,
+            "precision": 0.25443786982248523,
+            "recall": 0.6323529411764706,
+            "recall20Loc": 0.2647058823529412,
+            "rocAuc": 0.7030373457284821,
+            "threshold": 0.5
+          },
+          "migration": false,
+          "runArtifact": "backend/artifacts/multilang/runs/typescript/kamei/e85071c9212e5c453484",
+          "runId": "e85071c9212e5c453484",
+          "testMembers": 435,
+          "testPositives": 68
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "deepjit",
+          "methodVersion": "deepjit-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.15632183908045977,
+            "averagePrecision": 0.2620890531161969,
+            "confusion": {
+              "fn": 28,
+              "fp": 124,
+              "tn": 243,
+              "tp": 40
+            },
+            "effort": {
+              "budgetLoc": 9001.4,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 45,
+              "totalLoc": 45007,
+              "usedLoc": 8826
+            },
+            "f1": 0.3448275862068966,
+            "ifa": 1,
+            "popt": 0.7993334277506918,
+            "precision": 0.24390243902439024,
+            "recall": 0.5882352941176471,
+            "recall20Loc": 0.25,
+            "rocAuc": 0.6451955441577176,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/typescript/deepjit/eb015123e7427b161387",
+          "runId": "eb015123e7427b161387",
+          "testMembers": 435,
+          "testPositives": 68
+        },
+        {
+          "authorProtocol": false,
+          "datasetVariant": "local-kamei14-git-v2",
+          "method": "jitline",
+          "methodVersion": "jitline-local-migration-v1",
+          "metrics": {
+            "apNoInformation": 0.15632183908045977,
+            "averagePrecision": 0.35329298701435113,
+            "confusion": {
+              "fn": 20,
+              "fp": 122,
+              "tn": 245,
+              "tp": 48
+            },
+            "effort": {
+              "budgetLoc": 9001.4,
+              "name": "Recall@20%LOC (risk-ranked)",
+              "ordering": "risk-desc,time-desc,id-asc",
+              "policy": "whole-commit-prefix-stop",
+              "selectedCount": 59,
+              "totalLoc": 45007,
+              "usedLoc": 8984
+            },
+            "f1": 0.40336134453781514,
+            "ifa": 1,
+            "popt": 0.8395870528050534,
+            "precision": 0.2823529411764706,
+            "recall": 0.7058823529411765,
+            "recall20Loc": 0.3235294117647059,
+            "rocAuc": 0.7688732168616765,
+            "threshold": 0.5
+          },
+          "migration": true,
+          "runArtifact": "backend/artifacts/multilang/runs/typescript/jitline/a26a05b6378a9da12633",
+          "runId": "a26a05b6378a9da12633",
+          "testMembers": 435,
+          "testPositives": 68
+        }
+      ],
+      "sameMembers": true
+    }
+  },
+  "limitations": [
+    "本地迁移使用本项目数据训练，不是作者协议复现。",
+    "作者权重、作者表变体和 released 表成员不同，不进入本比较。",
+    "单仓库结果不能声明跨项目泛化。",
+    "Popt/Recall@20%LOC 未定义时保留原因为空，不填零。"
+  ],
+  "sameBatchRule": "只有相同 datasetVariant、memberSha256、测试记录数和测试正例数的方法才并列；不排序、不计算综合分。",
+  "schema": "multilanguage-commit-comparison-v1"
+}

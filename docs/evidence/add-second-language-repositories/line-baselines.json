@@ -1,0 +1,2095 @@
+{
+  "languages": {
+    "c": {
+      "label": "C",
+      "lineBaselines": [
+        {
+          "candidates": 226593,
+          "commitsWithPositives": 505,
+          "evidenceLevel": "exploratory",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 505,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 226593,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": false,
+            "repositories": {
+              "actual": 1,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": false,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 6712,
+          "runArtifact": "backend/artifacts/multilang/runs/c/candidate-heuristic/48d201a3aba6a1016986",
+          "runId": "48d201a3aba6a1016986",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 22659,
+                "positives": 846
+              },
+              "budget@20%": {
+                "lines": 45318,
+                "positives": 1464
+              },
+              "candidates": 226593,
+              "commitsWithPositive": 505,
+              "firstPositiveMeanRank1Based": 46.53069306930693,
+              "firstPositiveMedianRank1Based": 8,
+              "hitAtK": {
+                "hitAt1": 0.2396039603960396,
+                "hitAt10": 0.5702970297029702,
+                "hitAt5": 0.42178217821782177
+              },
+              "ifaMean": 45.53069306930693,
+              "ifaMedian": 7,
+              "mrr": 0.3404558526109226,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.01802741358760429,
+                "positiveRecallAt10": 0.12157330154946365,
+                "positiveRecallAt5": 0.06853396901072706
+              },
+              "positives": 6712,
+              "recall@10%": 0.1260429082240763,
+              "recall@20%": 0.21811680572109654,
+              "top": {
+                "top1": 0.2396039603960396,
+                "top10": 0.5702970297029702,
+                "top5": 0.42178217821782177
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 22659,
+                "positives": 878
+              },
+              "budget@20%": {
+                "lines": 45318,
+                "positives": 887
+              },
+              "candidates": 226593,
+              "commitsWithPositive": 505,
+              "firstPositiveMeanRank1Based": 25.05148514851485,
+              "firstPositiveMedianRank1Based": 7,
+              "hitAtK": {
+                "hitAt1": 0.2514851485148515,
+                "hitAt10": 0.6118811881188119,
+                "hitAt5": 0.4752475247524752
+              },
+              "ifaMean": 24.05148514851485,
+              "ifaMedian": 6,
+              "mrr": 0.3647606435809418,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.018921334922526817,
+                "positiveRecallAt10": 0.12097735399284863,
+                "positiveRecallAt5": 0.07210965435041716
+              },
+              "positives": 6712,
+              "recall@10%": 0.13081048867699643,
+              "recall@20%": 0.1321513706793802,
+              "top": {
+                "top1": 0.2514851485148515,
+                "top10": 0.6118811881188119,
+                "top5": 0.4752475247524752
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 22659,
+                "positives": 645
+              },
+              "budget@20%": {
+                "lines": 45318,
+                "positives": 1339
+              },
+              "candidates": 226593,
+              "commitsWithPositive": 505,
+              "firstPositiveMeanRank1Based": 23.776237623762377,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.201980198019802,
+                "hitAt10": 0.6178217821782178,
+                "hitAt5": 0.500990099009901
+              },
+              "ifaMean": 22.776237623762377,
+              "ifaMedian": 4,
+              "mrr": 0.34075377912346344,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.015196662693682956,
+                "positiveRecallAt10": 0.11278307508939213,
+                "positiveRecallAt5": 0.06615017878426699
+              },
+              "positives": 6712,
+              "recall@10%": 0.09609654350417163,
+              "recall@20%": 0.19949344457687723,
+              "top": {
+                "top1": 0.201980198019802,
+                "top10": 0.6178217821782178,
+                "top5": 0.500990099009901
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 22659,
+                "positives": 708
+              },
+              "budget@20%": {
+                "lines": 45318,
+                "positives": 1408
+              },
+              "candidates": 226593,
+              "commitsWithPositive": 505,
+              "firstPositiveMeanRank1Based": 19.09108910891089,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.22574257425742575,
+                "hitAt10": 0.6534653465346535,
+                "hitAt5": 0.5108910891089109
+              },
+              "ifaMean": 18.09108910891089,
+              "ifaMedian": 4,
+              "mrr": 0.3606630406791791,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.01698450536352801,
+                "positiveRecallAt10": 0.11948748510131109,
+                "positiveRecallAt5": 0.06912991656734208
+              },
+              "positives": 6712,
+              "recall@10%": 0.10548271752085817,
+              "recall@20%": 0.2097735399284863,
+              "top": {
+                "top1": 0.22574257425742575,
+                "top10": 0.6534653465346535,
+                "top5": 0.5108910891089109
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 22659,
+                "positives": 657
+              },
+              "budget@20%": {
+                "lines": 45318,
+                "positives": 1341
+              },
+              "candidates": 226593,
+              "commitsWithPositive": 505,
+              "firstPositiveMeanRank1Based": 22.904950495049505,
+              "firstPositiveMedianRank1Based": 6,
+              "hitAtK": {
+                "hitAt1": 0.20396039603960395,
+                "hitAt10": 0.6138613861386139,
+                "hitAt5": 0.4891089108910891
+              },
+              "ifaMean": 21.904950495049505,
+              "ifaMedian": 5,
+              "mrr": 0.3357466415278024,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.01534564958283671,
+                "positiveRecallAt10": 0.1162097735399285,
+                "positiveRecallAt5": 0.06853396901072706
+              },
+              "positives": 6712,
+              "recall@10%": 0.09788438617401668,
+              "recall@20%": 0.19979141835518474,
+              "top": {
+                "top1": 0.20396039603960395,
+                "top10": 0.6138613861386139,
+                "top5": 0.4891089108910891
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 22659,
+                "positives": 1113
+              },
+              "budget@20%": {
+                "lines": 45318,
+                "positives": 1804
+              },
+              "candidates": 226593,
+              "commitsWithPositive": 505,
+              "firstPositiveMeanRank1Based": 20.897029702970297,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.29108910891089107,
+                "hitAt10": 0.6633663366336634,
+                "hitAt5": 0.5326732673267327
+              },
+              "ifaMean": 19.897029702970297,
+              "ifaMedian": 4,
+              "mrr": 0.40486689892897676,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.021901072705601907,
+                "positiveRecallAt10": 0.13453516090584028,
+                "positiveRecallAt5": 0.07792014302741358
+              },
+              "positives": 6712,
+              "recall@10%": 0.16582240762812872,
+              "recall@20%": 0.2687723480333731,
+              "top": {
+                "top1": 0.29108910891089107,
+                "top10": 0.6633663366336634,
+                "top5": 0.5326732673267327
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 1
+    },
+    "cpp": {
+      "label": "C++",
+      "lineBaselines": [
+        {
+          "candidates": 10939,
+          "commitsWithPositives": 51,
+          "evidenceLevel": "exploratory",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 51,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 10939,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": false,
+            "repositories": {
+              "actual": 1,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": false,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 122,
+          "runArtifact": "backend/artifacts/multilang/runs/cpp/candidate-heuristic/67322e0202fe2e72af3c",
+          "runId": "67322e0202fe2e72af3c",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 1093,
+                "positives": 8
+              },
+              "budget@20%": {
+                "lines": 2187,
+                "positives": 20
+              },
+              "candidates": 10939,
+              "commitsWithPositive": 51,
+              "firstPositiveMeanRank1Based": 16.96078431372549,
+              "firstPositiveMedianRank1Based": 11,
+              "hitAtK": {
+                "hitAt1": 0.11764705882352941,
+                "hitAt10": 0.45098039215686275,
+                "hitAt5": 0.2549019607843137
+              },
+              "ifaMean": 15.96078431372549,
+              "ifaMedian": 10,
+              "mrr": 0.22551300702689864,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04918032786885246,
+                "positiveRecallAt10": 0.32786885245901637,
+                "positiveRecallAt5": 0.21311475409836064
+              },
+              "positives": 122,
+              "recall@10%": 0.06557377049180328,
+              "recall@20%": 0.16393442622950818,
+              "top": {
+                "top1": 0.11764705882352941,
+                "top10": 0.45098039215686275,
+                "top5": 0.2549019607843137
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 1093,
+                "positives": 10
+              },
+              "budget@20%": {
+                "lines": 2187,
+                "positives": 25
+              },
+              "candidates": 10939,
+              "commitsWithPositive": 51,
+              "firstPositiveMeanRank1Based": 16.80392156862745,
+              "firstPositiveMedianRank1Based": 12,
+              "hitAtK": {
+                "hitAt1": 0.13725490196078433,
+                "hitAt10": 0.45098039215686275,
+                "hitAt5": 0.3137254901960784
+              },
+              "ifaMean": 15.803921568627452,
+              "ifaMedian": 11,
+              "mrr": 0.2445001894770173,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.05737704918032787,
+                "positiveRecallAt10": 0.3442622950819672,
+                "positiveRecallAt5": 0.22950819672131148
+              },
+              "positives": 122,
+              "recall@10%": 0.08196721311475409,
+              "recall@20%": 0.20491803278688525,
+              "top": {
+                "top1": 0.13725490196078433,
+                "top10": 0.45098039215686275,
+                "top5": 0.3137254901960784
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 1093,
+                "positives": 6
+              },
+              "budget@20%": {
+                "lines": 2187,
+                "positives": 22
+              },
+              "candidates": 10939,
+              "commitsWithPositive": 51,
+              "firstPositiveMeanRank1Based": 13.470588235294118,
+              "firstPositiveMedianRank1Based": 7,
+              "hitAtK": {
+                "hitAt1": 0.17647058823529413,
+                "hitAt10": 0.6666666666666666,
+                "hitAt5": 0.39215686274509803
+              },
+              "ifaMean": 12.470588235294118,
+              "ifaMedian": 6,
+              "mrr": 0.28944539154341975,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.07377049180327869,
+                "positiveRecallAt10": 0.4344262295081967,
+                "positiveRecallAt5": 0.23770491803278687
+              },
+              "positives": 122,
+              "recall@10%": 0.04918032786885246,
+              "recall@20%": 0.18032786885245902,
+              "top": {
+                "top1": 0.17647058823529413,
+                "top10": 0.6666666666666666,
+                "top5": 0.39215686274509803
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 1093,
+                "positives": 9
+              },
+              "budget@20%": {
+                "lines": 2187,
+                "positives": 22
+              },
+              "candidates": 10939,
+              "commitsWithPositive": 51,
+              "firstPositiveMeanRank1Based": 15.058823529411764,
+              "firstPositiveMedianRank1Based": 9,
+              "hitAtK": {
+                "hitAt1": 0.11764705882352941,
+                "hitAt10": 0.5686274509803921,
+                "hitAt5": 0.39215686274509803
+              },
+              "ifaMean": 14.058823529411764,
+              "ifaMedian": 8,
+              "mrr": 0.2601363967832122,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04918032786885246,
+                "positiveRecallAt10": 0.36885245901639346,
+                "positiveRecallAt5": 0.2459016393442623
+              },
+              "positives": 122,
+              "recall@10%": 0.07377049180327869,
+              "recall@20%": 0.18032786885245902,
+              "top": {
+                "top1": 0.11764705882352941,
+                "top10": 0.5686274509803921,
+                "top5": 0.39215686274509803
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 1093,
+                "positives": 13
+              },
+              "budget@20%": {
+                "lines": 2187,
+                "positives": 24
+              },
+              "candidates": 10939,
+              "commitsWithPositive": 51,
+              "firstPositiveMeanRank1Based": 18.254901960784313,
+              "firstPositiveMedianRank1Based": 8,
+              "hitAtK": {
+                "hitAt1": 0.1568627450980392,
+                "hitAt10": 0.5490196078431373,
+                "hitAt5": 0.4117647058823529
+              },
+              "ifaMean": 17.254901960784313,
+              "ifaMedian": 7,
+              "mrr": 0.2792163190994495,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.06557377049180328,
+                "positiveRecallAt10": 0.4098360655737705,
+                "positiveRecallAt5": 0.2540983606557377
+              },
+              "positives": 122,
+              "recall@10%": 0.10655737704918032,
+              "recall@20%": 0.19672131147540983,
+              "top": {
+                "top1": 0.1568627450980392,
+                "top10": 0.5490196078431373,
+                "top5": 0.4117647058823529
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 1093,
+                "positives": 10
+              },
+              "budget@20%": {
+                "lines": 2187,
+                "positives": 28
+              },
+              "candidates": 10939,
+              "commitsWithPositive": 51,
+              "firstPositiveMeanRank1Based": 12.235294117647058,
+              "firstPositiveMedianRank1Based": 7,
+              "hitAtK": {
+                "hitAt1": 0.11764705882352941,
+                "hitAt10": 0.6274509803921569,
+                "hitAt5": 0.43137254901960786
+              },
+              "ifaMean": 11.235294117647058,
+              "ifaMedian": 6,
+              "mrr": 0.27988160676309465,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04918032786885246,
+                "positiveRecallAt10": 0.4426229508196721,
+                "positiveRecallAt5": 0.29508196721311475
+              },
+              "positives": 122,
+              "recall@10%": 0.08196721311475409,
+              "recall@20%": 0.22950819672131148,
+              "top": {
+                "top1": 0.11764705882352941,
+                "top10": 0.6274509803921569,
+                "top5": 0.43137254901960786
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 1
+    },
+    "go": {
+      "label": "Go",
+      "lineBaselines": [
+        {
+          "candidates": 4243,
+          "commitsWithPositives": 9,
+          "evidenceLevel": "exploratory",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 9,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": false,
+                  "threshold": 20
+                },
+                {
+                  "actual": 4243,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": false
+            },
+            "passed": false,
+            "repositories": {
+              "actual": 1,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": false,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 39,
+          "runArtifact": "backend/artifacts/multilang/runs/go/candidate-heuristic/48f8aa4109124892abc8",
+          "runId": "48f8aa4109124892abc8",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 424,
+                "positives": 9
+              },
+              "budget@20%": {
+                "lines": 848,
+                "positives": 13
+              },
+              "candidates": 4243,
+              "commitsWithPositive": 9,
+              "firstPositiveMeanRank1Based": 54.0,
+              "firstPositiveMedianRank1Based": 6,
+              "hitAtK": {
+                "hitAt1": 0.3333333333333333,
+                "hitAt10": 0.6666666666666666,
+                "hitAt5": 0.4444444444444444
+              },
+              "ifaMean": 53.0,
+              "ifaMedian": 5,
+              "mrr": 0.4355644118975657,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.07692307692307693,
+                "positiveRecallAt10": 0.41025641025641024,
+                "positiveRecallAt5": 0.20512820512820512
+              },
+              "positives": 39,
+              "recall@10%": 0.23076923076923078,
+              "recall@20%": 0.3333333333333333,
+              "top": {
+                "top1": 0.3333333333333333,
+                "top10": 0.6666666666666666,
+                "top5": 0.4444444444444444
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 424,
+                "positives": 3
+              },
+              "budget@20%": {
+                "lines": 848,
+                "positives": 3
+              },
+              "candidates": 4243,
+              "commitsWithPositive": 9,
+              "firstPositiveMeanRank1Based": 17.0,
+              "firstPositiveMedianRank1Based": 6,
+              "hitAtK": {
+                "hitAt1": 0.0,
+                "hitAt10": 0.6666666666666666,
+                "hitAt5": 0.3333333333333333
+              },
+              "ifaMean": 16.0,
+              "ifaMedian": 5,
+              "mrr": 0.20847862812616197,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.0,
+                "positiveRecallAt10": 0.358974358974359,
+                "positiveRecallAt5": 0.1282051282051282
+              },
+              "positives": 39,
+              "recall@10%": 0.07692307692307693,
+              "recall@20%": 0.07692307692307693,
+              "top": {
+                "top1": 0.0,
+                "top10": 0.6666666666666666,
+                "top5": 0.3333333333333333
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 424,
+                "positives": 8
+              },
+              "budget@20%": {
+                "lines": 848,
+                "positives": 9
+              },
+              "candidates": 4243,
+              "commitsWithPositive": 9,
+              "firstPositiveMeanRank1Based": 13.777777777777779,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.2222222222222222,
+                "hitAt10": 0.5555555555555556,
+                "hitAt5": 0.5555555555555556
+              },
+              "ifaMean": 12.777777777777779,
+              "ifaMedian": 4,
+              "mrr": 0.3313001813001813,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.05128205128205128,
+                "positiveRecallAt10": 0.23076923076923078,
+                "positiveRecallAt5": 0.1794871794871795
+              },
+              "positives": 39,
+              "recall@10%": 0.20512820512820512,
+              "recall@20%": 0.23076923076923078,
+              "top": {
+                "top1": 0.2222222222222222,
+                "top10": 0.5555555555555556,
+                "top5": 0.5555555555555556
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 424,
+                "positives": 5
+              },
+              "budget@20%": {
+                "lines": 848,
+                "positives": 14
+              },
+              "candidates": 4243,
+              "commitsWithPositive": 9,
+              "firstPositiveMeanRank1Based": 29.88888888888889,
+              "firstPositiveMedianRank1Based": 19,
+              "hitAtK": {
+                "hitAt1": 0.3333333333333333,
+                "hitAt10": 0.4444444444444444,
+                "hitAt5": 0.4444444444444444
+              },
+              "ifaMean": 28.88888888888889,
+              "ifaMedian": 18,
+              "mrr": 0.40337164519231344,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.07692307692307693,
+                "positiveRecallAt10": 0.2564102564102564,
+                "positiveRecallAt5": 0.15384615384615385
+              },
+              "positives": 39,
+              "recall@10%": 0.1282051282051282,
+              "recall@20%": 0.358974358974359,
+              "top": {
+                "top1": 0.3333333333333333,
+                "top10": 0.4444444444444444,
+                "top5": 0.4444444444444444
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 424,
+                "positives": 6
+              },
+              "budget@20%": {
+                "lines": 848,
+                "positives": 9
+              },
+              "candidates": 4243,
+              "commitsWithPositive": 9,
+              "firstPositiveMeanRank1Based": 38.22222222222222,
+              "firstPositiveMedianRank1Based": 8,
+              "hitAtK": {
+                "hitAt1": 0.0,
+                "hitAt10": 0.6666666666666666,
+                "hitAt5": 0.4444444444444444
+              },
+              "ifaMean": 37.22222222222222,
+              "ifaMedian": 7,
+              "mrr": 0.2229877967601182,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.0,
+                "positiveRecallAt10": 0.28205128205128205,
+                "positiveRecallAt5": 0.1794871794871795
+              },
+              "positives": 39,
+              "recall@10%": 0.15384615384615385,
+              "recall@20%": 0.23076923076923078,
+              "top": {
+                "top1": 0.0,
+                "top10": 0.6666666666666666,
+                "top5": 0.4444444444444444
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 424,
+                "positives": 3
+              },
+              "budget@20%": {
+                "lines": 848,
+                "positives": 14
+              },
+              "candidates": 4243,
+              "commitsWithPositive": 9,
+              "firstPositiveMeanRank1Based": 37.888888888888886,
+              "firstPositiveMedianRank1Based": 21,
+              "hitAtK": {
+                "hitAt1": 0.3333333333333333,
+                "hitAt10": 0.4444444444444444,
+                "hitAt5": 0.4444444444444444
+              },
+              "ifaMean": 36.888888888888886,
+              "ifaMedian": 20,
+              "mrr": 0.4008019500346866,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.07692307692307693,
+                "positiveRecallAt10": 0.28205128205128205,
+                "positiveRecallAt5": 0.15384615384615385
+              },
+              "positives": 39,
+              "recall@10%": 0.07692307692307693,
+              "recall@20%": 0.358974358974359,
+              "top": {
+                "top1": 0.3333333333333333,
+                "top10": 0.4444444444444444,
+                "top5": 0.4444444444444444
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 1
+    },
+    "java": {
+      "label": "Java",
+      "lineBaselines": [
+        {
+          "candidates": 76290,
+          "commitsWithPositives": 132,
+          "evidenceLevel": "exploratory",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 132,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 76290,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": false,
+            "repositories": {
+              "actual": 1,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": false,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 731,
+          "runArtifact": "backend/artifacts/multilang/runs/java/candidate-heuristic/723c35993504c20c477c",
+          "runId": "723c35993504c20c477c",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 7629,
+                "positives": 70
+              },
+              "budget@20%": {
+                "lines": 15258,
+                "positives": 117
+              },
+              "candidates": 76290,
+              "commitsWithPositive": 132,
+              "firstPositiveMeanRank1Based": 34.43181818181818,
+              "firstPositiveMedianRank1Based": 6,
+              "hitAtK": {
+                "hitAt1": 0.22727272727272727,
+                "hitAt10": 0.5833333333333334,
+                "hitAt5": 0.44696969696969696
+              },
+              "ifaMean": 33.43181818181818,
+              "ifaMedian": 5,
+              "mrr": 0.3391931026138205,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04103967168262654,
+                "positiveRecallAt10": 0.23392612859097128,
+                "positiveRecallAt5": 0.15321477428180574
+              },
+              "positives": 731,
+              "recall@10%": 0.09575923392612859,
+              "recall@20%": 0.1600547195622435,
+              "top": {
+                "top1": 0.22727272727272727,
+                "top10": 0.5833333333333334,
+                "top5": 0.44696969696969696
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 7629,
+                "positives": 99
+              },
+              "budget@20%": {
+                "lines": 15258,
+                "positives": 172
+              },
+              "candidates": 76290,
+              "commitsWithPositive": 132,
+              "firstPositiveMeanRank1Based": 31.59090909090909,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.2803030303030303,
+                "hitAt10": 0.6363636363636364,
+                "hitAt5": 0.5227272727272727
+              },
+              "ifaMean": 30.59090909090909,
+              "ifaMedian": 4,
+              "mrr": 0.3905928519841585,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.0506155950752394,
+                "positiveRecallAt10": 0.2476060191518468,
+                "positiveRecallAt5": 0.16552667578659372
+              },
+              "positives": 731,
+              "recall@10%": 0.1354309165526676,
+              "recall@20%": 0.23529411764705882,
+              "top": {
+                "top1": 0.2803030303030303,
+                "top10": 0.6363636363636364,
+                "top5": 0.5227272727272727
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 7629,
+                "positives": 63
+              },
+              "budget@20%": {
+                "lines": 15258,
+                "positives": 151
+              },
+              "candidates": 76290,
+              "commitsWithPositive": 132,
+              "firstPositiveMeanRank1Based": 21.901515151515152,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.22727272727272727,
+                "hitAt10": 0.6742424242424242,
+                "hitAt5": 0.5227272727272727
+              },
+              "ifaMean": 20.901515151515152,
+              "ifaMedian": 4,
+              "mrr": 0.36376666381897477,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04103967168262654,
+                "positiveRecallAt10": 0.25991792065663477,
+                "positiveRecallAt5": 0.16689466484268126
+              },
+              "positives": 731,
+              "recall@10%": 0.08618331053351573,
+              "recall@20%": 0.20656634746922026,
+              "top": {
+                "top1": 0.22727272727272727,
+                "top10": 0.6742424242424242,
+                "top5": 0.5227272727272727
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 7629,
+                "positives": 80
+              },
+              "budget@20%": {
+                "lines": 15258,
+                "positives": 157
+              },
+              "candidates": 76290,
+              "commitsWithPositive": 132,
+              "firstPositiveMeanRank1Based": 19.015151515151516,
+              "firstPositiveMedianRank1Based": 4,
+              "hitAtK": {
+                "hitAt1": 0.30303030303030304,
+                "hitAt10": 0.6363636363636364,
+                "hitAt5": 0.553030303030303
+              },
+              "ifaMean": 18.015151515151516,
+              "ifaMedian": 3,
+              "mrr": 0.4123755433058589,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.05471956224350205,
+                "positiveRecallAt10": 0.24350205198358413,
+                "positiveRecallAt5": 0.16552667578659372
+              },
+              "positives": 731,
+              "recall@10%": 0.1094391244870041,
+              "recall@20%": 0.21477428180574556,
+              "top": {
+                "top1": 0.30303030303030304,
+                "top10": 0.6363636363636364,
+                "top5": 0.553030303030303
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 7629,
+                "positives": 64
+              },
+              "budget@20%": {
+                "lines": 15258,
+                "positives": 150
+              },
+              "candidates": 76290,
+              "commitsWithPositive": 132,
+              "firstPositiveMeanRank1Based": 20.734848484848484,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.25,
+                "hitAt10": 0.6287878787878788,
+                "hitAt5": 0.5151515151515151
+              },
+              "ifaMean": 19.734848484848484,
+              "ifaMedian": 4,
+              "mrr": 0.3761942723389796,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04514363885088919,
+                "positiveRecallAt10": 0.25170998632010944,
+                "positiveRecallAt5": 0.15595075239398085
+              },
+              "positives": 731,
+              "recall@10%": 0.08755129958960328,
+              "recall@20%": 0.2051983584131327,
+              "top": {
+                "top1": 0.25,
+                "top10": 0.6287878787878788,
+                "top5": 0.5151515151515151
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 7629,
+                "positives": 160
+              },
+              "budget@20%": {
+                "lines": 15258,
+                "positives": 264
+              },
+              "candidates": 76290,
+              "commitsWithPositive": 132,
+              "firstPositiveMeanRank1Based": 23.136363636363637,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.3181818181818182,
+                "hitAt10": 0.7272727272727273,
+                "hitAt5": 0.6287878787878788
+              },
+              "ifaMean": 22.136363636363637,
+              "ifaMedian": 2,
+              "mrr": 0.4592540129740129,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.057455540355677154,
+                "positiveRecallAt10": 0.2982216142270862,
+                "positiveRecallAt5": 0.2024623803009576
+              },
+              "positives": 731,
+              "recall@10%": 0.2188782489740082,
+              "recall@20%": 0.36114911080711354,
+              "top": {
+                "top1": 0.3181818181818182,
+                "top10": 0.7272727272727273,
+                "top5": 0.6287878787878788
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 1
+    },
+    "javascript": {
+      "label": "JavaScript",
+      "lineBaselines": [
+        {
+          "candidates": 28315,
+          "commitsWithPositives": 655,
+          "evidenceLevel": "exploratory",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 655,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 28315,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": false,
+            "repositories": {
+              "actual": 1,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": false,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 3562,
+          "runArtifact": "backend/artifacts/multilang/runs/javascript/candidate-heuristic/134f1dd249abe7096e63",
+          "runId": "134f1dd249abe7096e63",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 2831,
+                "positives": 339
+              },
+              "budget@20%": {
+                "lines": 5663,
+                "positives": 628
+              },
+              "candidates": 28315,
+              "commitsWithPositive": 655,
+              "firstPositiveMeanRank1Based": 5.3816793893129775,
+              "firstPositiveMedianRank1Based": 2,
+              "hitAtK": {
+                "hitAt1": 0.4259541984732824,
+                "hitAt10": 0.8641221374045801,
+                "hitAt5": 0.7465648854961832
+              },
+              "ifaMean": 4.3816793893129775,
+              "ifaMedian": 1,
+              "mrr": 0.5687116614897664,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.07832678270634474,
+                "positiveRecallAt10": 0.41016282987085906,
+                "positiveRecallAt5": 0.27288040426726556
+              },
+              "positives": 3562,
+              "recall@10%": 0.09517125210555867,
+              "recall@20%": 0.1763054463784391,
+              "top": {
+                "top1": 0.4259541984732824,
+                "top10": 0.8641221374045801,
+                "top5": 0.7465648854961832
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 2831,
+                "positives": 408
+              },
+              "budget@20%": {
+                "lines": 5663,
+                "positives": 581
+              },
+              "candidates": 28315,
+              "commitsWithPositive": 655,
+              "firstPositiveMeanRank1Based": 4.706870229007634,
+              "firstPositiveMedianRank1Based": 2,
+              "hitAtK": {
+                "hitAt1": 0.45648854961832064,
+                "hitAt10": 0.8854961832061069,
+                "hitAt5": 0.7648854961832061
+              },
+              "ifaMean": 3.7068702290076336,
+              "ifaMedian": 1,
+              "mrr": 0.597114579537042,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.08394160583941605,
+                "positiveRecallAt10": 0.41690061763054465,
+                "positiveRecallAt5": 0.2759685569904548
+              },
+              "positives": 3562,
+              "recall@10%": 0.11454239191465469,
+              "recall@20%": 0.1631106120157215,
+              "top": {
+                "top1": 0.45648854961832064,
+                "top10": 0.8854961832061069,
+                "top5": 0.7648854961832061
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 2831,
+                "positives": 355
+              },
+              "budget@20%": {
+                "lines": 5663,
+                "positives": 696
+              },
+              "candidates": 28315,
+              "commitsWithPositive": 655,
+              "firstPositiveMeanRank1Based": 4.4793893129771,
+              "firstPositiveMedianRank1Based": 2,
+              "hitAtK": {
+                "hitAt1": 0.44732824427480916,
+                "hitAt10": 0.9099236641221374,
+                "hitAt5": 0.7984732824427481
+              },
+              "ifaMean": 3.479389312977099,
+              "ifaMedian": 1,
+              "mrr": 0.598950691862676,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.08225715889949467,
+                "positiveRecallAt10": 0.42981471083660866,
+                "positiveRecallAt5": 0.27568781583380125
+              },
+              "positives": 3562,
+              "recall@10%": 0.09966311061201572,
+              "recall@20%": 0.19539584503088153,
+              "top": {
+                "top1": 0.44732824427480916,
+                "top10": 0.9099236641221374,
+                "top5": 0.7984732824427481
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 2831,
+                "positives": 348
+              },
+              "budget@20%": {
+                "lines": 5663,
+                "positives": 701
+              },
+              "candidates": 28315,
+              "commitsWithPositive": 655,
+              "firstPositiveMeanRank1Based": 4.6091603053435115,
+              "firstPositiveMedianRank1Based": 2,
+              "hitAtK": {
+                "hitAt1": 0.45038167938931295,
+                "hitAt10": 0.8946564885496183,
+                "hitAt5": 0.7908396946564885
+              },
+              "ifaMean": 3.6091603053435115,
+              "ifaMedian": 1,
+              "mrr": 0.5968866997575797,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.0828186412128018,
+                "positiveRecallAt10": 0.42223469960696236,
+                "positiveRecallAt5": 0.27288040426726556
+              },
+              "positives": 3562,
+              "recall@10%": 0.09769792251544077,
+              "recall@20%": 0.19679955081414935,
+              "top": {
+                "top1": 0.45038167938931295,
+                "top10": 0.8946564885496183,
+                "top5": 0.7908396946564885
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 2831,
+                "positives": 395
+              },
+              "budget@20%": {
+                "lines": 5663,
+                "positives": 740
+              },
+              "candidates": 28315,
+              "commitsWithPositive": 655,
+              "firstPositiveMeanRank1Based": 4.314503816793893,
+              "firstPositiveMedianRank1Based": 2,
+              "hitAtK": {
+                "hitAt1": 0.47480916030534354,
+                "hitAt10": 0.9099236641221374,
+                "hitAt5": 0.7923664122137405
+              },
+              "ifaMean": 3.314503816793893,
+              "ifaMedian": 1,
+              "mrr": 0.6150318875802889,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.08731049971925885,
+                "positiveRecallAt10": 0.4239191465468838,
+                "positiveRecallAt5": 0.274564851207187
+              },
+              "positives": 3562,
+              "recall@10%": 0.11089275687815833,
+              "recall@20%": 0.20774845592363841,
+              "top": {
+                "top1": 0.47480916030534354,
+                "top10": 0.9099236641221374,
+                "top5": 0.7923664122137405
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 2831,
+                "positives": 344
+              },
+              "budget@20%": {
+                "lines": 5663,
+                "positives": 714
+              },
+              "candidates": 28315,
+              "commitsWithPositive": 655,
+              "firstPositiveMeanRank1Based": 3.717557251908397,
+              "firstPositiveMedianRank1Based": 2,
+              "hitAtK": {
+                "hitAt1": 0.4717557251908397,
+                "hitAt10": 0.9358778625954198,
+                "hitAt5": 0.8381679389312977
+              },
+              "ifaMean": 2.717557251908397,
+              "ifaMedian": 1,
+              "mrr": 0.6260991798272184,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.08674901740595171,
+                "positiveRecallAt10": 0.4503088152723189,
+                "positiveRecallAt5": 0.29309376754632227
+              },
+              "positives": 3562,
+              "recall@10%": 0.0965749578888265,
+              "recall@20%": 0.2004491858506457,
+              "top": {
+                "top1": 0.4717557251908397,
+                "top10": 0.9358778625954198,
+                "top5": 0.8381679389312977
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 1
+    },
+    "python": {
+      "label": "Python",
+      "lineBaselines": [
+        {
+          "candidates": 122196,
+          "commitsWithPositives": 478,
+          "evidenceLevel": "formal",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 478,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 122196,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": true,
+            "repositories": {
+              "actual": 2,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": true,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 3386,
+          "runArtifact": "backend/artifacts/multilang/runs/python/candidate-heuristic/470f794b620766659ca0",
+          "runId": "470f794b620766659ca0",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 12219,
+                "positives": 302
+              },
+              "budget@20%": {
+                "lines": 24439,
+                "positives": 641
+              },
+              "candidates": 122196,
+              "commitsWithPositive": 478,
+              "firstPositiveMeanRank1Based": 31.9163179916318,
+              "firstPositiveMedianRank1Based": 8,
+              "hitAtK": {
+                "hitAt1": 0.19665271966527198,
+                "hitAt10": 0.5543933054393305,
+                "hitAt5": 0.4246861924686193
+              },
+              "ifaMean": 30.9163179916318,
+              "ifaMedian": 7,
+              "mrr": 0.3107001884979157,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.027761370348493797,
+                "positiveRecallAt10": 0.20880094506792676,
+                "positiveRecallAt5": 0.12374483165977555
+              },
+              "positives": 3386,
+              "recall@10%": 0.08919078558771412,
+              "recall@20%": 0.18930891907855876,
+              "top": {
+                "top1": 0.19665271966527198,
+                "top10": 0.5543933054393305,
+                "top5": 0.4246861924686193
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 12219,
+                "positives": 309
+              },
+              "budget@20%": {
+                "lines": 24439,
+                "positives": 559
+              },
+              "candidates": 122196,
+              "commitsWithPositive": 478,
+              "firstPositiveMeanRank1Based": 28.10041841004184,
+              "firstPositiveMedianRank1Based": 6,
+              "hitAtK": {
+                "hitAt1": 0.23430962343096234,
+                "hitAt10": 0.606694560669456,
+                "hitAt5": 0.4769874476987448
+              },
+              "ifaMean": 27.10041841004184,
+              "ifaMedian": 5,
+              "mrr": 0.34870129580226616,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03307737743650325,
+                "positiveRecallAt10": 0.22179562906083874,
+                "positiveRecallAt5": 0.13585351447135263
+              },
+              "positives": 3386,
+              "recall@10%": 0.09125812167749557,
+              "recall@20%": 0.1650915534554046,
+              "top": {
+                "top1": 0.23430962343096234,
+                "top10": 0.606694560669456,
+                "top5": 0.4769874476987448
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 12219,
+                "positives": 323
+              },
+              "budget@20%": {
+                "lines": 24439,
+                "positives": 644
+              },
+              "candidates": 122196,
+              "commitsWithPositive": 478,
+              "firstPositiveMeanRank1Based": 23.65481171548117,
+              "firstPositiveMedianRank1Based": 6,
+              "hitAtK": {
+                "hitAt1": 0.2196652719665272,
+                "hitAt10": 0.6276150627615062,
+                "hitAt5": 0.46443514644351463
+              },
+              "ifaMean": 22.65481171548117,
+              "ifaMedian": 5,
+              "mrr": 0.3407724320824917,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.031010041346721796,
+                "positiveRecallAt10": 0.21766095688127585,
+                "positiveRecallAt5": 0.12876550502067335
+              },
+              "positives": 3386,
+              "recall@10%": 0.09539279385705847,
+              "recall@20%": 0.19019492025989368,
+              "top": {
+                "top1": 0.2196652719665272,
+                "top10": 0.6276150627615062,
+                "top5": 0.46443514644351463
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 12219,
+                "positives": 352
+              },
+              "budget@20%": {
+                "lines": 24439,
+                "positives": 694
+              },
+              "candidates": 122196,
+              "commitsWithPositive": 478,
+              "firstPositiveMeanRank1Based": 20.95397489539749,
+              "firstPositiveMedianRank1Based": 7,
+              "hitAtK": {
+                "hitAt1": 0.20292887029288703,
+                "hitAt10": 0.600418410041841,
+                "hitAt5": 0.46234309623430964
+              },
+              "ifaMean": 19.95397489539749,
+              "ifaMedian": 6,
+              "mrr": 0.3268477744375817,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.028647371529828707,
+                "positiveRecallAt10": 0.21766095688127585,
+                "positiveRecallAt5": 0.12669816893089192
+              },
+              "positives": 3386,
+              "recall@10%": 0.10395747194329592,
+              "recall@20%": 0.2049616066154755,
+              "top": {
+                "top1": 0.20292887029288703,
+                "top10": 0.600418410041841,
+                "top5": 0.46234309623430964
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 12219,
+                "positives": 327
+              },
+              "budget@20%": {
+                "lines": 24439,
+                "positives": 661
+              },
+              "candidates": 122196,
+              "commitsWithPositive": 478,
+              "firstPositiveMeanRank1Based": 20.807531380753137,
+              "firstPositiveMedianRank1Based": 7,
+              "hitAtK": {
+                "hitAt1": 0.2175732217573222,
+                "hitAt10": 0.606694560669456,
+                "hitAt5": 0.45397489539748953
+              },
+              "ifaMean": 19.807531380753137,
+              "ifaMedian": 6,
+              "mrr": 0.33935387746446743,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03071470761961016,
+                "positiveRecallAt10": 0.21441228588304784,
+                "positiveRecallAt5": 0.12463083284111046
+              },
+              "positives": 3386,
+              "recall@10%": 0.09657412876550502,
+              "recall@20%": 0.1952155936207915,
+              "top": {
+                "top1": 0.2175732217573222,
+                "top10": 0.606694560669456,
+                "top5": 0.45397489539748953
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 12219,
+                "positives": 376
+              },
+              "budget@20%": {
+                "lines": 24439,
+                "positives": 805
+              },
+              "candidates": 122196,
+              "commitsWithPositive": 478,
+              "firstPositiveMeanRank1Based": 17.905857740585773,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.23640167364016737,
+                "hitAt10": 0.6527196652719666,
+                "hitAt5": 0.5146443514644351
+              },
+              "ifaMean": 16.905857740585773,
+              "ifaMedian": 4,
+              "mrr": 0.3678356017562869,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.033372711163614885,
+                "positiveRecallAt10": 0.23006497341996457,
+                "positiveRecallAt5": 0.1391021854695806
+              },
+              "positives": 3386,
+              "recall@10%": 0.11104548139397519,
+              "recall@20%": 0.2377436503248671,
+              "top": {
+                "top1": 0.23640167364016737,
+                "top10": 0.6527196652719666,
+                "top5": 0.5146443514644351
+              }
+            }
+          },
+          "status": "succeeded"
+        },
+        {
+          "candidates": 105955,
+          "commitsWithPositives": 898,
+          "evidenceLevel": "formal",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 898,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 105955,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": true,
+            "repositories": {
+              "actual": 2,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": true,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 7620,
+          "runArtifact": "backend/artifacts/multilang/runs/python/candidate-heuristic/b037aa3cd5b7ccb206ef",
+          "runId": "b037aa3cd5b7ccb206ef",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 10595,
+                "positives": 792
+              },
+              "budget@20%": {
+                "lines": 21191,
+                "positives": 1532
+              },
+              "candidates": 105955,
+              "commitsWithPositive": 898,
+              "firstPositiveMeanRank1Based": 12.344097995545656,
+              "firstPositiveMedianRank1Based": 4,
+              "hitAtK": {
+                "hitAt1": 0.30066815144766146,
+                "hitAt10": 0.7249443207126949,
+                "hitAt5": 0.5935412026726058
+              },
+              "ifaMean": 11.344097995545656,
+              "ifaMedian": 3,
+              "mrr": 0.4375219482286765,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03543307086614173,
+                "positiveRecallAt10": 0.24986876640419947,
+                "positiveRecallAt5": 0.15131233595800525
+              },
+              "positives": 7620,
+              "recall@10%": 0.10393700787401575,
+              "recall@20%": 0.2010498687664042,
+              "top": {
+                "top1": 0.30066815144766146,
+                "top10": 0.7249443207126949,
+                "top5": 0.5935412026726058
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 10595,
+                "positives": 708
+              },
+              "budget@20%": {
+                "lines": 21191,
+                "positives": 1173
+              },
+              "candidates": 105955,
+              "commitsWithPositive": 898,
+              "firstPositiveMeanRank1Based": 11.030066815144766,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.3040089086859688,
+                "hitAt10": 0.7561247216035635,
+                "hitAt5": 0.623608017817372
+              },
+              "ifaMean": 10.030066815144766,
+              "ifaMedian": 2,
+              "mrr": 0.4473990300722384,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03582677165354331,
+                "positiveRecallAt10": 0.25485564304461944,
+                "positiveRecallAt5": 0.1557742782152231
+              },
+              "positives": 7620,
+              "recall@10%": 0.09291338582677165,
+              "recall@20%": 0.15393700787401574,
+              "top": {
+                "top1": 0.3040089086859688,
+                "top10": 0.7561247216035635,
+                "top5": 0.623608017817372
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 10595,
+                "positives": 782
+              },
+              "budget@20%": {
+                "lines": 21191,
+                "positives": 1568
+              },
+              "candidates": 105955,
+              "commitsWithPositive": 898,
+              "firstPositiveMeanRank1Based": 9.194877505567929,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.3273942093541203,
+                "hitAt10": 0.7683741648106904,
+                "hitAt5": 0.6358574610244989
+              },
+              "ifaMean": 8.194877505567929,
+              "ifaMedian": 2,
+              "mrr": 0.4720295079087207,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03858267716535433,
+                "positiveRecallAt10": 0.25393700787401574,
+                "positiveRecallAt5": 0.15236220472440945
+              },
+              "positives": 7620,
+              "recall@10%": 0.1026246719160105,
+              "recall@20%": 0.2057742782152231,
+              "top": {
+                "top1": 0.3273942093541203,
+                "top10": 0.7683741648106904,
+                "top5": 0.6358574610244989
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 10595,
+                "positives": 790
+              },
+              "budget@20%": {
+                "lines": 21191,
+                "positives": 1578
+              },
+              "candidates": 105955,
+              "commitsWithPositive": 898,
+              "firstPositiveMeanRank1Based": 9.248329621380845,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.3129175946547884,
+                "hitAt10": 0.7873051224944321,
+                "hitAt5": 0.6358574610244989
+              },
+              "ifaMean": 8.248329621380845,
+              "ifaMedian": 2,
+              "mrr": 0.4632369588999913,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03687664041994751,
+                "positiveRecallAt10": 0.25616797900262467,
+                "positiveRecallAt5": 0.15433070866141732
+              },
+              "positives": 7620,
+              "recall@10%": 0.1036745406824147,
+              "recall@20%": 0.20708661417322835,
+              "top": {
+                "top1": 0.3129175946547884,
+                "top10": 0.7873051224944321,
+                "top5": 0.6358574610244989
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 10595,
+                "positives": 757
+              },
+              "budget@20%": {
+                "lines": 21191,
+                "positives": 1556
+              },
+              "candidates": 105955,
+              "commitsWithPositive": 898,
+              "firstPositiveMeanRank1Based": 9.319599109131403,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.3106904231625835,
+                "hitAt10": 0.7661469933184856,
+                "hitAt5": 0.6469933184855234
+              },
+              "ifaMean": 8.319599109131403,
+              "ifaMedian": 2,
+              "mrr": 0.4647670836377344,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03661417322834646,
+                "positiveRecallAt10": 0.25131233595800523,
+                "positiveRecallAt5": 0.1541994750656168
+              },
+              "positives": 7620,
+              "recall@10%": 0.09934383202099738,
+              "recall@20%": 0.2041994750656168,
+              "top": {
+                "top1": 0.3106904231625835,
+                "top10": 0.7661469933184856,
+                "top5": 0.6469933184855234
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 10595,
+                "positives": 822
+              },
+              "budget@20%": {
+                "lines": 21191,
+                "positives": 1658
+              },
+              "candidates": 105955,
+              "commitsWithPositive": 898,
+              "firstPositiveMeanRank1Based": 8.248329621380847,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.3574610244988864,
+                "hitAt10": 0.7906458797327395,
+                "hitAt5": 0.6692650334075724
+              },
+              "ifaMean": 7.248329621380846,
+              "ifaMedian": 2,
+              "mrr": 0.4959554398420352,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04212598425196851,
+                "positiveRecallAt10": 0.26824146981627295,
+                "positiveRecallAt5": 0.16496062992125984
+              },
+              "positives": 7620,
+              "recall@10%": 0.1078740157480315,
+              "recall@20%": 0.21758530183727035,
+              "top": {
+                "top1": 0.3574610244988864,
+                "top10": 0.7906458797327395,
+                "top5": 0.6692650334075724
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 2
+    },
+    "typescript": {
+      "label": "TypeScript",
+      "lineBaselines": [
+        {
+          "candidates": 99934,
+          "commitsWithPositives": 736,
+          "evidenceLevel": "exploratory",
+          "formalGate": {
+            "line": {
+              "checks": [
+                {
+                  "actual": 736,
+                  "name": "minimumCommitsWithPositives",
+                  "passed": true,
+                  "threshold": 20
+                },
+                {
+                  "actual": 99934,
+                  "name": "minimumCandidateLines",
+                  "passed": true,
+                  "threshold": 1000
+                }
+              ],
+              "kind": "line",
+              "passed": true
+            },
+            "passed": false,
+            "repositories": {
+              "actual": 1,
+              "name": "minimumRepositoriesForGeneralization",
+              "passed": false,
+              "threshold": 2
+            }
+          },
+          "lineMetricsSource": "candidate-heuristic-baselines",
+          "methodOutput": false,
+          "positives": 5835,
+          "runArtifact": "backend/artifacts/multilang/runs/typescript/candidate-heuristic/26a617705fc54d972c09",
+          "runId": "26a617705fc54d972c09",
+          "scorers": {
+            "file-order-v1": {
+              "budget@10%": {
+                "lines": 9993,
+                "positives": 478
+              },
+              "budget@20%": {
+                "lines": 19986,
+                "positives": 914
+              },
+              "candidates": 99934,
+              "commitsWithPositive": 736,
+              "firstPositiveMeanRank1Based": 24.76766304347826,
+              "firstPositiveMedianRank1Based": 9,
+              "hitAtK": {
+                "hitAt1": 0.21195652173913043,
+                "hitAt10": 0.5339673913043478,
+                "hitAt5": 0.4171195652173913
+              },
+              "ifaMean": 23.76766304347826,
+              "ifaMedian": 8,
+              "mrr": 0.3243063554661958,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.02673521850899743,
+                "positiveRecallAt10": 0.1790916880891174,
+                "positiveRecallAt5": 0.10334190231362468
+              },
+              "positives": 5835,
+              "recall@10%": 0.08191945158526136,
+              "recall@20%": 0.15664095972579264,
+              "top": {
+                "top1": 0.21195652173913043,
+                "top10": 0.5339673913043478,
+                "top5": 0.4171195652173913
+              }
+            },
+            "keyword-v1": {
+              "budget@10%": {
+                "lines": 9993,
+                "positives": 504
+              },
+              "budget@20%": {
+                "lines": 19986,
+                "positives": 739
+              },
+              "candidates": 99934,
+              "commitsWithPositive": 736,
+              "firstPositiveMeanRank1Based": 17.785326086956523,
+              "firstPositiveMedianRank1Based": 4,
+              "hitAtK": {
+                "hitAt1": 0.3179347826086957,
+                "hitAt10": 0.6644021739130435,
+                "hitAt5": 0.5692934782608695
+              },
+              "ifaMean": 16.785326086956523,
+              "ifaMedian": 3,
+              "mrr": 0.4367682665874902,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.04010282776349614,
+                "positiveRecallAt10": 0.20942587832047987,
+                "positiveRecallAt5": 0.13316195372750642
+              },
+              "positives": 5835,
+              "recall@10%": 0.08637532133676093,
+              "recall@20%": 0.12664952870608398,
+              "top": {
+                "top1": 0.3179347826086957,
+                "top10": 0.6644021739130435,
+                "top5": 0.5692934782608695
+              }
+            },
+            "random-42": {
+              "budget@10%": {
+                "lines": 9993,
+                "positives": 598
+              },
+              "budget@20%": {
+                "lines": 19986,
+                "positives": 1192
+              },
+              "candidates": 99934,
+              "commitsWithPositive": 736,
+              "firstPositiveMeanRank1Based": 11.75,
+              "firstPositiveMedianRank1Based": 4,
+              "hitAtK": {
+                "hitAt1": 0.2758152173913043,
+                "hitAt10": 0.7065217391304348,
+                "hitAt5": 0.5543478260869565
+              },
+              "ifaMean": 10.75,
+              "ifaMedian": 3,
+              "mrr": 0.4138772490436927,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03479005998286204,
+                "positiveRecallAt10": 0.2155955441302485,
+                "positiveRecallAt5": 0.1271636675235647
+              },
+              "positives": 5835,
+              "recall@10%": 0.10248500428449014,
+              "recall@20%": 0.20428449014567265,
+              "top": {
+                "top1": 0.2758152173913043,
+                "top10": 0.7065217391304348,
+                "top5": 0.5543478260869565
+              }
+            },
+            "random-43": {
+              "budget@10%": {
+                "lines": 9993,
+                "positives": 545
+              },
+              "budget@20%": {
+                "lines": 19986,
+                "positives": 1090
+              },
+              "candidates": 99934,
+              "commitsWithPositive": 736,
+              "firstPositiveMeanRank1Based": 13.396739130434783,
+              "firstPositiveMedianRank1Based": 5,
+              "hitAtK": {
+                "hitAt1": 0.25407608695652173,
+                "hitAt10": 0.7078804347826086,
+                "hitAt5": 0.5489130434782609
+              },
+              "ifaMean": 12.396739130434783,
+              "ifaMedian": 4,
+              "mrr": 0.3897819734578073,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.032047986289631535,
+                "positiveRecallAt10": 0.21079691516709512,
+                "positiveRecallAt5": 0.12305055698371893
+              },
+              "positives": 5835,
+              "recall@10%": 0.0934018851756641,
+              "recall@20%": 0.1868037703513282,
+              "top": {
+                "top1": 0.25407608695652173,
+                "top10": 0.7078804347826086,
+                "top5": 0.5489130434782609
+              }
+            },
+            "random-44": {
+              "budget@10%": {
+                "lines": 9993,
+                "positives": 567
+              },
+              "budget@20%": {
+                "lines": 19986,
+                "positives": 1132
+              },
+              "candidates": 99934,
+              "commitsWithPositive": 736,
+              "firstPositiveMeanRank1Based": 12.898097826086957,
+              "firstPositiveMedianRank1Based": 4,
+              "hitAtK": {
+                "hitAt1": 0.2826086956521739,
+                "hitAt10": 0.7119565217391305,
+                "hitAt5": 0.5489130434782609
+              },
+              "ifaMean": 11.898097826086957,
+              "ifaMedian": 3,
+              "mrr": 0.4126727568373518,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.03564695801199657,
+                "positiveRecallAt10": 0.21353898886032563,
+                "positiveRecallAt5": 0.12510711225364182
+              },
+              "positives": 5835,
+              "recall@10%": 0.09717223650385604,
+              "recall@20%": 0.19400171379605827,
+              "top": {
+                "top1": 0.2826086956521739,
+                "top10": 0.7119565217391305,
+                "top5": 0.5489130434782609
+              }
+            },
+            "structure-v1": {
+              "budget@10%": {
+                "lines": 9993,
+                "positives": 748
+              },
+              "budget@20%": {
+                "lines": 19986,
+                "positives": 1522
+              },
+              "candidates": 99934,
+              "commitsWithPositive": 736,
+              "firstPositiveMeanRank1Based": 8.48913043478261,
+              "firstPositiveMedianRank1Based": 3,
+              "hitAtK": {
+                "hitAt1": 0.297554347826087,
+                "hitAt10": 0.7961956521739131,
+                "hitAt5": 0.6413043478260869
+              },
+              "ifaMean": 7.489130434782608,
+              "ifaMedian": 2,
+              "mrr": 0.45686758392878507,
+              "ordering": "score-desc,path-asc,line-asc",
+              "positiveRecallAtK": {
+                "positiveRecallAt1": 0.037532133676092545,
+                "positiveRecallAt10": 0.2490145672664953,
+                "positiveRecallAt5": 0.14824335904027422
+              },
+              "positives": 5835,
+              "recall@10%": 0.12819194515852614,
+              "recall@20%": 0.26083976006855186,
+              "top": {
+                "top1": 0.297554347826087,
+                "top10": 0.7961956521739131,
+                "top5": 0.6413043478260869
+              }
+            }
+          },
+          "status": "succeeded"
+        }
+      ],
+      "repositoryCount": 1
+    }
+  },
+  "schema": "multilanguage-line-baseline-evidence-v1"
+}

@@ -84,6 +84,35 @@ def _repository_gate(repositories: int, gates: dict) -> dict:
     }
 
 
+def _variant_runs(runs, method, language, selected):
+    """Completed runs of the selected method variant, one per split member."""
+    if not selected:
+        return []
+    variant = selected.get("datasetVariant")
+    found = {}
+    for run in runs:
+        if (run.get("method") == method and run.get("language") == language
+                and run.get("datasetVariant") == variant
+                and run.get("status") == "completed"):
+            key = (run.get("split") or {}).get("memberSha256") or run.get("runId")
+            found.setdefault(key, run)
+    return list(found.values())
+
+
+def _run_repository_count(runs, method, language, selected) -> int:
+    """Count distinct split members among runs of the selected method variant.
+
+    A registered dataset is not evidence for a method cell.  Only runs that
+    actually belong to the selected variant count toward the repository gate.
+    """
+    members = {
+        (run.get("split") or {}).get("memberSha256")
+        for run in _variant_runs(runs, method, language, selected)
+        if (run.get("split") or {}).get("memberSha256")
+    }
+    return len(members)
+
+
 def _line_payload(metrics: dict, method: str) -> dict:
     line = metrics.get("line") or {}
     return {
@@ -113,11 +142,27 @@ def _commit_payload(metrics: dict, method: str) -> dict:
 
 
 def _cell_from_run(method: str, language: str, run: dict, dataset: dict,
-                   gates: dict, repositories: int) -> dict:
+                   gates: dict, repositories: int, repository_runs=None) -> dict:
     metrics = read_metrics(run)
     commit = _commit_payload(metrics, method)
     commit_gate = _gate("commit", commit, gates)
     repo_gate = _repository_gate(repositories, gates)
+    repository_runs = repository_runs or [run]
+    repository_results = []
+    all_repository_commits_pass = True
+    for item in repository_runs:
+        item_metrics = metrics if item is run else read_metrics(item)
+        item_commit = _commit_payload(item_metrics, method)
+        item_gate = _gate("commit", item_commit, gates)
+        all_repository_commits_pass = all_repository_commits_pass and item_gate["passed"]
+        repository_results.append({
+            "runId": item.get("runId"),
+            "datasetId": (item.get("config") or {}).get("datasetId")
+                         or item.get("datasetId"),
+            "testMembers": item_commit.get("testMembers", item_commit.get("samples")),
+            "testPositives": item_commit.get("testPositives", item_commit.get("positives")),
+            "commitGate": item_gate,
+        })
     line_gate = None
     author_line = None
     if method in LINE_METHODS:
@@ -128,6 +173,7 @@ def _cell_from_run(method: str, language: str, run: dict, dataset: dict,
     formal = bool(
         run.get("status") == "completed"
         and commit_gate["passed"]
+        and all_repository_commits_pass
         and repo_gate["passed"]
         and (line_gate is None or line_gate["passed"])
     )
@@ -176,10 +222,12 @@ def _cell_from_run(method: str, language: str, run: dict, dataset: dict,
         "runArtifact": _artifact(run["directory"]),
         "runScope": run.get("runScope"),
         "materialHashes": run.get("materialHashes") or {},
+        "repositoryResults": repository_results,
         "formalGate": {
             "commit": commit_gate,
             "line": line_gate,
             "repositories": repo_gate,
+            "allRepositoryCommitsPassed": all_repository_commits_pass,
             "passed": formal,
         },
         "status": status,
@@ -263,8 +311,16 @@ def ensure_baseline_runs(registry: dict, inv: dict, runs_root: Path,
         entries = inv["languages"][language]["entries"]
         registry_entries = registry["languages"][language]["entries"]
         for dataset, registry_entry in zip(entries, registry_entries, strict=True):
-            run = (select_run(existing, "kamei", language, "local-kamei14-git-v2")
-                   if resume else None)
+            run = None
+            if resume:
+                matching = [
+                    item for item in existing
+                    if item.get("method") == "kamei"
+                    and item.get("language") == language
+                    and item.get("datasetVariant") == "local-kamei14-git-v2"
+                    and (item.get("config") or {}).get("datasetId") == dataset.get("id")
+                ]
+                run = select_run(matching, "kamei", language, "local-kamei14-git-v2")
             if run is None:
                 result, predictions = _commit_baseline(registry_entry)
                 material_hashes = {
@@ -300,8 +356,19 @@ def ensure_baseline_runs(registry: dict, inv: dict, runs_root: Path,
                 else:
                     fail_run(record, result.get("code") or "BASELINE_FAILED",
                              result.get("message") or "提交基线失败")
-            line_run = (select_run(existing, "candidate-heuristic", language,
-                                   "local-candidates-v1") if resume else None)
+            line_run = None
+            if resume:
+                matching = [
+                    item for item in existing
+                    if item.get("method") == "candidate-heuristic"
+                    and item.get("language") == language
+                    and item.get("datasetVariant") == "local-candidates-v1"
+                    and ((item.get("config") or {}).get("datasetId") == dataset.get("id")
+                         or (item.get("split") or {}).get("candidateSha256")
+                         == dataset["candidate"].get("sha256"))
+                ]
+                line_run = select_run(matching, "candidate-heuristic", language,
+                                      "local-candidates-v1")
             if line_run is None:
                 line_result, line_predictions = _line_baselines(
                     registry_entry, language, dataset["candidate"])
@@ -313,6 +380,7 @@ def ensure_baseline_runs(registry: dict, inv: dict, runs_root: Path,
                     config={
                         "scorers": ["structure-v1", "keyword-v1", "file-order-v1",
                                     *[f"random-{seed}" for seed in RANDOM_SEEDS]],
+                        "datasetId": dataset.get("id"),
                         "candidatePath": registry_entry.get("candidatePath"),
                         "usage": "candidate heuristic baselines, not method output",
                     },
@@ -488,11 +556,13 @@ def evaluate_with_runs(path=None, output=None, runs_root: Path | None = None,
                 cell = _blocked_cell(
                     method, language, entries[0], _blocker(method, language),
                     line_output=method in LINE_METHODS,
-                    gates=gates, repositories=repositories,
+                    gates=gates, repositories=0,
                 )
             else:
+                variant_runs = _variant_runs(runs, method, language, run)
                 cell = _cell_from_run(method, language, run, entries[0],
-                                      gates, repositories)
+                                      gates, _run_repository_count(runs, method, language, run),
+                                      variant_runs)
             cells.append(cell)
     report = {
         "schema": "multilanguage-jit-evaluation-v1",

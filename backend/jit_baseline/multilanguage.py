@@ -25,6 +25,7 @@ CAPABILITIES = BACKEND / "jit_baseline" / "multilanguage_capabilities.json"
 SPLIT_PRESET = "temporal-70-15-15"
 BASELINE_METHOD = "logistic-regression-l2-v1"
 RANDOM_SEEDS = (42, 43, 44)
+PRIOR_USE_CLASSES = ("model-training", "model-holdout", "experiment-observed", "fresh-unseen")
 
 
 def load_registry(path: str | Path | None = None) -> dict:
@@ -37,6 +38,12 @@ def load_registry(path: str | Path | None = None) -> dict:
         raise BaselineError("MULTILANG_REGISTRY_INVALID", "多语言 registry schema 不受支持")
     if set(value.get("languages") or {}) != set(SUPPORTED_LANGUAGES):
         raise BaselineError("MULTILANG_REGISTRY_INVALID", "registry 必须且只能声明七种已支持语言")
+    for language, item in value["languages"].items():
+        for entry in item.get("entries") or []:
+            if entry.get("priorUseClass") not in PRIOR_USE_CLASSES:
+                raise BaselineError(
+                    "MULTILANG_REGISTRY_INVALID",
+                    f"{entry.get('id')} 的 priorUseClass 缺失或未知：{entry.get('priorUseClass')}")
     return value
 
 
@@ -139,6 +146,7 @@ def _dataset_entry(entry: dict, language: str) -> dict:
         "window": entry.get("window"),
         "license": entry.get("license"),
         "priorUse": entry.get("priorUse"),
+        "priorUseClass": entry.get("priorUseClass"),
         "languageHint": entry.get("languageHint"),
     }
     if not manifest_path.is_file():

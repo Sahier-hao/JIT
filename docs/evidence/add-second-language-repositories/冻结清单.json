@@ -1,0 +1,79 @@
+{
+  "copiedFromWorkspace": [
+    "candidate-summary.json",
+    "commit-comparison.json",
+    "commit-evaluation.json",
+    "comparison.json",
+    "languages.json",
+    "line-baselines.json",
+    "matrix.json",
+    "method-matrix.json",
+    "README.md",
+    "source-index.json",
+    "status.json",
+    "verification/tests.exit",
+    "verification/tests.log"
+  ],
+  "excluded": [
+    "fixtures/"
+  ],
+  "fileCount": 13,
+  "files": [
+    {
+      "path": "candidate-summary.json",
+      "sha256": "7238e890e27931fb0514fdac003105dad3ae6bdf522dbe96e9837e7fb5bc7da3"
+    },
+    {
+      "path": "commit-comparison.json",
+      "sha256": "d5b43acf788da46a143912cbf9cb10f7332a02db4d9dcaa2a30b9b3966408aea"
+    },
+    {
+      "path": "commit-evaluation.json",
+      "sha256": "be87a9a87f74ef2af4976ceeddfb5e3266be70dad554fd9495ec0e632832fec7"
+    },
+    {
+      "path": "comparison.json",
+      "sha256": "a20dd7d959ca1d0cbab0b06e350b8997c918c254956f9091d5cdc92fb1b5f1e9"
+    },
+    {
+      "path": "languages.json",
+      "sha256": "7c3c807ba7716e4e19f97b98919d7a4b561d266a9ea76baa3e95c191571f3816"
+    },
+    {
+      "path": "line-baselines.json",
+      "sha256": "df04743aa03f4f8dd1f0bc23dedc9270e46ad363a837f1c0db1f3b75344b695f"
+    },
+    {
+      "path": "matrix.json",
+      "sha256": "5e984a3b888c89f30a4b6108eb47d1087510a561cf4641fff66d0ee000875db3"
+    },
+    {
+      "path": "method-matrix.json",
+      "sha256": "5e984a3b888c89f30a4b6108eb47d1087510a561cf4641fff66d0ee000875db3"
+    },
+    {
+      "path": "README.md",
+      "sha256": "0ffc85dce972471d531df62ae3ec7eb831772eeec9cadd4610e665d2db56dc0b"
+    },
+    {
+      "path": "source-index.json",
+      "sha256": "16e8469e52782bfd741906ee913c986088371146c553c82ba9c6b1bc1371266f"
+    },
+    {
+      "path": "status.json",
+      "sha256": "e3e4cb8935efb738bd34457d977bc5b7b2ea4e28e72a68e68ee4cf7b7e19048e"
+    },
+    {
+      "path": "verification/tests.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "verification/tests.log",
+      "sha256": "20fb9e5f5a0d875edcc7b178a5d49e4fca5f78391788ef7a2c6b809f633064ab"
+    }
+  ],
+  "frozenUtc": "2026-11-30T01:02:37.573537+00:00",
+  "kind": "verification-evidence-freeze",
+  "sourceRunId": "6b1775f0b907cdecb24a7d5911a43bc08a747cdb16e93b3ac0020b9d9853a53d",
+  "workspace": "docs/evidence/_run/add-second-language-repositories"
+}
