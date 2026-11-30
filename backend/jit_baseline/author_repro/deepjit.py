@@ -180,6 +180,15 @@ def _load_source_data(path):
     return value
 
 
+def _model_identity(mode, model_path):
+    """Distinguish the released author weights from a locally trained checkpoint."""
+    if mode == "evaluate" and model_path is None:
+        return "author-protocol", "author pretrained state dict"
+    if mode == "evaluate":
+        return "local-checkpoint", "locally trained author architecture checkpoint"
+    return "real-smoke", "locally trained author architecture"
+
+
 def run_deepjit(*, mode="evaluate", output=None, seed=42, max_train=None,
                 epochs=25, learning_rate_source="author-code", batch_size=64,
                 data_dir=None, model_path=None, argv=None) -> dict:
@@ -223,7 +232,7 @@ def run_deepjit(*, mode="evaluate", output=None, seed=42, max_train=None,
     }
     run = new_run(
         "deepjit", version="deepjit-author-code-v1",
-        fidelity=("author-protocol" if mode == "evaluate" else "real-smoke"),
+        fidelity=_model_identity(mode, model_path)[0],
         material_hashes=material_hashes, config=config,
         split={"kind": "author-openstack-test" if mode == "evaluate"
                else "author-openstack-train-subset"},
@@ -233,7 +242,8 @@ def run_deepjit(*, mode="evaluate", output=None, seed=42, max_train=None,
         if mode == "evaluate":
             state = torch.load(model_file, map_location=device, weights_only=True)
             model.load_state_dict(state)
-            append_log(run, f"Loaded author state dict from {model_file.name}")
+            append_log(run, f"Loaded {'author' if model_path is None else 'local'} "
+                            f"state dict from {model_file.name}")
         else:
             counts = np.bincount(prepared["labels"].astype(int), minlength=2)
             if min(counts) < batch_size // 2:
@@ -279,13 +289,14 @@ def run_deepjit(*, mode="evaluate", output=None, seed=42, max_train=None,
             "schema": "author-deepjit-metrics-v1",
             "mode": mode,
             "source": "author Zenodo 3965246 OpenStack",
-            "model": "author pretrained state dict" if mode == "evaluate"
-                     else "locally trained author architecture",
+            "model": _model_identity(mode, model_path)[1],
             "metrics": metrics,
             "limitations": [
                 "OpenStack author data stores changed code strings but not per-commit epochs/LOC for all metrics.",
                 "Popt and Recall@20%LOC are undefined when no whole-commit work cost is available.",
-                "The evaluate mode is a model/data inference reproduction, not a fresh 25-epoch training rerun.",
+                ("The evaluate mode is a model/data inference reproduction, not a fresh 25-epoch training rerun."
+                 if model_path is None else
+                 "The checkpoint is a local training result scored on the author test table, not the author-released model."),
             ],
         })
         run.set(modelFile=str(model_file), predictionCount=len(rows))

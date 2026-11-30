@@ -7,7 +7,7 @@ import pytest
 
 from jit_baseline import schemas
 from jit_baseline.author_repro.catalog import verify_material
-from jit_baseline.author_repro.deepjit import prepare_deepjit_data
+from jit_baseline.author_repro.deepjit import _model_identity, prepare_deepjit_data
 from jit_baseline.author_repro.jitline import preprocess_code_line
 from jit_baseline.author_repro.kamei import _under_sample
 from jit_baseline.author_repro.line_identity import map_author_lines
@@ -83,6 +83,14 @@ def test_deepjit_padding_truncates_lowercases_and_pads():
     assert prepared["message"][0].tolist() == [1, 0, 0]
     assert prepared["code"][0][0].tolist() == [2, 2, 2, 2]
     assert prepared["code"][0][1].tolist() == [0, 0, 0, 0]
+
+
+def test_deepjit_identity_separates_author_weights_from_local_checkpoint():
+    assert _model_identity("evaluate", None) == (
+        "author-protocol", "author pretrained state dict")
+    assert _model_identity("evaluate", "model.pt") == (
+        "local-checkpoint", "locally trained author architecture checkpoint")
+    assert _model_identity("train", None)[0] == "real-smoke"
 
 
 def test_under_sample_is_balanced_and_deterministic():
