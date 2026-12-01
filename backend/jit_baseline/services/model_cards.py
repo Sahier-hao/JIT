@@ -168,7 +168,8 @@ class ModelCardService:
                 raise
             return {
                 "available": False,
-                "reason": str(exc),
+                "reason": ("当前试用模型尚无登记的正式评价卡。" if identity.get('releaseState') == 'trial'
+                           else str(exc)),
                 "error": {"code": exc.code},
                 "modelId": identity["modelId"],
                 "name": identity.get("name") or identity["modelId"],
@@ -176,7 +177,7 @@ class ModelCardService:
                 "featureSchemaVersion": identity.get("featureSchemaVersion"),
                 "enabled": identity.get("enabled"),
                 "isDefault": identity.get("isDefault"),
-                "limitations": [],
+                "limitations": identity.get('limitations') or [],
             }
 
         summary = snapshot.summary

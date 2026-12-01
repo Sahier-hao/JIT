@@ -3,7 +3,7 @@
 ## 实施顺序
 
 - [x] A：JITLine 读取固定 Git 提交，在 Java PR 生成并保存试用结果，核对离线数值及从空缓存重开的结果。
-- [ ] B：复用模型、数据、训练与登记流程，验证 DeepJIT、JIT-Fine、JIT-Smart 的已有产物与新输入。
+- [x] B：复用模型、数据、训练与登记流程，验证 DeepJIT、JIT-Fine、JIT-Smart 的已有产物与新输入。
 - [ ] C：核对手动、自动、批量、分支与多版本审查的模型身份、权限和失败恢复。
 - [ ] D：按语言和任务核验发布效果、CLI 与 VS Code 消费、测试部署和回滚。
 
@@ -17,5 +17,8 @@
 ## 验收记录
 
 - [JITLine Java 试用](../evidence/add-jitline-live-review/README.md)记录 #1892 冷启动、模型摘要、审核行锚、账户和历史结果。
+- A 分支 `feat/jitline-live-review`，提交 `88e704ec6517a963ddd9bbd36d6d8409a8ed3eb5`，已创建 [PR #107](https://github.com/Sahier-hao/JIT/pull/107)。
+- [四个登记试用模型与仓库训练](../evidence/add-registered-research-pr-trials/README.md)汇总 B 的运行和浏览器证据。B 分支 `feat/registered-research-pr-trials` 从 A 提交开始。
 - B 阶段已在 Apache Commons Lang 的完整 Git 历史上走通普通用户 API。数据构建 `d3351b7a-4ea4-410d-bef8-8ec48bd928a9` 保留 2,372/2,498 个样本，97 个 SZZ 正例。逻辑回归和决策树两项训练均成功，登记逻辑回归 `e4613bed-9114-4a6d-bd05-ff1ba303e9da`，分支分析 `1acb3c05-8cea-444e-a435-64e5821a0514` 使用该模型完成。第二个账号不能读数据任务与训练，也不能选择该个人模型。验收用公开仓库的本地副本和隔离 API，训练页面闭环尚待单独核对。
-- 同一真实提交 `4639a959443d74e9d8f797595280d5dfb124394c` 的 CPU 探针已运行。DeepJIT 25 epoch 消息版输出 0.2362。JIT-Fine 试跑产物输出 0.4631，89 条非空新增行中 7 条注意力可完整定位。JIT-Smart 试跑产物输出 0.6091，98 条增删行有行分，CodeBERT 提交序列截断 1,228 个词元。两个 CodeBERT 版本使用固定训练集缩放，尚待用户入口、产物登记和效果验收。
+- 同一真实提交 `4639a959443d74e9d8f797595280d5dfb124394c` 在四个试用登记版本及独立 CPU 探针上完成。两个 CodeBERT 版本使用固定训练集缩放。效果发布仍需独立测试仓库。
+- 本机目录库的一致性副本从 45 升至 46。模型、作业、快照、用户记录数逐项一致，`integrity_check` 为 `ok`，迁移自动生成可读的 45 版备份。

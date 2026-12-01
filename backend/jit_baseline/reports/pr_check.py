@@ -188,7 +188,8 @@ def markdown_report(report):
         lines += ['', '## 已保存的模型行级排序', '',
                   f"{model['name']} · 权重 `{model['sha256']}` · 解释 `{model_evidence['explanation']['kind']}`", '']
         for commit in model_evidence['commits']:
-            candidates = sorted(commit['lines'], key=lambda row: (-row['score'], row['path'], row['line']))
+            candidates = sorted((row for row in commit['lines'] if row['score'] is not None),
+                                key=lambda row: (-row['score'], row['path'], row['line']))
             mapped = sum(row['headLine'] is not None for row in candidates)
             lines.append(f"- `{commit['commitId']}` · {mapped}/{len(candidates)} 行可定位到目标侧")
             for row in candidates[:10]:

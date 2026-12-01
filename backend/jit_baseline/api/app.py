@@ -503,7 +503,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def repository_models(request: Request):
         # Public selection metadata only: no training evidence, paths or verification reports.
         from ..users import current_admin, current_user
-        from ..ml.catalog import JITLINE_SCHEMA
+        from ..ml.catalog import PR_TRIAL_SCHEMAS
         from ..sync import SCORING_SCHEMAS
         viewer = current_user(request)
         admin_view = current_admin(request) is not None
@@ -520,7 +520,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                 mine=bool(viewer and item.get('ownerUserId') == viewer),
                                 shared=bool(item.get('shared')),
                                 prPredictionSupported=item['enabled'] and item['state'] == 'ready' and
-                                item['featureSchemaVersion'] in (*SCORING_SCHEMAS, JITLINE_SCHEMA),
+                                item['featureSchemaVersion'] in (*SCORING_SCHEMAS, *PR_TRIAL_SCHEMAS),
                                 repositoryPredictionSupported=item['enabled'] and item['state'] == 'ready' and item['featureSchemaVersion'] in
                                 SCORING_SCHEMAS) for item in selected]}
 

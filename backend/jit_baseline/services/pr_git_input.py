@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import os
 import re
 import tempfile
 from contextlib import contextmanager
@@ -63,8 +64,19 @@ def fixed_repository(snapshot):
     base_url = _github_url(snapshot.get("baseRepository"))
     head_repository = snapshot.get("headRepository")
     head_url = _github_url(head_repository) if head_repository else None
-    root = collect._cache_root()
+    root = collect._cache_root().resolve() / 'pr-snapshots'
     root.mkdir(parents=True, exist_ok=True)
+    key = collect._cache_key(f'{base_url}:{base}:{head}')
+    target = root / f'{key}.git'
+
+    def pinned(path):
+        return path.is_dir() and not path.is_symlink() and all(
+            collect._cache_has(path, commit) for commit in (base, head))
+
+    if collect._cache_enabled() and pinned(target):
+        os.utime(target, None)
+        yield target
+        return
     with tempfile.TemporaryDirectory(prefix="fixed-pr-", dir=root) as working:
         repo = Path(working)
         collect._run(repo, ["init", "--bare", "--quiet", "."])
@@ -76,6 +88,15 @@ def fixed_repository(snapshot):
                 _fetch(repo, head_url, f"{head}:refs/jit/head")
         if not all(collect._cache_has(repo, commit) for commit in (base, head)):
             raise BaselineError("PR_SOURCE_UNAVAILABLE", "无法获取固定 head，请刷新 PR 后重试")
+        if collect._cache_enabled() and not target.exists():
+            try:
+                os.replace(repo, target)
+            except OSError:
+                if not pinned(target):
+                    raise
+            yield target
+            collect._cache_evict(root)
+            return
         yield repo
 
 

@@ -13,6 +13,7 @@ export interface AdminModel {
   shared: boolean
   featureSchemaVersion: string
   repositorySchemaCompatible?: boolean
+  prTrial?: boolean
   validationMessage?: string
   runId: string
   artifactRunId: string
@@ -146,6 +147,7 @@ function registeredModels(catalog: Row): AdminModel[] {
         shared: value.shared === true,
         featureSchemaVersion: text(value.featureSchemaVersion),
         repositorySchemaCompatible: typeof value.repositorySchemaCompatible === 'boolean' ? value.repositorySchemaCompatible : undefined,
+        prTrial: value.releaseState === 'trial',
         validationMessage: value.error == null ? undefined : textOrNull(record(value.error).message) ?? undefined,
         runId: typeof value.runId === 'string' ? value.runId : '',
         artifactRunId: typeof value.artifactRunId === 'string' ? value.artifactRunId : '',
@@ -183,7 +185,8 @@ export async function fetchAdminModel(modelId: string, signal?: AbortSignal): Pr
     ownerUserId: textOrNull(body.ownerUserId),
     trainingSeconds: typeof body.trainingSeconds === 'number' ? finiteNumber(body.trainingSeconds) : null,
     metricSet: textOrNull(body.metricSet),
-    threshold: finiteNumber(body.threshold),
+    threshold: body.threshold == null ? undefined : finiteNumber(body.threshold),
+    prTrial: body.releaseState === 'trial',
     source: record(body.source),
     split: record(body.split),
     limitations: textList(body.limitations),
