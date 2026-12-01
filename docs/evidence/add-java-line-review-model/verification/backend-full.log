@@ -1,0 +1,440 @@
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+.............EE......................................................... [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+................................FF.FF................................... [ 53%]
+........................................................................ [ 58%]
+........................................................................ [ 64%]
+........................................................................ [ 70%]
+........................................................................ [ 76%]
+.......................................................................F [ 82%]
+........F............................................................... [ 88%]
+........................................................................ [ 94%]
+......................................................................   [100%]
+=================================== ERRORS ====================================
+_ ERROR at setup of test_repository_collection_reaches_prediction_with_explanation _
+
+tmp_path = WindowsPath('D:/tmp/pytest-jit-full/test_repository_collection_rea0')
+settings = {'directory': WindowsPath('D:/tmp/pytest-jit-full/real-test-fixture8/run'), 'database': WindowsPath('D:/tmp/pytest-jit...a0/catalog.sqlite3'), 'artifact_root': WindowsPath('D:/tmp/pytest-jit-full/test_repository_collection_rea0/artifacts')}
+
+    @pytest.fixture
+    def chain(tmp_path, settings):  # noqa: F811
+        from jit_baseline import collect, datasets, store
+        from jit_baseline.api import create_app
+        from jit_baseline.artifacts import build_run
+    
+        repo = _make_repo(tmp_path / "repo")
+        _commit(repo, "add module", {"pkg/a.py": LINES}, "2024-01-01T00:00:00+00:00")
+        _commit(repo, "add helper", {"pkg/b.py": "helper\n" * 30}, "2024-01-02T00:00:00+00:00")
+        _commit(repo, "fix: adjust module", {"pkg/a.py": "line 0 fixed\n" + LINES.split("\n", 1)[1]},
+                "2024-01-03T00:00:00+00:00")
+        _commit(repo, "add docs", {"README.md": "docs\n"}, "2024-01-04T00:00:00+00:00")
+        _commit(repo, "extend helper", {"pkg/b.py": "helper\n" * 40}, "2024-01-05T00:00:00+00:00")
+        _commit(repo, "fix: repair helper", {"pkg/b.py": "helper\n" * 39 + "fixed\n"},
+                "2024-01-06T00:00:00+00:00")
+        _commit(repo, "add util", {"pkg/c.py": "util\n" * 20}, "2024-01-07T10:00:00+00:00")
+        _commit(repo, "fix: repair util", {"pkg/c.py": "util\n" * 19 + "fixed\n"},
+                "2024-01-07T11:00:00+00:00")
+    
+        datasets_root = tmp_path / "datasets"
+        collected = collect.collect_repository(
+            repo, since=SINCE, until=UNTIL, output=tmp_path / "kamei14.csv",
+            dataset="e2e-sample", register=True, root=datasets_root)
+        assert collected["records"] == 8, collected
+        assert collected["collection"]["szz"]["labeledCommits"] == 3, collected["collection"]
+    
+        rows = _six_field_rows(tmp_path / "kamei14.csv")
+        six = tmp_path / "six.csv"
+        with six.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle, lineterminator="\n")
+            writer.writerow(SIX_COLUMNS)
+            writer.writerows(rows)
+    
+        registered = datasets.register(
+            six, schema="openstack-six-v1", dataset="e2e", root=datasets_root,
+            cohort=collect.cohort(SINCE, UNTIL))
+        manifest_path = datasets_root / "e2e" / (registered["version"] + ".json")
+>       run = build_run(tmp_path / "source", settings["artifact_root"] / "e2e",
+                        dataset_manifest=manifest_path)
+
+tests\test_end_to_end.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+jit_baseline\ml\artifacts.py:483: in build_run
+    split, boundaries, split_policy = split_records(trainable, split_preset)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+records = [{'id': '6f33c67f8419821932b10d64a48eff6c5fdbf0ae', 'time': '2024-01-01T00:00:00Z', 'epoch': 1704067200, 'sourceRow': ...e4aa47190b7dd85cd70c0bb815c01d78c6a16', 'time': '2024-01-06T00:00:00Z', 'epoch': 1704499200, 'sourceRow': 7, ...}, ...]
+preset = 'temporal-70-15-15', require_classes = True
+
+    def split_records(records, preset=None, *, require_classes=True):
+        """Split unique records by sorted timestamp groups without crossing a boundary."""
+        preset = resolve_preset(preset)
+        if not records or len({record["id"] for record in records}) != len(records):
+            raise BaselineError("SPLIT_INVALID", "分区为空或提交身份重复")
+        if any(not isinstance(record["epoch"], int) or isinstance(record["epoch"], bool)
+               for record in records):
+            raise BaselineError("SPLIT_INVALID", "分区时间无效")
+        ordered = sorted(records, key=lambda record: (record["epoch"], record["id"]))
+        times = sorted({record["epoch"] for record in ordered})
+        if len(times) < 3:
+            raise BaselineError("SPLIT_INVALID", "时间组不足，不能形成三个非空分区")
+        ratios = preset_view(preset)["ratios"]
+        first = math.floor(ratios["train"] / 100 * len(times))
+        second = math.floor((ratios["train"] + ratios["validation"]) / 100 * len(times))
+        if first <= 0 or second <= first or second >= len(times):
+            raise BaselineError("SPLIT_INVALID", "时间组不足以按所选预设形成三个非空分区")
+        boundaries = [times[first], times[second]]
+        split = {name: [] for name in PARTITIONS}
+        for record in ordered:
+            partition = ("train" if record["epoch"] < boundaries[0]
+                         else "validation" if record["epoch"] < boundaries[1]
+                         else "test")
+            split[partition].append(record)
+        if any(not part for part in split.values()):
+            raise BaselineError("SPLIT_INVALID", "时间分区包含空集合")
+        if require_classes and any({record["label"] for record in split[name]} != {0, 1}
+                                   for name in PARTITIONS):
+>           raise BaselineError("SPLIT_INVALID", "训练集、验证集或测试集只有一类标签")
+E           jit_baseline.core.errors.BaselineError: 训练集、验证集或测试集只有一类标签
+
+jit_baseline\ml\splits.py:162: BaselineError
+___ ERROR at setup of test_unknown_dataset_version_is_404_without_fallback ____
+
+tmp_path = WindowsPath('D:/tmp/pytest-jit-full/test_unknown_dataset_version_i0')
+settings = {'directory': WindowsPath('D:/tmp/pytest-jit-full/real-test-fixture8/run'), 'database': WindowsPath('D:/tmp/pytest-jit...i0/catalog.sqlite3'), 'artifact_root': WindowsPath('D:/tmp/pytest-jit-full/test_unknown_dataset_version_i0/artifacts')}
+
+    @pytest.fixture
+    def chain(tmp_path, settings):  # noqa: F811
+        from jit_baseline import collect, datasets, store
+        from jit_baseline.api import create_app
+        from jit_baseline.artifacts import build_run
+    
+        repo = _make_repo(tmp_path / "repo")
+        _commit(repo, "add module", {"pkg/a.py": LINES}, "2024-01-01T00:00:00+00:00")
+        _commit(repo, "add helper", {"pkg/b.py": "helper\n" * 30}, "2024-01-02T00:00:00+00:00")
+        _commit(repo, "fix: adjust module", {"pkg/a.py": "line 0 fixed\n" + LINES.split("\n", 1)[1]},
+                "2024-01-03T00:00:00+00:00")
+        _commit(repo, "add docs", {"README.md": "docs\n"}, "2024-01-04T00:00:00+00:00")
+        _commit(repo, "extend helper", {"pkg/b.py": "helper\n" * 40}, "2024-01-05T00:00:00+00:00")
+        _commit(repo, "fix: repair helper", {"pkg/b.py": "helper\n" * 39 + "fixed\n"},
+                "2024-01-06T00:00:00+00:00")
+        _commit(repo, "add util", {"pkg/c.py": "util\n" * 20}, "2024-01-07T10:00:00+00:00")
+        _commit(repo, "fix: repair util", {"pkg/c.py": "util\n" * 19 + "fixed\n"},
+                "2024-01-07T11:00:00+00:00")
+    
+        datasets_root = tmp_path / "datasets"
+        collected = collect.collect_repository(
+            repo, since=SINCE, until=UNTIL, output=tmp_path / "kamei14.csv",
+            dataset="e2e-sample", register=True, root=datasets_root)
+        assert collected["records"] == 8, collected
+        assert collected["collection"]["szz"]["labeledCommits"] == 3, collected["collection"]
+    
+        rows = _six_field_rows(tmp_path / "kamei14.csv")
+        six = tmp_path / "six.csv"
+        with six.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle, lineterminator="\n")
+            writer.writerow(SIX_COLUMNS)
+            writer.writerows(rows)
+    
+        registered = datasets.register(
+            six, schema="openstack-six-v1", dataset="e2e", root=datasets_root,
+            cohort=collect.cohort(SINCE, UNTIL))
+        manifest_path = datasets_root / "e2e" / (registered["version"] + ".json")
+>       run = build_run(tmp_path / "source", settings["artifact_root"] / "e2e",
+                        dataset_manifest=manifest_path)
+
+tests\test_end_to_end.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+jit_baseline\ml\artifacts.py:483: in build_run
+    split, boundaries, split_policy = split_records(trainable, split_preset)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+records = [{'id': '6f33c67f8419821932b10d64a48eff6c5fdbf0ae', 'time': '2024-01-01T00:00:00Z', 'epoch': 1704067200, 'sourceRow': ...e4aa47190b7dd85cd70c0bb815c01d78c6a16', 'time': '2024-01-06T00:00:00Z', 'epoch': 1704499200, 'sourceRow': 7, ...}, ...]
+preset = 'temporal-70-15-15', require_classes = True
+
+    def split_records(records, preset=None, *, require_classes=True):
+        """Split unique records by sorted timestamp groups without crossing a boundary."""
+        preset = resolve_preset(preset)
+        if not records or len({record["id"] for record in records}) != len(records):
+            raise BaselineError("SPLIT_INVALID", "分区为空或提交身份重复")
+        if any(not isinstance(record["epoch"], int) or isinstance(record["epoch"], bool)
+               for record in records):
+            raise BaselineError("SPLIT_INVALID", "分区时间无效")
+        ordered = sorted(records, key=lambda record: (record["epoch"], record["id"]))
+        times = sorted({record["epoch"] for record in ordered})
+        if len(times) < 3:
+            raise BaselineError("SPLIT_INVALID", "时间组不足，不能形成三个非空分区")
+        ratios = preset_view(preset)["ratios"]
+        first = math.floor(ratios["train"] / 100 * len(times))
+        second = math.floor((ratios["train"] + ratios["validation"]) / 100 * len(times))
+        if first <= 0 or second <= first or second >= len(times):
+            raise BaselineError("SPLIT_INVALID", "时间组不足以按所选预设形成三个非空分区")
+        boundaries = [times[first], times[second]]
+        split = {name: [] for name in PARTITIONS}
+        for record in ordered:
+            partition = ("train" if record["epoch"] < boundaries[0]
+                         else "validation" if record["epoch"] < boundaries[1]
+                         else "test")
+            split[partition].append(record)
+        if any(not part for part in split.values()):
+            raise BaselineError("SPLIT_INVALID", "时间分区包含空集合")
+        if require_classes and any({record["label"] for record in split[name]} != {0, 1}
+                                   for name in PARTITIONS):
+>           raise BaselineError("SPLIT_INVALID", "训练集、验证集或测试集只有一类标签")
+E           jit_baseline.core.errors.BaselineError: 训练集、验证集或测试集只有一类标签
+
+jit_baseline\ml\splits.py:162: BaselineError
+================================== FAILURES ===================================
+_______ test_load_projects_supports_current_v2_and_filters_before_split _______
+
+tmp_path = WindowsPath('D:/tmp/pytest-jit-full/test_load_projects_supports_cu0')
+
+    def test_load_projects_supports_current_v2_and_filters_before_split(tmp_path):
+        from jit_baseline.multi_project import load_projects
+    
+        paths = [
+            write_project(
+                tmp_path, name, schema="kamei14-git-v2",
+            )
+            for name in ("commons-lang", "vue-core", "redis", "scikit-learn")
+        ]
+        projects = load_projects(paths)
+        assert all(project["manifest"]["schemaName"] == "kamei14-git-v2"
+                   for project in projects)
+>       assert all(project["maturity"]["effectivePolicy"] == "mature-only"
+                   for project in projects)
+
+tests\test_multi_project.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = <list_iterator object at 0x000002517F979B40>
+
+>   assert all(project["maturity"]["effectivePolicy"] == "mature-only"
+               ^^^^^^^^^^^^^^^^^^^
+               for project in projects)
+E   KeyError: 'maturity'
+
+tests\test_multi_project.py:158: KeyError
+__________ test_run_multi_project_uses_each_protocol_training_cohort __________
+
+tmp_path = WindowsPath('D:/tmp/pytest-jit-full/test_run_multi_project_uses_ea0')
+project_paths = [WindowsPath('D:/tmp/pytest-jit-full/test_run_multi_project_uses_ea0/commons-lang.json'), WindowsPath('D:/tmp/pytest-j...project_uses_ea0/redis.json'), WindowsPath('D:/tmp/pytest-jit-full/test_run_multi_project_uses_ea0/scikit-learn.json')]
+
+    def test_run_multi_project_uses_each_protocol_training_cohort(tmp_path, project_paths):
+        from jit_baseline.multi_project import PROTOCOLS, run_multi_project
+    
+        calls, fitter, predictor, evaluator = fake_runtime()
+        output = tmp_path / "report.json"
+        report = run_multi_project(
+            project_paths, output, methods=["logistic-regression-l2-v1"],
+            fitter=fitter, predictor=predictor, evaluator=evaluator)
+    
+        assert set(report["results"]["logistic-regression-l2-v1"]) == set(PROTOCOLS)
+>       assert len(calls) == 13, report["failures"]
+E       AssertionError: [{'status': 'failed', 'stage': 'split', 'code': 'SPLIT_INVALID', 'message': '训练集、验证集或测试集只有一类标签', ...}, {'status': 'fai...一类标签', ...}, {'status': 'failed', 'stage': 'split', 'code': 'SPLIT_INVALID', 'message': '训练集、验证集或测试集只有一类标签', ...}, ...]
+E       assert 0 == 13
+E        +  where 0 = len([])
+
+tests\test_multi_project.py:174: AssertionError
+_____________ test_failure_isolation_records_target_and_continues _____________
+
+tmp_path = WindowsPath('D:/tmp/pytest-jit-full/test_failure_isolation_records0')
+project_paths = [WindowsPath('D:/tmp/pytest-jit-full/test_failure_isolation_records0/commons-lang.json'), WindowsPath('D:/tmp/pytest-j...olation_records0/redis.json'), WindowsPath('D:/tmp/pytest-jit-full/test_failure_isolation_records0/scikit-learn.json')]
+
+    def test_failure_isolation_records_target_and_continues(tmp_path, project_paths):
+        from jit_baseline.multi_project import run_multi_project
+    
+        _, fitter, predictor, _ = fake_runtime()
+    
+        def evaluator(records, risks, metric_set):
+            if records[0]["project"] == "redis":
+                from jit_baseline.data import BaselineError
+                raise BaselineError("EVALUATION_INVALID", "注入评价失败")
+            return {"averagePrecision": {"value": 0.4, "reason": None}}
+    
+        report = run_multi_project(
+            project_paths, tmp_path / "report.json", methods=["decision-tree-v1"],
+            fitter=fitter, predictor=predictor, evaluator=evaluator)
+        failures = [item for item in report["failures"] if item["project"] == "redis"]
+        assert failures
+        assert all(item["status"] == "failed" and item["stage"] for item in failures)
+        completed = report["results"]["decision-tree-v1"]["local"]["targets"]
+>       assert {item["project"] for item in completed} == {
+            "commons-lang", "vue-core", "scikit-learn"
+        }
+E       AssertionError: assert set() == {'commons-lan...', 'vue-core'}
+E         
+E         Extra items in the right set:
+E         'commons-lang'
+E         'scikit-learn'
+E         'vue-core'
+E         Use -v to get more diff
+
+tests\test_multi_project.py:236: AssertionError
+___________ test_project_split_failure_keeps_other_projects_running ___________
+
+tmp_path = WindowsPath('D:/tmp/pytest-jit-full/test_project_split_failure_kee0')
+project_paths = [WindowsPath('D:/tmp/pytest-jit-full/test_project_split_failure_kee0/commons-lang.json'), WindowsPath('D:/tmp/pytest-j...lit_failure_kee0/redis.json'), WindowsPath('D:/tmp/pytest-jit-full/test_project_split_failure_kee0/scikit-learn.json')]
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002518F446660>
+
+    def test_project_split_failure_keeps_other_projects_running(tmp_path, project_paths, monkeypatch):
+        from jit_baseline import multi_project
+    
+        projects = multi_project.load_projects(project_paths)
+        projects[-1]["split"] = None
+        projects[-1]["failure"] = {
+            "status": "failed", "stage": "split", "code": "SPLIT_INVALID",
+            "message": "注入切分失败", "method": None, "protocol": None,
+            "project": projects[-1]["name"],
+        }
+        monkeypatch.setattr(multi_project, "load_projects", lambda _: projects)
+        calls, fitter, predictor, evaluator = fake_runtime()
+        report = multi_project.run_multi_project(
+            [], tmp_path / "report.json", methods=["logistic-regression-l2-v1"],
+            fitter=fitter, predictor=predictor, evaluator=evaluator)
+        assert report["status"] == "complete-with-failures"
+>       assert {item["project"] for item in report["results"]["logistic-regression-l2-v1"]["local"]["targets"]} == {
+            "commons-lang", "vue-core", "redis"
+        }
+E       AssertionError: assert set() == {'commons-lan...', 'vue-core'}
+E         
+E         Extra items in the right set:
+E         'redis'
+E         'commons-lang'
+E         'vue-core'
+E         Use -v to get more diff
+
+tests\test_multi_project.py:258: AssertionError
+___ test_split_records_boundary_keeps_same_timestamp_group_in_one_partition ___
+
+    def test_split_records_boundary_keeps_same_timestamp_group_in_one_partition():
+        """边界路径：同一时间戳的多条提交必须整组进入同一分区，避免数据泄漏。"""
+        records = [
+            {"id": "a" * 40, "epoch": 100, "time": "2020-01-01T00:00:00Z", "label": 1},
+            {"id": "b" * 40, "epoch": 200, "time": "2020-01-02T00:00:00Z", "label": 0},
+            {"id": "c" * 40, "epoch": 300, "time": "2020-01-03T00:00:00Z", "label": 1},
+            {"id": "d" * 40, "epoch": 300, "time": "2020-01-03T00:00:00Z", "label": 0},
+            {"id": "e" * 40, "epoch": 400, "time": "2020-01-04T00:00:00Z", "label": 0},
+            {"id": "f" * 40, "epoch": 500, "time": "2020-01-05T00:00:00Z", "label": 1},
+            {"id": "g" * 40, "epoch": 500, "time": "2020-01-05T00:00:00Z", "label": 0},
+        ]
+>       split, boundaries, _ = split_records(records, "temporal-60-20-20")
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_sprint2_unit_core.py:626: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+records = [{'id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'epoch': 100, 'time': '2020-01-01T00:00:00Z', 'label': 1}, {'id': ... 0}, {'id': 'ffffffffffffffffffffffffffffffffffffffff', 'epoch': 500, 'time': '2020-01-05T00:00:00Z', 'label': 1}, ...]
+preset = 'temporal-60-20-20', require_classes = True
+
+    def split_records(records, preset=None, *, require_classes=True):
+        """Split unique records by sorted timestamp groups without crossing a boundary."""
+        preset = resolve_preset(preset)
+        if not records or len({record["id"] for record in records}) != len(records):
+            raise BaselineError("SPLIT_INVALID", "分区为空或提交身份重复")
+        if any(not isinstance(record["epoch"], int) or isinstance(record["epoch"], bool)
+               for record in records):
+            raise BaselineError("SPLIT_INVALID", "分区时间无效")
+        ordered = sorted(records, key=lambda record: (record["epoch"], record["id"]))
+        times = sorted({record["epoch"] for record in ordered})
+        if len(times) < 3:
+            raise BaselineError("SPLIT_INVALID", "时间组不足，不能形成三个非空分区")
+        ratios = preset_view(preset)["ratios"]
+        first = math.floor(ratios["train"] / 100 * len(times))
+        second = math.floor((ratios["train"] + ratios["validation"]) / 100 * len(times))
+        if first <= 0 or second <= first or second >= len(times):
+            raise BaselineError("SPLIT_INVALID", "时间组不足以按所选预设形成三个非空分区")
+        boundaries = [times[first], times[second]]
+        split = {name: [] for name in PARTITIONS}
+        for record in ordered:
+            partition = ("train" if record["epoch"] < boundaries[0]
+                         else "validation" if record["epoch"] < boundaries[1]
+                         else "test")
+            split[partition].append(record)
+        if any(not part for part in split.values()):
+            raise BaselineError("SPLIT_INVALID", "时间分区包含空集合")
+        if require_classes and any({record["label"] for record in split[name]} != {0, 1}
+                                   for name in PARTITIONS):
+>           raise BaselineError("SPLIT_INVALID", "训练集、验证集或测试集只有一类标签")
+E           jit_baseline.core.errors.BaselineError: 训练集、验证集或测试集只有一类标签
+
+jit_baseline\ml\splits.py:162: BaselineError
+________________ test_preset_view_normal_returns_frozen_ratios ________________
+
+    def test_preset_view_normal_returns_frozen_ratios():
+        """正常路径：预设视图必须返回固定比例、时区和稳定标识。"""
+>       assert preset_view("temporal-80-10-10") == {
+            "id": "temporal-80-10-10",
+            "ratios": {"train": 80, "validation": 10, "test": 10},
+            "timezone": "UTC",
+        }
+E       AssertionError: assert {'kind': 'pre...ezone': 'UTC'} == {'id': 'tempo...ezone': 'UTC'}
+E         
+E         Omitting 3 identical items, use -vv to show
+E         Left contains 1 more item:
+E         {'kind': 'preset'}
+E         Use -v to get more diff
+
+tests\test_sprint2_unit_core.py:708: AssertionError
+============================== warnings summary ===============================
+tests/test_deep.py::test_adapter_fits_predicts_and_round_trips[ft-transformer-kwargs2]
+  D:\code\jit-defect-prediction\backend\jit_baseline\ml\deep.py:73: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+    self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=layers)
+
+tests/test_model_packages.py::test_archive_control_entries_are_rejected[duplicate]
+  C:\Python314\Lib\zipfile\__init__.py:1721: UserWarning: Duplicate name: 'models/000/model.joblib'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+tests/test_repository_explanation.py::test_method_catalog_excludes_linear_for_a_decision_tree_model
+  D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x00000251183D3040>: None
+  
+  Traceback (most recent call last):
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "C:\Python314\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+  
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+tests/test_repository_explanation.py::test_method_catalog_excludes_linear_for_a_decision_tree_model
+  D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x00000251183D2D40>: None
+  
+  Traceback (most recent call last):
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "C:\Python314\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+  
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+ERROR tests/test_end_to_end.py::test_repository_collection_reaches_prediction_with_explanation
+ERROR tests/test_end_to_end.py::test_unknown_dataset_version_is_404_without_fallback
+FAILED tests/test_multi_project.py::test_load_projects_supports_current_v2_and_filters_before_split
+FAILED tests/test_multi_project.py::test_run_multi_project_uses_each_protocol_training_cohort
+FAILED tests/test_multi_project.py::test_failure_isolation_records_target_and_continues
+FAILED tests/test_multi_project.py::test_project_split_failure_keeps_other_projects_running
+FAILED tests/test_sprint2_unit_core.py::test_split_records_boundary_keeps_same_timestamp_group_in_one_partition
+FAILED tests/test_sprint2_unit_core.py::test_preset_view_normal_returns_frozen_ratios
+6 failed, 1214 passed, 4 warnings, 2 errors in 652.25s (0:10:52)

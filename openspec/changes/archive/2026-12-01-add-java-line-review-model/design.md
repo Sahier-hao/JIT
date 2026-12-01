@@ -64,6 +64,12 @@ Java 试点需要同一条链路，但可用的作者方法产物都不满足请
 
 Java 模型只按研究预览交付。完整候选影子评估在 `commons-lang` 上进行，仓库与模型训练仓库相同，关系为 `training`，不计入未见仓库；当前可用 Java 仓库为 1 个，LLP-07 要求至少两个未见且样本充足的仓库，因此不宣称定位收益。JITLine/JIT-Smart/JIT-Fine 的既有真实运行保留原口径，不因本变更获得发布资格。
 
+### 6. 同批比较只并列，不合成排名
+
+提交级比较读取 `multilang-compare` 的真实运行，要求 `split.memberSha256`、测试记录数和测试正例数一致；本次证据覆盖 C、JavaScript、Python、TypeScript 的 Kamei 本地基线、DeepJIT 本地迁移和 JITLine 本地迁移，报告 AP、ROC-AUC、阈值 P/R/F1、Recall@20%LOC、Popt、IFA、混淆矩阵与运行标识，不计算综合分。
+
+行级比较先由 `author-line-identity` 在固定 revision 上对每个提交执行 `git show --unified=0`，按同一文件和归一化文本匹配新侧新增行；唯一匹配写真实 `gitLine`，重复文本记 `ambiguous`，缺失记 `unmatched`，不做相似度猜测。`author-line-score` 只保留映射成功的行，按 `(commit, path, line)` 去重；`author-line-compare` 只在完全相同的键交集上并列，并给出共同提交、共同行键、标签不一致数和完整覆盖。`apache/ant-ivy` 的 10 个作者测试提交得到：三方法共同 2 个提交、304 条行键、30 条正例；JITLine 与 JIT-Smart 共同 10 个提交、536 条行键、82 条正例。JIT-Smart 在这些小样本上排序指标较高，但来自 1 epoch CPU 小跑，不构成作者协议或首发依据。
+
 ## Risks / Trade-offs
 
 - 行内形态特征容量有限，可能偏向长行和特定语法；影子评估的 `Recall@1` 未稳定优于全部随机基线，页面必须继续标注研究排序。

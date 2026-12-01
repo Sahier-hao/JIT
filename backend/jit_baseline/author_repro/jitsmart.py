@@ -196,11 +196,15 @@ def _line_index(lines):
     return grouped
 
 
-def build_examples(split, tokenizer, *, limit=None, seed=42, test_project=None):
+def build_examples(split, tokenizer, *, limit=None, seed=42, test_project=None,
+                   commit_ids=None):
     changes, frame = load_jit_defect4j_split(split)
     features = _features(frame)
     lines = _line_index(jitsmart_line_labels(split))
     items = list(zip(changes[0], changes[1], changes[2], changes[3], strict=True))
+    if commit_ids:
+        wanted = {str(item) for item in commit_ids}
+        items = [item for item in items if str(item[0]) in wanted]
     if test_project:
         if split == "test":
             items = [item for item in items
@@ -334,7 +338,7 @@ def line_outputs(examples, line_probabilities):
 
 def run_jitsmart(*, output=None, seed=42, max_train=16, max_valid=8, max_test=16,
                  epochs=1, batch_size=1, learning_rate=1e-5, test_project=None,
-                 argv=None) -> dict:
+                 test_commits=None, argv=None) -> dict:
     seed_everything(seed)
     tokenizer, encoder = load_codebert()
     train, train_truncation = build_examples(
@@ -342,7 +346,8 @@ def run_jitsmart(*, output=None, seed=42, max_train=16, max_valid=8, max_test=16
     valid, valid_truncation = build_examples(
         "valid", tokenizer, limit=max_valid, seed=seed + 1, test_project=test_project)
     test, test_truncation = build_examples(
-        "test", tokenizer, limit=max_test, seed=seed + 2, test_project=test_project)
+        "test", tokenizer, limit=None if test_commits else max_test, seed=seed + 2,
+        test_project=test_project, commit_ids=test_commits)
     if not train or not test:
         raise BaselineError("AUTHOR_SAMPLE_INSUFFICIENT", "JIT-Smart 训练或测试样本为空")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -373,6 +378,7 @@ def run_jitsmart(*, output=None, seed=42, max_train=16, max_valid=8, max_test=16
         "device": str(device),
         "sampleLimits": {"train": max_train, "valid": max_valid, "test": max_test},
         "testProject": test_project,
+        "testCommitFilter": sorted(str(item) for item in test_commits) if test_commits else None,
         "splitKind": "cross-project" if test_project else "project-internal",
         "fullProtocol": False,
         "compatibility": [

@@ -15,7 +15,7 @@ from sklearn import preprocessing
 from ..errors import BaselineError
 from .catalog import verify_material
 from .common import finite_probability, seed_everything, write_json, write_jsonl
-from .data import (jitfine_line_labels, jitsmart_line_labels, load_jit_defect4j_split,
+from .data import (jitfine_line_labels, load_jit_defect4j_split,
                    material_path)
 from .metrics import commit_metrics, line_metrics
 from .runner import append_log, new_run
@@ -161,9 +161,12 @@ def _sample(items, limit, seed):
     return chosen
 
 
-def build_examples(split, tokenizer, *, limit=None, seed=42):
+def build_examples(split, tokenizer, *, limit=None, seed=42, commit_ids=None):
     changes, frame = load_jit_defect4j_split(split)
     items = list(zip(changes[0], changes[1], changes[2], changes[3], strict=True))
+    if commit_ids:
+        wanted = {str(item) for item in commit_ids}
+        items = [item for item in items if str(item[0]) in wanted]
     items = _sample(items, limit, seed)
     features = _features(frame)
     class Spec:
@@ -216,18 +219,13 @@ def predict_examples(model, examples, *, batch_size, device):
 
 def _line_labels_by_commit():
     frame = jitfine_line_labels()
-    path_frame = jitsmart_line_labels("test")
-    paths = {
-        (str(row["commit hash"]), int(row["idx"])): str(row["file"])
-        for _, row in path_frame.iterrows()
-    }
     result = {}
     for _, row in frame.iterrows():
         commit = str(row["commit_id"])
-        key = (commit, int(row["idx"]))
         result.setdefault(commit, []).append({
             "idx": int(row["idx"]),
-            "path": paths.get(key),
+            "path": None,
+            "pathReason": "author-table-has-no-file-column",
             "text": str(row["raw_changed_line"]),
             "modelText": str(row["changed_line"]),
             "label": int(row["label"]),
@@ -292,12 +290,14 @@ def localization_rows(examples, probabilities, attentions, tokenizer):
 
 
 def run_jitfine(*, output=None, seed=42, max_train=32, max_valid=16, max_test=32,
-                epochs=1, batch_size=2, learning_rate=1e-5, argv=None) -> dict:
+                epochs=1, batch_size=2, learning_rate=1e-5, test_commits=None,
+                argv=None) -> dict:
     seed_everything(seed)
     tokenizer, encoder = load_codebert()
     train = build_examples("train", tokenizer, limit=max_train, seed=seed)
     valid = build_examples("valid", tokenizer, limit=max_valid, seed=seed + 1)
-    test = build_examples("test", tokenizer, limit=max_test, seed=seed + 2)
+    test = build_examples("test", tokenizer, limit=None if test_commits else max_test,
+                          seed=seed + 2, commit_ids=test_commits)
     if not train or not test:
         raise BaselineError("AUTHOR_SAMPLE_INSUFFICIENT", "JIT-Fine 训练或测试样本为空")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -323,6 +323,7 @@ def run_jitfine(*, output=None, seed=42, max_train=32, max_valid=16, max_test=32
         "batchSize": batch_size,
         "device": str(device),
         "sampleLimits": {"train": max_train, "valid": max_valid, "test": max_test},
+        "testCommitFilter": sorted(str(item) for item in test_commits) if test_commits else None,
         "fullProtocol": False,
         "compatibility": "Modern PyTorch/Transformers API; method logic follows author concat model.",
         "hardwareBlocker": ({

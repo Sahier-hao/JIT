@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 
 import numpy as np
@@ -9,6 +10,7 @@ from jit_baseline.author_repro.catalog import verify_material
 from jit_baseline.author_repro.deepjit import prepare_deepjit_data
 from jit_baseline.author_repro.jitline import preprocess_code_line
 from jit_baseline.author_repro.kamei import _under_sample
+from jit_baseline.author_repro.line_identity import map_author_lines
 from jit_baseline.author_repro.metrics import line_metrics
 from jit_baseline.author_repro.runner import new_run
 from jit_baseline.errors import BaselineError
@@ -155,3 +157,59 @@ def test_author_cli_rejects_unknown_method():
             cli.main()
     finally:
         sys.argv = old
+
+
+def _fixture_repo(path):
+    subprocess.run(["git", "init", "-q", str(path)], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.email", "fixture@example.com"], check=True)
+    subprocess.run(["git", "-C", str(path), "config", "user.name", "Fixture"], check=True)
+    source = path / "Demo.java"
+    source.write_text(
+        "class Demo {\n"
+        "    int x = 1;\n"
+        "    int x = 1;\n"
+        "    void run() {\n"
+        "    }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    subprocess.run(["git", "-C", str(path), "add", "Demo.java"], check=True)
+    subprocess.run(["git", "-C", str(path), "commit", "-q", "-m", "add demo"], check=True)
+    return subprocess.run(
+        ["git", "-C", str(path), "rev-parse", "HEAD"],
+        check=True, capture_output=True, text=True, encoding="utf-8",
+    ).stdout.strip()
+
+
+def test_author_line_identity_matches_unique_text_and_rejects_guesses(tmp_path):
+    commit = _fixture_repo(tmp_path / "repo")
+    rows = [
+        {"commitId": commit, "project": "demo", "path": "Demo.java", "idx": 0,
+         "text": "class Demo {", "label": 0, "lineScore": 0.2},
+        {"commitId": commit, "project": "demo", "path": "Demo.java", "idx": 1,
+         "text": "int x = 1;", "label": 0, "lineScore": 0.3},
+        {"commitId": commit, "project": "demo", "path": "Demo.java", "idx": 2,
+         "text": "missing();", "label": 1, "lineScore": 0.9},
+    ]
+    mapped, summary = map_author_lines(rows, {"demo": tmp_path / "repo"})
+    assert [row["mappingStatus"] for row in mapped] == [
+        "matched", "ambiguous", "unmatched"]
+    assert mapped[0]["gitLine"] == 1
+    assert mapped[0]["side"] == "new"
+    assert mapped[1]["gitLine"] is None
+    assert mapped[1]["candidateGitLines"] == [2, 3]
+    assert mapped[2]["mappingReason"] == "text-not-in-added-side"
+    assert summary["matched"] == 1
+    assert summary["ambiguous"] == 1
+    assert summary["unmatched"] == 1
+    assert summary["coverage"] == pytest.approx(1 / 3)
+
+
+def test_author_line_identity_reports_missing_repository(tmp_path):
+    rows = [{"commitId": "a" * 40, "project": "demo", "path": "Demo.java",
+             "idx": 0, "text": "class Demo {", "label": 0, "lineScore": 0.2}]
+    mapped, summary = map_author_lines(rows, {})
+    assert mapped[0]["mappingStatus"] == "unmapped-project"
+    assert mapped[0]["gitLine"] is None
+    assert summary["unmappedProject"] == 1
+    assert summary["coverage"] == 0

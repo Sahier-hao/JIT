@@ -12,7 +12,7 @@ import random
 from pathlib import Path
 
 from .line_candidates import _generated_path
-from .line_preview import line_logit, load_model
+from .line_preview import line_logit, load_model, model_identity
 
 FORMAT = "line-shadow-evaluation-v1"
 RECALL_K = (1, 5, 10)
@@ -269,6 +269,8 @@ def evaluate_line_shadow(inputs, output, *, model_path=None):
     eligible = [entry for entry in applicable if entry["thresholdEligible"]]
     unseen = [entry for entry in eligible if entry["relationshipToModel"] == "unseen"]
     passed = [entry for entry in unseen if entry["comparison"]["betterOnEveryMetric"]]
+    identity = model_identity(model)
+    covered = "、".join(sorted(supported)) or "未声明语言"
     report = {
         "schema": FORMAT,
         "generatedAt": "2026-11-26",
@@ -292,6 +294,9 @@ def evaluate_line_shadow(inputs, output, *, model_path=None):
             ),
         },
         "model": {
+            "id": identity["id"],
+            "name": identity["name"],
+            "method": identity["method"],
             "artifactSha256": model.get("artifactSha256"),
             "trainRepos": (model.get("split") or {}).get("trainRepos") or [],
             "priorHoldout": (model.get("split") or {}).get("testRepo"),
@@ -314,8 +319,8 @@ def evaluate_line_shadow(inputs, output, *, model_path=None):
         },
         "limitations": [
             "标签是历史 SZZ 弱标签；未被标记的候选行仍是未观测，不是已证实无缺陷。",
-            "冻结模型只覆盖 JavaScript/TypeScript；Python 候选仓库不适用，不能通过换语言绕过模型边界。",
-            "axios 是冻结模型原实验的留出仓库，但未参与系数训练；express 相对该模型未参与训练或留出。两者都没有人工复核的新盲测标签。",
+            f"冻结模型只覆盖 {covered}；其他语言候选不适用，不能通过换语言绕过模型边界。",
+            "仓库与模型的关系逐项记为 training、prior-holdout 或 unseen；关系不改变同一固定候选总体和 SZZ 弱标签的限制。",
             "完整候选集是提交 diff 的新增/修改行，不是整个文件或 PR 的全部行；指标不能直接换算成审查节省。",
         ],
     }
