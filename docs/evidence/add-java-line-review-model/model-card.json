@@ -1,0 +1,88 @@
+{
+  "schema": "line-model-card-v1",
+  "id": "line-model-java-v1",
+  "name": "Java 行级研究模型",
+  "method": "linear-logodds-line-v1",
+  "artifact": "backend/research/line-model-java-v1.json",
+  "artifactSha256": "3fe3844ce9762926d8174c342d773f8c8f4dd5cdc9916ddba4a6b92113b459e7",
+  "languages": [
+    "java"
+  ],
+  "releaseStatus": "research-preview",
+  "registeredInModelCatalog": false,
+  "defaultModel": false,
+  "training": {
+    "input": "artifacts/line-training/java-commons-lang-same.jsonl",
+    "inputSha256": "756d077902517d5641e4988652f6219ac349e22e64acec49321755467cc2d609",
+    "samples": {
+      "total": 1296,
+      "train": 1093,
+      "test": 203,
+      "positives": 731,
+      "negatives": 565,
+      "trainPositives": 639,
+      "testPositives": 92
+    },
+    "split": {
+      "kind": "commit",
+      "testRepo": null,
+      "seed": 42,
+      "trainCommits": 105,
+      "testCommits": 27,
+      "trainRepos": [
+        "kamei14-git-v2-commons-lang"
+      ],
+      "testRepos": [
+        "kamei14-git-v2-commons-lang"
+      ]
+    },
+    "metrics": {
+      "rocAuc": 0.7600861731296514,
+      "prAuc": 0.7454192951711056,
+      "brier": 0.19736018523657314,
+      "threshold": 0.5,
+      "precision": 0.6875,
+      "recall": 0.5978260869565217,
+      "f1": 0.6395348837209303,
+      "trueNegative": 86,
+      "falsePositive": 25,
+      "falseNegative": 37,
+      "truePositive": 55
+    }
+  },
+  "holdout": {
+    "relation": "same-repository commit-grouped 20%",
+    "notUnseenRepository": true
+  },
+  "attribution": {
+    "kind": "log-odds",
+    "unit": "logit",
+    "features": [
+      "lineLength",
+      "indent",
+      "blank",
+      "comment",
+      "if",
+      "for",
+      "while",
+      "return",
+      "try",
+      "catch",
+      "assign",
+      "compare",
+      "call",
+      "member",
+      "index",
+      "identifier",
+      "digit"
+    ],
+    "languageFeature": "language:java"
+  },
+  "limits": [
+    "历史 SZZ 弱标签，正例不是人工确认的真值。",
+    "训练使用正负 1:1 同文件抽样，分数未做概率校准，不能解释为缺陷概率。",
+    "定位指标来自抽样列表，是上限代理，不代表完整文件或 PR 上的审查收益。",
+    "评估覆盖 java；语言特征只在 java 上拟合，其他语言使用零语言向量。",
+    "预览只做请求内打分，不写目录库、不登记模型、不参与项目分析。"
+  ]
+}

@@ -8,11 +8,12 @@ from fastapi.testclient import TestClient
 
 from jit_baseline.api_errors import RequestError, install_errors
 from jit_baseline.line_artifact import preview_digest
-from jit_baseline.line_preview import (MAX_LINES, install_research_routes,
+from jit_baseline.line_preview import (MAX_LINES, catalog, install_research_routes,
                                        line_logit, load_model, metadata, score_lines,
                                        score_patch_candidates)
 
 ARTIFACT = Path(__file__).resolve().parents[1] / "research" / "line-model-v1.json"
+JAVA_ARTIFACT = Path(__file__).resolve().parents[1] / "research" / "line-model-java-v1.json"
 
 
 def _app(path=ARTIFACT):
@@ -31,6 +32,47 @@ def test_committed_artifact_reports_training_and_holdout_evidence():
     assert result["metrics"]["prAuc"] > result["metrics"]["randomPrAuc"]
     assert len(result["artifactSha256"]) == 64
     assert result["caveats"] and result["limitations"]
+    assert result["identity"]["id"] == "line-model-v1"
+    assert result["attribution"]["kind"] == "log-odds"
+
+
+def test_java_metadata_selects_the_java_artifact_and_identity():
+    result = metadata(language="java")
+    assert result["available"] is True
+    assert result["languages"] == ["java"]
+    assert result["identity"]["id"] == "line-model-java-v1"
+    assert result["identity"]["languages"] == ["java"]
+    assert result["identity"]["artifactSha256"] == result["artifactSha256"]
+    assert result["model"]["positionFeatures"] is False
+    assert result["attribution"] == {
+        "kind": "log-odds",
+        "label": "行内特征 log-odds 贡献",
+        "unit": "logit",
+        "available": True,
+    }
+
+
+def test_java_scores_carry_model_identity_and_git_line_numbers():
+    result = score_lines(
+        "class A {\n  int f() { return compute(1, 2); }\n  void g() { if (x == null) return; }\n}\n",
+        "java",
+    )
+    assert result["language"] == "java"
+    assert result["model"]["id"] == "line-model-java-v1"
+    assert {row["line"] for row in result["lines"]} == {1, 2, 3, 4}
+    assert [row["score"] for row in result["lines"]] == sorted(
+        [row["score"] for row in result["lines"]], reverse=True)
+    assert all(0 <= row["score"] <= 1 for row in result["lines"])
+    assert all(len(row["contributions"]) <= 3 for row in result["lines"])
+
+
+def test_catalog_lists_available_research_models_without_registering():
+    result = catalog()
+    by_id = {item["id"]: item for item in result["models"]}
+    assert set(by_id) == {"line-model-v1", "line-model-java-v1"}
+    assert all(item["available"] for item in by_id.values())
+    assert by_id["line-model-java-v1"]["languages"] == ["java"]
+    assert all(item["status"] == "research-preview" for item in by_id.values())
 
 
 def test_scores_non_blank_lines_and_ranks_them():
@@ -171,6 +213,22 @@ def test_metadata_and_score_routes_use_shared_error_envelope():
         assert rejected.status_code == 422
         assert rejected.json()["error"]["code"] == "LINE_PREVIEW_LANGUAGE"
         assert rejected.json()["error"]["requestId"] == rejected.headers["X-Request-Id"]
+
+
+def test_java_research_routes_and_catalog():
+    with TestClient(_app(JAVA_ARTIFACT)) as client:
+        meta = client.get("/api/v1/research/line-model?language=java")
+        assert meta.status_code == 200
+        assert meta.json()["identity"]["id"] == "line-model-java-v1"
+        scored = client.post("/api/v1/research/line-model/score",
+                             json={"language": "java", "code": "int value = 1;\n"})
+        assert scored.status_code == 200
+        assert scored.json()["model"]["id"] == "line-model-java-v1"
+        assert scored.json()["attribution"]["kind"] == "log-odds"
+        catalog_response = client.get("/api/v1/research/line-models")
+        assert catalog_response.status_code == 200
+        ids = {item["id"] for item in catalog_response.json()["models"]}
+        assert ids == {"line-model-v1", "line-model-java-v1"}
 
 
 def test_artifact_is_self_contained_and_hash_verified():

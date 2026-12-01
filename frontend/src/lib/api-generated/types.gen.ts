@@ -551,6 +551,52 @@ export type LineEvidenceRow = {
     otherContribution: number;
 };
 
+export type LineEvidenceModel = {
+    id: string;
+    name: string;
+    shortName: string;
+    method: string;
+    version: string;
+    languages: Array<string>;
+    status: string;
+    evidence: string | null;
+    artifactSha256: string | null;
+    generatedAt: string | null;
+    training: {
+        repos: Array<string>;
+        commits: number | null;
+        samples: number | null;
+        positives: number | null;
+    };
+    holdout: {
+        repo: string | null;
+        repos: Array<string>;
+        commits: number | null;
+        samples: number | null;
+        positives: number | null;
+        kind: string | null;
+    };
+    metrics: {
+        rocAuc: number | null;
+        prAuc: number | null;
+        brier: number | null;
+        randomPrAuc: number | null;
+    };
+    localization: {
+        proxy: boolean;
+        top5: number | null;
+        recallAt20PercentLines: number | null;
+    };
+    limitations: Array<string>;
+};
+
+export type LineAttribution = {
+    kind: 'log-odds' | 'token' | 'attention' | 'line-score' | 'none';
+    label: string;
+    unit: string | null;
+    available: boolean;
+};
+
 export type LineReviewEvidence = {
     schema: 'line-review-evidence-v1';
     status: 'supported' | 'unsupported-language' | 'generated-or-skipped-path' | 'deleted' | 'patch-incomplete' | 'no-candidates' | 'content-unavailable' | 'source-unavailable' | 'model-unavailable';
@@ -562,7 +608,7 @@ export type LineReviewEvidence = {
     ref: string;
     path: string;
     side: 'head';
-    language: 'javascript' | 'typescript' | null;
+    language: 'javascript' | 'typescript' | 'java' | null;
     coverage: {
         patchComplete: boolean;
         status: string;
@@ -571,6 +617,8 @@ export type LineReviewEvidence = {
         skippedBlank: number | null;
         textSource: 'patch';
         usesFullFile: false;
+        gitLines: true;
+        supportedLanguages: Array<string>;
     };
     explanationMethod: 'linear-logodds-line-v1';
     explanationUnit: 'logit';
@@ -579,6 +627,8 @@ export type LineReviewEvidence = {
     intercept: number | null;
     lines: Array<LineEvidenceRow>;
     caveats: Array<string>;
+    model: LineEvidenceModel | null;
+    attribution: LineAttribution;
 };
 
 export type PrBatchAnalyzeRequest = {

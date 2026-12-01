@@ -1,0 +1,164 @@
+{
+  "schema": "line-preview-model-v1",
+  "generatedAt": "2026-12-01T10:05:40.723861+00:00",
+  "sourceReport": {
+    "name": "java-report.json",
+    "sha256": "e93a65968f6d7de8afa71dfacb3e87b5336041d01c2761574e169a11fa71abf9"
+  },
+  "inputs": [
+    {
+      "name": "java-commons-lang-same.jsonl",
+      "sha256": "756d077902517d5641e4988652f6219ac349e22e64acec49321755467cc2d609",
+      "rows": 1584,
+      "repos": [
+        "kamei14-git-v2-commons-lang"
+      ],
+      "languages": [
+        "java",
+        "other",
+        "yaml"
+      ],
+      "sampling": {
+        "schema": "line-szz-v1",
+        "datasetVersion": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30",
+        "positives": 792,
+        "negatives": 792,
+        "positiveCommits": 170,
+        "negativeCommits": 166,
+        "files": 89,
+        "contextLines": 2,
+        "seed": 42,
+        "negativesPerPositive": 1,
+        "negativeMode": "same-file",
+        "missingLines": 0,
+        "missingDiffs": 0,
+        "skippedFiles": 0,
+        "truncated": false,
+        "negativeShortfall": 0,
+        "negativeFallback": 0
+      }
+    }
+  ],
+  "split": {
+    "kind": "commit",
+    "testRepo": null,
+    "seed": 42,
+    "trainCommits": 105,
+    "testCommits": 27,
+    "trainRepos": [
+      "kamei14-git-v2-commons-lang"
+    ],
+    "testRepos": [
+      "kamei14-git-v2-commons-lang"
+    ]
+  },
+  "samples": {
+    "total": 1296,
+    "train": 1093,
+    "test": 203,
+    "positives": 731,
+    "negatives": 565,
+    "trainPositives": 639,
+    "testPositives": 92
+  },
+  "metrics": {
+    "rocAuc": 0.7600861731296514,
+    "prAuc": 0.7454192951711056,
+    "brier": 0.19736018523657314,
+    "threshold": 0.5,
+    "precision": 0.6875,
+    "recall": 0.5978260869565217,
+    "f1": 0.6395348837209303,
+    "trueNegative": 86,
+    "falsePositive": 25,
+    "falseNegative": 37,
+    "truePositive": 55
+  },
+  "referenceBaselines": {
+    "randomPrAuc": 0.45320197044334976,
+    "note": "PR-AUC 的随机基线等于测试集正例率；排序模型必须明显高于它才有意义。"
+  },
+  "localization": {
+    "proxy": true,
+    "reason": "评估集是正负抽样列表，不是完整文件或 PR 候选集合；IFA 与预算召回只是上限代理，不能当作实际审查节省或线上收益。",
+    "commitsWithPositives": 27,
+    "candidateLines": 203,
+    "positives": 92,
+    "topKHit": {
+      "top1": 0.8148148148148148,
+      "top3": 0.8888888888888888,
+      "top5": 1.0,
+      "top10": 1.0
+    },
+    "lineBudget": "每提交按预测分数取 ceil(20% 候选行)",
+    "recallAt20PercentLines": 0.40217391304347827,
+    "recallAt20PercentPerCommitMean": 0.5724132863021753,
+    "ifaMean": 0.5185185185185185,
+    "ifaMedian": 0.0
+  },
+  "model": {
+    "type": "logistic-regression",
+    "classWeight": "balanced",
+    "threshold": 0.5,
+    "repoBalance": true,
+    "positionFeatures": false,
+    "textFeatures": false,
+    "includeCommitFeatures": false
+  },
+  "features": {
+    "language": [
+      "java"
+    ],
+    "supported": [
+      "java"
+    ],
+    "numeric": [
+      "lineLength",
+      "indent",
+      "blank",
+      "comment",
+      "if",
+      "for",
+      "while",
+      "return",
+      "try",
+      "catch",
+      "assign",
+      "compare",
+      "call",
+      "member",
+      "index",
+      "identifier",
+      "digit"
+    ]
+  },
+  "intercept": -1.2119618298540833,
+  "coefficients": {
+    "language:java": -1.2119618298540835,
+    "lineLength": 0.03510786531722914,
+    "indent": 0.06156624905465218,
+    "blank": 0.0,
+    "comment": 0.19496807822719966,
+    "if": 0.15689637656658448,
+    "for": 0.34266117294990545,
+    "while": -0.5690586812242138,
+    "return": 0.16834251902834343,
+    "try": -0.15714075510613928,
+    "catch": 0.0,
+    "assign": 0.4000674810491347,
+    "compare": 0.7479939325438514,
+    "call": -0.018115886226872917,
+    "member": 0.5057289354809879,
+    "index": -0.5494782127668705,
+    "identifier": -0.12294058262257755,
+    "digit": -0.07064651647760045
+  },
+  "limitations": [
+    "历史 SZZ 弱标签，正例不是人工确认的真值。",
+    "训练使用正负 1:1 同文件抽样，分数未做概率校准，不能解释为缺陷概率。",
+    "定位指标来自抽样列表，是上限代理，不代表完整文件或 PR 上的审查收益。",
+    "评估覆盖 java；语言特征只在 java 上拟合，其他语言使用零语言向量。",
+    "预览只做请求内打分，不写目录库、不登记模型、不参与项目分析。"
+  ],
+  "artifactSha256": "3fe3844ce9762926d8174c342d773f8c8f4dd5cdc9916ddba4a6b92113b459e7"
+}

@@ -1,8 +1,8 @@
 """Parse fixed unified patches into line-level review candidates.
 
-Only complete new-side added lines from source files covered by the frozen
-JavaScript/TypeScript line model are eligible. The parser never reads the
-working tree or invents missing lines.
+Only complete new-side added lines from source files covered by a frozen
+line model are eligible. The parser never reads the working tree or invents
+missing lines.
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from .line_candidates import _generated_path
 from .line_dataset import LANGUAGE, _is_source_path
 
 HUNK = re.compile(r"@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@")
-SUPPORTED_LANGUAGES = {"javascript", "typescript"}
+SUPPORTED_LANGUAGES = {"javascript", "typescript", "java"}
 
 
 def source_language(path: str) -> str | None:

@@ -12,6 +12,42 @@ export type LineEvidenceStatus =
   | 'source-unavailable'
   | 'model-unavailable'
 
+export type LineEvidenceLanguage = 'javascript' | 'typescript' | 'java'
+
+export type LineAttributionKind = 'log-odds' | 'token' | 'attention' | 'line-score' | 'none'
+
+export interface LineEvidenceModel {
+  id: string
+  name: string
+  shortName: string
+  method: string
+  version: string
+  languages: string[]
+  status: string
+  evidence: string | null
+  artifactSha256: string | null
+  generatedAt: string | null
+  training: { repos: string[]; commits: number | null; samples: number | null; positives: number | null }
+  holdout: {
+    repo: string | null
+    repos: string[]
+    commits: number | null
+    samples: number | null
+    positives: number | null
+    kind: string | null
+  }
+  metrics: { rocAuc: number | null; prAuc: number | null; brier: number | null; randomPrAuc: number | null }
+  localization: { proxy: boolean; top5: number | null; recallAt20PercentLines: number | null }
+  limitations: string[]
+}
+
+export interface LineAttribution {
+  kind: LineAttributionKind
+  label: string
+  unit: string | null
+  available: boolean
+}
+
 export interface LineEvidenceContext {
   sourceKind: 'pr-snapshot' | 'repository-commit'
   resourceId: string
@@ -54,7 +90,7 @@ export interface LineReviewEvidence {
   ref: string
   path: string
   side: 'head'
-  language: 'javascript' | 'typescript' | null
+  language: LineEvidenceLanguage | null
   coverage: {
     patchComplete: boolean
     status: string
@@ -63,9 +99,13 @@ export interface LineReviewEvidence {
     skippedBlank: number | null
     textSource: 'patch'
     usesFullFile: false
+    gitLines: true
+    supportedLanguages: string[]
   }
-  explanationMethod: 'linear-logodds-line-v1'
-  explanationUnit: 'logit'
+  explanationMethod: string
+  explanationUnit: string
+  attribution: LineAttribution
+  model: LineEvidenceModel | null
   contributionCaveat: string
   artifactSha256: string | null
   intercept: number | null
@@ -78,6 +118,8 @@ const STATUSES: LineEvidenceStatus[] = [
   'patch-incomplete', 'no-candidates', 'content-unavailable', 'source-unavailable',
   'model-unavailable',
 ]
+
+const ATTRIBUTION_KINDS: LineAttributionKind[] = ['log-odds', 'token', 'attention', 'line-score', 'none']
 
 function integer(value: unknown, minimum = 0): number {
   const parsed = finiteNumber(value)
@@ -93,10 +135,80 @@ function nullableCount(value: unknown): number | null {
   return value == null ? null : integer(value)
 }
 
+function nullableText(value: unknown): string | null {
+  return value == null ? null : text(value)
+}
+
+function optionalTextList(value: unknown): string[] {
+  return value == null ? [] : textList(value)
+}
+
 function status(value: unknown): LineEvidenceStatus {
   const parsed = text(value)
   if (!STATUSES.includes(parsed as LineEvidenceStatus)) contractFailed('未知行级证据状态')
   return parsed as LineEvidenceStatus
+}
+
+function parseAttribution(value: unknown): LineAttribution {
+  const raw = record(value)
+  const kind = text(raw.kind)
+  if (!ATTRIBUTION_KINDS.includes(kind as LineAttributionKind)) contractFailed('未知行级依据类型')
+  const label = text(raw.label)
+  if (!label) contractFailed('行级依据缺少标签')
+  return {
+    kind: kind as LineAttributionKind,
+    label,
+    unit: nullableText(raw.unit),
+    available: raw.available === true,
+  }
+}
+
+function parseModel(value: unknown): LineEvidenceModel {
+  const raw = record(value)
+  const training = record(raw.training)
+  const holdout = record(raw.holdout)
+  const metrics = record(raw.metrics)
+  const localization = record(raw.localization)
+  const languages = textList(raw.languages)
+  if (!languages.length) contractFailed('行级模型缺少语言覆盖')
+  return {
+    id: text(raw.id),
+    name: text(raw.name),
+    shortName: text(raw.shortName),
+    method: text(raw.method),
+    version: text(raw.version),
+    languages,
+    status: text(raw.status),
+    evidence: nullableText(raw.evidence),
+    artifactSha256: raw.artifactSha256 == null ? null : hexDigest(raw.artifactSha256),
+    generatedAt: nullableText(raw.generatedAt),
+    training: {
+      repos: textList(training.repos),
+      commits: nullableNumber(training.commits),
+      samples: nullableNumber(training.samples),
+      positives: nullableNumber(training.positives),
+    },
+    holdout: {
+      repo: nullableText(holdout.repo),
+      repos: textList(holdout.repos),
+      commits: nullableNumber(holdout.commits),
+      samples: nullableNumber(holdout.samples),
+      positives: nullableNumber(holdout.positives),
+      kind: nullableText(holdout.kind),
+    },
+    metrics: {
+      rocAuc: nullableNumber(metrics.rocAuc),
+      prAuc: nullableNumber(metrics.prAuc),
+      brier: nullableNumber(metrics.brier),
+      randomPrAuc: nullableNumber(metrics.randomPrAuc),
+    },
+    localization: {
+      proxy: localization.proxy === true,
+      top5: nullableNumber(localization.top5),
+      recallAt20PercentLines: nullableNumber(localization.recallAt20PercentLines),
+    },
+    limitations: textList(raw.limitations),
+  }
 }
 
 function contribution(value: unknown): LineEvidenceContribution {
@@ -129,8 +241,12 @@ export function parseLineReviewEvidence(value: unknown, expected: LineEvidenceCo
   if (textOrNull(raw.repositoryId) !== expected.repositoryId) contractFailed('行级证据仓库身份不一致')
   const parsedStatus = status(raw.status)
   const language = raw.language == null ? null : text(raw.language)
-  if (language !== null && language !== 'javascript' && language !== 'typescript') contractFailed('未知行级证据语言')
-  if (raw.explanationMethod !== 'linear-logodds-line-v1' || raw.explanationUnit !== 'logit') contractFailed('行级证据方法或单位无效')
+  if (language !== null && language !== 'javascript' && language !== 'typescript' && language !== 'java') {
+    contractFailed('未知行级证据语言')
+  }
+  const explanationMethod = text(raw.explanationMethod)
+  const explanationUnit = text(raw.explanationUnit)
+  if (!explanationMethod || !explanationUnit) contractFailed('行级证据方法或单位无效')
   const coverageRaw = record(raw.coverage)
   if (coverageRaw.textSource !== 'patch' || coverageRaw.usesFullFile !== false) {
     contractFailed('行级证据文本来源无效')
@@ -143,8 +259,17 @@ export function parseLineReviewEvidence(value: unknown, expected: LineEvidenceCo
     skippedBlank: nullableCount(coverageRaw.skippedBlank),
     textSource: 'patch' as const,
     usesFullFile: false as const,
+    gitLines: true as const,
+    supportedLanguages: optionalTextList(coverageRaw.supportedLanguages),
   }
+  const model = raw.model == null ? null : parseModel(raw.model)
+  const attribution = raw.attribution == null
+    ? { kind: 'log-odds' as const, label: '行内特征 log-odds 贡献', unit: 'logit', available: true }
+    : parseAttribution(raw.attribution)
   const artifactSha256 = raw.artifactSha256 == null ? null : hexDigest(raw.artifactSha256)
+  if (model && model.artifactSha256 !== artifactSha256) contractFailed('行级模型产物身份不一致')
+  if (model && model.method !== explanationMethod) contractFailed('行级模型方法身份不一致')
+  if (attribution.kind === 'log-odds' && !attribution.available) contractFailed('线性依据必须标记可用')
   const intercept = nullableNumber(raw.intercept)
   const caveat = text(raw.contributionCaveat)
   const lines = recordList(raw.lines).map((item, index) => {
@@ -197,8 +322,10 @@ export function parseLineReviewEvidence(value: unknown, expected: LineEvidenceCo
     side: 'head',
     language: language as LineReviewEvidence['language'],
     coverage,
-    explanationMethod: 'linear-logodds-line-v1',
-    explanationUnit: 'logit',
+    explanationMethod,
+    explanationUnit,
+    attribution,
+    model,
     contributionCaveat: caveat,
     artifactSha256,
     intercept,

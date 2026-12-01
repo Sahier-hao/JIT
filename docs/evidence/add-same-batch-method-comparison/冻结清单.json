@@ -1,0 +1,54 @@
+{
+  "copiedFromWorkspace": [
+    "identity-summary.json",
+    "line-comparison-aligned.json",
+    "line-comparison-jitline-jitsmart.json",
+    "README.md",
+    "source-index.json",
+    "verification/commands.md",
+    "verification/tests.exit",
+    "verification/tests.log"
+  ],
+  "excluded": [
+    "fixtures/"
+  ],
+  "fileCount": 8,
+  "files": [
+    {
+      "path": "identity-summary.json",
+      "sha256": "732a5410f8199a815a90cac809e08ae261ab2f5dacab2929cc6bbc7a4020ddb8"
+    },
+    {
+      "path": "line-comparison-aligned.json",
+      "sha256": "d95d886c181fcdabbfefc30b1f56aacab09d9f65f85b3d13ec58b1abaf9a770e"
+    },
+    {
+      "path": "line-comparison-jitline-jitsmart.json",
+      "sha256": "0cbf3affca0138e11c8dbd66176cb9f5f44e4736fe4b5fd31bfab111ae23d89c"
+    },
+    {
+      "path": "README.md",
+      "sha256": "84248a9c8a06b68f548a82db26e2f60a03e4b39df57ac22c53b8796a2d389b98"
+    },
+    {
+      "path": "source-index.json",
+      "sha256": "82c5bbcc4e7e9618a348c42cbc86d7bbf699fb46f5035e7320c20851c69ec75f"
+    },
+    {
+      "path": "verification/commands.md",
+      "sha256": "5945cdd1490bb7f41c5978021cb3a523f29e625e24fdc52ea72572bfbb65b684"
+    },
+    {
+      "path": "verification/tests.exit",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "verification/tests.log",
+      "sha256": "aa68483d4a3a3a2c4ac505ad4d33da9f91300971f04bc61d18d15b36e2eec6bc"
+    }
+  ],
+  "frozenUtc": "2026-11-30T00:17:04.977303+00:00",
+  "kind": "verification-evidence-freeze",
+  "sourceRunId": "e09cc8c468869b8bd7f6d7066f86d9e5e368898534a9a4980c2692f43f6d9faf",
+  "workspace": "docs/evidence/_run/add-same-batch-line-comparison"
+}

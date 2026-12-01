@@ -4,11 +4,23 @@ from __future__ import annotations
 import math
 
 from ..api_errors import RequestError
+from . import line_models
 from .line_patch import patch_candidates
-from .line_preview import CONTRIBUTION_CAVEAT, MAX_LINES, load_model, score_patch_candidates
+from .line_preview import (ATTRIBUTION, CONTRIBUTION_CAVEAT, MAX_LINES, load_model,
+                           model_identity, score_patch_candidates)
 
 METHOD = "linear-logodds-line-v1"
 TEXT_BASIS_CAVEAT = "只使用固定 patch 中新增行的文本与结构特征，不读取完整文件，也不使用上下文。"
+NO_ATTRIBUTION = {
+    "kind": "none",
+    "label": "没有可用的行级方法输出",
+    "unit": None,
+    "available": False,
+}
+
+
+def _attribution(model: dict | None) -> dict:
+    return dict(ATTRIBUTION) if model else dict(NO_ATTRIBUTION)
 
 
 def _result(
@@ -26,6 +38,7 @@ def _result(
     coverage: dict,
     model: dict | None,
 ) -> dict:
+    identity = model_identity(model) if model else None
     return {
         "schema": "line-review-evidence-v1",
         "status": status,
@@ -39,9 +52,11 @@ def _result(
         "side": side,
         "language": language,
         "coverage": coverage,
-        "explanationMethod": METHOD,
+        "explanationMethod": (identity or {}).get("method") or METHOD,
         "explanationUnit": "logit",
         "contributionCaveat": CONTRIBUTION_CAVEAT,
+        "model": identity,
+        "attribution": _attribution(model),
         "artifactSha256": (model or {}).get("artifactSha256"),
         "intercept": float(model["intercept"]) if model else None,
         "lines": [],
@@ -80,6 +95,8 @@ def unavailable_line_evidence(
             "skippedBlank": None,
             "textSource": "patch",
             "usesFullFile": False,
+            "gitLines": True,
+            "supportedLanguages": line_models.supported_languages(),
         },
         model=None,
     )
@@ -115,6 +132,8 @@ def build_line_evidence(
         "skippedBlank": parsed.get("skippedBlank"),
         "textSource": "patch",
         "usesFullFile": False,
+        "gitLines": True,
+        "supportedLanguages": line_models.supported_languages(),
     }
     base = dict(
         source_kind=source_kind,
@@ -136,13 +155,23 @@ def build_line_evidence(
             model=None,
             **base,
         )
+    if line_models.for_language(parsed.get("language")) is None:
+        return _result(
+            status="unsupported-language",
+            reason="unsupported-language",
+            model=None,
+            **base,
+        )
     try:
-        model = load_model(model_path)
+        model = load_model(model_path, parsed["language"])
         scored = score_patch_candidates(parsed["candidates"], parsed["language"], model)
     except RequestError as exc:
-        status = "model-unavailable" if exc.code in (
-            "LINE_PREVIEW_UNAVAILABLE", "LINE_PREVIEW_CONTEXT_REQUIRED",
-        ) else "content-unavailable"
+        if exc.code == "LINE_PREVIEW_LANGUAGE":
+            status = "unsupported-language"
+        elif exc.code in ("LINE_PREVIEW_UNAVAILABLE", "LINE_PREVIEW_CONTEXT_REQUIRED"):
+            status = "model-unavailable"
+        else:
+            status = "content-unavailable"
         return _result(status=status, reason=exc.code, model=None, **base)
     rows = []
     for item in scored["lines"]:

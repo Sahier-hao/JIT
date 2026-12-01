@@ -27,7 +27,7 @@
 | JIT-Smart | 项目内 4/2/4 条、跨项目测试 4 条；121/187 条行候选 | 50 epoch 与完整跨项目矩阵未完成 |
 | `kamei14-git-v3` | pydantic 1,029 条采集、761 条成熟、115 条测试；AP 0.2901、ROC-AUC 0.5900 | 发布不合格，未登记为可选模型 |
 
-以上分数来自不同数据、成员和样本规模，不是产品公平比较。作者表只提供文件和行索引，没有真实 Git 行号，行级输出中的 `gitLine` 为 null。
+以上分数来自不同数据、成员和样本规模，不是产品公平比较。作者表本身只提供文件和行索引，未做身份映射时行级输出中的 `gitLine` 为 null；通过固定仓库映射后的 Java 同批行比较见 `docs/evidence/add-same-batch-method-comparison/`。
 
 ## Verification
 

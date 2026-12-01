@@ -129,12 +129,17 @@ def _status(report: dict, previous: dict | None) -> dict:
     }
 
 
-def export_evidence(report: dict, target: str | Path) -> dict:
+def export_evidence(report: dict, target: str | Path,
+                    runs_root: str | Path | None = None) -> dict:
+    from .multilang_compare import compare_commits
+
     target = Path(target)
     target.mkdir(parents=True, exist_ok=True)
     portable = _portable(report)
     write_json(target / "method-matrix.json", portable)
     write_json(target / "matrix.json", portable)
+    write_json(target / "commit-comparison.json",
+               _portable(compare_commits(runs_root)))
     write_json(target / "comparison.json", {
         "schema": "multilanguage-comparison-evidence-v1",
         "comparison": portable.get("comparison"),

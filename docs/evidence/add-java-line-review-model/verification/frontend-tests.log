@@ -1,0 +1,30 @@
+
+ RUN  v5.1.1 D:/code/jit-defect-prediction/frontend
+
+ ✓ src/features/research/pages/lineResearch.test.tsx (3 tests) 1292ms
+   ✓ shows the research evidence and scores pasted code 792ms
+   ✓ keeps the ranking readable when an older response has no contributions 459ms
+ ✓ src/features/research/pages/AnalysisComparison.test.tsx (6 tests) 886ms
+   ✓ opens both exact source analyses and never claims that different-model score changes are improvements 324ms
+   ✓ keeps both pins while changing filters and pages 309ms
+ ✓ src/features/research/components/LineEvidencePanel.test.tsx (4 tests) 439ms
+ ✓ src/features/research/useDataset.test.tsx (4 tests) 403ms
+ ✓ src/features/reviews/components/LineRiskPanel.test.tsx (2 tests) 398ms
+ ✓ src/features/reviews/components/PRLineEvidence.test.tsx (2 tests) 147ms
+ ✓ src/features/research/named.test.tsx (8 tests) 12ms
+ ✓ src/features/research/historical.test.tsx (11 tests) 12ms
+ ✓ src/features/research/trendContract.test.ts (8 tests) 8ms
+ ✓ src/features/research/lineEvidence.test.ts (6 tests) 5ms
+ ✓ src/features/research/trendInsights.test.ts (6 tests) 5ms
+ ✓ src/features/research/TrendPage.test.tsx (15 tests) 1103ms
+
+ Test Files  12 passed (12)
+      Tests  75 passed (75)
+   Start at  18:47:08
+   Duration  66.18s (environment 51%, import 31%, setup 13%, tests 4%, transform 2%)
+
+Environment  jsdom was created 12 times · 64.62s total, 51% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JSON report written to D:/code/jit-defect-prediction/docs/evidence/_run/unit-results.json

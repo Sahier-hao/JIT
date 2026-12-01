@@ -1,0 +1,242 @@
+{
+  "baselines": {
+    "file-order-v1": {
+      "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+      "commitsWithPositive": 2,
+      "firstPositiveInspectionMean": 24.0,
+      "hitAtK": {
+        "hitAt1": 0.0,
+        "hitAt10": 0.0,
+        "hitAt5": 0.0
+      },
+      "mrr": 0.047619047619047616,
+      "positiveRecallAtK": {
+        "positiveRecallAt1": 0.0,
+        "positiveRecallAt10": 0.0,
+        "positiveRecallAt5": 0.0
+      },
+      "positives": 30,
+      "recallAt20PercentLinesPerCommit": 0.23333333333333334,
+      "rows": 304,
+      "tieRule": "score desc, path asc, line asc"
+    },
+    "keyword-v1": {
+      "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+      "commitsWithPositive": 2,
+      "firstPositiveInspectionMean": 24.0,
+      "hitAtK": {
+        "hitAt1": 0.5,
+        "hitAt10": 0.5,
+        "hitAt5": 0.5
+      },
+      "mrr": 0.5102040816326531,
+      "positiveRecallAtK": {
+        "positiveRecallAt1": 0.03333333333333333,
+        "positiveRecallAt10": 0.03333333333333333,
+        "positiveRecallAt5": 0.03333333333333333
+      },
+      "positives": 30,
+      "recallAt20PercentLinesPerCommit": 0.16666666666666666,
+      "rows": 304,
+      "tieRule": "score desc, path asc, line asc"
+    },
+    "random-42": {
+      "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+      "commitsWithPositive": 2,
+      "firstPositiveInspectionMean": 23.5,
+      "hitAtK": {
+        "hitAt1": 0.0,
+        "hitAt10": 0.0,
+        "hitAt5": 0.0
+      },
+      "mrr": 0.05518018018018018,
+      "positiveRecallAtK": {
+        "positiveRecallAt1": 0.0,
+        "positiveRecallAt10": 0.0,
+        "positiveRecallAt5": 0.0
+      },
+      "positives": 30,
+      "recallAt20PercentLinesPerCommit": 0.16666666666666666,
+      "rows": 304,
+      "tieRule": "score desc, path asc, line asc"
+    },
+    "structure-v1": {
+      "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+      "commitsWithPositive": 2,
+      "firstPositiveInspectionMean": 1.5,
+      "hitAtK": {
+        "hitAt1": 0.5,
+        "hitAt10": 1.0,
+        "hitAt5": 1.0
+      },
+      "mrr": 0.625,
+      "positiveRecallAtK": {
+        "positiveRecallAt1": 0.03333333333333333,
+        "positiveRecallAt10": 0.1,
+        "positiveRecallAt5": 0.06666666666666667
+      },
+      "positives": 30,
+      "recallAt20PercentLinesPerCommit": 0.23333333333333334,
+      "rows": 304,
+      "tieRule": "score desc, path asc, line asc"
+    }
+  },
+  "definitions": {
+    "firstPositiveInspectionMean": "lines ranked before the first positive line",
+    "hitAtK": "fraction of positive commits with at least one positive in the first K lines",
+    "mrr": "mean reciprocal rank of the first positive line",
+    "positiveRecallAtK": "positive lines found in the first K lines / all positive lines",
+    "recallAt20PercentLinesPerCommit": "positive lines in the first ceil(20% of commit lines) / all positive lines"
+  },
+  "methods": [
+    "jitline",
+    "jitfine",
+    "jitsmart"
+  ],
+  "metrics": {
+    "jitfine": {
+      "common": {
+        "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+        "commitsWithPositive": 2,
+        "firstPositiveInspectionMean": 11.0,
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt10": 0.5,
+          "hitAt5": 0.0
+        },
+        "mrr": 0.08571428571428572,
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt10": 0.03333333333333333,
+          "positiveRecallAt5": 0.0
+        },
+        "positives": 30,
+        "recallAt20PercentLinesPerCommit": 0.23333333333333334,
+        "rows": 304,
+        "tieRule": "score desc, path asc, line asc"
+      },
+      "full": {
+        "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+        "commitsWithPositive": 2,
+        "firstPositiveInspectionMean": 11.0,
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt10": 0.5,
+          "hitAt5": 0.0
+        },
+        "mrr": 0.08571428571428572,
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt10": 0.03333333333333333,
+          "positiveRecallAt5": 0.0
+        },
+        "positives": 30,
+        "recallAt20PercentLinesPerCommit": 0.23333333333333334,
+        "rows": 312,
+        "tieRule": "score desc, path asc, line asc"
+      }
+    },
+    "jitline": {
+      "common": {
+        "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+        "commitsWithPositive": 2,
+        "firstPositiveInspectionMean": 16.5,
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt10": 0.0,
+          "hitAt5": 0.0
+        },
+        "mrr": 0.06340579710144928,
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt10": 0.0,
+          "positiveRecallAt5": 0.0
+        },
+        "positives": 30,
+        "recallAt20PercentLinesPerCommit": 0.23333333333333334,
+        "rows": 304,
+        "tieRule": "score desc, path asc, line asc"
+      },
+      "full": {
+        "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+        "commitsWithPositive": 10,
+        "firstPositiveInspectionMean": 6.8,
+        "hitAtK": {
+          "hitAt1": 0.1,
+          "hitAt10": 0.8,
+          "hitAt5": 0.4
+        },
+        "mrr": 0.2463258480649785,
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.012195121951219513,
+          "positiveRecallAt10": 0.21951219512195122,
+          "positiveRecallAt5": 0.08536585365853659
+        },
+        "positives": 82,
+        "recallAt20PercentLinesPerCommit": 0.2073170731707317,
+        "rows": 544,
+        "tieRule": "score desc, path asc, line asc"
+      }
+    },
+    "jitsmart": {
+      "common": {
+        "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+        "commitsWithPositive": 2,
+        "firstPositiveInspectionMean": 0.5,
+        "hitAtK": {
+          "hitAt1": 0.5,
+          "hitAt10": 1.0,
+          "hitAt5": 1.0
+        },
+        "mrr": 0.75,
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.03333333333333333,
+          "positiveRecallAt10": 0.3333333333333333,
+          "positiveRecallAt5": 0.26666666666666666
+        },
+        "positives": 30,
+        "recallAt20PercentLinesPerCommit": 0.4,
+        "rows": 304,
+        "tieRule": "score desc, path asc, line asc"
+      },
+      "full": {
+        "budgetScope": "per-commit ceil(20% of that commit's compared lines)",
+        "commitsWithPositive": 10,
+        "firstPositiveInspectionMean": 0.10000000000000009,
+        "hitAtK": {
+          "hitAt1": 0.9,
+          "hitAt10": 1.0,
+          "hitAt5": 1.0
+        },
+        "mrr": 0.95,
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.10975609756097561,
+          "positiveRecallAt10": 0.5609756097560976,
+          "positiveRecallAt5": 0.45121951219512196
+        },
+        "positives": 82,
+        "recallAt20PercentLinesPerCommit": 0.5365853658536586,
+        "rows": 536,
+        "tieRule": "score desc, path asc, line asc"
+      }
+    }
+  },
+  "noRanking": true,
+  "sameBatch": {
+    "commitCounts": {
+      "jitfine": 2,
+      "jitline": 10,
+      "jitsmart": 10
+    },
+    "commonCommits": 2,
+    "commonKeys": 304,
+    "identicalKeySets": false,
+    "keyCounts": {
+      "jitfine": 312,
+      "jitline": 544,
+      "jitsmart": 536
+    },
+    "labelMismatches": 0
+  },
+  "schema": "author-line-comparison-v1"
+}
