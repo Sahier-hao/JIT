@@ -1,0 +1,18 @@
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+}
+
+{$JIT_STAGING_SITE:localhost:18443} {
+	bind {$JIT_STAGING_BIND:127.0.0.1}
+	encode gzip
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:{$JIT_STAGING_API_PORT:18442}
+	}
+	handle {
+		root * ./frontend/dist
+		file_server
+	}
+}
