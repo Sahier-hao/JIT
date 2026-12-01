@@ -145,6 +145,8 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 JITLine 在两个此前未用于本版本训练或选型的外部 Java 仓库完成固定评价。Caffeine 39 个提交、22 个正例，jsoup 102 个提交、19 个正例。两者的 ROC-AUC 分别为 0.64973 和 0.63570，行级指标有不同取舍，当前未达到 MRQ 或 LLP-07。见[外部核验](evidence/verify-jit-release-and-staging/README.md)。
 
+同一模型已完成 Checkstyle 的受限诊断。SZZ 回溯达到预算上限，213 个 Java 提交仅观测到 11 个正例。行诊断的一个提交只有正例候选，所有排序结果相同。此运行单独记录覆盖和耗时。[Checkstyle 结果](evidence/verify-jit-release-and-staging/checkstyle-metrics.json)
+
 ## 为什么不能做五方法统一排名
 
 - Kamei 七语言成员来自本项目的固定仓库时间切分。
