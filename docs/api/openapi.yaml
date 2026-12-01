@@ -5287,6 +5287,110 @@ components:
           type: number
         otherContribution:
           type: number
+    LineEvidenceModel:
+      type: object
+      additionalProperties: false
+      required: [id, name, shortName, method, version, languages, status, evidence, artifactSha256, generatedAt, training, holdout, metrics, localization, limitations]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        shortName:
+          type: string
+        method:
+          type: string
+        version:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        evidence:
+          type: [string, 'null']
+        artifactSha256:
+          type: [string, 'null']
+          pattern: ^[a-f0-9]{64}$
+        generatedAt:
+          type: [string, 'null']
+        training:
+          type: object
+          additionalProperties: false
+          required: [repos, commits, samples, positives]
+          properties:
+            repos:
+              type: array
+              items:
+                type: string
+            commits:
+              type: [integer, 'null']
+            samples:
+              type: [integer, 'null']
+            positives:
+              type: [integer, 'null']
+        holdout:
+          type: object
+          additionalProperties: false
+          required: [repo, repos, commits, samples, positives, kind]
+          properties:
+            repo:
+              type: [string, 'null']
+            repos:
+              type: array
+              items:
+                type: string
+            commits:
+              type: [integer, 'null']
+            samples:
+              type: [integer, 'null']
+            positives:
+              type: [integer, 'null']
+            kind:
+              type: [string, 'null']
+        metrics:
+          type: object
+          additionalProperties: false
+          required: [rocAuc, prAuc, brier, randomPrAuc]
+          properties:
+            rocAuc:
+              type: [number, 'null']
+            prAuc:
+              type: [number, 'null']
+            brier:
+              type: [number, 'null']
+            randomPrAuc:
+              type: [number, 'null']
+        localization:
+          type: object
+          additionalProperties: false
+          required: [proxy, top5, recallAt20PercentLines]
+          properties:
+            proxy:
+              type: boolean
+            top5:
+              type: [number, 'null']
+            recallAt20PercentLines:
+              type: [number, 'null']
+        limitations:
+          type: array
+          items:
+            type: string
+    LineAttribution:
+      type: object
+      additionalProperties: false
+      required: [kind, label, unit, available]
+      properties:
+        kind:
+          type: string
+          enum: [log-odds, token, attention, line-score, none]
+        label:
+          type: string
+        unit:
+          type: [string, 'null']
+        available:
+          type: boolean
     LineReviewEvidence:
       type: object
       additionalProperties: false
@@ -5310,6 +5414,8 @@ components:
       - intercept
       - lines
       - caveats
+      - model
+      - attribution
       properties:
         schema:
           type: string
@@ -5347,11 +5453,11 @@ components:
           enum: [head]
         language:
           type: [string, 'null']
-          enum: [javascript, typescript, null]
+          enum: [javascript, typescript, java, null]
         coverage:
           type: object
           additionalProperties: false
-          required: [patchComplete, status, addedLines, eligibleLines, skippedBlank, textSource, usesFullFile]
+          required: [patchComplete, status, addedLines, eligibleLines, skippedBlank, textSource, usesFullFile, gitLines, supportedLanguages]
           properties:
             patchComplete:
               type: boolean
@@ -5372,6 +5478,13 @@ components:
             usesFullFile:
               type: boolean
               enum: [false]
+            gitLines:
+              type: boolean
+              enum: [true]
+            supportedLanguages:
+              type: array
+              items:
+                type: string
         explanationMethod:
           type: string
           enum: [linear-logodds-line-v1]
@@ -5393,6 +5506,12 @@ components:
           type: array
           items:
             type: string
+        model:
+          oneOf:
+          - $ref: '#/components/schemas/LineEvidenceModel'
+          - type: 'null'
+        attribution:
+          $ref: '#/components/schemas/LineAttribution'
     PRBatchAnalyzeRequest:
       type: object
       additionalProperties: false

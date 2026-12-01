@@ -94,6 +94,7 @@ def test_pr_line_evidence_is_explicit_when_patch_or_language_is_unavailable(revi
     unsupported = service.line_evidence(source['snapshotId'], 'src/token.py')
     assert unsupported['status'] == 'unsupported-language'
     assert unsupported['lines'] == []
+    assert unsupported['coverage']['supportedLanguages'] == ['java', 'javascript', 'typescript']
 
     pr['head']['sha'] = 'd' * 40
     files[0]['filename'] = 'src/token.ts'
@@ -103,6 +104,34 @@ def test_pr_line_evidence_is_explicit_when_patch_or_language_is_unavailable(revi
     assert missing['status'] == 'patch-incomplete'
     with pytest.raises(BaselineError):
         service.line_evidence(source['snapshotId'], 'src/token.ts', 'base')
+
+
+def test_java_line_evidence_selects_java_model_with_real_git_lines(review):
+    service, pr, files, calls, _ = review
+    pr['head']['sha'] = 'f' * 40
+    files[0].update(
+        filename='src/main/java/org/apache/commons/lang3/Token.java',
+        additions=3,
+        patch='@@ -1 +1,3 @@\n-old\n+class Token {\n+  int value() { return compute(1, 2); }\n+}\n',
+    )
+    source = service.refresh('example', 'project', 12)['snapshot']
+    result = service.line_evidence(
+        source['snapshotId'], 'src/main/java/org/apache/commons/lang3/Token.java')
+    assert result['status'] == 'supported'
+    assert result['language'] == 'java'
+    assert result['model']['id'] == 'line-model-java-v1'
+    assert result['model']['artifactSha256'] == result['artifactSha256']
+    assert result['attribution'] == {
+        'kind': 'log-odds',
+        'label': '行内特征 log-odds 贡献',
+        'unit': 'logit',
+        'available': True,
+    }
+    assert {row['line'] for row in result['lines']} == {1, 2, 3}
+    assert [row['rank'] for row in result['lines']] == [1, 2, 3]
+    assert result['coverage']['gitLines'] is True
+    assert result['coverage']['textSource'] == 'patch'
+    assert not any('/contents/' in path for path in calls)
 
 
 def test_race_and_remote_failure_do_not_replace_snapshot(review):

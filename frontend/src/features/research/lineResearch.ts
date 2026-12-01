@@ -67,6 +67,7 @@ export const LINE_FEATURE_LABELS: Record<string, string> = {
   digit: '数字字符',
   'language:typescript': 'TypeScript 语言项',
   'language:javascript': 'JavaScript 语言项',
+  'language:java': 'Java 语言项',
 }
 
 export function lineFeatureLabel(feature: string): string {

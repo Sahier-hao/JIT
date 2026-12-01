@@ -81,3 +81,70 @@ it('requires unsupported evidence to have no rows', () => {
   expect(parseLineReviewEvidence(unsupported, CONTEXT).status).toBe('unsupported-language')
   expect(() => parseLineReviewEvidence({ ...unsupported, lines: evidence().lines }, CONTEXT)).toThrow()
 })
+
+it('accepts Java evidence with frozen model identity and real Git lines', () => {
+  const context: LineEvidenceContext = { ...CONTEXT, path: 'src/main/java/org/apache/Token.java' }
+  const payload = {
+    ...evidence(),
+    path: context.path,
+    language: 'java',
+    coverage: {
+      ...evidence().coverage,
+      supportedLanguages: ['java', 'javascript', 'typescript'],
+      gitLines: true,
+    },
+    model: {
+      id: 'line-model-java-v1',
+      name: 'Java 行级研究模型',
+      shortName: 'Java 行级模型',
+      method: 'linear-logodds-line-v1',
+      version: 'line-preview-model-v1',
+      languages: ['java'],
+      status: 'research-preview',
+      evidence: 'docs/evidence/add-java-line-review-model/README.md',
+      artifactSha256: 'b'.repeat(64),
+      generatedAt: '2026-12-01T00:00:00Z',
+      training: { repos: ['kamei14-git-v2-commons-lang'], commits: 105, samples: 1093, positives: 639 },
+      holdout: { repo: null, repos: ['kamei14-git-v2-commons-lang'], commits: 27, samples: 203, positives: 92, kind: 'commit' },
+      metrics: { rocAuc: 0.76, prAuc: 0.74, brier: 0.2, randomPrAuc: 0.45 },
+      localization: { proxy: true, top5: 1, recallAt20PercentLines: 0.4 },
+      limitations: ['同仓库留出，不是未见仓库。'],
+    },
+    attribution: { kind: 'log-odds', label: '行内特征 log-odds 贡献', unit: 'logit', available: true },
+    lines: evidence().lines.map(row => ({ ...row, path: context.path })),
+  }
+  const parsed = parseLineReviewEvidence(payload, context)
+  expect(parsed.language).toBe('java')
+  expect(parsed.model?.id).toBe('line-model-java-v1')
+  expect(parsed.model?.artifactSha256).toBe(payload.artifactSha256)
+  expect(parsed.lines.map(row => row.line)).toEqual([12, 3])
+  expect(parsed.attribution.kind).toBe('log-odds')
+})
+
+it('rejects a model identity whose artifact or method differs from the evidence', () => {
+  const payload = {
+    ...evidence(),
+    model: {
+      id: 'line-model-v1', name: 'JS/TS', shortName: 'JS/TS', method: 'linear-logodds-line-v1',
+      version: 'line-preview-model-v1', languages: ['javascript', 'typescript'], status: 'research-preview',
+      evidence: null, artifactSha256: 'c'.repeat(64), generatedAt: null,
+      training: { repos: [], commits: 1, samples: 1, positives: 1 },
+      holdout: { repo: null, repos: [], commits: 1, samples: 1, positives: 1, kind: null },
+      metrics: { rocAuc: null, prAuc: null, brier: null, randomPrAuc: null },
+      localization: { proxy: false, top5: null, recallAt20PercentLines: null },
+      limitations: [],
+    },
+  }
+  expect(() => parseLineReviewEvidence(payload, CONTEXT)).toThrow()
+})
+
+it('accepts a sorting-only attribution without fabricating contributions', () => {
+  const payload = {
+    ...evidence(),
+    attribution: { kind: 'line-score', label: '逐行排序分', unit: 'score', available: false },
+    lines: evidence().lines.map(row => ({ ...row, contributions: [], contributionTotal: 0, otherContribution: 0 })),
+  }
+  const parsed = parseLineReviewEvidence(payload, CONTEXT)
+  expect(parsed.attribution).toEqual({ kind: 'line-score', label: '逐行排序分', unit: 'score', available: false })
+  expect(parsed.lines.every(row => row.contributions.length === 0)).toBe(true)
+})
