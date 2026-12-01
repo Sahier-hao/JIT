@@ -331,6 +331,16 @@ def test_terminal_pr_requires_explicit_retry_and_keeps_fixed_model(bound_review,
     assert service.sync.get(job['syncId'])['status'] == terminal
 
 
+def test_retry_model_uses_failed_snapshot_model_even_with_a_newer_job(bound_review):
+    service = bound_review[0]
+    source = service.refresh('example', 'project', 12)['snapshot']
+    job = service.analyze(source['snapshotId'], {'modelId': 'other-model'})['analyses'][0]['sync']
+    assert service.retry_model(source['snapshotId']) is None
+    service.sync.sync.finish(job['syncId'], 'failed', 'SYNC_INTERRUPTED', '测试中断')
+    service.analyze(source['snapshotId'], {'modelId': 'chosen-model'})
+    assert service.retry_model(source['snapshotId']) == 'other-model'
+
+
 def test_concurrent_manual_and_automatic_share_single_atomic_task(bound_review):
     from concurrent.futures import ThreadPoolExecutor
     service, _, _, _, storage = bound_review

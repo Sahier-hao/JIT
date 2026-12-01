@@ -67,6 +67,10 @@ def export_bundle(storage, snapshot_id, sync_id):
         "candidates": [],
         "personalDataIncluded": False,
     }
+    if sync['feature_source_json']:
+        model_sha = json.loads(sync['feature_source_json']).get('modelSha256')
+        if model_sha:
+            body['model']['sha256'] = model_sha
     if saved_model_evidence:
         body['modelEvidence'] = json.loads(saved_model_evidence[0])
         _validate_model_evidence(body)
@@ -140,6 +144,7 @@ def build_report(bundle):
     }
     if bundle.get('modelEvidence') is not None:
         report['modelEvidence'] = bundle['modelEvidence']
+        report['contentSha256'] = _digest(report)
     return report
 
 

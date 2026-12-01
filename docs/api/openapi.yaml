@@ -5480,6 +5480,10 @@ components:
                       type: string
                     headLine:
                       type: [integer, 'null']
+                    headPath:
+                      type: string
+                    mappingReason:
+                      enum: [rewritten, absent-from-snapshot]
                     score:
                       type: [number, 'null']
                     reason:
