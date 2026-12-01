@@ -30,7 +30,7 @@
     "README.md": "438f5c75341bcc33b9dd02be287362dff5e662c3a8850ae77bc81ea34023e3cc"
   },
   "verification": {
-    "verification/acceptance.md": "2f190ae178574ce0f5d2113aa8fca00813f07ad2a509dc6e1b9ed4bd85deffec",
+    "verification/acceptance.md": "b6832c016d5a5c40f5bef3d131a4e8a26c04ac6fff5301eeaeefd1b2a647433f",
     "verification/api/analyses-model-disabled.json": "da4c2f26a7ec4acab839f7fe636f3c857df4ad3f064cbb64c3652662a85eb8c0",
     "verification/api/commit-explanation.json": "be27c6ce4d580d9368a4b8f7249a852a2d191eb945d4a3675454b819dc117b81",
     "verification/api/explanation-methods.json": "f5e6c2a98916613919e29221c65a3c44849b291a30d07677ad45fedc360bed0b",
