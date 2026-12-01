@@ -382,6 +382,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
 
       <section className="pr-code flex min-h-0 min-w-0 flex-col" aria-label="PR 代码阅读">
         {file ? <ReviewCode key={JSON.stringify([version, file.path])} source={live} file={file} checks={checks}
+          analyses={analysis.analyses} selectedCommit={selectedCommit}
           view={diffView} onViewChange={setDiffView} drafts={drafts} compactInspector
           location={round.location} locationRequest={locationRequest} onAnchor={anchor} onAdd={addCandidate}
           decisions={round.candidateDecisions}

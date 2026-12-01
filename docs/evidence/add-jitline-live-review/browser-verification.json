@@ -1,0 +1,10 @@
+{
+  "route": "http://127.0.0.1:43288/#/projects/48810a25-1479-55cc-a5e7-2c9744d0632a/prs/apache/commons-lang/1892?snapshotId=194578a2-8301-5602-87ed-a6f48ef4f152",
+  "model": "jitline-java-trial-v1",
+  "file": "src/main/java/org/apache/commons/lang3/SerializationUtils.java",
+  "line": 247,
+  "located": true,
+  "addedToReview": true,
+  "restoredAfterRefresh": true,
+  "otherAccountHasNoDraft": true
+}

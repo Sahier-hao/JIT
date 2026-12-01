@@ -165,7 +165,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }, [repositoryId, trackingOpen])
   useEffect(() => {
     const controller = new AbortController()
-    repositoryModels(controller.signal).then(value => { if (!controller.signal.aborted) setModels(value) }).catch(() => {})
+    repositoryModels(controller.signal, 'pr').then(value => { if (!controller.signal.aborted) setModels(value) }).catch(() => {})
     return () => controller.abort()
   }, [])
   const batchActive = Boolean(batch && ['discovering', 'running'].includes(batch.status))
@@ -223,7 +223,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
     setAnalyzingNumber(pr.number); setAnalysisError('')
     try {
       const retry = analysisGroup(pr.analysisStatus) === 'failed'
-      trackActiveSyncs(await analyzeProjectPR(repositoryId, pr.number, modelId, retry), pr)
+      trackActiveSyncs(await analyzeProjectPR(repositoryId, pr.number, retry ? pr.modelId ?? modelId : modelId, retry), pr)
       setAttempt(value => value + 1)
     } catch (failure) {
       setAnalysisError(failure instanceof Error ? failure.message : `提交 #${pr.number} 分析失败`)
@@ -361,6 +361,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
                     {pr.analysisStatus !== 'completed'
                       ? <Button size="sm" variant="ghost" disabled={rowRunning || analyzingNumber !== null} onClick={() => void analyzeOne(pr)} type="button">{rowLabel}</Button>
                       : <Button size="sm" variant="ghost" disabled={analyzingNumber !== null} onClick={() => openReanalyze(pr)} type="button">换模型</Button>}
+                    {pr.analysisStatus !== 'completed' && !rowRunning && models.some(model => usableModel(model))
+                      ? <Button size="sm" variant="ghost" disabled={analyzingNumber !== null} onClick={() => openReanalyze(pr)} type="button">选模型</Button> : null}
                     <Button size="sm" variant="link" className="gap-1 px-1 text-sm text-accent" onClick={() => navigate({ name: 'pr-work', repositoryId, owner: result.owner!, repositoryName: result.name!, number: pr.number })} type="button">{hasWork ? '继续审查' : '查看 PR'}<ArrowUpRight aria-hidden="true" size={14}/></Button>
                   </> : <a className="text-xs text-accent underline-offset-2 hover:underline" href={pr.url} target="_blank" rel="noreferrer">在 GitHub 核对</a>}
                 </div>

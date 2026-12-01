@@ -29,6 +29,7 @@ from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
+from ..ml.catalog import JITLINE_SCHEMA
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
@@ -393,13 +394,18 @@ class SyncStorage:
 
     def complete(self, sync_id, repository_id, rows, *, head_commit, dataset_version, run_id, model_id,
                  analysis_branch=None, feature_schema_version=None, feature_source_json=None,
-                 split_policy_json=None):
+                 split_policy_json=None, model_evidence=None):
         """原子发布结果，只有分支分析能推进项目当前结果。"""
         counts, now = distribution_of([row['risk'] for row in rows]), utc_now()
         with self.storage.connection(write=True) as db:
             source = db.execute('SELECT * FROM repository_sync WHERE id=?', (sync_id,)).fetchone()
             check_control(source)
             self.write_commits(sync_id, rows, connection=db)
+            if model_evidence is not None:
+                if source['source_kind'] != 'pr' or source['source_snapshot_id'] != model_evidence['snapshotId']:
+                    raise BaselineError('CONTEXT_MISMATCH', '模型证据与任务快照不一致')
+                db.execute('INSERT INTO pr_model_evidence VALUES (?,?)',
+                           (sync_id, json.dumps(model_evidence, ensure_ascii=False, allow_nan=False)))
             db.execute("UPDATE repository_sync SET status='completed',stage='completed',completed_at=?,"
                        "updated_at=?,head_commit=?,dataset_version=?,run_id=?,model_id=?,analysis_branch=?,"
                        "feature_schema_version=COALESCE(?,feature_schema_version),distribution_rule=?,"
@@ -936,8 +942,8 @@ class SyncService:
         if model_id is not None:
             if not isinstance(model_id, str) or not model_id.strip() or data['requestedStrategy'] != 'generic-model':
                 raise BaselineError('INPUT_INVALID', '指定模型时请选择现成模型策略')
-            _, model = self._generic_model(model_id)
-            schema_version = model.get('featureSchemaVersion')
+            schema_version = self._pr_model_schema(model_id) if _pr_source is not None else (
+                self._generic_model(model_id)[1].get('featureSchemaVersion'))
         resolved_model_id = model_id
         if not model_id and data['requestedStrategy'] != 'force-train':
             resolved_model_id = self.catalog.default_model_id()
@@ -1353,6 +1359,68 @@ class SyncService:
             raise BaselineError('INPUT_SCHEMA_MISMATCH', '所选模型无法读取仓库采集特征，请选择兼容模型')
         return snapshot, payload
 
+    def _pr_model_schema(self, model_id):
+        try:
+            identity = self.catalog.identity(model_id)
+        except BaselineError as exc:
+            if exc.code != 'NOT_FOUND':
+                raise
+            return self._generic_model(model_id)[1].get('featureSchemaVersion')
+        if identity.get('featureSchemaVersion') == JITLINE_SCHEMA:
+            if not identity['enabled']:
+                raise BaselineError('MODEL_DISABLED', '所选模型已停用，请重新选择')
+            if identity['state'] != 'ready':
+                raise BaselineError('MODEL_NOT_READY', '所选模型产物不可用，请联系维护者检查')
+            return JITLINE_SCHEMA
+        return self._generic_model(model_id)[1].get('featureSchemaVersion')
+
+    def _run_jitline(self, item, started):
+        from ..author_repro import jitline, jitline_package
+        from .pr_git_input import fixed_repository, read_java_commits
+
+        sync_id, model_id = item['syncId'], item['resolvedModelId']
+        with self.sync.storage.connection() as db:
+            row = db.execute('SELECT payload_json FROM pr_snapshot WHERE id=? AND repository_id=?',
+                             (item['sourceSnapshotId'], item['repositoryId'])).fetchone()
+        if row is None:
+            raise BaselineError('CONTEXT_MISMATCH', 'JITLine 分析找不到固定 PR 快照')
+        source = json.loads(row['payload_json'])
+        if source['headSha'] != item['branch']:
+            raise BaselineError('CONTEXT_MISMATCH', 'JITLine 分析的 head 已变化')
+        self._step(sync_id, 'collecting', started)
+        with fixed_repository(source) as repository:
+            commits = list(read_java_commits(repository, source))
+        ready = [row for row in commits if row['lines']]
+        if not ready:
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', '这个 PR 没有 JITLine 支持的 Java 改动，请选择提交级模型')
+        for commit in ready:
+            commit['code'] = jitline.change_text(
+                (line['text'] for line in commit['lines'] if line['side'] == 'head'),
+                (line['text'] for line in commit['lines'] if line['side'] == 'base'))
+        self._step(sync_id, 'scoring', started)
+        self._pr_model_schema(model_id)
+        bundle, payload, manifest_sha256 = self.catalog.load_jitline(model_id)
+        rows, output = [], []
+        for commit, prediction in zip(ready, jitline_package.predict(bundle, ready), strict=True):
+            self._step(sync_id, 'scoring', started)
+            features = commit['features']
+            rows.append(dict(id=commit['id'], epoch=commit['epoch'], risk=prediction['score'],
+                             addedLines=features['la'], deletedLines=features['ld'], files=features['nf'],
+                             features=features, filePaths=[file['path'] for file in commit['files']],
+                             label=0, labelNote='not-observed', subject=commit['subject'], authorName=commit['author']))
+            output.append(dict(prediction, parent=commit['parents'][0] if commit['parents'] else None,
+                               skippedFiles=commit['skipped']))
+        evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
+                    'baseSha': source['baseSha'], 'headSha': source['headSha'], 'syncId': sync_id,
+                    'model': {key: payload[key] for key in ('modelId', 'method', 'name', 'sha256', 'releaseState')},
+                    'manifestSha256': manifest_sha256, 'explanation': jitline_package.EXPLANATION,
+                    'inputSchema': JITLINE_SCHEMA, 'commits': output,
+                    'skippedCommits': [{'commitId': commit['id'], 'files': commit['skipped']}
+                                       for commit in commits if not commit['lines']]}
+        self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
+                           dataset_version=None, run_id=payload['runId'], model_id=model_id,
+                           feature_schema_version=JITLINE_SCHEMA, model_evidence=evidence)
+
     def _persist(self, sync_id, item, collected):
         """写 CSV、登记数据集并入库；返回描述文件绝对路径与版本名（RCL-08）。"""
         manifest_path, version, parsed, _, admission_view = persist_collected_dataset(
@@ -1372,6 +1440,9 @@ class SyncService:
             return
         decision, version, run_id = None, None, None
         try:
+            if item['featureSchemaVersion'] == JITLINE_SCHEMA:
+                self._run_jitline(item, started)
+                return
             reused = self._reuse_pr_features(item)
             if reused is not None:
                 self._step(sync_id, "scoring", started)

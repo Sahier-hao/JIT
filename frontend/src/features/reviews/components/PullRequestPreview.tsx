@@ -149,7 +149,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
         {selectedCommit ? <><code className="font-mono text-xs text-foreground-3">{selectedCommit.slice(0, 12)}</code>{commitRisks[selectedCommit]?.files.length
           ? <Button size="sm" variant="ghost" title="退出这次提交的范围，看整个 PR" onClick={() => setSelectedCommit('')} type="button">全部 {source.files.length} 个文件</Button>
           : <span className="text-xs text-foreground-3" title="这条提交没有文件映射，文件栏展示整个 PR">全部 {source.files.length} 个文件</span>}</> : <span className="text-xs text-foreground-3">全部 {source.files.length} 个文件</span>}
-        {selectedCommit && explanationRisk != null && explanationRepository ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
+        {selectedCommit && explanationRisk != null && explanationRepository && !analysis.primary?.hasModelEvidence ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
       </div>
       {selectedEvidence.length ? <details className="rounded-sm border border-border-soft bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs text-foreground-2 [&::-webkit-details-marker]:hidden">
@@ -202,7 +202,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
         </aside>
         <main className="flex min-h-0 min-w-0 flex-col">
           {file ? <ReviewCode key={JSON.stringify([source.snapshotId, file.path])} source={source} file={file} checks={checks}
-            view={diffView} onViewChange={setDiffView} onAdd={addCandidateQuestion}/>
+            view={diffView} onViewChange={setDiffView} onAdd={addCandidateQuestion} analyses={analysis.analyses} selectedCommit={selectedCommit}/>
             : <p className="p-4 text-xs text-foreground-3">这个 PR 没有可展示的文件。</p>}
           {draftError ? <p className="border-t border-border-soft px-3 py-2 text-xs text-rose-deep" role="alert">{draftError}</p> : null}
         </main>

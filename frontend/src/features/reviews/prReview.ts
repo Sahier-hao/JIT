@@ -63,16 +63,16 @@ export function candidateKey(candidate: PRCandidate): string {
 }
 
 const candidateLocationText = (candidate: PRCandidate) =>
-  `位置：${candidate.path}:${candidate.line}（规则 ${candidate.ruleId}@${candidate.ruleVersion}）`
+  `位置：${candidate.path}:${candidate.line}（${candidate.evidenceKind === 'model-line' ? '模型' : '规则'} ${candidate.ruleId}@${candidate.ruleVersion}）`
 
 export function candidateQuestion(source: PRSnapshot, candidate: PRCandidate): ReviewQuestion {
   const file = source.files.find(item => item.path === candidate.path)
   if (!file) throw new Error('可疑行所在文件不属于此审查版本')
   const suggestion = candidate.suggestion
   const parts = [
-    suggestion?.title ?? `处理候选 ${candidate.ruleId}`,
+    suggestion?.title ?? (candidate.evidenceKind === 'model-line' ? candidate.message : `处理候选 ${candidate.ruleId}`),
     candidateLocationText(candidate),
-    suggestion?.rationale ?? candidate.message,
+    suggestion?.rationale ?? (candidate.evidenceKind === 'model-line' ? '' : candidate.message),
     candidate.evidence ? `证据：${candidate.evidence}` : '',
     suggestion?.manualChecks.length ? `人工确认：${suggestion.manualChecks.join('；')}` : '',
     suggestion?.example ? `示例（不自动应用）：\n${suggestion.example.before}\n→\n${suggestion.example.after}` : '',

@@ -39,6 +39,8 @@ def export_bundle(storage, snapshot_id, sync_id):
             "SELECT commit_id, epoch, risk, added_lines, deleted_lines, files, subject, author_name "
             "FROM repository_commit WHERE sync_id=? ORDER BY risk DESC, epoch DESC, commit_id ASC",
             (sync_id,)).fetchall()
+        saved_model_evidence = db.execute('SELECT payload_json FROM pr_model_evidence WHERE sync_id=?',
+                                          (sync_id,)).fetchone()
     snapshot = json.loads(snapshot_row["payload_json"])
     commits = []
     for row in rows:
@@ -65,6 +67,9 @@ def export_bundle(storage, snapshot_id, sync_id):
         "candidates": [],
         "personalDataIncluded": False,
     }
+    if saved_model_evidence:
+        body['modelEvidence'] = json.loads(saved_model_evidence[0])
+        _validate_model_evidence(body)
     body["contentSha256"] = _digest(body)
     return body
 
@@ -83,7 +88,20 @@ def _validate_bundle(bundle):
         raise PrCheckError("IDENTITY_MISMATCH", "分析包缺少基准或目标 SHA", 3)
     if analysis.get("modelId") != model.get("modelId") or analysis.get("runId") != model.get("runId"):
         raise PrCheckError("IDENTITY_MISMATCH", "分析包中的模型身份不一致", 3)
+    _validate_model_evidence(bundle)
     return snapshot, analysis
+
+
+def _validate_model_evidence(bundle):
+    evidence = bundle.get('modelEvidence')
+    if evidence is None:
+        return
+    snapshot, analysis = bundle['snapshot'], bundle['analysis']
+    if (not isinstance(evidence, dict) or evidence.get('schema') != 'pr-model-evidence-v1'
+            or any(evidence.get(key) != snapshot.get(key) for key in ('snapshotId', 'baseSha', 'headSha'))
+            or evidence.get('syncId') != analysis.get('syncId')
+            or (evidence.get('model') or {}).get('modelId') != analysis.get('modelId')):
+        raise PrCheckError('IDENTITY_MISMATCH', '行级证据与快照、分析或模型身份不一致', 3)
 
 
 def build_report(bundle):
@@ -102,7 +120,7 @@ def build_report(bundle):
         limitations.append(f"只覆盖 {scored}/{total} 个提交，未覆盖提交不能视为低风险。")
     if not bundle.get("candidates"):
         limitations.append("该分析没有静态代码候选位置，候选未生成或不可用。")
-    return {
+    report = {
         "format": REPORT_FORMAT,
         "generatedAt": utc_now(),
         "repository": {"owner": snapshot.get("owner"), "name": snapshot.get("name")},
@@ -120,6 +138,9 @@ def build_report(bundle):
         "personalDataIncluded": False,
         "limitations": limitations,
     }
+    if bundle.get('modelEvidence') is not None:
+        report['modelEvidence'] = bundle['modelEvidence']
+    return report
 
 
 def markdown_report(report):
@@ -161,6 +182,19 @@ def markdown_report(report):
                 f"| `{commit['commitId'][:12]}` | {fix} | {evidence['path']} | "
                 f"{_ranges(evidence.get('parentRanges'))} | {_ranges(evidence.get('lineRanges'))} |"
             )
+    model_evidence = report.get('modelEvidence')
+    if model_evidence:
+        model = model_evidence['model']
+        lines += ['', '## 已保存的模型行级排序', '',
+                  f"{model['name']} · 权重 `{model['sha256']}` · 解释 `{model_evidence['explanation']['kind']}`", '']
+        for commit in model_evidence['commits']:
+            candidates = sorted(commit['lines'], key=lambda row: (-row['score'], row['path'], row['line']))
+            mapped = sum(row['headLine'] is not None for row in candidates)
+            lines.append(f"- `{commit['commitId']}` · {mapped}/{len(candidates)} 行可定位到目标侧")
+            for row in candidates[:10]:
+                location = (f"目标侧 {row['headLine']} 行" if row['headLine'] is not None else
+                            f"原始版本 `{row['revision'][:12]}` {row['line']} 行")
+                lines.append(f"  - `{row['path']}` · {location} · 行分 {row['score']:.6f}")
     lines += ["", "## 限制", ""]
     lines += [f"- {item}" for item in report["limitations"]]
     return "\n".join(lines) + "\n"

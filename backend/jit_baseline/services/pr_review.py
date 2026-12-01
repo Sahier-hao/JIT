@@ -309,10 +309,8 @@ class PullRequestReview:
         if (not isinstance(payload, dict) or set(payload) - {'modelId', 'retry'}
                 or 'retry' in payload and type(payload['retry']) is not bool):
             raise BaselineError('INPUT_INVALID', '分析参数无效')
-        if not source['headRepository']:
-            raise BaselineError('PR_SOURCE_UNAVAILABLE', '目标仓库不可用，仍可阅读保存的代码')
         dates = [item['time'][:10] for item in source['commits'] if item.get('time')]
-        data = dict(repositoryUrl='https://github.com/' + source['headRepository'], branch=source['headSha'],
+        data = dict(repositoryUrl='https://github.com/' + (source['headRepository'] or source['baseRepository']), branch=source['headSha'],
                     strategy='generic-model', commitLimit=5000)
         if dates:
             data.update(since=min(dates), until=max(dates))
@@ -321,16 +319,21 @@ class PullRequestReview:
         self.sync.create(data, _pr_source=source, _retry=retry or payload.get('retry', False), _automatic=automatic)
         return self.analyses(snapshot_id)
 
-    def analyses(self, snapshot_id):
+    def analyses(self, snapshot_id, *, can_view=None):
         source = self.get(snapshot_id)
         with self.storage.connection() as db:
-            associations = db.execute('SELECT a.sync_id,l.sync_id IS NOT NULL AS legacy FROM pr_analysis a '
+            associations = db.execute('SELECT a.sync_id,l.sync_id IS NOT NULL AS legacy, '
+                'e.sync_id IS NOT NULL AS has_model_evidence FROM pr_analysis a '
                 'LEFT JOIN pr_legacy_analysis_binding l ON l.snapshot_id=a.snapshot_id AND l.sync_id=a.sync_id '
+                'LEFT JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
                 'WHERE a.snapshot_id=? ORDER BY a.created_at DESC LIMIT 20', (snapshot_id,)).fetchall()
         records = []
         for association in associations:
             identity, legacy = association['sync_id'], bool(association['legacy'])
             job = self.sync.get(identity)
+            model_id = job['modelId'] or job['resolvedModelId'] or job['requestedModelId']
+            if model_id and can_view is not None and not can_view(model_id):
+                continue
             valid = (job['status'] == 'completed' and job.get('headCommit') == source['headSha']
                      and job.get('sourceKind') == 'pr' and job.get('sourceSnapshotId') == snapshot_id
                      and job.get('modelId') == job.get('resolvedModelId'))
@@ -385,6 +388,7 @@ class PullRequestReview:
                                 fileRisks=[dict(path=path, risk=risk) for path, risk in
                                            sorted(file_risks.items(), key=lambda pair: (-pair[1], pair[0]))],
                                 bindingKind='legacy-head-v1' if legacy else 'snapshot-model-v1', bindingLimitations=limitations,
+                                hasModelEvidence=bool(valid and association['has_model_evidence']),
                                 coverageComplete=bool(valid and source['commitsComplete'] and len(scores) == source['totalCommits']),
                                 scoredCommits=len(scores), totalCommits=source['totalCommits']))
         return dict(snapshotId=snapshot_id, analyses=records)
@@ -506,13 +510,42 @@ class PullRequestReview:
                     'ruleId': row['rule_id'], 'ruleVersion': row['rule_version'],
                 })) for row in rows]}
 
-    def line_evidence(self, snapshot_id, path, side='head'):
+    def evidence_model_id(self, snapshot_id, sync_id):
+        with self.storage.connection() as db:
+            row = db.execute('SELECT s.model_id FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id '
+                             'JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
+                             'WHERE a.snapshot_id=? AND a.sync_id=? AND s.status=?',
+                             (snapshot_id, sync_id, 'completed')).fetchone()
+        if row is None:
+            raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条模型分析记录')
+        return row['model_id']
+
+    def line_evidence(self, snapshot_id, path, side='head', sync_id=None, commit_id=None):
         if side != 'head':
             raise BaselineError('INPUT_INVALID', '行级研究证据只读取 PR 目标侧的固定新增或修改行')
         source = self.get(snapshot_id)
         file = next((item for item in source['files'] if item['path'] == path), None)
         if file is None:
             raise BaselineError('INPUT_INVALID', '文件不属于当前固定 PR 快照')
+        if sync_id is not None:
+            with self.storage.connection() as db:
+                saved = db.execute('SELECT e.payload_json FROM pr_model_evidence e '
+                                   'JOIN pr_analysis a ON a.sync_id=e.sync_id WHERE a.snapshot_id=? AND e.sync_id=?',
+                                   (snapshot_id, sync_id)).fetchone()
+            if saved is None:
+                raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条模型分析记录')
+            evidence = json.loads(saved[0])
+            commits = []
+            related_paths = {path, file.get('previousPath')}
+            for commit in evidence['commits']:
+                if commit_id is not None and commit['commitId'] != commit_id:
+                    continue
+                lines = sorted((line for line in commit['lines'] if line['path'] in related_paths),
+                               key=lambda line: (-line['score'], line['side'] != 'head', line['line']))
+                skipped = [entry for entry in commit['skippedFiles'] if entry.get('path') in related_paths]
+                if lines or skipped:
+                    commits.append(dict(commit, lines=lines, skippedFiles=skipped))
+            return dict(evidence, path=path, commits=commits)
         return build_line_evidence(
             source_kind='pr-snapshot',
             resource_id=snapshot_id,

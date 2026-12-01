@@ -45,6 +45,14 @@ VARIANTS = {
 }
 
 
+def change_text(added_lines, removed_lines):
+    def normalized(lines):
+        return sorted({text for line in lines if not str(line).startswith("#")
+                       if (text := preprocess_code_line(line))})
+
+    return " \n ".join(normalized(added_lines)) + " " + " \n ".join(normalized(removed_lines))
+
+
 def preprocess_code_line(code, *, remove_common=True):
     value = str(code)
     for char in "(){}[].,:;,":
@@ -64,16 +72,13 @@ def _code_texts(changes):
     ids, labels, _messages, codes = changes
     result = []
     for commit_code in codes:
-        added, removed = set(), set()
+        added, removed = [], []
         for item in (commit_code if isinstance(commit_code, (list, tuple)) else [commit_code]):
             if not isinstance(item, dict):
                 continue
-            added.update(preprocess_code_line(line) for line in item.get("added_code", ())
-                         if not str(line).startswith("#"))
-            removed.update(preprocess_code_line(line) for line in item.get("removed_code", ())
-                           if not str(line).startswith("#"))
-        result.append(" \n ".join(sorted(value for value in added if value)) + " " +
-                      " \n ".join(sorted(value for value in removed if value)))
+            added.extend(item.get("added_code", ()))
+            removed.extend(item.get("removed_code", ()))
+        result.append(change_text(added, removed))
     return [str(value) for value in ids], [int(value) for value in labels], result
 
 
@@ -202,6 +207,14 @@ def load_jitline(variant="jitfine-baseline"):
     raise BaselineError("AUTHOR_DATA_VARIANT_UNKNOWN", f"未知 JITLine 数据版本：{variant}")
 
 
+def input_matrix(vectorizer, rows):
+    return hstack([
+        vectorizer.transform([row["code"] for row in rows]),
+        csr_matrix(np.asarray([[row["features"][name] for name in METRIC_FEATURES]
+                               for row in rows], dtype=float).reshape(len(rows), len(METRIC_FEATURES))),
+    ]).tocsr()
+
+
 def _build_matrix(train, test, max_train=None, seed=42):
     if max_train and max_train < len(train):
         positives = [row for row in train if row["label"] == 1]
@@ -215,16 +228,8 @@ def _build_matrix(train, test, max_train=None, seed=42):
     vectorizer.fit([row["code"] for row in train])
     token_names = list(vectorizer.get_feature_names_out())
     metric_names = list(METRIC_FEATURES)
-    x_train = hstack([
-        vectorizer.transform([row["code"] for row in train]),
-        csr_matrix(np.asarray([[row["features"][name] for name in METRIC_FEATURES]
-                               for row in train], dtype=float)),
-    ]).tocsr()
-    x_test = hstack([
-        vectorizer.transform([row["code"] for row in test]),
-        csr_matrix(np.asarray([[row["features"][name] for name in METRIC_FEATURES]
-                               for row in test], dtype=float)),
-    ]).tocsr()
+    x_train = input_matrix(vectorizer, train)
+    x_test = input_matrix(vectorizer, test)
     return train, test, vectorizer, token_names + metric_names, x_train, x_test
 
 
@@ -267,20 +272,33 @@ def _line_rows_for_commit(commit, variant, project=None):
     return rows
 
 
-def _line_outputs(model, x_train, x_test, token_names, test_rows, predictions, variant,
-                  *, seed, line_commits, lime_samples):
-    from lime.lime_tabular import LimeTabularExplainer
-    background_size = min(256, x_train.shape[0])
+def sample_background(matrix, seed):
     generator = np.random.RandomState(seed)
-    indices = generator.choice(x_train.shape[0], background_size, replace=False)
-    background = x_train[indices].toarray()
-    explainer = LimeTabularExplainer(
-        background,
-        feature_names=token_names,
+    return matrix[generator.choice(matrix.shape[0], min(256, matrix.shape[0]), replace=False)]
+
+
+def make_explainer(background, feature_names, seed):
+    from lime.lime_tabular import LimeTabularExplainer
+
+    return LimeTabularExplainer(
+        background.toarray(),
+        feature_names=feature_names,
         class_names=["not defective", "defective"],
         discretize_continuous=False,
         random_state=seed,
     )
+
+
+def token_contributions(text, weights):
+    return [(position, token, weights[token])
+            for position, token in enumerate(preprocess_code_line(text).split())
+            if weights.get(token)]
+
+
+def _line_outputs(model, x_train, x_test, token_names, test_rows, predictions, variant,
+                  *, seed, line_commits, lime_samples):
+    background = sample_background(x_train, seed)
+    explainer = make_explainer(background, token_names, seed)
     positive = [(index, row, score)
                 for index, (row, score) in enumerate(zip(test_rows, predictions, strict=True))
                 if row["label"] == 1 and score >= 0.5]
@@ -306,9 +324,8 @@ def _line_outputs(model, x_train, x_test, token_names, test_rows, predictions, v
             skipped["noPositiveTokens"] += 1
         project = record.get("project") or None
         for line in candidate_rows:
-            tokens = preprocess_code_line(line["text"]).split()
-            token_scores = [weights.get(token, 0.0) for token in tokens]
-            positive_scores = [value for value in token_scores if value > 0]
+            contributions = token_contributions(line["text"], weights)
+            positive_scores = [value for _, _, value in contributions if value > 0]
             score = float(sum(positive_scores))
             line_rows.append({
                 "commitId": record["id"], "path": line["path"], "idx": line["idx"],
@@ -319,17 +336,16 @@ def _line_outputs(model, x_train, x_test, token_names, test_rows, predictions, v
                 "positiveTokenCount": len(positive_scores),
                 "project": project,
             })
-            for position, (token, value) in enumerate(zip(tokens, token_scores, strict=True)):
-                if value:
-                    token_rows.append({
-                        "commitId": record["id"], "path": line["path"], "idx": line["idx"],
-                        "tokenPosition": position, "token": token, "weight": float(value),
-                    })
+            for position, token, value in contributions:
+                token_rows.append({
+                    "commitId": record["id"], "path": line["path"], "idx": line["idx"],
+                    "tokenPosition": position, "token": token, "weight": float(value),
+                })
     return line_rows, token_rows, {
         "selectedCommits": len(selected),
         "lineExplainedCommits": len({row["commitId"] for row in line_rows}),
         "limeSamples": lime_samples,
-        "limeBackgroundRows": background_size,
+        "limeBackgroundRows": background.shape[0],
         "skipped": skipped,
     }
 

@@ -880,7 +880,7 @@ paths:
     get:
       operationId: getPRLineEvidence
       summary: 读取固定 PR 快照真实新增行的行级研究证据
-      description: 只使用已保存的完整 patch、固定 head SHA 与完整文件内容；patch 不完整、语言不支持或源码不可用时返回结构化状态，不读取当前远端或工作树。
+      description: 指定 syncId 时读取该固定快照已保存的模型行级证据，并校验模型可见性。未指定时返回既有行级研究预览。
       security: []
       x-implementation-status: implemented
       parameters:
@@ -902,13 +902,25 @@ paths:
           type: string
           enum: [head]
           default: head
+      - name: syncId
+        in: query
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: commitId
+        in: query
+        schema:
+          type: string
       responses:
         '200':
           description: 行级研究证据或明确不可用状态
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LineReviewEvidence'
+                oneOf:
+                - $ref: '#/components/schemas/LineReviewEvidence'
+                - $ref: '#/components/schemas/PRModelEvidence'
+        '403':
+          description: 当前用户无权读取此模型的运行记录
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -5391,6 +5403,105 @@ components:
           type: [string, 'null']
         available:
           type: boolean
+    PRModelEvidence:
+      type: object
+      required: [schema, snapshotId, syncId, baseSha, headSha, path, model, explanation, manifestSha256, inputSchema, commits, skippedCommits]
+      properties:
+        schema:
+          const: pr-model-evidence-v1
+        snapshotId:
+          $ref: '#/components/schemas/Uuid'
+        syncId:
+          $ref: '#/components/schemas/Uuid'
+        baseSha:
+          type: string
+        headSha:
+          type: string
+        path:
+          type: string
+        inputSchema:
+          type: string
+        manifestSha256:
+          $ref: '#/components/schemas/Hash'
+        model:
+          type: object
+          required: [modelId, method, name, sha256, releaseState]
+          properties:
+            modelId:
+              $ref: '#/components/schemas/Uuid'
+            method:
+              type: string
+            name:
+              type: string
+            sha256:
+              $ref: '#/components/schemas/Hash'
+            releaseState:
+              const: trial
+        explanation:
+          type: object
+          required: [kind, seed, samples, backgroundRows, aggregation]
+          properties:
+            kind:
+              const: lime-token-contribution
+            seed:
+              type: integer
+            samples:
+              type: integer
+            backgroundRows:
+              type: integer
+            aggregation:
+              type: string
+        commits:
+          type: array
+          items:
+            type: object
+            required: [commitId, score, lines, skippedFiles]
+            properties:
+              commitId:
+                type: string
+              score:
+                type: number
+              lines:
+                type: array
+                items:
+                  type: object
+                  required: [path, side, line, text, revision, headLine, score, tokens]
+                  properties:
+                    path:
+                      type: string
+                    side:
+                      enum: [base, head]
+                    line:
+                      type: integer
+                      minimum: 1
+                    text:
+                      type: string
+                    revision:
+                      type: string
+                    headLine:
+                      type: [integer, 'null']
+                    score:
+                      type: number
+                    tokens:
+                      type: array
+                      items:
+                        type: object
+                        required: [position, token, weight]
+                        properties:
+                          position:
+                            type: integer
+                          token:
+                            type: string
+                          weight:
+                            type: number
+              skippedFiles:
+                type: array
+                items:
+                  type: object
+        skippedCommits:
+          type: array
+          items:
+            type: object
     LineReviewEvidence:
       type: object
       additionalProperties: false
@@ -5766,6 +5877,8 @@ components:
                 type: array
                 items:
                   type: string
+              hasModelEvidence:
+                type: boolean
                 description: 历史关联尚未冻结的来源或模型上下文限制；不能把旧HEAD结果宣称为具备新任务的完整绑定证明。
               coverageComplete:
                 type: boolean
@@ -5962,6 +6075,8 @@ components:
               isDefault:
                 type: boolean
               repositoryPredictionSupported:
+                type: boolean
+              prPredictionSupported:
                 type: boolean
               mine:
                 type: boolean

@@ -153,7 +153,7 @@ class PullRequestUpdates:
                 if not model_id:
                     raise BaselineError('DEFAULT_MODEL_REQUIRED', '请选择兼容模型或先设置默认模型')
             if 'modelId' in payload or enabled:
-                self.service._generic_model(model_id)
+                self.service._pr_model_schema(model_id)
             interval = payload.get('intervalSeconds', row['interval_seconds'])
             now = self._now()
             with self.storage.connection(write=True) as db:
@@ -246,7 +246,7 @@ class PullRequestUpdates:
         fixed = model_id or self.service.catalog.default_model_id()
         if not fixed:
             raise BaselineError('DEFAULT_MODEL_REQUIRED', '请选择兼容模型或先设置默认模型')
-        self.service._generic_model(fixed)
+        self.service._pr_model_schema(fixed)
         return fixed
 
     def _active_batch_row(self, repository_id):
@@ -994,7 +994,7 @@ class PullRequestUpdates:
                 if active:
                     continue
                 try:
-                    self.service._generic_model(row['model_id'])
+                    self.service._pr_model_schema(row['model_id'])
                     envelope = self.review.analyze(row['snapshot_id'], {'modelId': row['model_id']},
                                                    retry=row['status'] == 'backoff', automatic=True)
                     jobs = [record['sync'] for record in envelope['analyses'] if self._model(record['sync']) == row['model_id']]
