@@ -1,0 +1,50 @@
+{
+  "importVersion": "#/my-data",
+  "missingLabelGuard": true,
+  "buildId": "62818fa5-b1b5-4999-aaa0-54f24d97e885",
+  "dataVersion": "kamei14-git-v2-git-probe-1892-2022-01-30_2025-12-31",
+  "experimentId": "2511c5ae-08ca-4127-8d9d-fc69c499ba29",
+  "quality": {
+    "blankLabels": 0,
+    "excluded": {
+      "missingRequiredField": 0,
+      "noAddedLines": 118,
+      "outsideWindow": 0,
+      "tooManyFiles": 6,
+      "tooMuchChurn": 2
+    },
+    "featureMissing": {
+      "age": 0,
+      "entropy": 0,
+      "exp": 0,
+      "fix": 0,
+      "la": 0,
+      "ld": 0,
+      "lt": 0,
+      "nd": 0,
+      "ndev": 0,
+      "nf": 0,
+      "ns": 0,
+      "nuc": 0,
+      "rexp": 0,
+      "sexp": 0
+    },
+    "includedRows": 2372,
+    "positiveLabels": 97,
+    "rawRows": 2498
+  },
+  "taskStatus": [
+    {
+      "method": "logistic-regression-l2-v1",
+      "status": "succeeded"
+    },
+    {
+      "method": "decision-tree-v1",
+      "status": "succeeded"
+    }
+  ],
+  "registeredModel": "e5d4d121-ff15-497a-8e27-fada6bc0eb38",
+  "comparisonAvailable": true,
+  "repositoryChoiceAvailable": true,
+  "otherAccountReadStatus": 404
+}
