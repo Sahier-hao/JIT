@@ -15,6 +15,7 @@ from ..api_errors import LOGGER
 from ..catalog_storage import utc_now
 from ..config import BACKEND, USER_DATASET_LIMIT
 from ..data import BaselineError, sha256
+from ..ml.collect import cohort as repository_cohort
 from ..schemas import KAMEI_2013_SCHEMA
 from .published_dataset_imports import import_projects
 
@@ -68,6 +69,7 @@ def import_csv(storage, root, username, filename, blob, *, schema, dataset=None,
         source = Path(temporary) / 'source.csv'
         source.write_bytes(blob)
         probe = datasets.build_manifest(source, schema=schema, dataset=name, provenance=provenance,
+                                        cohort=repository_cohort(),
                                         extra={'usage': 'import'})
     version = probe['version']
     root_path = root or datasets.DATASETS

@@ -403,6 +403,10 @@ def test_project_context_mismatch_and_private_source_are_rejected_before_snapsho
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12)
     assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    restricted = service.sync.create_repository({'repositoryUrl': 'https://github.com/example/project'})[0]
+    with pytest.raises(BaselineError) as failure:
+        service.count_open(restricted['repositoryId'])
+    assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
 
 
 def test_authenticated_private_repository_can_be_read(review):
