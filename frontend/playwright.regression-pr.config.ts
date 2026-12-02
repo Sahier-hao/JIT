@@ -2,6 +2,10 @@ import { defineConfig } from '@playwright/test'
 
 /** 持续回归专用：真实隔离服务 + 两个账户的 PR 续审旅程；shadcn 旅程复用同一隔离服务。 */
 const python = process.env.JIT_PYTHON ?? '.venv\\Scripts\\python.exe'
+const apiPort = Number(process.env.JIT_REGRESSION_API_PORT ?? 18860)
+const webPort = Number(process.env.JIT_REGRESSION_WEB_PORT ?? 18861)
+const apiOrigin = `http://127.0.0.1:${apiPort}`
+process.env.JIT_REGRESSION_API = apiOrigin
 
 export default defineConfig({
   testDir: './e2e',
@@ -14,7 +18,7 @@ export default defineConfig({
     ['json', { outputFile: '../docs/evidence/_run/regression-pr/results.json' }],
   ],
   use: {
-    baseURL: 'http://127.0.0.1:18861',
+    baseURL: `http://127.0.0.1:${webPort}`,
     browserName: 'chromium',
     channel: 'msedge',
     trace: 'retain-on-failure',
@@ -31,15 +35,15 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `${python} tests/project_review_preview.py --port 18860`,
+      command: `${python} tests/project_review_preview.py --port ${apiPort}`,
       cwd: '../backend',
       env: {
-        JIT_FRONTEND_PORT: '18861',
-        JIT_REGRESSION_API: 'http://127.0.0.1:18860',
+        JIT_FRONTEND_PORT: String(webPort),
+        JIT_REGRESSION_API: apiOrigin,
         PYTHONPATH: '.',
         ...(process.env.JIT_PREVIEW_BASELINE ? { JIT_PREVIEW_BASELINE: process.env.JIT_PREVIEW_BASELINE } : {}),
       },
-      port: 18860,
+      port: apiPort,
       reuseExistingServer: false,
       timeout: 240_000,
     },
@@ -47,10 +51,10 @@ export default defineConfig({
       command: 'node node_modules/vite/bin/vite.js --config vite.config.ts .',
       cwd: '.',
       env: {
-        JIT_API_PROXY_TARGET: 'http://127.0.0.1:18860',
-        JIT_FRONTEND_PORT: '18861',
+        JIT_API_PROXY_TARGET: apiOrigin,
+        JIT_FRONTEND_PORT: String(webPort),
       },
-      port: 18861,
+      port: webPort,
       reuseExistingServer: false,
       timeout: 120_000,
     },

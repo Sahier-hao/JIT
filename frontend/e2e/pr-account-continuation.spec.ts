@@ -44,13 +44,19 @@ async function enterWork(page: import('@playwright/test').Page) {
   else await create.click()
 }
 
+async function openDrafts(page: import('@playwright/test').Page) {
+  const commits = page.getByRole('region', { name: 'PR 提交风险排序' })
+  const code = page.getByRole('region', { name: '源码阅读区' })
+  await expect(commits.or(code)).toBeVisible()
+  if (await commits.isVisible()) await commits.getByRole('row', { name: /调整审查示例 1\s/ }).click()
+  const sidebar = page.getByRole('complementary', { name: '审查侧栏' })
+  if (!(await sidebar.isVisible())) await code.getByRole('button', { name: '行级排序', exact: true }).click()
+  await sidebar.getByRole('tab', { name: '问题草稿' }).click()
+}
+
 async function openNote(page: import('@playwright/test').Page) {
-  const noteField = page.getByLabel('个人笔记')
-  if (await noteField.count()) return noteField
-  const commit = page.getByText('调整审查示例 1', { exact: false }).first()
-  if (await commit.count()) await commit.click()
-  if (!(await noteField.count())) await page.getByRole('option').filter({ hasText: 'review.py' }).first().click()
-  return noteField
+  await openDrafts(page)
+  return page.getByRole('textbox', { name: '个人笔记' })
 }
 
 async function seedNote(page: import('@playwright/test').Page, note: string) {
@@ -109,9 +115,10 @@ test('从项目 PR 标记跳到源码并保留跨版本草稿证据', async ({ p
   expect((await request.post(`${API}/__test/remote`, { data: { index: 25 } })).ok()).toBeTruthy()
   await register(page, `candidate${Date.now()}`, 'regression-pass-1')
   await openPreview(page, repositoryId)
-  await page.getByText('调整审查示例 1', { exact: true }).first().click()
-  await page.getByRole('button', { name: '检查当前文件' }).click()
-  const inDiff = page.locator('.diff').getByRole('button', { name: '查看目标第 2 行的可疑项' })
+  await page.getByRole('region', { name: 'PR 提交风险排序' }).getByRole('row', { name: /调整审查示例 1\s/ }).click()
+  const code = page.getByRole('region', { name: '源码阅读区' })
+  await code.getByRole('button', { name: '检查文件' }).click()
+  const inDiff = code.getByRole('button', { name: '查看目标第 2 行的可疑项' })
   await expect(inDiff).toBeVisible()
   await inDiff.click()
   const sidebar = page.getByRole('complementary', { name: '审查侧栏' })
@@ -122,14 +129,17 @@ test('从项目 PR 标记跳到源码并保留跨版本草稿证据', async ({ p
   await expect(original).toContainText('def remember(previous={}):')
   await page.getByRole('button', { name: '加入问题草稿' }).click()
   const evidence = page.getByRole('button', { name: 'review.py:34 · 目标 · 原版本' })
+  await openDrafts(page)
   await expect(evidence).toBeVisible()
   await expect(original).toHaveAttribute('data-focused', 'true')
-  await page.getByRole('tab', { name: '检查结果' }).click()
+  await sidebar.getByRole('tab', { name: '规则命中' }).click()
   await page.getByRole('button', { name: '加入问题草稿' }).click()
   await expect(evidence).toHaveCount(1)
   await page.reload()
+  await openDrafts(page)
   await expect(evidence).toBeVisible()
-  await page.getByRole('tab', { name: '检查结果' }).click()
+  await evidence.click()
+  await sidebar.getByRole('tab', { name: '规则命中' }).click()
   await expect(page.getByRole('button', { name: '定位目标第 34 行' })).toBeVisible()
   const codeBox = await page.getByRole('region', { name: '源码阅读区' }).boundingBox()
   const inspectorBox = await sidebar.boundingBox()
@@ -141,14 +151,15 @@ test('从项目 PR 标记跳到源码并保留跨版本草稿证据', async ({ p
   expect((await request.post(`${API}/__test/remote`, { data: { index: 26 } })).ok()).toBeTruthy()
   await page.getByRole('button', { name: '检查 PR 更新' }).click()
   await page.getByRole('button', { name: '开始复核新版本' }).click()
-  await page.getByText('调整审查示例 1', { exact: true }).first().click()
+  await openDrafts(page)
   await expect(page.getByRole('button', { name: '定位目标第 34 行' })).toHaveCount(0)
   await evidence.click()
   await expect(original).toHaveAttribute('data-focused', 'true')
   await expect(original).toContainText('def remember(previous={}):')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('button', { name: '问题与检查' }).click()
-  await page.getByRole('tab', { name: '检查结果' }).click()
+  if (!(await sidebar.isVisible())) await page.getByRole('button', { name: '规则与问题' }).click()
+  await sidebar.getByRole('tab', { name: '规则命中' }).click()
   await expect(sidebar.getByRole('button', { name: '定位目标第 34 行' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '外观偏好' })).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
