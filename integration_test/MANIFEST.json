@@ -1,8 +1,8 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "54569fd0118954562401dbe75ac878415b8fd277",
-  "generatedAt": "2026-12-02T14:43:02.899812+00:00",
-  "sourceRunId": "c065e23015e6122536bdba19614090b3bd55feb9c6f50b3cab35ead0554d17a8",
+  "gitHead": "84324b54227beb4a25b7ce46091467cd58aa7f0f",
+  "generatedAt": "2026-12-02T15:36:00.648768+00:00",
+  "sourceRunId": "335912a6cb746b3757fcb941c7d484e9b677e03fd69da9dd6570db78b6133d30",
   "fileCount": 41,
   "files": [
     {
@@ -139,7 +139,7 @@
     },
     {
       "path": "scripts/integration_delivery.py",
-      "sha256": "1ba17b49b2ca64942ec196d1f91b573747c42753ad5c6aca1c90f30506cda750"
+      "sha256": "a3317c2f40543de2e74208e006743f1103ad4e45abbae69f600408b5dc41f096"
     },
     {
       "path": "scripts/sanitize-network-evidence.mjs",
@@ -179,7 +179,7 @@
     {
       "source": "backend/scripts/integration_delivery.py",
       "destination": "scripts/integration_delivery.py",
-      "sha256": "1ba17b49b2ca64942ec196d1f91b573747c42753ad5c6aca1c90f30506cda750"
+      "sha256": "a3317c2f40543de2e74208e006743f1103ad4e45abbae69f600408b5dc41f096"
     },
     {
       "source": "backend/tests/test_integration_delivery.py",

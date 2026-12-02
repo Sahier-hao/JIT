@@ -122,6 +122,10 @@ jobs:
             ${{ runner.temp }}/jit-regression/environment.json
             docs/evidence/_run
             frontend/test-results
+            integration_test/evidence/case-results.jsonl
+            integration_test/evidence/matrix.json
+            integration_test/evidence/report.json
+            integration_test/evidence/report.md
           if-no-files-found: warn
 
   full:

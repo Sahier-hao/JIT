@@ -1435,6 +1435,21 @@ def _run_cases(
         "cases": len(results),
         "passed": sum(item["status"] == "passed" for item in results),
         "failed": sum(item["status"] != "passed" for item in results),
+        "failures": [
+            {
+                "caseId": item["caseId"],
+                "status": item["status"],
+                "assertions": [
+                    assertion
+                    for assertion in item.get("assertionSummary", [])
+                    if not assertion.get("passed")
+                ],
+                "actualStatus": (item.get("actual") or {}).get("status"),
+                "parallelStatuses": (item.get("actual") or {}).get("parallelStatuses"),
+            }
+            for item in results
+            if item["status"] != "passed"
+        ],
     }
     print(json.dumps({"summary": summary, "output": str(output)}, ensure_ascii=False, indent=2))
     return summary
