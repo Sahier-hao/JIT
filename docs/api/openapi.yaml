@@ -2625,14 +2625,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositorySyncView'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '422':
           $ref: '#/components/responses/InputInvalid'
         '502':
           $ref: '#/components/responses/RepositoryUnavailable'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
-      description: 只接受公开 HTTP(S) 地址；file、ssh、git 等协议与内网主机返回 422 INPUT_INVALID。`strategy` 三选一，缺省 `auto`（按数据量给建议）。接口立即返回作业视图，进度靠轮询
-        `GET /api/v1/repository-syncs/{syncId}`。
+      description: 只接受公开 HTTP(S) 地址；file、ssh、git 等协议与内网主机返回 422 INPUT_INVALID。`strategy` 缺省为 `auto`。显式选择或从全局默认解析出的模型均先校验当前账户的权限。接口立即返回作业视图，进度靠轮询 `GET /api/v1/repository-syncs/{syncId}`。
       security: []
     get:
       operationId: listRepositorySyncs
@@ -3678,6 +3679,7 @@ paths:
     get:
       operationId: getPublicModelCard
       summary: 读取普通用户可访问的只读模型卡
+      description: 已登录用户只能读取本人或管理员开放的模型卡。匿名访问沿用无归属模型的读取规则。
       tags: [目标共享产品]
       x-implementation-status: implemented
       x-auth-status: implemented
@@ -3691,11 +3693,13 @@ paths:
           $ref: '#/components/schemas/Uuid'
       responses:
         '200':
-          description: 模型身份、数据规模、三档诊断、限制和审查收益；不可用时给出原因。
+          description: 模型身份、分析兼容性与限制。研究试用模型提供输入、语言和输出声明，数值模型提供数据规模、分区诊断和审查收益。
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ModelCard'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -4151,7 +4155,7 @@ components:
     MultilanguageMethodCapability:
       type: object
       additionalProperties: false
-      required: [id, label, commitLanguages, lineLanguages, status, reason]
+      required: [id, label, commitLanguages, lineLanguages, status, reason, trainingInput, workspaceAccess]
       properties:
         id: {type: string, enum: [kamei, deepjit, jitline, jitfine, jitsmart]}
         label: {type: string, minLength: 1}
@@ -4165,6 +4169,8 @@ components:
           type: string
           enum: [research-baseline, author-input-only, research-preview]
         reason: {type: string, minLength: 1}
+        trainingInput: {type: string, minLength: 1}
+        workspaceAccess: {type: string, minLength: 1}
     MultilanguageCapabilities:
       type: object
       additionalProperties: false
@@ -9222,6 +9228,20 @@ components:
           type: object
         compatibility:
           type: object
+          properties:
+            repositoryPredictionSupported: {type: boolean}
+            prPredictionSupported: {type: boolean}
+        input:
+          type: string
+          enum: [commit-message, pinned-git-commit]
+        languages:
+          type: array
+          items: {$ref: '#/components/schemas/MultilanguageId'}
+        tasks:
+          type: array
+          items: {type: string}
+        explanationKind:
+          type: string
       required:
       - available
       - reason
@@ -11483,7 +11503,7 @@ components:
           schema:
             $ref: '#/components/schemas/ProjectTrendView'
     PRModelForbidden:
-      description: MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+      description: MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
       headers:
         X-Request-Id:
           $ref: '#/components/headers/ProjectRequestId'

@@ -663,6 +663,8 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.get('/api/v1/user/models')
     def user_models(request: Request):
+        from ..ml.catalog import analysis_compatibility
+
         username = _user(request)
         # 列表读取已保存的校验状态；模型详情或实际使用会重新加载并校验产物。
         registered = catalog.registered_models()
@@ -677,6 +679,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                 'enabled': model['enabled'], 'parameters': model.get('parameters'),
                 'datasetVersion': model.get('artifactDatasetVersion'),
                 'mine': owned, 'shared': bool(model.get('shared')),
+                **analysis_compatibility(model),
             }
         return {'models': [view(model, owned=True) for model in mine] +
                           [view(model, owned=False) for model in shared]}

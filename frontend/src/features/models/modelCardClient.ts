@@ -62,6 +62,8 @@ export interface ModelCard {
   trainingPerformance: ModelMetricMap | null
   diagnostics: ModelMetricMap | null
   source: ModelMetricMap | null
+  repositoryPredictionSupported?: boolean
+  trial?: { input: string; languages: string[]; tasks: string[]; explanationKind: string | null; prPredictionSupported: boolean }
   partitions: ModelCardPartition[]
   limitations: string[]
   benefit: ModelCardBenefit
@@ -92,10 +94,12 @@ function partitionValue(name: ModelCardPartition['name'], raw: unknown): ModelCa
 export function parseModelCard(raw: unknown): ModelCard {
   const value = record(raw)
   const available = value.available === true
-  const metrics = available ? record(value.metricsByPartition) : {}
-  const partitions = available ? record(value.partitions) : {}
-  const benefit = available || value.benefit != null ? record(value.benefit) : {}
+  const hasPartitions = available && typeof value.input !== 'string'
+  const metrics = hasPartitions ? record(value.metricsByPartition) : {}
+  const partitions = hasPartitions ? record(value.partitions) : {}
+  const benefit = hasPartitions || value.benefit != null ? record(value.benefit) : {}
   const release = value.release == null ? {} : record(value.release)
+  const compatibility = record(value.compatibility ?? {})
   return {
     available,
     reason: textOrNull(value.reason),
@@ -116,7 +120,15 @@ export function parseModelCard(raw: unknown): ModelCard {
     trainingPerformance: value.trainingPerformance == null ? null : record(value.trainingPerformance),
     diagnostics: value.diagnostics == null ? null : record(value.diagnostics),
     source: value.source == null ? null : record(value.source),
-    partitions: available ? (['train', 'validation', 'test'] as const).map(name => {
+    repositoryPredictionSupported: typeof compatibility.repositoryPredictionSupported === 'boolean' ? compatibility.repositoryPredictionSupported : undefined,
+    trial: typeof value.input === 'string' ? {
+      input: value.input,
+      languages: textList(value.languages),
+      tasks: textList(value.tasks),
+      explanationKind: textOrNull(value.explanationKind),
+      prPredictionSupported: compatibility.prPredictionSupported === true,
+    } : undefined,
+    partitions: hasPartitions ? (['train', 'validation', 'test'] as const).map(name => {
       const metric = record(metrics[name])
       const split = record(partitions[name])
       return partitionValue(name, {

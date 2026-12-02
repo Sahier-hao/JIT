@@ -29,7 +29,8 @@ from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
-from ..ml.catalog import DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA, JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS
+from ..ml.catalog import (DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA,
+                          JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS, SCORING_SCHEMAS)
 from ..multilang_languages import LANGUAGE_LABELS, language_for_path
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
@@ -47,7 +48,6 @@ logger = logging.getLogger(__name__)
 
 SCHEMA_NAME = collect.SCHEMA_NAME
 GENERIC_SCHEMA = "openstack-six-v1"
-SCORING_SCHEMAS = (GENERIC_SCHEMA, SCHEMA_NAME)
 # 14 维采集记录投影到通用模型 6 个入模字段；`ent` 对应采集器的 `entropy`。
 GENERIC_PROJECTION = {"ent": "entropy"}
 STRATEGIES = ("auto", "generic-model", "force-train")
@@ -941,18 +941,22 @@ class SyncService:
             "created_at": now, "updated_at": now})
         return repository_id
 
-    def create(self, payload, request_id=None, *, _pr_source=None, _retry=False, _automatic=False):
+    def create(self, payload, request_id=None, *, authorize=None, _pr_source=None, _retry=False, _automatic=False):
         data = sync_input(payload, allow_local=self.allow_local)
         model_id = payload.get('modelId')
         schema_version = None
         if model_id is not None:
             if not isinstance(model_id, str) or not model_id.strip() or data['requestedStrategy'] != 'generic-model':
                 raise BaselineError('INPUT_INVALID', '指定模型时请选择现成模型策略')
+            if authorize is not None:
+                authorize(model_id)
             schema_version = self._pr_model_schema(model_id) if _pr_source is not None else (
                 self._generic_model(model_id)[1].get('featureSchemaVersion'))
         resolved_model_id = model_id
         if not model_id and data['requestedStrategy'] != 'force-train':
             resolved_model_id = self.catalog.default_model_id()
+            if authorize is not None and resolved_model_id:
+                authorize(resolved_model_id)
             if data['requestedStrategy'] == 'generic-model':
                 if not resolved_model_id:
                     raise BaselineError('DEFAULT_MODEL_REQUIRED', '请管理员先设置默认模型或明确选择模型')

@@ -519,15 +519,16 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return dict(catalog.detail(model_id), card=model_cards.get(model_id))
 
     @app.get('/api/v1/model-cards/{model_id}')
-    def model_card(model_id: str):
+    def model_card(model_id: str, request: Request, response: Response):
+        authorize_model(model_id, request)
+        response.headers['Cache-Control'] = 'no-store'
         return model_cards.get(model_id)
 
     @app.get('/api/v1/repository-models')
     def repository_models(request: Request):
         # Public selection metadata only: no training evidence, paths or verification reports.
         from ..users import current_admin, current_user
-        from ..ml.catalog import PR_TRIAL_SCHEMAS
-        from ..sync import SCORING_SCHEMAS
+        from ..ml.catalog import analysis_compatibility
         viewer = current_user(request)
         admin_view = current_admin(request) is not None
         # 选择列表读取已保存的校验状态；实际分析加载模型时会重新校验产物。
@@ -542,10 +543,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                 enabled=item['enabled'], isDefault=item['isDefault'],
                                 mine=bool(viewer and item.get('ownerUserId') == viewer),
                                 shared=bool(item.get('shared')),
-                                prPredictionSupported=item['enabled'] and item['state'] == 'ready' and
-                                item['featureSchemaVersion'] in (*SCORING_SCHEMAS, *PR_TRIAL_SCHEMAS),
-                                repositoryPredictionSupported=item['enabled'] and item['state'] == 'ready' and item['featureSchemaVersion'] in
-                                SCORING_SCHEMAS) for item in selected]}
+                                **analysis_compatibility(item)) for item in selected]}
 
     @app.post('/api/v1/training-tasks')
     async def create_training_task(request: Request):
@@ -713,9 +711,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     @app.post('/api/v1/repository-syncs')
     async def create_sync(request: Request):
         payload = await read_object(request)
-        authorize_model(payload.get('modelId'), request)
         result, created = await run_in_threadpool(sync_service.create, payload,
-                                                  request.state.request_id)
+                                                  request.state.request_id,
+                                                  authorize=lambda model_id: authorize_model(model_id, request))
         request.state.business_ids = (result.get('modelId'), result.get('runId'), None)
         return JSONResponse(result, status_code=202 if created else 200)
 

@@ -170,6 +170,27 @@ def test_user_registers_one_exact_training_model(storage, tmp_path):
             assert repeated.status_code == 200, repeated.text
             assert repeated.json()['status'] == 'already-registered'
             assert repeated.json()['modelId'] == registered.json()['modelId']
+            model_id = registered.json()['modelId']
+            assert app.state.catalog.default_model_id() is None
+            card_url = f'/api/v1/model-cards/{model_id}'
+            own_card = client.get(card_url)
+            assert own_card.status_code == 200
+            assert own_card.json()['modelId'] == model_id
+            other = TestClient(app)
+            assert other.get(card_url).status_code == 403
+            assert other.post('/api/user/register', json={**ACCOUNT, 'username': 'another-reader'}).status_code == 201
+            denied = other.get(card_url)
+            assert denied.status_code == 403
+            assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
+            # 旧库可能已经把个人模型设为默认，省略模型时仍需核对实际选择。
+            app.state.catalog.update_policy(model_id, {'isDefault': True})
+            denied_default = other.post('/api/v1/repository-syncs', json={
+                'repositoryUrl': 'https://github.com/example/project', 'branch': 'main',
+                'strategy': 'generic-model',
+            })
+            assert denied_default.status_code == 403
+            assert denied_default.json()['error']['code'] == 'MODEL_FORBIDDEN'
+            assert other.get('/api/v1/repository-syncs').json()['total'] == 0
             release = threading.Event()
             service._executor.submit(release.wait)
             queued = client.post('/api/v1/user/training-experiments', json={

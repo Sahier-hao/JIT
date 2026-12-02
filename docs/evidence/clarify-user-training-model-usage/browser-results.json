@@ -1,0 +1,117 @@
+{
+  "source": "https://github.com/apache/commons-lang",
+  "revision": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+  "prSnapshot": "194578a2-8301-5602-87ed-a6f48ef4f152",
+  "previousBuild": {
+    "id": "2cf932f2-817b-4dc5-a851-7240dd60ca7e",
+    "error": {
+      "code": "DATASET_BUILD_TIMEOUT",
+      "message": "数据集构建超过执行时限，已停止"
+    },
+    "status": "failed"
+  },
+  "buildId": "35cdf45e-3261-4d8c-8761-453d1433bf08",
+  "version": "kamei14-git-v2-commons-lang-2025-01-01_2025-12-31",
+  "quality": {
+    "blankLabels": 0,
+    "excluded": {
+      "missingRequiredField": 0,
+      "noAddedLines": 26,
+      "outsideWindow": 0,
+      "tooManyFiles": 3,
+      "tooMuchChurn": 0
+    },
+    "featureMissing": {
+      "age": 0,
+      "entropy": 0,
+      "exp": 0,
+      "fix": 0,
+      "la": 0,
+      "ld": 0,
+      "lt": 0,
+      "nd": 0,
+      "ndev": 0,
+      "nf": 0,
+      "ns": 0,
+      "nuc": 0,
+      "rexp": 0,
+      "sexp": 0
+    },
+    "includedRows": 791,
+    "positiveLabels": 27,
+    "rawRows": 820
+  },
+  "unsupportedTraining": {
+    "status": 404,
+    "code": "ALGORITHM_UNKNOWN"
+  },
+  "experimentId": "87982dd6-fe33-431a-8d66-a4168cb970c1",
+  "taskId": "73c76f3f-4ea7-4a8e-be4b-25599fe688bd",
+  "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+  "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+  "modelName": "逻辑回归 · kamei14-git-v2",
+  "trial": {
+    "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+    "tasks": [
+      "commit-score",
+      "line-ranking"
+    ],
+    "languages": [
+      "c",
+      "cpp",
+      "go",
+      "javascript",
+      "python",
+      "typescript"
+    ],
+    "explanationKind": "lime-token-contribution",
+    "compatibility": {
+      "repositoryPredictionSupported": false,
+      "prPredictionSupported": true
+    }
+  },
+  "isolation": {
+    "dataset": 403,
+    "experiment": 404,
+    "card": 403,
+    "branchSubmit": 403,
+    "branchImplicit": 403,
+    "prSubmit": 403,
+    "branchResult": 200
+  },
+  "branchSyncId": "11983791-9e8c-4562-9143-54da2236dd69",
+  "branch": {
+    "syncId": "11983791-9e8c-4562-9143-54da2236dd69",
+    "head": "4c63a720535736560ec6ff4fe7a55f789dd15fc4",
+    "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+    "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+    "rows": 299,
+    "top": [
+      {
+        "sha": "97883eec49020ca72d4f4516f34352555c7526aa",
+        "score": 0.07945516233928196
+      }
+    ],
+    "reopened": true
+  },
+  "prSyncId": "7c35e395-adec-4fdd-978b-dfb679493837",
+  "prRetry": {
+    "original": "6e42a7ca-1bfc-46ad-8ff3-0bcee7cf51ba",
+    "retry": "7c35e395-adec-4fdd-978b-dfb679493837",
+    "unauthorizedStatus": 403,
+    "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1"
+  },
+  "pr": {
+    "syncId": "7c35e395-adec-4fdd-978b-dfb679493837",
+    "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+    "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+    "repeatedUsesSameSync": true,
+    "otherAccountReadStatus": 403,
+    "top": [
+      {
+        "sha": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+        "score": 0.04560520952177727
+      }
+    ]
+  }
+}

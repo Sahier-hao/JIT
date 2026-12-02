@@ -14,6 +14,20 @@ const METRICS = [
   ['ifa', 'IFA'],
 ] as const
 
+const LANGUAGES: Record<string, string> = {
+  c: 'C', cpp: 'C++', go: 'Go', java: 'Java', javascript: 'JavaScript', python: 'Python', typescript: 'TypeScript',
+}
+const TRIAL_TASKS: Record<string, string> = {
+  'commit-score': '提交分', 'line-ranking': '行排序', 'line-attention': '注意力行排序',
+}
+const TRIAL_INPUTS: Record<string, string> = {
+  'commit-message': '提交说明', 'pinned-git-commit': '固定 Git 提交及其代码改动',
+}
+const TRIAL_EXPLANATIONS: Record<string, string> = {
+  'commit-message': '无行级解释', 'lime-token-contribution': 'LIME 词元贡献',
+  'cls-attention': 'CLS 注意力', 'line-classifier-score': 'HAN 行分类分',
+}
+
 function valueText(value: unknown, fallback = '未提供') {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : fallback
 }
@@ -112,6 +126,24 @@ function record(value: unknown): Row {
 }
 
 export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => void }) {
+  if (card.trial) {
+    const { trial } = card
+    return <div className="grid gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <h2 className="text-lg font-semibold text-foreground">{card.name}</h2>
+        <span className="text-xs text-foreground-3">{trial.prPredictionSupported ? '仅用于 PR 分析' : card.reason ?? '不可用'}</span>
+      </header>
+      <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[92px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
+        <div><dt>输入</dt><dd>{TRIAL_INPUTS[trial.input] ?? trial.input}</dd></div>
+        <div><dt>覆盖语言</dt><dd>{trial.languages.map(language => LANGUAGES[language] ?? language).join('、') || '未声明'}</dd></div>
+        <div><dt>输出</dt><dd>{trial.tasks.map(task => TRIAL_TASKS[task] ?? task).join('、') || '未声明'}</dd></div>
+        <div><dt>解释口径</dt><dd>{trial.explanationKind ? TRIAL_EXPLANATIONS[trial.explanationKind] ?? trial.explanationKind : '未声明'}</dd></div>
+        <div><dt>运行 ID</dt><dd>{card.runId ?? '未记录'}</dd></div>
+      </dl>
+      {card.limitations.length ? <ul className="grid list-disc gap-1 pl-5 text-xs text-foreground-3">{card.limitations.map(item => <li key={item}>{item}</li>)}</ul> : null}
+      {!card.available && retry ? <Button className="justify-self-start" size="sm" onClick={retry} variant="outline" type="button">重试</Button> : null}
+    </div>
+  }
   if (!card.available && !card.method) {
     return <div className="grid justify-items-start gap-2 rounded-sm border border-rose/30 bg-rose-soft p-3 text-xs text-rose-deep" role="alert"><strong>{card.name}</strong><p>{card.reason ?? '模型详情不可用'}</p>{retry ? <Button size="sm" onClick={retry} variant="outline" type="button">重试</Button> : null}</div>
   }
@@ -122,7 +154,7 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
   const maturityCounts = record(maturity.statusCounts)
   const worstReleaseProject = releaseWorstProject(card.release)
   const releaseEffort = releaseEffortDeltas(card.release)
-  const schemaReason = repositorySchemaReason(card.featureSchemaVersion)
+  const schemaReason = card.repositoryPredictionSupported === true ? null : repositorySchemaReason(card.featureSchemaVersion)
   return <div className="grid gap-3">
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="text-lg font-semibold text-foreground">{card.name}</h2><p className="text-xs text-foreground-3">{card.method ?? '方法未提供'} · {card.featureSchemaVersion ?? 'schema 未提供'}</p></div>

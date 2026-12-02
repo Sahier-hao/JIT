@@ -40,6 +40,8 @@ export type MultilanguageMethodCapability = {
     lineLanguages: Array<MultilanguageId>;
     status: 'research-baseline' | 'author-input-only' | 'research-preview';
     reason: string;
+    trainingInput: string;
+    workspaceAccess: string;
 };
 
 export type MultilanguageCapabilities = {
@@ -2087,8 +2089,13 @@ export type ModelCard = {
         [key: string]: unknown;
     };
     compatibility?: {
-        [key: string]: unknown;
+        repositoryPredictionSupported?: boolean;
+        prPredictionSupported?: boolean;
     };
+    input?: 'commit-message' | 'pinned-git-commit';
+    languages?: Array<MultilanguageId>;
+    tasks?: Array<string>;
+    explanationKind?: string;
 };
 
 export type ModelReleaseResponse = {
@@ -3661,7 +3668,7 @@ export type AnalyzeRepositoryPullRequestsData = {
 
 export type AnalyzeRepositoryPullRequestsErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3744,7 +3751,7 @@ export type GetRepositoryPullRequestBatchData = {
 
 export type GetRepositoryPullRequestBatchErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3781,7 +3788,7 @@ export type RetryRepositoryPullRequestBatchData = {
 
 export type RetryRepositoryPullRequestBatchErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3825,7 +3832,7 @@ export type CancelRepositoryPullRequestBatchData = {
 
 export type CancelRepositoryPullRequestBatchErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3869,7 +3876,7 @@ export type AnalyzeRepositoryPullRequestData = {
 
 export type AnalyzeRepositoryPullRequestErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3912,7 +3919,7 @@ export type GetProjectPrTrackingData = {
 
 export type GetProjectPrTrackingErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3947,7 +3954,7 @@ export type ConfigureProjectPrTrackingData = {
 
 export type ConfigureProjectPrTrackingErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -3998,7 +4005,7 @@ export type CheckProjectPullRequestsData = {
 
 export type CheckProjectPullRequestsErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -4651,7 +4658,7 @@ export type CreatePrModelCluesData = {
 
 export type CreatePrModelCluesErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6257,6 +6264,10 @@ export type CreateRepositorySyncData = {
 
 export type CreateRepositorySyncErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 输入、hash、schema或数值不合法。
      */
     422: SharedError;
@@ -6296,7 +6307,7 @@ export type GetRepositorySyncData = {
 
 export type GetRepositorySyncErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6331,7 +6342,7 @@ export type CancelRepositorySyncData = {
 
 export type CancelRepositorySyncErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6377,7 +6388,7 @@ export type ListRepositorySyncCommitsData = {
 
 export type ListRepositorySyncCommitsErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6417,7 +6428,7 @@ export type GetRepositorySyncCommitData = {
 
 export type GetRepositorySyncCommitErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6670,7 +6681,7 @@ export type GetRepositoryData = {
 
 export type GetRepositoryErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6723,7 +6734,7 @@ export type ListRepositoryCommitsData = {
 
 export type ListRepositoryCommitsErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6772,7 +6783,7 @@ export type GetRepositoryCommitData = {
 
 export type GetRepositoryCommitErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6815,7 +6826,7 @@ export type GetRepositoryCommitLineEvidenceData = {
 
 export type GetRepositoryCommitLineEvidenceErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -6864,7 +6875,7 @@ export type GetRepositoryExplanationData = {
 
 export type GetRepositoryExplanationErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -7001,7 +7012,7 @@ export type ListRepositoryExplanationMethodsData = {
 
 export type ListRepositoryExplanationMethodsErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -7050,7 +7061,7 @@ export type CompareSavedRepositoryAnalysesData = {
 
 export type CompareSavedRepositoryAnalysesErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -7098,7 +7109,7 @@ export type GetRepositorySummaryData = {
 
 export type GetRepositorySummaryErrors = {
     /**
-     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
      */
     403: SharedError;
     /**
@@ -7397,6 +7408,10 @@ export type GetPublicModelCardData = {
 
 export type GetPublicModelCardErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -7410,7 +7425,7 @@ export type GetPublicModelCardError = GetPublicModelCardErrors[keyof GetPublicMo
 
 export type GetPublicModelCardResponses = {
     /**
-     * 模型身份、数据规模、三档诊断、限制和审查收益；不可用时给出原因。
+     * 模型身份、分析兼容性与限制。研究试用模型提供输入、语言和输出声明，数值模型提供数据规模、分区诊断和审查收益。
      */
     200: ModelCard;
 };

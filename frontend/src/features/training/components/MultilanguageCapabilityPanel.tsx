@@ -98,6 +98,10 @@ export function MultilanguageCapabilityPanel() {
             </div>
             <p className="text-[11px] text-foreground-3">提交级：{method.commitLanguages.length ? `${method.commitLanguages.length} 种语言` : '未覆盖'} · 行级：{line}</p>
             <p className="text-[11px] leading-4 text-foreground-4">{method.reason}</p>
+            {method.trainingInput && method.workspaceAccess ? <dl className="mt-1 grid gap-1 border-t border-border-soft pt-1.5 text-[11px] leading-4">
+              <div><dt className="font-medium">训练所需数据</dt><dd className="m-0 text-foreground-3">{method.trainingInput}</dd></div>
+              <div><dt className="font-medium">使用入口</dt><dd className="m-0 text-foreground-3">{method.workspaceAccess}</dd></div>
+            </dl> : null}
           </div>
         })}
       </div>

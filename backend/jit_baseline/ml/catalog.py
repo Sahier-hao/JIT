@@ -22,6 +22,7 @@ def encoded(value):
 
 
 REPOSITORY_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v1', 'kamei14-git-v2')
+SCORING_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v2')
 OFFLINE_SCHEMAS = ('kamei14-benchmark-v1', KAMEI_2013_SCHEMA)
 SEMANTIC_SCHEMAS = ('code-semantic-codebert-v1', 'kamei14-semantic-codebert-v1')
 JITLINE_SCHEMA = 'jitline-git-java-v1'
@@ -32,6 +33,15 @@ PR_TRIAL_SCHEMAS = (*JITLINE_SCHEMAS, *DEEPJIT_TRIAL_SCHEMAS, 'jitfine-git-java-
                     'jitsmart-git-java-v1', 'jitsmart-git-multilanguage-v1')
 EXPERIMENT_REPORT_NAMES = ('multi-project-report.json',)
 METRIC_KEYS = ('averagePrecision', 'rocAuc', 'recall20Loc', 'popt', 'f1', 'ifa')
+
+
+def analysis_compatibility(model):
+    ready = model['enabled'] and model['state'] == 'ready'
+    schema = model['featureSchemaVersion']
+    return {
+        'repositoryPredictionSupported': ready and schema in SCORING_SCHEMAS,
+        'prPredictionSupported': ready and schema in (*SCORING_SCHEMAS, *PR_TRIAL_SCHEMAS),
+    }
 
 
 class ModelCatalog:
@@ -717,7 +727,7 @@ class ModelCatalog:
                 else:
                     db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL,payload_json=?,owner_user_id=COALESCE(owner_user_id,?) WHERE id=?",
                                (location_id, encoded(payload), owner_user_id, model_id))
-                if snapshot.schema.name in REPOSITORY_SCHEMAS:
+                if owner_user_id is None and snapshot.schema.name in REPOSITORY_SCHEMAS:
                     db.execute('UPDATE model_default SET model_id=? WHERE singleton=1 AND model_id IS NULL',
                                (model_id,))
                 self._event(db, candidate_id, request_id, channel, 'created' if model is None else 'reused',
