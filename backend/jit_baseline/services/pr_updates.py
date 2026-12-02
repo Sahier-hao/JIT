@@ -129,7 +129,7 @@ class PullRequestUpdates:
             openCachedCount=cached[0], eligibleCachedCount=cached[1], pendingCount=pending,
             discoveryPage=row.get('discovery_page', 1))
 
-    def configure(self, repository_id, payload):
+    def configure(self, repository_id, payload, *, authorize=None):
         allowed = {'enabled', 'modelId', 'intervalSeconds', 'confirmExisting'}
         if (not isinstance(payload, dict) or not payload or set(payload) - allowed
                 or 'enabled' in payload and type(payload['enabled']) is not bool
@@ -140,6 +140,8 @@ class PullRequestUpdates:
         with self.lock:
             _, _, _, supported = self._repository(repository_id)
             row = self._row(repository_id)
+            if authorize is not None and row['model_id']:
+                authorize(row['model_id'])
             enabled = payload.get('enabled', bool(row['enabled']))
             model_id = payload.get('modelId', row['model_id'])
             if enabled and not supported:
@@ -153,6 +155,8 @@ class PullRequestUpdates:
                 if not model_id:
                     raise BaselineError('DEFAULT_MODEL_REQUIRED', '请选择兼容模型或先设置默认模型')
             if 'modelId' in payload or enabled:
+                if authorize is not None and model_id != row['model_id']:
+                    authorize(model_id)
                 self.service._pr_model_schema(model_id)
             interval = payload.get('intervalSeconds', row['interval_seconds'])
             now = self._now()
@@ -229,7 +233,7 @@ class PullRequestUpdates:
                 raise BaselineError('SYNC_SERVICE_STOPPING', 'PR 批量分析服务正在停止') from exc
         return self.batch(repository_id, batch_id)
 
-    def analyze_pr(self, repository_id, number, model_id=None, retry=False):
+    def analyze_pr(self, repository_id, number, model_id=None, retry=False, *, authorize=None, can_view=None):
         """为项目 PR 读取固定快照并创建分析；列表页可直接调用。"""
         _, owner, name, supported = self._repository(repository_id)
         if not supported:
@@ -239,7 +243,7 @@ class PullRequestUpdates:
         payload = {'modelId': model_id} if model_id else {}
         if retry:
             payload['retry'] = True
-        return self.review.analyze(snapshot_id, payload)
+        return self.review.analyze(snapshot_id, payload, authorize=authorize, can_view=can_view)
 
     def _fixed_model(self, model_id=None):
         """批次开始时解析并固定模型；未选择时固定当时默认模型。"""
@@ -290,7 +294,7 @@ class PullRequestUpdates:
                        'updated_at=?,completed_at=? WHERE id=?',
                        ('interrupted', now, BATCH_CANCELLED, BATCH_CANCELLED_MESSAGE, now, now, batch_id))
 
-    def cancel_batch(self, repository_id, batch_id):
+    def cancel_batch(self, repository_id, batch_id, *, authorize=None):
         """请求取消批次；重复取消幂等，已结束批次返回冲突。"""
         self._repository(repository_id)
         with self.lock:
@@ -299,6 +303,8 @@ class PullRequestUpdates:
                                  (batch_id, repository_id)).fetchone()
             if row is None:
                 raise BaselineError('NOT_FOUND', 'PR 批量分析批次不存在')
+            if authorize is not None:
+                authorize(row['model_id'])
             if row['cancelled_at']:
                 return self.batch(repository_id, batch_id)
             if row['status'] not in ('discovering', 'running'):
@@ -461,18 +467,21 @@ class PullRequestUpdates:
                     f'WHERE id IN ({marks})', sync_ids)}
         return self._batch_view(dict(row), [dict(item) for item in items], jobs)
 
-    def latest_batch(self, repository_id):
+    def latest_batch(self, repository_id, *, can_view=None):
         self._repository(repository_id)
         with self.storage.connection() as db:
-            row = db.execute('SELECT id FROM pr_batch WHERE repository_id=? '
-                             'ORDER BY created_at DESC, id DESC LIMIT 1', (repository_id,)).fetchone()
+            rows = db.execute('SELECT id,model_id FROM pr_batch WHERE repository_id=? '
+                              'ORDER BY created_at DESC, id DESC', (repository_id,))
+            row = next((row for row in rows if can_view is None or can_view(row['model_id'])), None)
         return self.batch(repository_id, row['id']) if row else None
 
-    def retry_batch(self, repository_id, batch_id, request_id=None, kind='failed'):
+    def retry_batch(self, repository_id, batch_id, request_id=None, kind='failed', *, authorize=None):
         """把指定状态（失败或中断）的条目复制到新批次，固定原模型，不复活原批次。"""
         if kind not in ('failed', 'interrupted'):
             raise BaselineError('INPUT_INVALID', '重试范围只能是失败项或中断项')
         original = self.batch(repository_id, batch_id)
+        if authorize is not None:
+            authorize(original['modelId'])
         if original['status'] in ('discovering', 'running'):
             raise BaselineError('CONFLICT_ACTIVE_SYNC', '批次仍在处理，请等待完成后再重试失败项')
         def wanted(item):
@@ -593,7 +602,7 @@ class PullRequestUpdates:
                            if row['error_code'] else None),
                     counts=counts, submission=submission, items=result)
 
-    def list_prs(self, repository_id, state='open', page=1):
+    def list_prs(self, repository_id, state='open', page=1, *, can_view=None):
         """只读取持久缓存；GET 不访问远端，也不补建配置或项目。"""
         self._pagination(state, page)
         _, owner, name, supported = self._repository(repository_id)
@@ -655,6 +664,8 @@ class PullRequestUpdates:
                         intent = db.execute('SELECT * FROM pr_auto_intent WHERE repository_id=? AND number=? AND snapshot_id=? '
                             'AND model_id=? ORDER BY updated_at DESC LIMIT 1',
                             (repository_id, number, row['snapshot_id'], watch['model_id'] if watch else None)).fetchone()
+                    if intent and can_view is not None and not can_view(intent['model_id']):
+                        intent = None
                     if intent:
                         item.update(analysisStatus=intent['status'], modelId=intent['model_id'], syncId=intent['sync_id'])
                         if intent['sync_id']:
@@ -663,19 +674,20 @@ class PullRequestUpdates:
                                 item['analysisStatus'] = 'queued' if job[0] == 'queued' else 'running'
                     analysis_sync = intent['sync_id'] if intent and intent['sync_id'] else None
                     if analysis_sync is None:
-                        manual = db.execute('SELECT s.id AS sync_id, s.status AS status, s.model_id, '
-                                            's.resolved_model_id, s.requested_model_id, s.feature_source_json '
-                                            'FROM pr_analysis a '
-                                            'JOIN repository_sync s ON s.id=a.sync_id WHERE a.snapshot_id=? '
-                                            'ORDER BY a.created_at DESC, s.rowid DESC LIMIT 1',
-                                            (snapshot_id,)).fetchone()
+                        attempts = db.execute('SELECT s.id AS sync_id, s.status AS status, '
+                                              'COALESCE(s.model_id,s.resolved_model_id,s.requested_model_id) AS model_id, '
+                                              's.feature_source_json FROM pr_analysis a '
+                                              'JOIN repository_sync s ON s.id=a.sync_id WHERE a.snapshot_id=? '
+                                              'ORDER BY a.created_at DESC, s.rowid DESC', (snapshot_id,))
+                        manual = next((attempt for attempt in attempts if can_view is None
+                                       or not attempt['model_id'] or can_view(attempt['model_id'])), None)
                         if manual:
                             analysis_sync = manual['sync_id']
                             state = manual['status']
                             mapped = ('completed' if state == 'completed' else 'queued' if state == 'queued'
                                       else state if state in ('failed', 'cancelled', 'interrupted') else 'running')
                             item.update(analysisStatus=mapped, syncId=analysis_sync,
-                                        modelId=manual['model_id'] or manual['resolved_model_id'] or manual['requested_model_id'])
+                                        modelId=manual['model_id'])
                             if manual['feature_source_json']:
                                 item['featureSource'] = json.loads(manual['feature_source_json'])
                     if analysis_sync and item.get('analysisStatus') == 'completed':
@@ -693,15 +705,15 @@ class PullRequestUpdates:
                 result['pullRequests'].append(item)
         return result
 
-    def refresh_list(self, repository_id, state='open', page=1):
+    def refresh_list(self, repository_id, state='open', page=1, *, can_view=None):
         self._pagination(state, page)
         if not self._repository(repository_id)[3]:
-            return self.list_prs(repository_id, state, page)
+            return self.list_prs(repository_id, state, page, can_view=can_view)
         try:
             self._refresh_list(repository_id, state, page)
         except BaselineError as exc:
             self._list_error(repository_id, state, page, exc.code)
-        return self.list_prs(repository_id, state, page)
+        return self.list_prs(repository_id, state, page, can_view=can_view)
 
     def _list_error(self, repository_id, state, page, code):
         with self.storage.connection(write=True) as db:
@@ -745,7 +757,7 @@ class PullRequestUpdates:
             return db.execute("UPDATE pr_watch SET lease_until=? WHERE repository_id=? AND check_token=? AND status='checking'",
                               (self._after(LEASE_SECONDS), repository_id, token)).rowcount == 1
 
-    def request(self, repository_id):
+    def request(self, repository_id, *, authorize=None):
         with self.lock:
             if self.stop.is_set():
                 raise BaselineError('SYNC_SERVICE_STOPPING', 'PR 检查服务正在停止')
@@ -753,6 +765,8 @@ class PullRequestUpdates:
                 return self.get(repository_id)
             self._recover_leases()
             row, now = self._row(repository_id), self._now()
+            if authorize is not None and row['model_id']:
+                authorize(row['model_id'])
             if row['status'] == 'checking' or row['retry_not_before'] and row['retry_not_before'] > now:
                 return self.get(repository_id)
             token = str(uuid.uuid4())
@@ -1095,13 +1109,17 @@ class PullRequestUpdates:
             (str(uuid.uuid5(uuid.NAMESPACE_URL, key)), repository_id, kind, key, number, snapshot_id,
              sync_id, model_id, title, message, _dump(payload or {}), self._now()))
 
-    def events(self, repository_id=None, limit=20, offset=0):
+    def events(self, repository_id=None, limit=20, offset=0, *, can_view=None):
         if type(limit) is not int or not 1 <= limit <= 100 or type(offset) is not int or offset < 0:
             raise BaselineError('INPUT_INVALID', '事件分页参数无效')
         if repository_id is not None:
             self._repository(repository_id)
-        where, params = ('WHERE e.repository_id=?', [repository_id]) if repository_id else ('', [])
+        filters, params = (['e.repository_id=?'], [repository_id]) if repository_id else ([], [])
         with self.storage.connection() as db:
+            if can_view is not None:
+                db.create_function('can_view_pr', 1, lambda model: not model or can_view(model))
+                filters.append('can_view_pr(e.model_id)')
+            where = 'WHERE ' + ' AND '.join(filters) if filters else ''
             total = db.execute(f'SELECT COUNT(*) FROM project_event e {where}', params).fetchone()[0]
             rows = db.execute('SELECT e.*,r.url AS repository_url,r.head_commit AS current_head,c.snapshot_id AS current_snapshot,w.model_id AS current_model FROM project_event e '
                 'JOIN repository r ON r.id=e.repository_id LEFT JOIN pr_cache c ON c.repository_id=e.repository_id AND c.number=e.number '

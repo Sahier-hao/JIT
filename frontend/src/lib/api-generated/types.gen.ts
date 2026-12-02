@@ -3661,11 +3661,15 @@ export type AnalyzeRepositoryPullRequestsData = {
 
 export type AnalyzeRepositoryPullRequestsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3740,6 +3744,10 @@ export type GetRepositoryPullRequestBatchData = {
 
 export type GetRepositoryPullRequestBatchErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -3773,11 +3781,15 @@ export type RetryRepositoryPullRequestBatchData = {
 
 export type RetryRepositoryPullRequestBatchErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3813,11 +3825,15 @@ export type CancelRepositoryPullRequestBatchData = {
 
 export type CancelRepositoryPullRequestBatchErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3853,9 +3869,17 @@ export type AnalyzeRepositoryPullRequestData = {
 
 export type AnalyzeRepositoryPullRequestErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
+    /**
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     */
+    409: SharedError;
     /**
      * 输入、hash、schema或数值不合法。
      */
@@ -3888,6 +3912,10 @@ export type GetProjectPrTrackingData = {
 
 export type GetProjectPrTrackingErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
@@ -3919,11 +3947,15 @@ export type ConfigureProjectPrTrackingData = {
 
 export type ConfigureProjectPrTrackingErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3965,6 +3997,10 @@ export type CheckProjectPullRequestsData = {
 };
 
 export type CheckProjectPullRequestsErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
@@ -4032,7 +4068,7 @@ export type CreateProjectTrendViewErrors = {
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -4076,7 +4112,7 @@ export type GetProjectTrendViewErrors = {
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -4117,7 +4153,7 @@ export type ListProjectTrendCommitsErrors = {
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -4614,6 +4650,10 @@ export type CreatePrModelCluesData = {
 };
 
 export type CreatePrModelCluesErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 公开来源或保存版本不存在
      */
@@ -6256,6 +6296,10 @@ export type GetRepositorySyncData = {
 
 export type GetRepositorySyncErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6286,6 +6330,10 @@ export type CancelRepositorySyncData = {
 };
 
 export type CancelRepositorySyncErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6329,6 +6377,10 @@ export type ListRepositorySyncCommitsData = {
 
 export type ListRepositorySyncCommitsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6364,6 +6416,10 @@ export type GetRepositorySyncCommitData = {
 };
 
 export type GetRepositorySyncCommitErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6614,6 +6670,10 @@ export type GetRepositoryData = {
 
 export type GetRepositoryErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
@@ -6663,6 +6723,10 @@ export type ListRepositoryCommitsData = {
 
 export type ListRepositoryCommitsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
@@ -6708,6 +6772,10 @@ export type GetRepositoryCommitData = {
 
 export type GetRepositoryCommitErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6746,6 +6814,10 @@ export type GetRepositoryCommitLineEvidenceData = {
 };
 
 export type GetRepositoryCommitLineEvidenceErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6791,6 +6863,10 @@ export type GetRepositoryExplanationData = {
 };
 
 export type GetRepositoryExplanationErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6925,6 +7001,10 @@ export type ListRepositoryExplanationMethodsData = {
 
 export type ListRepositoryExplanationMethodsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6970,6 +7050,10 @@ export type CompareSavedRepositoryAnalysesData = {
 
 export type CompareSavedRepositoryAnalysesErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -7013,6 +7097,10 @@ export type GetRepositorySummaryData = {
 };
 
 export type GetRepositorySummaryErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权使用该 PR 分析绑定的模型。
+     */
+    403: SharedError;
     /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */

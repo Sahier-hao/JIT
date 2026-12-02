@@ -89,7 +89,7 @@ function Workspace() {
   let content
   if (route.name === 'my-reviews') content = <PersonalWorks key={`${account ?? ''}:reviews`} navigate={navigate}/>
   else if (route.name === 'pr-work') content = route.snapshotId ? <FixedPRSnapshot key={`${account ?? ''}:${route.repositoryId ?? ''}:${route.snapshotId}`} owner={route.owner} repositoryName={route.repositoryName} number={route.number} repositoryId={route.repositoryId} snapshotId={route.snapshotId} navigate={navigate}/> : <PullRequestWork key={`${account ?? ''}:${route.repositoryId ?? ''}:${route.owner}/${route.repositoryName}/${route.number}`} owner={route.owner} repositoryName={route.repositoryName} number={route.number} repositoryId={route.repositoryId} preview={route.mode === 'preview'} navigate={navigate}/>
-  else if (route.name === 'notifications') content = <ProjectEvents navigate={navigate}/>
+  else if (route.name === 'notifications') content = <ProjectEvents key={account} navigate={navigate}/>
   else if (route.name === 'my-data') content = <MyDataPage key={account} account={session.username} navigate={navigate} onLoginRequired={requestLogin}
     initialDatasetVersion={route.datasetVersion} initialTab={route.view === 'builds' ? 'builds' : undefined} initialTaskId={route.view !== 'imports' ? route.taskId : undefined}
     importHistory={route.view === 'imports'} importTaskId={route.view === 'imports' ? route.taskId : undefined} buildProjectId={route.buildProjectId}/>
@@ -102,7 +102,7 @@ function Workspace() {
   else if (route.name === 'my-evaluation') content = <MyEvaluationPage key={`${route.batchId ?? 'none'}:${route.modelId ?? ''}:${route.partition ?? ''}`} route={route} navigate={navigate} onLoginRequired={requestLogin}/>
   else if (route.name === 'profile') content = <ProjectsPage navigate={navigate}/>
   else if (route.name === 'sources') content = <ProjectsPage navigate={navigate} createOpen/>
-  else if (route.name === 'repository') content = <ProjectPage key={route.repositoryId} repositoryId={route.repositoryId} tab={route.tab} viewId={route.viewId} navigate={navigate}/>
+  else if (route.name === 'repository') content = <ProjectPage key={`${account ?? ''}:${route.repositoryId}`} repositoryId={route.repositoryId} tab={route.tab} viewId={route.viewId} navigate={navigate}/>
   else if (route.name === 'comparison') content = <AnalysisComparison key={`${route.repositoryId}:${route.baseSyncId}:${route.targetSyncId}`} repositoryId={route.repositoryId} baseSyncId={route.baseSyncId} targetSyncId={route.targetSyncId} navigate={navigate}/>
   else if (route.name === 'analysis') content = <ReviewWorkbench key={stateKey} repositoryId={route.repositoryId} viewSyncId={route.viewSyncId} commitId={route.commitId} stateKey={stateKey} drafts={drafts} navigate={navigate}/>
   else if (route.name === 'legacy-sync') content = <LegacySync key={route.syncId} route={route} navigate={navigate}/>

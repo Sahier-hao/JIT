@@ -50,7 +50,7 @@ async function openDrafts(page: import('@playwright/test').Page) {
   await expect(commits.or(code)).toBeVisible()
   if (await commits.isVisible()) await commits.getByRole('row', { name: /调整审查示例 1\s/ }).click()
   const sidebar = page.getByRole('complementary', { name: '审查侧栏' })
-  if (!(await sidebar.isVisible())) await code.getByRole('button', { name: '行级排序', exact: true }).click()
+  if (!(await sidebar.isVisible())) await code.getByRole('button', { name: '规则与问题' }).click()
   await sidebar.getByRole('tab', { name: '问题草稿' }).click()
 }
 

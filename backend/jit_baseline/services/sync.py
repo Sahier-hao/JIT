@@ -358,11 +358,16 @@ class SyncStorage:
                  *PROGRESS)).fetchone()
         return _view(row) if row is not None else None
 
-    def pages(self, limit=20, offset=0):
+    def pages(self, limit=20, offset=0, *, can_view_pr=None):
         with self.storage.connection() as db:
-            rows = db.execute("SELECT * FROM repository_sync ORDER BY created_at DESC, id DESC "
+            where = ''
+            if can_view_pr is not None:
+                db.create_function('can_view_pr', 1, lambda model: not model or can_view_pr(model))
+                where = ("WHERE COALESCE(source_kind, 'branch') <> 'pr' OR "
+                         "can_view_pr(COALESCE(model_id, resolved_model_id, requested_model_id))")
+            rows = db.execute(f"SELECT * FROM repository_sync {where} ORDER BY created_at DESC, id DESC "
                               "LIMIT ? OFFSET ?", (limit, offset)).fetchall()
-            total = db.execute("SELECT COUNT(*) FROM repository_sync").fetchone()[0]
+            total = db.execute(f"SELECT COUNT(*) FROM repository_sync {where}").fetchone()[0]
         return [_view(row) for row in rows], total
 
     def interrupted(self):
@@ -1007,12 +1012,12 @@ class SyncService:
             raise BaselineError("NOT_FOUND", "同步作业不存在")
         return self._positions([item])[0]
 
-    def pages(self, limit=20, offset=0):
+    def pages(self, limit=20, offset=0, *, can_view_pr=None):
         if not 1 <= limit <= 100:
             raise BaselineError("INPUT_INVALID", "limit 必须在 1 到 100 之间")
         if offset < 0:
             raise BaselineError("INPUT_INVALID", "offset 不能为负")
-        items, total = self.sync.pages(limit, offset)
+        items, total = self.sync.pages(limit, offset, can_view_pr=can_view_pr)
         return {"syncs": self._positions(items), "total": total, "limit": limit, "offset": offset}
 
     def commits(self, sync_id, limit=100, offset=0, *, search=None, start=None, end=None,

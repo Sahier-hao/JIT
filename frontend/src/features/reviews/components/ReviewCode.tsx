@@ -164,7 +164,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
       </div>
       {actions || compactInspector ? <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border-soft bg-card px-3 py-1.5">
         {actions?.(readable)}
-        {compactInspector ? <Button type="button" size="sm" variant="outline" className="xl:hidden"
+        {compactInspector ? <Button type="button" size="sm" variant="outline"
           aria-expanded={inspectorOpen} aria-controls={inspectorId} onClick={() => setInspectorOpen(open => !open)}>
           {inspectorOpen ? '收起侧栏' : '规则与问题'}
         </Button> : null}

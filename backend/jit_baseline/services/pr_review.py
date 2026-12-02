@@ -307,20 +307,30 @@ class PullRequestReview:
             raise BaselineError('NOT_FOUND', 'PR 版本不存在')
         return json.loads(row[0])
 
-    def analyze(self, snapshot_id, payload, *, retry=False, automatic=False):
+    def analyze(self, snapshot_id, payload, *, retry=False, automatic=False, authorize=None, can_view=None):
         source = self.get(snapshot_id)
         if (not isinstance(payload, dict) or set(payload) - {'modelId', 'retry'}
                 or 'retry' in payload and type(payload['retry']) is not bool):
             raise BaselineError('INPUT_INVALID', '分析参数无效')
+        retry = retry or payload.get('retry', False)
+        model_id = payload.get('modelId')
+        if retry and not model_id:
+            model_id = self.retry_model(snapshot_id)
+            if not model_id:
+                raise BaselineError('TASK_NOT_RETRYABLE', '当前 PR 版本没有可重试的模型分析，请先选择模型分析')
+        model_id = model_id or self.sync.catalog.default_model_id()
+        if not model_id:
+            raise BaselineError('DEFAULT_MODEL_REQUIRED', '请管理员先设置默认模型或明确选择模型')
+        if authorize is not None:
+            authorize(model_id)
         dates = [item['time'][:10] for item in source['commits'] if item.get('time')]
         data = dict(repositoryUrl='https://github.com/' + (source['headRepository'] or source['baseRepository']), branch=source['headSha'],
                     strategy='generic-model', commitLimit=5000)
         if dates:
             data.update(since=min(dates), until=max(dates))
-        if 'modelId' in payload:
-            data['modelId'] = payload['modelId']
-        self.sync.create(data, _pr_source=source, _retry=retry or payload.get('retry', False), _automatic=automatic)
-        return self.analyses(snapshot_id)
+        data['modelId'] = model_id
+        self.sync.create(data, _pr_source=source, _retry=retry, _automatic=automatic)
+        return self.analyses(snapshot_id, can_view=can_view)
 
     def retry_model(self, snapshot_id):
         with self.storage.connection() as db:
@@ -334,18 +344,20 @@ class PullRequestReview:
     def analyses(self, snapshot_id, *, can_view=None):
         source = self.get(snapshot_id)
         with self.storage.connection() as db:
+            visibility = ''
+            if can_view is not None:
+                db.create_function('can_view_pr', 1, lambda model: not model or can_view(model))
+                visibility = 'AND can_view_pr(COALESCE(s.model_id,s.resolved_model_id,s.requested_model_id)) '
             associations = db.execute('SELECT a.sync_id,l.sync_id IS NOT NULL AS legacy, '
                 'e.sync_id IS NOT NULL AS has_model_evidence FROM pr_analysis a '
+                'JOIN repository_sync s ON s.id=a.sync_id '
                 'LEFT JOIN pr_legacy_analysis_binding l ON l.snapshot_id=a.snapshot_id AND l.sync_id=a.sync_id '
                 'LEFT JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
-                'WHERE a.snapshot_id=? ORDER BY a.created_at DESC LIMIT 20', (snapshot_id,)).fetchall()
+                f'WHERE a.snapshot_id=? {visibility}ORDER BY a.created_at DESC,s.rowid DESC LIMIT 20', (snapshot_id,)).fetchall()
         records = []
         for association in associations:
             identity, legacy = association['sync_id'], bool(association['legacy'])
             job = self.sync.get(identity)
-            model_id = job['modelId'] or job['resolvedModelId'] or job['requestedModelId']
-            if model_id and can_view is not None and not can_view(model_id):
-                continue
             valid = (job['status'] == 'completed' and job.get('headCommit') == source['headSha']
                      and job.get('sourceKind') == 'pr' and job.get('sourceSnapshotId') == snapshot_id
                      and job.get('modelId') == job.get('resolvedModelId'))

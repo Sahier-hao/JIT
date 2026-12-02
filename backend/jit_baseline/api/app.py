@@ -105,6 +105,35 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         if not allowed:
             raise RequestError('MODEL_FORBIDDEN')
         return model_id
+
+    def pr_model_visibility(request):
+        from functools import lru_cache
+        from ..users import current_admin, current_user
+
+        if current_admin(request) is not None:
+            return None
+        viewer = current_user(request)
+
+        @lru_cache(maxsize=None)
+        def can_view(model_id):
+            try:
+                return catalog.can_use_model(model_id, viewer)
+            except RequestError as exc:
+                if exc.code == 'NOT_FOUND':
+                    return False
+                raise
+
+        return can_view
+
+    def authorize_pr_result(model_id, request):
+        can_view = pr_model_visibility(request) if model_id else None
+        if can_view is not None and not can_view(model_id):
+            raise RequestError('MODEL_FORBIDDEN')
+
+    def authorize_pr_sync(sync_id, request):
+        job = sync_service.sync.get(sync_id) if sync_id else None
+        if job and job.get('sourceKind') == 'pr':
+            authorize_pr_result(job['modelId'] or job['resolvedModelId'] or job['requestedModelId'], request)
     from .. import store
     from .. import datasets as dataset_module
     dataset_root = dataset_root if dataset_root is not None else os.environ.get('JIT_DATASET_ROOT')
@@ -166,28 +195,28 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     app.state.repository_overview = repository_overview
 
     @app.get('/api/v1/project-events')
-    def project_events(limit: int = 20, offset: int = 0):
-        return pr_updates.events(limit=limit, offset=offset)
+    def project_events(request: Request, limit: int = 20, offset: int = 0):
+        return pr_updates.events(limit=limit, offset=offset, can_view=pr_model_visibility(request))
 
     @app.get('/api/v1/repositories/{repository_id}/overview')
     async def repository_overview_route(repository_id: str, refresh: bool = False):
         return await run_in_threadpool(repository_overview.get, repository_id, refresh=refresh)
 
     @app.get('/api/v1/repositories/{repository_id}/events')
-    def repository_events(repository_id: str, limit: int = 20, offset: int = 0):
-        return pr_updates.events(repository_id, limit=limit, offset=offset)
+    def repository_events(repository_id: str, request: Request, limit: int = 20, offset: int = 0):
+        return pr_updates.events(repository_id, limit=limit, offset=offset, can_view=pr_model_visibility(request))
 
     @app.get('/api/v1/repositories/{repository_id}/pull-requests')
-    def repository_pull_requests(repository_id: str, state: str = 'open', page: int = 1):
-        return pr_updates.list_prs(repository_id, state=state, page=page)
+    def repository_pull_requests(repository_id: str, request: Request, state: str = 'open', page: int = 1):
+        return pr_updates.list_prs(repository_id, state=state, page=page, can_view=pr_model_visibility(request))
 
     @app.get('/api/v1/repositories/{repository_id}/pull-requests/count')
     def count_repository_pull_requests(repository_id: str):
         return pr_updates.open_count(repository_id)
 
     @app.post('/api/v1/repositories/{repository_id}/pull-requests/refresh')
-    def refresh_repository_pull_requests(repository_id: str, state: str = 'open', page: int = 1):
-        return pr_updates.refresh_list(repository_id, state=state, page=page)
+    def refresh_repository_pull_requests(repository_id: str, request: Request, state: str = 'open', page: int = 1):
+        return pr_updates.refresh_list(repository_id, state=state, page=page, can_view=pr_model_visibility(request))
 
     @app.post('/api/v1/repositories/{repository_id}/pull-requests/analyze')
     async def analyze_all_repository_pull_requests(repository_id: str, request: Request):
@@ -205,12 +234,14 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return JSONResponse(result, status_code=202)
 
     @app.get('/api/v1/repositories/{repository_id}/pull-request-batches/latest')
-    def latest_pull_request_batch(repository_id: str):
-        return pr_updates.latest_batch(repository_id)
+    def latest_pull_request_batch(repository_id: str, request: Request):
+        return pr_updates.latest_batch(repository_id, can_view=pr_model_visibility(request))
 
     @app.get('/api/v1/repositories/{repository_id}/pull-request-batches/{batch_id}')
-    def pull_request_batch(repository_id: str, batch_id: str):
-        return pr_updates.batch(repository_id, batch_id)
+    def pull_request_batch(repository_id: str, batch_id: str, request: Request):
+        batch = pr_updates.batch(repository_id, batch_id)
+        authorize_pr_result(batch['modelId'], request)
+        return batch
 
     @app.post('/api/v1/repositories/{repository_id}/pull-request-batches/{batch_id}/retry')
     async def retry_pull_request_batch(repository_id: str, batch_id: str, request: Request):
@@ -220,7 +251,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             raise RequestError('INPUT_INVALID')
         result = await run_in_threadpool(pr_updates.retry_batch, repository_id, batch_id,
                                          getattr(request.state, 'request_id', None),
-                                         payload.get('kind', 'failed'))
+                                         payload.get('kind', 'failed'),
+                                         authorize=lambda model_id: authorize_pr_result(model_id, request))
         return JSONResponse(result, status_code=202)
 
     @app.post('/api/v1/repositories/{repository_id}/pull-request-batches/{batch_id}/cancel')
@@ -228,7 +260,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         body = await request.body()
         if body:
             raise RequestError('INPUT_INVALID')
-        result = await run_in_threadpool(pr_updates.cancel_batch, repository_id, batch_id)
+        result = await run_in_threadpool(pr_updates.cancel_batch, repository_id, batch_id,
+                                         authorize=lambda model_id: authorize_pr_result(model_id, request))
         return JSONResponse(result, status_code=202)
 
     @app.post('/api/v1/repositories/{repository_id}/pull-requests/{number}/analyze')
@@ -239,30 +272,27 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                 or 'modelId' in payload and (not isinstance(payload['modelId'], str) or not payload['modelId'].strip())
                 or 'retry' in payload and type(payload['retry']) is not bool):
             raise RequestError('INPUT_INVALID')
-        model_id = payload.get('modelId') or catalog.default_model_id()
-        authorize_model(model_id, request)
         return await run_in_threadpool(pr_updates.analyze_pr, repository_id, number,
-                                       model_id, bool(payload.get('retry', False)))
+                                       payload.get('modelId'), bool(payload.get('retry', False)),
+                                       authorize=lambda model_id: authorize_model(model_id, request),
+                                       can_view=pr_model_visibility(request))
 
     @app.get('/api/v1/repositories/{repository_id}/pr-tracking')
-    def pr_tracking(repository_id: str):
-        return pr_updates.get(repository_id)
+    def pr_tracking(repository_id: str, request: Request):
+        tracking = pr_updates.get(repository_id)
+        authorize_pr_result(tracking['modelId'], request)
+        return tracking
 
     @app.patch('/api/v1/repositories/{repository_id}/pr-tracking')
     async def configure_pr_tracking(repository_id: str, request: Request):
         payload = await read_object(request)
-        if isinstance(payload, dict):
-            target = payload.get('modelId')
-            if not (isinstance(target, str) and target.strip()) and payload.get('enabled') is True:
-                current = await run_in_threadpool(pr_updates.get, repository_id)
-                target = current.get('modelId') or catalog.default_model_id()
-            if isinstance(target, str) and target.strip():
-                authorize_model(target, request)
-        return await run_in_threadpool(pr_updates.configure, repository_id, payload)
+        return await run_in_threadpool(pr_updates.configure, repository_id, payload,
+                                       authorize=lambda model_id: authorize_model(model_id, request))
 
     @app.post('/api/v1/repositories/{repository_id}/pr-tracking/check')
-    def check_project_pull_requests(repository_id: str):
-        return JSONResponse(pr_updates.request(repository_id), status_code=202)
+    def check_project_pull_requests(repository_id: str, request: Request):
+        result = pr_updates.request(repository_id, authorize=lambda model_id: authorize_pr_result(model_id, request))
+        return JSONResponse(result, status_code=202)
 
     @app.get('/api/v1/repositories/{repository_id}/trend-groups')
     def project_trend_groups(repository_id: str):
@@ -305,15 +335,12 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def pull_request_line_evidence(snapshot_id: str, path: str, request: Request, side: str = 'head',
                                    syncId: str | None = None, commitId: str | None = None):
         if syncId is not None:
-            authorize_model(pr_review.evidence_model_id(snapshot_id, syncId), request)
+            authorize_pr_result(pr_review.evidence_model_id(snapshot_id, syncId), request)
         return pr_review.line_evidence(snapshot_id, path, side, sync_id=syncId, commit_id=commitId)
 
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/analyses')
     def pull_request_analyses(snapshot_id: str, request: Request):
-        from ..users import current_admin, current_user
-        viewer = current_user(request)
-        return pr_review.analyses(snapshot_id, can_view=None if current_admin(request) else
-                                  lambda model_id: catalog.can_use_model(model_id, viewer))
+        return pr_review.analyses(snapshot_id, can_view=pr_model_visibility(request))
 
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/candidates')
     def pull_request_candidates(snapshot_id: str):
@@ -336,14 +363,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         model_id = payload.get('modelId')
         if model_id is not None and (not isinstance(model_id, str) or not model_id.strip()):
             raise RequestError('INPUT_INVALID')
-        if not model_id and payload.get('retry') is True:
-            model_id = await run_in_threadpool(pr_review.retry_model, snapshot_id)
-        if not model_id:
-            model_id = catalog.default_model_id()
-        if model_id:
-            payload['modelId'] = authorize_model(model_id, request)
-        await run_in_threadpool(pr_review.analyze, snapshot_id, payload)
-        return await run_in_threadpool(pull_request_analyses, snapshot_id, request)
+        return await run_in_threadpool(pr_review.analyze, snapshot_id, payload,
+                                       authorize=lambda selected: authorize_model(selected, request),
+                                       can_view=pr_model_visibility(request))
     from ..services.repository_explanation import RepositoryExplanationService
     explanation_service = RepositoryExplanationService(sync_service, catalog)
     from ..analysis_comparison import AnalysisComparisonService
@@ -699,31 +721,36 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return JSONResponse(result, status_code=202 if created else 200)
 
     @app.get('/api/v1/repository-syncs')
-    def sync_list(limit: int = 20, offset: int = 0):
-        return sync_service.pages(limit, offset)
+    def sync_list(request: Request, limit: int = 20, offset: int = 0):
+        return sync_service.pages(limit, offset, can_view_pr=pr_model_visibility(request))
 
     @app.get('/api/v1/repository-syncs/{sync_id}')
-    def sync_detail(sync_id: str):
+    def sync_detail(sync_id: str, request: Request):
+        authorize_pr_sync(sync_id, request)
         return sync_service.get(sync_id)
 
     @app.delete('/api/v1/repository-syncs/{sync_id}')
-    def sync_delete(sync_id: str):
+    def sync_delete(sync_id: str, request: Request):
+        authorize_pr_sync(sync_id, request)
         sync_service.delete_sync(sync_id)
         return Response(status_code=204)
 
     @app.post('/api/v1/repository-syncs/{sync_id}/cancel')
-    def sync_cancel(sync_id: str):
+    def sync_cancel(sync_id: str, request: Request):
+        authorize_pr_sync(sync_id, request)
         result = sync_service.cancel(sync_id)
         return JSONResponse(result, status_code=200 if result['status'] == 'cancelled' else 202)
 
     @app.get('/api/v1/repository-syncs/{sync_id}/commits')
-    def sync_commits(sync_id: str, limit: int = 100, offset: int = 0, search: str | None = None,
+    def sync_commits(sync_id: str, request: Request, limit: int = 100, offset: int = 0, search: str | None = None,
                      start: str | None = None, end: str | None = None, sort: str = 'risk'):
+        authorize_pr_sync(sync_id, request)
         return sync_service.commits(sync_id, limit, offset, search=search, start=start,
                                     end=end, sort=sort)
 
     @app.get('/api/v1/repository-syncs/{sync_id}/commits/{commit_id}')
-    def sync_commit(sync_id: str, commit_id: str):
+    def sync_commit(sync_id: str, commit_id: str, request: Request):
+        authorize_pr_sync(sync_id, request)
         return sync_service.commit(sync_id, commit_id)
 
     @app.get('/api/v1/repositories')
@@ -840,30 +867,35 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                             background=BackgroundTask(path.unlink, missing_ok=True))
 
     @app.get('/api/v1/repositories/{repository_id}')
-    def repository_detail(repository_id: str, viewSyncId: str | None = None):
+    def repository_detail(repository_id: str, request: Request, viewSyncId: str | None = None):
+        authorize_pr_sync(viewSyncId, request)
         return sync_service.repository(repository_id, view_sync_id=viewSyncId)
 
     @app.get('/api/v1/repositories/{repository_id}/commits')
-    def repository_commits(repository_id: str, limit: int = 50, offset: int = 0,
+    def repository_commits(repository_id: str, request: Request, limit: int = 50, offset: int = 0,
                            search: str | None = None, start: str | None = None,
                            end: str | None = None, sort: str = 'risk', viewSyncId: str | None = None):
+        authorize_pr_sync(viewSyncId, request)
         return sync_service.repository_commits(repository_id, limit, offset, search=search,
                                                start=start, end=end, sort=sort, view_sync_id=viewSyncId)
 
     @app.get('/api/v1/repositories/{repository_id}/commits/{commit_id}')
-    def repository_commit(repository_id: str, commit_id: str, viewSyncId: str | None = None):
+    def repository_commit(repository_id: str, commit_id: str, request: Request, viewSyncId: str | None = None):
+        authorize_pr_sync(viewSyncId, request)
         return sync_service.repository_commit(repository_id, commit_id, view_sync_id=viewSyncId)
 
     @app.get('/api/v1/repositories/{repository_id}/commits/{commit_id}/line-evidence')
-    def repository_commit_line_evidence(repository_id: str, commit_id: str, viewSyncId: str,
+    def repository_commit_line_evidence(repository_id: str, commit_id: str, request: Request, viewSyncId: str,
                                         path: str):
+        authorize_pr_sync(viewSyncId, request)
         return sync_service.repository_commit_line_evidence(
             repository_id, commit_id, viewSyncId, path,
         )
 
     @app.get('/api/v1/repositories/{repository_id}/commits/{commit_id}/explanation')
-    def repository_explanation(repository_id: str, commit_id: str, viewSyncId: str,
+    def repository_explanation(repository_id: str, commit_id: str, request: Request, viewSyncId: str,
                                method: str | None = None):
+        authorize_pr_sync(viewSyncId, request)
         return explanation_service.get(repository_id, commit_id, viewSyncId, method)
 
     @app.post('/api/v1/repositories/{repository_id}/commits/{commit_id}/explanation')
@@ -876,16 +908,20 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return explanation_service.list_saved(repository_id, commit_id, viewSyncId)
 
     @app.get('/api/v1/repositories/{repository_id}/commits/{commit_id}/explanation-methods')
-    def repository_explanation_methods(repository_id: str, commit_id: str, viewSyncId: str):
+    def repository_explanation_methods(repository_id: str, commit_id: str, request: Request, viewSyncId: str):
+        authorize_pr_sync(viewSyncId, request)
         return explanation_service.methods(repository_id, commit_id, viewSyncId)
 
     @app.get('/api/v1/repositories/{repository_id}/comparison')
-    def compare_repository_analyses(repository_id: str, baseSyncId: str, targetSyncId: str,
+    def compare_repository_analyses(repository_id: str, request: Request, baseSyncId: str, targetSyncId: str,
                                    limit: int = 20, offset: int = 0, change: str = 'all'):
+        authorize_pr_sync(baseSyncId, request)
+        authorize_pr_sync(targetSyncId, request)
         return comparison_service.get(repository_id, baseSyncId, targetSyncId, limit=limit, offset=offset, change=change)
 
     @app.get('/api/v1/repositories/{repository_id}/summary')
-    def repository_summary(repository_id: str, viewSyncId: str | None = None):
+    def repository_summary(repository_id: str, request: Request, viewSyncId: str | None = None):
+        authorize_pr_sync(viewSyncId, request)
         return sync_service.repository_summary(repository_id, view_sync_id=viewSyncId)
     from ..user_api import install_user_routes
     install_user_routes(app, storage, registry_root, training_service, catalog, sync_service)

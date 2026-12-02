@@ -19,7 +19,6 @@ import { displayTime } from '@/lib/domain'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
 import { ModelSelect, usableModel } from '@/features/models/components/ModelSelect'
 import { analyzeProjectPR, cancelProjectPRBatch, getTracking, latestProjectPRBatch, projectPRs, retryProjectPRBatch, type PRBatch, type PRState, type PRTracking, type ProjectPR, type ProjectPRPage } from '@/features/projects/projectActivityClient'
-import { cacheKey, readCache, writeCache } from '@/lib/localCache'
 import { readWorks, remoteStateLabels as remoteLabel, workKey } from '@/features/reviews/prReview'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 import { repositoryRoute, type Route } from '@/app/navigation'
@@ -78,11 +77,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   const [sortBy, setSortBy] = useState<'updated' | 'risk'>('updated')
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)
-  const listKey = cacheKey('prs', repositoryId, state, page)
-  const [loaded, setLoaded] = useState<{ key: string; value: ProjectPRPage } | null>(() => {
-    const cached = readCache<ProjectPRPage>(listKey, 10 * 60_000)
-    return cached ? { key: listKey, value: cached } : null
-  })
+  const listKey = `${repositoryId}:${state}:${page}`
+  const [loaded, setLoaded] = useState<{ key: string; value: ProjectPRPage } | null>(null)
   const result = loaded?.key === listKey ? loaded.value : null
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -143,16 +139,12 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }
   useEffect(() => {
     const controller = new AbortController(); setBusy(true); setError(null)
-    const cached = readCache<ProjectPRPage>(listKey, 10 * 60_000)
-    if (cached) setLoaded(previous => previous?.key === listKey ? previous : { key: listKey, value: cached })
     const refresh = refreshRequested.current; refreshRequested.current = false
     async function load() {
       let value = await projectPRs(repositoryId, state, page, refresh, controller.signal)
-      const key = `${repositoryId}:${state}:${page}`
-      if (!refresh && value.supported && !value.checkedAt && !value.errorCode && !automatic.current.has(key)) { automatic.current.add(key); value = await projectPRs(repositoryId, state, page, true, controller.signal) }
+      if (!refresh && value.supported && !value.checkedAt && !value.errorCode && !automatic.current.has(listKey)) { automatic.current.add(listKey); value = await projectPRs(repositoryId, state, page, true, controller.signal) }
       if (!controller.signal.aborted) {
         setLoaded({ key: listKey, value })
-        if (value.supported && !value.errorCode) writeCache(listKey, value)
       }
     }
     void load().catch(e => { if (!controller.signal.aborted) setError(e) }).finally(() => { if (!controller.signal.aborted) setBusy(false) })
