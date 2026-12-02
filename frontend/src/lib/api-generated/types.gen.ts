@@ -4071,6 +4071,10 @@ export type CreateProjectTrendViewData = {
 
 export type CreateProjectTrendViewErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -4115,6 +4119,10 @@ export type GetProjectTrendViewData = {
 
 export type GetProjectTrendViewErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -4155,6 +4163,10 @@ export type ListProjectTrendCommitsData = {
 };
 
 export type ListProjectTrendCommitsErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6928,6 +6940,10 @@ export type GenerateRepositoryExplanationData = {
 
 export type GenerateRepositoryExplanationErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6969,6 +6985,10 @@ export type ListRepositoryExplanationsData = {
 };
 
 export type ListRepositoryExplanationsErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */

@@ -421,6 +421,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ProjectTrendCreate'
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           $ref: '#/components/responses/ProjectTrend'
         '404':
@@ -444,6 +446,8 @@ paths:
       security: []
       tags: [目标共享产品]
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           $ref: '#/components/responses/ProjectTrend'
         '404':
@@ -480,6 +484,8 @@ paths:
         schema:
           $ref: '#/components/schemas/ProjectTrendDate'
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           description: 固定来源的风险排序分页
           headers:
@@ -3324,6 +3330,8 @@ paths:
       x-implementation-status: implemented
       security: []
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           description: 已保存的成功解释，或可重试的生成失败状态。
           content:
@@ -3364,6 +3372,8 @@ paths:
       x-implementation-status: implemented
       security: []
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           description: 已保存解释列表，按注册方法顺序稳定排序。
           content:

@@ -1,11 +1,14 @@
 """用独立会话检查 PR 重试时的模型绑定和可见结果。"""
 
 import shutil
+from datetime import datetime, timezone
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from jit_baseline.api import create_app
+from jit_baseline.catalog_storage import utc_now
 from test_artifacts import real_run  # noqa: F401
 from test_model_policy import tree_run  # noqa: F401
 from test_pr_updates import env
@@ -38,6 +41,84 @@ def pr_api(env, monkeypatch, tmp_path, real_run, tree_run):
             yield env, owner, other, f'/api/v1/repositories/{repository_id}', repository_id, personal, shared, catalog
         finally:
             other.close()
+
+
+def test_private_branch_results_are_filtered_before_pagination_and_projection(pr_api):
+    env, owner, other, project, repository_id, personal, shared, catalog = pr_api
+    sync = env.service.sync
+
+    def save(model_id, when, *, failed=False):
+        sync_id = str(uuid4())
+        commit_id = ('c' if model_id == personal else 'a') * 40
+        sync.create(dict(id=sync_id, repository_id=repository_id, repository_url='https://github.com/example/repo',
+                         branch='main', commit_limit=500, requested_strategy='generic-model',
+                         resolved_model_id=model_id, status='scoring', stage='scoring',
+                         created_at=when, updated_at=utc_now()), publish=True)
+        if failed:
+            sync.finish(sync_id, 'failed', 'SYNC_TIMEOUT', '测试超时')
+        else:
+            sync.complete(sync_id, repository_id, [dict(id=commit_id, epoch=int(datetime(2026, 1, 10,
+                          tzinfo=timezone.utc).timestamp()), risk=.7 if model_id == personal else .1,
+                          addedLines=3, deletedLines=0, files=1, features={'la': 3}, label=0)],
+                          head_commit=commit_id, dataset_version='saved-dataset', run_id='saved-run',
+                          model_id=model_id, feature_schema_version='kamei14-git-v2', analysis_branch='main')
+        return sync_id, commit_id
+
+    public, public_commit = save(shared, '2026-01-01T00:00:00Z')
+    private, private_commit = save(personal, '2026-01-02T00:00:00Z')
+    failed, _ = save(personal, '2026-01-03T00:00:00Z', failed=True)
+    assert owner.get(project).json()['viewSyncId'] == private
+    summary = other.get(project).json()
+    assert summary['viewSyncId'] == summary['latestSyncId'] == public
+    assert summary['headCommit'] == public_commit and summary['modelId'] == shared
+    listed = next(row for row in other.get('/api/v1/repositories').json()['repositories']
+                  if row['repositoryId'] == repository_id)
+    assert listed['viewSyncId'] == public and listed['distribution']['high'] == 0
+    for path, key in ((project + '/syncs', 'syncs'), ('/api/v1/repository-syncs', 'syncs')):
+        first = other.get(path, params={'limit': 1}).json()
+        assert first['total'] == 1 and first[key][0]['syncId'] == public
+        assert other.get(path, params={'limit': 1, 'offset': 1}).json()[key] == []
+    assert other.get(project + '/commits').json()['commits'][0]['commitId'] == public_commit
+    assert other.get(project + '/summary').json()['high'] == 0
+    assert other.get(project + '/events').json()['total'] == 1
+
+    job = f'/api/v1/repository-syncs/{private}'
+    analysis = f'{project}/analyses/{private}/dataset'
+    commit = f'{project}/commits/{private_commit}'
+    window = {'start': '2026-01-01', 'end': '2026-02-01'}
+    view = owner.post(project + '/trend-views', json=dict(window, sourceSyncId=private)).json()
+    trend = f'{project}/trend-views/{view["viewId"]}'
+    assert [row['modelId'] for row in other.get(project + '/trend-groups').json()['groups']] == [shared]
+    for path, params in (
+        (job, {}), (f'/api/v1/repository-syncs/{failed}', {}), (job + '/commits', {}),
+        (job + f'/commits/{private_commit}', {}), (project, {'viewSyncId': private}),
+        (project + '/summary', {'viewSyncId': private}), (project + '/commits', {'viewSyncId': private}),
+        (commit, {'viewSyncId': private}), (commit + '/explanation', {'viewSyncId': private}),
+        (commit + '/explanations', {'viewSyncId': private}), (commit + '/explanation-methods', {'viewSyncId': private}),
+        (analysis, {}), (analysis + '/export/zip', {}), (analysis + '/export/xlsx', {}),
+        (project + '/comparison', {'baseSyncId': public, 'targetSyncId': private}), (trend, {}), (trend + '/commits', {}),
+    ):
+        denied = other.get(path, params=params)
+        assert denied.status_code == 403, (path, denied.text)
+        assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
+    assert other.post(project + '/trend-views', json=dict(window, sourceSyncId=private)).status_code == 403
+    assert other.post(commit + '/explanation', params={'viewSyncId': private}).status_code == 403
+    assert other.post(job + '/cancel').status_code == 403
+    assert other.patch(project, json={'viewSyncId': private}).status_code == 403
+    assert other.delete(job).status_code == 403
+    assert other.delete(project).status_code == 403
+    assert other.post('/api/v1/user/prediction-batches/single', json={
+        'modelId': shared, 'source': {'kind': 'project', 'repositoryId': repository_id,
+                                    'syncId': private, 'commitId': private_commit},
+    }).status_code == 403
+
+    catalog.set_shared(personal, True, 'test-admin')
+    assert other.get(job).status_code == 200
+    assert other.get(trend).status_code == 200
+    catalog.set_shared(personal, False, 'test-admin')
+    assert other.get(trend).status_code == 403
+    assert owner.get(trend).status_code == 200
+    assert owner.get(project).json()['viewSyncId'] == private
 
 
 def test_project_and_snapshot_retry_reuse_original_model_and_filter_results(pr_api):

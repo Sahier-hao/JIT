@@ -53,12 +53,12 @@ function Workspace() {
   const { route, navigate } = useRoute()
   const { session, setSession, generation, verifying } = useUserSession()
   const administrative = route.name === 'admin' || route.name === 'report'
-  const repositories = useRepositories(session?.authenticated === true && !administrative && !['landing', 'login', 'docs'].includes(route.name))
   const account = session?.authenticated ? session.username : null
+  const repositories = useRepositories(session?.authenticated === true && !administrative && !['landing', 'login', 'docs'].includes(route.name), { account, generation })
   const accountStatus: ReviewAccountStatus = session === null || verifying ? 'verifying' : session.status
   const accountValue = { status: accountStatus, account, generation }
   const [drafts] = useState(() => new Map<string, ReviewDraft>())
-  const stateKey = route.name === 'analysis' ? `${route.repositoryId}:${route.viewSyncId}` : ''
+  const stateKey = route.name === 'analysis' ? `${account ?? ''}:${route.repositoryId}:${route.viewSyncId}` : ''
   if (route.name === 'landing') {
     return <ErrorBoundary><Suspense fallback={<LoadingNotice label="正在加载页面"/>}><LandingPage navigate={navigate} session={session}/></Suspense></ErrorBoundary>
   }
@@ -108,7 +108,7 @@ function Workspace() {
   else if (route.name === 'legacy-sync') content = <LegacySync key={route.syncId} route={route} navigate={navigate}/>
   else if (route.name === 'retired' || route.name === 'unknown') content = <EmptyState title={route.name === 'retired' ? '这个入口已移除' : '没有找到这个页面'} description={route.name === 'retired' ? '独立工具页面已撤下。请从项目开始分析；已保存的数据仍然保留。' : '请核对地址，或返回项目继续。'}><Button variant='default' onClick={() => navigate({ name: 'repositories' })} type="button">返回项目</Button></EmptyState>
   else content = <ProjectsPage navigate={navigate}/>
-  return <ReviewAccountProvider value={accountValue}><AppShell route={route} navigate={navigate} repositories={repositories.items} session={session} onSession={setSession}><ErrorBoundary><Suspense fallback={<LoadingNotice label="正在加载页面"/>}>{content}</Suspense></ErrorBoundary></AppShell></ReviewAccountProvider>
+  return <ReviewAccountProvider key={account} value={accountValue}><AppShell route={route} navigate={navigate} repositories={repositories.items} session={session} onSession={setSession}><ErrorBoundary><Suspense fallback={<LoadingNotice label="正在加载页面"/>}>{content}</Suspense></ErrorBoundary></AppShell></ReviewAccountProvider>
 }
 
 function LegacySync({ route, navigate }: { route: Extract<Route, { name: 'legacy-sync' }>; navigate: (route: Route, replace?: boolean) => void }) {

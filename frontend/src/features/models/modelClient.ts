@@ -1,6 +1,7 @@
 import { apiRequest } from '@/lib/apiClient'
 import { record, recordList, text } from '@/lib/apiContract'
 import { useQuery } from '@tanstack/react-query'
+import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; enabled: boolean; isDefault: boolean; mine: boolean; shared: boolean }
 export interface MethodParam {
@@ -93,8 +94,9 @@ export async function repositoryModels(signal?: AbortSignal, scope: 'repository'
 
 /** 项目可选模型：按缓存共享，避免每个组件各自请求同一列表。 */
 export function useRepositoryModels(enabled = true) {
+  const { account, generation } = useReviewAccount()
   return useQuery({
-    queryKey: ['repository-models'],
+    queryKey: ['repository-models', account, generation],
     queryFn: ({ signal }) => repositoryModels(signal),
     staleTime: 60_000,
     enabled,

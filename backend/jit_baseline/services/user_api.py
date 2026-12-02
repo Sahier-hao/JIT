@@ -781,6 +781,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             job = sync_service.get(sync_id.strip())
             if job.get('repositoryId') != repository_id.strip() or job.get('status') != 'completed':
                 raise BaselineError('NOT_FOUND', '项目分析提交不存在或分析未完成')
+            from .analysis_access import job_is_visible, model_visible
+            if not job_is_visible(job, lambda kind, model: model_visible(catalog, username, kind, model)):
+                raise BaselineError('MODEL_FORBIDDEN', '当前账户无权读取项目分析')
             record = sync_service.commit(sync_id.strip(), commit_id.strip())
             if record is None:
                 raise BaselineError('NOT_FOUND', '项目分析中没有该提交')

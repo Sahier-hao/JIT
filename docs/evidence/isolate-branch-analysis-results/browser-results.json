@@ -1,0 +1,31 @@
+{
+  "repositoryId": "48810a25-1479-55cc-a5e7-2c9744d0632a",
+  "syncId": "11983791-9e8c-4562-9143-54da2236dd69",
+  "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+  "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+  "headSha": "4c63a720535736560ec6ff4fe7a55f789dd15fc4",
+  "scoreRows": 299,
+  "owner": {
+    "fixedPageRows": 299,
+    "trendViewId": "c10253e3-4d48-4190-94ce-3f861bb98b64",
+    "trendRows": 280,
+    "dataset": 200,
+    "exportZip": 200
+  },
+  "other": {
+    "branchJobs": 0,
+    "trendGroups": 0,
+    "direct": 403,
+    "dataset": 403,
+    "exportZip": 403,
+    "comparison": 403,
+    "trend": 403,
+    "trendCommits": 403
+  },
+  "sameBrowserAccountSwitch": true,
+  "sharing": {
+    "afterShare": 200,
+    "afterRevoke": 403,
+    "administrator": 200
+  }
+}

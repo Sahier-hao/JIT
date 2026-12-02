@@ -1111,23 +1111,26 @@ class PullRequestUpdates:
             (str(uuid.uuid5(uuid.NAMESPACE_URL, key)), repository_id, kind, key, number, snapshot_id,
              sync_id, model_id, title, message, _dump(payload or {}), self._now()))
 
-    def events(self, repository_id=None, limit=20, offset=0, *, can_view=None):
+    def events(self, repository_id=None, limit=20, offset=0, *, can_view_sync=None):
         if type(limit) is not int or not 1 <= limit <= 100 or type(offset) is not int or offset < 0:
             raise BaselineError('INPUT_INVALID', '事件分页参数无效')
         if repository_id is not None:
             self._repository(repository_id)
         filters, params = (['e.repository_id=?'], [repository_id]) if repository_id else ([], [])
         with self.storage.connection() as db:
-            if can_view is not None:
-                db.create_function('can_view_pr', 1, lambda model: not model or can_view(model))
-                filters.append('can_view_pr(e.model_id)')
+            source = 'FROM project_event e LEFT JOIN repository_sync s ON s.id=e.sync_id '
+            if can_view_sync is not None:
+                db.create_function('can_view_event', 2, can_view_sync)
+                filters.append("can_view_event(COALESCE(s.source_kind,CASE WHEN e.kind LIKE 'pr-%' THEN 'pr' ELSE 'branch' END),"
+                               'COALESCE(s.model_id,s.resolved_model_id,s.requested_model_id,e.model_id))')
             where = 'WHERE ' + ' AND '.join(filters) if filters else ''
-            total = db.execute(f'SELECT COUNT(*) FROM project_event e {where}', params).fetchone()[0]
-            rows = db.execute('SELECT e.*,r.url AS repository_url,r.head_commit AS current_head,c.snapshot_id AS current_snapshot,w.model_id AS current_model FROM project_event e '
+            total = db.execute(f'SELECT COUNT(*) {source}{where}', params).fetchone()[0]
+            rows = db.execute('SELECT e.*,r.url AS repository_url,r.head_commit AS current_head,c.snapshot_id AS current_snapshot,w.model_id AS current_model ' + source +
                 'JOIN repository r ON r.id=e.repository_id LEFT JOIN pr_cache c ON c.repository_id=e.repository_id AND c.number=e.number '
                 'LEFT JOIN pr_watch w ON w.repository_id=e.repository_id '
                 f'{where} ORDER BY e.created_at DESC,e.id DESC LIMIT ? OFFSET ?', (*params, limit, offset)).fetchall()
         result = []
+        current_heads = {}
         for row in rows:
             item = dict(eventId=row['id'], repositoryId=row['repository_id'], kind=row['kind'], createdAt=row['created_at'],
                         title=row['title'], message=row['message'], **json.loads(row['payload_json']))
@@ -1138,7 +1141,18 @@ class PullRequestUpdates:
                 item['isCurrent'] = (row['snapshot_id'] == row['current_snapshot']
                                      and (not row['model_id'] or row['model_id'] == row['current_model']))
             elif row['kind'] == 'branch-updated':
-                item['isCurrent'] = item.get('head') != row['current_head']
+                current_head = row['current_head']
+                if can_view_sync is not None:
+                    repository_id = row['repository_id']
+                    if repository_id not in current_heads:
+                        repository = self.service.sync.repository_get(repository_id)
+                        current_heads[repository_id] = self.service.project_projection(repository, can_view_sync)['headCommit'] if repository else None
+                    current_head = current_heads[repository_id]
+                    # 旧提醒没有保存用于比较的分析 ID，只能公开远端 HEAD。
+                    if item.get('previousHead') is not None:
+                        item.pop('previousHead')
+                        item['message'] = f'检测到 {item["branch"]} 的 HEAD {item["head"][:12]}。'
+                item['isCurrent'] = item.get('head') != current_head
             try:
                 item['owner'], item['name'], _ = github_source(row['repository_url'])
             except BaselineError:
