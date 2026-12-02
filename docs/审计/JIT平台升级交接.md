@@ -26,7 +26,8 @@
 - C 分支 `feat/pr-revision-evidence-and-ide`，提交 `b0e7ab0336ef9022b95b930a46f5c10f991b4ce4`，[PR #109](https://github.com/Sahier-hao/JIT/pull/109)。[固定版本与 IDE 验收](../evidence/keep-pr-evidence-bound-through-review/README.md)保存 Commons Text #798 的冷缓存评分和两条 VS Code 宿主记录。
 - D 分支 `feat/jit-release-evidence-and-staging` 从 C 开始，交付于 [PR #110](https://github.com/Sahier-hao/JIT/pull/110)。部署和恢复演练使用应用提交 `86172215fb0d29330ca2c1c92f995fb4fbc80696`。完整用户训练页面、迁移回退和发布判断见 [Java 外部核验与测试部署](../evidence/verify-jit-release-and-staging/README.md)。
 - Checkstyle 的后台运行已完成。SZZ 回溯达到 3,600 秒预算，213 个 Java 提交中观测到 11 个正例，只有一个提交可做行级诊断。[受限诊断记录](../evidence/verify-jit-release-and-staging/checkstyle-metrics.json)
-- 回归修复分支 `test/stabilize-platform-regression` 从 D 开始，后端全量 1,226 项通过，浏览器复验账户和跨版本草稿。修正长账户名导致的窄屏顶栏横向溢出。[回归记录](../evidence/stabilize-platform-regression/README.md)
+- 回归修复分支 `test/stabilize-platform-regression`，提交 `b8500444f715495d7715b4e31ee2dd6ffe59ae96`，[PR #111](https://github.com/Sahier-hao/JIT/pull/111)。后端全量 1,226 项通过，复验账户、跨版本草稿与 390 像素顶栏。[回归记录](../evidence/stabilize-platform-regression/README.md)
+- 模型权限修复分支 `fix/authorize-pr-analysis-retry`，应用提交 `789e092f2f35333f750db7b76929f3ed89b3ea65`。单条重试和批次保留原模型，应用层按当次账户过滤个人任务和模型提醒。最终应用包已通过 HTTPS 备份恢复演练。[权限与恢复证据](../evidence/enforce-pr-analysis-model-access/README.md)
 
 ## 后续验收条件
 
