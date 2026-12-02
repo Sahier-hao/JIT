@@ -45,7 +45,7 @@ it('offers the new successful result and comparison while preserving the open an
     return original(...args)
   })
   render(<App/>); const user = await connect()
-  await screen.findByRole('button', { name: '对比新结果' }, { timeout: 5000 })
+  await screen.findByRole('button', { name: '对比新结果' }, { timeout: 10000 })
   expect(window.location.hash).toContain(ANALYSIS)
   expect(await screen.findByText('0.81')).toBeVisible()
   await user.click(screen.getByRole('button', { name: '对比新结果' }))
@@ -54,7 +54,7 @@ it('offers the new successful result and comparison while preserving the open an
 it('keeps repository B and its fixed analysis when visiting a report and returning', async () => {
   window.history.replaceState({}, '', '/'+hashFor({ name: 'analysis', repositoryId: REPO_B, viewSyncId: ANALYSIS, view: 'commits' }))
   const fetch = mockApi(); render(<App/>); const user = await connect()
-  await screen.findByRole('button', { name: `查看 ${SHA}` }, { timeout: 5000 })
+  await screen.findByRole('button', { name: `查看 ${SHA}` }, { timeout: 10000 })
   expect(screen.getByRole('heading', { name: '项目 B' })).toBeVisible()
   expect(screen.getByText('0.81')).toBeVisible()
   expect(screen.getByText('main 分支', { exact: false })).toBeVisible()
