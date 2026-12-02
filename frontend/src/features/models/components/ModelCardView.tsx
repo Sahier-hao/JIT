@@ -4,6 +4,7 @@ import { metricReason, metricValue, type Row } from '@/features/admin/adminContr
 import type { ModelCard, ModelCardBenefit, ModelCardPartition } from '@/features/models/modelCardClient'
 import { releaseEffortDeltas, releaseWorstProject } from '@/releaseEvidence'
 import { repositorySchemaReason } from '@/features/models/modelCompatibility'
+import { MODEL_EXPLANATION_LABELS, MODEL_INPUT_LABELS, MODEL_TASK_LABELS } from '@/features/models/modelUsage'
 
 
 const METRICS = [
@@ -16,16 +17,6 @@ const METRICS = [
 
 const LANGUAGES: Record<string, string> = {
   c: 'C', cpp: 'C++', go: 'Go', java: 'Java', javascript: 'JavaScript', python: 'Python', typescript: 'TypeScript',
-}
-const TRIAL_TASKS: Record<string, string> = {
-  'commit-score': '提交分', 'line-ranking': '行排序', 'line-attention': '注意力行排序',
-}
-const TRIAL_INPUTS: Record<string, string> = {
-  'commit-message': '提交说明', 'pinned-git-commit': '固定 Git 提交及其代码改动',
-}
-const TRIAL_EXPLANATIONS: Record<string, string> = {
-  'commit-message': '无行级解释', 'lime-token-contribution': 'LIME 词元贡献',
-  'cls-attention': 'CLS 注意力', 'line-classifier-score': 'HAN 行分类分',
 }
 
 function valueText(value: unknown, fallback = '未提供') {
@@ -121,6 +112,24 @@ function coverageText(strategy: Row) {
   return `${covered}/${positives}`
 }
 
+function UsageSection({ card }: { card: ModelCard }) {
+  const usage = card.usage
+  const declared = card.modelInterface
+  const rows: Array<[string, string]> = []
+  if (usage) rows.push(['用途', usage.reason ? `${usage.label} · ${usage.reason}` : usage.label])
+  if (declared?.input) rows.push(['输入', MODEL_INPUT_LABELS[declared.input] ?? declared.input])
+  if (declared?.tasks.length) rows.push(['输出', declared.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、')])
+  if (declared?.explanationKind) rows.push(['解释口径', MODEL_EXPLANATION_LABELS[declared.explanationKind] ?? declared.explanationKind])
+  if (declared?.languages?.length) rows.push(['覆盖语言', declared.languages.map(language => LANGUAGES[language] ?? language).join('、')])
+  if (!rows.length) return null
+  return <section className="grid gap-2">
+    <h2 className="text-base font-semibold text-foreground">使用条件</h2>
+    <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
+      {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+  </section>
+}
+
 function record(value: unknown): Row {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {}
 }
@@ -134,10 +143,11 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
         <span className="text-xs text-foreground-3">{trial.prPredictionSupported ? '仅用于 PR 分析' : card.reason ?? '不可用'}</span>
       </header>
       <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[92px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
-        <div><dt>输入</dt><dd>{TRIAL_INPUTS[trial.input] ?? trial.input}</dd></div>
+        <div><dt>用途</dt><dd>{card.usage?.label ?? '管理员预装'}{card.usage?.reason ? ` · ${card.usage.reason}` : ''}</dd></div>
+        <div><dt>输入</dt><dd>{MODEL_INPUT_LABELS[trial.input] ?? trial.input}</dd></div>
         <div><dt>覆盖语言</dt><dd>{trial.languages.map(language => LANGUAGES[language] ?? language).join('、') || '未声明'}</dd></div>
-        <div><dt>输出</dt><dd>{trial.tasks.map(task => TRIAL_TASKS[task] ?? task).join('、') || '未声明'}</dd></div>
-        <div><dt>解释口径</dt><dd>{trial.explanationKind ? TRIAL_EXPLANATIONS[trial.explanationKind] ?? trial.explanationKind : '未声明'}</dd></div>
+        <div><dt>输出</dt><dd>{trial.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') || '未声明'}</dd></div>
+        <div><dt>解释口径</dt><dd>{trial.explanationKind ? MODEL_EXPLANATION_LABELS[trial.explanationKind] ?? trial.explanationKind : '未声明'}</dd></div>
         <div><dt>运行 ID</dt><dd>{card.runId ?? '未记录'}</dd></div>
       </dl>
       {card.limitations.length ? <ul className="grid list-disc gap-1 pl-5 text-xs text-foreground-3">{card.limitations.map(item => <li key={item}>{item}</li>)}</ul> : null}
@@ -162,6 +172,7 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
     </header>
     {card.available && schemaReason ? <p className="rounded-sm border border-amber/30 bg-amber-soft px-2.5 py-2 text-xs leading-body text-amber-deep" role="status">{schemaReason}</p> : null}
     {!card.available ? <div className="grid justify-items-start gap-2 rounded-sm border border-rose/30 bg-rose-soft p-3 text-xs text-rose-deep" role="alert"><strong>当前模型不可用</strong><p>{card.reason ?? '无法加载模型产物'}{retry ? <Button size="sm" onClick={retry} variant="outline" type="button">重试</Button> : null}</p></div> : null}
+    <UsageSection card={card}/>
     <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-all">
       <div><dt>数据规模</dt><dd>{valueText(scale.records)} 条 · {valueText(scale.featureWidth)} 维输入</dd></div>
       <div><dt>切分</dt><dd>{card.splitRule ?? '未记录'}</dd></div>

@@ -959,7 +959,23 @@ export type ModelChoiceList = {
         prPredictionSupported?: boolean;
         mine: boolean;
         shared: boolean;
+        usage: ModelUsage;
+        interface: ModelInterface;
     }>;
+};
+
+export type ModelUsage = {
+    kind: 'trainable' | 'import-only' | 'admin-preinstalled';
+    label: string;
+    trainable: boolean;
+    reason: string | null;
+};
+
+export type ModelInterface = {
+    input: string | null;
+    languages: Array<MultilanguageId> | null;
+    tasks: Array<string>;
+    explanationKind: string | null;
 };
 
 export type ModelRegistration = {
@@ -2096,6 +2112,8 @@ export type ModelCard = {
     languages?: Array<MultilanguageId>;
     tasks?: Array<string>;
     explanationKind?: string;
+    usage: ModelUsage;
+    interface: ModelInterface;
 };
 
 export type ModelReleaseResponse = {

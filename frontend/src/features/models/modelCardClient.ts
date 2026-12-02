@@ -1,5 +1,6 @@
 import { apiRequest } from '@/lib/apiClient'
 import { finiteNumber, record, text, textList, textOrNull } from '@/lib/apiContract'
+import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
 
 export type ModelMetricMap = Record<string, unknown>
 
@@ -63,6 +64,8 @@ export interface ModelCard {
   diagnostics: ModelMetricMap | null
   source: ModelMetricMap | null
   repositoryPredictionSupported?: boolean
+  usage: ModelUsage | null
+  modelInterface: ModelInterface | null
   trial?: { input: string; languages: string[]; tasks: string[]; explanationKind: string | null; prPredictionSupported: boolean }
   partitions: ModelCardPartition[]
   limitations: string[]
@@ -121,6 +124,8 @@ export function parseModelCard(raw: unknown): ModelCard {
     diagnostics: value.diagnostics == null ? null : record(value.diagnostics),
     source: value.source == null ? null : record(value.source),
     repositoryPredictionSupported: typeof compatibility.repositoryPredictionSupported === 'boolean' ? compatibility.repositoryPredictionSupported : undefined,
+    usage: parseModelUsage(value.usage),
+    modelInterface: parseModelInterface(value.interface),
     trial: typeof value.input === 'string' ? {
       input: value.input,
       languages: textList(value.languages),

@@ -88,6 +88,13 @@ def test_user_training_quota_and_owner(storage, tmp_path):
                 {'datasetVersion': version, 'methods': [{'method': 'decision-tree-v1'}]},
                 created_by='reader', owner_user_id='reader')
         assert info.value.code == 'QUOTA_EXCEEDED'
+        with pytest.raises(BaselineError) as text_method:
+            service.create_experiment(
+                {'datasetVersion': version, 'methods': [{'method': 'jitline'}]},
+                created_by='reader', owner_user_id='reader')
+        assert text_method.value.code == 'ALGORITHM_UNKNOWN'
+        _, experiment_count = service.tasks.experiment_pages('reader')
+        assert experiment_count == 1
         other, created_other = service.create_experiment(
             {'datasetVersion': version, 'methods': [{'method': 'logistic-regression-l2-v1'}]},
             created_by='other', owner_user_id='other')

@@ -5,6 +5,7 @@ from ..artifacts import PARTITIONS
 from ..benefit_reports import BenefitReportService
 from ..data import BaselineError
 from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
+from ..ml.model_usage import describe_usage
 from ..model_diagnostics import PARTITION_LABELS, DiagnosticReportService
 from ..release_reports import ReleaseReportService
 from ..schemas import resolve
@@ -177,6 +178,7 @@ class ModelCardService:
                 "enabled": identity.get("enabled"),
                 "isDefault": identity.get("isDefault"),
                 "limitations": identity.get('limitations') or [],
+                **describe_usage(identity),
             }
 
         summary = snapshot.summary
@@ -234,6 +236,7 @@ class ModelCardService:
             "benefit": _benefit_projection(self.benefits, manifest["runId"]),
             "release": _release_projection(self.releases, manifest, schema),
             "compatibility": analysis_compatibility(payload),
+            **describe_usage(payload),
         }
 
     def _trial_card(self, model):
@@ -267,4 +270,5 @@ class ModelCardService:
             'explanationKind': model['explanationKind'],
             'limitations': model['limitations'],
             'compatibility': compatibility,
+            **describe_usage(model),
         }

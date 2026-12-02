@@ -6149,9 +6149,43 @@ components:
                 type: boolean
               shared:
                 type: boolean
-            required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, mine, shared]
+              usage:
+                $ref: '#/components/schemas/ModelUsage'
+              interface:
+                $ref: '#/components/schemas/ModelInterface'
+            required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, mine, shared, usage, interface]
             additionalProperties: false
       required: [models]
+      additionalProperties: false
+    ModelUsage:
+      type: object
+      properties:
+        kind:
+          enum: [trainable, import-only, admin-preinstalled]
+        label:
+          type: string
+        trainable:
+          type: boolean
+        reason:
+          type: [string, 'null']
+      required: [kind, label, trainable, reason]
+      additionalProperties: false
+    ModelInterface:
+      type: object
+      properties:
+        input:
+          type: [string, 'null']
+        languages:
+          type: [array, 'null']
+          items:
+            $ref: '#/components/schemas/MultilanguageId'
+        tasks:
+          type: array
+          items:
+            type: string
+        explanationKind:
+          type: [string, 'null']
+      required: [input, languages, tasks, explanationKind]
       additionalProperties: false
     ModelRegistration:
       type: object
@@ -9252,6 +9286,10 @@ components:
           items: {type: string}
         explanationKind:
           type: string
+        usage:
+          $ref: '#/components/schemas/ModelUsage'
+        interface:
+          $ref: '#/components/schemas/ModelInterface'
       required:
       - available
       - reason
@@ -9262,6 +9300,8 @@ components:
       - enabled
       - isDefault
       - limitations
+      - usage
+      - interface
       additionalProperties: false
     ModelReleaseResponse:
       type: object

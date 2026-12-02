@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ..algorithms import get_algorithm, param_specs, resolve_params
-from ..catalog import ModelCatalog, OFFLINE_SCHEMAS, REPOSITORY_SCHEMAS
+from ..catalog import ModelCatalog, TRAINING_SCHEMAS
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import BaselineError, sha256
@@ -27,7 +27,6 @@ ACTIVE = ("queued", "running")
 TERMINAL = ("succeeded", "failed", "cancelled", "interrupted")
 RETRYABLE = ("failed", "cancelled", "interrupted")
 TRAINING_TIMEOUT = 1800
-TRAINING_SCHEMAS = (*REPOSITORY_SCHEMAS, *OFFLINE_SCHEMAS, "kamei14-v1")
 
 COLUMNS = (
     "id", "dataset_version", "dataset_manifest", "manifest_sha256", "algorithm",

@@ -25,7 +25,11 @@ function ModelRow({ model, openCard, navigate }: {
 }) {
   const compatibility = repositoryModelStatus(model)
   const prOnly = model.prPredictionSupported && model.repositoryPredictionSupported === false
-  const canRetrain = model.mine && ['kamei14-git-v1', 'kamei14-2013-v1'].includes(model.featureSchemaVersion)
+  const canRetrain = model.mine && model.usage?.trainable !== false
+    && ['kamei14-git-v1', 'kamei14-2013-v1'].includes(model.featureSchemaVersion)
+  const usageTone = model.usage?.kind === 'trainable' ? 'bg-teal-soft text-teal-deep'
+    : model.usage?.kind === 'admin-preinstalled' ? 'bg-accent-soft text-accent'
+      : 'bg-amber-soft text-amber-deep'
   return <article className="grid gap-1.5 rounded-xl border border-border-soft bg-card p-card">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <strong className="text-sm font-medium text-foreground">{model.name}</strong>
@@ -34,6 +38,7 @@ function ModelRow({ model, openCard, navigate }: {
     {!prOnly ? <code className="break-all font-mono text-[11px] text-foreground-3">{paramsText(model.parameters)}</code> : null}
     <div className="flex flex-wrap items-center gap-2">
       <span className={model.state === 'ready' ? 'rounded-sm bg-teal-soft px-1.5 py-0.5 text-[11px] text-teal-deep' : 'rounded-sm bg-rose-soft px-1.5 py-0.5 text-[11px] text-rose-deep'}>{model.state === 'ready' ? '已校验' : '不可用'}</span>
+      {model.usage ? <span className={`rounded-sm px-1.5 py-0.5 text-[11px] ${usageTone}`} title={model.usage.reason ?? undefined}>{model.usage.label}</span> : null}
       <span className="rounded-sm bg-soft px-1.5 py-0.5 text-[11px] text-foreground-3">{model.enabled ? '已启用' : '已停用'}</span>
       <span className={compatibility.supported ? 'rounded-sm bg-teal-soft px-1.5 py-0.5 text-[11px] text-teal-deep' : 'rounded-sm bg-amber-soft px-1.5 py-0.5 text-[11px] text-amber-deep'}>{compatibility.label}</span>
       {!model.mine ? <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[11px] text-accent">管理员开放</span>

@@ -532,6 +532,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         # Public selection metadata only: no training evidence, paths or verification reports.
         from ..users import current_admin, current_user
         from ..ml.catalog import analysis_compatibility
+        from ..ml.model_usage import describe_usage
         viewer = current_user(request)
         admin_view = current_admin(request) is not None
         # 选择列表读取已保存的校验状态；实际分析加载模型时会重新校验产物。
@@ -546,7 +547,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                 enabled=item['enabled'], isDefault=item['isDefault'],
                                 mine=bool(viewer and item.get('ownerUserId') == viewer),
                                 shared=bool(item.get('shared')),
-                                **analysis_compatibility(item)) for item in selected]}
+                                **analysis_compatibility(item), **describe_usage(item))
+                           for item in selected]}
 
     @app.post('/api/v1/training-tasks')
     async def create_training_task(request: Request):

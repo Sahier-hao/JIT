@@ -1,0 +1,46 @@
+{
+  "api": {
+    "trained": {
+      "usage": {
+        "kind": "trainable",
+        "label": "可训练",
+        "trainable": true,
+        "reason": null
+      },
+      "interface": {
+        "input": "commit-features",
+        "languages": null,
+        "tasks": [
+          "commit-score"
+        ],
+        "explanationKind": "occlusion-mean-v1"
+      }
+    },
+    "trial": {
+      "usage": {
+        "kind": "admin-preinstalled",
+        "label": "管理员预装",
+        "trainable": false,
+        "reason": "由管理员部署的试用包提供，不能用自有数据训练。"
+      },
+      "interface": {
+        "input": "pinned-git-commit",
+        "languages": [
+          "c",
+          "cpp",
+          "go",
+          "javascript",
+          "python",
+          "typescript"
+        ],
+        "tasks": [
+          "commit-score",
+          "line-ranking"
+        ],
+        "explanationKind": "lime-token-contribution"
+      }
+    }
+  },
+  "trialCard": true,
+  "trainedCard": true
+}

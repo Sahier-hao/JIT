@@ -24,6 +24,7 @@ def encoded(value):
 REPOSITORY_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v1', 'kamei14-git-v2')
 SCORING_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v2')
 OFFLINE_SCHEMAS = ('kamei14-benchmark-v1', KAMEI_2013_SCHEMA)
+TRAINING_SCHEMAS = (*REPOSITORY_SCHEMAS, *OFFLINE_SCHEMAS, 'kamei14-v1')
 SEMANTIC_SCHEMAS = ('code-semantic-codebert-v1', 'kamei14-semantic-codebert-v1')
 JITLINE_SCHEMA = 'jitline-git-java-v1'
 JITLINE_MULTILANGUAGE_SCHEMA = 'jitline-git-multilanguage-v1'
