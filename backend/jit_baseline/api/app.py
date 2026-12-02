@@ -1,8 +1,11 @@
 """Local project analysis, model catalog and historical verification API."""
 from pathlib import Path
 from contextlib import asynccontextmanager
+import hashlib
+import json
 import os
 import re
+import uuid
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
@@ -352,6 +355,65 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         request.state.business_ids = (result['model']['modelId'], result['runId'], result['batchId'])
         return result
 
+    @app.post('/api/v1/prediction-batches')
+    async def create_prediction_batch(request: Request):
+        payload = await read_object(request)
+        if isinstance(payload, dict) and isinstance(payload.get('records'), list):
+            records = payload.pop('records')
+            if len(records) != 1:
+                raise RequestError('INPUT_INVALID', field='records')
+            payload['record'] = records[0]
+        result = await run_in_threadpool(prediction_service.create, payload)
+        request.state.business_ids = (
+            result['model']['modelId'], result['runId'], result['batchId'],
+        )
+        return JSONResponse(result, status_code=201)
+
+    @app.get('/api/v1/predictions/{prediction_id}/explanation')
+    def prediction_explanation(prediction_id: str, request: Request):
+        from uuid import UUID
+        try:
+            UUID(prediction_id)
+        except (ValueError, TypeError):
+            raise RequestError('INPUT_INVALID', field='predictionId') from None
+        with catalog.store.connection() as db:
+            row = db.execute(
+                'SELECT batch_id FROM prediction WHERE id=?', (prediction_id,),
+            ).fetchone()
+        if row is None:
+            raise RequestError('NOT_FOUND')
+        result = prediction_service.get(row['batch_id'])
+        record = result['records'][0]
+        ready = record.get('explanationStatus') == 'supported'
+        contributions = [
+            {
+                'feature': item['feature'],
+                'rawValue': item['value'],
+                'contribution': item['delta'],
+                'direction': (
+                    'increase' if item['delta'] > 0
+                    else 'decrease' if item['delta'] < 0 else 'neutral'
+                ),
+            }
+            for item in (record.get('explanation') or [])
+        ]
+        return {
+            'predictionId': prediction_id,
+            'modelId': result['model']['modelId'],
+            'runId': result['runId'],
+            'featureSchemaVersion': result['featureSchemaVersion'],
+            'state': 'ready' if ready else 'failed',
+            'method': record.get('explanationMethod') if ready else None,
+            'backgroundHash': result['model'].get('modelSha256') if ready else None,
+            'baseValue': 0.0 if ready else None,
+            'unit': 'probability' if ready else None,
+            'contributions': contributions if ready else [],
+            'error': None if ready else {
+                'code': 'INFERENCE_ERROR',
+                'message': record.get('explanationReason') or 'Explanation unavailable.',
+            },
+        }
+
     @app.get('/api/v1/model-candidates')
     def model_candidates():
         return {'candidates': catalog.candidates()}
@@ -368,6 +430,50 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             "releaseReportId": entry["reportId"] if entry else None,
             "defaultCandidate": bool(entry and entry["report"].get("approvedDefault")),
             "releaseError": report_error,
+        }
+
+    def artifact_run(run_id):
+        from ..artifacts import read_json
+        for directory in sorted(Path(catalog.root).iterdir()):
+            if not directory.is_dir() or not (directory / 'manifest.json').is_file():
+                continue
+            try:
+                manifest = read_json(directory / 'manifest.json')
+            except Exception:
+                continue
+            if manifest.get('runId') == run_id:
+                return directory, manifest, read_json(directory / 'summary.json')
+        raise RequestError('NOT_FOUND', field='runId')
+
+    def metric_payload(metrics, key):
+        value = (metrics or {}).get(key) or {}
+        return {
+            'value': value.get('value'),
+            'reason': value.get('reason'),
+        }
+
+    def run_metrics(metrics):
+        counts = metrics.get('counts') or {}
+        return {
+            'rocAuc': metric_payload(metrics, 'rocAuc'),
+            'averagePrecision': metric_payload(metrics, 'averagePrecision'),
+            'precision': metric_payload(metrics, 'precision'),
+            'recall': metric_payload(metrics, 'recall'),
+            'f1': metric_payload(metrics, 'f1'),
+            'recall20Loc': metric_payload(metrics, 'recall20Loc'),
+            'popt': metric_payload(metrics, 'popt'),
+            'threshold': metrics.get('threshold', .5),
+            'confusion': metrics.get('confusion') or {
+                'tp': 0, 'fp': 0, 'tn': 0, 'fn': 0,
+            },
+            'testCount': counts.get('records', 0),
+            'positiveCount': counts.get('positive', 0),
+            'costPolicy': (metrics.get('effort') or {}).get(
+                'name', 'whole-commit-prefix-stop',
+            ),
+            'ordering': (metrics.get('effort') or {}).get(
+                'ordering', 'risk-desc,time-desc,id-asc',
+            ),
         }
 
     @app.get('/api/v1/experiment-runs')
@@ -561,6 +667,227 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         request.state.business_ids = (result.get('modelId'), result.get('runId'), None)
         return JSONResponse(result, status_code=202 if created else 200)
 
+    @app.post('/api/v1/experiments', status_code=202)
+    async def create_experiment(request: Request):
+        payload = await read_object(request)
+        if not isinstance(payload, dict):
+            raise RequestError('INPUT_INVALID')
+        method = payload.get('method') or (
+            (payload.get('methods') or [{}])[0].get('method')
+            if isinstance(payload.get('methods'), list) else None
+        )
+        aliases = {
+            'logistic-regression': 'logistic-regression-l2-v1',
+            'gaussian-naive-bayes': 'gaussian-naive-bayes-v1',
+            'decision-tree': 'decision-tree-v1',
+            'random-forest': 'random-forest-v1',
+            'gradient-boosting': 'gradient-boosting-v1',
+            'mlp': 'mlp-v1',
+            'tabular-resnet': 'tabular-resnet-v1',
+            'ft-transformer': 'ft-transformer-v1',
+        }
+        method = aliases.get(method, method)
+        if (
+            not isinstance(payload.get('datasetVersion'), str)
+            or not payload['datasetVersion'].strip()
+            or not isinstance(method, str)
+            or not method.strip()
+        ):
+            raise RequestError('INPUT_INVALID')
+        task_payload = {
+            'datasetVersion': payload.get('datasetVersion'),
+            'method': method,
+            'metricSet': payload.get('metricSet') or 'metric-set-v2',
+            'splitPreset': payload.get('splitPreset') or 'temporal-70-15-15',
+            'maturityPolicy': payload.get('maturityPolicy') or 'mature-only',
+            'params': payload.get('parameters'),
+        }
+        dataset_version = task_payload['datasetVersion']
+        manifest_path, digest, split_policy = await run_in_threadpool(
+            training_service._prepare_dataset,
+            dataset_version,
+            task_payload['splitPreset'],
+            task_payload['maturityPolicy'],
+        )
+        task_id, task_row = training_service._plan_task(
+            dataset_version=dataset_version,
+            manifest_path=manifest_path,
+            digest=digest,
+            method=task_payload['method'],
+            metric_set=task_payload['metricSet'],
+            created_by=getattr(request.state, 'admin_username', None) or 'experiment',
+            request_id=request.state.request_id,
+            split_preset=task_payload['splitPreset'],
+            maturity_policy=task_payload['maturityPolicy'],
+            params=task_payload.get('params'),
+            split_policy=split_policy,
+        )
+        if task_row is not None:
+            training_service.tasks.create(task_row)
+        task = training_service.get(task_id)
+        return {
+            'runId': task['taskId'],
+            'state': 'queued' if task['status'] == 'queued' else task['status'],
+            'attemptId': task['taskId'],
+        }
+
+    @app.get('/api/v1/experiments/{run_id}')
+    def experiment_detail(run_id: str):
+        experiment = training_service.tasks.experiment_get(run_id)
+        if experiment is not None:
+            view = training_service._experiment_view(experiment)
+            tasks = view['tasks']
+        else:
+            task = training_service.get(run_id)
+            task['runId'] = run_id
+            tasks = [task]
+            view = {
+                'experimentId': run_id,
+                'datasetVersion': task['datasetVersion'],
+                'status': task['status'],
+                'splitPreset': task['splitPreset'],
+                'maturityPolicy': task['maturityPolicy'],
+            }
+        successful = next(
+            (task for task in tasks if task['status'] == 'succeeded'),
+            tasks[0],
+        )
+        state = view['status']
+        if state in {'queued', 'running'}:
+            run_state = state
+        elif state in {'succeeded', 'failed'}:
+            run_state = state
+        else:
+            run_state = 'failed'
+        return {
+            'runId': run_id,
+            'datasetVersion': view['datasetVersion'],
+            'featureSchemaVersion': successful.get('featureSchemaVersion') or 'openstack-six-v1',
+            'method': successful['method'],
+            'protocolVersion': successful.get('featureSchemaVersion') or 'openstack-six-v1',
+            'state': run_state,
+            'comparisonKey': successful.get('manifestSha256') or '0' * 64,
+            'config': {
+                'metricSet': successful.get('metricSet'),
+                'parameters': successful.get('parameters'),
+            },
+            'split': successful.get('split') or {},
+            'metrics': run_metrics(successful['metrics']) if successful.get('metrics') else None,
+            'error': successful.get('error'),
+            'artifacts': [],
+            'limitations': [],
+        }
+
+    @app.get('/api/v1/comparisons')
+    def compare_runs(runIds: str):
+        runIds = [item for item in runIds.split(',') if item]
+        if len(runIds) < 2 or len(set(runIds)) != len(runIds):
+            raise RequestError('INPUT_INVALID', field='runIds')
+        entries = []
+        documents = []
+        for run_id in runIds:
+            _, manifest, summary = artifact_run(run_id)
+            documents.append(summary)
+            entries.append({
+                'runId': run_id,
+                'method': manifest['config']['algorithmVersion'],
+                'metrics': run_metrics(summary['metrics']),
+            })
+        first = documents[0]
+        if any(
+            document.get('datasetVersion') != first.get('datasetVersion')
+            or document.get('protocolVersion') != first.get('protocolVersion')
+            for document in documents[1:]
+        ):
+            raise RequestError('CONTEXT_MISMATCH')
+        return {
+            'comparisonKey': first.get('modelSha256') or '0' * 64,
+            'datasetVersion': first['datasetVersion'],
+            'featureSchemaVersion': first['featureSchema']['name'],
+            'protocolVersion': first.get('protocolVersion') or first['featureSchema']['name'],
+            'runs': entries,
+            'limitations': first.get('limitations') or [],
+        }
+
+    @app.get('/api/v1/trends')
+    def run_trend(runId: str, bucket: str = 'week'):
+        if bucket not in {'day', 'week', 'month'}:
+            raise RequestError('INPUT_INVALID', field='bucket')
+        _, _, summary = artifact_run(runId)
+        points = []
+        trend_buckets = summary.get('trendBuckets') or {}
+        for item in trend_buckets.get('buckets', []) if isinstance(trend_buckets, dict) else []:
+            observed_rate = item.get('observedRate')
+            mean_risk = item.get('risk')
+            points.append({
+                'periodStart': (item.get('start') or item.get('periodStart') or '')[:10],
+                'records': int(item.get('commits') or item.get('records') or 0),
+                'observedLabels': int(item.get('positives') or 0),
+                'positiveLabels': int(item.get('positives') or 0),
+                'unknownLabels': int(item.get('unknownLabels') or 0),
+                'observedPositiveRate': {
+                    'value': (
+                        observed_rate.get('value')
+                        if isinstance(observed_rate, dict) else observed_rate
+                    ),
+                    'reason': (
+                        observed_rate.get('reason')
+                        if isinstance(observed_rate, dict) else None
+                    ),
+                },
+                'meanRisk': {
+                    'value': (
+                        mean_risk.get('value')
+                        if isinstance(mean_risk, dict) else mean_risk
+                    ),
+                    'reason': (
+                        mean_risk.get('reason')
+                        if isinstance(mean_risk, dict) else None
+                    ),
+                },
+            })
+        return {
+            'runId': runId,
+            'datasetVersion': summary['datasetVersion'],
+            'bucket': bucket,
+            'timezone': 'Asia/Shanghai',
+            'points': points,
+            'limitations': summary.get('limitations') or ['趋势仅来自冻结运行产物。'],
+        }
+
+    @app.get('/api/v1/experiments/{run_id}/report')
+    def experiment_report(run_id: str):
+        experiment = training_service.tasks.experiment_get(run_id)
+        if experiment is not None:
+            view = training_service._experiment_view(experiment)
+            tasks = view['tasks']
+            dataset_version = view['datasetVersion']
+            manifest_sha = view['manifestSha256']
+        else:
+            task = training_service.get(run_id)
+            tasks = [task]
+            dataset_version = task['datasetVersion']
+            manifest_sha = task['manifestSha256']
+        successful = next((task for task in tasks if task['status'] == 'succeeded'), None)
+        if successful is None:
+            raise RequestError('RUN_NOT_READY')
+        run = experiment_detail(run_id)
+        return {
+            'run': run,
+            'source': {'datasetVersion': dataset_version},
+            'manifestSha256': manifest_sha,
+            'generatedAt': successful.get('updatedAt') or successful.get('createdAt'),
+            'attempts': [{
+                'attemptId': task['taskId'],
+                'state': (
+                    'succeeded' if task['status'] == 'succeeded'
+                    else task['status']
+                ),
+                'error': task.get('error'),
+            } for task in tasks],
+            'limitations': run.get('limitations') or [],
+        }
+
     @app.get('/api/v1/models/{model_id}/benefit')
     def model_benefit(model_id: str):
         run_id = catalog.artifact_run_id(model_id)
@@ -616,6 +943,100 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     @app.get('/api/v1/feature-schemas/{version}')
     def feature_schema(version: str):
         return schema_info(version)
+
+    @app.post('/api/v1/datasets/import', status_code=201)
+    async def import_dataset(request: Request):
+        form = await request.form()
+        descriptor_text = form.get('descriptor')
+        upload = form.get('file')
+        if not isinstance(descriptor_text, str) or upload is None:
+            raise RequestError('INPUT_INVALID')
+        try:
+            descriptor = json.loads(descriptor_text)
+            blob = await upload.read()
+        except (ValueError, TypeError):
+            raise RequestError('INPUT_INVALID') from None
+        if (
+            not isinstance(descriptor, dict)
+            or descriptor.get('featureSchemaVersion')
+            not in {'openstack-six-v1', 'kamei14-git-v1', 'kamei14-git-v2'}
+            or not isinstance(descriptor.get('name'), str)
+            or hashlib.sha256(blob).hexdigest() != descriptor.get('sourceSha256')
+        ):
+            raise RequestError('INPUT_INVALID')
+        registered = dataset_module.load_all(registry_root)
+        manifest = next(
+            (
+                item for item in registered.values()
+                if item.get('dataset') == descriptor['name']
+                and (item.get('file') or {}).get('sha256')
+                == descriptor.get('sourceSha256')
+            ),
+            None,
+        )
+        if manifest is None:
+            raise RequestError('INPUT_INVALID', field='descriptor')
+        quality = manifest.get('quality') or {}
+        counts = manifest.get('label', {}).get('statusCounts') or {}
+        dataset_id = str(uuid.uuid5(uuid.NAMESPACE_URL, manifest['dataset']))
+        version_info = {
+            'datasetVersion': manifest['version'],
+            'versionKey': manifest['version'],
+            'featureSchemaVersion': manifest['schemaName'],
+            'sourceSha256': descriptor['sourceSha256'],
+            'state': 'ready',
+        }
+        return {
+            'dataset': {
+                'datasetId': dataset_id,
+                'name': manifest['dataset'],
+                'sourceKey': descriptor.get('sourceKey') or manifest['dataset'],
+                'sourceUrl': descriptor.get('sourceUrl') or manifest.get('url') or 'https://github.com/example/dataset',
+                'versions': [version_info],
+            },
+            'version': version_info,
+            'quality': {
+                'datasetVersion': manifest['version'],
+                'sourceSha256': descriptor['sourceSha256'],
+                'featureSchemaVersion': manifest['schemaName'],
+                'rawRows': quality.get('rawRows', 0),
+                'includedRows': quality.get('includedRows', 0),
+                'excluded': quality.get('excluded') or {},
+                'duplicateIds': quality.get('duplicateIds', 0),
+                'featureMissing': quality.get('featureMissing') or {},
+                'labels': {
+                    'positive': counts.get('positive', 0),
+                    'notObserved': counts.get('unobserved', 0),
+                    'unknown': counts.get('unrecorded', 0),
+                },
+                'limitations': manifest.get('limitations') or [],
+            },
+        }
+
+    @app.get('/api/v1/datasets/versions/{dataset_version}/quality')
+    def dataset_quality(dataset_version: str):
+        registered = dataset_module.load_all(registry_root)
+        manifest = registered.get(dataset_version)
+        if manifest is None:
+            raise RequestError('NOT_FOUND')
+        quality = manifest.get('quality') or {}
+        counts = manifest.get('label', {}).get('statusCounts') or {}
+        return {
+            'datasetVersion': dataset_version,
+            'sourceSha256': (manifest.get('file') or {}).get('sha256'),
+            'featureSchemaVersion': manifest['schemaName'],
+            'rawRows': quality.get('rawRows', 0),
+            'includedRows': quality.get('includedRows', 0),
+            'excluded': quality.get('excluded') or {},
+            'duplicateIds': quality.get('duplicateIds', 0),
+            'featureMissing': quality.get('featureMissing') or {},
+            'labels': {
+                'positive': counts.get('positive', 0),
+                'notObserved': counts.get('unobserved', 0),
+                'unknown': counts.get('unrecorded', 0),
+            },
+            'limitations': manifest.get('limitations') or [],
+        }
 
     @app.get('/api/v1/datasets')
     def dataset_versions_all():

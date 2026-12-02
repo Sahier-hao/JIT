@@ -4231,6 +4231,10 @@ export type RetryProjectDatasetBuildError = RetryProjectDatasetBuildErrors[keyof
 
 export type RetryProjectDatasetBuildResponses = {
     /**
+     * 相同来源任务已重试时返回已有子任务，不重复创建。
+     */
+    200: DatasetBuildTaskView;
+    /**
      * 已创建带 parentTaskId 的新任务。
      */
     202: DatasetBuildTaskView;
@@ -4664,6 +4668,10 @@ export type GetCommitErrors = {
      * 资源标识不存在。
      */
     404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
 };
 
 export type GetCommitError = GetCommitErrors[keyof GetCommitErrors];
@@ -5065,6 +5073,10 @@ export type GetEvaluationEvidenceErrors = {
      */
     404: SharedError;
     /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
      * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
      */
     503: SharedError;
@@ -5330,6 +5342,10 @@ export type GetExplanationErrors = {
      * 运行比较／版本上下文不一致；planned契约。
      */
     409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
 };
 
 export type GetExplanationError = GetExplanationErrors[keyof GetExplanationErrors];
@@ -5445,6 +5461,10 @@ export type CompareRunsErrors = {
      * 运行比较／版本上下文不一致；planned契约。
      */
     409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
 };
 
 export type CompareRunsError = CompareRunsErrors[keyof CompareRunsErrors];
@@ -5477,6 +5497,10 @@ export type GetTrendErrors = {
      * 完整成功运行不可用；planned契约。
      */
     409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
 };
 
 export type GetTrendError = GetTrendErrors[keyof GetTrendErrors];
@@ -6090,6 +6114,10 @@ export type RetryTrainingTaskErrors = {
 export type RetryTrainingTaskError = RetryTrainingTaskErrors[keyof RetryTrainingTaskErrors];
 
 export type RetryTrainingTaskResponses = {
+    /**
+     * 相同来源任务已重试时返回已有子任务，不重复创建。
+     */
+    200: TrainingTaskView;
     /**
      * 已创建带 parentTaskId 的新排队任务。
      */

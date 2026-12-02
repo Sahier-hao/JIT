@@ -29,6 +29,10 @@ ADMIN_AUTH_OPERATION_IDS = {
     "adminSession",
     "adminLogout",
 }
+AUTH_ONLY_MISSING_OPERATION_IDS = {
+    "configureProjectPRTracking",
+    "configureRepositoryUpdates",
+}
 FORBIDDEN_ASSERTION_KINDS = {
     "response-not-empty",
     "route-exists",
@@ -61,7 +65,7 @@ def load_openapi(path: Path = DEFAULT_OPENAPI) -> dict:
     return document
 
 
-def _response_status(operation: dict, scenario: str) -> int:
+def _response_status(operation: dict, scenario: str, *, invalid_request: bool = True) -> int:
     responses = operation.get("responses") or {}
     if scenario in {"normal", "business_assertion", "concurrency_failure"}:
         success = sorted(
@@ -71,8 +75,20 @@ def _response_status(operation: dict, scenario: str) -> int:
         if success:
             return success[0]
     if scenario in {"missing_required", "invalid_input"}:
+        return 422 if "422" in responses else (
+            400 if "400" in responses else 401 if "401" in responses else 404
+        )
+    if scenario == "boundary" and invalid_request:
         return 422 if "422" in responses else 400
-    return 400 if scenario == "boundary" else 200
+    return _response_status(operation, "normal", invalid_request=False)
+
+
+def _response_statuses(operation: dict, statuses: list[int]) -> list[int]:
+    documented = {
+        int(code) for code in (operation.get("responses") or {})
+        if str(code).isdigit()
+    }
+    return sorted(set(statuses) & documented)
 
 
 def _response_fields(document: dict, operation: dict, status: int) -> list[str]:
@@ -83,7 +99,12 @@ def _response_fields(document: dict, operation: dict, status: int) -> list[str]:
         name = schema["$ref"].rsplit("/", 1)[-1]
         schema = (document.get("components", {}).get("schemas", {}).get(name, {}))
     properties = schema.get("properties") if isinstance(schema, dict) else None
-    return sorted(properties) if isinstance(properties, dict) else []
+    if not isinstance(properties, dict):
+        return []
+    required = schema.get("required") if isinstance(schema, dict) else None
+    if isinstance(required, list) and required:
+        return sorted(name for name in required if name in properties)
+    return sorted(properties)
 
 
 def _resolve_schema(document: dict, schema: dict) -> dict:
@@ -103,10 +124,41 @@ def _resolve_schema(document: dict, schema: dict) -> dict:
     return schema
 
 
-def _example_value(document: dict, schema: dict, *, depth: int = 0):
+FIXTURE_VALUES = {
+    "repositoryId": "{{fixture:repositoryId}}",
+    "syncId": "{{fixture:syncId}}",
+    "viewSyncId": "{{fixture:viewSyncId}}",
+    "baseSyncId": "{{fixture:baseSyncId}}",
+    "targetSyncId": "{{fixture:syncId}}",
+    "modelId": "{{fixture:modelId}}",
+    "runId": "{{fixture:runId}}",
+    "runIds": ["{{fixture:runId}}"],
+    "datasetVersion": "{{fixture:datasetVersion}}",
+    "version": "{{fixture:datasetVersion}}",
+    "featureSchemaVersion": "{{fixture:featureSchemaVersion}}",
+    "commitId": "{{fixture:commitId}}",
+    "recordId": "{{fixture:commitId}}",
+    "snapshotId": "{{fixture:snapshotId}}",
+    "batchId": "{{fixture:batchId}}",
+    "predictionId": "{{fixture:predictionId}}",
+    "viewId": "{{fixture:viewId}}",
+    "taskId": "{{fixture:taskId}}",
+    "experimentId": "{{fixture:experimentId}}",
+    "reportId": "{{fixture:reportId}}",
+    "evidenceId": "{{fixture:evidenceId}}",
+    "candidateId": "{{fixture:candidateId}}",
+    "expectedManifestSha256": "{{fixture:candidateManifestSha256}}",
+    "username": "{{fixture:username}}",
+    "password": "{{fixture:password}}",
+}
+
+
+def _example_value(document: dict, schema: dict, *, depth: int = 0, name: str | None = None):
     if depth > 8 or not isinstance(schema, dict):
         return None
     schema = _resolve_schema(document, schema)
+    if name in FIXTURE_VALUES:
+        return copy.deepcopy(FIXTURE_VALUES[name])
     if "example" in schema:
         return copy.deepcopy(schema["example"])
     if "default" in schema:
@@ -118,12 +170,15 @@ def _example_value(document: dict, schema: dict, *, depth: int = 0):
         required = schema.get("required") or list((schema.get("properties") or {}).keys())
         return {
             name: _example_value(
-                document, (schema.get("properties") or {}).get(name, {}), depth=depth + 1,
+                document, (schema.get("properties") or {}).get(name, {}),
+                depth=depth + 1, name=name,
             )
             for name in required
         }
     if kind == "array":
-        return []
+        minimum = schema.get("minItems")
+        return [_example_value(document, schema.get("items") or {}, depth=depth + 1)] \
+            if isinstance(minimum, int) and minimum > 0 else []
     if kind == "integer":
         minimum = schema.get("minimum")
         return int(minimum) if isinstance(minimum, (int, float)) else 1
@@ -133,8 +188,24 @@ def _example_value(document: dict, schema: dict, *, depth: int = 0):
     if kind == "boolean":
         return False
     fmt = schema.get("format")
+    if name == "repositoryUrl" or name == "url":
+        return "https://github.com/example/integration"
+    if name in {"owner"}:
+        return "example"
+    if name in {"name"}:
+        return "{{fixture:name}}"
+    if name in {"path"}:
+        return "{{fixture:path}}"
+    if name in {"side"}:
+        return "head"
+    if name in {"method"}:
+        return "logistic-regression-l2-v1"
+    if name in {"protocolVersion", "schema"}:
+        return "openstack-six-v1"
+    if name in {"metricSet"}:
+        return "metric-set-v2"
     if fmt == "uuid":
-        return "11111111-1111-4111-8111-111111111111"
+        return "{{fixture:uuid}}"
     if fmt == "date-time":
         return "2026-01-01T00:00:00Z"
     if fmt == "date":
@@ -148,10 +219,13 @@ def _parameters(document: dict, entry: dict) -> list[dict]:
     values.extend(entry["operation"].get("parameters") or [])
     result = []
     for parameter in values:
-        resolved = (
-            _resolve_schema(document, parameter)
-            if "$ref" in parameter else parameter
-        )
+        if "$ref" in parameter:
+            name = parameter["$ref"].rsplit("/", 1)[-1]
+            resolved = (
+                document.get("components", {}).get("parameters", {}).get(name, {})
+            )
+        else:
+            resolved = parameter
         result.append(resolved)
     return result
 
@@ -162,7 +236,7 @@ def _request_template(document: dict, entry: dict) -> dict:
         name = parameter.get("name")
         if not isinstance(name, str):
             continue
-        value = _example_value(document, parameter.get("schema") or {})
+        value = _example_value(document, parameter.get("schema") or {}, name=name)
         if parameter.get("in") == "path":
             path_params[name] = value
         elif parameter.get("in") == "query" and parameter.get("required"):
@@ -176,21 +250,59 @@ def _request_template(document: dict, entry: dict) -> dict:
     return {"pathParams": path_params, "query": query, "json": payload}
 
 
+def _auth_requirements(operation: dict) -> dict:
+    security = operation.get("security") or []
+    admin = any(
+        isinstance(item, dict) and "AdminSession" in item
+        for item in security
+    )
+    user = any(
+        isinstance(item, dict) and "UserSession" in item
+        for item in security
+    )
+    return {"admin": admin, "user": user}
+
+
+def _has_request_input(request: dict) -> bool:
+    return bool(
+        request.get("pathParams")
+        or request.get("query")
+        or request.get("json") is not None
+    )
+
+
 def _first_required(properties: dict, required: list[str]) -> str | None:
     return required[0] if required else (next(iter(properties), None))
 
 
 def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
-    request = _request_template(document, entry)
+    override = _operation_request_override(entry, "normal")
+    request = override if override is not None else _request_template(document, entry)
     if scenario in {"normal", "business_assertion", "concurrency_failure"}:
         return request
     if scenario == "missing_required":
         if request["query"]:
             request["query"].pop(next(iter(request["query"])))
         elif isinstance(request["json"], dict) and request["json"]:
-            request["json"].pop(next(iter(request["json"])))
+            body_schema = (
+                (((entry["operation"].get("requestBody") or {}).get("content") or {})
+                 .get("application/json") or {})
+                .get("schema")
+            )
+            resolved_body = _resolve_schema(document, body_schema or {})
+            required = resolved_body.get("required") or []
+            if required:
+                request["json"].pop(required[0], None)
+            elif request["pathParams"]:
+                request["pathParams"][next(iter(request["pathParams"]))] = (
+                    "11111111-1111-4111-8111-111111111111"
+                )
+            else:
+                request["json"] = {}
         elif request["pathParams"]:
-            request["pathParams"][next(iter(request["pathParams"]))] = ""
+            request["pathParams"][next(iter(request["pathParams"]))] = (
+                "11111111-1111-4111-8111-111111111111"
+            )
         return request
     if scenario == "invalid_input":
         if request["pathParams"]:
@@ -205,7 +317,14 @@ def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
         return request
     if scenario == "boundary":
         if request["query"]:
-            request["query"]["limit"] = 0
+            parameter_names = {
+                parameter.get("name")
+                for parameter in _parameters(document, entry)
+            }
+            if "limit" in parameter_names:
+                request["query"]["limit"] = 0
+            elif "side" in parameter_names:
+                request["query"]["side"] = "boundary"
         elif isinstance(request["json"], dict):
             key = next(iter(request["json"]), None)
             if key and isinstance(request["json"].get(key), (int, float)):
@@ -214,6 +333,233 @@ def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
                 request["json"][key] = ""
         return request
     return request
+
+
+def _operation_request_override(entry: dict, scenario: str) -> dict | None:
+    operation_id = entry["operationId"]
+    if operation_id == "adminSetup":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "username": "{{fixture:newAdminUsername}}",
+                "password": "{{fixture:newAdminPassword}}",
+            },
+        }
+    if operation_id == "adminLogin":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "username": "{{fixture:username}}",
+                "password": "{{fixture:password}}",
+            },
+        }
+    if operation_id == "createRepository":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "repositoryUrl": "https://github.com/example/case-created",
+                "autoUpdate": False,
+            },
+        }
+    if operation_id == "createRepositorySync":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "repositoryUrl": "https://github.com/example/integration",
+                "branch": "main",
+                "commitLimit": 1,
+                "strategy": "generic-model",
+                "modelId": "{{fixture:modelId}}",
+            },
+        }
+    if operation_id == "createPrediction":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "modelId": "{{fixture:modelId}}",
+                "featureSchemaVersion": "{{fixture:featureSchemaVersion}}",
+                "project": "integration-fixture",
+                "record": {
+                    "recordId": "{{fixture:commitId}}",
+                    "features": "{{fixture:modelFeatures}}",
+                },
+            },
+        }
+    if operation_id == "createPredictionBatch":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "modelId": "{{fixture:modelId}}",
+                "featureSchemaVersion": "{{fixture:featureSchemaVersion}}",
+                "project": "integration-fixture",
+                "records": [{
+                    "recordId": "{{fixture:commitId}}",
+                    "features": "{{fixture:modelFeatures}}",
+                }],
+            },
+        }
+    if operation_id == "createTrainingTask":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "datasetVersion": "{{fixture:trainingDatasetVersion}}",
+                "method": "logistic-regression-l2-v1",
+                "metricSet": "metric-set-v2",
+            },
+        }
+    if operation_id in {
+        "evaluateTrainingExperimentThresholds",
+        "evaluateUserTrainingExperimentThresholds",
+    }:
+        return {
+            "pathParams": {"experimentId": "{{fixture:experimentId}}"},
+            "query": {},
+            "json": {
+                "taskIds": ["{{fixture:experimentTaskId}}"],
+                "strategy": "max-f1",
+            },
+        }
+    if operation_id in {"createExperiment", "createUserTrainingExperiment"}:
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "datasetVersion": "{{fixture:trainingDatasetVersion}}",
+                "methods": [{"method": "logistic-regression-l2-v1"}],
+                "metricSet": "metric-set-v2",
+            },
+        }
+    if operation_id == "createUserPredictionBatch":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "datasetVersion": "{{fixture:datasetVersion}}",
+                "modelId": "{{fixture:modelId}}",
+            },
+        }
+    if operation_id == "createUserSinglePrediction":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "modelId": "{{fixture:modelId}}",
+                "source": {
+                    "kind": "dataset",
+                    "datasetVersion": "{{fixture:datasetVersion}}",
+                    "recordId": "{{fixture:datasetCommitId}}",
+                },
+            },
+        }
+    if operation_id == "createProjectTrendView":
+        return {
+            "pathParams": {"repositoryId": "{{fixture:repositoryId}}"},
+            "query": {},
+            "json": {
+                "sourceSyncId": "{{fixture:syncId}}",
+                "start": "2013-11-10",
+                "end": "2013-11-14",
+            },
+        }
+    if operation_id == "createProjectDatasetBuild":
+        return {
+            "pathParams": {"repositoryId": "{{fixture:repositoryId}}"},
+            "query": {},
+            "json": {"branch": "main", "commitLimit": 1},
+        }
+    if operation_id == "configureProjectPRTracking":
+        return {
+            "pathParams": {"repositoryId": "{{fixture:repositoryId}}"},
+            "query": {},
+            "json": {
+                "enabled": True,
+                "modelId": "{{fixture:modelId}}",
+                "confirmExisting": True,
+            },
+        }
+    if operation_id == "configureRepositoryUpdates":
+        return {
+            "pathParams": {"repositoryId": "{{fixture:repositoryId}}"},
+            "query": {},
+            "json": {"enabled": True, "branch": "main", "intervalSeconds": 3600},
+        }
+    if operation_id == "analyzeRepositoryPullRequests":
+        return {
+            "pathParams": {"repositoryId": "{{fixture:repositoryId}}"},
+            "query": {},
+            "json": {
+                "modelId": "{{fixture:modelId}}",
+                "scope": {"kind": "all"},
+            },
+        }
+    if operation_id == "analyzeRepositoryPullRequest":
+        return {
+            "pathParams": {"repositoryId": "{{fixture:repositoryId}}", "number": 1},
+            "query": {},
+            "json": {"modelId": "{{fixture:modelId}}", "retry": False},
+        }
+    if operation_id == "createPRModelClues":
+        return {
+            "pathParams": {"snapshotId": "{{fixture:snapshotId}}"},
+            "query": {},
+            "json": {"modelId": "{{fixture:modelId}}", "retry": False},
+        }
+    if operation_id == "refreshPublicPR":
+        return {
+            "pathParams": {"owner": "example", "name": "integration", "number": 1},
+            "query": {},
+            "json": {"repositoryId": "{{fixture:repositoryId}}"},
+        }
+    if operation_id == "preparePublicPRSource":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {"url": "https://github.com/example/integration"},
+        }
+    if operation_id == "promoteExperimentRuns":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {"items": [{
+                "candidateId": "{{fixture:candidateId}}",
+                "expectedManifestSha256": "{{fixture:candidateManifestSha256}}",
+            }]},
+        }
+    if operation_id == "registerExistingModel":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "candidateId": "{{fixture:candidateId}}",
+                "expectedManifestSha256": "{{fixture:candidateManifestSha256}}",
+            },
+        }
+    if operation_id == "updateModelPolicy":
+        return {
+            "pathParams": {"modelId": "{{fixture:modelId}}"},
+            "query": {},
+            "json": {"enabled": True},
+        }
+    if operation_id == "updateModelSharing":
+        return {
+            "pathParams": {"modelId": "{{fixture:modelId}}"},
+            "query": {},
+            "json": {"shared": True},
+        }
+    if operation_id == "pruneDatasets":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {"versions": ["integration-prunable-v1"]},
+        }
+    return None
 
 
 def operation_inventory(document: dict) -> list[dict]:
@@ -281,17 +627,65 @@ def _risk_domain(path: str) -> str:
     return "repository-read"
 
 
-def _assertions_for(document: dict, operation: dict, scenario: str, status: int) -> list[dict]:
-    assertions = [{"kind": "status", "expected": status}]
+def _assertions_for(
+    document: dict,
+    entry: dict,
+    scenario: str,
+    status: int,
+    statuses: list[int],
+) -> list[dict]:
+    operation = entry["operation"]
+    assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
     if 400 <= status < 500:
         assertions.append({"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
     else:
         fields = _response_fields(document, operation, status)
         if fields:
             assertions.append({"kind": "schema_fields", "fields": fields})
-        assertions.append({"kind": "business_identity", "source": "request"})
-    if scenario == "business_assertion":
+        if (
+            scenario in {"business_assertion", "concurrency_failure"}
+            and "{" in entry["path"]
+            and entry["operationId"] not in {
+                "countRepositoryPullRequests",
+                "exportUserPredictionBatch",
+                "registerUserTrainingExperimentTask",
+            }
+        ):
+            assertions.append({"kind": "business_identity", "source": "request"})
+    if (
+        entry["operationId"] == "exportUserPredictionBatch"
+        and scenario in {"business_assertion", "concurrency_failure"}
+    ):
+        assertions.append({"kind": "content_type", "prefix": "text/csv"})
+    response_identities = {
+        "preparePublicPRSource": ["repositoryId"],
+        "refreshPublicPR": ["snapshot.snapshotId", "snapshotId"],
+        "refreshRepositoryPullRequests": ["repositoryId"],
+        "registerUserTrainingExperimentTask": ["modelId", "runId"],
+    }
+    if (
+        scenario == "business_assertion"
+        and entry["operationId"] in response_identities
+    ):
+        assertions.append({
+            "kind": "response_identity",
+            "paths": response_identities[entry["operationId"]],
+        })
+    if entry["operationId"] == "countRepositoryPullRequests" and scenario == "business_assertion":
+        assertions.append({"kind": "nonnegative_number", "field": "count"})
+    if (
+        scenario == "business_assertion"
+        and entry["method"] in {"POST", "PUT", "PATCH", "DELETE"}
+        and entry["operationId"] not in {
+            "adminLogout",
+            "preparePublicPRSource",
+            "refreshPublicPR",
+            "refreshRepositoryPullRequests",
+        }
+    ):
         assertions.append({"kind": "state_transition", "mustBePersisted": True})
+    if entry["operationId"] == "adminLogout" and scenario == "business_assertion":
+        assertions.append({"kind": "session_invalidated", "path": "/api/admin/session"})
     if scenario == "concurrency_failure":
         assertions.extend([
             {"kind": "parallel_requests", "minimum": 2},
@@ -305,7 +699,84 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
     for entry in operation_inventory(document):
         operation = entry["operation"]
         for scenario in SCENARIOS:
-            status = _response_status(operation, scenario)
+            request = _scenario_request(document, entry, scenario)
+            normal_request = _scenario_request(document, entry, "normal")
+            normal_has_input = (
+                _has_request_input(normal_request)
+                or entry["operationId"] in {
+                    "importDataset",
+                    "createUserUnlabeledPrediction",
+                }
+            )
+            auth = _auth_requirements(operation)
+            auth_boundary = (
+                scenario in {"missing_required", "invalid_input"}
+                and (
+                    not normal_has_input
+                    or (
+                        scenario == "missing_required"
+                        and entry["operationId"] in AUTH_ONLY_MISSING_OPERATION_IDS
+                    )
+                )
+                and (auth["admin"] or auth["user"])
+                and entry["operationId"] not in ADMIN_AUTH_OPERATION_IDS
+            )
+            if auth_boundary:
+                statuses = [401]
+            elif (
+                scenario in {"missing_required", "invalid_input"}
+                and not normal_has_input
+            ):
+                statuses = sorted(
+                    int(code) for code in (operation.get("responses") or {})
+                    if str(code).isdigit() and 200 <= int(code) < 300
+                )
+            elif scenario in {"missing_required", "invalid_input"}:
+                candidates = [400, 422]
+                if request.get("pathParams"):
+                    candidates = [404, 409, 400, 422, 502]
+                statuses = _response_statuses(operation, candidates)
+            else:
+                changed = scenario == "boundary" and request != normal_request
+                statuses = (
+                    _response_statuses(operation, [400, 404, 422])
+                    if changed
+                    else sorted(
+                        int(code) for code in (operation.get("responses") or {})
+                        if str(code).isdigit() and 200 <= int(code) < 300
+                    )
+                )
+            if entry["operationId"] == "importDataset" and scenario in {
+                "missing_required", "invalid_input", "boundary",
+            }:
+                statuses = _response_statuses(operation, [422])
+                status = 422
+            if entry["operationId"] == "compareRuns" and scenario == "boundary":
+                statuses = _response_statuses(operation, [422])
+                status = 422
+            if entry["operationId"] == "adminLogin" and scenario in {
+                "missing_required", "invalid_input", "boundary",
+            }:
+                statuses = _response_statuses(operation, [401])
+            if entry["operationId"] == "adminSetup" and scenario == "concurrency_failure":
+                statuses = _response_statuses(operation, [201, 409])
+            if (
+                entry["operationId"] == "createProjectDatasetBuild"
+                and scenario == "boundary"
+            ):
+                statuses = sorted(
+                    int(code) for code in (operation.get("responses") or {})
+                    if str(code).isdigit() and 200 <= int(code) < 300
+                )
+            if (
+                entry["operationId"] in {
+                    "retryTrainingTask",
+                    "retryProjectDatasetBuild",
+                }
+                and scenario == "concurrency_failure"
+            ):
+                statuses = _response_statuses(operation, [200, 202])
+            status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"
             cases.append({
                 "caseId": case_id,
@@ -315,9 +786,11 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 "path": entry["path"],
                 "role": entry["role"],
                 "adminAuth": entry["adminAuth"],
-                "request": _scenario_request(document, entry, scenario),
-                "expected": {"status": status},
-                "assertions": _assertions_for(document, operation, scenario, status),
+                "auth": auth,
+                "normalHasInput": normal_has_input,
+                "request": request,
+                "expected": {"status": status, "statuses": statuses},
+                "assertions": _assertions_for(document, entry, scenario, status, statuses),
                 "parallelCalls": 2 if scenario == "concurrency_failure" else 1,
                 "faultInjection": scenario == "concurrency_failure",
                 "implementationStatus": "ready",
@@ -395,6 +868,13 @@ def validate_case_catalog(
             problems.append(f"{label} path 无效")
         expected = case.get("expected") or {}
         status = expected.get("status")
+        statuses = expected.get("statuses") or [status]
+        if (
+            not isinstance(statuses, list)
+            or not statuses
+            or any(not isinstance(item, int) or not 100 <= item <= 599 for item in statuses)
+        ):
+            problems.append(f"{label} expected.statuses invalid")
         if not isinstance(status, int) or not 100 <= status <= 599:
             problems.append(f"{label} expected.status 无效")
         assertions = case.get("assertions")

@@ -4,14 +4,16 @@
       "D:\\Node\\node.exe",
       "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "--project=predictions"
+      "--config",
+      "playwright.regression-pr.config.ts",
+      "--project=guided-evidence"
     ],
-    "configFile": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\playwright.config.ts",
+    "configFile": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\playwright.regression-pr.config.ts",
     "rootDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
-    "fullyParallel": true,
-    "globalSetup": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e\\repository-setup.ts",
+    "fullyParallel": false,
+    "globalSetup": null,
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -23,237 +25,80 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/docs/evidence/_run/regression-pr/results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
-        "id": "acceptance",
-        "name": "acceptance",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [
-          "**/admin-training-workbench.spec.ts",
-          "**/experiment-model-promotion.spec.ts",
-          "**/model-package-recovery.spec.ts",
-          "**/current-schema-release.spec.ts",
-          "**/bundled-model-bootstrap.spec.ts",
-          "**/admin-multi-method-experiment.spec.ts",
-          "**/explanation-methods.spec.ts",
-          "**/project-workspace.spec.ts",
-          "**/admin-experiments.spec.ts",
-          "**/pr-account-continuation.spec.ts",
-          "**/shadcn-workspaces.spec.ts",
-          "**/prediction-workflows.spec.ts"
-        ],
-        "testMatch": [
-          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "acceptance-wide",
-        "name": "acceptance-wide",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [
-          "**/admin-training-workbench.spec.ts",
-          "**/experiment-model-promotion.spec.ts",
-          "**/model-package-recovery.spec.ts",
-          "**/current-schema-release.spec.ts",
-          "**/bundled-model-bootstrap.spec.ts",
-          "**/admin-multi-method-experiment.spec.ts",
-          "**/explanation-methods.spec.ts",
-          "**/project-workspace.spec.ts",
-          "**/admin-experiments.spec.ts",
-          "**/pr-account-continuation.spec.ts",
-          "**/shadcn-workspaces.spec.ts",
-          "**/prediction-workflows.spec.ts"
-        ],
-        "testMatch": [
-          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "admin-training",
-        "name": "admin-training",
+        "id": "pr-account",
+        "name": "pr-account",
         "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
-          "admin-training-workbench.spec.ts"
+          "pr-account-continuation.spec.ts"
         ],
-        "timeout": 60000
+        "timeout": 180000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/docs/evidence/_run/regression-pr/results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
-        "id": "experiments",
-        "name": "experiments",
+        "id": "guided-evidence",
+        "name": "guided-evidence",
         "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
-          "experiment-model-promotion.spec.ts"
+          "guided-model-review-evidence.spec.ts"
         ],
-        "timeout": 60000
+        "timeout": 180000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/docs/evidence/_run/shadcn-ui/results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
-        "id": "model-package",
-        "name": "model-package",
+        "id": "shadcn",
+        "name": "shadcn",
         "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
-          "model-package-recovery.spec.ts"
+          "shadcn-workspaces.spec.ts"
         ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "current-schema",
-        "name": "current-schema",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [],
-        "testMatch": [
-          "current-schema-release.spec.ts"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "bundled-models",
-        "name": "bundled-models",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [],
-        "testMatch": [
-          "bundled-model-bootstrap.spec.ts"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "multi-method",
-        "name": "multi-method",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [],
-        "testMatch": [
-          "admin-multi-method-experiment.spec.ts"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "multi-method-explanations",
-        "name": "multi-method-explanations",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [],
-        "testMatch": [
-          "explanation-methods.spec.ts"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "training-evaluation",
-        "name": "training-evaluation",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [],
-        "testMatch": [
-          "training-model-evaluation.spec.ts"
-        ],
-        "timeout": 60000
-      },
-      {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
-        "repeatEach": 1,
-        "retries": 0,
-        "metadata": {
-          "actualWorkers": 1
-        },
-        "id": "predictions",
-        "name": "predictions",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
-        "testIgnore": [],
-        "testMatch": [
-          "prediction-workflows.spec.ts"
-        ],
-        "timeout": 60000
+        "timeout": 180000
       }
     ],
     "filteredProjects": [
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\test-results\\default",
+        "outputDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\docs\\evidence\\_run\\regression-pr\\results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
-        "name": "predictions",
+        "name": "guided-evidence",
         "testDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e",
         "snapshotDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e",
         "testIgnore": [],
-        "testMatch": "prediction-workflows.spec.ts",
-        "timeout": 60000,
+        "testMatch": "guided-model-review-evidence.spec.ts",
+        "timeout": 180000,
         "use": {
-          "baseURL": "http://127.0.0.1:18825",
+          "baseURL": "http://127.0.0.1:18861",
           "browserName": "chromium",
           "channel": "msedge",
           "trace": "retain-on-failure",
-          "viewport": {
-            "width": 1440,
-            "height": 900
-          }
+          "screenshot": "only-on-failure"
         },
         "dependencies": [],
         "ignoreSnapshots": false,
-        "__projectId": "predictions"
+        "__projectId": "guided-evidence"
       }
     ],
     "quiet": false,
@@ -265,7 +110,7 @@
       [
         "json",
         {
-          "outputFile": "../docs/evidence/_run/browser-results.json"
+          "outputFile": "../docs/evidence/_run/regression-pr/results.json"
         }
       ]
     ],
@@ -283,33 +128,33 @@
   },
   "suites": [
     {
-      "title": "prediction-workflows.spec.ts",
-      "file": "prediction-workflows.spec.ts",
+      "title": "guided-model-review-evidence.spec.ts",
+      "file": "guided-model-review-evidence.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "[AI生成] 缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估交接",
+          "title": "[AI生成] guides training, exposes the IDE page and verifies fixed PR/commit line evidence",
           "ok": true,
           "tags": [],
           "tests": [
             {
-              "timeout": 180000,
+              "timeout": 300000,
               "annotations": [],
               "expectedStatus": "passed",
-              "projectId": "predictions",
-              "projectName": "predictions",
+              "projectId": "guided-evidence",
+              "projectName": "guided-evidence",
               "results": [
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10858,
+                  "duration": 12099,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-02T11:39:22.292Z",
+                  "startTime": "2026-12-02T14:37:19.645Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -317,9 +162,9 @@
               "status": "expected"
             }
           ],
-          "id": "a067bafb985142d30716-bc6372f48b0811e4c563",
-          "file": "prediction-workflows.spec.ts",
-          "line": 34,
+          "id": "ba5050836e9b6e523992-8ee399ebc82b358b6a01",
+          "file": "guided-model-review-evidence.spec.ts",
+          "line": 19,
           "column": 1
         }
       ]
@@ -327,8 +172,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-02T11:37:35.654Z",
-    "duration": 120732.88,
+    "startTime": "2026-12-02T14:36:26.460Z",
+    "duration": 69055.189,
     "expected": 1,
     "skipped": 0,
     "unexpected": 0,

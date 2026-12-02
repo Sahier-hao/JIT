@@ -6,7 +6,10 @@
 来源提示词: integration_test/provenance/prompts/integration-delivery.md
 """
 from copy import deepcopy
+import json
 from pathlib import Path
+import shutil
+import subprocess
 
 from jit_baseline import integration_delivery as delivery
 
@@ -27,6 +30,24 @@ def test_generated_catalog_covers_current_openapi_and_four_admin_auth_operations
         case["operationId"] for case in catalog["cases"] if case["adminAuth"]
     } == delivery.ADMIN_AUTH_OPERATION_IDS
     assert delivery.validate_case_catalog(catalog, DOCUMENT) == []
+    operations = {item["operationId"]: item for item in operations}
+    for case in catalog["cases"]:
+        operation = operations[case["operationId"]]
+        path_names = {
+            parameter["name"]
+            for parameter in delivery._parameters(DOCUMENT, operation)
+            if parameter.get("in") == "path"
+        }
+        assert path_names <= set(case["request"]["pathParams"])
+        documented = {
+            int(code) for code in operation["operation"].get("responses", {})
+            if str(code).isdigit()
+        }
+        assert set(case["expected"]["statuses"]) <= documented
+    evidence = operations["getEvaluationEvidence"]["operation"]
+    fields = delivery._response_fields(DOCUMENT, evidence, 200)
+    assert "evidenceId" in fields
+    assert "generatedUtc" not in fields
 
 
 # [AI生成]
@@ -116,9 +137,47 @@ def test_matrix_rejects_missing_failed_and_stale_results():
 
 
 # [AI生成]
-def test_provenance_manifest_validates_tags_prompt_and_output_summary():
+def test_provenance_manifest_validates_tags_prompt_and_output_summary(tmp_path):
     manifest = ROOT / "integration_test" / "provenance" / "manifest.json"
     assert delivery.validate_provenance(manifest) == []
+
+    broken = json.loads(manifest.read_text(encoding="utf-8"))
+    broken["prompt"] = "provenance/prompts/missing-prompt.md"
+    broken_manifest = (
+        tmp_path / "integration_test" / "provenance" / "manifest.json"
+    )
+    broken_manifest.parent.mkdir(parents=True)
+    broken_manifest.write_text(
+        json.dumps(broken, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    assert any(
+        "提示词文件缺失" in problem
+        for problem in delivery.validate_provenance(broken_manifest)
+    )
+
+    node = shutil.which("node")
+    assert node is not None
+    har_input = tmp_path / "network"
+    har_input.mkdir()
+    (har_input / "empty.har").write_text(
+        json.dumps({"log": {"entries": []}}),
+        encoding="utf-8",
+    )
+    sanitized = subprocess.run(
+        [
+            node,
+            str(ROOT / "frontend" / "scripts" / "sanitize-network-evidence.mjs"),
+            str(har_input),
+            str(tmp_path / "sanitized"),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert sanitized.returncode != 0
+    assert "HAR is empty" in sanitized.stderr
 
 
 # [AI生成]
