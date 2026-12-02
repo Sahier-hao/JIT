@@ -71,6 +71,16 @@ jobs:
         env:
           JIT_REGRESSION_ROOT: ${{ runner.temp }}\jit-regression
         run: python backend/scripts/regression_scope.py --layer key --pytest-junit "$env:JIT_REGRESSION_ROOT\logs\key-backend.xml"
+      - name: Integration test delivery audit
+        shell: pwsh
+        run: |
+          python backend/scripts/integration_delivery.py validate-cases --require-ready
+          python backend/scripts/integration_delivery.py validate-provenance --manifest integration_test/provenance/manifest.json
+          python backend/scripts/integration_delivery.py run-cases --output integration_test/evidence/case-results.jsonl
+          $caseExit = $LASTEXITCODE
+          python backend/scripts/integration_delivery.py report --results integration_test/evidence/case-results.jsonl --provenance integration_test/provenance/manifest.json --review integration_test/provenance/review/review-template.json --json integration_test/evidence/report.json --markdown integration_test/evidence/report.md
+          $reportExit = $LASTEXITCODE
+          if ($caseExit -ne 0 -or $reportExit -ne 0) { exit 1 }
       - name: Frontend install, typecheck, unit tests and build
         working-directory: frontend
         shell: pwsh
