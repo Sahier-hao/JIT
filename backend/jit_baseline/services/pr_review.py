@@ -76,27 +76,34 @@ def github_request(path):
     token = github_token()
     if token:
         request.add_header('Authorization', 'Bearer ' + token)
-    try:
-        with build_opener(GitHubRedirect()).open(request, timeout=15) as response:
-            data = response.read(8 * 1024 * 1024 + 1)
-            if len(data) > 8 * 1024 * 1024:
-                raise BaselineError('PR_SOURCE_TOO_LARGE', '远端响应超过读取上限')
-            return json.loads(data)
-    except HTTPError as exc:
-        code = 'PR_RATE_LIMITED' if exc.code in (403, 429) else 'PR_SOURCE_UNAVAILABLE'
-        error = BaselineError(code, 'GitHub 读取失败，请稍后重试')
-        error.retry_after = 300
-        if code == 'PR_RATE_LIMITED':
-            retry = exc.headers.get('Retry-After')
-            reset = exc.headers.get('X-RateLimit-Reset')
-            try:
-                seconds = float(retry) if retry and retry.isdigit() else (parsedate_to_datetime(retry).timestamp() - time.time() if retry else 0)
-                error.retry_after = max(1, int(seconds), int(reset or 0) - int(time.time()))
-            except (TypeError, ValueError, OverflowError):
-                pass
-        raise error from exc
-    except (URLError, socket.timeout, TimeoutError, ValueError) as exc:
-        raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
+    # 代理或跨境链路偶发 TLS/连接中断；只对连接级失败做有限重试，HTTP 错误不重试。
+    for attempt in range(3):
+        try:
+            with build_opener(GitHubRedirect()).open(request, timeout=15) as response:
+                data = response.read(8 * 1024 * 1024 + 1)
+                if len(data) > 8 * 1024 * 1024:
+                    raise BaselineError('PR_SOURCE_TOO_LARGE', '远端响应超过读取上限')
+                return json.loads(data)
+        except HTTPError as exc:
+            code = 'PR_RATE_LIMITED' if exc.code in (403, 429) else 'PR_SOURCE_UNAVAILABLE'
+            error = BaselineError(code, 'GitHub 读取失败，请稍后重试')
+            error.retry_after = 300
+            if code == 'PR_RATE_LIMITED':
+                retry = exc.headers.get('Retry-After')
+                reset = exc.headers.get('X-RateLimit-Reset')
+                try:
+                    seconds = float(retry) if retry and retry.isdigit() else (parsedate_to_datetime(retry).timestamp() - time.time() if retry else 0)
+                    error.retry_after = max(1, int(seconds), int(reset or 0) - int(time.time()))
+                except (TypeError, ValueError, OverflowError):
+                    pass
+            raise error from exc
+        except (URLError, socket.timeout, TimeoutError) as exc:
+            if attempt == 2:
+                raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
+            time.sleep(0.5 * (attempt + 1))
+        except ValueError as exc:
+            raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
+    raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试')
 
 
 def summary(pr, owner, name):

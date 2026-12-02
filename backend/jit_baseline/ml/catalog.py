@@ -25,7 +25,11 @@ REPOSITORY_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v1', 'kamei14-git-v2')
 OFFLINE_SCHEMAS = ('kamei14-benchmark-v1', KAMEI_2013_SCHEMA)
 SEMANTIC_SCHEMAS = ('code-semantic-codebert-v1', 'kamei14-semantic-codebert-v1')
 JITLINE_SCHEMA = 'jitline-git-java-v1'
-PR_TRIAL_SCHEMAS = (JITLINE_SCHEMA, 'deepjit-message-java-v1', 'jitfine-git-java-v1', 'jitsmart-git-java-v1')
+JITLINE_MULTILANGUAGE_SCHEMA = 'jitline-git-multilanguage-v1'
+JITLINE_SCHEMAS = (JITLINE_SCHEMA, JITLINE_MULTILANGUAGE_SCHEMA)
+DEEPJIT_TRIAL_SCHEMAS = ('deepjit-message-java-v1', 'deepjit-message-multilanguage-v1')
+PR_TRIAL_SCHEMAS = (*JITLINE_SCHEMAS, *DEEPJIT_TRIAL_SCHEMAS, 'jitfine-git-java-v1', 'jitfine-git-multilanguage-v1',
+                    'jitsmart-git-java-v1', 'jitsmart-git-multilanguage-v1')
 EXPERIMENT_REPORT_NAMES = ('multi-project-report.json',)
 METRIC_KEYS = ('averagePrecision', 'rocAuc', 'recall20Loc', 'popt', 'f1', 'ifa')
 
@@ -503,6 +507,12 @@ class ModelCatalog:
         for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
             self._file(directory, name)
         *_, manifest = jitline_package.load(directory, manifest_hash)
+        if manifest['format'] == jitline_package.LOCAL_METHOD:
+            return self._register_pr_trial(
+                key, manifest_hash, manifest, 'JITLine · 多语言试用', jitline_package.WEIGHTS,
+                ['commit-score', 'line-ranking'],
+                ['使用固定仓库的本地训练数据和新增行；单仓库时间测试，属探索性试用。',
+                 'LIME 词元贡献用于行排序，不是缺陷概率。'])
         return self._register_pr_trial(
             key, manifest_hash, manifest, jitline_package.NAME, jitline_package.WEIGHTS,
             ['commit-score', 'line-ranking'], jitline_package.LIMITATIONS)
@@ -514,15 +524,21 @@ class ModelCatalog:
         for name in (pr_text_package.MANIFEST, pr_text_package.CHECKPOINT):
             self._file(directory, name)
         _, manifest = pr_text_package.load(directory, manifest_hash)
-        method, name, _ = pr_text_package.MODEL_VERSIONS[manifest['format']]
+        origin = pr_text_package.model_origin(manifest['format'])
+        _, name, _ = pr_text_package.MODEL_VERSIONS[manifest['format']]
         explanations = {'deepjit': [], 'jitfine': ['line-attention'], 'jitsmart': ['line-ranking']}
         limitations = {
             'deepjit': ['使用提交说明及固定代码占位输入。'],
             'jitfine': ['对齐试跑权重。专家特征使用固定训练集缩放。注意力按实际保留词元展示。'],
             'jitsmart': ['对齐试跑权重。专家特征使用固定训练集缩放。行分来自 HAN 分类分支。'],
         }
+        if manifest['format'] in pr_text_package.MULTILANGUAGE_FORMATS:
+            if origin == 'deepjit':
+                limitations[origin].append('词表与权重来自 Java 训练数据，其他语言提交说明属迁移试用。')
+            else:
+                limitations[origin].append('使用 Java 对齐试跑权重，其他语言的有效性尚待独立评价。')
         return self._register_pr_trial(key, manifest_hash, manifest, name, pr_text_package.CHECKPOINT,
-                                       ['commit-score', *explanations[method]], limitations[method])
+                                       ['commit-score', *explanations[origin]], limitations[origin])
 
     def _register_pr_trial(self, key, manifest_hash, manifest, name, weight_file, tasks, limitations):
         method, input_schema = manifest['format'], manifest['inputSchema']
@@ -532,7 +548,7 @@ class ModelCatalog:
         location_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:{key}'))
         run_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:run'))
         data = manifest['dataset']
-        dataset_kind = 'jitline' if input_schema == JITLINE_SCHEMA else method
+        dataset_kind = 'jitline' if input_schema in JITLINE_SCHEMAS else method
         dataset_version = f"{dataset_kind}:{data['variant']}:{identity(data)}"
         dataset_id = str(uuid5(NAMESPACE_URL, dataset_version))
         schema = {'version': input_schema, 'jsonPredictionSupported': False,
@@ -546,7 +562,7 @@ class ModelCatalog:
                    'jsonPredictionSupported': False, 'ownerUserId': None, 'origin': 'local',
                    'trainingEnvironment': {}, 'verificationEnvironment': verification_environment,
                    'reproducibility': {'status': 'trial'},
-                   'languages': ['java'], 'tasks': tasks, 'releaseState': 'trial',
+                   'languages': manifest.get('languages', ['java']), 'tasks': tasks, 'releaseState': 'trial',
                    'explanationKind': manifest['explanation']['kind'], 'limitations': limitations}
         with self.store.connection(write=True) as db:
             db.execute('INSERT OR IGNORE INTO dataset_version VALUES (?,?,?)',
@@ -584,7 +600,7 @@ class ModelCatalog:
         try:
             directory = self._nested_directory(row['relative_key'])
             manifest_sha256 = json.loads(row['manifest_json'])['sha256']
-            if schema == JITLINE_SCHEMA:
+            if schema in JITLINE_SCHEMAS:
                 from ..author_repro import jitline_package
 
                 for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):

@@ -11,6 +11,7 @@ from urllib.request import proxy_bypass
 
 from ..errors import BaselineError
 from ..ml import collect
+from ..multilang_languages import language_for_path
 from ..research.line_candidates import _generated_path
 from ..research.line_dataset import _is_source_path
 from .pr_review import github_source
@@ -33,6 +34,29 @@ def _github_url(repository):
     if number is not None:
         raise BaselineError("CONTEXT_MISMATCH", "PR 的 Git 仓库身份无效")
     return f"https://github.com/{owner}/{name}.git"
+
+
+def _seed_from_cache(repo, base_url):
+    """用平台已有的仓库缓存补齐历史对象，避免大仓库冷启动重复下载全量历史。
+
+    仓库缓存是采集/分支分析留下的公开仓库裸克隆；只复制本地对象，不替代对远端
+    base/head 的固定提交校验。缓存不存在或不可读时静默跳过，由网络抓取兜底。
+    """
+    if not collect._cache_enabled():
+        return False
+    for url in dict.fromkeys((base_url, base_url.removesuffix('.git'))):
+        cache = collect._cache_root() / f'{collect._cache_key(url)}.git'
+        if not cache.is_dir() or cache.is_symlink():
+            continue
+        try:
+            result = collect._run(repo, ["fetch", "--quiet", "--no-tags", "--no-recurse-submodules",
+                                         "--no-write-fetch-head", str(cache),
+                                         "+refs/heads/*:refs/jit/seed/*"], check=False, timeout=120)
+        except BaselineError:
+            continue
+        if result.returncode == 0:
+            return True
+    return False
 
 
 def _fetch(repo, remote, *refs):
@@ -80,6 +104,7 @@ def fixed_repository(snapshot):
     with tempfile.TemporaryDirectory(prefix="fixed-pr-", dir=root) as working:
         repo = Path(working)
         collect._run(repo, ["init", "--bare", "--quiet", "."])
+        _seed_from_cache(repo, base_url)
         if not _fetch(repo, base_url, f"{base}:refs/jit/base", f"{head}:refs/jit/head"):
             if not _fetch(repo, base_url, f"{base}:refs/jit/base"):
                 raise BaselineError("PR_SOURCE_UNAVAILABLE", "无法获取固定 base，请稍后重试")
@@ -125,6 +150,11 @@ def _features(repo, head, wanted, *, schema):
                 features["entropy"] /= math.log(2)
             selected[row["id"]] = dict(row, features={key: value for key, value in features.items()
                                                        if not key.startswith("_")})
+        if len(row["parents"]) > 1:
+            # 与仓库采集一致：合并提交不推进第一父历史，只把父状态交给后续提交。
+            if remaining[row["id"]]:
+                states[row["id"]] = history
+            continue
         history.advance(row)
         if remaining[row["id"]]:
             states[row["id"]] = history
@@ -189,7 +219,7 @@ def _file_patch(repo, before, after, paths):
     return collect._run(repo, [*command, '--', *(f':(literal){path}' for path in paths)]).stdout
 
 
-def _changes(repo, revision, head, snapshot_paths):
+def _changes(repo, revision, head, snapshot_paths, *, languages=('java',)):
     sha = revision["id"]
     parent = revision["parents"][0] if revision["parents"] else None
     if len(revision["parents"]) > 1:
@@ -207,7 +237,7 @@ def _changes(repo, revision, head, snapshot_paths):
             continue
         previous = previous_paths.get(path, path)
         reason = None
-        if not path.lower().endswith(".java"):
+        if language_for_path(path) not in languages:
             reason = "unsupported-language"
         elif not _is_source_path(path) or _generated_path(path):
             reason = "generated-or-skipped-path"
@@ -221,9 +251,10 @@ def _changes(repo, revision, head, snapshot_paths):
         if size > MAX_PATCH_BYTES:
             raise BaselineError("PR_SOURCE_TOO_LARGE", "单个提交文本改动超出试用上限")
         lines = list(_lines(patch))
-        additions = sum(side == "head" for side, _, _ in lines)
-        if previous == path and (additions != file["added"] or len(lines) - additions != file["deleted"]):
-            raise BaselineError("PR_SOURCE_UNAVAILABLE", "Git 文件差异与变更总数不一致")
+        # 零上下文补丁与 `git log --numstat` 的默认 diff 算法对相邻改动可能给出不同行数，
+        # 不能用两者相等判断完整性；这里只确认预期改动确实读到了内容。
+        if previous == path and (file["added"] or file["deleted"]) and not lines:
+            raise BaselineError("PR_SOURCE_UNAVAILABLE", "Git 文件差异为空，无法读取固定改动")
         target = head_paths.get(path, path)
         visible = target in snapshot_paths
         target_hunks = _hunks(_file_patch(repo, sha, head, dict.fromkeys((path, target)))) if visible and sha != head else []
@@ -253,13 +284,17 @@ def read_pr_features(repo, snapshot, *, schema=collect.SCHEMA_NAME):
     return [selected[sha] for sha in wanted]
 
 
-def read_java_commits(repo, snapshot):
+def read_trial_commits(repo, snapshot, *, languages, schema=collect.REXP_DECAY_SCHEMA):
     head = _sha(snapshot.get('headSha'))
     if len(snapshot['commits']) > MAX_COMMITS:
-        raise BaselineError('PR_SOURCE_TOO_LARGE', 'PR 提交数超出 Java 试用上限（30）')
+        raise BaselineError('PR_SOURCE_TOO_LARGE', 'PR 提交数超出试用上限（30）')
     snapshot_paths = {file['path'] for file in snapshot['files']}
-    for row in read_pr_features(repo, snapshot, schema=collect.REXP_DECAY_SCHEMA):
+    for row in read_pr_features(repo, snapshot, schema=schema):
         sha = row['id']
-        lines, skipped = _changes(repo, row, head, snapshot_paths)
+        lines, skipped = _changes(repo, row, head, snapshot_paths, languages=languages)
         message = collect._run(repo, ["show", "-s", "--format=%B", sha]).stdout.rstrip("\n")
         yield dict(row, message=message, lines=lines, skipped=skipped)
+
+
+def read_java_commits(repo, snapshot):
+    return read_trial_commits(repo, snapshot, languages=('java',))

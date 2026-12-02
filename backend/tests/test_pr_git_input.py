@@ -1,6 +1,8 @@
 """固定 Git 输入收录真实父侧和目标侧行，并保留覆盖状态。"""
 import subprocess
+from pathlib import Path
 
+from jit_baseline.services import pr_git_input
 from jit_baseline.services.pr_git_input import _lines, read_java_commits
 
 
@@ -71,3 +73,85 @@ def test_unified_diff_preserves_blank_line_and_literal_prefix():
     patch = '@@ -4,2 +4,2 @@\n---old\n-\n+++new\n+\n\\ No newline at end of file\n'
     assert list(_lines(patch)) == [('base', 4, '--old'), ('base', 5, ''),
                                   ('head', 4, '++new'), ('head', 5, '')]
+
+
+def test_zero_context_patch_line_count_need_not_match_numstat(monkeypatch):
+    """零上下文补丁会把 numstat 的相邻改动重新对齐，行数不同不算数据缺失。"""
+    monkeypatch.setattr(pr_git_input, '_renames', lambda *args: {})
+    monkeypatch.setattr(pr_git_input, '_file_patch',
+                        lambda *args: '@@ -1,0 +1,3 @@\n+one\n+two\n+three\n')
+    revision = {'id': 'a' * 40, 'parents': ['b' * 40],
+                'files': [{'path': 'app.js', 'added': 1, 'deleted': 1, 'binary': False}]}
+    lines, skipped = pr_git_input._changes(Path('.'), revision, 'a' * 40, set(),
+                                           languages=('javascript',))
+    assert [line['text'] for line in lines] == ['one', 'two', 'three']
+    assert skipped == []
+
+
+def test_seed_from_repository_cache_copies_history_without_network(tmp_path, monkeypatch):
+    from jit_baseline.ml import collect
+
+    source = tmp_path / 'source'
+    source.mkdir()
+    _git(source, 'init', '-q')
+    _git(source, 'config', 'user.name', 'Test User')
+    _git(source, 'config', 'user.email', 'test@example.invalid')
+    (source / 'app.js').write_text('const value = 1;\n', encoding='utf-8')
+    _git(source, 'add', '.')
+    _git(source, 'commit', '-qm', 'initial')
+    sha = _git(source, 'rev-parse', 'HEAD')
+
+    cache_root = tmp_path / 'repositories'
+    cache_root.mkdir()
+    cache = cache_root / f'{collect._cache_key("https://github.com/example/project.git")}.git'
+    subprocess.run(['git', 'clone', '--bare', '-q', str(source), str(cache)], check=True)
+    target = tmp_path / 'snapshot.git'
+    subprocess.run(['git', 'init', '--bare', '-q', str(target)], check=True)
+
+    monkeypatch.setattr(collect, '_cache_root', lambda: cache_root)
+    assert pr_git_input._seed_from_cache(target, 'https://github.com/example/project.git')
+    assert collect._cache_has(target, sha)
+
+
+def test_seed_from_cache_falls_back_when_the_cache_cannot_be_read(tmp_path, monkeypatch):
+    from jit_baseline.errors import BaselineError
+    from jit_baseline.ml import collect
+
+    cache_root = tmp_path / 'repositories'
+    cache_root.mkdir()
+    (cache_root / f'{collect._cache_key("https://github.com/example/project.git")}.git').mkdir()
+    target = tmp_path / 'snapshot.git'
+    subprocess.run(['git', 'init', '--bare', '-q', str(target)], check=True)
+    monkeypatch.setattr(collect, '_cache_root', lambda: cache_root)
+
+    def broken(*args, **kwargs):
+        raise BaselineError('REPOSITORY_UNAVAILABLE', 'cache unavailable')
+
+    monkeypatch.setattr(collect, '_run', broken)
+    assert pr_git_input._seed_from_cache(target, 'https://github.com/example/project.git') is False
+
+
+def test_online_features_do_not_count_merges_in_author_history(monkeypatch):
+    """仓库采集不推进合并提交，在线特征必须与训练口径一致。"""
+    from datetime import datetime, timezone
+
+    from jit_baseline.ml import collect
+
+    def entry(identity, parents, author, epoch, files=()):
+        return {'id': identity * 40, 'parents': [parent * 40 for parent in parents],
+                'author': author, 'email': f'{author}@example.invalid',
+                'time': datetime.fromtimestamp(epoch, timezone.utc), 'epoch': epoch,
+                'subject': f'{author} change', 'files': list(files)}
+
+    file = {'path': 'app.js', 'added': 1, 'deleted': 0, 'binary': False}
+    entries = [entry('a', (), 'alice', 1000, [file]),
+               entry('b', ('a',), 'bob', 2000, [file]),
+               entry('d', ('a', 'b'), 'carol', 3000),
+               entry('c', ('d',), 'carol', 4000, [file])]
+    monkeypatch.setattr(collect, '_entries', lambda repo, head: (entries, 0))
+    monkeypatch.setattr(collect, '_history_status', lambda repo, rows: 'complete')
+    selected = pr_git_input._features(Path('.'), 'c' * 40, {'c' * 40},
+                                      schema=collect.SCHEMA_NAME)
+    features = selected['c' * 40]['features']
+    assert features['exp'] == 0 and features['rexp'] == 0
+    assert features['nf'] == 1 and features['la'] == 1

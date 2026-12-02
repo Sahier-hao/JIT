@@ -29,7 +29,8 @@ from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
-from ..ml.catalog import JITLINE_SCHEMA, PR_TRIAL_SCHEMAS
+from ..ml.catalog import DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA, JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS
+from ..multilang_languages import LANGUAGE_LABELS, language_for_path
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
@@ -1421,27 +1422,40 @@ class SyncService:
                            feature_schema_version=schema.name, feature_source_json=json.dumps(audit))
 
     def _run_pr_trial(self, item, started):
-        from .pr_git_input import fixed_repository, read_java_commits
+        from .pr_git_input import fixed_repository, read_trial_commits
 
         sync_id, model_id = item['syncId'], item['resolvedModelId']
         schema = item['featureSchemaVersion']
         source = self._pinned_pr_source(item)
+        languages = self.catalog.identity(model_id).get('languages', ['java'])
+        feature_schema = collect.SCHEMA_NAME if schema == JITLINE_MULTILANGUAGE_SCHEMA else collect.REXP_DECAY_SCHEMA
         self._step(sync_id, 'collecting', started)
         with fixed_repository(source) as repository:
-            commits = list(read_java_commits(repository, source))
-        if schema == 'deepjit-message-java-v1':
-            ready = [row for row in commits if any(file['path'].lower().endswith('.java') for file in row['files'])]
+            commits = list(read_trial_commits(repository, source, languages=languages, schema=feature_schema))
+        if schema in DEEPJIT_TRIAL_SCHEMAS:
+            ready = [row for row in commits if any(language_for_path(file['path']) in languages for file in row['files'])]
+        elif schema == JITLINE_MULTILANGUAGE_SCHEMA:
+            from ..author_repro import jitline_package
+
+            for commit in commits:
+                commit['code'] = jitline_package.added_code(line['text'] for line in commit['lines'] if line['side'] == 'head')
+                if not commit['code']:
+                    commit['skipped'].extend({'path': path, 'reason': 'no-added-code'}
+                                             for path in dict.fromkeys(line['path'] for line in commit['lines']))
+            ready = [row for row in commits if row['code']]
         else:
             ready = [row for row in commits if row['lines']]
         if not ready:
-            raise BaselineError('INPUT_SCHEMA_MISMATCH', '这个 PR 没有本试用模型支持的 Java 改动，请选择兼容模型')
-        if schema == JITLINE_SCHEMA:
+            supported = '、'.join(LANGUAGE_LABELS[language] for language in languages)
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', f'这个 PR 没有可分析的改动（模型支持 {supported}），请选择兼容模型')
+        if schema in JITLINE_SCHEMAS:
             from ..author_repro import jitline, jitline_package as runtime
 
-            for commit in ready:
-                commit['code'] = jitline.change_text(
-                    (line['text'] for line in commit['lines'] if line['side'] == 'head'),
-                    (line['text'] for line in commit['lines'] if line['side'] == 'base'))
+            if schema != JITLINE_MULTILANGUAGE_SCHEMA:
+                for commit in ready:
+                    commit['code'] = jitline.change_text(
+                        (line['text'] for line in commit['lines'] if line['side'] == 'head'),
+                        (line['text'] for line in commit['lines'] if line['side'] == 'base'))
         else:
             from ..author_repro import pr_text_package as runtime
 
@@ -1459,13 +1473,14 @@ class SyncService:
                              label=0, labelNote='not-observed', subject=commit['subject'], authorName=commit['author']))
             output.append(dict(prediction, parent=commit['parents'][0] if commit['parents'] else None,
                                skippedFiles=commit['skipped']))
+        ready_ids = {row['id'] for row in ready}
         evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
                     'baseSha': source['baseSha'], 'headSha': source['headSha'], 'syncId': sync_id,
                     'model': {key: payload[key] for key in ('modelId', 'method', 'name', 'sha256', 'releaseState')},
                     'manifestSha256': manifest_sha256, 'explanation': explanation,
-                    'inputSchema': schema, 'commits': output,
+                    'inputSchema': schema, 'languages': languages, 'commits': output,
                     'skippedCommits': [{'commitId': commit['id'], 'files': commit['skipped']}
-                                       for commit in commits if commit['id'] not in {row['id'] for row in ready}]}
+                                       for commit in commits if commit['id'] not in ready_ids]}
         self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
                            dataset_version=None, run_id=payload['runId'], model_id=model_id,
                            feature_schema_version=schema, model_evidence=evidence)

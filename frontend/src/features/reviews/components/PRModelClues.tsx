@@ -12,7 +12,7 @@ export function PRModelClues({ analysis }: { analysis: SnapshotAnalyses }) {
     <span className="text-foreground-3">模型分数</span>
     <span className="text-sm font-medium text-foreground">{primary ? `${coverage} 有分数 · 最高 ${topRisk!.toFixed(3)}` : running ? '分析中' : '尚无分数'}</span>
     {modelName ? <span className="text-foreground-3">{modelName}</span> : null}
-    {primary?.sync.featureSchemaVersion === 'deepjit-message-java-v1' ? <span className="text-foreground-3">读取提交说明</span> : null}
+    {primary?.sync.featureSchemaVersion?.startsWith('deepjit-message-') ? <span className="text-foreground-3">读取提交说明</span> : null}
     <DocsHelpLink article="reading-results" section="code-clues" label="怎么看代码线索" className="ml-auto h-auto px-0 text-xs"/>
     {error ? <span className="w-full" role="alert"><FailureNotice error={error}/></span> : null}
     {primary?.bindingKind === 'legacy-head-v1' ? <details className="w-full rounded-sm border border-border-soft">

@@ -15,6 +15,12 @@ const explanationLabels = {
   'commit-message': '提交说明',
 } as const
 
+const gapLabels: Record<string, string> = {
+  truncated: '输入截断',
+  'ambiguous-token-boundary': '词元边界无法映射',
+  'no-token-contribution': '无词元贡献',
+}
+
 function lineNumber(value: unknown): number {
   const line = finiteNumber(value)
   if (!Number.isSafeInteger(line) || line < 1) contractFailed('模型证据的 Git 行号无效')
@@ -103,7 +109,7 @@ export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLoca
         <ol className="max-h-96 divide-y divide-border-soft overflow-auto">
           {commit.lines.map((line, index) => <li key={`${line.side}:${line.path}:${line.line}`} className="py-2 text-xs">
             <details>
-              <summary className="cursor-pointer text-foreground-2">{line.score === null ? (line.reason === 'truncated' ? '输入截断' : '词元边界无法映射') : `第 ${index + 1} 位`} · {line.mapped !== null ? `目标侧 ${line.mapped} 行` : `原${line.side === 'head' ? '提交' : '父提交'} ${line.line} 行`}{line.score === null ? null : ` · ${line.score.toFixed(5)}`}</summary>
+              <summary className="cursor-pointer text-foreground-2">{line.score === null ? (gapLabels[line.reason ?? ''] ?? '无行分') : `第 ${index + 1} 位`} · {line.mapped !== null ? `目标侧 ${line.mapped} 行` : `原${line.side === 'head' ? '提交' : '父提交'} ${line.line} 行`}{line.score === null ? null : ` · ${line.score.toFixed(5)}`}</summary>
               <code className="my-1 block break-all whitespace-pre-wrap text-foreground-2">{line.source}</code>
               {line.mapped === null ? <p className="text-foreground-3">原始位置 <code>{line.revision.slice(0, 12)}:{line.path}:{line.line}</code></p> : null}
               {line.tokens.length ? <p className="break-all text-foreground-3">{line.tokens.map(token => `${token.token} ${token.weight.toFixed(5)}`).join(' · ')}</p> : null}

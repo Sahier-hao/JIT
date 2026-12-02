@@ -11,6 +11,37 @@ from jit_baseline.errors import BaselineError
 from jit_baseline.sync import SyncService
 
 
+def test_github_request_retries_transient_connection_failures(monkeypatch):
+    from urllib.error import URLError
+
+    from jit_baseline.services import pr_review
+
+    attempts = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size):
+            return b'{"ok": true}'
+
+    class Opener:
+        def open(self, request, timeout):
+            attempts.append(request.full_url)
+            if len(attempts) < 3:
+                raise URLError('temporary connection reset')
+            return Response()
+
+    monkeypatch.setenv('JIT_GITHUB_TOKEN', 'test-token')
+    monkeypatch.setattr(pr_review, 'build_opener', lambda handler: Opener())
+    monkeypatch.setattr(pr_review.time, 'sleep', lambda seconds: None)
+    assert pr_review.github_request('/repos/example/project') == {'ok': True}
+    assert len(attempts) == 3
+
+
 @pytest.fixture
 def review(tmp_path):
     from jit_baseline.pr_review import PullRequestReview

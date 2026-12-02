@@ -14,6 +14,7 @@ import torch
 from sklearn.preprocessing import StandardScaler
 
 from ..errors import BaselineError
+from ..multilang_languages import SUPPORTED_LANGUAGES
 from . import deepjit, jitfine, jitsmart
 from .catalog import digest, verify_material
 from .data import load_jit_defect4j_split, load_pickle
@@ -21,13 +22,39 @@ from .data import load_jit_defect4j_split, load_pickle
 MANIFEST = 'pr-trial-package.json'
 CHECKPOINT = 'checkpoint.pt'
 TOKENIZER_FILES = ('config.json', 'merges.txt', 'vocab.json', 'special_tokens_map.json', 'tokenizer_config.json')
+# 格式 → (来源方法, 展示名, checkpoint SHA-256)。跨语言格式复用同一 Java 权重，单独声明语言范围。
 MODEL_VERSIONS = {
     'deepjit-author-message-v1': ('deepjit', 'DeepJIT · 作者消息版', 'c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f'),
     'deepjit-25-message-v1': ('deepjit', 'DeepJIT · 本地 25 epoch 消息版', '59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b'),
     'jitfine-aligned-trial-v1': ('jitfine', 'JIT-Fine · Java 试用', '96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e'),
     'jitsmart-aligned-trial-v1': ('jitsmart', 'JIT-Smart · Java 试用', '84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d'),
+    'deepjit-message-multilanguage-v1': ('deepjit', 'DeepJIT · 作者消息跨语言试用', 'c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f'),
+    'deepjit-25-message-multilanguage-v1': ('deepjit', 'DeepJIT · 25 epoch 消息跨语言试用', '59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b'),
+    'jitfine-git-multilanguage-v1': ('jitfine', 'JIT-Fine · 跨语言试用', '96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e'),
+    'jitsmart-git-multilanguage-v1': ('jitsmart', 'JIT-Smart · 跨语言试用', '84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d'),
 }
-INPUT_SCHEMAS = {'deepjit': 'deepjit-message-java-v1', 'jitfine': 'jitfine-git-java-v1', 'jitsmart': 'jitsmart-git-java-v1'}
+INPUT_SCHEMAS = {
+    'deepjit-author-message-v1': 'deepjit-message-java-v1',
+    'deepjit-25-message-v1': 'deepjit-message-java-v1',
+    'jitfine-aligned-trial-v1': 'jitfine-git-java-v1',
+    'jitsmart-aligned-trial-v1': 'jitsmart-git-java-v1',
+    'deepjit-message-multilanguage-v1': 'deepjit-message-multilanguage-v1',
+    'deepjit-25-message-multilanguage-v1': 'deepjit-message-multilanguage-v1',
+    'jitfine-git-multilanguage-v1': 'jitfine-git-multilanguage-v1',
+    'jitsmart-git-multilanguage-v1': 'jitsmart-git-multilanguage-v1',
+}
+MULTILANGUAGE_FORMATS = (
+    'deepjit-message-multilanguage-v1', 'deepjit-25-message-multilanguage-v1',
+    'jitfine-git-multilanguage-v1', 'jitsmart-git-multilanguage-v1',
+)
+
+
+def model_origin(format):
+    """返回格式的来源方法；跨语言试用不改变原 checkpoint 身份。"""
+    try:
+        return MODEL_VERSIONS[format][0]
+    except KeyError as exc:
+        raise BaselineError('ARTIFACT_INVALID', f'未知研究试用模型格式：{format}') from exc
 EXPLANATIONS = {
     'deepjit': {'kind': 'commit-message', 'maxMessageTokens': 256, 'codeInput': 'constant-author-placeholder'},
     'jitfine': {'kind': 'cls-attention', 'maxMessageTokens': 64, 'maxSequenceTokens': 512,
@@ -129,10 +156,12 @@ def prepare(model_version, source, target):
             shutil.copyfile(tokenizer / name, target / name)
         (target / 'scaler.json').write_text(json.dumps(_scaler()), encoding='utf-8')
         names = (CHECKPOINT, *TOKENIZER_FILES, 'scaler.json')
-    manifest = {'format': model_version, 'inputSchema': INPUT_SCHEMAS[method],
+    manifest = {'format': model_version, 'inputSchema': INPUT_SCHEMAS[model_version],
                 'dataset': {'variant': material_id, 'materialHashes': material['hashes']},
                 'dependencies': _versions(method), 'explanation': EXPLANATIONS[method],
                 'files': {name: digest(target / name) for name in names}}
+    if model_version in MULTILANGUAGE_FORMATS:
+        manifest['languages'] = list(SUPPORTED_LANGUAGES)
     (target / MANIFEST).write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     return {'manifestSha256': digest(target / MANIFEST)}
 
@@ -147,9 +176,15 @@ def load(directory, manifest_sha256):
         manifest = json.loads(raw)
         method, _, expected = MODEL_VERSIONS[manifest['format']]
         names = {CHECKPOINT, 'dictionary.json'} if method == 'deepjit' else {CHECKPOINT, *TOKENIZER_FILES, 'scaler.json'}
-        if (manifest['inputSchema'] != INPUT_SCHEMAS[method] or manifest['explanation'] != EXPLANATIONS[method]
+        if (manifest['inputSchema'] != INPUT_SCHEMAS[manifest['format']] or manifest['explanation'] != EXPLANATIONS[method]
                 or set(manifest['files']) != names or manifest['files'][CHECKPOINT] != expected):
             raise BaselineError('ARTIFACT_INVALID', '研究试用模型契约不一致')
+        languages = manifest.get('languages')
+        if ((languages is not None) != (manifest['format'] in MULTILANGUAGE_FORMATS)
+                or languages is not None and (
+                    not isinstance(languages, list) or not languages or len(languages) != len(set(languages))
+                    or not set(languages).issubset(SUPPORTED_LANGUAGES))):
+            raise BaselineError('ARTIFACT_INVALID', '研究试用模型声明的语言范围无效')
         if manifest['dependencies'] != _versions(method):
             raise BaselineError('MODEL_NOT_READY', '研究试用模型与当前依赖不兼容')
         weights = (directory / CHECKPOINT).read_bytes()
@@ -258,6 +293,7 @@ def main():
     probing.add_argument('--commit', required=True)
     probing.add_argument('--package', type=Path, required=True)
     probing.add_argument('--output', type=Path, required=True)
+    probing.add_argument('--languages', nargs='+', default=['java'])
     args = parser.parse_args()
     torch.set_num_threads(4)
     if args.action == 'prepare':
@@ -270,17 +306,23 @@ def main():
         catalog = ModelCatalog(CatalogStorage(args.database), args.artifact_root)
         print(json.dumps(catalog.register_pr_trial(args.key, args.manifest_sha256), ensure_ascii=False))
         return
-    from ..services.pr_git_input import read_java_commits
+    from ..ml import collect
+    from ..services.pr_git_input import read_trial_commits
 
-    revision, = read_java_commits(args.repository, {'headSha': args.commit, 'commitsComplete': True,
-                                                    'commits': [{'sha': args.commit}], 'files': []})
+    paths = collect._run(args.repository, ['diff-tree', '--no-commit-id', '--name-only', '-r',
+                                           args.commit]).stdout.splitlines()
+    snapshot = {'headSha': args.commit, 'commitsComplete': True,
+                'commits': [{'sha': args.commit}], 'files': [{'path': path} for path in paths if path]}
     started = time.perf_counter()
+    revision, = read_trial_commits(args.repository, snapshot, languages=args.languages)
+    collected = time.perf_counter()
     bundle, manifest = load(args.package, digest(args.package / MANIFEST))
     loaded = time.perf_counter()
     result, = predict(bundle, [revision])
     result.update(method=manifest['format'], checkpointSha256=manifest['files'][CHECKPOINT],
-                  loadedSeconds=loaded - started, inferenceSeconds=time.perf_counter() - loaded,
-                  torchVersion=torch.__version__, device='cpu', javaChangedLines=len(revision['lines']),
+                  languages=manifest.get('languages', ['java']), loadedSeconds=loaded - collected,
+                  collectSeconds=collected - started, inferenceSeconds=time.perf_counter() - loaded,
+                  torchVersion=torch.__version__, device='cpu', changedLines=len(revision['lines']),
                   peakProcessMemoryBytes=_peak_memory_bytes())
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({key: value for key, value in result.items() if key != 'lines'}, ensure_ascii=False))
