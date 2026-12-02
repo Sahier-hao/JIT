@@ -174,7 +174,8 @@ def test_model_sharing_controls_user_visibility_and_requires_admin(policy, tmp_p
         assert client.get('/api/v1/user/models').json()['models'] == []
         assert client.get('/api/v1/repository-models').json()['models'] == []
         denied = client.post('/api/v1/repository-syncs', json={
-            'repositoryUrl': 'https://github.com/example/denied.git', 'modelId': first})
+            'repositoryUrl': 'https://github.com/example/denied.git', 'modelId': first,
+            'strategy': 'generic-model'})
         assert denied.status_code == 403
         assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
 
