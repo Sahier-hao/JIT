@@ -344,6 +344,24 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def pull_request_analyses(snapshot_id: str, request: Request):
         return pr_review.analyses(snapshot_id, can_view=pr_model_visibility(request))
 
+    @app.get('/api/v1/pr-snapshots/{snapshot_id}/analyses/{sync_id}/export/{kind}')
+    def export_pull_request_analysis(snapshot_id: str, sync_id: str, kind: str, request: Request):
+        from ..pr_check import PrCheckError, build_report, export_bundle
+
+        if kind not in ('bundle', 'report'):
+            raise RequestError('INPUT_INVALID')
+        try:
+            bundle = export_bundle(storage, snapshot_id, sync_id,
+                                   authorize=lambda model_id: authorize_pr_result(model_id, request))
+        except PrCheckError as exc:
+            code = {'NOT_FOUND': 'NOT_FOUND', 'IDENTITY_MISMATCH': 'CONTEXT_MISMATCH',
+                    'ANALYSIS_INCOMPLETE': 'REPOSITORY_ANALYSIS_UNAVAILABLE'}[exc.code]
+            raise RequestError(code) from exc
+        payload = bundle if kind == 'bundle' else build_report(bundle)
+        snapshot = bundle['snapshot']
+        filename = f"jit-pr-{int(snapshot['number'])}-{snapshot['headSha'][:12]}-{kind}.json"
+        return JSONResponse(payload, headers={'Content-Disposition': f'attachment; filename="{filename}"'})
+
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/candidates')
     def pull_request_candidates(snapshot_id: str):
         return pr_review.stored_candidates(snapshot_id)

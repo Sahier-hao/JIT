@@ -63,7 +63,7 @@ export function FixedPRSnapshot({ owner, repositoryName, number, repositoryId, s
         {existing ? <Button onClick={() => navigate({ name: 'pr-work', repositoryId, owner, repositoryName, number })} variant="outline" type="button">返回原阅读轮次</Button> : null}
         <a className="text-xs text-accent underline-offset-2 hover:underline" href={source.url} target="_blank" rel="noreferrer">核对远端 PR</a>
       </div>
-      <PRModelClues analysis={analysis}/>
+      <PRModelClues analysis={analysis} exportSnapshotId={source.snapshotId}/>
       <label className="grid gap-1.5"><span className="text-xs font-medium text-foreground-2">预览文件</span><NativeSelect aria-label="固定快照预览文件" value={fileIndex} onChange={e => setFileIndex(Number(e.target.value))}>{source.files.map((f, i) => <option key={f.path} value={i}>{f.path}</option>)}</NativeSelect></label>
       {file ? <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border-soft bg-card xl:h-[clamp(436px,calc(100dvh-280px),790px)]">
         <ReviewCode key={JSON.stringify([snapshotId, file.path])} source={source} file={file} checks={checks}

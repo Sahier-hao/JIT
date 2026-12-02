@@ -14,7 +14,8 @@ def _fixture(tmp_path):
     storage.initialize()
     snapshot = {'owner': 'example', 'name': 'repo', 'number': 7, 'title': 'demo',
                 'url': 'https://github.com/example/repo/pull/7', 'baseSha': 'a' * 40,
-                'headSha': 'b' * 40, 'totalFiles': 3, 'filesComplete': True, 'totalCommits': 2}
+                'headSha': 'b' * 40, 'totalFiles': 3, 'filesComplete': True, 'totalCommits': 2,
+                'commits': [{'sha': 'c' * 40}, {'sha': 'd' * 40}]}
     with storage.connection(write=True) as db:
         db.execute("INSERT INTO repository(id,url,display_name,default_branch,commit_count,high_count,"
                    "medium_count,low_count,unknown_count,created_at,updated_at) "
@@ -30,6 +31,7 @@ def _fixture(tmp_path):
                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    ('sync1', 'https://github.com/example/repo', 'main', 'generic-model', 'completed',
                     'completed', 'demo-v1', 'run-1', 'model-1', utc_now(), utc_now(), 'pr', 'snap1'))
+        db.execute("UPDATE repository_sync SET head_commit=? WHERE id='sync1'", ('b' * 40,))
         db.execute("INSERT INTO repository_commit(sync_id,commit_id,epoch,risk,added_lines,"
                    "deleted_lines,files,features_json,label,label_note,subject,author_name) "
                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -66,6 +68,7 @@ def test_export_and_report_keep_identity_and_coverage(tmp_path):
 
     report = build_report(bundle)
     assert report['baseSha'] == 'a' * 40 and report['headSha'] == 'b' * 40
+    assert report['snapshotId'] == 'snap1' and report['contentSha256']
     assert report['model'] == {'modelId': 'model-1', 'runId': 'run-1'}
     assert report['commits'][0]['risk'] == 0.9
     evidence = report['commits'][0]['repairEvidence'][0]
@@ -105,3 +108,20 @@ def test_incomplete_analysis_is_not_a_report(tmp_path):
     with pytest.raises(PrCheckError) as error:
         export_bundle(storage, 'snap1', 'sync1')
     assert error.value.exit_code == 2
+
+
+def test_partial_report_preserves_unscored_commit_and_checks_fixed_head(tmp_path):
+    storage = _fixture(tmp_path)
+    with storage.connection(write=True) as db:
+        db.execute('DELETE FROM repository_commit WHERE commit_id=?', ('d' * 40,))
+        db.execute("UPDATE repository_commit SET subject='' WHERE sync_id='sync1'")
+    bundle = export_bundle(storage, 'snap1', 'sync1')
+    report, path = write_report(bundle, tmp_path / 'partial.md', 'markdown')
+    assert report['coverage']['commitsScored'] == 1
+    assert report['coverage']['unscoredCommitIds'] == ['d' * 40]
+    assert '未评分提交' in path.read_text(encoding='utf-8')
+    with storage.connection(write=True) as db:
+        db.execute("UPDATE repository_sync SET head_commit=? WHERE id='sync1'", ('a' * 40,))
+    with pytest.raises(PrCheckError) as mismatch:
+        export_bundle(storage, 'snap1', 'sync1')
+    assert mismatch.value.exit_code == 3

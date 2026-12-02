@@ -952,6 +952,61 @@ paths:
           $ref: '#/components/responses/InputInvalid'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}:
+    get:
+      operationId: exportPRAnalysis
+      summary: 下载固定 PR 分析包或 VS Code 报告
+      description: 只读取指定成功分析的保存结果，遵循当前模型共享权限。附件不包含个人审查草稿。
+      security: []
+      tags:
+      - 目标共享产品
+      parameters:
+      - name: snapshotId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [bundle, report]
+      responses:
+        '200':
+          description: JSON 附件
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
+        '404':
+          description: 固定快照或分析不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: 分析未成功完成或身份不匹配
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/pr-snapshots/{snapshotId}/analyses:
     get:
       operationId: getPRModelClues

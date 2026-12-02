@@ -44,9 +44,9 @@ export interface AnalysisExplanation {
 export interface CommitAnalysisReport {
   format: 'jit-commit-analysis-v1' | 'jit-pr-check-v1'
   analysisId: string
-  contentSha256: string
+  contentSha256: string | null
   repository: { path: string; baseSha: string; headSha: string; commitsInRange: number }
-  model: { modelId: string | null; name: string | null; runId: string; method: string; featureSchema: string }
+  model: { modelId: string | null; name: string | null; runId: string; method: string | null; featureSchema: string | null }
   coverage: { commitsTotal: number; commitsScored: number; candidateFiles: number }
   commits: AnalysisCommit[]
   candidates: AnalysisCandidate[]
@@ -208,28 +208,66 @@ const prExplanations: Record<string, string> = {
 }
 
 function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
-  const evidence = object(report.modelEvidence, 'modelEvidence')
   const analysis = object(report.analysis, 'analysis')
-  const model = object(evidence.model, 'modelEvidence.model')
   const topModel = object(report.model, 'model')
   const repository = object(report.repository, 'repository')
   const coverage = object(report.coverage, 'coverage')
   const baseSha = text(report.baseSha, 'baseSha')
   const headSha = text(report.headSha, 'headSha')
   const syncId = text(analysis.syncId, 'syncId')
-  const modelId = text(model.modelId, 'modelId')
+  const modelId = text(analysis.modelId, 'modelId')
   const runId = text(analysis.runId, 'runId')
+  if (topModel.modelId !== modelId || topModel.runId !== runId
+      || (analysis.status !== undefined && analysis.status !== 'completed')
+      || ![baseSha, headSha].every(sha => /^[a-f0-9]{40}$/.test(sha))) {
+    fail('PR 报告的 Git 版本、运行或模型身份不一致')
+  }
+  const scored = list(report.commits).map(item => object(item, 'commits'))
+  const commits = new Set(scored.map(item => text(item.commitId, 'commitId')))
+  const total = number(coverage.commitsTotal, 'coverage.commitsTotal')
+  const count = number(coverage.commitsScored, 'coverage.commitsScored')
+  if (count !== scored.length || count !== commits.size || !Number.isSafeInteger(total) || total < count
+      || [...commits].some(sha => !/^[a-f0-9]{40}$/.test(sha))) {
+    fail('PR 报告的提交覆盖与评分列表不一致')
+  }
+  const saved = report.modelEvidence == null ? null : parsePRLines(report, commits, modelId, syncId, baseSha, headSha)
+  const candidates = saved?.candidates ?? []
+  const contentSha256 = report.contentSha256 == null && !saved ? null : text(report.contentSha256, 'contentSha256')
+  if (contentSha256 && !/^[a-f0-9]{64}$/.test(contentSha256)) fail('PR 报告摘要格式无效')
+  return {
+    format: 'jit-pr-check-v1', analysisId: syncId, contentSha256,
+    repository: { path: `${text(repository.owner, 'repository.owner')}/${text(repository.name, 'repository.name')}`, baseSha, headSha, commitsInRange: total },
+    model: { modelId, runId, name: saved?.name ?? modelId, method: saved?.method ?? null,
+      featureSchema: saved?.schema ?? (typeof topModel.featureSchema === 'string' ? topModel.featureSchema : null) },
+    coverage: { commitsTotal: total, commitsScored: count, candidateFiles: new Set(candidates.map(item => item.path)).size },
+    commits: scored.map(item => ({
+      commitId: text(item.commitId, 'commitId'), risk: number(item.risk, 'risk'),
+      subject: typeof item.subject === 'string' ? item.subject : '', authorName: typeof item.authorName === 'string' ? item.authorName : '',
+      time: typeof item.epoch === 'number' ? new Date(item.epoch * 1000).toISOString() : '',
+      addedLines: number(item.addedLines, 'addedLines'), deletedLines: number(item.deletedLines, 'deletedLines'), files: number(item.files, 'files'),
+      filePaths: [...(saved?.pathsByCommit.get(String(item.commitId)) ?? [])],
+      explanation: explanation(item.explanation, String(item.commitId)) ?? (saved ? {
+        status: 'not-supported', method: saved.kind, items: [],
+        summary: saved.kind === 'commit-message' ? '此模型读取提交说明，提供提交分。' : `此报告保存 ${prExplanations[saved.kind]} 的行级证据。`,
+      } : null),
+    })),
+    candidates,
+    limitations: Array.isArray(report.limitations) ? report.limitations.filter((item): item is string => typeof item === 'string') : [],
+  }
+}
+
+function parsePRLines(report: Record<string, unknown>, commits: Set<string>, modelId: string, syncId: string,
+                      baseSha: string, headSha: string) {
+  const evidence = object(report.modelEvidence, 'modelEvidence')
+  const model = object(evidence.model, 'modelEvidence.model')
   const weight = text(model.sha256, 'modelEvidence.model.sha256')
   if (evidence.schema !== 'pr-model-evidence-v1' || evidence.baseSha !== baseSha || evidence.headSha !== headSha
-      || evidence.syncId !== syncId || analysis.modelId !== modelId || topModel.modelId !== modelId || topModel.runId !== runId
-      || ![baseSha, headSha].every(sha => /^[a-f0-9]{40}$/.test(sha)) || !/^[a-f0-9]{64}$/.test(weight)) {
-    fail('PR 报告的 Git 版本、运行或模型身份不一致')
+      || evidence.syncId !== syncId || model.modelId !== modelId || !/^[a-f0-9]{64}$/.test(weight)
+      || (report.snapshotId != null && evidence.snapshotId !== report.snapshotId)) {
+    fail('PR 报告的行证据与快照或模型身份不一致')
   }
   const kind = text(object(evidence.explanation, 'modelEvidence.explanation').kind, 'explanation.kind')
   if (!Object.prototype.hasOwnProperty.call(prExplanations, kind)) fail('PR 报告的解释类型不受支持')
-  const explanationName = prExplanations[kind]
-  const scored = list(report.commits).map(item => object(item, 'commits'))
-  const commits = new Set(scored.map(item => text(item.commitId, 'commitId')))
   const pathsByCommit = new Map<string, Set<string>>()
   const candidates: AnalysisCandidate[] = []
   for (const entry of list(evidence.commits)) {
@@ -248,29 +286,11 @@ function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
       const score = number(raw.score, 'score')
       paths.add(mapped)
       candidates.push({ side: 'head', path: mapped, line, ruleId: modelId, ruleVersion: weight,
-        message: `${explanationName} · ${score.toFixed(5)}`, evidence: raw.text, codeText: raw.text, evidenceKind: 'model-line' })
+        message: `${prExplanations[kind]} · ${score.toFixed(5)}`, evidence: raw.text, codeText: raw.text, evidenceKind: 'model-line' })
     }
   }
-  const contentSha256 = text(report.contentSha256, 'contentSha256')
-  if (!/^[a-f0-9]{64}$/.test(contentSha256)) fail('PR 报告摘要格式无效')
-  const total = number(coverage.commitsTotal, 'coverage.commitsTotal')
-  return {
-    format: 'jit-pr-check-v1', analysisId: syncId, contentSha256,
-    repository: { path: `${text(repository.owner, 'repository.owner')}/${text(repository.name, 'repository.name')}`, baseSha, headSha, commitsInRange: total },
-    model: { modelId, runId, name: text(model.name, 'model.name'), method: text(model.method, 'model.method'), featureSchema: text(evidence.inputSchema, 'inputSchema') },
-    coverage: { commitsTotal: total, commitsScored: scored.length, candidateFiles: new Set(candidates.map(item => item.path)).size },
-    commits: scored.map(item => ({
-      commitId: text(item.commitId, 'commitId'), risk: number(item.risk, 'risk'),
-      subject: typeof item.subject === 'string' ? item.subject : '', authorName: typeof item.authorName === 'string' ? item.authorName : '',
-      time: typeof item.epoch === 'number' ? new Date(item.epoch * 1000).toISOString() : '',
-      addedLines: number(item.addedLines, 'addedLines'), deletedLines: number(item.deletedLines, 'deletedLines'), files: number(item.files, 'files'),
-      filePaths: [...(pathsByCommit.get(String(item.commitId)) ?? [])],
-      explanation: { status: 'not-supported', method: kind, items: [], summary: kind === 'commit-message'
-        ? '此模型读取提交说明，提供提交分。' : `此报告保存 ${explanationName} 的行级证据。` },
-    })),
-    candidates,
-    limitations: [],
-  }
+  return { candidates, pathsByCommit, kind, name: text(model.name, 'model.name'),
+    method: text(model.method, 'model.method'), schema: text(evidence.inputSchema, 'inputSchema') }
 }
 
 /** 比较报告目标提交与当前检出；只知道其中一方时标为未核对，不在错误版本上标注。 */

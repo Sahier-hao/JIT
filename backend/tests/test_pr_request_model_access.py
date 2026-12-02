@@ -167,9 +167,28 @@ def test_project_and_snapshot_retry_reuse_original_model_and_filter_results(pr_a
     assert [entry['sync']['resolvedModelId'] for entry in visible] == [shared]
     assert other.get(snapshot_url).json()['analyses'] == visible
     env.complete(retried)
+    env.service.sync.update(retried['syncId'], run_id='saved-test-run')
     catalog.update_policy(personal, {'enabled': False})
     history = next(entry for entry in owner.get(snapshot_url).json()['analyses'] if entry['sync']['syncId'] == retried['syncId'])
     assert history['sync']['modelId'] == personal and history['scores']
+    for kind in ('report', 'bundle'):
+        export = f"{snapshot_url}/{retried['syncId']}/export/{kind}"
+        downloaded = owner.get(export)
+        assert downloaded.status_code == 200
+        assert downloaded.headers['cache-control'] == 'no-store'
+        assert 'attachment' in downloaded.headers['content-disposition']
+        assert downloaded.json()['model']['modelId'] == personal
+        assert downloaded.json()['commits'][0]['risk'] == history['scores'][0]['risk']
+        assert downloaded.json()['personalDataIncluded'] is False
+        denied = other.get(export)
+        assert denied.status_code == 403
+        assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
+        assert 'content-disposition' not in denied.headers
+        catalog.set_shared(personal, True, 'test-admin')
+        assert other.get(export).status_code == 200
+        catalog.set_shared(personal, False, 'test-admin')
+        assert other.get(export).status_code == 403
+    assert owner.get(f"{snapshot_url}/{job['syncId']}/export/report").status_code == 409
 
 
 def test_retry_batch_authorizes_original_model_before_creating_tasks(pr_api, monkeypatch):

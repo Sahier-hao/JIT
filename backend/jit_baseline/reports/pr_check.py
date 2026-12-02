@@ -24,24 +24,42 @@ def _digest(value):
     return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
 
 
-def export_bundle(storage, snapshot_id, sync_id):
+def export_bundle(storage, snapshot_id, sync_id, *, authorize=None):
     """从固定快照与分析导出可移植包；不读取个人草稿，不加载模型。"""
     with storage.connection() as db:
-        snapshot_row = db.execute("SELECT payload_json FROM pr_snapshot WHERE id=?", (snapshot_id,)).fetchone()
+        snapshot_row = db.execute("SELECT base_sha, head_sha, payload_json FROM pr_snapshot WHERE id=?",
+                                  (snapshot_id,)).fetchone()
         sync = db.execute("SELECT * FROM repository_sync WHERE id=?", (sync_id,)).fetchone()
         if snapshot_row is None or sync is None:
             raise PrCheckError("NOT_FOUND", "快照或分析不存在", 2)
         if sync["source_kind"] != "pr" or sync["source_snapshot_id"] != snapshot_id:
             raise PrCheckError("IDENTITY_MISMATCH", "分析不属于该快照", 3)
+        if authorize is not None:
+            authorize(sync["model_id"] or sync["resolved_model_id"] or sync["requested_model_id"])
         if sync["status"] != "completed":
             raise PrCheckError("ANALYSIS_INCOMPLETE", "分析未成功完成", 2)
+        snapshot = json.loads(snapshot_row["payload_json"])
+        if (sync["head_commit"] != snapshot_row["head_sha"]
+                or snapshot.get("snapshotId", snapshot_id) != snapshot_id
+                or snapshot.get("headSha") != snapshot_row["head_sha"]
+                or snapshot.get("baseSha") != snapshot_row["base_sha"]
+                or not sync["model_id"] or not sync["run_id"]
+                or sync["resolved_model_id"] not in (None, sync["model_id"])):
+            raise PrCheckError("IDENTITY_MISMATCH", "已保存的快照、提交或模型运行身份不一致", 3)
+        snapshot["snapshotId"] = snapshot_id
         rows = db.execute(
             "SELECT commit_id, epoch, risk, added_lines, deleted_lines, files, subject, author_name "
-            "FROM repository_commit WHERE sync_id=? ORDER BY risk DESC, epoch DESC, commit_id ASC",
+            "FROM repository_commit WHERE sync_id=? AND risk IS NOT NULL "
+            "ORDER BY risk DESC, epoch DESC, commit_id ASC",
             (sync_id,)).fetchall()
         saved_model_evidence = db.execute('SELECT payload_json FROM pr_model_evidence WHERE sync_id=?',
                                           (sync_id,)).fetchone()
-    snapshot = json.loads(snapshot_row["payload_json"])
+    source_commits = snapshot.get("commits")
+    if isinstance(source_commits, list):
+        source_ids = {commit["sha"] for commit in source_commits}
+        rows = [row for row in rows if row["commit_id"] in source_ids]
+    if not rows:
+        raise PrCheckError("ANALYSIS_INCOMPLETE", "固定分析没有已保存的提交分数", 2)
     commits = []
     for row in rows:
         evidence = (
@@ -71,6 +89,8 @@ def export_bundle(storage, snapshot_id, sync_id):
         model_sha = json.loads(sync['feature_source_json']).get('modelSha256')
         if model_sha:
             body['model']['sha256'] = model_sha
+    if sync['feature_schema_version']:
+        body['model']['featureSchema'] = sync['feature_schema_version']
     if saved_model_evidence:
         body['modelEvidence'] = json.loads(saved_model_evidence[0])
         _validate_model_evidence(body)
@@ -114,6 +134,8 @@ def build_report(bundle):
     coverage = bundle.get("coverage") or {}
     total = coverage.get("commitsTotal", len(commits))
     scored = coverage.get("commitsScored", len(commits))
+    scored_ids = {row["commitId"] for row in commits}
+    unscored = [row["sha"] for row in snapshot.get("commits") or [] if row["sha"] not in scored_ids]
     limitations = [
         "模型分数是提交级估计，不是缺陷概率，也不是行级定位。",
         "报告只读取已保存分数，不重新推理、不训练、不选择模型。",
@@ -132,9 +154,11 @@ def build_report(bundle):
                         "url": snapshot.get("url")},
         "baseSha": snapshot.get("baseSha"),
         "headSha": snapshot.get("headSha"),
+        "snapshotId": snapshot.get("snapshotId"),
         "analysis": analysis,
         "model": bundle.get("model"),
         "coverage": {"commitsTotal": total, "commitsScored": scored,
+                     "commitsComplete": snapshot.get("commitsComplete"), "unscoredCommitIds": unscored,
                      "filesTotal": snapshot.get("totalFiles"),
                      "filesComplete": snapshot.get("filesComplete")},
         "commits": commits,
@@ -144,7 +168,7 @@ def build_report(bundle):
     }
     if bundle.get('modelEvidence') is not None:
         report['modelEvidence'] = bundle['modelEvidence']
-        report['contentSha256'] = _digest(report)
+    report['contentSha256'] = _digest(report)
     return report
 
 
@@ -170,8 +194,12 @@ def markdown_report(report):
         "| --- | ---: | ---: | ---: | ---: | --- |",
     ]
     for item in report["commits"]:
+        subject = (item['subject'] or '').partition('\n')[0][:80]
         lines.append(f"| `{item['commitId'][:12]}` | {item['risk']:.4f} | {item['addedLines']} | "
-                     f"{item['deletedLines']} | {item['files']} | {(item['subject'] or '').splitlines()[0][:80]} |")
+                     f"{item['deletedLines']} | {item['files']} | {subject} |")
+    if report['coverage'].get('unscoredCommitIds'):
+        lines += ['', '未评分提交', '']
+        lines += [f"- `{commit}`" for commit in report['coverage']['unscoredCommitIds']]
     if evidence_rows:
         lines += ["", "## 后续修复证据", "",
                   "| 引入提交 | 修复提交 | 文件 | 修复 diff 行 | 引入行 |",

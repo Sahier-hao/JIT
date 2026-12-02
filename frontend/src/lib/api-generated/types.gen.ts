@@ -4624,6 +4624,51 @@ export type GetPrLineEvidenceResponses = {
 
 export type GetPrLineEvidenceResponse = GetPrLineEvidenceResponses[keyof GetPrLineEvidenceResponses];
 
+export type ExportPrAnalysisData = {
+    body?: never;
+    path: {
+        snapshotId: Uuid;
+        syncId: Uuid;
+        kind: 'bundle' | 'report';
+    };
+    query?: never;
+    url: '/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}';
+};
+
+export type ExportPrAnalysisErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
+     * 固定快照或分析不存在
+     */
+    404: SharedError;
+    /**
+     * 分析未成功完成或身份不匹配
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ExportPrAnalysisError = ExportPrAnalysisErrors[keyof ExportPrAnalysisErrors];
+
+export type ExportPrAnalysisResponses = {
+    /**
+     * JSON 附件
+     */
+    200: Blob | File;
+};
+
+export type ExportPrAnalysisResponse = ExportPrAnalysisResponses[keyof ExportPrAnalysisResponses];
+
 export type GetPrModelCluesData = {
     body?: never;
     path: {

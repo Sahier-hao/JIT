@@ -117,3 +117,25 @@ test('uses only a saved model line mapped to the matching PR head', () => {
   assert.throws(() => parseReport(saved), /版本不一致/)
   assert.throws(() => parseReport({ ...saved, headSha: baseSha }), /身份不一致/)
 })
+
+test('imports a saved commit-only PR with partial coverage and original runtime', () => {
+  const base = report()
+  const { baseSha, headSha } = base.repository
+  const saved = {
+    format: 'jit-pr-check-v1', baseSha, headSha,
+    repository: { owner: 'sample', name: 'repo' },
+    coverage: { commitsTotal: 2, commitsScored: 1 },
+    analysis: { syncId: 'sync', modelId: 'm', runId: 'r', status: 'completed' },
+    model: { modelId: 'm', runId: 'r', featureSchema: 'kamei14-git-v2' },
+    commits: base.commits, limitations: ['有一个提交未评分'],
+  }
+  const parsed = parseReport(saved)
+  assert.equal(parsed.model.runId, 'r')
+  assert.equal(parsed.commits[0].risk, 0.42)
+  assert.equal(parsed.commits[0].explanation, null)
+  assert.deepEqual(parsed.coverage, { commitsTotal: 2, commitsScored: 1, candidateFiles: 0 })
+  assert.deepEqual(parsed.candidates, [])
+  assert.deepEqual(parsed.limitations, saved.limitations)
+  assert.throws(() => parseReport({ ...saved, model: { ...saved.model, runId: 'another-run' } }), /身份不一致/)
+  assert.throws(() => parseReport({ ...saved, coverage: { commitsTotal: 2, commitsScored: 2 } }), /覆盖/)
+})

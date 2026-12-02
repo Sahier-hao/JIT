@@ -31,7 +31,7 @@ cd backend
 
 ## 提交解释
 
-Web 侧保存的研究 PR 结果可通过 `pr-check-export` 和 `pr-check-report --format json` 生成带模型证据的报告。执行 `JIT: 导入提交分析报告` 打开 JSON。当前 HEAD 和行文本均匹配时，可以从侧栏跳到相应模型行。Problems 用「JIT 模型行级证据」标注来源。导入方式允许在本地使用服务器已生成的注意力、词元贡献或行分类结果。
+在 PR 只读预览选择「下载分析 → VS Code 报告」，或下载 CLI 分析包后使用 `pr-check-report --format json`。也可用 `pr-check-export` 从本机目录库导出分析包。执行 `JIT: 导入提交分析报告` 打开 JSON，侧栏显示已评分与总提交数。只有提交分的报告显示原模型与提交分。当前 HEAD 和行文本均匹配时，可以从侧栏跳到目标侧模型行。Problems 用「JIT 模型行级证据」标注来源。
 
 `pr-check-analyze` 会为评分提交附带 `explanation`：
 

@@ -45,7 +45,7 @@ class ReportTree implements vscode.TreeDataProvider<Node> {
     if (!element) {
       return [
         { kind: 'status' },
-        { kind: 'heading', label: `提交（${this.report.commits.length}）` },
+        { kind: 'heading', label: `提交（${this.report.coverage.commitsScored}/${this.report.coverage.commitsTotal} 已评分）` },
         ...this.report.commits.map(commit => ({ kind: 'commit' as const, commit })),
         { kind: 'heading', label: `可疑代码行（${this.report.candidates.length}）` },
         ...this.report.candidates.map(candidate => ({ kind: 'candidate' as const, candidate })),
@@ -61,7 +61,7 @@ class ReportTree implements vscode.TreeDataProvider<Node> {
       const item = new vscode.TreeItem(this.identity?.message ?? '未导入报告')
       item.iconPath = new vscode.ThemeIcon(
         this.identity?.state === 'match' ? 'pass' : this.identity?.state === 'stale' ? 'warning' : 'info')
-      item.tooltip = this.reportPath
+      item.tooltip = [this.reportPath, ...this.report?.limitations ?? []].join('\n')
       return item
     }
     if (element.kind === 'heading') {

@@ -84,8 +84,8 @@ export function VSCodePluginPage() {
       <h2 id="plugin-workflow" className="text-base font-semibold">从报告到代码行</h2>
       <ol className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
         {[
-          ['1', '生成报告', '在 Web 或 CI 中为固定 base/head 运行 pr-check-analyze。'],
-          ['2', '取得产物', '下载并解压 jit-commit-analysis-v1 JSON，不使用失败的替代报告。'],
+          ['1', '取得报告', '在 PR 只读预览选择「下载分析 → VS Code 报告」。本地提交也可用下方命令生成。'],
+          ['2', '切到报告版本', '在 VS Code 打开对应 Git 工作区，检出报告的目标提交。'],
           ['3', '显式导入', '在扩展视图选择报告；扩展只读取文件，不执行报告内容。'],
           ['4', '核对后定位', '身份一致才打开提交或候选；过期、改动或越界时拒绝定位。'],
         ].map(([step, title, body]) => <li key={step} className="grid content-start gap-1.5 rounded-lg border border-border-soft bg-card p-3">
