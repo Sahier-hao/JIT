@@ -225,12 +225,11 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         if (set(payload) - {'modelId', 'scope'}
                 or 'modelId' in payload and (not isinstance(payload['modelId'], str) or not payload['modelId'].strip())):
             raise RequestError('INPUT_INVALID')
-        model_id = payload.get('modelId') or catalog.default_model_id()
-        authorize_model(model_id, request)
         result = await run_in_threadpool(pr_updates.analyze_all_prs, repository_id,
-                                         model_id,
+                                         payload.get('modelId'),
                                          getattr(request.state, 'request_id', None),
-                                         payload.get('scope'))
+                                         payload.get('scope'),
+                                         authorize=lambda model_id: authorize_model(model_id, request))
         return JSONResponse(result, status_code=202)
 
     @app.get('/api/v1/repositories/{repository_id}/pull-request-batches/latest')

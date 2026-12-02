@@ -91,9 +91,14 @@ def test_project_and_snapshot_retry_reuse_original_model_and_filter_results(pr_a
     assert history['sync']['modelId'] == personal and history['scores']
 
 
-def test_retry_batch_authorizes_original_model_before_creating_tasks(pr_api):
-    env, owner, other, project, repository_id, personal, _, _ = pr_api
+def test_retry_batch_authorizes_original_model_before_creating_tasks(pr_api, monkeypatch):
+    env, owner, other, project, repository_id, personal, _, catalog = pr_api
     assert other.post(f'{project}/pull-requests/1/analyze', json={'retry': True}).status_code == 409
+    # 模拟 API 接入时读不到默认值，而批次准入时默认值指向个人模型。
+    monkeypatch.setattr(catalog, 'default_model_id', lambda: None)
+    monkeypatch.setattr(env.service.catalog, 'default_model_id', lambda: personal)
+    assert other.post(f'{project}/pull-requests/analyze', json={}).status_code == 403
+    assert owner.get(f'{project}/pull-request-batches/latest').json() is None
     submitted = owner.post(f'{project}/pull-requests/analyze', json={'modelId': personal})
     assert submitted.status_code == 202
     batch_id = submitted.json()['batchId']

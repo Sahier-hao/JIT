@@ -199,7 +199,7 @@ class PullRequestUpdates:
         _, _, _, supported = self._repository(repository_id)
         return self.review.count_open(repository_id) if supported else {'count': None}
 
-    def analyze_all_prs(self, repository_id, model_id=None, request_id=None, scope=None):
+    def analyze_all_prs(self, repository_id, model_id=None, request_id=None, scope=None, *, authorize=None):
         """创建或复用一次「分析全部 PR」持久批次。
 
         批次在开始时固定真实兼容模型与范围，随后按范围获取开放 PR 条目，
@@ -208,7 +208,7 @@ class PullRequestUpdates:
         _, _, _, supported = self._repository(repository_id)
         if not supported:
             raise BaselineError('PR_SOURCE_UNAVAILABLE', '该项目不是公开 GitHub 来源')
-        fixed_model = self._fixed_model(model_id)
+        fixed_model = self._fixed_model(model_id, authorize=authorize)
         fixed_scope = self._batch_scope(scope)
         with self.lock:
             row = self._active_batch_row(repository_id)
@@ -245,11 +245,13 @@ class PullRequestUpdates:
             payload['retry'] = True
         return self.review.analyze(snapshot_id, payload, authorize=authorize, can_view=can_view)
 
-    def _fixed_model(self, model_id=None):
+    def _fixed_model(self, model_id=None, *, authorize=None):
         """批次开始时解析并固定模型；未选择时固定当时默认模型。"""
         fixed = model_id or self.service.catalog.default_model_id()
         if not fixed:
             raise BaselineError('DEFAULT_MODEL_REQUIRED', '请选择兼容模型或先设置默认模型')
+        if authorize is not None:
+            authorize(fixed)
         self.service._pr_model_schema(fixed)
         return fixed
 
