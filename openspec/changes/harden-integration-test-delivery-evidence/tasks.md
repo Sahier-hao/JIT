@@ -71,7 +71,7 @@
 ## 9. 集成验证与 CI
 
 - [x] 9.1 运行后端接口案例、前端相关单测、真实 Playwright、typecheck、lint、build、OpenAPI 类型和路径检查并保存日志
-- [ ] 9.2 在干净检出执行统一交付命令，验证 114 个操作、六类场景、报告、HAR、来源、复核和冻结全部可复现
+- [x] 9.2 在干净检出执行统一交付命令，验证 114 个操作、六类场景、报告、HAR、来源、复核和冻结全部可复现
 - [x] 9.3 增加负向测试，验证缺案例、业务域默认复用、无效断言、空 HAR、来源缺失、未复核和陈旧结果均使命令失败
 - [x] 9.4 更新 CI，验证 PR 只有在机器检查和人工复核都完成时才生成最终通过状态
 - [x] 9.5 运行 `openspec validate harden-integration-test-delivery-evidence --strict`，确认 change artifacts 有效
