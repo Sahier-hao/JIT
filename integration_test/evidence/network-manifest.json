@@ -1,0 +1,61 @@
+{
+  "format": "integration-network-evidence-v1",
+  "identities": {
+    "training-model-evaluation.json": {
+      "runId": "5f5e4c3b-6299-4d42-a9a5-b5adc1df21f7",
+      "networkEntries": 49,
+      "datasetVersion": "model-evaluation-labeled-2020-09-13_2022-03-20",
+      "legacyDatasetVersion": "model-evaluation-legacy-2020-09-13_2022-03-20",
+      "experimentId": "967c66ee-d6cd-432b-af11-003c039520a5",
+      "taskId": "b19f6b18-ccb7-420a-bafe-56f1e9552855",
+      "modelId": "86512b17-2543-4420-bc21-050606148745",
+      "predictionBatchId": "0af051c5-cc9f-4f4f-9fcd-4271ff035503",
+      "legacyPredictionBatchId": "78c18805-8205-40ff-bbd7-b3682c5e4a99",
+      "splitPreset": "temporal-custom-65-20-15",
+      "splitMemberSha256": "116024aba6381239f398f41701951b053d3d73a9dfe81c534a4415c48c254240",
+      "evaluationMode": "formal-training-test",
+      "predictionMode": "exploratory-saved-batch"
+    },
+    "prediction-workflows.json": {
+      "runId": "058aa2e9-5e26-45f3-91b7-a1173082e020",
+      "networkEntries": 48,
+      "datasetVersion": "e2e-prediction-2024-01-01_2024-01-12",
+      "evaluationBatchId": "033ab66b-f914-4947-a066-e57dd4e6178c",
+      "evaluationModelId": "707976be-7b5d-4fa2-b41b-117efadd0184",
+      "partition": "test",
+      "splitPreset": "temporal-70-15-15"
+    },
+    "guided-model-review-evidence.json": {
+      "runId": "01f33608-5a69-4189-bf54-8ce0d491104c",
+      "networkEntries": 34,
+      "projectId": "672ebdd5-51ab-51a0-af51-ed3abfafeacd",
+      "fixedCommitId": "4565d4249bcd23a4ed27f15e77048b2d6cf10bba",
+      "fixedPrSnapshotId": "9cbb4bf3-03cf-535f-86e5-7be7a48e4dc2",
+      "unsupportedPrSnapshotId": "acc27279-ef5d-57a6-9d0a-1157b8dd6af1",
+      "reportVersion": "jit-commit-analysis-v1"
+    }
+  },
+  "files": [
+    {
+      "source": "guided-evidence.har",
+      "har": "har/guided-evidence.sanitized.har",
+      "jsonl": "http/guided-evidence.jsonl",
+      "entries": 34,
+      "sha256": "2bb7f94bb5e6472edcbc450700531eac6adf61c39592928b771deab83bd7175c"
+    },
+    {
+      "source": "predictions.har",
+      "har": "har/predictions.sanitized.har",
+      "jsonl": "http/predictions.jsonl",
+      "entries": 48,
+      "sha256": "b31df8c099de8062bdbed5284b0c267199bd74a58f0fbdb0567a8a1d165f5099"
+    },
+    {
+      "source": "training-evaluation.har",
+      "har": "har/training-evaluation.sanitized.har",
+      "jsonl": "http/training-evaluation.jsonl",
+      "entries": 49,
+      "sha256": "adcdfe6243705ec052b69434e27c09e72054be2db6a969e5394b839dd23fc1d5"
+    }
+  ]
+}

@@ -1,6 +1,13 @@
+// [AI生成]: 1 条
+// [AI生成-人工修改]: 0 条
+// [手写]: 0 条
+// 来源提示词: integration_test/provenance/prompts/integration-delivery.md
 import { expect, test } from '@playwright/test'
-import { ensureDir, runScreenshotDir } from '../evidence.ts'
+import { randomUUID } from 'node:crypto'
+import { writeFileSync } from 'node:fs'
+import { ensureDir, runEvidenceDir, runScreenshotDir } from '../evidence.ts'
 import { loginOrCreateUser } from './support/user-session.ts'
+import { captureNetworkEvidence } from './support/network-evidence.ts'
 
 const DATASET_VERSION = 'e2e-prediction-2024-01-01_2024-01-12'
 
@@ -24,9 +31,11 @@ test.beforeEach(async ({ page }) => {
   await loginOrCreateUser(page)
 })
 
-test('缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估交接', async ({ page }, info) => {
+test('[AI生成] 缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估交接', async ({ page }, info) => {
   test.skip(info.project.name !== 'predictions', '缺陷预测专用隔离服务只跑一个项目')
   test.setTimeout(180_000)
+  const runId = randomUUID()
+  const stopNetwork = captureNetworkEvidence(page, 'predictions')
 
   await page.goto('/#/my-predictions')
   await expect(page.getByRole('heading', { name: '缺陷预测' })).toBeVisible()
@@ -131,5 +140,14 @@ test('缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估�
     path: `${ensureDir(runScreenshotDir)}/prediction-evaluation-390.png`,
     fullPage: true,
   })
+  writeFileSync(`${ensureDir(runEvidenceDir)}/prediction-workflows.json`, `${JSON.stringify({
+    runId,
+    networkEntries: await stopNetwork(),
+    datasetVersion: DATASET_VERSION,
+    evaluationBatchId: query.get('batchId'),
+    evaluationModelId: query.get('modelId'),
+    partition: query.get('partition'),
+    splitPreset: query.get('splitPreset'),
+  }, null, 2)}\n`, 'utf-8')
   await page.context().close()
 })

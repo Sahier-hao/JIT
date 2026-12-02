@@ -1,0 +1,44 @@
+{
+  "format": "integration-test-provenance-v1",
+  "generator": "Codex",
+  "model": "deepseek-v4-pro",
+  "prompt": "provenance/prompts/integration-delivery.md",
+  "outputSummary": "provenance/outputs/integration-delivery.md",
+  "reviewRecord": "provenance/review/review-template.json",
+  "files": [
+    {
+      "path": "backend/tests/test_integration_delivery.py",
+      "counts": { "ai": 7, "aiModified": 0, "handwritten": 0 },
+      "tests": [
+        "test_generated_catalog_covers_current_openapi_and_four_admin_auth_operations: [AI生成]",
+        "test_catalog_rejects_duplicate_unknown_and_shared_case_identities: [AI生成]",
+        "test_catalog_rejects_missing_scenario_not_applicable_and_weak_assertions: [AI生成]",
+        "test_matrix_requires_current_execution_results_and_concurrency_observations: [AI生成]",
+        "test_matrix_rejects_missing_failed_and_stale_results: [AI生成]",
+        "test_provenance_manifest_validates_tags_prompt_and_output_summary: [AI生成]",
+        "test_human_review_stays_pending_until_every_operation_is_signed: [AI生成]"
+      ]
+    },
+    {
+      "path": "frontend/e2e/training-model-evaluation.spec.ts",
+      "counts": { "ai": 1, "aiModified": 0, "handwritten": 0 },
+      "tests": [
+        "[AI生成] trains, registers and evaluates exact models through the isolated service"
+      ]
+    },
+    {
+      "path": "frontend/e2e/prediction-workflows.spec.ts",
+      "counts": { "ai": 1, "aiModified": 0, "handwritten": 0 },
+      "tests": [
+        "[AI生成] 缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估交接"
+      ]
+    },
+    {
+      "path": "frontend/e2e/guided-model-review-evidence.spec.ts",
+      "counts": { "ai": 1, "aiModified": 0, "handwritten": 0 },
+      "tests": [
+        "[AI生成] guides training, exposes the IDE page and verifies fixed PR/commit line evidence"
+      ]
+    }
+  ]
+}
