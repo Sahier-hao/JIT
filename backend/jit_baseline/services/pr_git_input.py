@@ -105,12 +105,13 @@ def fixed_repository(snapshot):
         repo = Path(working)
         collect._run(repo, ["init", "--bare", "--quiet", "."])
         _seed_from_cache(repo, base_url)
-        if not _fetch(repo, base_url, f"{base}:refs/jit/base", f"{head}:refs/jit/head"):
-            if not _fetch(repo, base_url, f"{base}:refs/jit/base"):
-                raise BaselineError("PR_SOURCE_UNAVAILABLE", "无法获取固定 base，请稍后重试")
-            _fetch(repo, base_url, f"+refs/pull/{number}/head:refs/jit/remote-head")
-            if not collect._cache_has(repo, head) and head_url and head_url != base_url:
-                _fetch(repo, head_url, f"{head}:refs/jit/head")
+        if not all(collect._cache_has(repo, commit) for commit in (base, head)):
+            if not _fetch(repo, base_url, f"{base}:refs/jit/base", f"{head}:refs/jit/head"):
+                if not _fetch(repo, base_url, f"{base}:refs/jit/base"):
+                    raise BaselineError("PR_SOURCE_UNAVAILABLE", "无法获取固定 base，请稍后重试")
+                _fetch(repo, base_url, f"+refs/pull/{number}/head:refs/jit/remote-head")
+                if not collect._cache_has(repo, head) and head_url and head_url != base_url:
+                    _fetch(repo, head_url, f"{head}:refs/jit/head")
         if not all(collect._cache_has(repo, commit) for commit in (base, head)):
             raise BaselineError("PR_SOURCE_UNAVAILABLE", "无法获取固定 head，请刷新 PR 后重试")
         if collect._cache_enabled() and not target.exists():
