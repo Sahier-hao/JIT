@@ -22,3 +22,4 @@ frontend/src/lib/api-generated/** -text
 # Dataset descriptors and CSVs are content-addressed; keep checkout bytes stable.
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.json -text
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.csv -text
+backend/artifacts/current-v2-release/dataset/jit-current-v2-pooled.csv -text

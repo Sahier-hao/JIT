@@ -1,0 +1,9 @@
+{
+  "runId": "41bfd64f-2c94-48a6-a6e9-4678eb3049e9",
+  "networkEntries": 34,
+  "projectId": "672ebdd5-51ab-51a0-af51-ed3abfafeacd",
+  "fixedCommitId": "4565d4249bcd23a4ed27f15e77048b2d6cf10bba",
+  "fixedPrSnapshotId": "9cbb4bf3-03cf-535f-86e5-7be7a48e4dc2",
+  "unsupportedPrSnapshotId": "acc27279-ef5d-57a6-9d0a-1157b8dd6af1",
+  "reportVersion": "jit-commit-analysis-v1"
+}

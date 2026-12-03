@@ -185,6 +185,15 @@ class TrainingTaskStorage:
             ).fetchone()
         return _view(row) if row is not None else None
 
+    def find_retry_child(self, parent_task_id):
+        with self.storage.connection() as db:
+            row = db.execute(
+                "SELECT * FROM training_task WHERE parent_task_id=? "
+                "ORDER BY created_at ASC, id ASC LIMIT 1",
+                (parent_task_id,),
+            ).fetchone()
+        return _view(row) if row is not None else None
+
     def experiment_create(self, row, tasks):
         unknown = set(row) - set(EXPERIMENT_COLUMNS)
         if unknown:
@@ -564,6 +573,9 @@ class TrainingTaskService:
                 if current["status"] not in RETRYABLE:
                     return self.get(current["taskId"]), False
                 source = current
+            existing = self.tasks.find_retry_child(source["taskId"])
+            if existing is not None:
+                return existing, False
             return self._enqueue(
                 dataset_version=source["datasetVersion"],
                 method=source["method"],

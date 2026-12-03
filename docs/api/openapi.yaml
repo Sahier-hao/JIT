@@ -612,6 +612,11 @@ paths:
       x-auth-status: implemented
       x-access-policy: member-or-admin
       responses:
+        '200':
+          description: 相同来源任务已重试时返回已有子任务，不重复创建。
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasetBuildTaskView'}
         '202':
           description: 已创建带 parentTaskId 的新任务。
           content:
@@ -1171,6 +1176,8 @@ paths:
                 $ref: '#/components/schemas/CommitDetail'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '401':
           description: Administrator session required; no maintenance data is returned.
       description: 未知提交或未知版本返回 404，不返回空对象。
@@ -1358,7 +1365,7 @@ paths:
       - US-02
       - US-03
       - US-23
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '201':
           description: 候选成功响应，尚未实现
@@ -1401,7 +1408,7 @@ paths:
       x-user-stories:
       - US-02
       - US-03
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1484,7 +1491,7 @@ paths:
       - US-05
       - US-06
       - US-07
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '202':
           description: 候选成功响应，尚未实现
@@ -1517,7 +1524,7 @@ paths:
       - US-06
       - US-07
       - US-23
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1579,6 +1586,8 @@ paths:
                 $ref: '#/components/schemas/EvaluationEvidenceEntry'
         '401':
           $ref: '#/components/responses/AdminRequired'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -1833,7 +1842,7 @@ paths:
       x-api-id: API-10
       x-user-stories:
       - US-16
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1843,6 +1852,8 @@ paths:
                 $ref: '#/components/schemas/Explanation'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '409':
           $ref: '#/components/responses/ContextMismatch'
         '401':
@@ -1917,7 +1928,7 @@ paths:
       x-user-stories:
       - US-09
       - US-24
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '201':
           description: 候选成功响应，尚未实现
@@ -1963,7 +1974,7 @@ paths:
       x-api-id: API-13
       x-user-stories:
       - US-20
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1973,6 +1984,8 @@ paths:
                 $ref: '#/components/schemas/Comparison'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '409':
           $ref: '#/components/responses/ContextMismatch'
       x-auth-status: proposed
@@ -1998,7 +2011,7 @@ paths:
       x-api-id: API-14
       x-user-stories:
       - US-21
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -2008,6 +2021,8 @@ paths:
                 $ref: '#/components/schemas/Trend'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '409':
           $ref: '#/components/responses/RunNotReady'
       x-auth-status: proposed
@@ -2038,7 +2053,7 @@ paths:
       x-api-id: API-15
       x-user-stories:
       - US-22
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -2550,6 +2565,12 @@ paths:
               type: object
               additionalProperties: false
       responses:
+        '200':
+          description: 相同来源任务已重试时返回已有子任务，不重复创建。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingTaskView'
         '202':
           description: 已创建带 parentTaskId 的新排队任务。
           content:
