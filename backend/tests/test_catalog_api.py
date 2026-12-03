@@ -150,6 +150,10 @@ def test_public_model_card_reuses_diagnostics_and_hides_admin_artifacts(settings
         assert card['metricsByPartition']['train']['available'] is True
         assert card['metricsByPartition']['test']['metrics']['counts']['records'] > 0
         assert card['benefit']['available'] is False
+        assert card['usage']['kind'] == 'trainable'
+        assert card['interface'] == {
+            'input': 'commit-features', 'languages': None,
+            'tasks': ['commit-score'], 'explanationKind': 'occlusion-mean-v1'}
         assert 'artifactKey' not in card
         assert 'modelSha256' in card and 'datasetSha256' in card
         assert str(settings['artifact_root']) not in response.text

@@ -113,8 +113,10 @@ class JITSmartClassifier(nn.Module):
         table_logits = self.table_head(self.dropout(torch.cat((cls, manual), dim=-1)))
         line_logits = self.locator(line_ids)
         commit_logits = (table_logits + line_logits.mean(dim=1)) / 2
-        loss = (self.dp_loss(commit_logits, labels) * self.dp_loss_weight +
-                self.dl_loss(line_logits, line_labels) * self.dl_loss_weight)
+        loss = None
+        if labels is not None and line_labels is not None:
+            loss = (self.dp_loss(commit_logits, labels) * self.dp_loss_weight +
+                    self.dl_loss(line_logits, line_labels) * self.dl_loss_weight)
         attention = (outputs.attentions[-1][:, :, 0].detach()
                      if output_attentions else None)
         commit_probability = torch.softmax(commit_logits, dim=1)[:, 1]

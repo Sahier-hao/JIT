@@ -45,7 +45,7 @@ class ReportTree implements vscode.TreeDataProvider<Node> {
     if (!element) {
       return [
         { kind: 'status' },
-        { kind: 'heading', label: `提交（${this.report.commits.length}）` },
+        { kind: 'heading', label: `提交（${this.report.coverage.commitsScored}/${this.report.coverage.commitsTotal} 已评分）` },
         ...this.report.commits.map(commit => ({ kind: 'commit' as const, commit })),
         { kind: 'heading', label: `可疑代码行（${this.report.candidates.length}）` },
         ...this.report.candidates.map(candidate => ({ kind: 'candidate' as const, candidate })),
@@ -61,7 +61,7 @@ class ReportTree implements vscode.TreeDataProvider<Node> {
       const item = new vscode.TreeItem(this.identity?.message ?? '未导入报告')
       item.iconPath = new vscode.ThemeIcon(
         this.identity?.state === 'match' ? 'pass' : this.identity?.state === 'stale' ? 'warning' : 'info')
-      item.tooltip = this.reportPath
+      item.tooltip = [this.reportPath, ...this.report?.limitations ?? []].join('\n')
       return item
     }
     if (element.kind === 'heading') {
@@ -97,7 +97,7 @@ class ReportTree implements vscode.TreeDataProvider<Node> {
     const item = new vscode.TreeItem(`${candidate.path}:${candidate.line} · ${candidate.ruleId}`)
     item.description = candidate.message || candidate.evidence || '可疑代码行'
     item.tooltip = [
-      `规则 ID：${candidate.ruleId}`,
+      `${candidate.evidenceKind === 'model-line' ? '模型' : '规则'} ID：${candidate.ruleId}`,
       `说明：${candidate.message || '静态规则命中'}`,
       `命中证据：${candidate.evidence || '未提供'}`,
       candidate.suggestion?.rationale ?? '',
@@ -227,21 +227,26 @@ async function load(pathValue: string, silent = false): Promise<void> {
     `已导入 ${tree.report.commits.length} 个提交、${tree.report.candidates.length} 条可疑代码行（目标提交 ${target}）。`)
 }
 
-async function openAt(relativePath: string, line: number | null): Promise<void> {
-  if (!tree.report) { vscode.window.showWarningMessage('先导入 JIT 提交分析报告。'); return }
+async function openAt(relativePath: string, line: number | null, codeText?: string): Promise<void> {
+  const report = tree.report
+  if (!report) { vscode.window.showWarningMessage('先导入 JIT 提交分析报告。'); return }
   if (tree.identity?.state !== 'match' && tree.identity?.state !== 'dirty') {
     vscode.window.showWarningMessage(tree.identity?.message ?? '报告身份未核对，不在当前代码上定位。')
     return
   }
   const folder = workspaceFolder()
   if (!folder) { vscode.window.showWarningMessage('当前没有工作区，无法定位文件。'); return }
+  if (await gitHead(folder.uri.fsPath) !== report.repository.headSha || tree.report !== report) {
+    vscode.window.showWarningMessage('当前 Git HEAD 已变化，报告保留为只读。')
+    return
+  }
   const absolute = insideWorkspace(folder.uri.fsPath, relativePath)
   if (absolute === null) {
     vscode.window.showWarningMessage(`路径越出工作区，拒绝打开：${relativePath}`)
     return
   }
   let effectiveLine = line
-  if (tree.identity?.state === 'dirty' && line !== null) {
+  if (line !== null) {
     const status = await gitPathStatus(folder.uri.fsPath, relativePath)
     if (status) {
       vscode.window.showWarningMessage(
@@ -257,8 +262,12 @@ async function openAt(relativePath: string, line: number | null): Promise<void> 
         vscode.window.showWarningMessage(`${relativePath} 只有 ${document.lineCount} 行，报告行号 ${effectiveLine} 已过期。`)
         return
       }
-      const position = new vscode.Position(effectiveLine - 1, 0)
-      options.selection = new vscode.Range(position, position)
+      if (document.isDirty || (codeText !== undefined && document.lineAt(effectiveLine - 1).text !== codeText)) {
+        vscode.window.showWarningMessage('当前文件内容已变化，报告保留为只读。')
+      } else {
+        const position = new vscode.Position(effectiveLine - 1, 0)
+        options.selection = new vscode.Range(position, position)
+      }
     }
     await vscode.window.showTextDocument(document, options)
   } catch {
@@ -366,12 +375,13 @@ async function gitChangedPaths(root: string): Promise<Set<string>> {
 async function refreshDiagnostics(): Promise<void> {
   diagnostics.clear()
   const folder = workspaceFolder()
-  if (!folder || !tree.report || !repoRoot) return
+  const report = tree.report
+  if (!folder || !report || !repoRoot) return
   if (tree.identity?.state !== 'match' && tree.identity?.state !== 'dirty') return
   if (!readSettings(folder).showCandidates) return
   const changed = tree.identity.state === 'dirty' ? await gitChangedPaths(repoRoot) : new Set<string>()
   const grouped = new Map<string, ReturnType<typeof candidateEntries>>()
-  for (const entry of candidateEntries(tree.report)) {
+  for (const entry of candidateEntries(report)) {
     if (changed.has(entry.path)) continue
     const absolute = path.resolve(repoRoot, entry.path)
     if (!withinRoot(folder.uri.fsPath, absolute)) continue
@@ -380,6 +390,7 @@ async function refreshDiagnostics(): Promise<void> {
     grouped.set(absolute, list)
   }
   for (const [absolute, entries] of grouped) {
+    if (vscode.workspace.textDocuments.some(document => document.uri.fsPath === absolute && document.isDirty)) continue
     let bytes: Uint8Array
     try {
       bytes = await vscode.workspace.fs.readFile(vscode.Uri.file(absolute))
@@ -390,15 +401,19 @@ async function refreshDiagnostics(): Promise<void> {
     const items: vscode.Diagnostic[] = []
     for (const entry of entries) {
       if (entry.line > lines.length) continue
+      if (entry.codeText !== undefined && lines[entry.line - 1] !== entry.codeText) continue
       const end = lines[entry.line - 1].trimEnd().length
       const diagnostic = new vscode.Diagnostic(
         new vscode.Range(entry.line - 1, 0, entry.line - 1, end),
-        entry.message, vscode.DiagnosticSeverity.Warning)
-      diagnostic.source = 'JIT 可疑代码行'
+        entry.message, entry.evidenceKind === 'model-line' ? vscode.DiagnosticSeverity.Hint : vscode.DiagnosticSeverity.Warning)
+      diagnostic.source = entry.evidenceKind === 'model-line' ? 'JIT 模型行级证据' : 'JIT 可疑代码行'
       diagnostic.code = entry.ruleId
       items.push(diagnostic)
     }
-    if (items.length) diagnostics.set(vscode.Uri.file(absolute), items)
+    if (tree.report !== report) return
+    const uri = vscode.Uri.file(absolute)
+    const document = vscode.workspace.textDocuments.find(item => item.uri.toString() === uri.toString())
+    if (items.length && !document?.isDirty) diagnostics.set(uri, items)
   }
 }
 
@@ -837,6 +852,12 @@ export function activate(context: vscode.ExtensionContext): {
   context.subscriptions.push(
     statusBar, diagnostics, outputChannel, explanationProvider,
     vscode.workspace.registerTextDocumentContentProvider('jit-commit-explanation', explanationProvider),
+    vscode.workspace.onDidChangeTextDocument(event => {
+      if (event.contentChanges.length) diagnostics.delete(event.document.uri)
+    }),
+    vscode.workspace.onDidSaveTextDocument(document => {
+      if (document.uri.scheme === 'file' && tree.report) void recomputeIdentity()
+    }),
   )
   context.subscriptions.push(vscode.window.registerTreeDataProvider('jitReport.view', tree))
   context.subscriptions.push(
@@ -865,7 +886,7 @@ export function activate(context: vscode.ExtensionContext): {
       await openAt(first, null)
     }),
     vscode.commands.registerCommand('jitReport.openCandidate', async (candidate: AnalysisCandidate) => {
-      await openAt(candidate.path, candidate.line)
+      await openAt(candidate.path, candidate.line, candidate.codeText)
     }),
   )
   const saved = context.workspaceState.get<string>(REPORT_KEY)
@@ -879,6 +900,8 @@ export function activate(context: vscode.ExtensionContext): {
       reportPath: tree.reportPath,
       commits: tree.report?.commits.length ?? 0,
       candidates: tree.report?.candidates.length ?? 0,
+      headSha: tree.report?.repository.headSha ?? null,
+      modelId: tree.report?.model.modelId ?? null,
       identity: tree.identity,
       statusBar: statusBar.text,
       diagnostics: diagnosticCount(),

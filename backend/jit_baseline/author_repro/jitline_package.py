@@ -6,7 +6,6 @@ import hashlib
 import io
 import json
 import math
-import shutil
 from importlib.metadata import version
 from pathlib import Path
 
@@ -20,6 +19,9 @@ from .catalog import digest, verify_material
 
 METHOD = "jitline-java-trial-v1"
 INPUT_SCHEMA = "jitline-git-java-v1"
+LOCAL_METHOD = "jitline-multilanguage-trial-v1"
+LOCAL_SCHEMA = "jitline-git-multilanguage-v1"
+SCHEMAS = {METHOD: INPUT_SCHEMA, LOCAL_METHOD: LOCAL_SCHEMA}
 NAME = "JITLine · Java 试用"
 MANIFEST = "jitline-package.json"
 WEIGHTS = "model.joblib"
@@ -30,6 +32,12 @@ EXPLANATION = {"kind": "lime-token-contribution", "seed": 42, "samples": 512,
                "discretizeContinuous": False, "randomStateScope": "commit"}
 LIMITATIONS = ["训练使用 JIT-Fine 固定 Java 数据。线上历史特征来自平台 Git 采集，属于迁移试用。",
                "LIME 解释的是当前模型的局部近似。行分用于排序。"]
+
+
+def added_code(lines):
+    """统一仓库训练与固定 PR 的新增行输入。"""
+    tokens = {prepared for line in lines if (prepared := jitline.preprocess_code_line(line))}
+    return " \n ".join(sorted(tokens))
 
 
 def _versions():
@@ -105,10 +113,21 @@ def load(directory, manifest_sha256):
         if hashlib.sha256(raw_manifest).hexdigest() != manifest_sha256:
             raise BaselineError("INTEGRITY_ERROR", "JITLine 产物清单与登记摘要不匹配")
         manifest = json.loads(raw_manifest)
-        if (manifest["format"] != METHOD or manifest["inputSchema"] != INPUT_SCHEMA
+        method = manifest["format"]
+        if (method not in SCHEMAS or manifest["inputSchema"] != SCHEMAS[method]
                 or manifest["features"] != jitline.METRIC_FEATURES or manifest["explanation"] != EXPLANATION
-                or manifest["files"][WEIGHTS] != SOURCE_WEIGHT_SHA256):
+                or set(manifest["files"]) != {WEIGHTS, BACKGROUND}
+                or (method == METHOD and manifest["files"][WEIGHTS] != SOURCE_WEIGHT_SHA256)):
             raise BaselineError("ARTIFACT_INVALID", "JITLine 产物契约不匹配")
+        if method == LOCAL_METHOD:
+            from ..multilang_languages import SUPPORTED_LANGUAGES
+
+            languages = manifest['languages']
+            datasets = manifest['dataset']['sources']
+            if (not isinstance(languages, list) or not languages or len(languages) != len(set(languages))
+                    or not set(languages).issubset(SUPPORTED_LANGUAGES)
+                    or set(datasets) != set(languages) or any(source['trainPositives'] < 1 for source in datasets.values())):
+                raise BaselineError('ARTIFACT_INVALID', 'JITLine 试用语言与训练来源不匹配')
         if manifest["dependencies"] != _versions():
             raise BaselineError("MODEL_NOT_READY", "JITLine 运行依赖版本与产物清单不一致")
         values = {name: (directory / name).read_bytes() for name in (WEIGHTS, BACKGROUND)}
@@ -128,7 +147,8 @@ def load(directory, manifest_sha256):
 
 
 def predict(bundle, commits):
-    vectorizer, model, names, background, _ = bundle
+    vectorizer, model, names, background, manifest = bundle
+    local = manifest['format'] == LOCAL_METHOD
     matrix = jitline.input_matrix(vectorizer, commits)
     if not np.isfinite(matrix.data).all():
         raise BaselineError("INPUT_INVALID", "JITLine 输入包含非有限数值")
@@ -142,10 +162,18 @@ def predict(bundle, commits):
             raise BaselineError("MODEL_NOT_READY", "JITLine 未能生成有效的词元贡献")
         lines = []
         for line in commit["lines"]:
+            if local and line['side'] != 'head':
+                continue
             contributions = jitline.token_contributions(line["text"], weights)
-            lines.append(dict(line, score=sum(w for _, _, w in contributions if w > 0),
-                              tokens=[{"position": p, "token": t, "weight": w} for p, t, w in contributions]))
-        yield {"commitId": commit["id"], "score": float(score), "lines": lines}
+            row = dict(line, score=sum(w for _, _, w in contributions if w > 0),
+                       tokens=[{"position": p, "token": t, "weight": w} for p, t, w in contributions])
+            if local and not contributions:
+                row.update(score=None, reason='no-token-contribution')
+            lines.append(row)
+        output = {"commitId": commit["id"], "score": float(score), "lines": lines}
+        if local:
+            output['coverage'] = {'candidates': len(lines), 'covered': sum(line['score'] is not None for line in lines)}
+        yield output
 
 
 def main():
@@ -154,6 +182,9 @@ def main():
     packing = sub.add_parser("prepare")
     packing.add_argument("source", type=Path)
     packing.add_argument("target", type=Path)
+    training = sub.add_parser("train-local")
+    training.add_argument("target", type=Path)
+    training.add_argument("languages", nargs="+")
     registering = sub.add_parser("register")
     registering.add_argument("--database", type=Path, required=True)
     registering.add_argument("--artifact-root", type=Path, required=True)
@@ -162,13 +193,17 @@ def main():
     args = parser.parse_args()
     if args.action == "prepare":
         result = prepare(args.source, args.target)
+    elif args.action == 'train-local':
+        from .jitline_training import train_package
+
+        result = train_package(args.target, args.languages)
     else:
         from ..catalog import ModelCatalog
         from ..catalog_storage import CatalogStorage
 
         result = ModelCatalog(CatalogStorage(args.database), args.artifact_root).register_jitline(
             args.key, args.manifest_sha256)
-    print(json.dumps(result, ensure_ascii=False))
+    print(json.dumps(result, ensure_ascii=False, default=lambda value: value.item()))
 
 
 if __name__ == "__main__":

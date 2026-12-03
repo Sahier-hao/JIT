@@ -153,9 +153,16 @@ def test_model_sharing_controls_user_visibility_and_requires_admin(policy, tmp_p
         mine = client.get('/api/v1/user/models').json()['models']
         assert [(model['modelId'], model['mine'], model['shared']) for model in mine] == [
             (first, False, True)]
+        assert mine[0]['usage'] == {
+            'kind': 'trainable', 'label': '可训练', 'trainable': True, 'reason': None}
+        assert mine[0]['interface'] == {
+            'input': 'commit-features', 'languages': None,
+            'tasks': ['commit-score'], 'explanationKind': 'occlusion-mean-v1'}
         choices = client.get('/api/v1/repository-models').json()['models']
         assert [(model['modelId'], model['mine'], model['shared']) for model in choices] == [
             (first, False, True)]
+        assert choices[0]['usage']['kind'] == 'trainable'
+        assert choices[0]['interface']['tasks'] == ['commit-score']
         with catalog.store.connection(write=True) as db:
             db.execute('UPDATE model_version SET owner_user_id=? WHERE id=?', ('reader', second))
         catalog.set_shared(second, True, 'admin')
@@ -174,7 +181,8 @@ def test_model_sharing_controls_user_visibility_and_requires_admin(policy, tmp_p
         assert client.get('/api/v1/user/models').json()['models'] == []
         assert client.get('/api/v1/repository-models').json()['models'] == []
         denied = client.post('/api/v1/repository-syncs', json={
-            'repositoryUrl': 'https://github.com/example/denied.git', 'modelId': first})
+            'repositoryUrl': 'https://github.com/example/denied.git', 'modelId': first,
+            'strategy': 'generic-model'})
         assert denied.status_code == 403
         assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
 

@@ -1,0 +1,226 @@
+{
+  "package": ".cache\\jit-upgrade\\multilanguage-review\\artifacts\\jitline-multilanguage-trial-v1",
+  "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+  "format": "jitline-multilanguage-trial-v1",
+  "languages": {
+    "c": {
+      "repository": "https://github.com/redis/redis",
+      "revision": "6a5fee67583480de1fec323649f43fd000001b49",
+      "checks": [
+        {
+          "commitId": "0cb1ee0dc18eda1948dc76bf89d06b2fcf5a22cf",
+          "label": 1,
+          "score": 0.8566666666666667,
+          "offlineScore": 0.8566666666666667,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 146,
+            "covered": 61
+          },
+          "mappedLines": 56,
+          "topLine": {
+            "path": "src/t_hash.c",
+            "line": 4000,
+            "score": 0.0006657624074502329
+          },
+          "seconds": 12.49
+        },
+        {
+          "commitId": "7511a1919bcb2d6f46c88c0f60e6aeef813d926b",
+          "label": 0,
+          "score": 0.03333333333333333,
+          "offlineScore": 0.03333333333333333,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 2,
+            "covered": 1
+          },
+          "mappedLines": 1,
+          "topLine": {
+            "path": "src/anet.c",
+            "line": 177,
+            "score": 0
+          },
+          "seconds": 11.175
+        }
+      ]
+    },
+    "cpp": {
+      "repository": "https://github.com/fmtlib/fmt",
+      "revision": "066237840565ccb48cb192f3585f4fe634bce3c8",
+      "checks": [
+        {
+          "commitId": "c3344e21e270b960b2d0745765713da6f9587ca0",
+          "label": 0,
+          "score": 0.24666666666666667,
+          "offlineScore": 0.24666666666666667,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 1,
+            "covered": 0
+          },
+          "mappedLines": 0,
+          "topLine": null,
+          "seconds": 3.244
+        }
+      ]
+    },
+    "go": {
+      "repository": "https://github.com/spf13/cobra",
+      "revision": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+      "checks": [
+        {
+          "commitId": "3d8ac432bdad89db04ab0890754b2444d7b4e1cf",
+          "label": 0,
+          "score": 0.49,
+          "offlineScore": 0.49,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 23,
+            "covered": 15
+          },
+          "mappedLines": 15,
+          "topLine": {
+            "path": "bash_completions.go",
+            "line": 621,
+            "score": 0.003113651777878166
+          },
+          "seconds": 1.324
+        }
+      ]
+    },
+    "javascript": {
+      "repository": "https://github.com/expressjs/express",
+      "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "checks": [
+        {
+          "commitId": "76eaa326ee8c4dda05568c6452286a16adb84c0b",
+          "label": 1,
+          "score": 0.51,
+          "offlineScore": 0.51,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 4,
+            "covered": 4
+          },
+          "mappedLines": 2,
+          "topLine": {
+            "path": "lib/response.js",
+            "line": 18,
+            "score": 0.0005935782111362864
+          },
+          "seconds": 1.501
+        },
+        {
+          "commitId": "7fcf1d7d5b021d4c285f377d99e0d40dbf26a9b1",
+          "label": 0,
+          "score": 0.49,
+          "offlineScore": 0.49,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 17,
+            "covered": 12
+          },
+          "mappedLines": 11,
+          "topLine": {
+            "path": "lib/request.js",
+            "line": 193,
+            "score": 0.004803823386527172
+          },
+          "seconds": 1.405
+        }
+      ]
+    },
+    "python": {
+      "repository": "https://github.com/pydantic/pydantic",
+      "revision": "328b88b52694a64ecd05f3acc92f2b6a160bc2ee",
+      "checks": [
+        {
+          "commitId": "58283ac18ce16700e1b153aba46c38857a5e5b99",
+          "label": 1,
+          "score": 0.84,
+          "offlineScore": 0.84,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 116,
+            "covered": 43
+          },
+          "mappedLines": 0,
+          "topLine": null,
+          "seconds": 3.602
+        },
+        {
+          "commitId": "50a726944de13094fc45eb52a8e8c3451e0a1079",
+          "label": 0,
+          "score": 0.31666666666666665,
+          "offlineScore": 0.31666666666666665,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 4,
+            "covered": 4
+          },
+          "mappedLines": 2,
+          "topLine": {
+            "path": "pydantic/_internal/_generics.py",
+            "line": 357,
+            "score": 0.0033765577344851967
+          },
+          "seconds": 3.621
+        }
+      ]
+    },
+    "typescript": {
+      "repository": "https://github.com/vuejs/core",
+      "revision": "24c9d0bffb2299635b8112a978d74a38723aaa10",
+      "checks": [
+        {
+          "commitId": "00695a5b41b2d032deaeada83831ff83aa6bfd4e",
+          "label": 1,
+          "score": 0.7233333333333334,
+          "offlineScore": 0.7233333333333334,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 101,
+            "covered": 36
+          },
+          "mappedLines": 35,
+          "topLine": {
+            "path": "packages/vue/__tests__/e2e/memory-leak.spec.ts",
+            "line": 51,
+            "score": 0.0011244127945378608
+          },
+          "seconds": 3.53
+        },
+        {
+          "commitId": "c85f1b5a132eb8ec25f71b250e25e65a5c20964f",
+          "label": 0,
+          "score": 0.8033333333333333,
+          "offlineScore": 0.8033333333333333,
+          "scoreDelta": 0.0,
+          "featureMaxDelta": 0.0,
+          "coverage": {
+            "candidates": 133,
+            "covered": 83
+          },
+          "mappedLines": 83,
+          "topLine": {
+            "path": "packages/runtime-dom/__tests__/helpers/useCssVars.spec.ts",
+            "line": 471,
+            "score": 0.0012823571533047745
+          },
+          "seconds": 4.404
+        }
+      ]
+    }
+  },
+  "passed": true
+}

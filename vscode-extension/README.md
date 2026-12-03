@@ -31,6 +31,8 @@ cd backend
 
 ## 提交解释
 
+在 PR 只读预览选择「下载分析 → VS Code 报告」，或下载 CLI 分析包后使用 `pr-check-report --format json`。也可用 `pr-check-export` 从本机目录库导出分析包。执行 `JIT: 导入提交分析报告` 打开 JSON，侧栏显示已评分与总提交数。只有提交分的报告显示原模型与提交分。当前 HEAD 和行文本均匹配时，可以从侧栏跳到目标侧模型行。Problems 用「JIT 模型行级证据」标注来源。
+
 `pr-check-analyze` 会为评分提交附带 `explanation`：
 
 - `status=supported` 时包含 `method`、Top 特征贡献和中文摘要；

@@ -47,20 +47,21 @@ export function AdminModelPolicyPanel({ model, busy, saving, update, updateShari
       <div className="flex flex-wrap items-center gap-2">
         {!model.isDefault ? <Button size="sm" type="button" variant="outline" disabled={busy || !ready || !compatible || !model.enabled}
           onClick={() => void update(model.modelId, { isDefault: true })}>设为默认</Button> : null}
-        <Button ref={policyButtonRef} size="sm" type="button" variant="outline" disabled={busy || model.isDefault || (!model.enabled && (!ready || !compatible))}
+        <Button ref={policyButtonRef} size="sm" type="button" variant="outline" disabled={busy || model.isDefault || (!model.enabled && (!ready || !(compatible || model.prTrial)))}
           onClick={() => model.enabled ? setConfirm(true) : void update(model.modelId, { enabled: true })}>
           {model.enabled ? '停用模型' : '启用模型'}
         </Button>
         {saving ? <span className="text-xs text-foreground-3" role="status">正在保存…</span> : null}
       </div>
       {model.isDefault ? <p className="text-xs text-foreground-3">设立新的默认模型后可停用此模型。</p>
-        : ready && !compatible ? <p className="text-xs text-foreground-3">此字段规范不适用于仓库打分。</p> : null}
+        : ready && model.prTrial ? <p className="text-xs text-foreground-3">适用于 Java PR 试用。</p>
+          : ready && !compatible ? <p className="text-xs text-foreground-3">此字段规范不适用于仓库打分。</p> : null}
     </section>
     <section className="grid min-w-0 gap-2 border-t border-border-soft pt-4" aria-label="共享设置">
       <div className="flex items-start justify-between gap-3">
         <div className="grid gap-0.5">
           <span className="text-sm font-medium text-foreground">开放给所有用户</span>
-          <span className="text-xs text-foreground-3">用户可在分析与缺陷预测中选用；撤销后保留已有结果。</span>
+          <span className="text-xs text-foreground-3">{model.prTrial ? '用户可在兼容的 Java PR 中选用。' : '用户可在分析与缺陷预测中选用；撤销后保留已有结果。'}</span>
         </div>
         <Switch checked={model.shared} disabled={busy || (!model.shared && !ready)} aria-label="开放给所有用户"
           onCheckedChange={next => next ? void updateSharing(model.modelId, true) : setShareConfirm(true)}/>

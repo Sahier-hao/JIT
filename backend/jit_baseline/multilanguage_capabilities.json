@@ -133,6 +133,8 @@
       "commitLanguages": ["java", "javascript", "typescript", "python", "c", "cpp", "go"],
       "lineLanguages": [],
       "status": "research-baseline",
+      "trainingInput": "带提交标识、时间和标签的数值特征。仓库构建使用 Git v2 的 14 项度量。",
+      "workspaceAccess": "在我的训练中选择兼容的数值模型",
       "reason": "七语言均有真实仓库内提交基线；全部为单仓库，且 Java/C++/Go 样本不足"
     },
     {
@@ -140,8 +142,10 @@
       "label": "DeepJIT",
       "commitLanguages": ["java"],
       "lineLanguages": [],
-      "status": "author-input-only",
-      "reason": "仅 Java 作者输入完成真实推理；其他语言缺兼容词典/权重"
+      "status": "research-preview",
+      "trainingInput": "提交说明与提交标签。代码版还需要真实新增和删除代码。",
+      "workspaceAccess": "由管理员部署已验证的消息模型包",
+      "reason": "Java PR 可试用两个消息版；OpenStack 作者验证与真实 diff 迁移另有历史记录"
     },
     {
       "id": "jitline",
@@ -149,7 +153,9 @@
       "commitLanguages": ["java"],
       "lineLanguages": ["java"],
       "status": "research-preview",
-      "reason": "Java 作者数据版本可用；原 train/test pickle 与真实 Git 行号仍缺失"
+      "trainingInput": "真实新增代码、14 项提交度量及提交标签。行定位评估另需候选行与行级真值。",
+      "workspaceAccess": "由管理员部署已验证的模型包",
+      "reason": "Java PR 可试用提交分和 LIME 词元行排序；结果保存真实 Git 行号"
     },
     {
       "id": "jitfine",
@@ -157,7 +163,9 @@
       "commitLanguages": ["java"],
       "lineLanguages": ["java"],
       "status": "research-preview",
-      "reason": "Java 真实小跑；完整 50 epoch 受 CPU/无 GPU 限制"
+      "trainingInput": "提交说明、真实增删代码、14 项度量与提交标签。行定位评估另需行级真值。",
+      "workspaceAccess": "由管理员部署已验证的模型包",
+      "reason": "Java PR 可试用提交分和 CLS 注意力；显示截断与映射缺口"
     },
     {
       "id": "jitsmart",
@@ -165,14 +173,16 @@
       "commitLanguages": ["java"],
       "lineLanguages": ["java"],
       "status": "research-preview",
-      "reason": "Java 联合真实小跑；完整协议与全跨项目矩阵未完成"
+      "trainingInput": "提交说明、真实增删代码、14 项度量、提交标签与逐行标签。",
+      "workspaceAccess": "由管理员部署已验证的模型包",
+      "reason": "Java PR 可试用提交分和 HAN 行分类分；保留增删侧与覆盖"
     }
   ],
   "boundaries": [
-    "没有新的语言模型通过发布资格，不能出现在普通用户模型选择中。",
-    "仓库内时间切分不是未见仓库泛化。",
+    "已部署且开放的试用模型可在匹配任务的 PR 中选择。",
+    "表中的仓库内指标用于探索；正式发布需要独立测试仓库。",
     "Kamei、DeepJIT 不提供行级输出。",
     "行级排序不是缺陷概率，未观测行不是已证实无缺陷。",
-    "所有结果都来自历史快照，不代表线上效果或合并决策。"
+    "真实 PR 的无标签结果验证运行覆盖，效果依据来自固定历史标签。"
   ]
 }

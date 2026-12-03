@@ -20,7 +20,8 @@ def _csv_bytes(offset=0, schema="kamei14-git-v1"):
     writer.writeheader()
     for index in range(20):
         epoch = 1640995200 + offset + index * 86400
-        label = 1 if index in (2, 17, 19) else 0
+        # 默认 70/15/15 切分的三个分区各有一条正例。
+        label = 1 if index in (2, 15, 19) else 0
         values = (1 + index % 3, 2 + index % 2, 1, 0.5, 4, 5, 3, 0,
                   2, 1.5, 3, 4, 2.0, 3)
         row = {

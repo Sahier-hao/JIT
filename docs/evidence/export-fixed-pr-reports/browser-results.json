@@ -1,0 +1,72 @@
+{
+  "classic": {
+    "snapshotId": "194578a2-8301-5602-87ed-a6f48ef4f152",
+    "analysisId": "7c35e395-adec-4fdd-978b-dfb679493837",
+    "baseSha": "1880038ce9bf866663d602870d59eb98ed15dab9",
+    "headSha": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+    "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+    "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+    "coverage": {
+      "commitsTotal": 3,
+      "commitsScored": 3,
+      "commitsComplete": true,
+      "unscoredCommitIds": [],
+      "filesTotal": 3,
+      "filesComplete": true
+    },
+    "scores": [
+      {
+        "commitId": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+        "risk": 0.04560520952177727
+      },
+      {
+        "commitId": "4639a959443d74e9d8f797595280d5dfb124394c",
+        "risk": 0.03183739206027087
+      },
+      {
+        "commitId": "ea194879d355533968e267bb97b63b42c9a973a8",
+        "risk": 0.01461941277990459
+      }
+    ],
+    "candidateLines": 0,
+    "reportDigest": "df99848c81f600325672750d8f28634239113fd2e588e475732114403bd39c20",
+    "bundleDigest": "59d9bd1a7dadccb83cebf712a3ad749c8e5256c533ccec3f2275505d1044cb77"
+  },
+  "privateOtherAccount": {
+    "visibleExport": false,
+    "bundleStatus": 403,
+    "reportStatus": 403
+  },
+  "research": {
+    "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+    "analysisId": "531d2e87-b6da-457f-86b0-7868cf814dd3",
+    "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+    "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+    "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+    "runId": "a172212b-e525-59a5-bb04-35f77fa0f0ee",
+    "coverage": {
+      "commitsTotal": 4,
+      "commitsScored": 2,
+      "commitsComplete": true,
+      "unscoredCommitIds": [
+        "79b0559003238f0248f6577b1d0591190b402fa1",
+        "83cfaa4687aa80fae29cfce88c6c40c999f133e2"
+      ],
+      "filesTotal": 3,
+      "filesComplete": true
+    },
+    "scores": [
+      {
+        "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+        "risk": 0.36
+      },
+      {
+        "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+        "risk": 0.33
+      }
+    ],
+    "candidateLines": 10,
+    "reportDigest": "99042de9ee994aff9a0f1f4c8372623ba6b84e45ae6037514e06191bdd693273",
+    "bundleDigest": "4a4225ba8f2cf3a02654abd70ed48100bf801b0076fb0a338c78694fa17dc942"
+  }
+}

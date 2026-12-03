@@ -1,0 +1,22 @@
+{
+  "sourceRevision": "b03506bcc7ab6b82e8d74939704a7bf9b293c416",
+  "files": 453,
+  "sha256": "24b967e5808bf1b665d9ef8c323ae172a51f9b10d9e98020a1b2b11b9e401f29",
+  "site": "https://localhost:18443",
+  "snapshot": "194578a2-8301-5602-87ed-a6f48ef4f152",
+  "sync": "1a6678ff-917a-4685-93e5-a5bde438b4a7",
+  "model": {
+    "modelId": "c42dbe8e-b0a7-5004-85cf-871880ce275e",
+    "method": "jitline-java-trial-v1",
+    "name": "JITLine · Java 试用",
+    "sha256": "b24ffbddf0f560be64c66676638c9635c187c45d24e2297ed8787935cd9194af",
+    "releaseState": "trial"
+  },
+  "headSha": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+  "evidenceSha256": "ad1e27aebae6be16a5b383e91ca298e6696972f1280445c0cb640225ed8d7ce6",
+  "sourceDbVersion": 46,
+  "restoredDbVersion": 46,
+  "integrity": "ok",
+  "secureCookie": true,
+  "identicalEvidenceAfterRestore": true
+}

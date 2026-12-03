@@ -159,6 +159,7 @@ export function useActiveUserJobs(account: string | null): ActiveJob[] {
           return null
         } catch (failure) {
           if (signal.aborted) return null
+          if (failure instanceof ApiError && [401, 403].includes(failure.status)) return null
           if (failure instanceof ApiError && failure.status === 404) {
             completed.push(item.id)
             return null

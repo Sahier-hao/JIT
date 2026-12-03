@@ -89,3 +89,53 @@ test('rejects malformed explanation contributions', () => {
   }
   assert.throws(() => parseReport(base), /不应包含贡献项/)
 })
+
+test('uses only a saved model line mapped to the matching PR head', () => {
+  const base = report()
+  const { baseSha, headSha } = base.repository
+  const line = {
+    path: 'src/original.py', headPath: 'src/renamed.py', side: 'head',
+    revision: headSha, headLine: 4, score: 0.12, text: 'return value',
+  }
+  const saved = {
+    format: 'jit-pr-check-v1', baseSha, headSha, contentSha256: 'c'.repeat(64),
+    repository: { owner: 'sample', name: 'repo' }, coverage: base.coverage, model: base.model,
+    analysis: { syncId: 'sync', modelId: 'm', runId: 'r' }, commits: base.commits,
+    modelEvidence: {
+      schema: 'pr-model-evidence-v1', baseSha, headSha, syncId: 'sync', inputSchema: 'fixed-git',
+      model: { ...base.model, sha256: 'd'.repeat(64) }, explanation: { kind: 'lime-token-contribution' },
+      commits: [{ commitId: headSha, lines: [line, { ...line, headLine: null }] }],
+    },
+  }
+  const parsed = parseReport(saved)
+  assert.equal(parsed.candidates.length, 1)
+  assert.equal(parsed.candidates[0].path, 'src/renamed.py')
+  assert.equal(parsed.candidates[0].line, 4)
+  assert.equal(parsed.candidates[0].evidenceKind, 'model-line')
+  assert.equal(identity(parsed, baseSha).state, 'stale')
+  line.revision = baseSha
+  assert.throws(() => parseReport(saved), /版本不一致/)
+  assert.throws(() => parseReport({ ...saved, headSha: baseSha }), /身份不一致/)
+})
+
+test('imports a saved commit-only PR with partial coverage and original runtime', () => {
+  const base = report()
+  const { baseSha, headSha } = base.repository
+  const saved = {
+    format: 'jit-pr-check-v1', baseSha, headSha,
+    repository: { owner: 'sample', name: 'repo' },
+    coverage: { commitsTotal: 2, commitsScored: 1 },
+    analysis: { syncId: 'sync', modelId: 'm', runId: 'r', status: 'completed' },
+    model: { modelId: 'm', runId: 'r', featureSchema: 'kamei14-git-v2' },
+    commits: base.commits, limitations: ['有一个提交未评分'],
+  }
+  const parsed = parseReport(saved)
+  assert.equal(parsed.model.runId, 'r')
+  assert.equal(parsed.commits[0].risk, 0.42)
+  assert.equal(parsed.commits[0].explanation, null)
+  assert.deepEqual(parsed.coverage, { commitsTotal: 2, commitsScored: 1, candidateFiles: 0 })
+  assert.deepEqual(parsed.candidates, [])
+  assert.deepEqual(parsed.limitations, saved.limitations)
+  assert.throws(() => parseReport({ ...saved, model: { ...saved.model, runId: 'another-run' } }), /身份不一致/)
+  assert.throws(() => parseReport({ ...saved, coverage: { commitsTotal: 2, commitsScored: 2 } }), /覆盖/)
+})

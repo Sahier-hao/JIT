@@ -1,0 +1,411 @@
+{
+  "score": 0.5906793475151062,
+  "coverage": {
+    "candidates": 5,
+    "covered": 3
+  },
+  "lines": [
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 884,
+      "text": "      body = '<p>' + statuses[status] + '. Redirecting to <a href=\"' + u + '\">' + u + '</a></p>'",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 884,
+      "score": 0.06718756258487701,
+      "reason": null,
+      "tokens": [
+        {
+          "position": 19,
+          "token": "body",
+          "weight": 0.002411490771919489
+        },
+        {
+          "position": 20,
+          "token": "Ġ=",
+          "weight": 0.007474573794752359
+        },
+        {
+          "position": 21,
+          "token": "Ġ'",
+          "weight": 0.0042834156192839146
+        },
+        {
+          "position": 22,
+          "token": "<",
+          "weight": 0.001025780220516026
+        },
+        {
+          "position": 23,
+          "token": "p",
+          "weight": 0.0017912639304995537
+        },
+        {
+          "position": 24,
+          "token": ">",
+          "weight": 0.0012432573130354285
+        },
+        {
+          "position": 25,
+          "token": "'",
+          "weight": 0.0007667816244065762
+        },
+        {
+          "position": 26,
+          "token": "Ġ+",
+          "weight": 0.0008950330666266382
+        },
+        {
+          "position": 27,
+          "token": "Ġstat",
+          "weight": 0.0014083838323131204
+        },
+        {
+          "position": 28,
+          "token": "uses",
+          "weight": 0.001301931100897491
+        },
+        {
+          "position": 29,
+          "token": "[",
+          "weight": 0.001605092897079885
+        },
+        {
+          "position": 30,
+          "token": "status",
+          "weight": 0.0037206094712018967
+        },
+        {
+          "position": 31,
+          "token": "]",
+          "weight": 0.002452187007293105
+        },
+        {
+          "position": 32,
+          "token": "Ġ+",
+          "weight": 0.0008912900811992586
+        },
+        {
+          "position": 33,
+          "token": "Ġ'.",
+          "weight": 0.003405093215405941
+        },
+        {
+          "position": 34,
+          "token": "ĠRed",
+          "weight": 0.001831431407481432
+        },
+        {
+          "position": 35,
+          "token": "irect",
+          "weight": 0.003270914079621434
+        },
+        {
+          "position": 36,
+          "token": "ing",
+          "weight": 0.001103905844502151
+        },
+        {
+          "position": 37,
+          "token": "Ġto",
+          "weight": 0.0030782718677073717
+        },
+        {
+          "position": 38,
+          "token": "Ġ<",
+          "weight": 0.0010089415591210127
+        },
+        {
+          "position": 39,
+          "token": "a",
+          "weight": 0.0005589544889517128
+        },
+        {
+          "position": 40,
+          "token": "Ġhref",
+          "weight": 0.0007493196171708405
+        },
+        {
+          "position": 41,
+          "token": "=\"",
+          "weight": 0.0008664321503601968
+        },
+        {
+          "position": 42,
+          "token": "'",
+          "weight": 0.0006524147465825081
+        },
+        {
+          "position": 43,
+          "token": "Ġ+",
+          "weight": 0.0005575997638516128
+        },
+        {
+          "position": 44,
+          "token": "Ġu",
+          "weight": 0.0019160839729011059
+        },
+        {
+          "position": 45,
+          "token": "Ġ+",
+          "weight": 0.0005282739293761551
+        },
+        {
+          "position": 46,
+          "token": "Ġ'",
+          "weight": 0.0008962635765783489
+        },
+        {
+          "position": 47,
+          "token": "\">",
+          "weight": 0.0010272256331518292
+        },
+        {
+          "position": 48,
+          "token": "'",
+          "weight": 0.0007450011908076704
+        },
+        {
+          "position": 49,
+          "token": "Ġ+",
+          "weight": 0.0008971849456429482
+        },
+        {
+          "position": 50,
+          "token": "Ġu",
+          "weight": 0.0008997141267172992
+        },
+        {
+          "position": 51,
+          "token": "Ġ+",
+          "weight": 0.0008025341667234898
+        },
+        {
+          "position": 52,
+          "token": "Ġ'",
+          "weight": 0.002397520700469613
+        },
+        {
+          "position": 53,
+          "token": "</",
+          "weight": 0.0006899148575030267
+        },
+        {
+          "position": 54,
+          "token": "a",
+          "weight": 0.0004867652023676783
+        },
+        {
+          "position": 55,
+          "token": "></",
+          "weight": 0.000982519704848528
+        },
+        {
+          "position": 56,
+          "token": "p",
+          "weight": 0.0007100100046955049
+        },
+        {
+          "position": 57,
+          "token": ">",
+          "weight": 0.0015527765499427915
+        },
+        {
+          "position": 58,
+          "token": "'",
+          "weight": 0.004301401786506176
+        }
+      ]
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 879,
+      "text": "      body = statuses[status] + '. Redirecting to ' + address",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 879,
+      "score": 0.027141079306602478,
+      "reason": null,
+      "tokens": [
+        {
+          "position": 62,
+          "token": "body",
+          "weight": 0.0017717232694849372
+        },
+        {
+          "position": 63,
+          "token": "Ġ=",
+          "weight": 0.002286921488121152
+        },
+        {
+          "position": 64,
+          "token": "Ġstat",
+          "weight": 0.0009290719754062593
+        },
+        {
+          "position": 65,
+          "token": "uses",
+          "weight": 0.0008282835478894413
+        },
+        {
+          "position": 66,
+          "token": "[",
+          "weight": 0.0009611900895833969
+        },
+        {
+          "position": 67,
+          "token": "status",
+          "weight": 0.0013865403598174453
+        },
+        {
+          "position": 68,
+          "token": "]",
+          "weight": 0.0014432669850066304
+        },
+        {
+          "position": 69,
+          "token": "Ġ+",
+          "weight": 0.0007986852433532476
+        },
+        {
+          "position": 70,
+          "token": "Ġ'.",
+          "weight": 0.0028507106471806765
+        },
+        {
+          "position": 71,
+          "token": "ĠRed",
+          "weight": 0.0012136725708842278
+        },
+        {
+          "position": 72,
+          "token": "irect",
+          "weight": 0.0020279684104025364
+        },
+        {
+          "position": 73,
+          "token": "ing",
+          "weight": 0.0010386048816144466
+        },
+        {
+          "position": 74,
+          "token": "Ġto",
+          "weight": 0.002274067373946309
+        },
+        {
+          "position": 75,
+          "token": "Ġ'",
+          "weight": 0.0008876696228981018
+        },
+        {
+          "position": 76,
+          "token": "Ġ+",
+          "weight": 0.0016772063681855798
+        },
+        {
+          "position": 77,
+          "token": "Ġaddress",
+          "weight": 0.004765497520565987
+        }
+      ]
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 132,
+      "text": "    chunk = statuses[chunk]",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 132,
+      "score": null,
+      "reason": "ambiguous-token-boundary",
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 337,
+      "text": "  var body = statuses[statusCode] || String(statusCode)",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 337,
+      "score": null,
+      "reason": "ambiguous-token-boundary",
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 23,
+      "text": "var statuses = require('statuses')",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 23,
+      "score": 0.031444795429706573,
+      "reason": null,
+      "tokens": [
+        {
+          "position": 109,
+          "token": "var",
+          "weight": 0.002194315893575549
+        },
+        {
+          "position": 110,
+          "token": "Ġstat",
+          "weight": 0.0016510868445038795
+        },
+        {
+          "position": 111,
+          "token": "uses",
+          "weight": 0.0016213031485676765
+        },
+        {
+          "position": 112,
+          "token": "Ġ=",
+          "weight": 0.004264536779373884
+        },
+        {
+          "position": 113,
+          "token": "Ġrequire",
+          "weight": 0.0029982589185237885
+        },
+        {
+          "position": 114,
+          "token": "('",
+          "weight": 0.006868977565318346
+        },
+        {
+          "position": 115,
+          "token": "stat",
+          "weight": 0.002120570046827197
+        },
+        {
+          "position": 116,
+          "token": "uses",
+          "weight": 0.0015612919814884663
+        },
+        {
+          "position": 117,
+          "token": "')",
+          "weight": 0.008164455182850361
+        }
+      ]
+    }
+  ],
+  "commitId": "034165caeb558560c19a0b3105d913c11999cdd0",
+  "method": "jitfine-git-multilanguage-v1",
+  "checkpointSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+  "languages": [
+    "java",
+    "javascript",
+    "typescript",
+    "python",
+    "c",
+    "cpp",
+    "go"
+  ],
+  "loadedSeconds": 6.439150099999097,
+  "collectSeconds": 0.8808627000034903,
+  "inferenceSeconds": 0.7847684000007575,
+  "torchVersion": "2.14.1+cpu",
+  "device": "cpu",
+  "changedLines": 10,
+  "peakProcessMemoryBytes": 1976070144
+}

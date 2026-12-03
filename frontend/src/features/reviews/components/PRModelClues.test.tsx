@@ -8,7 +8,7 @@ const SYNC = '22222222-2222-4222-8222-222222222222'
 function job(overrides: Record<string, unknown> = {}) { return { syncId: SYNC, repositoryId: PROJECT, repositoryUrl: 'https://github.com/example/project', branch: 'main', since: null, until: null, commitLimit: 500, requestedStrategy: 'generic-model', status: 'completed', stage: 'completed', datasetVersion: 'data-1', runId: null, modelId: 'model-original', requestedModelId: 'model-original', modelStrategy: 'generic-model', degradeReason: null, trainRecords: null, trainPositives: null, createdAt: NOW, updatedAt: NOW, requestId: null, error: null, sourceKind: 'pr', sourceSnapshotId: 'v1', origin: 'automatic', ...overrides } }
 /** 以查询 hook 渲染概览，保留对接口契约与轮询状态的覆盖。 */
 function Clues({ snapshotId }: { snapshotId: string }) {
-  return <PRModelClues analysis={useSnapshotAnalyses(snapshotId)}/>
+  return <PRModelClues analysis={useSnapshotAnalyses(snapshotId)} exportSnapshotId={snapshotId}/>
 }
 afterEach(() => vi.restoreAllMocks())
 it('keeps legacy HEAD scores readable while disclosing their binding limits', async () => {
@@ -28,5 +28,25 @@ it('does not add legacy warnings to new snapshot-model bindings', async () => {
   vi.spyOn(globalThis, 'fetch').mockImplementation(async path => String(path).endsWith('/repository-models') ? response({ models: modelChoices }) : response({ snapshotId: 'v1', analyses: [{ sync: job(), contextValid: true, bindingKind: 'snapshot-model-v1', bindingLimitations: [], scores: [] }] }))
   render(<Clues snapshotId="v1"/>)
   expect(await screen.findByText('尚无分数')).toBeVisible()
+  expect(screen.queryByRole('button', { name: '下载分析' })).not.toBeInTheDocument()
   expect(screen.queryByText('旧版 HEAD 绑定')).not.toBeInTheDocument()
+})
+
+it('uses the displayed analysis and surfaces a renewed access denial', async () => {
+  const path = `/api/v1/pr-snapshots/v1/analyses/${SYNC}/export/report`
+  const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input) === path) return Response.json({
+      error: { code: 'MODEL_FORBIDDEN', message: '该模型未对当前账户开放' },
+    }, { status: 403 })
+    if (String(input).endsWith('/repository-models')) return response({ models: modelChoices })
+    return response({ snapshotId: 'v1', analyses: [
+      { sync: job({ runId: 'saved-run' }), contextValid: true, scores: [{ commitId: 'a'.repeat(40), risk: .4 }] },
+    ] })
+  })
+  const user = userEvent.setup()
+  render(<Clues snapshotId="v1"/>)
+  await user.click(await screen.findByRole('button', { name: '下载分析' }))
+  await user.click(screen.getByRole('menuitem', { name: 'VS Code 报告' }))
+  expect(await screen.findByText(/该模型未对当前账户开放/)).toBeVisible()
+  expect(fetcher).toHaveBeenCalledWith(path, expect.objectContaining({ method: 'GET' }))
 })

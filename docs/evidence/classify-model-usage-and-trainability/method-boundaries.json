@@ -1,0 +1,58 @@
+{
+  "trainingSchemas": [
+    "openstack-six-v1",
+    "kamei14-git-v1",
+    "kamei14-git-v2",
+    "kamei14-benchmark-v1",
+    "kamei14-2013-v1",
+    "kamei14-v1"
+  ],
+  "implementedMethods": [
+    "logistic-regression-l2-v1",
+    "decision-tree-v1",
+    "random-forest-v1",
+    "gaussian-naive-bayes-v1",
+    "gradient-boosting-v1",
+    "mlp-v1",
+    "tabular-resnet-v1",
+    "ft-transformer-v1",
+    "wide-deep-v1"
+  ],
+  "textAndCodeMethods": [
+    {
+      "id": "kamei",
+      "label": "Kamei 提交级基线",
+      "status": "research-baseline",
+      "trainingInput": "带提交标识、时间和标签的数值特征。仓库构建使用 Git v2 的 14 项度量。",
+      "workspaceAccess": "在我的训练中选择兼容的数值模型"
+    },
+    {
+      "id": "deepjit",
+      "label": "DeepJIT",
+      "status": "research-preview",
+      "trainingInput": "提交说明与提交标签。代码版还需要真实新增和删除代码。",
+      "workspaceAccess": "由管理员部署已验证的消息模型包"
+    },
+    {
+      "id": "jitline",
+      "label": "JITLine",
+      "status": "research-preview",
+      "trainingInput": "真实新增代码、14 项提交度量及提交标签。行定位评估另需候选行与行级真值。",
+      "workspaceAccess": "由管理员部署已验证的模型包"
+    },
+    {
+      "id": "jitfine",
+      "label": "JIT-Fine",
+      "status": "research-preview",
+      "trainingInput": "提交说明、真实增删代码、14 项度量与提交标签。行定位评估另需行级真值。",
+      "workspaceAccess": "由管理员部署已验证的模型包"
+    },
+    {
+      "id": "jitsmart",
+      "label": "JIT-Smart",
+      "status": "research-preview",
+      "trainingInput": "提交说明、真实增删代码、14 项度量、提交标签与逐行标签。",
+      "workspaceAccess": "由管理员部署已验证的模型包"
+    }
+  ]
+}

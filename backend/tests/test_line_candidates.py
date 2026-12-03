@@ -150,6 +150,22 @@ def test_case_pack_marks_weak_labels(tmp_path):
     assert "未经人工复核" in pack["note"]
 
 
+def test_unscored_positive_lines_never_count_as_detected():
+    rows = [
+        _row("c1", "a.py", 1, "scored", "positive"),
+        _row("c2", "b.py", 1, "omitted", "positive"),
+        _row("c2", "b.py", 2, "available", "unobserved"),
+    ]
+    scored = {rows[0]["id"]: 0.7, rows[1]["id"]: None, rows[2]["id"]: 0.2}
+    result = line_candidates._commit_metrics(rows, scored, (1.0,), unscored_as_miss=True)
+    assert result["candidates"] == 3 and result["scoredCandidates"] == 2
+    assert result["positives"] == result["commitsWithPositive"] == 2
+    assert result["commitsWithoutScoredPositive"] == 1
+    assert result["positiveRecallAtK"]["positiveRecallAt10"] == 0.5
+    assert result["hitAtK"]["hitAt10"] == result["mrr"] == result["recall@100%"] == 0.5
+    assert result["budget@100%"] == {"lines": 3, "positives": 1, "scoredLinesReviewed": 2}
+
+
 def test_renamed_evidence_is_counted_once(tmp_path):
     """SZZ 同时记录新路径与 oldPath 时，同一证据行只算一次。"""
     repo, add, change, renamed, deleted = _repo(tmp_path)

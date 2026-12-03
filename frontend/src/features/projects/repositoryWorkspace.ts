@@ -18,6 +18,7 @@ import { apiRequest } from '@/lib/apiClient'
 import { queryKeys } from '@/lib/queryKeys'
 import { parseSync, parseSyncCommit, type SyncCommit, type SyncView } from '@/features/projects/repositoryContract'
 import { PROJECTS_CHANGED } from '@/features/projects/projectEvents'
+import { useReviewAccount, type ReviewAccountValue } from '@/features/reviews/reviewAccount'
 
 export interface RepositoryDistribution {
   high: number
@@ -321,10 +322,12 @@ export interface RepositoryListLoad {
   retry: () => void
 }
 
-export function useRepositories(enabled = true): RepositoryListLoad {
+export function useRepositories(enabled = true, session?: Pick<ReviewAccountValue, 'account' | 'generation'>): RepositoryListLoad {
   useRepositoryInvalidation()
+  const context = useReviewAccount()
+  const { account, generation } = session ?? context
   const query = useQuery({
-    queryKey: queryKeys.repositories,
+    queryKey: [...queryKeys.repositories, account, generation],
     enabled,
     queryFn: async ({ signal }) => {
       const items: RepositoryView[] = []
@@ -369,8 +372,9 @@ export interface RepositoryLoad {
 
 export function useRepository(repositoryId: string, viewSyncId?: string): RepositoryLoad {
   useRepositoryInvalidation()
+  const { account, generation } = useReviewAccount()
   const query = useQuery({
-    queryKey: queryKeys.repository(repositoryId, viewSyncId ?? ''),
+    queryKey: [...queryKeys.repository(repositoryId, viewSyncId ?? ''), account, generation],
     enabled: repositoryId !== '',
     queryFn: async ({ signal }) => {
       const repository = parseRepositoryDetail(await apiRequest({ path: `/api/v1/repositories/${encodeURIComponent(repositoryId)}${viewSyncId ? `?viewSyncId=${encodeURIComponent(viewSyncId)}` : ''}`, method: 'GET', signal }))
@@ -408,8 +412,9 @@ export function useRepositoryCommits(
   pinnedSyncId?: string,
 ): RepositoryCommitPage {
   const { search, start, end, sort } = query
+  const { account, generation } = useReviewAccount()
   const page = useQuery({
-    queryKey: ['repository-commits', repositoryId, search, start, end, sort, offset, limit, pinnedSyncId ?? ''],
+    queryKey: ['repository-commits', repositoryId, search, start, end, sort, offset, limit, pinnedSyncId ?? '', account, generation],
     enabled: repositoryId !== '',
     queryFn: async ({ signal }) => {
       const body = record(await apiRequest({ path: repositoryCommitsPath(repositoryId, { search, start, end, sort }, offset, limit, pinnedSyncId), method: 'GET', signal }))

@@ -138,6 +138,19 @@ export async function apiDownload(path: string, signal?: AbortSignal): Promise<{
   return { blob: await response.blob(), filename: downloadName(response) }
 }
 
+export async function saveDownload(path: string, signal?: AbortSignal): Promise<void> {
+  const { blob, filename } = await apiDownload(path, signal)
+  if (signal?.aborted) return
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 export interface SyncForm {
   modelId?: string
   algorithm?: string

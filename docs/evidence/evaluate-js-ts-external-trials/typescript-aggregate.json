@@ -1,0 +1,54 @@
+{
+  "protocolSha256": "23cf7c22a623ec512733c64ebf767f41715e9a30b66491008b3a718db667084d",
+  "language": "typescript",
+  "repositories": {
+    "got": {
+      "reportSha256": "1f9c545141176bb6d1902c25a0cec085ea03af11b18be96ff06771b96ebf0ab5",
+      "sampleGates": {
+        "observationComplete": true,
+        "commitPositives": true,
+        "linePositiveCommits": true,
+        "candidateLines": false
+      },
+      "completedMethods": [
+        "deepjit-25-message-multilanguage-v1",
+        "deepjit-message-multilanguage-v1",
+        "jitfine-git-multilanguage-v1",
+        "jitline-multilanguage-trial-v1",
+        "jitsmart-git-multilanguage-v1"
+      ]
+    },
+    "react-hook-form": {
+      "reportSha256": "b80dc379f6f539a6bb29a88532c273b2b23ae7b3a730207b093fc9dd582bd95f",
+      "sampleGates": {
+        "observationComplete": false,
+        "commitPositives": true,
+        "linePositiveCommits": true,
+        "candidateLines": true
+      },
+      "completedMethods": [
+        "deepjit-25-message-multilanguage-v1",
+        "deepjit-message-multilanguage-v1",
+        "jitfine-git-multilanguage-v1",
+        "jitline-multilanguage-trial-v1",
+        "jitsmart-git-multilanguage-v1"
+      ]
+    }
+  },
+  "missingRepositories": [],
+  "repositorySampleGates": {
+    "commit": {
+      "qualifying": [
+        "got"
+      ],
+      "minimum": 2,
+      "passed": false
+    },
+    "line": {
+      "qualifying": [],
+      "minimum": 2,
+      "passed": false
+    }
+  },
+  "releaseEligible": false
+}

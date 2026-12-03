@@ -22,11 +22,19 @@ export function repositoryModelStatus(model: {
   state: string
   enabled: boolean
   featureSchemaVersion: string | null | undefined
+  repositoryPredictionSupported?: boolean
+  prPredictionSupported?: boolean
 }): RepositoryModelStatus {
   if (model.state !== 'ready') return { supported: false, label: '模型未就绪', reason: '模型产物尚未通过校验。' }
   if (!model.enabled) return { supported: false, label: '已停用', reason: '模型已停用，不能用于新分析。' }
-  const reason = repositorySchemaReason(model.featureSchemaVersion)
+  const reason = model.repositoryPredictionSupported === true ? null : repositorySchemaReason(model.featureSchemaVersion)
+  if (model.prPredictionSupported && model.repositoryPredictionSupported === false) {
+    return { supported: true, label: '仅用于 PR 分析', reason: null }
+  }
+  if (model.repositoryPredictionSupported === false && !reason) {
+    return { supported: false, label: '不可用于仓库分析', reason: null }
+  }
   return reason
     ? { supported: false, label: '不可用于仓库分析', reason }
-    : { supported: true, label: '可用于仓库分析', reason: null }
+    : { supported: true, label: model.prPredictionSupported ? '可用于分支和 PR' : '可用于仓库分析', reason: null }
 }

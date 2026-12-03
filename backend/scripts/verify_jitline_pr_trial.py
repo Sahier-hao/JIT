@@ -26,15 +26,18 @@ def main():
     parser.add_argument('--work', type=Path, required=True)
     parser.add_argument('--artifact-root', type=Path, required=True)
     parser.add_argument('--manifest-sha256', required=True)
+    parser.add_argument('--key', default='jitline-java-trial-v1')
+    parser.add_argument('--suffix', default='.java')
+    parser.add_argument('--cache-dir', type=Path)
     args = parser.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     database = work / 'catalog.sqlite3'
-    os.environ['JIT_REPO_CACHE_DIR'] = str(work / 'git')
+    os.environ['JIT_REPO_CACHE_DIR'] = str((args.cache_dir or work / 'git').resolve())
     storage = CatalogStorage(database)
     storage.initialize()
     catalog = ModelCatalog(storage, args.artifact_root)
-    registration = catalog.register_jitline('jitline-java-trial-v1', args.manifest_sha256)
+    registration = catalog.register_jitline(args.key, args.manifest_sha256)
     model_id = registration['model']['modelId']
     options = dict(database=database, artifact_root=args.artifact_root.resolve())
     accounts = {name: secrets.token_urlsafe(18) for name in ('reviewer-a', 'reviewer-b')}
@@ -67,11 +70,13 @@ def main():
             time.sleep(2)
         assert analysis['contextValid'] and analysis['hasModelEvidence'], analysis
         elapsed = time.monotonic() - started
-        file = next(item['path'] for item in source['files'] if '/src/main/' in '/' + item['path'] and item['path'].endswith('.java'))
+        file = next(item['path'] for item in source['files'] if item['path'].endswith(args.suffix))
         evidence_url = f'{by_snapshot}/line-evidence'
         params = {'path': file, 'syncId': first['syncId']}
         evidence = read(client.get(evidence_url, params=params))
-        mapped = [line for commit in evidence['commits'] for line in commit['lines'] if line['headLine'] is not None]
+        mapped = [line for commit in evidence['commits'] for line in commit['lines']
+                  if line['headLine'] is not None and line['score'] is not None]
+        assert mapped, '文件没有可定位且带行分的候选行'
         line = max(mapped, key=lambda row: row['score'])
         context = read(client.get(f'{by_snapshot}/context', params={'path': file, 'side': 'head'}))
         assert context['content'].splitlines()[line['headLine'] - 1] == line['text']
@@ -88,7 +93,8 @@ def main():
         assert read(restarted.get(evidence_url, params=params)) == evidence
         reopen_time = time.monotonic() - reopen
     result = {'pr': args.url, 'snapshotId': snapshot_id, 'baseSha': source['baseSha'], 'headSha': source['headSha'],
-              'syncId': first['syncId'], 'model': evidence['model'], 'manifestSha256': args.manifest_sha256,
+              'syncId': first['syncId'], 'key': args.key, 'suffix': args.suffix,
+              'model': evidence['model'], 'manifestSha256': args.manifest_sha256,
               'scores': analysis['scores'], 'file': file, 'verifiedLine': line, 'fileMappedLines': len(mapped),
               'firstRunSeconds': round(elapsed, 2), 'restoredReopenSeconds': round(reopen_time, 3),
               'deniedUnsharedModel': True, 'reusedSync': True, 'reopenedAfterDisableAndRestore': True}

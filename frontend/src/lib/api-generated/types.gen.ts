@@ -40,6 +40,8 @@ export type MultilanguageMethodCapability = {
     lineLanguages: Array<MultilanguageId>;
     status: 'research-baseline' | 'author-input-only' | 'research-preview';
     reason: string;
+    trainingInput: string;
+    workspaceAccess: string;
 };
 
 export type MultilanguageCapabilities = {
@@ -614,11 +616,11 @@ export type PrModelEvidence = {
         releaseState: 'trial';
     };
     explanation: {
-        kind: 'lime-token-contribution';
-        seed: number;
-        samples: number;
-        backgroundRows: number;
-        aggregation: string;
+        kind: 'lime-token-contribution' | 'cls-attention' | 'line-classifier-score' | 'commit-message';
+        seed?: number;
+        samples?: number;
+        backgroundRows?: number;
+        aggregation?: string;
     };
     commits: Array<{
         commitId: string;
@@ -630,7 +632,10 @@ export type PrModelEvidence = {
             text: string;
             revision: string;
             headLine: number | null;
-            score: number;
+            headPath?: string;
+            mappingReason?: 'rewritten' | 'absent-from-snapshot';
+            score: number | null;
+            reason?: string | null;
             tokens: Array<{
                 position: number;
                 token: string;
@@ -954,7 +959,23 @@ export type ModelChoiceList = {
         prPredictionSupported?: boolean;
         mine: boolean;
         shared: boolean;
+        usage: ModelUsage;
+        interface: ModelInterface;
     }>;
+};
+
+export type ModelUsage = {
+    kind: 'trainable' | 'import-only' | 'admin-preinstalled';
+    label: string;
+    trainable: boolean;
+    reason: string | null;
+};
+
+export type ModelInterface = {
+    input: string | null;
+    languages: Array<MultilanguageId> | null;
+    tasks: Array<string>;
+    explanationKind: string | null;
 };
 
 export type ModelRegistration = {
@@ -1976,6 +1997,12 @@ export type ExperimentRun = {
     limitations: Array<string>;
 };
 
+export type PrTrialInputSchema = {
+    version: string;
+    jsonPredictionSupported: false;
+    input: 'commit-message' | 'pinned-git-commit';
+};
+
 export type ModelInfo = {
     /**
      * 当前分支与 PR 打分是否支持该特征 schema
@@ -1995,7 +2022,11 @@ export type ModelInfo = {
     artifactDatasetVersion: string;
     artifactModelId: string;
     method: string;
-    featureSchema: FeatureSchema;
+    featureSchema: FeatureSchema | PrTrialInputSchema;
+    releaseState?: 'trial';
+    explanationKind?: string;
+    languages?: Array<string>;
+    tasks?: Array<string>;
     jsonPredictionSupported: boolean;
     trainingEnvironment: {
         [key: string]: unknown;
@@ -2074,8 +2105,15 @@ export type ModelCard = {
         [key: string]: unknown;
     };
     compatibility?: {
-        [key: string]: unknown;
+        repositoryPredictionSupported?: boolean;
+        prPredictionSupported?: boolean;
     };
+    input?: 'commit-message' | 'pinned-git-commit';
+    languages?: Array<MultilanguageId>;
+    tasks?: Array<string>;
+    explanationKind?: string;
+    usage: ModelUsage;
+    interface: ModelInterface;
 };
 
 export type ModelReleaseResponse = {
@@ -2109,7 +2147,15 @@ export type ModelDetail = {
     artifactDatasetVersion: string;
     artifactModelId: string;
     method: string;
-    featureSchema: FeatureSchema;
+    featureSchema: FeatureSchema | PrTrialInputSchema;
+    releaseState?: 'trial';
+    explanationKind?: string;
+    languages?: Array<string>;
+    tasks?: Array<string>;
+    explanation?: {
+        [key: string]: unknown;
+    };
+    manifestSha256?: Hash;
     jsonPredictionSupported: boolean;
     trainingEnvironment: {
         [key: string]: unknown;
@@ -2138,7 +2184,7 @@ export type ModelDetail = {
         [key: string]: unknown;
     };
     trainingSeconds: number | null;
-    threshold: number;
+    threshold: number | null;
     metricSet: string | null;
     split: {
         [key: string]: unknown;
@@ -3640,11 +3686,15 @@ export type AnalyzeRepositoryPullRequestsData = {
 
 export type AnalyzeRepositoryPullRequestsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3719,6 +3769,10 @@ export type GetRepositoryPullRequestBatchData = {
 
 export type GetRepositoryPullRequestBatchErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -3752,11 +3806,15 @@ export type RetryRepositoryPullRequestBatchData = {
 
 export type RetryRepositoryPullRequestBatchErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3792,11 +3850,15 @@ export type CancelRepositoryPullRequestBatchData = {
 
 export type CancelRepositoryPullRequestBatchErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3832,9 +3894,17 @@ export type AnalyzeRepositoryPullRequestData = {
 
 export type AnalyzeRepositoryPullRequestErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
+    /**
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     */
+    409: SharedError;
     /**
      * 输入、hash、schema或数值不合法。
      */
@@ -3867,6 +3937,10 @@ export type GetProjectPrTrackingData = {
 
 export type GetProjectPrTrackingErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
@@ -3898,11 +3972,15 @@ export type ConfigureProjectPrTrackingData = {
 
 export type ConfigureProjectPrTrackingErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -3944,6 +4022,10 @@ export type CheckProjectPullRequestsData = {
 };
 
 export type CheckProjectPullRequestsErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
@@ -4007,11 +4089,15 @@ export type CreateProjectTrendViewData = {
 
 export type CreateProjectTrendViewErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -4051,11 +4137,15 @@ export type GetProjectTrendViewData = {
 
 export type GetProjectTrendViewErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -4092,11 +4182,15 @@ export type ListProjectTrendCommitsData = {
 
 export type ListProjectTrendCommitsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
     /**
-     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+     * TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
      */
     409: SharedError;
     /**
@@ -4530,6 +4624,51 @@ export type GetPrLineEvidenceResponses = {
 
 export type GetPrLineEvidenceResponse = GetPrLineEvidenceResponses[keyof GetPrLineEvidenceResponses];
 
+export type ExportPrAnalysisData = {
+    body?: never;
+    path: {
+        snapshotId: Uuid;
+        syncId: Uuid;
+        kind: 'bundle' | 'report';
+    };
+    query?: never;
+    url: '/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}';
+};
+
+export type ExportPrAnalysisErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
+     * 固定快照或分析不存在
+     */
+    404: SharedError;
+    /**
+     * 分析未成功完成或身份不匹配
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ExportPrAnalysisError = ExportPrAnalysisErrors[keyof ExportPrAnalysisErrors];
+
+export type ExportPrAnalysisResponses = {
+    /**
+     * JSON 附件
+     */
+    200: Blob | File;
+};
+
+export type ExportPrAnalysisResponse = ExportPrAnalysisResponses[keyof ExportPrAnalysisResponses];
+
 export type GetPrModelCluesData = {
     body?: never;
     path: {
@@ -4593,6 +4732,10 @@ export type CreatePrModelCluesData = {
 };
 
 export type CreatePrModelCluesErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 公开来源或保存版本不存在
      */
@@ -6196,6 +6339,10 @@ export type CreateRepositorySyncData = {
 
 export type CreateRepositorySyncErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 输入、hash、schema或数值不合法。
      */
     422: SharedError;
@@ -6235,6 +6382,10 @@ export type GetRepositorySyncData = {
 
 export type GetRepositorySyncErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6265,6 +6416,10 @@ export type CancelRepositorySyncData = {
 };
 
 export type CancelRepositorySyncErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6308,6 +6463,10 @@ export type ListRepositorySyncCommitsData = {
 
 export type ListRepositorySyncCommitsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6343,6 +6502,10 @@ export type GetRepositorySyncCommitData = {
 };
 
 export type GetRepositorySyncCommitErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6593,6 +6756,10 @@ export type GetRepositoryData = {
 
 export type GetRepositoryErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
@@ -6642,6 +6809,10 @@ export type ListRepositoryCommitsData = {
 
 export type ListRepositoryCommitsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
     404: SharedError;
@@ -6687,6 +6858,10 @@ export type GetRepositoryCommitData = {
 
 export type GetRepositoryCommitErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6725,6 +6900,10 @@ export type GetRepositoryCommitLineEvidenceData = {
 };
 
 export type GetRepositoryCommitLineEvidenceErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6770,6 +6949,10 @@ export type GetRepositoryExplanationData = {
 };
 
 export type GetRepositoryExplanationErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6820,6 +7003,10 @@ export type GenerateRepositoryExplanationData = {
 
 export type GenerateRepositoryExplanationErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6862,6 +7049,10 @@ export type ListRepositoryExplanationsData = {
 
 export type ListRepositoryExplanationsErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6903,6 +7094,10 @@ export type ListRepositoryExplanationMethodsData = {
 };
 
 export type ListRepositoryExplanationMethodsErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 资源标识不存在。
      */
@@ -6949,6 +7144,10 @@ export type CompareSavedRepositoryAnalysesData = {
 
 export type CompareSavedRepositoryAnalysesErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -6992,6 +7191,10 @@ export type GetRepositorySummaryData = {
 };
 
 export type GetRepositorySummaryErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
     /**
      * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
      */
@@ -7288,6 +7491,10 @@ export type GetPublicModelCardData = {
 
 export type GetPublicModelCardErrors = {
     /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
      * 资源标识不存在。
      */
     404: SharedError;
@@ -7301,7 +7508,7 @@ export type GetPublicModelCardError = GetPublicModelCardErrors[keyof GetPublicMo
 
 export type GetPublicModelCardResponses = {
     /**
-     * 模型身份、数据规模、三档诊断、限制和审查收益；不可用时给出原因。
+     * 模型身份、分析兼容性与限制。研究试用模型提供输入、语言和输出声明，数值模型提供数据规模、分区诊断和审查收益。
      */
     200: ModelCard;
 };
