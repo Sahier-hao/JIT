@@ -21,6 +21,23 @@ const gapLabels: Record<string, string> = {
   'no-token-contribution': '无词元贡献',
 }
 
+const skipLabels: Record<string, string> = {
+  'unsupported-language': '模型未声明此语言',
+  'generated-or-skipped-path': '测试、文档或生成路径',
+  binary: '二进制文件',
+  'merge-commit': '合并提交',
+  'no-added-code': '没有新增代码',
+  'header-language-ambiguous': 'C/C++ 头文件无法判定',
+  'header-language-unknown': 'C/C++ 头文件缺少语言提示',
+}
+
+const hintLabels: Record<string, string> = {
+  'source-extension': '按本次改动的源文件后缀判定',
+  'model-declared-language': '按模型声明的唯一 C/C++ 语言判定',
+  'ambiguous-source-extensions': '同时出现 C 与 C++ 源文件，头文件不猜测',
+  'no-source-hint': '没有 C/C++ 源文件可判定',
+}
+
 function lineNumber(value: unknown): number {
   const line = finiteNumber(value)
   if (!Number.isSafeInteger(line) || line < 1) contractFailed('模型证据的 Git 行号无效')
@@ -39,8 +56,12 @@ async function readEvidence(source: PRSnapshot, path: string, runId: string, com
   const explanation = record(body.explanation)
   const kind = text(explanation.kind)
   if (!Object.hasOwn(explanationLabels, kind)) contractFailed('模型解释类型无法识别')
+  const headerHintState = typeof body.headerHintState === 'string' ? body.headerHintState : null
+  const headerHint = typeof body.headerHint === 'string' ? body.headerHint : null
   return {
     kind: kind as keyof typeof explanationLabels,
+    headerHint,
+    headerHintState,
     model: { id: text(model.modelId), name: text(model.name), sha256: hexDigest(model.sha256) },
     commits: recordList(body.commits).map(commit => {
       const sha = text(commit.commitId)
@@ -53,6 +74,10 @@ async function readEvidence(source: PRSnapshot, path: string, runId: string, com
           candidates: typeof coverage.candidates === 'number' ? coverage.candidates : null,
           truncated: typeof coverage.lineTruncations === 'number' ? coverage.lineTruncations : null,
         } : null,
+        skipped: recordList(commit.skippedFiles).map(item => ({
+          path: text(item.path),
+          reason: text(item.reason),
+        })),
         lines: recordList(commit.lines).map(row => {
           const side = text(row.side)
           if (side !== 'head' && side !== 'base') contractFailed('模型证据的代码侧无效')
@@ -100,12 +125,23 @@ export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLoca
       <div className="text-xs text-foreground-3"><b className="text-foreground">{value.model.name}</b> · {explanationLabels[value.kind]}<br/>
         <code title={value.model.sha256}>{value.model.sha256.slice(0, 12)}</code> · 运行 <code title={runId}>{runId.slice(0, 8)}</code>
       </div>
+      {value.headerHintState && value.headerHintState !== 'no-source-hint' ? <p className="text-xs text-foreground-3">
+        C/C++ 头文件：{value.headerHint ? `${value.headerHint.toUpperCase()} · ` : ''}{hintLabels[value.headerHintState] ?? value.headerHintState}
+      </p> : null}
       {value.kind === 'commit-message' ? <p className="text-xs text-foreground-3">该版本读取提交说明，提供提交分。</p> : null}
       {value.kind !== 'commit-message' && !value.commits.length ? <p className="text-xs text-foreground-3">这次运行未覆盖当前文件或提交。</p> : null}
       {value.kind !== 'commit-message' && value.commits.map(commit => <section key={commit.sha}>
         <h3 className="mb-1 text-xs font-medium"><code>{commit.sha.slice(0, 12)}</code> · {commit.lines.filter(line => line.mapped !== null).length}/{commit.lines.length} 行可定位</h3>
         {commit.coverage?.covered != null && commit.coverage.candidates != null ? <p className="text-xs text-foreground-3">提交覆盖 {commit.coverage.covered}/{commit.coverage.candidates} 行</p> : null}
         {commit.coverage?.truncated ? <p className="text-xs text-foreground-3">提交中 {commit.coverage.truncated} 行超出模型输入上限</p> : null}
+        {commit.skipped.length ? <details className="mb-2 text-xs text-foreground-3">
+          <summary className="cursor-pointer">未纳入文件 {commit.skipped.length}</summary>
+          <ul className="mt-1 grid gap-0.5">
+            {commit.skipped.map(item => <li key={`${item.path}:${item.reason}`} className="break-all">
+              <code>{item.path}</code> · {skipLabels[item.reason] ?? item.reason}
+            </li>)}
+          </ul>
+        </details> : null}
         <ol className="max-h-96 divide-y divide-border-soft overflow-auto">
           {commit.lines.map((line, index) => <li key={`${line.side}:${line.path}:${line.line}`} className="py-2 text-xs">
             <details>

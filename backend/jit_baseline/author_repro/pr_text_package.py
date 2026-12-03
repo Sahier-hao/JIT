@@ -32,7 +32,10 @@ MODEL_VERSIONS = {
     'deepjit-25-message-multilanguage-v1': ('deepjit', 'DeepJIT · 25 epoch 消息跨语言试用', '59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b'),
     'jitfine-git-multilanguage-v1': ('jitfine', 'JIT-Fine · 跨语言试用', '96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e'),
     'jitsmart-git-multilanguage-v1': ('jitsmart', 'JIT-Smart · 跨语言试用', '84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d'),
+    'deepjit-message-user-v1': ('deepjit', 'DeepJIT · 我的训练消息版', None),
 }
+USER_DEEPJIT = 'deepjit-message-user-v1'
+USER_FORMATS = (USER_DEEPJIT,)
 INPUT_SCHEMAS = {
     'deepjit-author-message-v1': 'deepjit-message-java-v1',
     'deepjit-25-message-v1': 'deepjit-message-java-v1',
@@ -42,6 +45,7 @@ INPUT_SCHEMAS = {
     'deepjit-25-message-multilanguage-v1': 'deepjit-message-multilanguage-v1',
     'jitfine-git-multilanguage-v1': 'jitfine-git-multilanguage-v1',
     'jitsmart-git-multilanguage-v1': 'jitsmart-git-multilanguage-v1',
+    'deepjit-message-user-v1': 'deepjit-message-multilanguage-v1',
 }
 MULTILANGUAGE_FORMATS = (
     'deepjit-message-multilanguage-v1', 'deepjit-25-message-multilanguage-v1',
@@ -138,6 +142,8 @@ def _versions(method):
 
 def prepare(model_version, source, target):
     method, _, expected = MODEL_VERSIONS[model_version]
+    if expected is None:
+        raise BaselineError('INPUT_INVALID', '用户训练格式由训练任务生成，不能从预置权重准备')
     if digest(source) != expected:
         raise BaselineError('INTEGRITY_ERROR', '研究权重与试用版本不一致')
     target.mkdir(parents=True, exist_ok=False)
@@ -177,19 +183,30 @@ def load(directory, manifest_sha256):
         method, _, expected = MODEL_VERSIONS[manifest['format']]
         names = {CHECKPOINT, 'dictionary.json'} if method == 'deepjit' else {CHECKPOINT, *TOKENIZER_FILES, 'scaler.json'}
         if (manifest['inputSchema'] != INPUT_SCHEMAS[manifest['format']] or manifest['explanation'] != EXPLANATIONS[method]
-                or set(manifest['files']) != names or manifest['files'][CHECKPOINT] != expected):
+                or set(manifest['files']) != names
+                or expected is not None and manifest['files'][CHECKPOINT] != expected):
             raise BaselineError('ARTIFACT_INVALID', '研究试用模型契约不一致')
+        declared = manifest['format'] in (*MULTILANGUAGE_FORMATS, *USER_FORMATS)
         languages = manifest.get('languages')
-        if ((languages is not None) != (manifest['format'] in MULTILANGUAGE_FORMATS)
+        if ((languages is not None) != declared
                 or languages is not None and (
                     not isinstance(languages, list) or not languages or len(languages) != len(set(languages))
                     or not set(languages).issubset(SUPPORTED_LANGUAGES))):
             raise BaselineError('ARTIFACT_INVALID', '研究试用模型声明的语言范围无效')
+        if manifest['format'] in USER_FORMATS:
+            sources = (manifest.get('dataset') or {}).get('sources')
+            if (not isinstance(sources, dict) or set(sources) != set(languages)
+                    or any(not isinstance(source, dict) or source.get('trainPositives', 0) < 1
+                           for source in sources.values())):
+                raise BaselineError('ARTIFACT_INVALID', '用户训练模型的来源与语言声明不匹配')
         if manifest['dependencies'] != _versions(method):
             raise BaselineError('MODEL_NOT_READY', '研究试用模型与当前依赖不兼容')
         weights = (directory / CHECKPOINT).read_bytes()
-        if hashlib.sha256(weights).hexdigest() != expected:
+        weight_sha256 = hashlib.sha256(weights).hexdigest()
+        if expected is not None and weight_sha256 != expected:
             raise BaselineError('INTEGRITY_ERROR', '研究试用权重摘要不一致')
+        if weight_sha256 != manifest['files'][CHECKPOINT]:
+            raise BaselineError('INTEGRITY_ERROR', '研究试用权重摘要与清单不一致')
         for name in names - {CHECKPOINT}:
             file = directory / name
             if file.is_symlink() or digest(file) != manifest['files'][name]:

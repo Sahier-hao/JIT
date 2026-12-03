@@ -41,8 +41,11 @@ export interface MethodChoice {
   guide: MethodGuide
   params: MethodParam[]
 }
-export async function trainingMethods(schema?: string, signal?: AbortSignal): Promise<{ schema: string; methods: MethodChoice[] }> {
-  const query = schema ? `?schema=${encodeURIComponent(schema)}` : ''
+export async function trainingMethods(schema?: string, signal?: AbortSignal, datasetVersion?: string): Promise<{ schema: string; methods: MethodChoice[] }> {
+  const params = new URLSearchParams()
+  if (schema) params.set('schema', schema)
+  if (datasetVersion) params.set('datasetVersion', datasetVersion)
+  const query = params.size ? `?${params}` : ''
   const body = record(await apiRequest({ path: `/api/v1/training-methods${query}`, method: 'GET', signal }))
   return {
     schema: text(body.schema),

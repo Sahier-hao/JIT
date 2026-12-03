@@ -1,0 +1,39 @@
+{
+  "modelVisibleAfterRestart": true,
+  "oldEvidence": {
+    "syncId": "2d7831be-a282-49db-90ba-f680a4760345",
+    "lines": 215,
+    "scored": 120,
+    "headSha": "028160e49f9d07f0244bcb149f74fd1946950941"
+  },
+  "oldReport": {
+    "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+    "risk": 0.32,
+    "contentSha256": "d79a572e2ec113301e9583173dc3aa4fc3cbb3599b56d58ddaa4e2394369005c"
+  },
+  "newPr": {
+    "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+    "syncId": "039a6240-cfe3-4e51-86d8-e2a37fa10a89",
+    "status": "completed",
+    "error": null,
+    "scores": [
+      {
+        "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "risk": 0.043333333333333335,
+        "files": [
+          "docs/errors/validation_errors.md",
+          "pydantic-core/python/pydantic_core/core_schema.py",
+          "pydantic-core/src/errors/types.rs",
+          "pydantic-core/src/validators/date.rs",
+          "pydantic-core/tests/test_errors.py",
+          "tests/types/test_date.py"
+        ],
+        "addedLines": 88,
+        "deletedLines": 5,
+        "fileCount": 6
+      }
+    ],
+    "lines": 1,
+    "scored": 0
+  }
+}

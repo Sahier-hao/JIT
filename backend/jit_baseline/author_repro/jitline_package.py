@@ -20,9 +20,11 @@ from .catalog import digest, verify_material
 METHOD = "jitline-java-trial-v1"
 INPUT_SCHEMA = "jitline-git-java-v1"
 LOCAL_METHOD = "jitline-multilanguage-trial-v1"
+USER_METHOD = "jitline-user-v1"
 LOCAL_SCHEMA = "jitline-git-multilanguage-v1"
-SCHEMAS = {METHOD: INPUT_SCHEMA, LOCAL_METHOD: LOCAL_SCHEMA}
+SCHEMAS = {METHOD: INPUT_SCHEMA, LOCAL_METHOD: LOCAL_SCHEMA, USER_METHOD: LOCAL_SCHEMA}
 NAME = "JITLine · Java 试用"
+USER_NAME = "JITLine · 我的训练"
 MANIFEST = "jitline-package.json"
 WEIGHTS = "model.joblib"
 BACKGROUND = "lime-background.npz"
@@ -119,7 +121,7 @@ def load(directory, manifest_sha256):
                 or set(manifest["files"]) != {WEIGHTS, BACKGROUND}
                 or (method == METHOD and manifest["files"][WEIGHTS] != SOURCE_WEIGHT_SHA256)):
             raise BaselineError("ARTIFACT_INVALID", "JITLine 产物契约不匹配")
-        if method == LOCAL_METHOD:
+        if method in (LOCAL_METHOD, USER_METHOD):
             from ..multilang_languages import SUPPORTED_LANGUAGES
 
             languages = manifest['languages']
@@ -148,7 +150,7 @@ def load(directory, manifest_sha256):
 
 def predict(bundle, commits):
     vectorizer, model, names, background, manifest = bundle
-    local = manifest['format'] == LOCAL_METHOD
+    local = manifest['format'] in (LOCAL_METHOD, USER_METHOD)
     matrix = jitline.input_matrix(vectorizer, commits)
     if not np.isfinite(matrix.data).all():
         raise BaselineError("INPUT_INVALID", "JITLine 输入包含非有限数值")

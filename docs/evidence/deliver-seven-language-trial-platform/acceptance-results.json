@@ -1,0 +1,2432 @@
+[
+  {
+    "language": "java",
+    "pr": "https://github.com/apache/commons-lang/pull/1901",
+    "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+    "snapshotSeconds": 17.99,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "java",
+        "method": "deepjit-25-message-v1",
+        "modelId": "6151816e-75e5-5e66-9194-bfe72759d666",
+        "modelName": "DeepJIT · 本地 25 epoch 消息版",
+        "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+        "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+        "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+        "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "snapshotSeconds": 17.99,
+        "syncId": "5c46c08a-84cc-4d7d-b0b4-f78807e5726a",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+            "risk": 0.22368599474430084,
+            "files": [
+              "src/changes/changes.xml",
+              "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+              "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+              "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+            ],
+            "addedLines": 698,
+            "deletedLines": 0,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "6151816e-75e5-5e66-9194-bfe72759d666",
+        "resolvedModelId": "6151816e-75e5-5e66-9194-bfe72759d666",
+        "runId": "b111b726-a7b5-54bc-836e-1c4b46f52686",
+        "seconds": 20.6,
+        "manifestSha256": "4001dea7c5e7823af7a3cf8175c813ad854347713401a108f2669533cb43efee",
+        "evidenceModelId": "6151816e-75e5-5e66-9194-bfe72759d666",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "java",
+        "method": "deepjit-author-message-v1",
+        "modelId": "cbf15635-d394-5363-bb80-6f68eb575400",
+        "modelName": "DeepJIT · 作者消息版",
+        "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+        "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+        "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+        "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "snapshotSeconds": 17.99,
+        "syncId": "1eef951e-ee99-4f3f-a3ec-82703e382244",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+            "risk": 0.03108271025121212,
+            "files": [
+              "src/changes/changes.xml",
+              "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+              "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+              "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+            ],
+            "addedLines": 698,
+            "deletedLines": 0,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "cbf15635-d394-5363-bb80-6f68eb575400",
+        "resolvedModelId": "cbf15635-d394-5363-bb80-6f68eb575400",
+        "runId": "e5530333-02a1-5a49-b250-7e7ea92104d8",
+        "seconds": 16.91,
+        "manifestSha256": "985f6087618677629598cc1c1e15f2adb92463df66d52c7ef25461c074d97144",
+        "evidenceModelId": "cbf15635-d394-5363-bb80-6f68eb575400",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "java",
+        "method": "jitfine-aligned-trial-v1",
+        "modelId": "cce21780-c5f8-57f3-9e39-78b1dd91cb0a",
+        "modelName": "JIT-Fine · Java 试用",
+        "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+        "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+        "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+        "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "snapshotSeconds": 17.99,
+        "syncId": "c20b565f-127b-4bd6-abe8-0cc667a373b1",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+            "risk": 0.5748426914215088,
+            "files": [
+              "src/changes/changes.xml",
+              "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+              "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+              "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+            ],
+            "addedLines": 698,
+            "deletedLines": 0,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "cce21780-c5f8-57f3-9e39-78b1dd91cb0a",
+        "resolvedModelId": "cce21780-c5f8-57f3-9e39-78b1dd91cb0a",
+        "runId": "f91c23cf-6e2d-5799-a3c5-44eb548be3ca",
+        "seconds": 17.8,
+        "manifestSha256": "e2a69b20a3e8149ae324b1dd7c7f41622c0dd778f740b97a5e2726adc8a745d0",
+        "evidenceModelId": "cce21780-c5f8-57f3-9e39-78b1dd91cb0a",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 164,
+        "scoredLines": 21,
+        "mappedLines": 164,
+        "skippedFiles": []
+      },
+      {
+        "language": "java",
+        "method": "jitline-java-trial-v1",
+        "modelId": "464155e2-9c9a-5d62-bff9-443f3482374b",
+        "modelName": "JITLine · Java 试用",
+        "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+        "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+        "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+        "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "snapshotSeconds": 17.99,
+        "syncId": "76550c8d-8e1f-4c28-8b11-e2d41fdadcda",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+            "risk": 0.49333333333333335,
+            "files": [
+              "src/changes/changes.xml",
+              "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+              "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+              "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+            ],
+            "addedLines": 698,
+            "deletedLines": 0,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "464155e2-9c9a-5d62-bff9-443f3482374b",
+        "resolvedModelId": "464155e2-9c9a-5d62-bff9-443f3482374b",
+        "runId": "4131174f-2917-5cda-a29c-f6a0d52201a1",
+        "seconds": 11.76,
+        "manifestSha256": "d351e43f730a2fecb42a77f3500afcd7528e1b89e39d00092395a2625d25b704",
+        "evidenceModelId": "464155e2-9c9a-5d62-bff9-443f3482374b",
+        "evidenceModelSha256": "b24ffbddf0f560be64c66676638c9635c187c45d24e2297ed8787935cd9194af",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 181,
+        "scoredLines": 181,
+        "mappedLines": 181,
+        "skippedFiles": []
+      },
+      {
+        "language": "java",
+        "method": "jitsmart-aligned-trial-v1",
+        "modelId": "7a715097-eba7-5f1e-a14d-22418c9e1e17",
+        "modelName": "JIT-Smart · Java 试用",
+        "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+        "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+        "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+        "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "snapshotSeconds": 17.99,
+        "syncId": "4cda48f2-ef71-4d40-8cb3-7f386260387d",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+            "risk": 0.5769226551055908,
+            "files": [
+              "src/changes/changes.xml",
+              "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+              "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+              "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+            ],
+            "addedLines": 698,
+            "deletedLines": 0,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "7a715097-eba7-5f1e-a14d-22418c9e1e17",
+        "resolvedModelId": "7a715097-eba7-5f1e-a14d-22418c9e1e17",
+        "runId": "c206829d-17cf-51c2-9b40-6bd983c56f2a",
+        "seconds": 18.0,
+        "manifestSha256": "1f762c404d2421d178809cda6848f8088683383680d1ed171c4bf9241da41012",
+        "evidenceModelId": "7a715097-eba7-5f1e-a14d-22418c9e1e17",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 181,
+        "scoredLines": 181,
+        "mappedLines": 181,
+        "skippedFiles": []
+      },
+      {
+        "language": "java",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+        "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+        "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+        "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "snapshotSeconds": 17.99,
+        "syncId": "0becd79d-acec-43b6-89d7-5900e40df05f",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+            "risk": 0.3998498499668851,
+            "files": [
+              "src/changes/changes.xml",
+              "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+              "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+              "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+              "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+            ],
+            "addedLines": 698,
+            "deletedLines": 0,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 8.64,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "language": "javascript",
+    "pr": "https://github.com/expressjs/body-parser/pull/789",
+    "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+    "snapshotSeconds": 13.02,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "javascript",
+        "method": "deepjit-25-message-multilanguage-v1",
+        "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "modelName": "DeepJIT · 25 epoch 消息跨语言试用",
+        "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+        "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+        "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+        "file": "lib/read.js",
+        "snapshotSeconds": 13.02,
+        "syncId": "503280c2-1d05-45b7-ab93-e62eb1bc1451",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+            "risk": 0.24941806495189667,
+            "files": [
+              "lib/read.js",
+              "test/read.js"
+            ],
+            "addedLines": 93,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "79b0559003238f0248f6577b1d0591190b402fa1",
+            "risk": 0.2617369592189789,
+            "files": [
+              "test/read.js"
+            ],
+            "addedLines": 38,
+            "deletedLines": 0,
+            "fileCount": 1
+          },
+          {
+            "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+            "risk": 0.2575985789299011,
+            "files": [
+              "HISTORY.md",
+              "lib/read.js"
+            ],
+            "addedLines": 21,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+            "risk": 0.24620328843593597,
+            "files": [
+              "test/read.js"
+            ],
+            "addedLines": 3,
+            "deletedLines": 1,
+            "fileCount": 1
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "resolvedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "runId": "201e3585-e927-535f-bd12-b78aa022074e",
+        "seconds": 12.46,
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "evidenceModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "javascript",
+        "method": "deepjit-message-multilanguage-v1",
+        "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "modelName": "DeepJIT · 作者消息跨语言试用",
+        "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+        "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+        "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+        "file": "lib/read.js",
+        "snapshotSeconds": 13.02,
+        "syncId": "9291c86c-e7fe-45ad-a1c1-00755436a23a",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+            "risk": 0.038378387689590454,
+            "files": [
+              "lib/read.js",
+              "test/read.js"
+            ],
+            "addedLines": 93,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "79b0559003238f0248f6577b1d0591190b402fa1",
+            "risk": 0.04188941419124603,
+            "files": [
+              "test/read.js"
+            ],
+            "addedLines": 38,
+            "deletedLines": 0,
+            "fileCount": 1
+          },
+          {
+            "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+            "risk": 0.03163037449121475,
+            "files": [
+              "HISTORY.md",
+              "lib/read.js"
+            ],
+            "addedLines": 21,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+            "risk": 0.037836331874132156,
+            "files": [
+              "test/read.js"
+            ],
+            "addedLines": 3,
+            "deletedLines": 1,
+            "fileCount": 1
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "resolvedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "runId": "eabfe4a4-1226-5664-b50a-0750d361c37c",
+        "seconds": 12.55,
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "evidenceModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "javascript",
+        "method": "jitfine-git-multilanguage-v1",
+        "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "modelName": "JIT-Fine · 跨语言试用",
+        "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+        "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+        "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+        "file": "lib/read.js",
+        "snapshotSeconds": 13.02,
+        "syncId": "19e8ef91-6356-43bf-a194-e08937e8be3c",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+            "risk": 0.39385709166526794,
+            "files": [
+              "lib/read.js",
+              "test/read.js"
+            ],
+            "addedLines": 93,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+            "risk": 0.5487822890281677,
+            "files": [
+              "HISTORY.md",
+              "lib/read.js"
+            ],
+            "addedLines": 21,
+            "deletedLines": 1,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "resolvedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "runId": "b0ada503-7afd-5d8b-bcae-45d9933e83c4",
+        "seconds": 16.93,
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "evidenceModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 2,
+        "lineCandidates": 17,
+        "scoredLines": 12,
+        "mappedLines": 17,
+        "skippedFiles": []
+      },
+      {
+        "language": "javascript",
+        "method": "jitline-multilanguage-trial-v1",
+        "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "modelName": "JITLine · 多语言试用",
+        "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+        "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+        "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+        "file": "lib/read.js",
+        "snapshotSeconds": 13.02,
+        "syncId": "f4acd618-a59e-4f0f-9ddb-5e778249f965",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+            "risk": 0.33,
+            "files": [
+              "lib/read.js",
+              "test/read.js"
+            ],
+            "addedLines": 93,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+            "risk": 0.36,
+            "files": [
+              "HISTORY.md",
+              "lib/read.js"
+            ],
+            "addedLines": 21,
+            "deletedLines": 1,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "resolvedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+        "seconds": 6.41,
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "evidenceModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "evidenceModelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 2,
+        "lineCandidates": 19,
+        "scoredLines": 10,
+        "mappedLines": 19,
+        "skippedFiles": []
+      },
+      {
+        "language": "javascript",
+        "method": "jitsmart-git-multilanguage-v1",
+        "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "modelName": "JIT-Smart · 跨语言试用",
+        "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+        "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+        "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+        "file": "lib/read.js",
+        "snapshotSeconds": 13.02,
+        "syncId": "fbe99871-bcb4-46f9-b4be-c2c71b839740",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+            "risk": 0.6145262718200684,
+            "files": [
+              "lib/read.js",
+              "test/read.js"
+            ],
+            "addedLines": 93,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+            "risk": 0.6074443459510803,
+            "files": [
+              "HISTORY.md",
+              "lib/read.js"
+            ],
+            "addedLines": 21,
+            "deletedLines": 1,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "resolvedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "runId": "8b656b0c-a1fb-575c-bc07-aa0292c9cb30",
+        "seconds": 15.92,
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "evidenceModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 2,
+        "lineCandidates": 21,
+        "scoredLines": 21,
+        "mappedLines": 19,
+        "skippedFiles": []
+      },
+      {
+        "language": "javascript",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+        "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+        "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+        "file": "lib/read.js",
+        "snapshotSeconds": 13.02,
+        "syncId": "68b2863a-9413-4bf8-a152-0b4737bbe5e3",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+            "risk": 0.42607734263835745,
+            "files": [
+              "lib/read.js",
+              "test/read.js"
+            ],
+            "addedLines": 93,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "79b0559003238f0248f6577b1d0591190b402fa1",
+            "risk": 0.18196277425179003,
+            "files": [
+              "test/read.js"
+            ],
+            "addedLines": 38,
+            "deletedLines": 0,
+            "fileCount": 1
+          },
+          {
+            "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+            "risk": 0.39341381436475337,
+            "files": [
+              "HISTORY.md",
+              "lib/read.js"
+            ],
+            "addedLines": 21,
+            "deletedLines": 1,
+            "fileCount": 2
+          },
+          {
+            "commitId": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+            "risk": 0.09971191613766082,
+            "files": [
+              "test/read.js"
+            ],
+            "addedLines": 3,
+            "deletedLines": 1,
+            "fileCount": 1
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 4.4,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "language": "typescript",
+    "pr": "https://github.com/vuejs/core/pull/16546",
+    "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+    "snapshotSeconds": 11.62,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "typescript",
+        "method": "deepjit-25-message-multilanguage-v1",
+        "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "modelName": "DeepJIT · 25 epoch 消息跨语言试用",
+        "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+        "baseSha": "1810fecf6df625cd9b9200c170203a40ae19256a",
+        "headSha": "570f049d4b310fdd258e94014a0e11395effe422",
+        "file": "packages/runtime-vapor/src/dom/prop.ts",
+        "snapshotSeconds": 11.62,
+        "syncId": "f6c1ca0c-d7f4-4f4f-95c1-a4eeecbb66bf",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "e0747c974e2a886b6d5d719649e6f71900c30783",
+            "risk": 0.18903551995754242,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 328,
+            "deletedLines": 12,
+            "fileCount": 5
+          },
+          {
+            "commitId": "f39f9c18c81deb7b6243ffefd75f0849ed9b39c1",
+            "risk": 0.1836816370487213,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts"
+            ],
+            "addedLines": 50,
+            "deletedLines": 4,
+            "fileCount": 3
+          },
+          {
+            "commitId": "570f049d4b310fdd258e94014a0e11395effe422",
+            "risk": 0.17847466468811035,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 196,
+            "deletedLines": 15,
+            "fileCount": 5
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "resolvedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "runId": "201e3585-e927-535f-bd12-b78aa022074e",
+        "seconds": 16.5,
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "evidenceModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "typescript",
+        "method": "deepjit-message-multilanguage-v1",
+        "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "modelName": "DeepJIT · 作者消息跨语言试用",
+        "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+        "baseSha": "1810fecf6df625cd9b9200c170203a40ae19256a",
+        "headSha": "570f049d4b310fdd258e94014a0e11395effe422",
+        "file": "packages/runtime-vapor/src/dom/prop.ts",
+        "snapshotSeconds": 11.62,
+        "syncId": "cab51c96-9958-4224-a9e1-8ebb4d1b288d",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "e0747c974e2a886b6d5d719649e6f71900c30783",
+            "risk": 0.030229050666093826,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 328,
+            "deletedLines": 12,
+            "fileCount": 5
+          },
+          {
+            "commitId": "f39f9c18c81deb7b6243ffefd75f0849ed9b39c1",
+            "risk": 0.028309864923357964,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts"
+            ],
+            "addedLines": 50,
+            "deletedLines": 4,
+            "fileCount": 3
+          },
+          {
+            "commitId": "570f049d4b310fdd258e94014a0e11395effe422",
+            "risk": 0.03394528105854988,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 196,
+            "deletedLines": 15,
+            "fileCount": 5
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "resolvedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "runId": "eabfe4a4-1226-5664-b50a-0750d361c37c",
+        "seconds": 16.62,
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "evidenceModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "typescript",
+        "method": "jitfine-git-multilanguage-v1",
+        "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "modelName": "JIT-Fine · 跨语言试用",
+        "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+        "baseSha": "1810fecf6df625cd9b9200c170203a40ae19256a",
+        "headSha": "570f049d4b310fdd258e94014a0e11395effe422",
+        "file": "packages/runtime-vapor/src/dom/prop.ts",
+        "snapshotSeconds": 11.62,
+        "syncId": "dd835b14-5010-4bde-b086-b1c5af214169",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "e0747c974e2a886b6d5d719649e6f71900c30783",
+            "risk": 0.4533727765083313,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 328,
+            "deletedLines": 12,
+            "fileCount": 5
+          },
+          {
+            "commitId": "f39f9c18c81deb7b6243ffefd75f0849ed9b39c1",
+            "risk": 0.4188838005065918,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts"
+            ],
+            "addedLines": 50,
+            "deletedLines": 4,
+            "fileCount": 3
+          },
+          {
+            "commitId": "570f049d4b310fdd258e94014a0e11395effe422",
+            "risk": 0.45055142045021057,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 196,
+            "deletedLines": 15,
+            "fileCount": 5
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "resolvedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "runId": "b0ada503-7afd-5d8b-bcae-45d9933e83c4",
+        "seconds": 18.85,
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "evidenceModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 2,
+        "lineCandidates": 42,
+        "scoredLines": 5,
+        "mappedLines": 39,
+        "skippedFiles": []
+      },
+      {
+        "language": "typescript",
+        "method": "jitline-multilanguage-trial-v1",
+        "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "modelName": "JITLine · 多语言试用",
+        "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+        "baseSha": "1810fecf6df625cd9b9200c170203a40ae19256a",
+        "headSha": "570f049d4b310fdd258e94014a0e11395effe422",
+        "file": "packages/runtime-vapor/src/dom/prop.ts",
+        "snapshotSeconds": 11.62,
+        "syncId": "af384374-07c3-45fb-8dff-d729de0beb56",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "e0747c974e2a886b6d5d719649e6f71900c30783",
+            "risk": 0.71,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 328,
+            "deletedLines": 12,
+            "fileCount": 5
+          },
+          {
+            "commitId": "f39f9c18c81deb7b6243ffefd75f0849ed9b39c1",
+            "risk": 0.6966666666666667,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts"
+            ],
+            "addedLines": 50,
+            "deletedLines": 4,
+            "fileCount": 3
+          },
+          {
+            "commitId": "570f049d4b310fdd258e94014a0e11395effe422",
+            "risk": 0.7733333333333333,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 196,
+            "deletedLines": 15,
+            "fileCount": 5
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "resolvedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+        "seconds": 12.6,
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "evidenceModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "evidenceModelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 2,
+        "lineCandidates": 42,
+        "scoredLines": 29,
+        "mappedLines": 39,
+        "skippedFiles": []
+      },
+      {
+        "language": "typescript",
+        "method": "jitsmart-git-multilanguage-v1",
+        "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "modelName": "JIT-Smart · 跨语言试用",
+        "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+        "baseSha": "1810fecf6df625cd9b9200c170203a40ae19256a",
+        "headSha": "570f049d4b310fdd258e94014a0e11395effe422",
+        "file": "packages/runtime-vapor/src/dom/prop.ts",
+        "snapshotSeconds": 11.62,
+        "syncId": "c9dadfa6-6069-47e7-90e1-a7218794a39c",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "e0747c974e2a886b6d5d719649e6f71900c30783",
+            "risk": 0.6872191429138184,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 328,
+            "deletedLines": 12,
+            "fileCount": 5
+          },
+          {
+            "commitId": "f39f9c18c81deb7b6243ffefd75f0849ed9b39c1",
+            "risk": 0.6412224769592285,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts"
+            ],
+            "addedLines": 50,
+            "deletedLines": 4,
+            "fileCount": 3
+          },
+          {
+            "commitId": "570f049d4b310fdd258e94014a0e11395effe422",
+            "risk": 0.6598069667816162,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 196,
+            "deletedLines": 15,
+            "fileCount": 5
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "resolvedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "runId": "8b656b0c-a1fb-575c-bc07-aa0292c9cb30",
+        "seconds": 92.73,
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "evidenceModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 20,
+        "scoredLines": 20,
+        "mappedLines": 16,
+        "skippedFiles": []
+      },
+      {
+        "language": "typescript",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "24f33815-6385-57b8-93a0-7507a95f9e75",
+        "baseSha": "1810fecf6df625cd9b9200c170203a40ae19256a",
+        "headSha": "570f049d4b310fdd258e94014a0e11395effe422",
+        "file": "packages/runtime-vapor/src/dom/prop.ts",
+        "snapshotSeconds": 11.62,
+        "syncId": "37a41dac-ce02-42a2-a0c8-9e6c3fb82501",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "e0747c974e2a886b6d5d719649e6f71900c30783",
+            "risk": 0.7196426837147273,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 328,
+            "deletedLines": 12,
+            "fileCount": 5
+          },
+          {
+            "commitId": "f39f9c18c81deb7b6243ffefd75f0849ed9b39c1",
+            "risk": 0.5533390285143333,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts"
+            ],
+            "addedLines": 50,
+            "deletedLines": 4,
+            "fileCount": 3
+          },
+          {
+            "commitId": "570f049d4b310fdd258e94014a0e11395effe422",
+            "risk": 0.6987442025594367,
+            "files": [
+              "packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts",
+              "packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts",
+              "packages/runtime-vapor/src/directives/vShow.ts",
+              "packages/runtime-vapor/src/dom/prop.ts",
+              "packages/runtime-vapor/src/vdomInterop.ts"
+            ],
+            "addedLines": 196,
+            "deletedLines": 15,
+            "fileCount": 5
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 8.67,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "language": "python",
+    "pr": "https://github.com/pydantic/pydantic/pull/14445",
+    "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+    "snapshotSeconds": 12.52,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "python",
+        "method": "deepjit-25-message-multilanguage-v1",
+        "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "modelName": "DeepJIT · 25 epoch 消息跨语言试用",
+        "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+        "baseSha": "287379323250d4eea6e122189a129ae3313f8d0b",
+        "headSha": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "file": "pydantic-core/python/pydantic_core/core_schema.py",
+        "snapshotSeconds": 12.52,
+        "syncId": "7522f1de-b5a5-4538-97f0-908d87009472",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+            "risk": 0.17410396039485931,
+            "files": [
+              "docs/errors/validation_errors.md",
+              "pydantic-core/python/pydantic_core/core_schema.py",
+              "pydantic-core/src/errors/types.rs",
+              "pydantic-core/src/validators/date.rs",
+              "pydantic-core/tests/test_errors.py",
+              "tests/types/test_date.py"
+            ],
+            "addedLines": 88,
+            "deletedLines": 5,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "resolvedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "runId": "201e3585-e927-535f-bd12-b78aa022074e",
+        "seconds": 14.46,
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "evidenceModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "python",
+        "method": "deepjit-message-multilanguage-v1",
+        "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "modelName": "DeepJIT · 作者消息跨语言试用",
+        "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+        "baseSha": "287379323250d4eea6e122189a129ae3313f8d0b",
+        "headSha": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "file": "pydantic-core/python/pydantic_core/core_schema.py",
+        "snapshotSeconds": 12.52,
+        "syncId": "f4b3cf81-f98c-4bb6-991f-b9299ef7638b",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+            "risk": 0.026229437440633774,
+            "files": [
+              "docs/errors/validation_errors.md",
+              "pydantic-core/python/pydantic_core/core_schema.py",
+              "pydantic-core/src/errors/types.rs",
+              "pydantic-core/src/validators/date.rs",
+              "pydantic-core/tests/test_errors.py",
+              "tests/types/test_date.py"
+            ],
+            "addedLines": 88,
+            "deletedLines": 5,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "resolvedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "runId": "eabfe4a4-1226-5664-b50a-0750d361c37c",
+        "seconds": 14.56,
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "evidenceModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "python",
+        "method": "jitfine-git-multilanguage-v1",
+        "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "modelName": "JIT-Fine · 跨语言试用",
+        "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+        "baseSha": "287379323250d4eea6e122189a129ae3313f8d0b",
+        "headSha": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "file": "pydantic-core/python/pydantic_core/core_schema.py",
+        "snapshotSeconds": 12.52,
+        "syncId": "1dc3bd03-9167-45d4-98e7-7675e05c0d52",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+            "risk": 0.5021616816520691,
+            "files": [
+              "docs/errors/validation_errors.md",
+              "pydantic-core/python/pydantic_core/core_schema.py",
+              "pydantic-core/src/errors/types.rs",
+              "pydantic-core/src/validators/date.rs",
+              "pydantic-core/tests/test_errors.py",
+              "tests/types/test_date.py"
+            ],
+            "addedLines": 88,
+            "deletedLines": 5,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "resolvedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "runId": "b0ada503-7afd-5d8b-bcae-45d9933e83c4",
+        "seconds": 15.66,
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "evidenceModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 1,
+        "scoredLines": 1,
+        "mappedLines": 1,
+        "skippedFiles": []
+      },
+      {
+        "language": "python",
+        "method": "jitline-multilanguage-trial-v1",
+        "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "modelName": "JITLine · 多语言试用",
+        "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+        "baseSha": "287379323250d4eea6e122189a129ae3313f8d0b",
+        "headSha": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "file": "pydantic-core/python/pydantic_core/core_schema.py",
+        "snapshotSeconds": 12.52,
+        "syncId": "5d6601e4-1ada-496f-bba7-1b9a8d4915af",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+            "risk": 0.3333333333333333,
+            "files": [
+              "docs/errors/validation_errors.md",
+              "pydantic-core/python/pydantic_core/core_schema.py",
+              "pydantic-core/src/errors/types.rs",
+              "pydantic-core/src/validators/date.rs",
+              "pydantic-core/tests/test_errors.py",
+              "tests/types/test_date.py"
+            ],
+            "addedLines": 88,
+            "deletedLines": 5,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "resolvedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+        "seconds": 8.66,
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "evidenceModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "evidenceModelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 1,
+        "scoredLines": 0,
+        "mappedLines": 1,
+        "skippedFiles": []
+      },
+      {
+        "language": "python",
+        "method": "jitsmart-git-multilanguage-v1",
+        "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "modelName": "JIT-Smart · 跨语言试用",
+        "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+        "baseSha": "287379323250d4eea6e122189a129ae3313f8d0b",
+        "headSha": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "file": "pydantic-core/python/pydantic_core/core_schema.py",
+        "snapshotSeconds": 12.52,
+        "syncId": "d08c5098-efe9-42d6-8937-50ce832510cc",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+            "risk": 0.5775522589683533,
+            "files": [
+              "docs/errors/validation_errors.md",
+              "pydantic-core/python/pydantic_core/core_schema.py",
+              "pydantic-core/src/errors/types.rs",
+              "pydantic-core/src/validators/date.rs",
+              "pydantic-core/tests/test_errors.py",
+              "tests/types/test_date.py"
+            ],
+            "addedLines": 88,
+            "deletedLines": 5,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "resolvedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "runId": "8b656b0c-a1fb-575c-bc07-aa0292c9cb30",
+        "seconds": 17.21,
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "evidenceModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 1,
+        "scoredLines": 1,
+        "mappedLines": 1,
+        "skippedFiles": []
+      },
+      {
+        "language": "python",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "4504813f-04ba-546f-98c4-4f6493cedbad",
+        "baseSha": "287379323250d4eea6e122189a129ae3313f8d0b",
+        "headSha": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+        "file": "pydantic-core/python/pydantic_core/core_schema.py",
+        "snapshotSeconds": 12.52,
+        "syncId": "dcb4b1de-dd10-4e92-9fbf-0417ef09fa70",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "18d0f2571f4ecc9f03ce306df5946dd931173d99",
+            "risk": 0.5653574458282661,
+            "files": [
+              "docs/errors/validation_errors.md",
+              "pydantic-core/python/pydantic_core/core_schema.py",
+              "pydantic-core/src/errors/types.rs",
+              "pydantic-core/src/validators/date.rs",
+              "pydantic-core/tests/test_errors.py",
+              "tests/types/test_date.py"
+            ],
+            "addedLines": 88,
+            "deletedLines": 5,
+            "fileCount": 6
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 6.45,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "language": "c",
+    "pr": "https://github.com/redis/redis/pull/16400",
+    "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+    "snapshotSeconds": 48.36,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "c",
+        "method": "deepjit-25-message-multilanguage-v1",
+        "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "modelName": "DeepJIT · 25 epoch 消息跨语言试用",
+        "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+        "baseSha": "3f8346b092b526bfca2ef6e09f269730e6e8615d",
+        "headSha": "3a26325566800dd03e261c9787b251711d70bfbf",
+        "file": "src/cluster_legacy.h",
+        "snapshotSeconds": 48.36,
+        "syncId": "254d4f6c-9036-4ba1-8436-ebf9fdb55647",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "3a26325566800dd03e261c9787b251711d70bfbf",
+            "risk": 0.16694092750549316,
+            "files": [
+              "src/cluster.h",
+              "src/cluster_legacy.c",
+              "src/cluster_legacy.h",
+              "src/config.c"
+            ],
+            "addedLines": 24,
+            "deletedLines": 2,
+            "fileCount": 4
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "resolvedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "runId": "201e3585-e927-535f-bd12-b78aa022074e",
+        "seconds": 21.71,
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "evidenceModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": "c",
+        "headerHintState": "source-extension",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "c",
+        "method": "deepjit-message-multilanguage-v1",
+        "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "modelName": "DeepJIT · 作者消息跨语言试用",
+        "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+        "baseSha": "3f8346b092b526bfca2ef6e09f269730e6e8615d",
+        "headSha": "3a26325566800dd03e261c9787b251711d70bfbf",
+        "file": "src/cluster_legacy.h",
+        "snapshotSeconds": 48.36,
+        "syncId": "e6a4391b-8e18-4cf1-976e-19fdd997298d",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "3a26325566800dd03e261c9787b251711d70bfbf",
+            "risk": 0.024404896423220634,
+            "files": [
+              "src/cluster.h",
+              "src/cluster_legacy.c",
+              "src/cluster_legacy.h",
+              "src/config.c"
+            ],
+            "addedLines": 24,
+            "deletedLines": 2,
+            "fileCount": 4
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "resolvedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "runId": "eabfe4a4-1226-5664-b50a-0750d361c37c",
+        "seconds": 20.8,
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "evidenceModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": "c",
+        "headerHintState": "source-extension",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "c",
+        "method": "jitfine-git-multilanguage-v1",
+        "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "modelName": "JIT-Fine · 跨语言试用",
+        "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+        "baseSha": "3f8346b092b526bfca2ef6e09f269730e6e8615d",
+        "headSha": "3a26325566800dd03e261c9787b251711d70bfbf",
+        "file": "src/cluster_legacy.h",
+        "snapshotSeconds": 48.36,
+        "syncId": "8377b266-cd7d-4b1a-b212-ca11df83438e",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "3a26325566800dd03e261c9787b251711d70bfbf",
+            "risk": 0.570952832698822,
+            "files": [
+              "src/cluster.h",
+              "src/cluster_legacy.c",
+              "src/cluster_legacy.h",
+              "src/config.c"
+            ],
+            "addedLines": 24,
+            "deletedLines": 2,
+            "fileCount": 4
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "resolvedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "runId": "b0ada503-7afd-5d8b-bcae-45d9933e83c4",
+        "seconds": 21.93,
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "evidenceModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": "c",
+        "headerHintState": "source-extension",
+        "commitCount": 1,
+        "lineCandidates": 2,
+        "scoredLines": 2,
+        "mappedLines": 2,
+        "skippedFiles": []
+      },
+      {
+        "language": "c",
+        "method": "jitline-multilanguage-trial-v1",
+        "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "modelName": "JITLine · 多语言试用",
+        "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+        "baseSha": "3f8346b092b526bfca2ef6e09f269730e6e8615d",
+        "headSha": "3a26325566800dd03e261c9787b251711d70bfbf",
+        "file": "src/cluster_legacy.h",
+        "snapshotSeconds": 48.36,
+        "syncId": "14cc0d58-e3d9-43dd-b59b-6ffc5cabe830",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "3a26325566800dd03e261c9787b251711d70bfbf",
+            "risk": 0.38,
+            "files": [
+              "src/cluster.h",
+              "src/cluster_legacy.c",
+              "src/cluster_legacy.h",
+              "src/config.c"
+            ],
+            "addedLines": 24,
+            "deletedLines": 2,
+            "fileCount": 4
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "resolvedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+        "seconds": 14.76,
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "evidenceModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "evidenceModelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": "c",
+        "headerHintState": "source-extension",
+        "commitCount": 1,
+        "lineCandidates": 2,
+        "scoredLines": 2,
+        "mappedLines": 2,
+        "skippedFiles": []
+      },
+      {
+        "language": "c",
+        "method": "jitsmart-git-multilanguage-v1",
+        "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "modelName": "JIT-Smart · 跨语言试用",
+        "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+        "baseSha": "3f8346b092b526bfca2ef6e09f269730e6e8615d",
+        "headSha": "3a26325566800dd03e261c9787b251711d70bfbf",
+        "file": "src/cluster_legacy.h",
+        "snapshotSeconds": 48.36,
+        "syncId": "67678cda-224f-4d4b-8c67-63fc4685f5aa",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "3a26325566800dd03e261c9787b251711d70bfbf",
+            "risk": 0.6115863919258118,
+            "files": [
+              "src/cluster.h",
+              "src/cluster_legacy.c",
+              "src/cluster_legacy.h",
+              "src/config.c"
+            ],
+            "addedLines": 24,
+            "deletedLines": 2,
+            "fileCount": 4
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "resolvedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "runId": "8b656b0c-a1fb-575c-bc07-aa0292c9cb30",
+        "seconds": 23.28,
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "evidenceModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": "c",
+        "headerHintState": "source-extension",
+        "commitCount": 1,
+        "lineCandidates": 2,
+        "scoredLines": 2,
+        "mappedLines": 2,
+        "skippedFiles": []
+      },
+      {
+        "language": "c",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "6df25819-2932-5e8b-891e-6896a645ac19",
+        "baseSha": "3f8346b092b526bfca2ef6e09f269730e6e8615d",
+        "headSha": "3a26325566800dd03e261c9787b251711d70bfbf",
+        "file": "src/cluster_legacy.h",
+        "snapshotSeconds": 48.36,
+        "syncId": "3f43eebd-732c-421f-b9de-c351e38999b0",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "3a26325566800dd03e261c9787b251711d70bfbf",
+            "risk": 0.37648237816724517,
+            "files": [
+              "src/cluster.h",
+              "src/cluster_legacy.c",
+              "src/cluster_legacy.h",
+              "src/config.c"
+            ],
+            "addedLines": 24,
+            "deletedLines": 2,
+            "fileCount": 4
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 13.82,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "language": "cpp",
+    "pr": "https://github.com/fmtlib/fmt/pull/5055",
+    "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+    "snapshotSeconds": 22.72,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "cpp",
+        "method": "deepjit-25-message-multilanguage-v1",
+        "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "modelName": "DeepJIT · 25 epoch 消息跨语言试用",
+        "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+        "baseSha": "50ba042c25e6ba793bf3f4b1d64b644a2f97c87b",
+        "headSha": "842714d207cf15377bcd059c9520c2f16edff613",
+        "file": "include/fmt/printf.h",
+        "snapshotSeconds": 22.72,
+        "syncId": "132ea413-38b3-43e1-b7e3-fb7a125febf0",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "842714d207cf15377bcd059c9520c2f16edff613",
+            "risk": 0.1479513794183731,
+            "files": [
+              "include/fmt/printf.h",
+              "test/printf-test.cc"
+            ],
+            "addedLines": 13,
+            "deletedLines": 2,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "resolvedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "runId": "201e3585-e927-535f-bd12-b78aa022074e",
+        "seconds": 14.44,
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "evidenceModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": "cpp",
+        "headerHintState": "source-extension",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "cpp",
+        "method": "deepjit-message-multilanguage-v1",
+        "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "modelName": "DeepJIT · 作者消息跨语言试用",
+        "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+        "baseSha": "50ba042c25e6ba793bf3f4b1d64b644a2f97c87b",
+        "headSha": "842714d207cf15377bcd059c9520c2f16edff613",
+        "file": "include/fmt/printf.h",
+        "snapshotSeconds": 22.72,
+        "syncId": "a6641b8b-ae8c-4369-87e3-18d3f593fb44",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "842714d207cf15377bcd059c9520c2f16edff613",
+            "risk": 0.02048470824956894,
+            "files": [
+              "include/fmt/printf.h",
+              "test/printf-test.cc"
+            ],
+            "addedLines": 13,
+            "deletedLines": 2,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "resolvedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "runId": "eabfe4a4-1226-5664-b50a-0750d361c37c",
+        "seconds": 13.54,
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "evidenceModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": "cpp",
+        "headerHintState": "source-extension",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "cpp",
+        "method": "jitfine-git-multilanguage-v1",
+        "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "modelName": "JIT-Fine · 跨语言试用",
+        "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+        "baseSha": "50ba042c25e6ba793bf3f4b1d64b644a2f97c87b",
+        "headSha": "842714d207cf15377bcd059c9520c2f16edff613",
+        "file": "include/fmt/printf.h",
+        "snapshotSeconds": 22.72,
+        "syncId": "ead2091e-4eaa-40de-a12c-9da8ef2ef392",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "842714d207cf15377bcd059c9520c2f16edff613",
+            "risk": 0.5459999442100525,
+            "files": [
+              "include/fmt/printf.h",
+              "test/printf-test.cc"
+            ],
+            "addedLines": 13,
+            "deletedLines": 2,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "resolvedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "runId": "b0ada503-7afd-5d8b-bcae-45d9933e83c4",
+        "seconds": 16.99,
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "evidenceModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": "cpp",
+        "headerHintState": "source-extension",
+        "commitCount": 1,
+        "lineCandidates": 2,
+        "scoredLines": 2,
+        "mappedLines": 2,
+        "skippedFiles": []
+      },
+      {
+        "language": "cpp",
+        "method": "jitline-multilanguage-trial-v1",
+        "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "modelName": "JITLine · 多语言试用",
+        "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+        "baseSha": "50ba042c25e6ba793bf3f4b1d64b644a2f97c87b",
+        "headSha": "842714d207cf15377bcd059c9520c2f16edff613",
+        "file": "include/fmt/printf.h",
+        "snapshotSeconds": 22.72,
+        "syncId": "2849b036-5bfd-42d7-85a3-9973a289cf23",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "842714d207cf15377bcd059c9520c2f16edff613",
+            "risk": 0.21,
+            "files": [
+              "include/fmt/printf.h",
+              "test/printf-test.cc"
+            ],
+            "addedLines": 13,
+            "deletedLines": 2,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "resolvedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+        "seconds": 7.55,
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "evidenceModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "evidenceModelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": "cpp",
+        "headerHintState": "source-extension",
+        "commitCount": 1,
+        "lineCandidates": 2,
+        "scoredLines": 2,
+        "mappedLines": 2,
+        "skippedFiles": []
+      },
+      {
+        "language": "cpp",
+        "method": "jitsmart-git-multilanguage-v1",
+        "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "modelName": "JIT-Smart · 跨语言试用",
+        "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+        "baseSha": "50ba042c25e6ba793bf3f4b1d64b644a2f97c87b",
+        "headSha": "842714d207cf15377bcd059c9520c2f16edff613",
+        "file": "include/fmt/printf.h",
+        "snapshotSeconds": 22.72,
+        "syncId": "6127b0f8-6bf8-41d8-8b0e-f690b53d553b",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "842714d207cf15377bcd059c9520c2f16edff613",
+            "risk": 0.6043226718902588,
+            "files": [
+              "include/fmt/printf.h",
+              "test/printf-test.cc"
+            ],
+            "addedLines": 13,
+            "deletedLines": 2,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "resolvedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "runId": "8b656b0c-a1fb-575c-bc07-aa0292c9cb30",
+        "seconds": 17.26,
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "evidenceModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": "cpp",
+        "headerHintState": "source-extension",
+        "commitCount": 1,
+        "lineCandidates": 4,
+        "scoredLines": 4,
+        "mappedLines": 2,
+        "skippedFiles": []
+      },
+      {
+        "language": "cpp",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "3e55a83b-e8cf-573e-bfe9-ba7af215ce42",
+        "baseSha": "50ba042c25e6ba793bf3f4b1d64b644a2f97c87b",
+        "headSha": "842714d207cf15377bcd059c9520c2f16edff613",
+        "file": "include/fmt/printf.h",
+        "snapshotSeconds": 22.72,
+        "syncId": "12197423-5530-4a48-adf8-d633073d33e8",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "842714d207cf15377bcd059c9520c2f16edff613",
+            "risk": 0.21560638521286388,
+            "files": [
+              "include/fmt/printf.h",
+              "test/printf-test.cc"
+            ],
+            "addedLines": 13,
+            "deletedLines": 2,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 6.63,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "language": "go",
+    "pr": "https://github.com/spf13/cobra/pull/2592",
+    "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+    "snapshotSeconds": 12.56,
+    "sourceAttempts": 1,
+    "models": [
+      {
+        "language": "go",
+        "method": "deepjit-25-message-multilanguage-v1",
+        "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "modelName": "DeepJIT · 25 epoch 消息跨语言试用",
+        "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+        "baseSha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "headSha": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+        "file": "completions.go",
+        "snapshotSeconds": 12.56,
+        "syncId": "850f086f-03c5-4f01-b3ba-e6ebb661a528",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+            "risk": 0.24466781318187714,
+            "files": [
+              "completions.go",
+              "completions_test.go"
+            ],
+            "addedLines": 48,
+            "deletedLines": 7,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "resolvedModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "runId": "201e3585-e927-535f-bd12-b78aa022074e",
+        "seconds": 15.6,
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "evidenceModelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+        "evidenceModelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "go",
+        "method": "deepjit-message-multilanguage-v1",
+        "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "modelName": "DeepJIT · 作者消息跨语言试用",
+        "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+        "baseSha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "headSha": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+        "file": "completions.go",
+        "snapshotSeconds": 12.56,
+        "syncId": "84e35b31-1074-4e3b-880e-6d8658fc2775",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+            "risk": 0.03685000538825989,
+            "files": [
+              "completions.go",
+              "completions_test.go"
+            ],
+            "addedLines": 48,
+            "deletedLines": 7,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "resolvedModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "runId": "eabfe4a4-1226-5664-b50a-0750d361c37c",
+        "seconds": 25.38,
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "evidenceModelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+        "evidenceModelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+        "explanation": {
+          "kind": "commit-message",
+          "maxMessageTokens": 256,
+          "codeInput": "constant-author-placeholder"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 0,
+        "lineCandidates": 0,
+        "scoredLines": 0,
+        "mappedLines": 0,
+        "skippedFiles": [],
+        "zeroLineOutput": true
+      },
+      {
+        "language": "go",
+        "method": "jitfine-git-multilanguage-v1",
+        "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "modelName": "JIT-Fine · 跨语言试用",
+        "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+        "baseSha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "headSha": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+        "file": "completions.go",
+        "snapshotSeconds": 12.56,
+        "syncId": "20371ff1-23e1-4e43-a03d-86e80ab046e4",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+            "risk": 0.46714693307876587,
+            "files": [
+              "completions.go",
+              "completions_test.go"
+            ],
+            "addedLines": 48,
+            "deletedLines": 7,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "resolvedModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "runId": "b0ada503-7afd-5d8b-bcae-45d9933e83c4",
+        "seconds": 31.58,
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "evidenceModelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+        "evidenceModelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+        "explanation": {
+          "kind": "cls-attention",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 11,
+        "scoredLines": 4,
+        "mappedLines": 11,
+        "skippedFiles": []
+      },
+      {
+        "language": "go",
+        "method": "jitline-multilanguage-trial-v1",
+        "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "modelName": "JITLine · 多语言试用",
+        "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+        "baseSha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "headSha": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+        "file": "completions.go",
+        "snapshotSeconds": 12.56,
+        "syncId": "bb19d2ed-c4c6-49f8-840b-ba41e3f41238",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+            "risk": 0.37,
+            "files": [
+              "completions.go",
+              "completions_test.go"
+            ],
+            "addedLines": 48,
+            "deletedLines": 7,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "resolvedModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+        "seconds": 6.69,
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "evidenceModelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+        "evidenceModelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+        "explanation": {
+          "kind": "lime-token-contribution",
+          "seed": 42,
+          "samples": 512,
+          "backgroundRows": 256,
+          "aggregation": "sum-positive-token-weights",
+          "discretizeContinuous": false,
+          "randomStateScope": "commit"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 12,
+        "scoredLines": 10,
+        "mappedLines": 12,
+        "skippedFiles": []
+      },
+      {
+        "language": "go",
+        "method": "jitsmart-git-multilanguage-v1",
+        "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "modelName": "JIT-Smart · 跨语言试用",
+        "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+        "baseSha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "headSha": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+        "file": "completions.go",
+        "snapshotSeconds": 12.56,
+        "syncId": "b88e6dbd-805e-4f1d-b4d8-a3c75addb974",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+            "risk": 0.6880552768707275,
+            "files": [
+              "completions.go",
+              "completions_test.go"
+            ],
+            "addedLines": 48,
+            "deletedLines": 7,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": true,
+        "requestedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "resolvedModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "runId": "8b656b0c-a1fb-575c-bc07-aa0292c9cb30",
+        "seconds": 27.53,
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "evidenceModelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+        "evidenceModelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+        "explanation": {
+          "kind": "line-classifier-score",
+          "maxMessageTokens": 64,
+          "maxSequenceTokens": 512,
+          "maxLines": 256,
+          "maxLineTokens": 64,
+          "aggregation": "han-line-softmax"
+        },
+        "headerHint": null,
+        "headerHintState": "no-source-hint",
+        "commitCount": 1,
+        "lineCandidates": 19,
+        "scoredLines": 19,
+        "mappedLines": 12,
+        "skippedFiles": []
+      },
+      {
+        "language": "go",
+        "method": "classic",
+        "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "modelName": "逻辑回归 · kamei14-git-v2",
+        "snapshotId": "05b899f6-81d7-58e7-845a-86735442bb7b",
+        "baseSha": "adbc8813901bba65827259daa8e22ff94ec1f30e",
+        "headSha": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+        "file": "completions.go",
+        "snapshotSeconds": 12.56,
+        "syncId": "7a65071d-3cb1-49c3-abc7-11d782262402",
+        "status": "completed",
+        "error": null,
+        "scores": [
+          {
+            "commitId": "4ae6da4025d03fb264c09d48b19313569f6ca287",
+            "risk": 0.38443637714689105,
+            "files": [
+              "completions.go",
+              "completions_test.go"
+            ],
+            "addedLines": 48,
+            "deletedLines": 7,
+            "fileCount": 2
+          }
+        ],
+        "contextValid": true,
+        "hasModelEvidence": false,
+        "requestedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "resolvedModelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+        "runId": "8cf74b11-6eab-46bf-9b61-9b73f573df1f",
+        "seconds": 7.14,
+        "lineEvidence": "not-applicable"
+      }
+    ]
+  },
+  {
+    "accessControl": {
+      "denied": 403,
+      "allowed": 200
+    },
+    "retry": {
+      "syncId": "5c46c08a-84cc-4d7d-b0b4-f78807e5726a",
+      "modelId": "6151816e-75e5-5e66-9194-bfe72759d666",
+      "status": "completed"
+    }
+  },
+  {
+    "restore": {
+      "sameEvidence": true,
+      "syncId": "5c46c08a-84cc-4d7d-b0b4-f78807e5726a",
+      "modelId": "6151816e-75e5-5e66-9194-bfe72759d666",
+      "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff"
+    }
+  }
+]

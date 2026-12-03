@@ -33,7 +33,7 @@ from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
 from ..ml.catalog import (DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA,
                           JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS, SCORING_SCHEMAS)
-from ..multilang_languages import LANGUAGE_LABELS, language_for_path
+from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
@@ -1468,12 +1468,18 @@ class SyncService:
         schema = item['featureSchemaVersion']
         source = self._pinned_pr_source(item)
         languages = self.catalog.identity(model_id).get('languages', ['java'])
+        header_hint, header_state = header_language_hint(
+            [file['path'] for file in source['files']], languages)
         feature_schema = collect.SCHEMA_NAME if schema == JITLINE_MULTILANGUAGE_SCHEMA else collect.REXP_DECAY_SCHEMA
         self._step(sync_id, 'collecting', started)
         with fixed_repository(source) as repository:
-            commits = list(read_trial_commits(repository, source, languages=languages, schema=feature_schema))
+            commits = list(read_trial_commits(
+                repository, source, languages=languages, schema=feature_schema,
+                header_hint=header_hint, header_state=header_state))
         if schema in DEEPJIT_TRIAL_SCHEMAS:
-            ready = [row for row in commits if any(language_for_path(file['path']) in languages for file in row['files'])]
+            ready = [row for row in commits
+                     if any(language_for_path(file['path'], hint=header_hint) in languages
+                            for file in row['files'])]
         elif schema == JITLINE_MULTILANGUAGE_SCHEMA:
             from ..author_repro import jitline_package
 
@@ -1518,7 +1524,8 @@ class SyncService:
                     'baseSha': source['baseSha'], 'headSha': source['headSha'], 'syncId': sync_id,
                     'model': {key: payload[key] for key in ('modelId', 'method', 'name', 'sha256', 'releaseState')},
                     'manifestSha256': manifest_sha256, 'explanation': explanation,
-                    'inputSchema': schema, 'languages': languages, 'commits': output,
+                    'inputSchema': schema, 'languages': languages,
+                    'headerHint': header_hint, 'headerHintState': header_state, 'commits': output,
                     'skippedCommits': [{'commitId': commit['id'], 'files': commit['skipped']}
                                        for commit in commits if commit['id'] not in ready_ids]}
         self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],

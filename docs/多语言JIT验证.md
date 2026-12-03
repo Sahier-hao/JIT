@@ -45,6 +45,12 @@
 
 随后补充 JavaScript 的 Koa、Joi 和 TypeScript 的 Got、React Hook Form，使用相同的五个冻结试用包完成 20 次运行，共覆盖 628 条固定提交。JavaScript 没有通过提交样本门槛的仓库，TypeScript 仅 Got 通过。两个语言均无通过行级样本门槛的仓库。逐库证据保留 SZZ 观察截断、完整候选和共同可评分范围。详见 [JavaScript 和 TypeScript 外部仓库评价](evidence/evaluate-js-ts-external-trials/README.md)。
 
+## 七语言普通用户试用验收（2026-12-03）
+
+在隔离目录库和真实公开 PR 上完成七语言产品验收：Java `commons-lang#1901`、JavaScript `body-parser#789`、TypeScript `vuejs/core#16546`、Python `pydantic#14445`、C `redis#16400`、C++ `fmt#5055`、Go `cobra#2592`。每条 PR 均由普通账户选择经典数值模型、JITLine、两个 DeepJIT 消息版、JIT-Fine 和 JIT-Smart，并读取固定提交分与行证据；42 个方法格全部完成，另验证了不兼容语言失败、空缓存失败后重试、共享撤销、数据库恢复后重开和旧报告读取。C/C++ 的 `.h` 文件进入行证据，模型证据记录 `headerHint=c` / `cpp`。
+
+详见 [七语言试用入口与用户研究方法训练](evidence/deliver-seven-language-trial-platform/README.md) 与 [矩阵结果](evidence/deliver-seven-language-trial-platform/matrix.json)。这些结果仍是单仓库、固定 PR 的试用验收，不改变正式评价门槛或默认模型。
+
 ## 固定输入
 
 | 语言 | 仓库 | revision | 窗口 | 成熟记录 / 正例 | 许可证 | 历史用途 |

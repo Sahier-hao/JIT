@@ -1,0 +1,27 @@
+{
+  "pr": "https://github.com/pallets/flask/pull/5918",
+  "snapshotId": "4b56df12-8b44-5950-9058-e5eb79b8a7ae",
+  "baseSha": "d8eaaba824655046958d1a97f11780de460c3271",
+  "headSha": "a82e942870b6472bb40017349cca772c242eb1ad",
+  "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+  "modelName": "JITLine · 多语言试用",
+  "syncId": "c47665aa-a433-4a62-9976-a331c89aa256",
+  "runId": "0b45f333-da85-53fe-ab2e-043ca7a6b0fb",
+  "commitScore": 0.51,
+  "file": "src/flask/app.py",
+  "lineEvidence": {
+    "candidates": 42,
+    "covered": 11,
+    "mapped": "12/12",
+    "topLine": 1621,
+    "displayedScore": 0.0,
+    "reason": "该提交的词元贡献为正的部分为 0；词元表和目标行仍可读，不补造正分"
+  },
+  "draft": {
+    "questions": 3,
+    "saved": true,
+    "persistedAfterRefresh": true
+  },
+  "screenshot": "browser-flask-5918.png",
+  "entry": "项目 PR 列表 → 选模型 → 分析完成 → 查看 PR → 提交 → 行级排序 → 加入审查记录 → 刷新"
+}

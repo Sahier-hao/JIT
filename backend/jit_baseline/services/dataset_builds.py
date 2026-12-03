@@ -31,6 +31,7 @@ COLUMNS = (
     "request_id", "dataset_name", "dataset_version", "dataset_manifest", "manifest_sha256",
     "quality_json", "collection_json", "reused", "head_commit", "created_at", "updated_at",
     "started_at", "deadline_at", "cancel_requested_at", "completed_at", "owner_user_id",
+    "with_text",
 )
 
 
@@ -52,6 +53,7 @@ def _view(row):
         "since": item["since"],
         "until": item["until"],
         "commitLimit": item["commit_limit"],
+        "withText": bool(item.get("with_text")),
         "status": item["status"],
         "stage": item["stage"],
         "error": ({"code": item["error_code"], "message": item["error_message"]}
@@ -94,6 +96,7 @@ class DatasetBuildStorage:
         self.storage = storage if storage is not None else CatalogStorage()
 
     def create(self, row):
+        row = {"with_text": 0, **row}
         unknown = set(row) - set(COLUMNS)
         if unknown:
             raise ValueError(f"未知数据集构建任务字段：{sorted(unknown)}")
@@ -125,14 +128,17 @@ class DatasetBuildStorage:
         row = self.raw(task_id)
         return _view(row) if row is not None else None
 
-    def find_active(self, repository_id, branch, since, until, commit_limit, owner_user_id=None):
+    def find_active(self, repository_id, branch, since, until, commit_limit, owner_user_id=None,
+                    with_text=False):
         with self.storage.connection() as db:
             row = db.execute(
                 "SELECT * FROM dataset_build_task WHERE repository_id IS ? AND branch=? "
                 "AND since IS ? AND until IS ? AND commit_limit=? AND owner_user_id IS ? "
+                "AND with_text=? "
                 f"AND status IN ({','.join('?' for _ in ACTIVE)}) "
                 "ORDER BY created_at DESC,id DESC LIMIT 1",
-                (repository_id, branch, since, until, commit_limit, owner_user_id, *ACTIVE),
+                (repository_id, branch, since, until, commit_limit, owner_user_id,
+                 int(bool(with_text)), *ACTIVE),
             ).fetchone()
         return _view(row) if row is not None else None
 
@@ -287,10 +293,10 @@ class DatasetBuildService:
     @staticmethod
     def _payload(payload):
         if not isinstance(payload, dict) or set(payload) - {
-                "branch", "since", "until", "commitLimit"}:
+                "branch", "since", "until", "commitLimit", "withText"}:
             raise BaselineError(
                 "INPUT_INVALID",
-                "数据集构建只接受当前项目公开仓库的分支、范围与提交上限",
+                "数据集构建只接受当前项目公开仓库的分支、范围、提交上限与文本采集选项",
             )
         branch = payload.get("branch")
         if branch is None:
@@ -301,12 +307,16 @@ class DatasetBuildService:
         limit = payload.get("commitLimit", DEFAULT_LIMIT)
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= MAX_LIMIT:
             raise BaselineError("INPUT_INVALID", f"提交上限必须是 1 到 {MAX_LIMIT} 之间的整数")
+        with_text = payload.get("withText", False)
+        if type(with_text) is not bool:
+            raise BaselineError("INPUT_INVALID", "文本采集选项必须是布尔值")
         since, until = _window(payload)
         return {
             "branch": branch,
             "since": since,
             "until": until,
             "commitLimit": limit,
+            "withText": with_text,
         }
 
     def _resolve_branch(self, repository_url, branch):
@@ -370,7 +380,7 @@ class DatasetBuildService:
                  owner_user_id=None):
         active = self.tasks.find_active(
             repository["id"], data["branch"], data["since"], data["until"],
-            data["commitLimit"], owner_user_id)
+            data["commitLimit"], owner_user_id, data["withText"])
         if active is not None:
             return self._positions([active])[0], False
         task_id, now = str(uuid.uuid4()), utc_now()
@@ -382,6 +392,7 @@ class DatasetBuildService:
             "since": data["since"],
             "until": data["until"],
             "commit_limit": data["commitLimit"],
+            "with_text": int(data["withText"]),
             "status": "queued",
             "stage": "queued",
             "parent_task_id": parent_task_id,
@@ -488,6 +499,7 @@ class DatasetBuildService:
                 row["repository_url"], since=row["since"], until=row["until"],
                 branch=row["branch"], limit=row["commit_limit"],
                 allow_local=self.allow_local, return_blob=True,
+                **({"with_text": True} if row["with_text"] else {}),
             )
             self._check(task_id)
             self.tasks.update(task_id, stage="registering")

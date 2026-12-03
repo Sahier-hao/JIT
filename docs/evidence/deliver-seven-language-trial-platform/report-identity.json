@@ -1,0 +1,34 @@
+{
+  "snapshotId": "8228db62-9e04-5fcd-94dc-53247c2680dd",
+  "baseSha": "6b054f8f3876ff4c31580b014d344c4cf491059d",
+  "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
+  "model": {
+    "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+    "runId": "46acb133-7fb6-5644-a70d-43bc56fd9889",
+    "featureSchema": "jitline-git-multilanguage-v1"
+  },
+  "coverage": {
+    "commitsTotal": 1,
+    "commitsScored": 1,
+    "commitsComplete": true,
+    "unscoredCommitIds": [],
+    "filesTotal": 2,
+    "filesComplete": true
+  },
+  "commits": [
+    {
+      "commitId": "028160e49f9d07f0244bcb149f74fd1946950941",
+      "epoch": 1735070824,
+      "risk": 0.32,
+      "addedLines": 225,
+      "deletedLines": 203,
+      "files": 2,
+      "subject": "Move parts of the session code to sansio",
+      "authorName": "pgjones",
+      "repairEvidence": []
+    }
+  ],
+  "candidateCount": 0,
+  "modelEvidenceLines": 225,
+  "contentSha256": "d79a572e2ec113301e9583173dc3aa4fc3cbb3599b56d58ddaa4e2394369005c"
+}

@@ -42,6 +42,27 @@ def test_github_request_retries_transient_connection_failures(monkeypatch):
     assert len(attempts) == 3
 
 
+def test_github_request_maps_remote_disconnect_to_retryable_source_error(monkeypatch):
+    import http.client
+
+    from jit_baseline.services import pr_review
+
+    attempts = []
+
+    class Opener:
+        def open(self, request, timeout):
+            attempts.append(request.full_url)
+            raise http.client.RemoteDisconnected('remote end closed connection')
+
+    monkeypatch.setenv('JIT_GITHUB_TOKEN', 'test-token')
+    monkeypatch.setattr(pr_review, 'build_opener', lambda handler: Opener())
+    monkeypatch.setattr(pr_review.time, 'sleep', lambda seconds: None)
+    with pytest.raises(BaselineError) as caught:
+        pr_review.github_request('/repos/example/project')
+    assert caught.value.code == 'PR_SOURCE_UNAVAILABLE'
+    assert len(attempts) == 3
+
+
 @pytest.fixture
 def review(tmp_path):
     from jit_baseline.pr_review import PullRequestReview

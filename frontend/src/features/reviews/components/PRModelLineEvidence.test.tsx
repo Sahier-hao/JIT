@@ -24,8 +24,13 @@ function evidence() {
     path: 'src/one.ts', syncId: 'run-1',
     model: { modelId: 'model-1', name: 'JITLine · 多语言试用', sha256: 'c'.repeat(64) },
     explanation: { kind: 'lime-token-contribution' },
+    headerHint: 'c', headerHintState: 'source-extension',
     commits: [{
       commitId: SOURCE.headSha,
+      skippedFiles: [
+        { path: 'src/two.h', reason: 'header-language-ambiguous' },
+        { path: 'src/three.ts', reason: 'unsupported-language' },
+      ],
       lines: [
         { path: 'src/one.ts', side: 'head', line: 1, text: 'value', revision: SOURCE.headSha, headLine: 1, score: null, reason: 'no-token-contribution', tokens: [] },
         { path: 'src/one.ts', side: 'head', line: 2, text: 'value2', revision: SOURCE.headSha, headLine: 2, score: null, reason: 'truncated', tokens: [] },
@@ -42,4 +47,8 @@ it('labels each gap reason instead of treating every missing score as an unmappa
   expect(await screen.findByText(/无词元贡献/)).toBeVisible()
   expect(screen.getByText(/输入截断/)).toBeVisible()
   expect(screen.getByText(/词元边界无法映射/)).toBeVisible()
+  expect(screen.getByText(/未纳入文件 2/)).toBeInTheDocument()
+  expect(screen.getByText(/C\/C\+\+ 头文件无法判定/)).toBeInTheDocument()
+  expect(screen.getByText(/模型未声明此语言/)).toBeInTheDocument()
+  expect(screen.getByText(/C\/C\+\+ 头文件：C · 按本次改动的源文件后缀判定/)).toBeVisible()
 })

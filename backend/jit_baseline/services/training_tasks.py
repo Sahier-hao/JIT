@@ -16,6 +16,7 @@ from ..config import BACKEND
 from ..data import BaselineError, sha256
 from ..datasets import load_all, load_manifest, manifest_relative
 from ..metrics import get_metric_set
+from ..research.methods import RESEARCH_METHODS, is_research_method
 from ..task_process import OwnedProcess
 from ..training import TrainingExecutor
 from ..splits import resolve_preset, resolve_split
@@ -48,6 +49,19 @@ EXPERIMENT_COLUMNS = (
 )
 
 DEFAULT_EXPERIMENT_SEED = 2026
+
+
+def _method_meta(method):
+    return RESEARCH_METHODS[method] if is_research_method(method) else get_algorithm(method)
+
+
+def _method_params(method, params):
+    if is_research_method(method):
+        if params not in (None, {}):
+            raise BaselineError("INPUT_INVALID", "研究方法当前不接受参数覆盖")
+        return {}, {}
+    get_algorithm(method)
+    return resolve_params(method, params)
 
 
 def worker_command():
@@ -437,10 +451,10 @@ class TrainingTaskService:
             raise BaselineError("INPUT_INVALID", "缺少数据集版本")
         if not isinstance(method, str) or not method.strip():
             raise BaselineError("INPUT_INVALID", "缺少训练方法")
-        get_algorithm(method)
+        _method_meta(method)
         get_metric_set(metric_set)
         class_policy = TrainingTaskService._class_policy(class_policy)
-        resolved, _ = resolve_params(method, payload.get("params"))
+        resolved, _ = _method_params(method, payload.get("params"))
         return (dataset_version.strip(), method, metric_set, class_policy, split_preset,
                 maturity_policy, resolved)
 
@@ -472,6 +486,8 @@ class TrainingTaskService:
     @staticmethod
     def _overrides(method, params):
         """只保留与冻结声明不同、且受契约声明的参数键。"""
+        if is_research_method(method):
+            return {}
         defaults = get_algorithm(method)["params"]
         specs = param_specs(method)
         return {key: value for key, value in (params or {}).items()
@@ -546,6 +562,11 @@ class TrainingTaskService:
         with self._lock:
             if self._closing.is_set():
                 raise BaselineError("TASK_SERVICE_STOPPING", "训练服务正在停止，请稍后重试")
+            if is_research_method(method):
+                from ..research.user_training import require_text_dataset
+
+                dataset, _, _ = self._dataset(dataset_version)
+                require_text_dataset(dataset)
             return self._enqueue(
                 dataset_version=dataset_version,
                 method=method,
@@ -627,8 +648,8 @@ class TrainingTaskService:
             if method in seen:
                 raise BaselineError("INPUT_INVALID", f"方法重复：{method}")
             seen.add(method)
-            get_algorithm(method)
-            resolved, _ = resolve_params(method, entry.get("params"))
+            _method_meta(method)
+            resolved, _ = _method_params(method, entry.get("params"))
             items.append({"method": method, "params": resolved})
         return (dataset_version.strip(), metric_set, class_policy, split_preset,
                 maturity_policy, items)
@@ -724,6 +745,12 @@ class TrainingTaskService:
         with self._lock:
             if self._closing.is_set():
                 raise BaselineError("TASK_SERVICE_STOPPING", "训练服务正在停止，请稍后重试")
+            research = [item["method"] for item in items if is_research_method(item["method"])]
+            if research:
+                from ..research.user_training import require_text_dataset
+
+                dataset, _, _ = self._dataset(dataset_version)
+                require_text_dataset(dataset)
             manifest_path, digest, split_policy = self._prepare_dataset(
                 dataset_version, split_preset, maturity_policy)
             signature = self._experiment_signature(dataset_version, digest, metric_set,
@@ -791,7 +818,7 @@ class TrainingTaskService:
         rows = []
         for task in view["tasks"]:
             performance = task.get("trainingPerformance") or {}
-            algorithm = get_algorithm(task["method"])
+            algorithm = _method_meta(task["method"])
             rows.append({
                 "taskId": task["taskId"],
                 "method": task["method"],
@@ -843,10 +870,56 @@ class TrainingTaskService:
     def evaluate_experiment_thresholds(self, experiment_id, request):
         return evaluate_thresholds(self.get_experiment(experiment_id), request, self.artifact_root)
 
+    def _run_research(self, task_id, item):
+        from ..research.user_training import run as run_research
+
+        manifest_path = Path(item["dataset_manifest"])
+        manifest_path = manifest_path if manifest_path.is_absolute() else BACKEND / manifest_path
+        self.tasks.update(task_id, stage="training")
+        try:
+            def publish_history(history):
+                self.tasks.record_history(task_id, dict(history, complete=False,
+                                                        method=item["algorithm"]))
+
+            result = run_research(
+                manifest_path, item["algorithm"], artifact_root=self.artifact_root,
+                output_key=item["artifact_key"],
+                split_preset=item["split_preset"] or "temporal-70-15-15",
+                history_callback=publish_history,
+            )
+            self.tasks.finish(
+                task_id, "succeeded", None, None, stage="completed",
+                artifact_run_id=result.get("artifactRunId"),
+                feature_schema_version=result.get("featureSchemaVersion"),
+                metrics_json=json.dumps(result.get("metrics"), ensure_ascii=False,
+                                        sort_keys=True),
+                metrics_by_partition_json=json.dumps(result.get("metricsByPartition"),
+                                                     ensure_ascii=False, sort_keys=True),
+                split_json=json.dumps(result.get("split"), ensure_ascii=False, sort_keys=True),
+                split_policy_json=json.dumps(result.get("splitPolicy"), ensure_ascii=False,
+                                             sort_keys=True),
+                data_scale_json=json.dumps(result.get("dataScale"), ensure_ascii=False,
+                                           sort_keys=True),
+                training_performance_json=json.dumps(result.get("trainingPerformance"),
+                                                     ensure_ascii=False, sort_keys=True),
+                history_json=(json.dumps(result.get("trainingHistory"), ensure_ascii=False,
+                                         sort_keys=True)
+                              if result.get("trainingHistory") else None),
+                maturity_json=json.dumps(result.get("maturity"), ensure_ascii=False,
+                                         sort_keys=True),
+            )
+        except BaselineError as exc:
+            self.tasks.finish(task_id, "failed", exc.code, str(exc))
+        except Exception:
+            self.tasks.finish(task_id, "failed", "INTERNAL_ERROR",
+                              "研究训练过程中出现未预期错误，请重试或联系维护者")
+
     def _run(self, task_id):
         item = self.tasks.raw(task_id)
         if item is None:
             return
+        if is_research_method(item["algorithm"]):
+            return self._run_research(task_id, item)
         manifest_path = Path(item["dataset_manifest"])
         manifest_path = manifest_path if manifest_path.is_absolute() else BACKEND / manifest_path
         try:
