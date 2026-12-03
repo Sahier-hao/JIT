@@ -155,3 +155,71 @@ def test_online_features_do_not_count_merges_in_author_history(monkeypatch):
     features = selected['c' * 40]['features']
     assert features['exp'] == 0 and features['rexp'] == 0
     assert features['nf'] == 1 and features['la'] == 1
+
+
+def _c_snapshot(paths, base, head):
+    return {'headSha': head, 'commitsComplete': True, 'commits': [{'sha': head}],
+            'files': [{'path': path} for path in paths]}
+
+
+def test_header_hint_uses_c_source_extensions(tmp_path):
+    _git(tmp_path, 'init', '-q')
+    _git(tmp_path, 'config', 'user.name', 'Test User')
+    _git(tmp_path, 'config', 'user.email', 'test@example.invalid')
+    (tmp_path / 'include').mkdir()
+    (tmp_path / 'src').mkdir()
+    (tmp_path / 'include/app.h').write_text('#define VALUE 1\n', encoding='utf-8')
+    (tmp_path / 'src/app.c').write_text('int value = 1;\n', encoding='utf-8')
+    _git(tmp_path, 'add', '.')
+    _git(tmp_path, 'commit', '-qm', 'base')
+    base = _git(tmp_path, 'rev-parse', 'HEAD')
+    (tmp_path / 'include/app.h').write_text('#define VALUE 2\n', encoding='utf-8')
+    (tmp_path / 'src/app.c').write_text('int value = 2;\n', encoding='utf-8')
+    _git(tmp_path, 'commit', '-qam', 'change c source')
+    head = _git(tmp_path, 'rev-parse', 'HEAD')
+    commits = list(pr_git_input.read_trial_commits(
+        tmp_path, _c_snapshot(['include/app.h', 'src/app.c'], base, head), languages=('c',)))
+    paths = {line['path'] for line in commits[0]['lines']}
+    assert paths == {'include/app.h', 'src/app.c'}
+    assert commits[0]['skipped'] == []
+
+
+def test_header_is_skipped_with_reason_when_c_and_cpp_both_change(tmp_path):
+    _git(tmp_path, 'init', '-q')
+    _git(tmp_path, 'config', 'user.name', 'Test User')
+    _git(tmp_path, 'config', 'user.email', 'test@example.invalid')
+    (tmp_path / 'include').mkdir()
+    (tmp_path / 'src').mkdir()
+    (tmp_path / 'include/common.h').write_text('#define VALUE 1\n', encoding='utf-8')
+    (tmp_path / 'src/a.c').write_text('int c = 1;\n', encoding='utf-8')
+    (tmp_path / 'src/b.cpp').write_text('int cpp = 1;\n', encoding='utf-8')
+    _git(tmp_path, 'add', '.')
+    _git(tmp_path, 'commit', '-qm', 'base')
+    base = _git(tmp_path, 'rev-parse', 'HEAD')
+    for name in ('include/common.h', 'src/a.c', 'src/b.cpp'):
+        (tmp_path / name).write_text('int value = 2;\n', encoding='utf-8')
+    _git(tmp_path, 'commit', '-qam', 'change mixed c and cpp')
+    head = _git(tmp_path, 'rev-parse', 'HEAD')
+    commits = list(pr_git_input.read_trial_commits(
+        tmp_path, _c_snapshot(['include/common.h', 'src/a.c', 'src/b.cpp'], base, head),
+        languages=('c', 'cpp')))
+    assert any(entry == {'path': 'include/common.h', 'reason': 'header-language-ambiguous'}
+               for entry in commits[0]['skipped'])
+    assert {line['path'] for line in commits[0]['lines']} == {'src/a.c', 'src/b.cpp'}
+
+
+def test_header_falls_back_to_the_only_declared_language(tmp_path):
+    _git(tmp_path, 'init', '-q')
+    _git(tmp_path, 'config', 'user.name', 'Test User')
+    _git(tmp_path, 'config', 'user.email', 'test@example.invalid')
+    (tmp_path / 'only.h').write_text('#define VALUE 1\n', encoding='utf-8')
+    _git(tmp_path, 'add', '.')
+    _git(tmp_path, 'commit', '-qm', 'base')
+    base = _git(tmp_path, 'rev-parse', 'HEAD')
+    (tmp_path / 'only.h').write_text('#define VALUE 2\n', encoding='utf-8')
+    _git(tmp_path, 'commit', '-qam', 'change header')
+    head = _git(tmp_path, 'rev-parse', 'HEAD')
+    commits = list(pr_git_input.read_trial_commits(
+        tmp_path, _c_snapshot(['only.h'], base, head), languages=('c',)))
+    assert [line['path'] for line in commits[0]['lines'] if line['side'] == 'head'] == ['only.h']
+    assert commits[0]['skipped'] == []

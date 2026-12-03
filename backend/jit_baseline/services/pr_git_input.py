@@ -11,7 +11,7 @@ from urllib.request import proxy_bypass
 
 from ..errors import BaselineError
 from ..ml import collect
-from ..multilang_languages import language_for_path
+from ..multilang_languages import header_language_hint, language_for_path
 from ..research.line_candidates import _generated_path
 from ..research.line_dataset import _is_source_path
 from .pr_review import github_source
@@ -219,7 +219,8 @@ def _file_patch(repo, before, after, paths):
     return collect._run(repo, [*command, '--', *(f':(literal){path}' for path in paths)]).stdout
 
 
-def _changes(repo, revision, head, snapshot_paths, *, languages=('java',)):
+def _changes(repo, revision, head, snapshot_paths, *, languages=('java',), header_hint=None,
+             header_state='no-source-hint'):
     sha = revision["id"]
     parent = revision["parents"][0] if revision["parents"] else None
     if len(revision["parents"]) > 1:
@@ -237,8 +238,13 @@ def _changes(repo, revision, head, snapshot_paths, *, languages=('java',)):
             continue
         previous = previous_paths.get(path, path)
         reason = None
-        if language_for_path(path) not in languages:
-            reason = "unsupported-language"
+        language = language_for_path(path, hint=header_hint)
+        if language not in languages:
+            if Path(path).suffix.lower() in ('.h', '.hh', '.hpp', '.hxx'):
+                reason = ('header-language-ambiguous' if header_state == 'ambiguous-source-extensions'
+                          else 'header-language-unknown')
+            else:
+                reason = "unsupported-language"
         elif not _is_source_path(path) or _generated_path(path):
             reason = "generated-or-skipped-path"
         elif file["binary"]:
@@ -284,14 +290,23 @@ def read_pr_features(repo, snapshot, *, schema=collect.SCHEMA_NAME):
     return [selected[sha] for sha in wanted]
 
 
-def read_trial_commits(repo, snapshot, *, languages, schema=collect.REXP_DECAY_SCHEMA):
+def read_trial_commits(repo, snapshot, *, languages, schema=collect.REXP_DECAY_SCHEMA,
+                       header_hint=None, header_state=None):
     head = _sha(snapshot.get('headSha'))
     if len(snapshot['commits']) > MAX_COMMITS:
         raise BaselineError('PR_SOURCE_TOO_LARGE', 'PR 提交数超出试用上限（30）')
     snapshot_paths = {file['path'] for file in snapshot['files']}
-    for row in read_pr_features(repo, snapshot, schema=schema):
+    rows = read_pr_features(repo, snapshot, schema=schema)
+    if header_state is None:
+        paths = [file['path'] for row in rows for file in row['files']]
+        paths.extend(snapshot_paths)
+        inferred, header_state = header_language_hint(paths, languages)
+        if header_hint is None:
+            header_hint = inferred
+    for row in rows:
         sha = row['id']
-        lines, skipped = _changes(repo, row, head, snapshot_paths, languages=languages)
+        lines, skipped = _changes(repo, row, head, snapshot_paths, languages=languages,
+                                  header_hint=header_hint, header_state=header_state)
         message = collect._run(repo, ["show", "-s", "--format=%B", sha]).stdout.rstrip("\n")
         yield dict(row, message=message, lines=lines, skipped=skipped)
 
