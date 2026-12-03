@@ -52,7 +52,7 @@ async function readEvidence(source: PRSnapshot, path: string, runId: string, com
           if (side !== 'head' && side !== 'base') contractFailed('模型证据的代码侧无效')
           const line = lineNumber(row.line)
           const mapped = row.headLine == null ? null : lineNumber(row.headLine)
-          if (mapped !== null && (side !== 'head' || row.path !== path)) contractFailed('行映射与当前文件不一致')
+          if (mapped !== null && (side !== 'head' || (row.headPath ?? row.path) !== path)) contractFailed('行映射与当前文件不一致')
           if (typeof row.text !== 'string') contractFailed('模型证据的代码行无效')
           return {
             side, line, mapped, path: text(row.path), revision: text(row.revision), source: row.text,

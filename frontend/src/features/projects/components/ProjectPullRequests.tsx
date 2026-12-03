@@ -338,7 +338,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
                     {pr.modelId ? <span>{modelName(pr.modelId)}</span> : null}
                     {pr.headSha ? <span>head <code className="font-mono text-[11px]">{pr.headSha.slice(0, 10)}</code></span> : null}
                     {pr.commitCount != null ? <span>{pr.commitCount} 个提交{pr.commitsComplete === false ? '（列表不完整）' : ''}</span> : null}
-                    {pr.featureSource ? <span>复用已保存特征</span> : null}
+                    {pr.featureSource?.kind === 'repository-features' ? <span>复用已保存特征</span> : null}
                     {pr.maxRisk != null ? <div className="flex items-center gap-1.5 text-foreground-2" title="该 PR 已分析提交中的最高分数；排序参考，不是 PR 整体缺陷概率">
                       <span className="whitespace-nowrap">最高风险</span>
                       <Risk risk={pr.maxRisk}/>

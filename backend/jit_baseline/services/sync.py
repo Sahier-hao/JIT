@@ -1375,19 +1375,52 @@ class SyncService:
             return schema
         return self._generic_model(model_id)[1].get('featureSchemaVersion')
 
+    def _pinned_pr_source(self, item):
+        with self.sync.storage.connection() as db:
+            row = db.execute('SELECT payload_json FROM pr_snapshot WHERE id=? AND repository_id=?',
+                             (item['sourceSnapshotId'], item['repositoryId'])).fetchone()
+        if row is None:
+            raise BaselineError('CONTEXT_MISMATCH', '分析找不到固定 PR 快照')
+        source = json.loads(row['payload_json'])
+        if source['headSha'] != item['branch']:
+            raise BaselineError('CONTEXT_MISMATCH', '分析的 head 已变化')
+        return source
+
+    def _run_fixed_pr_table(self, item, started):
+        from .pr_git_input import fixed_repository, read_pr_features
+
+        sync_id, model_id = item['syncId'], item['resolvedModelId']
+        source = self._pinned_pr_source(item)
+        self._step(sync_id, 'collecting', started)
+        with fixed_repository(source) as repository:
+            records = [row for row in read_pr_features(repository, source)
+                       if row['files'] and len(row['parents']) <= 1]
+        if not records:
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', '固定 PR 没有可计算特征的非合并提交')
+        self._step(sync_id, 'scoring', started)
+        snapshot, payload = self._generic_model(model_id)
+        schema = snapshot.schema
+        fields = schema.in_model_names()
+        inputs = (generic_inputs([{'metrics': row['features']} for row in records], fields) if schema.name == GENERIC_SCHEMA
+                  else [{'features': [row['features'][name] for name in fields]} for row in records])
+        scores = predict_risks(snapshot.model, inputs, schema)
+        rows = [dict(id=record['id'], epoch=record['epoch'], risk=score, features=record['features'],
+                     addedLines=record['features']['la'], deletedLines=record['features']['ld'],
+                     files=record['features']['nf'], filePaths=[file['path'] for file in record['files']],
+                     label=0, labelNote='not-observed', subject=record['subject'], authorName=record['author'])
+                for record, score in zip(records, scores, strict=True)]
+        audit = {'kind': 'fixed-pr-git', 'schema': SCHEMA_NAME, 'baseSha': source['baseSha'],
+                 'headSha': source['headSha'], 'modelSha256': payload['sha256']}
+        self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
+                           dataset_version=None, run_id=payload['runId'], model_id=model_id,
+                           feature_schema_version=schema.name, feature_source_json=json.dumps(audit))
+
     def _run_pr_trial(self, item, started):
         from .pr_git_input import fixed_repository, read_java_commits
 
         sync_id, model_id = item['syncId'], item['resolvedModelId']
         schema = item['featureSchemaVersion']
-        with self.sync.storage.connection() as db:
-            row = db.execute('SELECT payload_json FROM pr_snapshot WHERE id=? AND repository_id=?',
-                             (item['sourceSnapshotId'], item['repositoryId'])).fetchone()
-        if row is None:
-            raise BaselineError('CONTEXT_MISMATCH', '试用分析找不到固定 PR 快照')
-        source = json.loads(row['payload_json'])
-        if source['headSha'] != item['branch']:
-            raise BaselineError('CONTEXT_MISMATCH', '试用分析的 head 已变化')
+        source = self._pinned_pr_source(item)
         self._step(sync_id, 'collecting', started)
         with fixed_repository(source) as repository:
             commits = list(read_java_commits(repository, source))
@@ -1470,7 +1503,8 @@ class SyncService:
                 run_id = payload.get("runId")
                 risks = predict_risks(snapshot.model, inputs, schema)
                 feature_source = json.dumps(
-                    {"kind": "repository-features", "schema": reused['schema'], "sources": reused['sources']},
+                    {"kind": "repository-features", "schema": reused['schema'], "sources": reused['sources'],
+                     "modelSha256": payload.get('sha256')},
                     ensure_ascii=False, sort_keys=True)
                 self.sync.complete(sync_id, item.get('repositoryId'), [
                     {"id": record["id"], "epoch": record["epoch"], "risk": risk,
@@ -1482,6 +1516,9 @@ class SyncService:
                     for record, risk in zip(records, risks, strict=True)],
                     head_commit=item['branch'], dataset_version=None, run_id=run_id, model_id=model_id,
                     feature_schema_version=schema.name, feature_source_json=feature_source)
+                return
+            if item.get('sourceKind') == 'pr' and self._isolated:
+                self._run_fixed_pr_table(item, started)
                 return
             self._step(sync_id, "collecting", started)
             collected = self.collect(item["repositoryUrl"], since=item["since"], until=item["until"],

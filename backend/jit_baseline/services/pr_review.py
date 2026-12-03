@@ -111,7 +111,8 @@ class PullRequestReview:
         self.sync = sync_service
         self.storage = sync_service.sync.storage
         self.request = request or github_request
-        self.allow_private = bool(github_token()) if allow_private is None else allow_private
+        # 服务端令牌可用于公开请求的额度，仓库权限仍由用户工作区决定。
+        self.allow_private = allow_private is True
         self.lock = threading.Lock()
 
     def _repository(self, owner, name, repository_id=None):
@@ -318,6 +319,15 @@ class PullRequestReview:
             data['modelId'] = payload['modelId']
         self.sync.create(data, _pr_source=source, _retry=retry or payload.get('retry', False), _automatic=automatic)
         return self.analyses(snapshot_id)
+
+    def retry_model(self, snapshot_id):
+        with self.storage.connection() as db:
+            row = db.execute('SELECT COALESCE(s.resolved_model_id,s.requested_model_id,s.model_id) AS model_id '
+                             'FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id '
+                             'WHERE a.snapshot_id=? AND s.status IN (?,?,?) '
+                             'ORDER BY a.created_at DESC,s.rowid DESC LIMIT 1',
+                             (snapshot_id, 'failed', 'cancelled', 'interrupted')).fetchone()
+        return row['model_id'] if row else None
 
     def analyses(self, snapshot_id, *, can_view=None):
         source = self.get(snapshot_id)
@@ -540,7 +550,7 @@ class PullRequestReview:
             for commit in evidence['commits']:
                 if commit_id is not None and commit['commitId'] != commit_id:
                     continue
-                lines = sorted((line for line in commit['lines'] if line['path'] in related_paths),
+                lines = sorted((line for line in commit['lines'] if line['path'] in related_paths or line.get('headPath') == path),
                                key=lambda line: (line['score'] is None, -float(line['score'] or 0),
                                                  line['side'] != 'head', line['line']))
                 skipped = [entry for entry in commit['skippedFiles'] if entry.get('path') in related_paths]

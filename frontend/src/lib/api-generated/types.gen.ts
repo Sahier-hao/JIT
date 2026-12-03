@@ -630,6 +630,8 @@ export type PrModelEvidence = {
             text: string;
             revision: string;
             headLine: number | null;
+            headPath?: string;
+            mappingReason?: 'rewritten' | 'absent-from-snapshot';
             score: number | null;
             reason?: string | null;
             tokens: Array<{

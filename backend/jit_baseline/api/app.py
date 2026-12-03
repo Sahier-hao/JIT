@@ -336,6 +336,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         model_id = payload.get('modelId')
         if model_id is not None and (not isinstance(model_id, str) or not model_id.strip()):
             raise RequestError('INPUT_INVALID')
+        if not model_id and payload.get('retry') is True:
+            model_id = await run_in_threadpool(pr_review.retry_model, snapshot_id)
         if not model_id:
             model_id = catalog.default_model_id()
         if model_id:
