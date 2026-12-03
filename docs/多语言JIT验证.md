@@ -41,6 +41,8 @@
 
 ## 固定输入
 
+2026-12-03 补充了两个 Python 外部仓库的试用包评估。Werkzeug 和 Marshmallow 上分别使用 148 和 77 条固定提交，五个已有试用包均完成冻结权重推理。行级指标同时记录完整候选和共同可评分子集。两仓库的正例量与行级样本门槛未达标，结果用于探索。详见 [Python 外部仓库试用包评价](evidence/evaluate-python-external-trials/README.md)。
+
 | 语言 | 仓库 | revision | 窗口 | 成熟记录 / 正例 | 许可证 | 历史用途 |
 | --- | --- | --- | --- | ---: | --- | --- |
 | Java | `apache/commons-lang` | `00efc7500abe2d1a810cb7138995c2dfbe5fa9a2` | 2022-01-30–2026-10-30 | 2,899 / 158 | Apache-2.0 | 既有四项目基线和公开观察 |
