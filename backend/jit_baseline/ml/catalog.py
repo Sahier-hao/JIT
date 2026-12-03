@@ -4,7 +4,7 @@ import os
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
-from uuid import UUID, uuid4
+from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
 
 from .artifacts import (CORE_FILES, SERVICE_FILES, Snapshot, declared_reproducibility,
                         environment, identity, read_json, run_origin, verify_run)
@@ -24,6 +24,7 @@ def encoded(value):
 REPOSITORY_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v1', 'kamei14-git-v2')
 OFFLINE_SCHEMAS = ('kamei14-benchmark-v1', KAMEI_2013_SCHEMA)
 SEMANTIC_SCHEMAS = ('code-semantic-codebert-v1', 'kamei14-semantic-codebert-v1')
+JITLINE_SCHEMA = 'jitline-git-java-v1'
 EXPERIMENT_REPORT_NAMES = ('multi-project-report.json',)
 METRIC_KEYS = ('averagePrecision', 'rocAuc', 'recall20Loc', 'popt', 'f1', 'ifa')
 
@@ -494,6 +495,73 @@ class ModelCatalog:
         directory = self._directory(key)
         return self.register(self._candidate_id(key), self._manifest_hash(directory), **kwargs)
 
+    def register_jitline(self, key, manifest_hash):
+        from ..author_repro import jitline_package
+
+        directory = self._nested_directory(key)
+        for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
+            self._file(directory, name)
+        *_, manifest = jitline_package.load(directory, manifest_hash)
+        artifact_run = f'{jitline_package.METHOD}:{manifest_hash}'
+        model_id = str(uuid5(NAMESPACE_URL, artifact_run))
+        location_id = str(uuid5(NAMESPACE_URL, f'{artifact_run}:{key}'))
+        run_id = str(uuid5(NAMESPACE_URL, f'{artifact_run}:run'))
+        data = manifest['dataset']
+        dataset_version = f"jitline:{data['variant']}:{identity(data)}"
+        dataset_id = str(uuid5(NAMESPACE_URL, dataset_version))
+        schema = {'version': JITLINE_SCHEMA, 'jsonPredictionSupported': False}
+        payload = {'modelId': model_id, 'runId': run_id, 'datasetVersion': dataset_id,
+                   'artifactRunId': artifact_run, 'artifactDatasetVersion': dataset_version,
+                   'artifactModelId': jitline_package.METHOD, 'method': jitline_package.METHOD,
+                   'name': jitline_package.NAME, 'sha256': manifest['files'][jitline_package.WEIGHTS],
+                   'featureSchemaVersion': JITLINE_SCHEMA, 'featureSchema': schema,
+                   'jsonPredictionSupported': False, 'ownerUserId': None, 'origin': 'local',
+                   'languages': ['java'], 'tasks': ['commit-score', 'line-ranking'], 'releaseState': 'trial',
+                   'limitations': jitline_package.LIMITATIONS}
+        with self.store.connection(write=True) as db:
+            db.execute('INSERT OR IGNORE INTO dataset_version VALUES (?,?,?)',
+                       (dataset_id, dataset_version, encoded(data)))
+            db.execute('INSERT OR IGNORE INTO experiment_run VALUES (?,?,?,?,?)',
+                       (run_id, artifact_run, dataset_id, encoded(manifest), encoded(schema)))
+            location = db.execute('SELECT run_id FROM run_location WHERE relative_key=?', (key,)).fetchone()
+            if location is not None and location['run_id'] != run_id:
+                raise RequestError('CONTEXT_MISMATCH')
+            db.execute('INSERT OR IGNORE INTO run_location VALUES (?,?,?,?,?,?,?)',
+                       (location_id, run_id, key, encoded({'manifest': manifest, 'sha256': manifest_hash}),
+                        encoded({'source': data}), encoded(environment()), utc_now()))
+            created = db.execute(
+                'INSERT OR IGNORE INTO model_version '
+                '(id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id) VALUES (?,?,?,?,?,?,?)',
+                (model_id, run_id, location_id, 'ready', None, encoded(payload), None)).rowcount > 0
+            db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL WHERE id=?",
+                       (location_id, model_id))
+            if created:
+                db.execute('INSERT INTO model_policy VALUES (?,0)', (model_id,))
+            self._event(db, self._candidate_id(key), str(uuid4()), 'local-cli',
+                        'created' if created else 'reused', run_id=run_id, model_id=model_id)
+        return {'created': created, 'model': self.identity(model_id)}
+
+    def load_jitline(self, model_id):
+        from ..author_repro import jitline_package
+
+        row = self._row(model_id)
+        payload = json.loads(row['payload_json'])
+        if payload['featureSchemaVersion'] != JITLINE_SCHEMA:
+            raise RequestError('INPUT_SCHEMA_MISMATCH')
+        if row['state'] != 'ready':
+            raise RequestError(row['error_code'] or 'MODEL_NOT_READY')
+        try:
+            directory = self._nested_directory(row['relative_key'])
+            for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
+                self._file(directory, name)
+            manifest_sha256 = json.loads(row['manifest_json'])['sha256']
+            bundle = jitline_package.load(directory, manifest_sha256)
+        except BaselineError as exc:
+            with self.store.connection(write=True) as db:
+                db.execute("UPDATE model_version SET state='invalid',error_code=? WHERE id=?", (exc.code, model_id))
+            raise
+        return bundle, payload, manifest_sha256
+
     def register(self, candidate_id, expected_hash, *, channel='local-cli', request_id=None,
                  preferred_model_id=None, owner_user_id=None):
         request_id = request_id or str(uuid4())
@@ -655,6 +723,8 @@ class ModelCatalog:
 
     def load_model(self, model_id):
         row = self._row(model_id)
+        if json.loads(row['payload_json']).get('featureSchemaVersion') == JITLINE_SCHEMA:
+            raise RequestError('INPUT_SCHEMA_MISMATCH')
         if row['state'] != 'ready':
             raise RequestError('MODEL_NOT_READY')
         try:
@@ -694,6 +764,10 @@ class ModelCatalog:
 
     def detail(self, model_id):
         """Read-only model details from the verified preferred run location."""
+        registered = self.identity(model_id)
+        if registered.get('featureSchemaVersion') == JITLINE_SCHEMA:
+            _, _, manifest_hash = self.load_jitline(model_id)
+            return dict(registered, metrics={}, manifestSha256=manifest_hash)
         snapshot, payload = self.load_model(model_id)
         summary = snapshot.summary
         manifest = snapshot.manifest
@@ -741,9 +815,14 @@ class ModelCatalog:
         # Verify the actual artifacts before enabling or making a default. Disabling an
         # invalid artifact remains possible; policy never rewrites its historical identity.
         if changes.get('enabled') or changes.get('isDefault'):
-            _, payload = self.load_model(model_id)
-            if payload['featureSchemaVersion'] not in REPOSITORY_SCHEMAS:
-                raise RequestError('INPUT_SCHEMA_MISMATCH')
+            if self.identity(model_id).get('featureSchemaVersion') == JITLINE_SCHEMA:
+                if changes.get('isDefault'):
+                    raise RequestError('INPUT_SCHEMA_MISMATCH')
+                self.load_jitline(model_id)
+            else:
+                _, payload = self.load_model(model_id)
+                if payload['featureSchemaVersion'] not in REPOSITORY_SCHEMAS:
+                    raise RequestError('INPUT_SCHEMA_MISMATCH')
         with self.store.connection(write=True) as db:
             row = db.execute('SELECT m.state,COALESCE(p.enabled,1) AS enabled FROM model_version m '
                              'LEFT JOIN model_policy p ON p.model_id=m.id WHERE m.id=?', (model_id,)).fetchone()
@@ -818,7 +897,11 @@ class ModelCatalog:
             ids = [r['id'] for r in db.execute('SELECT id FROM model_version ORDER BY id')]
         def load_one(model_id):
             try:
-                _, payload = self.load_model(model_id)
+                registered = self.identity(model_id)
+                if registered.get('featureSchemaVersion') == JITLINE_SCHEMA:
+                    payload = registered
+                else:
+                    _, payload = self.load_model(model_id)
             except BaselineError as exc:
                 if exc.code == 'STORAGE_UNAVAILABLE':
                     raise

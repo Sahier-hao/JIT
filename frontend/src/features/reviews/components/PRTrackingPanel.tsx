@@ -28,7 +28,7 @@ export function PRTrackingPanel({ repositoryId, onTracking }: { repositoryId: st
   useEffect(() => {
     const controller = new AbortController()
     setError(null)
-    Promise.all([getTracking(repositoryId, controller.signal), repositoryModels(controller.signal), projectPRs(repositoryId, 'open', 1, false, controller.signal)])
+    Promise.all([getTracking(repositoryId, controller.signal), repositoryModels(controller.signal, 'pr'), projectPRs(repositoryId, 'open', 1, false, controller.signal)])
       .then(([config, choices, list]) => { if (controller.signal.aborted) return; setTracking(config); onTracking?.(config); setModels(choices); setScope(list); setModelId(config.modelId ?? ''); setCadence(config.intervalSeconds || 300) })
       .catch(failure => { if (!controller.signal.aborted) setError(failure) })
     return () => controller.abort()

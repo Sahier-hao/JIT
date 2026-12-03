@@ -43,13 +43,13 @@ PR 预览和工作单里的“代码线索”可能是提交级分数、文件�
 
 ## 行级研究排序是什么 {#line-research}
 
-代码阅读区可能提供「行级排序（研究）」或「行级证据」。首版研究排序只对当前固定 PR 快照中真实新增或修改的 JavaScript／TypeScript 行排序，使用这些行的文本与结构特征。
+在代码阅读区打开「行级排序」。既有研究预览覆盖 Java、JavaScript 和 TypeScript，使用当前固定 PR 快照中的新增行文本与结构特征。
 
 页面固定标注“研究排序，不是缺陷概率”。点击结果只定位到该行，不会修改草稿、提交分数、默认模型或合并状态。支持的语言或新增行不足时，页面会说明原因，不会静默换用另一个模型。
 
 下一步动作：把行级结果当作阅读提示，不当作自动定位结论。真正的问题仍需代码证据和人工判断。
 
-当前行级研究只覆盖 JavaScript／TypeScript；Python、Java、C、C++、Go 的提交级结果不能自动延伸成行级定位。混合语言 PR 中各文件应分别显示可用、未覆盖或方法不提供，示例见[混合语言 PR 怎么读](#/docs/multilanguage-capabilities?section=mixed-language-example)。
+站点开放 JITLine 后，在项目 PR 列表点击「选模型」，选择「JITLine · Java 试用」。Java 文件的「行级排序」显示对应提交的顺序、LIME 词元权重及原始 Git 行号。可定位的行可以加入审查记录。若文件随后改动导致无法精确绑定，页面保留该行原始版本和位置。混合语言文件的覆盖取决于当次模型，见[混合语言 PR 怎么读](#/docs/multilanguage-capabilities?section=mixed-language-example)。
 
 ## 解释、修复证据和分数不要混在一起 {#explanation-and-evidence}
 

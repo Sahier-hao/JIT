@@ -163,11 +163,11 @@ def _command(cwd, args, use_proxy=True):
     return command + ["-C", str(cwd)] + [str(arg) for arg in args]
 
 
-def _run(cwd, args, check=True, use_proxy=True):
+def _run(cwd, args, check=True, use_proxy=True, timeout=900):
     command = _command(cwd, args, use_proxy=use_proxy)
     try:
         completed = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
-                                   errors="replace", timeout=900, check=False)
+                                   errors="replace", timeout=timeout, check=False)
     except OSError as exc:
         raise BaselineError("REPOSITORY_UNAVAILABLE", "找不到 git 可执行文件") from exc
     except subprocess.TimeoutExpired as exc:

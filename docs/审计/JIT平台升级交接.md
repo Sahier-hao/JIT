@@ -1,0 +1,21 @@
+# JIT 平台升级交接
+
+## 实施顺序
+
+- [x] A：JITLine 读取固定 Git 提交，在 Java PR 生成并保存试用结果，核对离线数值及从空缓存重开的结果。
+- [ ] B：复用模型、数据、训练与登记流程，验证 DeepJIT、JIT-Fine、JIT-Smart 的已有产物与新输入。
+- [ ] C：核对手动、自动、批量、分支与多版本审查的模型身份、权限和失败恢复。
+- [ ] D：按语言和任务核验发布效果、CLI 与 VS Code 消费、测试部署和回滚。
+
+## 起点
+
+- 远端 `main` 为 `da70d8f15de5aad37c40bbbd50ac9511de75d47e`，包含 PR #106。现有工作树起点为 `351d65c7de342485bd0a869ebae07a64072a2cd1`，与远端 `main` 的内容一致。
+- Windows Git 默认 Schannel 调用返回 `SEC_E_NO_CREDENTIALS`。本轮用 `git -c http.sslBackend=openssl ls-remote origin refs/heads/main` 成功核对远端。
+- 本机发现 JITLine 全量模型、DeepJIT 本地 25 epoch 模型、JIT-Fine/JIT-Smart 对齐试跑权重。各自仍需独立核验输入、运行环境、评价与分发条件。
+- 同批实验分支的提交标识与 `main` 不同。采用逐文件及接口核对，现有 PR #106 的比较实现和证据以 `main` 为基准。
+
+## 验收记录
+
+- [JITLine Java 试用](../evidence/add-jitline-live-review/README.md)记录 #1892 冷启动、模型摘要、审核行锚、账户和历史结果。
+- B 阶段已在 Apache Commons Lang 的完整 Git 历史上走通普通用户 API。数据构建 `d3351b7a-4ea4-410d-bef8-8ec48bd928a9` 保留 2,372/2,498 个样本，97 个 SZZ 正例。逻辑回归和决策树两项训练均成功，登记逻辑回归 `e4613bed-9114-4a6d-bd05-ff1ba303e9da`，分支分析 `1acb3c05-8cea-444e-a435-64e5821a0514` 使用该模型完成。第二个账号不能读数据任务与训练，也不能选择该个人模型。验收用公开仓库的本地副本和隔离 API，训练页面闭环尚待单独核对。
+- 同一真实提交 `4639a959443d74e9d8f797595280d5dfb124394c` 的 CPU 探针已运行。DeepJIT 25 epoch 消息版输出 0.2362。JIT-Fine 试跑产物输出 0.4631，89 条非空新增行中 7 条注意力可完整定位。JIT-Smart 试跑产物输出 0.6091，98 条增删行有行分，CodeBERT 提交序列截断 1,228 个词元。两个 CodeBERT 版本使用固定训练集缩放，尚待用户入口、产物登记和效果验收。

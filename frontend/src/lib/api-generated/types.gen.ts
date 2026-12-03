@@ -597,6 +597,55 @@ export type LineAttribution = {
     available: boolean;
 };
 
+export type PrModelEvidence = {
+    schema: 'pr-model-evidence-v1';
+    snapshotId: Uuid;
+    syncId: Uuid;
+    baseSha: string;
+    headSha: string;
+    path: string;
+    inputSchema: string;
+    manifestSha256: Hash;
+    model: {
+        modelId: Uuid;
+        method: string;
+        name: string;
+        sha256: Hash;
+        releaseState: 'trial';
+    };
+    explanation: {
+        kind: 'lime-token-contribution';
+        seed: number;
+        samples: number;
+        backgroundRows: number;
+        aggregation: string;
+    };
+    commits: Array<{
+        commitId: string;
+        score: number;
+        lines: Array<{
+            path: string;
+            side: 'base' | 'head';
+            line: number;
+            text: string;
+            revision: string;
+            headLine: number | null;
+            score: number;
+            tokens: Array<{
+                position: number;
+                token: string;
+                weight: number;
+            }>;
+        }>;
+        skippedFiles: Array<{
+            [key: string]: unknown;
+        }>;
+    }>;
+    skippedCommits: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
 export type LineReviewEvidence = {
     schema: 'line-review-evidence-v1';
     status: 'supported' | 'unsupported-language' | 'generated-or-skipped-path' | 'deleted' | 'patch-incomplete' | 'no-candidates' | 'content-unavailable' | 'source-unavailable' | 'model-unavailable';
@@ -793,10 +842,11 @@ export type PrAnalyses = {
          * 新任务按固定快照、模型及实际HEAD严格绑定；legacy-head-v1仅表示迁移冻结的历史关联与保存HEAD可核对，不补分或重算。
          */
         bindingKind: 'snapshot-model-v1' | 'legacy-head-v1';
+        bindingLimitations: Array<string>;
         /**
          * 历史关联尚未冻结的来源或模型上下文限制；不能把旧HEAD结果宣称为具备新任务的完整绑定证明。
          */
-        bindingLimitations: Array<string>;
+        hasModelEvidence?: boolean;
         /**
          * 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分；不消除bindingLimitations中的历史证明限制。
          */
@@ -901,6 +951,7 @@ export type ModelChoiceList = {
         enabled: boolean;
         isDefault: boolean;
         repositoryPredictionSupported: boolean;
+        prPredictionSupported?: boolean;
         mine: boolean;
         shared: boolean;
     }>;
@@ -4443,11 +4494,17 @@ export type GetPrLineEvidenceData = {
     query: {
         path: string;
         side?: 'head';
+        syncId?: Uuid;
+        commitId?: string;
     };
     url: '/api/v1/pr-snapshots/{snapshotId}/line-evidence';
 };
 
 export type GetPrLineEvidenceErrors = {
+    /**
+     * 当前用户无权读取此模型的运行记录
+     */
+    403: unknown;
     /**
      * 资源标识不存在。
      */
@@ -4468,7 +4525,7 @@ export type GetPrLineEvidenceResponses = {
     /**
      * 行级研究证据或明确不可用状态
      */
-    200: LineReviewEvidence;
+    200: LineReviewEvidence | PrModelEvidence;
 };
 
 export type GetPrLineEvidenceResponse = GetPrLineEvidenceResponses[keyof GetPrLineEvidenceResponses];

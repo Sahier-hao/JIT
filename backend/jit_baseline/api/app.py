@@ -302,12 +302,18 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return pr_review.context(snapshot_id, path, side)
 
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/line-evidence')
-    def pull_request_line_evidence(snapshot_id: str, path: str, side: str = 'head'):
-        return pr_review.line_evidence(snapshot_id, path, side)
+    def pull_request_line_evidence(snapshot_id: str, path: str, request: Request, side: str = 'head',
+                                   syncId: str | None = None, commitId: str | None = None):
+        if syncId is not None:
+            authorize_model(pr_review.evidence_model_id(snapshot_id, syncId), request)
+        return pr_review.line_evidence(snapshot_id, path, side, sync_id=syncId, commit_id=commitId)
 
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/analyses')
-    def pull_request_analyses(snapshot_id: str):
-        return pr_review.analyses(snapshot_id)
+    def pull_request_analyses(snapshot_id: str, request: Request):
+        from ..users import current_admin, current_user
+        viewer = current_user(request)
+        return pr_review.analyses(snapshot_id, can_view=None if current_admin(request) else
+                                  lambda model_id: catalog.can_use_model(model_id, viewer))
 
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/candidates')
     def pull_request_candidates(snapshot_id: str):
@@ -326,7 +332,16 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     @app.post('/api/v1/pr-snapshots/{snapshot_id}/analyses')
     async def analyze_pull_request(snapshot_id: str, request: Request):
-        return await run_in_threadpool(pr_review.analyze, snapshot_id, await read_object(request))
+        payload = await read_object(request)
+        model_id = payload.get('modelId')
+        if model_id is not None and (not isinstance(model_id, str) or not model_id.strip()):
+            raise RequestError('INPUT_INVALID')
+        if not model_id:
+            model_id = catalog.default_model_id()
+        if model_id:
+            payload['modelId'] = authorize_model(model_id, request)
+        await run_in_threadpool(pr_review.analyze, snapshot_id, payload)
+        return await run_in_threadpool(pull_request_analyses, snapshot_id, request)
     from ..services.repository_explanation import RepositoryExplanationService
     explanation_service = RepositoryExplanationService(sync_service, catalog)
     from ..analysis_comparison import AnalysisComparisonService
@@ -488,6 +503,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def repository_models(request: Request):
         # Public selection metadata only: no training evidence, paths or verification reports.
         from ..users import current_admin, current_user
+        from ..ml.catalog import JITLINE_SCHEMA
         from ..sync import SCORING_SCHEMAS
         viewer = current_user(request)
         admin_view = current_admin(request) is not None
@@ -503,6 +519,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                 enabled=item['enabled'], isDefault=item['isDefault'],
                                 mine=bool(viewer and item.get('ownerUserId') == viewer),
                                 shared=bool(item.get('shared')),
+                                prPredictionSupported=item['enabled'] and item['state'] == 'ready' and
+                                item['featureSchemaVersion'] in (*SCORING_SCHEMAS, JITLINE_SCHEMA),
                                 repositoryPredictionSupported=item['enabled'] and item['state'] == 'ready' and item['featureSchemaVersion'] in
                                 SCORING_SCHEMAS) for item in selected]}
 
