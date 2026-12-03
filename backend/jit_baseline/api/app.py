@@ -609,7 +609,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                 manifest = None
         research_available = bool(manifest and manifest.get('text')) and name == 'kamei14-git-v2'
         methods = method_catalog(name)
-        for method, entry in RESEARCH_METHODS.items():
+        for method, entry in (RESEARCH_METHODS.items() if datasetVersion else ()):
             missing = [dependency for dependency in entry['requires']
                        if importlib.util.find_spec(dependency) is None]
             methods.append({
