@@ -91,12 +91,13 @@ function partitionValue(name: ModelCardPartition['name'], raw: unknown): ModelCa
 
 export function parseModelCard(raw: unknown): ModelCard {
   const value = record(raw)
-  const metrics = record(value.metricsByPartition)
-  const partitions = record(value.partitions)
-  const benefit = record(value.benefit)
+  const available = value.available === true
+  const metrics = available ? record(value.metricsByPartition) : {}
+  const partitions = available ? record(value.partitions) : {}
+  const benefit = available || value.benefit != null ? record(value.benefit) : {}
   const release = value.release == null ? {} : record(value.release)
   return {
-    available: value.available === true,
+    available,
     reason: textOrNull(value.reason),
     modelId: text(value.modelId),
     name: text(value.name),
@@ -115,7 +116,7 @@ export function parseModelCard(raw: unknown): ModelCard {
     trainingPerformance: value.trainingPerformance == null ? null : record(value.trainingPerformance),
     diagnostics: value.diagnostics == null ? null : record(value.diagnostics),
     source: value.source == null ? null : record(value.source),
-    partitions: (['train', 'validation', 'test'] as const).map(name => {
+    partitions: available ? (['train', 'validation', 'test'] as const).map(name => {
       const metric = record(metrics[name])
       const split = record(partitions[name])
       return partitionValue(name, {
@@ -125,7 +126,7 @@ export function parseModelCard(raw: unknown): ModelCard {
         positives: split.positives,
         negatives: split.negatives,
       })
-    }),
+    }) : [],
     limitations: textList(value.limitations),
     benefit: {
       available: benefit.available === true,

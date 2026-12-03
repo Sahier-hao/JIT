@@ -25,6 +25,7 @@ REPOSITORY_SCHEMAS = ('openstack-six-v1', 'kamei14-git-v1', 'kamei14-git-v2')
 OFFLINE_SCHEMAS = ('kamei14-benchmark-v1', KAMEI_2013_SCHEMA)
 SEMANTIC_SCHEMAS = ('code-semantic-codebert-v1', 'kamei14-semantic-codebert-v1')
 JITLINE_SCHEMA = 'jitline-git-java-v1'
+PR_TRIAL_SCHEMAS = (JITLINE_SCHEMA, 'deepjit-message-java-v1', 'jitfine-git-java-v1', 'jitsmart-git-java-v1')
 EXPERIMENT_REPORT_NAMES = ('multi-project-report.json',)
 METRIC_KEYS = ('averagePrecision', 'rocAuc', 'recall20Loc', 'popt', 'f1', 'ifa')
 
@@ -502,65 +503,105 @@ class ModelCatalog:
         for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
             self._file(directory, name)
         *_, manifest = jitline_package.load(directory, manifest_hash)
-        artifact_run = f'{jitline_package.METHOD}:{manifest_hash}'
-        model_id = str(uuid5(NAMESPACE_URL, artifact_run))
-        location_id = str(uuid5(NAMESPACE_URL, f'{artifact_run}:{key}'))
-        run_id = str(uuid5(NAMESPACE_URL, f'{artifact_run}:run'))
+        return self._register_pr_trial(
+            key, manifest_hash, manifest, jitline_package.NAME, jitline_package.WEIGHTS,
+            ['commit-score', 'line-ranking'], jitline_package.LIMITATIONS)
+
+    def register_pr_trial(self, key, manifest_hash):
+        from ..author_repro import pr_text_package
+
+        directory = self._nested_directory(key)
+        for name in (pr_text_package.MANIFEST, pr_text_package.CHECKPOINT):
+            self._file(directory, name)
+        _, manifest = pr_text_package.load(directory, manifest_hash)
+        method, name, _ = pr_text_package.MODEL_VERSIONS[manifest['format']]
+        explanations = {'deepjit': [], 'jitfine': ['line-attention'], 'jitsmart': ['line-ranking']}
+        limitations = {
+            'deepjit': ['使用提交说明及固定代码占位输入。'],
+            'jitfine': ['对齐试跑权重。专家特征使用固定训练集缩放。注意力按实际保留词元展示。'],
+            'jitsmart': ['对齐试跑权重。专家特征使用固定训练集缩放。行分来自 HAN 分类分支。'],
+        }
+        return self._register_pr_trial(key, manifest_hash, manifest, name, pr_text_package.CHECKPOINT,
+                                       ['commit-score', *explanations[method]], limitations[method])
+
+    def _register_pr_trial(self, key, manifest_hash, manifest, name, weight_file, tasks, limitations):
+        method, input_schema = manifest['format'], manifest['inputSchema']
+        identity_key = f'{method}:{manifest_hash}'
+        artifact_run = identity({'method': method, 'manifestSha256': manifest_hash})
+        model_id = str(uuid5(NAMESPACE_URL, identity_key))
+        location_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:{key}'))
+        run_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:run'))
         data = manifest['dataset']
-        dataset_version = f"jitline:{data['variant']}:{identity(data)}"
+        dataset_kind = 'jitline' if input_schema == JITLINE_SCHEMA else method
+        dataset_version = f"{dataset_kind}:{data['variant']}:{identity(data)}"
         dataset_id = str(uuid5(NAMESPACE_URL, dataset_version))
-        schema = {'version': JITLINE_SCHEMA, 'jsonPredictionSupported': False}
+        schema = {'version': input_schema, 'jsonPredictionSupported': False,
+                  'input': 'commit-message' if tasks == ['commit-score'] else 'pinned-git-commit'}
+        verification_environment = environment()
         payload = {'modelId': model_id, 'runId': run_id, 'datasetVersion': dataset_id,
                    'artifactRunId': artifact_run, 'artifactDatasetVersion': dataset_version,
-                   'artifactModelId': jitline_package.METHOD, 'method': jitline_package.METHOD,
-                   'name': jitline_package.NAME, 'sha256': manifest['files'][jitline_package.WEIGHTS],
-                   'featureSchemaVersion': JITLINE_SCHEMA, 'featureSchema': schema,
+                   'artifactModelId': method, 'method': method,
+                   'name': name, 'sha256': manifest['files'][weight_file],
+                   'featureSchemaVersion': input_schema, 'featureSchema': schema,
                    'jsonPredictionSupported': False, 'ownerUserId': None, 'origin': 'local',
-                   'languages': ['java'], 'tasks': ['commit-score', 'line-ranking'], 'releaseState': 'trial',
-                   'limitations': jitline_package.LIMITATIONS}
+                   'trainingEnvironment': {}, 'verificationEnvironment': verification_environment,
+                   'reproducibility': {'status': 'trial'},
+                   'languages': ['java'], 'tasks': tasks, 'releaseState': 'trial',
+                   'explanationKind': manifest['explanation']['kind'], 'limitations': limitations}
         with self.store.connection(write=True) as db:
             db.execute('INSERT OR IGNORE INTO dataset_version VALUES (?,?,?)',
                        (dataset_id, dataset_version, encoded(data)))
             db.execute('INSERT OR IGNORE INTO experiment_run VALUES (?,?,?,?,?)',
                        (run_id, artifact_run, dataset_id, encoded(manifest), encoded(schema)))
+            db.execute('UPDATE experiment_run SET artifact_run_id=?,schema_json=? WHERE id=?',
+                       (artifact_run, encoded(schema), run_id))
             location = db.execute('SELECT run_id FROM run_location WHERE relative_key=?', (key,)).fetchone()
             if location is not None and location['run_id'] != run_id:
                 raise RequestError('CONTEXT_MISMATCH')
             db.execute('INSERT OR IGNORE INTO run_location VALUES (?,?,?,?,?,?,?)',
                        (location_id, run_id, key, encoded({'manifest': manifest, 'sha256': manifest_hash}),
-                        encoded({'source': data}), encoded(environment()), utc_now()))
+                        encoded({'source': data}), encoded(verification_environment), utc_now()))
             created = db.execute(
                 'INSERT OR IGNORE INTO model_version '
                 '(id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id) VALUES (?,?,?,?,?,?,?)',
                 (model_id, run_id, location_id, 'ready', None, encoded(payload), None)).rowcount > 0
-            db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL WHERE id=?",
-                       (location_id, model_id))
+            db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL,payload_json=? WHERE id=?",
+                       (location_id, encoded(payload), model_id))
             if created:
                 db.execute('INSERT INTO model_policy VALUES (?,0)', (model_id,))
             self._event(db, self._candidate_id(key), str(uuid4()), 'local-cli',
                         'created' if created else 'reused', run_id=run_id, model_id=model_id)
         return {'created': created, 'model': self.identity(model_id)}
 
-    def load_jitline(self, model_id):
-        from ..author_repro import jitline_package
-
+    def load_pr_trial(self, model_id):
         row = self._row(model_id)
         payload = json.loads(row['payload_json'])
-        if payload['featureSchemaVersion'] != JITLINE_SCHEMA:
+        schema = payload['featureSchemaVersion']
+        if schema not in PR_TRIAL_SCHEMAS:
             raise RequestError('INPUT_SCHEMA_MISMATCH')
         if row['state'] != 'ready':
             raise RequestError(row['error_code'] or 'MODEL_NOT_READY')
         try:
             directory = self._nested_directory(row['relative_key'])
-            for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
-                self._file(directory, name)
             manifest_sha256 = json.loads(row['manifest_json'])['sha256']
-            bundle = jitline_package.load(directory, manifest_sha256)
+            if schema == JITLINE_SCHEMA:
+                from ..author_repro import jitline_package
+
+                for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
+                    self._file(directory, name)
+                bundle = jitline_package.load(directory, manifest_sha256)
+                manifest = bundle[-1]
+            else:
+                from ..author_repro import pr_text_package
+
+                for name in (pr_text_package.MANIFEST, pr_text_package.CHECKPOINT):
+                    self._file(directory, name)
+                bundle, manifest = pr_text_package.load(directory, manifest_sha256)
         except BaselineError as exc:
             with self.store.connection(write=True) as db:
                 db.execute("UPDATE model_version SET state='invalid',error_code=? WHERE id=?", (exc.code, model_id))
             raise
-        return bundle, payload, manifest_sha256
+        return bundle, payload, manifest_sha256, manifest['explanation']
 
     def register(self, candidate_id, expected_hash, *, channel='local-cli', request_id=None,
                  preferred_model_id=None, owner_user_id=None):
@@ -723,7 +764,7 @@ class ModelCatalog:
 
     def load_model(self, model_id):
         row = self._row(model_id)
-        if json.loads(row['payload_json']).get('featureSchemaVersion') == JITLINE_SCHEMA:
+        if json.loads(row['payload_json']).get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
             raise RequestError('INPUT_SCHEMA_MISMATCH')
         if row['state'] != 'ready':
             raise RequestError('MODEL_NOT_READY')
@@ -765,9 +806,13 @@ class ModelCatalog:
     def detail(self, model_id):
         """Read-only model details from the verified preferred run location."""
         registered = self.identity(model_id)
-        if registered.get('featureSchemaVersion') == JITLINE_SCHEMA:
-            _, _, manifest_hash = self.load_jitline(model_id)
-            return dict(registered, metrics={}, manifestSha256=manifest_hash)
+        if registered.get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
+            _, _, manifest_hash, explanation = self.load_pr_trial(model_id)
+            row = self._row(model_id)
+            source = json.loads(row['manifest_json'])['manifest']['dataset']
+            return dict(registered, metrics={}, manifestSha256=manifest_hash, explanation=explanation,
+                        artifactKey=row['relative_key'], source=source, split={}, threshold=None,
+                        trainingSeconds=None, metricSet=None)
         snapshot, payload = self.load_model(model_id)
         summary = snapshot.summary
         manifest = snapshot.manifest
@@ -815,10 +860,10 @@ class ModelCatalog:
         # Verify the actual artifacts before enabling or making a default. Disabling an
         # invalid artifact remains possible; policy never rewrites its historical identity.
         if changes.get('enabled') or changes.get('isDefault'):
-            if self.identity(model_id).get('featureSchemaVersion') == JITLINE_SCHEMA:
+            if self.identity(model_id).get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
                 if changes.get('isDefault'):
                     raise RequestError('INPUT_SCHEMA_MISMATCH')
-                self.load_jitline(model_id)
+                self.load_pr_trial(model_id)
             else:
                 _, payload = self.load_model(model_id)
                 if payload['featureSchemaVersion'] not in REPOSITORY_SCHEMAS:
@@ -898,7 +943,7 @@ class ModelCatalog:
         def load_one(model_id):
             try:
                 registered = self.identity(model_id)
-                if registered.get('featureSchemaVersion') == JITLINE_SCHEMA:
+                if registered.get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
                     payload = registered
                 else:
                     _, payload = self.load_model(model_id)

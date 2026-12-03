@@ -5439,10 +5439,10 @@ components:
               const: trial
         explanation:
           type: object
-          required: [kind, seed, samples, backgroundRows, aggregation]
+          required: [kind]
           properties:
             kind:
-              const: lime-token-contribution
+              enum: [lime-token-contribution, cls-attention, line-classifier-score, commit-message]
             seed:
               type: integer
             samples:
@@ -5481,7 +5481,9 @@ components:
                     headLine:
                       type: [integer, 'null']
                     score:
-                      type: number
+                      type: [number, 'null']
+                    reason:
+                      type: [string, 'null']
                     tokens:
                       type: array
                       items:
@@ -8960,6 +8962,14 @@ components:
       - artifacts
       - limitations
       additionalProperties: false
+    PRTrialInputSchema:
+      type: object
+      required: [version, jsonPredictionSupported, input]
+      properties:
+        version: {type: string}
+        jsonPredictionSupported: {const: false}
+        input: {enum: [commit-message, pinned-git-commit]}
+      additionalProperties: false
     ModelInfo:
       type: object
       properties:
@@ -9005,7 +9015,13 @@ components:
           type: string
           minLength: 1
         featureSchema:
-          $ref: '#/components/schemas/FeatureSchema'
+          oneOf:
+          - $ref: '#/components/schemas/FeatureSchema'
+          - $ref: '#/components/schemas/PRTrialInputSchema'
+        releaseState: {const: trial}
+        explanationKind: {type: string}
+        languages: {type: array, items: {type: string}}
+        tasks: {type: array, items: {type: string}}
         jsonPredictionSupported:
           type: boolean
         trainingEnvironment:
@@ -9234,7 +9250,16 @@ components:
           type: string
           minLength: 1
         featureSchema:
-          $ref: '#/components/schemas/FeatureSchema'
+          oneOf:
+          - $ref: '#/components/schemas/FeatureSchema'
+          - $ref: '#/components/schemas/PRTrialInputSchema'
+        releaseState: {const: trial}
+        explanationKind: {type: string}
+        languages: {type: array, items: {type: string}}
+        tasks: {type: array, items: {type: string}}
+        explanation: {type: object}
+        manifestSha256:
+          $ref: '#/components/schemas/Hash'
         jsonPredictionSupported:
           type: boolean
         trainingEnvironment:
@@ -9276,7 +9301,7 @@ components:
         artifactKey: {type: string, minLength: 1}
         metrics: {type: object}
         trainingSeconds: {type: [number, 'null'], minimum: 0}
-        threshold: {type: number}
+        threshold: {type: [number, 'null']}
         metricSet: {type: [string, 'null']}
         split: {type: object}
         source: {type: object}

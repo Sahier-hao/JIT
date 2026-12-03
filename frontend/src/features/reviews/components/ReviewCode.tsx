@@ -106,7 +106,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
     setSelection({ location: { side: 'head', line }, request: locationRequest })
   }
   const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
-  const trialAttempt = analyses.find(item => item.sync.featureSchemaVersion === 'jitline-git-java-v1')
+  const trialAttempt = analyses.find(item => /^(jitline|jitfine|jitsmart|deepjit)-.*-java-v1$/.test(item.sync.featureSchemaVersion ?? ''))
   const readable = file.patchComplete || Boolean(base.data?.complete && head.data?.complete)
   const analysisError = checks.error(file.path)
   const targetUnavailable = target && targetSide === codeView && sourceContext.data &&
@@ -198,7 +198,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
           {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns} selectedCommit={selectedCommit}
             onLocate={locateSavedEvidence} onAdd={onAdd}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
-              JITLine · Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
+              Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
             </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}
         </TabsContent>
       </Tabs>

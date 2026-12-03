@@ -614,11 +614,11 @@ export type PrModelEvidence = {
         releaseState: 'trial';
     };
     explanation: {
-        kind: 'lime-token-contribution';
-        seed: number;
-        samples: number;
-        backgroundRows: number;
-        aggregation: string;
+        kind: 'lime-token-contribution' | 'cls-attention' | 'line-classifier-score' | 'commit-message';
+        seed?: number;
+        samples?: number;
+        backgroundRows?: number;
+        aggregation?: string;
     };
     commits: Array<{
         commitId: string;
@@ -630,7 +630,8 @@ export type PrModelEvidence = {
             text: string;
             revision: string;
             headLine: number | null;
-            score: number;
+            score: number | null;
+            reason?: string | null;
             tokens: Array<{
                 position: number;
                 token: string;
@@ -1976,6 +1977,12 @@ export type ExperimentRun = {
     limitations: Array<string>;
 };
 
+export type PrTrialInputSchema = {
+    version: string;
+    jsonPredictionSupported: false;
+    input: 'commit-message' | 'pinned-git-commit';
+};
+
 export type ModelInfo = {
     /**
      * 当前分支与 PR 打分是否支持该特征 schema
@@ -1995,7 +2002,11 @@ export type ModelInfo = {
     artifactDatasetVersion: string;
     artifactModelId: string;
     method: string;
-    featureSchema: FeatureSchema;
+    featureSchema: FeatureSchema | PrTrialInputSchema;
+    releaseState?: 'trial';
+    explanationKind?: string;
+    languages?: Array<string>;
+    tasks?: Array<string>;
     jsonPredictionSupported: boolean;
     trainingEnvironment: {
         [key: string]: unknown;
@@ -2109,7 +2120,15 @@ export type ModelDetail = {
     artifactDatasetVersion: string;
     artifactModelId: string;
     method: string;
-    featureSchema: FeatureSchema;
+    featureSchema: FeatureSchema | PrTrialInputSchema;
+    releaseState?: 'trial';
+    explanationKind?: string;
+    languages?: Array<string>;
+    tasks?: Array<string>;
+    explanation?: {
+        [key: string]: unknown;
+    };
+    manifestSha256?: Hash;
     jsonPredictionSupported: boolean;
     trainingEnvironment: {
         [key: string]: unknown;
@@ -2138,7 +2157,7 @@ export type ModelDetail = {
         [key: string]: unknown;
     };
     trainingSeconds: number | null;
-    threshold: number;
+    threshold: number | null;
     metricSet: string | null;
     split: {
         [key: string]: unknown;

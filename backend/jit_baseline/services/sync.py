@@ -29,7 +29,7 @@ from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
-from ..ml.catalog import JITLINE_SCHEMA
+from ..ml.catalog import JITLINE_SCHEMA, PR_TRIAL_SCHEMAS
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
@@ -1366,42 +1366,53 @@ class SyncService:
             if exc.code != 'NOT_FOUND':
                 raise
             return self._generic_model(model_id)[1].get('featureSchemaVersion')
-        if identity.get('featureSchemaVersion') == JITLINE_SCHEMA:
+        schema = identity.get('featureSchemaVersion')
+        if schema in PR_TRIAL_SCHEMAS:
             if not identity['enabled']:
                 raise BaselineError('MODEL_DISABLED', '所选模型已停用，请重新选择')
             if identity['state'] != 'ready':
                 raise BaselineError('MODEL_NOT_READY', '所选模型产物不可用，请联系维护者检查')
-            return JITLINE_SCHEMA
+            return schema
         return self._generic_model(model_id)[1].get('featureSchemaVersion')
 
-    def _run_jitline(self, item, started):
-        from ..author_repro import jitline, jitline_package
+    def _run_pr_trial(self, item, started):
         from .pr_git_input import fixed_repository, read_java_commits
 
         sync_id, model_id = item['syncId'], item['resolvedModelId']
+        schema = item['featureSchemaVersion']
         with self.sync.storage.connection() as db:
             row = db.execute('SELECT payload_json FROM pr_snapshot WHERE id=? AND repository_id=?',
                              (item['sourceSnapshotId'], item['repositoryId'])).fetchone()
         if row is None:
-            raise BaselineError('CONTEXT_MISMATCH', 'JITLine 分析找不到固定 PR 快照')
+            raise BaselineError('CONTEXT_MISMATCH', '试用分析找不到固定 PR 快照')
         source = json.loads(row['payload_json'])
         if source['headSha'] != item['branch']:
-            raise BaselineError('CONTEXT_MISMATCH', 'JITLine 分析的 head 已变化')
+            raise BaselineError('CONTEXT_MISMATCH', '试用分析的 head 已变化')
         self._step(sync_id, 'collecting', started)
         with fixed_repository(source) as repository:
             commits = list(read_java_commits(repository, source))
-        ready = [row for row in commits if row['lines']]
+        if schema == 'deepjit-message-java-v1':
+            ready = [row for row in commits if any(file['path'].lower().endswith('.java') for file in row['files'])]
+        else:
+            ready = [row for row in commits if row['lines']]
         if not ready:
-            raise BaselineError('INPUT_SCHEMA_MISMATCH', '这个 PR 没有 JITLine 支持的 Java 改动，请选择提交级模型')
-        for commit in ready:
-            commit['code'] = jitline.change_text(
-                (line['text'] for line in commit['lines'] if line['side'] == 'head'),
-                (line['text'] for line in commit['lines'] if line['side'] == 'base'))
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', '这个 PR 没有本试用模型支持的 Java 改动，请选择兼容模型')
+        if schema == JITLINE_SCHEMA:
+            from ..author_repro import jitline, jitline_package as runtime
+
+            for commit in ready:
+                commit['code'] = jitline.change_text(
+                    (line['text'] for line in commit['lines'] if line['side'] == 'head'),
+                    (line['text'] for line in commit['lines'] if line['side'] == 'base'))
+        else:
+            from ..author_repro import pr_text_package as runtime
+
+            runtime.torch.set_num_threads(min(4, os.cpu_count() or 1))
         self._step(sync_id, 'scoring', started)
         self._pr_model_schema(model_id)
-        bundle, payload, manifest_sha256 = self.catalog.load_jitline(model_id)
+        bundle, payload, manifest_sha256, explanation = self.catalog.load_pr_trial(model_id)
         rows, output = [], []
-        for commit, prediction in zip(ready, jitline_package.predict(bundle, ready), strict=True):
+        for commit, prediction in zip(ready, runtime.predict(bundle, ready), strict=True):
             self._step(sync_id, 'scoring', started)
             features = commit['features']
             rows.append(dict(id=commit['id'], epoch=commit['epoch'], risk=prediction['score'],
@@ -1413,13 +1424,13 @@ class SyncService:
         evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
                     'baseSha': source['baseSha'], 'headSha': source['headSha'], 'syncId': sync_id,
                     'model': {key: payload[key] for key in ('modelId', 'method', 'name', 'sha256', 'releaseState')},
-                    'manifestSha256': manifest_sha256, 'explanation': jitline_package.EXPLANATION,
-                    'inputSchema': JITLINE_SCHEMA, 'commits': output,
+                    'manifestSha256': manifest_sha256, 'explanation': explanation,
+                    'inputSchema': schema, 'commits': output,
                     'skippedCommits': [{'commitId': commit['id'], 'files': commit['skipped']}
-                                       for commit in commits if not commit['lines']]}
+                                       for commit in commits if commit['id'] not in {row['id'] for row in ready}]}
         self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
                            dataset_version=None, run_id=payload['runId'], model_id=model_id,
-                           feature_schema_version=JITLINE_SCHEMA, model_evidence=evidence)
+                           feature_schema_version=schema, model_evidence=evidence)
 
     def _persist(self, sync_id, item, collected):
         """写 CSV、登记数据集并入库；返回描述文件绝对路径与版本名（RCL-08）。"""
@@ -1440,8 +1451,8 @@ class SyncService:
             return
         decision, version, run_id = None, None, None
         try:
-            if item['featureSchemaVersion'] == JITLINE_SCHEMA:
-                self._run_jitline(item, started)
+            if item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS:
+                self._run_pr_trial(item, started)
                 return
             reused = self._reuse_pr_features(item)
             if reused is not None:

@@ -541,7 +541,8 @@ class PullRequestReview:
                 if commit_id is not None and commit['commitId'] != commit_id:
                     continue
                 lines = sorted((line for line in commit['lines'] if line['path'] in related_paths),
-                               key=lambda line: (-line['score'], line['side'] != 'head', line['line']))
+                               key=lambda line: (line['score'] is None, -float(line['score'] or 0),
+                                                 line['side'] != 'head', line['line']))
                 skipped = [entry for entry in commit['skippedFiles'] if entry.get('path') in related_paths]
                 if lines or skipped:
                     commits.append(dict(commit, lines=lines, skippedFiles=skipped))
