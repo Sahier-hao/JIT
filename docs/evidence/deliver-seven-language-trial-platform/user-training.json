@@ -1,8 +1,8 @@
 {
   "build": {
-    "taskId": "64bd9835-b8a0-4468-b7ea-4995bf5bbd65",
+    "taskId": "6529e4c9-61a5-431d-805a-a574e3cce96c",
     "version": "kamei14-git-v2-flask-2022-01-11_2024-11-27",
-    "seconds": 14.31,
+    "seconds": 19.41,
     "quality": {
       "blankLabels": 0,
       "excluded": {
@@ -41,7 +41,7 @@
       "skippedFiles": 228,
       "truncated": 58
     },
-    "manifestSha256": "bb155f27e4b1487fb77f78edfee4d2c66fa2d32605cd5e9c69cc6339b42321ff"
+    "manifestSha256": "f6e2af41ac8f16abc3f1ebe3acf4aeb7b623a32a75114e626c1ce9ce59d7a829"
   },
   "methods": [
     {
@@ -56,11 +56,11 @@
     }
   ],
   "training": {
-    "experimentId": "b2d77bbd-9538-4926-a659-4ae6c8c15ce2",
-    "seconds": 35.2,
+    "experimentId": "16c4f9da-1b92-4c34-b4ec-085fd6928f2c",
+    "seconds": 40.67,
     "tasks": [
       {
-        "taskId": "787a5599-6342-4b05-ad2b-348f6ddb9b37",
+        "taskId": "2d93da67-80af-49e3-8fdc-d5ac43600763",
         "method": "jitline-user-train-v1",
         "status": "succeeded",
         "error": null,
@@ -424,7 +424,7 @@
         }
       },
       {
-        "taskId": "efa0a2ec-edd8-4692-a817-8c749701bcea",
+        "taskId": "4afb9a88-8769-4428-84a1-64b2b5f6efe7",
         "method": "deepjit-message-user-train-v1",
         "status": "succeeded",
         "error": null,
@@ -791,20 +791,20 @@
   },
   "registered": [
     {
-      "taskId": "787a5599-6342-4b05-ad2b-348f6ddb9b37",
+      "taskId": "2d93da67-80af-49e3-8fdc-d5ac43600763",
       "method": "jitline-user-train-v1",
       "status": "registered",
-      "modelId": "7dca384f-0142-5d36-9c3f-cc1fb4b19a1f",
-      "runId": "a55bbc2f-4ebd-5e2f-b03f-570ff4165aee",
-      "artifactRunId": "dbd03960f0f9f4a68c939b1de1e7b47a7143372da63f04051d46ad1853bf0d6c"
+      "modelId": "d6f117f1-9a67-5cb1-b4c6-873c9205465c",
+      "runId": "60b58b32-74b7-5712-b130-0cbe7272f501",
+      "artifactRunId": "65d7baa500aef3d06a78b808ae5fbf631b61c17bf79fce2aaa95728453011df8"
     },
     {
-      "taskId": "efa0a2ec-edd8-4692-a817-8c749701bcea",
+      "taskId": "4afb9a88-8769-4428-84a1-64b2b5f6efe7",
       "method": "deepjit-message-user-train-v1",
       "status": "registered",
-      "modelId": "f5efc99d-2dfd-53d0-87cb-766c91141207",
-      "runId": "352664dc-2485-5331-8ef9-3f5745888ffe",
-      "artifactRunId": "a0fef1205953434e225f71bee32a9dd4bb1a4eb8ab5f6cdb21a6eb574fa8b806"
+      "modelId": "95c64239-8de2-5ccb-a95d-f432f05c2b01",
+      "runId": "9c4a0f78-2aa3-5b07-9880-40f114a317f6",
+      "artifactRunId": "01d4bc0f83cea848dbcd28e94a486b138b566edaa69bea9a3dc34dfdc10f5455"
     }
   ],
   "pr": {
@@ -813,8 +813,8 @@
     "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
     "analyses": [
       {
-        "modelId": "7dca384f-0142-5d36-9c3f-cc1fb4b19a1f",
-        "syncId": "79e286f6-c4be-4565-b693-8712dc812381",
+        "modelId": "d6f117f1-9a67-5cb1-b4c6-873c9205465c",
+        "syncId": "18a7e463-eb12-4046-a307-05059bb4522a",
         "status": "completed",
         "error": null,
         "scores": [
@@ -847,8 +847,8 @@
         "scoredLines": 120
       },
       {
-        "modelId": "f5efc99d-2dfd-53d0-87cb-766c91141207",
-        "syncId": "5bd4b3a6-1683-4d09-994e-5b008806b3ad",
+        "modelId": "95c64239-8de2-5ccb-a95d-f432f05c2b01",
+        "syncId": "b6d09f69-8e28-4ee8-96e5-ec0288eb13cf",
         "status": "completed",
         "error": null,
         "scores": [
@@ -887,7 +887,7 @@
     "modelsVisible": true,
     "newSnapshotId": "4b56df12-8b44-5950-9058-e5eb79b8a7ae",
     "newStatus": "completed",
-    "newSeconds": 7.34,
+    "newSeconds": 7.35,
     "newScores": [
       {
         "commitId": "a82e942870b6472bb40017349cca772c242eb1ad",

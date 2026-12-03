@@ -10,8 +10,7 @@ cd backend
 ```
 
 - 受影响测试：72 passed（`test_catalog_api`、`test_training_tasks`、`test_text_dataset`、`test_model_usage`、`test_pr_git_input`）。
-- 完整后端：1,265 passed、3 failed。首次失败为训练方法目录（本轮修复后通过）和两个集成交付操作计数测试；后两者在未修改的 `main` 上也因当前 OpenAPI 为 115 个操作、测试硬编码 114 而失败，属于既有测试基线漂移，未被本变更引入。复核命令与输出见下。
-- `test_integration_delivery.py` 的两个失败只比较操作计数，不涉及本变更的 PR、训练或证据路径；本变更没有新增或删除 API 路由（`@app.` 数量与 `3d71110` 相同，均为 105）。
+- 完整后端（修复后重跑）：1,266 passed、2 failed。两个失败均为 `test_integration_delivery.py` 的操作计数断言：当前 OpenAPI 为 115 个操作，测试硬编码 114；本变更没有新增或删除 API 路由（`@app.` 数量与 `3d71110` 相同，均为 105），属于既有测试基线漂移。
 
 ## 前端
 

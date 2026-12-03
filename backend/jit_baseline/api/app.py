@@ -625,11 +625,13 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                 'params': [],
             })
         for item in methods:
-            defaults = ALGORITHMS[item['method']]['params'] if item['method'] in ALGORITHMS else {}
+            if item['method'] not in ALGORITHMS:
+                continue
+            defaults = ALGORITHMS[item['method']]['params']
             item['params'] = [
                 {'name': key, **declaration, 'default': defaults.get(key)}
                 for key, declaration in param_specs(item['method']).items()
-            ] if item['method'] in ALGORITHMS else item['params']
+            ]
         return {'schema': name, 'methods': methods}
 
     @app.get('/api/v1/models')

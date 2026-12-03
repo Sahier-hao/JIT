@@ -63,7 +63,7 @@ def _split(rows, preset):
             boundaries, policy)
 
 
-def _source(manifest, language, train, test, text_meta, member_hash):
+def _source(manifest, language, train, test, text_meta, member_hash, dataset_sha):
     positives = sum(row["record"]["label"] for row in train if language in row["text"]["languages"])
     rows_with_language = [row for row in train if language in row["text"]["languages"]]
     test_rows = [row for row in test if language in row["text"]["languages"]]
@@ -71,7 +71,7 @@ def _source(manifest, language, train, test, text_meta, member_hash):
         "repository": manifest.get("url"),
         "revision": ((manifest.get("collection") or {}).get("repository") or {}).get("head"),
         "datasetVersion": manifest.get("version"),
-        "manifestSha256": member_hash,
+        "manifestSha256": dataset_sha,
         "csvSha256": (manifest.get("file") or {}).get("sha256"),
         "textSha256": text_meta["sha256"],
         "trainRows": len(rows_with_language), "trainPositives": positives,
@@ -81,7 +81,7 @@ def _source(manifest, language, train, test, text_meta, member_hash):
     }
 
 
-def _train_jitline(rows, split, target, manifest, text_meta):
+def _train_jitline(rows, split, target, manifest, text_meta, dataset_sha):
     train = split["train"]
     if any(not row["text"]["languages"] for row in train):
         raise BaselineError("AUTHOR_SAMPLE_INSUFFICIENT", "训练分区存在没有语言代码的提交")
@@ -130,7 +130,7 @@ def _train_jitline(rows, split, target, manifest, text_meta):
     languages = sorted({language for row in train for language in row["text"]["languages"]})
     sources = {}
     for language in languages:
-        source = _source(manifest, language, train, split["test"], text_meta, _member_hash(train))
+        source = _source(manifest, language, train, split["test"], text_meta, _member_hash(train), dataset_sha)
         if source["trainPositives"] < 1:
             continue
         sources[language] = source
@@ -193,7 +193,7 @@ def _deepjit_prepared(rows, dictionary):
     )
 
 
-def _train_deepjit(rows, split, target, manifest, text_meta):
+def _train_deepjit(rows, split, target, manifest, text_meta, dataset_sha):
     train, validation, test = split["train"], split["validation"], split["test"]
     if min(sum(row["record"]["label"] for row in train),
            len(train) - sum(row["record"]["label"] for row in train)) < 2:
@@ -239,7 +239,7 @@ def _train_deepjit(rows, split, target, manifest, text_meta):
     languages = sorted({language for row in rows for language in row["text"]["languages"]})
     sources = {}
     for language in languages:
-        source = _source(manifest, language, train, test, text_meta, _member_hash(train))
+        source = _source(manifest, language, train, test, text_meta, _member_hash(train), dataset_sha)
         if source["trainPositives"] >= 1:
             sources[language] = source
     languages = sorted(sources)
@@ -280,22 +280,22 @@ def run(dataset_manifest, method, *, artifact_root, output_key, split_preset="te
         raise BaselineError("ALGORITHM_UNKNOWN", "未注册的用户研究方法")
     started = time.monotonic()
     dataset, rows, text_meta = dataset_rows(dataset_manifest)
+    dataset_sha = hashlib.sha256(Path(dataset_manifest).read_bytes()).hexdigest()
     split, boundaries, policy = _split(rows, split_preset)
     output = Path(artifact_root) / output_key
     if output.exists():
         raise BaselineError("OUTPUT_EXISTS", "训练产物目录已存在，请为新任务使用新标识")
     if method == JITLINE_METHOD:
         package_manifest, manifest_path, metrics, languages = _train_jitline(
-            rows, split, output, dataset["manifest"], text_meta["text"])
+            rows, split, output, dataset["manifest"], text_meta["text"], dataset_sha)
         history = None
     else:
         package_manifest, manifest_path, metrics, languages, history = _train_deepjit(
-            rows, split, output, dataset["manifest"], text_meta["text"])
+            rows, split, output, dataset["manifest"], text_meta["text"], dataset_sha)
         if history_callback is not None:
             history_callback({"epochs": DEEPJIT_EPOCHS, "entries": history})
     manifest_sha = digest(manifest_path)
     dataset_manifest_path = Path(dataset_manifest)
-    dataset_sha = hashlib.sha256(dataset_manifest_path.read_bytes()).hexdigest()
     return {
         "artifactKey": output_key,
         "artifactRunId": manifest_sha,
