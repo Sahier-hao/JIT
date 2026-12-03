@@ -11,6 +11,37 @@ from jit_baseline.errors import BaselineError
 from jit_baseline.sync import SyncService
 
 
+def test_github_request_retries_transient_connection_failures(monkeypatch):
+    from urllib.error import URLError
+
+    from jit_baseline.services import pr_review
+
+    attempts = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size):
+            return b'{"ok": true}'
+
+    class Opener:
+        def open(self, request, timeout):
+            attempts.append(request.full_url)
+            if len(attempts) < 3:
+                raise URLError('temporary connection reset')
+            return Response()
+
+    monkeypatch.setenv('JIT_GITHUB_TOKEN', 'test-token')
+    monkeypatch.setattr(pr_review, 'build_opener', lambda handler: Opener())
+    monkeypatch.setattr(pr_review.time, 'sleep', lambda seconds: None)
+    assert pr_review.github_request('/repos/example/project') == {'ok': True}
+    assert len(attempts) == 3
+
+
 @pytest.fixture
 def review(tmp_path):
     from jit_baseline.pr_review import PullRequestReview
@@ -35,6 +66,8 @@ def review(tmp_path):
             return [{'sha': pr['head']['sha'], 'commit': {'message': 'handle expiry'}}]
         if '/pulls?' in path:
             return [deepcopy(pr)]
+        if path == '/repos/example/project':
+            return deepcopy(pr['base']['repo'])
         return deepcopy(pr)
     service = PullRequestReview(sync, request=request, allow_private=False)
     yield service, pr, files, calls, storage
@@ -331,6 +364,16 @@ def test_terminal_pr_requires_explicit_retry_and_keeps_fixed_model(bound_review,
     assert service.sync.get(job['syncId'])['status'] == terminal
 
 
+def test_retry_model_uses_failed_snapshot_model_even_with_a_newer_job(bound_review):
+    service = bound_review[0]
+    source = service.refresh('example', 'project', 12)['snapshot']
+    job = service.analyze(source['snapshotId'], {'modelId': 'other-model'})['analyses'][0]['sync']
+    assert service.retry_model(source['snapshotId']) is None
+    service.sync.sync.finish(job['syncId'], 'failed', 'SYNC_INTERRUPTED', '测试中断')
+    service.analyze(source['snapshotId'], {'modelId': 'chosen-model'})
+    assert service.retry_model(source['snapshotId']) == 'other-model'
+
+
 def test_concurrent_manual_and_automatic_share_single_atomic_task(bound_review):
     from concurrent.futures import ThreadPoolExecutor
     service, _, _, _, storage = bound_review
@@ -384,7 +427,7 @@ def test_duplicate_case_projects_keep_scoped_snapshots_and_old_identity(review):
 
 
 def test_project_context_mismatch_and_private_source_are_rejected_before_snapshot(review):
-    service, pr, _, _, _ = review
+    service, pr, _, calls, _ = review
     other = service.sync.create_repository({'repositoryUrl': 'https://github.com/other/project'})[0]
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12, other['repositoryId'])
@@ -393,6 +436,11 @@ def test_project_context_mismatch_and_private_source_are_rejected_before_snapsho
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12)
     assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    restricted = service.sync.create_repository({'repositoryUrl': 'https://github.com/example/project'})[0]
+    with pytest.raises(BaselineError) as failure:
+        service.count_open(restricted['repositoryId'])
+    assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    assert not any(path.startswith('/search/issues') for path in calls)
 
 
 def test_authenticated_private_repository_can_be_read(review):

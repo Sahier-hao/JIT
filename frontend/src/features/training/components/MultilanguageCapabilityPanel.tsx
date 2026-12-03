@@ -56,12 +56,12 @@ export function MultilanguageCapabilityPanel() {
       <div className="grid min-w-0 gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 id="multilanguage-evidence" className="text-base font-semibold text-foreground">多语言证据</h2>
-          <Badge variant="outline" className="border-amber/30 bg-amber-soft text-amber-deep">研究证据 · 未通过发布资格</Badge>
+          <Badge variant="outline" className="border-amber/30 bg-amber-soft text-amber-deep">研究与试用</Badge>
         </div>
-        <p className="text-xs leading-5 text-foreground-3">七种语言各有固定仓库的真实运行证据；没有新增可选模型，也不改变当前默认模型。</p>
+        <p className="text-xs leading-5 text-foreground-3">项目的可选模型随任务、输入和管理员开放状态变化。</p>
       </div>
       <Button asChild size="sm" variant="outline">
-        <a href="#/docs/multilanguage-capabilities?section=language-evidence"><BookOpenText aria-hidden="true"/>阅读口径</a>
+        <a href="#/docs/multilanguage-capabilities?section=method-capabilities"><BookOpenText aria-hidden="true"/>模型与入口</a>
       </Button>
     </header>
 
@@ -98,6 +98,10 @@ export function MultilanguageCapabilityPanel() {
             </div>
             <p className="text-[11px] text-foreground-3">提交级：{method.commitLanguages.length ? `${method.commitLanguages.length} 种语言` : '未覆盖'} · 行级：{line}</p>
             <p className="text-[11px] leading-4 text-foreground-4">{method.reason}</p>
+            {method.trainingInput && method.workspaceAccess ? <dl className="mt-1 grid gap-1 border-t border-border-soft pt-1.5 text-[11px] leading-4">
+              <div><dt className="font-medium">训练所需数据</dt><dd className="m-0 text-foreground-3">{method.trainingInput}</dd></div>
+              <div><dt className="font-medium">使用入口</dt><dd className="m-0 text-foreground-3">{method.workspaceAccess}</dd></div>
+            </dl> : null}
           </div>
         })}
       </div>

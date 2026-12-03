@@ -1,0 +1,38 @@
+{
+  "oldRevision": "da70d8f15de5aad37c40bbbd50ac9511de75d47e",
+  "before": {
+    "version": 45,
+    "counts": {
+      "repository": 7,
+      "repository_sync": 260,
+      "pr_snapshot": 245,
+      "pr_analysis": 234,
+      "user_account": 1,
+      "model_version": 35
+    }
+  },
+  "upgraded": {
+    "version": 46,
+    "counts": {
+      "repository": 7,
+      "repository_sync": 260,
+      "pr_snapshot": 245,
+      "pr_analysis": 234,
+      "user_account": 1,
+      "model_version": 35
+    }
+  },
+  "rolledBack": {
+    "version": 45,
+    "counts": {
+      "repository": 7,
+      "repository_sync": 260,
+      "pr_snapshot": 245,
+      "pr_analysis": 234,
+      "user_account": 1,
+      "model_version": 35
+    }
+  },
+  "integrity": "ok",
+  "oldApplicationHealthyOnRollback": true
+}

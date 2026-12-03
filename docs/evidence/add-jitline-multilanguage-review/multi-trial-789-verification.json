@@ -1,0 +1,227 @@
+{
+  "url": "https://github.com/expressjs/body-parser/pull/789",
+  "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+  "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+  "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+  "path": "lib/read.js",
+  "models": [
+    {
+      "method": "deepjit-message-multilanguage-v1",
+      "modelId": "becc1b2b-3ea2-5125-a230-41b2b39b13e0",
+      "sha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+      "syncId": "d44469f1-1e30-4232-b4a9-aa8b8201f146",
+      "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+      "explanation": {
+        "kind": "commit-message",
+        "maxMessageTokens": 256,
+        "codeInput": "constant-author-placeholder"
+      },
+      "scores": [
+        {
+          "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+          "risk": 0.038378387689590454,
+          "files": [
+            "lib/read.js",
+            "test/read.js"
+          ],
+          "addedLines": 93,
+          "deletedLines": 1,
+          "fileCount": 2
+        },
+        {
+          "commitId": "79b0559003238f0248f6577b1d0591190b402fa1",
+          "risk": 0.04188941419124603,
+          "files": [
+            "test/read.js"
+          ],
+          "addedLines": 38,
+          "deletedLines": 0,
+          "fileCount": 1
+        },
+        {
+          "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+          "risk": 0.03163037449121475,
+          "files": [
+            "HISTORY.md",
+            "lib/read.js"
+          ],
+          "addedLines": 21,
+          "deletedLines": 1,
+          "fileCount": 2
+        },
+        {
+          "commitId": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+          "risk": 0.037836331874132156,
+          "files": [
+            "test/read.js"
+          ],
+          "addedLines": 3,
+          "deletedLines": 1,
+          "fileCount": 1
+        }
+      ],
+      "coverage": [],
+      "seconds": 26.59
+    },
+    {
+      "method": "deepjit-25-message-multilanguage-v1",
+      "modelId": "33d9a385-34ac-5474-b5d0-be36f194bbb2",
+      "sha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+      "syncId": "7c1e87d7-76c1-457e-b013-686ce08ffefa",
+      "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+      "explanation": {
+        "kind": "commit-message",
+        "maxMessageTokens": 256,
+        "codeInput": "constant-author-placeholder"
+      },
+      "scores": [
+        {
+          "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+          "risk": 0.24941806495189667,
+          "files": [
+            "lib/read.js",
+            "test/read.js"
+          ],
+          "addedLines": 93,
+          "deletedLines": 1,
+          "fileCount": 2
+        },
+        {
+          "commitId": "79b0559003238f0248f6577b1d0591190b402fa1",
+          "risk": 0.2617369592189789,
+          "files": [
+            "test/read.js"
+          ],
+          "addedLines": 38,
+          "deletedLines": 0,
+          "fileCount": 1
+        },
+        {
+          "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+          "risk": 0.2575985789299011,
+          "files": [
+            "HISTORY.md",
+            "lib/read.js"
+          ],
+          "addedLines": 21,
+          "deletedLines": 1,
+          "fileCount": 2
+        },
+        {
+          "commitId": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+          "risk": 0.24620328843593597,
+          "files": [
+            "test/read.js"
+          ],
+          "addedLines": 3,
+          "deletedLines": 1,
+          "fileCount": 1
+        }
+      ],
+      "coverage": [],
+      "seconds": 12.35
+    },
+    {
+      "method": "jitfine-git-multilanguage-v1",
+      "modelId": "0ad6c358-dd04-5906-aea5-8c316e4c1414",
+      "sha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+      "syncId": "a109aaf3-2ec1-462c-96da-9bc421c04c0d",
+      "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+      "explanation": {
+        "kind": "cls-attention",
+        "maxMessageTokens": 64,
+        "maxSequenceTokens": 512,
+        "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+      },
+      "scores": [
+        {
+          "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+          "risk": 0.39385709166526794,
+          "files": [
+            "lib/read.js",
+            "test/read.js"
+          ],
+          "addedLines": 93,
+          "deletedLines": 1,
+          "fileCount": 2
+        },
+        {
+          "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+          "risk": 0.5487822890281677,
+          "files": [
+            "HISTORY.md",
+            "lib/read.js"
+          ],
+          "addedLines": 21,
+          "deletedLines": 1,
+          "fileCount": 2
+        }
+      ],
+      "coverage": [
+        {
+          "candidates": 3,
+          "covered": 3
+        },
+        {
+          "candidates": 14,
+          "covered": 9
+        }
+      ],
+      "seconds": 14.51
+    },
+    {
+      "method": "jitsmart-git-multilanguage-v1",
+      "modelId": "d92dc66c-94ae-5916-8cd0-2438eb95a4c1",
+      "sha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+      "syncId": "f64cb40f-6a77-4c5e-ac59-731595702220",
+      "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+      "explanation": {
+        "kind": "line-classifier-score",
+        "maxMessageTokens": 64,
+        "maxSequenceTokens": 512,
+        "maxLines": 256,
+        "maxLineTokens": 64,
+        "aggregation": "han-line-softmax"
+      },
+      "scores": [
+        {
+          "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+          "risk": 0.6145262718200684,
+          "files": [
+            "lib/read.js",
+            "test/read.js"
+          ],
+          "addedLines": 93,
+          "deletedLines": 1,
+          "fileCount": 2
+        },
+        {
+          "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+          "risk": 0.6074443459510803,
+          "files": [
+            "HISTORY.md",
+            "lib/read.js"
+          ],
+          "addedLines": 21,
+          "deletedLines": 1,
+          "fileCount": 2
+        }
+      ],
+      "coverage": [
+        {
+          "lineTruncations": 0,
+          "lineTokenTruncations": 0,
+          "commitTokenTruncations": 0,
+          "covered": 4
+        },
+        {
+          "lineTruncations": 0,
+          "lineTokenTruncations": 0,
+          "commitTokenTruncations": 0,
+          "covered": 17
+        }
+      ],
+      "seconds": 16.67
+    }
+  ]
+}

@@ -97,7 +97,7 @@ def chain(tmp_path, settings):  # noqa: F811
         cohort=collect.cohort(SINCE, UNTIL))
     manifest_path = datasets_root / "e2e" / (registered["version"] + ".json")
     run = build_run(tmp_path / "source", settings["artifact_root"] / "e2e",
-                    dataset_manifest=manifest_path)
+                    dataset_manifest=manifest_path, split_preset="temporal-60-20-20")
 
     app = create_app(**settings)
     store.import_dataset(None, manifest_path, app.state.catalog.store)

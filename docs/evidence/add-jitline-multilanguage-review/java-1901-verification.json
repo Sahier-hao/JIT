@@ -1,0 +1,132 @@
+{
+  "pr": "https://github.com/apache/commons-lang/pull/1901",
+  "snapshotId": "d0d28b63-dad9-57b4-bed4-8b3924664c6b",
+  "baseSha": "102eeb6425493777fedd5a7176c8369f82885bf8",
+  "headSha": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+  "syncId": "63bc962a-3cc7-4f71-b1cb-315ad75de514",
+  "key": "jitline-java-trial-v1",
+  "suffix": ".java",
+  "model": {
+    "modelId": "c42dbe8e-b0a7-5004-85cf-871880ce275e",
+    "method": "jitline-java-trial-v1",
+    "name": "JITLine · Java 试用",
+    "sha256": "b24ffbddf0f560be64c66676638c9635c187c45d24e2297ed8787935cd9194af",
+    "releaseState": "trial"
+  },
+  "manifestSha256": "d351e43f730a2fecb42a77f3500afcd7528e1b89e39d00092395a2625d25b704",
+  "scores": [
+    {
+      "commitId": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+      "risk": 0.49333333333333335,
+      "files": [
+        "src/changes/changes.xml",
+        "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+        "src/main/java/org/apache/commons/lang3/unit/DataUnit.java",
+        "src/main/java/org/apache/commons/lang3/unit/package-info.java",
+        "src/test/java/org/apache/commons/lang3/unit/DataSizeTest.java",
+        "src/test/java/org/apache/commons/lang3/unit/DataUnitTest.java"
+      ],
+      "addedLines": 698,
+      "deletedLines": 0,
+      "fileCount": 6
+    }
+  ],
+  "file": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+  "verifiedLine": {
+    "path": "src/main/java/org/apache/commons/lang3/unit/DataSize.java",
+    "side": "head",
+    "line": 97,
+    "text": "     * @return A negative integer, zero, or a positive integer if this size is less than, equal to, or greater than the other size.",
+    "revision": "d1e4dce2d3ca33594c7e11fadc290d8bc33501ff",
+    "headLine": 97,
+    "score": 0.00023407391875505078,
+    "tokens": [
+      {
+        "position": 3,
+        "token": "negative",
+        "weight": -1.887779196753147e-05
+      },
+      {
+        "position": 4,
+        "token": "integer",
+        "weight": 8.164053862176637e-05
+      },
+      {
+        "position": 5,
+        "token": "zero",
+        "weight": -7.124628618337833e-05
+      },
+      {
+        "position": 7,
+        "token": "positive",
+        "weight": 2.4411999793194273e-05
+      },
+      {
+        "position": 8,
+        "token": "integer",
+        "weight": 8.164053862176637e-05
+      },
+      {
+        "position": 9,
+        "token": "this",
+        "weight": -4.392154119777329e-06
+      },
+      {
+        "position": 10,
+        "token": "size",
+        "weight": -5.344773478019774e-05
+      },
+      {
+        "position": 11,
+        "token": "less",
+        "weight": -2.078356934962423e-05
+      },
+      {
+        "position": 12,
+        "token": "than",
+        "weight": 1.898591898346044e-05
+      },
+      {
+        "position": 13,
+        "token": "equal",
+        "weight": -5.416116951087413e-05
+      },
+      {
+        "position": 14,
+        "token": "to",
+        "weight": -4.260367483418719e-05
+      },
+      {
+        "position": 15,
+        "token": "greater",
+        "weight": -4.7813246048534714e-05
+      },
+      {
+        "position": 16,
+        "token": "than",
+        "weight": 1.898591898346044e-05
+      },
+      {
+        "position": 17,
+        "token": "the",
+        "weight": 8.409003751402882e-06
+      },
+      {
+        "position": 18,
+        "token": "other",
+        "weight": -1.803963690974476e-05
+      },
+      {
+        "position": 19,
+        "token": "size",
+        "weight": -5.344773478019774e-05
+      }
+    ]
+  },
+  "fileMappedLines": 181,
+  "firstRunSeconds": 10.79,
+  "restoredReopenSeconds": 0.015,
+  "deniedUnsharedModel": true,
+  "reusedSync": true,
+  "reopenedAfterDisableAndRestore": true
+}

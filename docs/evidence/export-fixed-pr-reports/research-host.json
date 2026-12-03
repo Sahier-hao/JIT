@@ -1,0 +1,15 @@
+{
+  "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+  "runId": "a172212b-e525-59a5-bb04-35f77fa0f0ee",
+  "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+  "commitsScored": 2,
+  "commitsTotal": 4,
+  "candidates": 10,
+  "diagnostics": 10,
+  "location": {
+    "path": "lib/read.js",
+    "line": 15
+  },
+  "editedFileHasNoJITDiagnostics": true,
+  "changedHeadState": "stale"
+}

@@ -1,0 +1,149 @@
+{
+  "url": "https://github.com/apache/commons-lang/pull/1892",
+  "snapshotId": "194578a2-8301-5602-87ed-a6f48ef4f152",
+  "baseSha": "1880038ce9bf866663d602870d59eb98ed15dab9",
+  "headSha": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+  "path": "src/main/java/org/apache/commons/lang3/SerializationUtils.java",
+  "models": [
+    {
+      "method": "deepjit-author-message-v1",
+      "modelId": "3f2d75bc-0ea9-58d3-a8af-b2f1735f58c2",
+      "sha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+      "syncId": "31586bc5-36b1-4ca4-95ca-5392773d3e80",
+      "manifestSha256": "985f6087618677629598cc1c1e15f2adb92463df66d52c7ef25461c074d97144",
+      "explanation": {
+        "kind": "commit-message",
+        "maxMessageTokens": 256,
+        "codeInput": "constant-author-placeholder"
+      },
+      "scores": [
+        {
+          "commitId": "4639a959443d74e9d8f797595280d5dfb124394c",
+          "risk": 0.03906704857945442,
+          "files": [
+            "src/main/java/org/apache/commons/lang3/SerializationUtils.java"
+          ],
+          "addedLines": 96,
+          "deletedLines": 2,
+          "fileCount": 1
+        },
+        {
+          "commitId": "ea194879d355533968e267bb97b63b42c9a973a8",
+          "risk": 0.033443182706832886,
+          "files": [
+            "src/test/java/org/apache/commons/lang3/SerializationUtilsTest.java"
+          ],
+          "addedLines": 120,
+          "deletedLines": 0,
+          "fileCount": 1
+        }
+      ],
+      "coverage": [],
+      "seconds": 137.17
+    },
+    {
+      "method": "deepjit-25-message-v1",
+      "modelId": "a104d4dd-0b11-5595-987c-df1b76a95fea",
+      "sha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b",
+      "syncId": "ea3dc496-86a8-4a6b-be2c-0a88ae688e8d",
+      "manifestSha256": "4001dea7c5e7823af7a3cf8175c813ad854347713401a108f2669533cb43efee",
+      "explanation": {
+        "kind": "commit-message",
+        "maxMessageTokens": 256,
+        "codeInput": "constant-author-placeholder"
+      },
+      "scores": [
+        {
+          "commitId": "4639a959443d74e9d8f797595280d5dfb124394c",
+          "risk": 0.23622679710388184,
+          "files": [
+            "src/main/java/org/apache/commons/lang3/SerializationUtils.java"
+          ],
+          "addedLines": 96,
+          "deletedLines": 2,
+          "fileCount": 1
+        },
+        {
+          "commitId": "ea194879d355533968e267bb97b63b42c9a973a8",
+          "risk": 0.21217232942581177,
+          "files": [
+            "src/test/java/org/apache/commons/lang3/SerializationUtilsTest.java"
+          ],
+          "addedLines": 120,
+          "deletedLines": 0,
+          "fileCount": 1
+        }
+      ],
+      "coverage": [],
+      "seconds": 16.3
+    },
+    {
+      "method": "jitfine-aligned-trial-v1",
+      "modelId": "51f2eeb0-1596-53c3-9a56-b328a576d6f2",
+      "sha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e",
+      "syncId": "3d27466c-d2f3-4330-a155-9a486df38702",
+      "manifestSha256": "e2a69b20a3e8149ae324b1dd7c7f41622c0dd778f740b97a5e2726adc8a745d0",
+      "explanation": {
+        "kind": "cls-attention",
+        "maxMessageTokens": 64,
+        "maxSequenceTokens": 512,
+        "aggregation": "last-layer-cls-mean-heads-sum-mapped-tokens"
+      },
+      "scores": [
+        {
+          "commitId": "4639a959443d74e9d8f797595280d5dfb124394c",
+          "risk": 0.4631258547306061,
+          "files": [
+            "src/main/java/org/apache/commons/lang3/SerializationUtils.java"
+          ],
+          "addedLines": 96,
+          "deletedLines": 2,
+          "fileCount": 1
+        }
+      ],
+      "coverage": [
+        {
+          "candidates": 89,
+          "covered": 7
+        }
+      ],
+      "seconds": 18.38
+    },
+    {
+      "method": "jitsmart-aligned-trial-v1",
+      "modelId": "b0824343-65c0-50e4-b354-5a742de351b8",
+      "sha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+      "syncId": "de9e23f8-bd64-4fc6-b615-061aff621f07",
+      "manifestSha256": "1f762c404d2421d178809cda6848f8088683383680d1ed171c4bf9241da41012",
+      "explanation": {
+        "kind": "line-classifier-score",
+        "maxMessageTokens": 64,
+        "maxSequenceTokens": 512,
+        "maxLines": 256,
+        "maxLineTokens": 64,
+        "aggregation": "han-line-softmax"
+      },
+      "scores": [
+        {
+          "commitId": "4639a959443d74e9d8f797595280d5dfb124394c",
+          "risk": 0.6090638041496277,
+          "files": [
+            "src/main/java/org/apache/commons/lang3/SerializationUtils.java"
+          ],
+          "addedLines": 96,
+          "deletedLines": 2,
+          "fileCount": 1
+        }
+      ],
+      "coverage": [
+        {
+          "lineTruncations": 0,
+          "lineTokenTruncations": 0,
+          "commitTokenTruncations": 1228,
+          "covered": 98
+        }
+      ],
+      "seconds": 16.43
+    }
+  ]
+}

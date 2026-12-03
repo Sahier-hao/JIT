@@ -1,0 +1,84 @@
+{
+  "pr": "https://github.com/expressjs/body-parser/pull/789",
+  "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+  "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+  "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+  "syncId": "531d2e87-b6da-457f-86b0-7868cf814dd3",
+  "key": "jitline-multilanguage-trial-v1",
+  "suffix": ".js",
+  "model": {
+    "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+    "method": "jitline-multilanguage-trial-v1",
+    "name": "JITLine · 多语言试用",
+    "sha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+    "releaseState": "trial"
+  },
+  "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+  "scores": [
+    {
+      "commitId": "af43a8807cf5b60132a95debf57f796d3dd564c4",
+      "risk": 0.33,
+      "files": [
+        "lib/read.js",
+        "test/read.js"
+      ],
+      "addedLines": 93,
+      "deletedLines": 1,
+      "fileCount": 2
+    },
+    {
+      "commitId": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+      "risk": 0.36,
+      "files": [
+        "HISTORY.md",
+        "lib/read.js"
+      ],
+      "addedLines": 21,
+      "deletedLines": 1,
+      "fileCount": 2
+    }
+  ],
+  "file": "lib/read.js",
+  "verifiedLine": {
+    "path": "lib/read.js",
+    "side": "head",
+    "line": 133,
+    "text": "    // iconv-lite so behaviour matches raw-body 3 (which ignores this option)",
+    "revision": "dd6b6b8ec22698ced95e67b9ba10585cdc08dcaf",
+    "headLine": 133,
+    "score": 0.001575603852172017,
+    "tokens": [
+      {
+        "position": 2,
+        "token": "so",
+        "weight": -0.000691015079981053
+      },
+      {
+        "position": 4,
+        "token": "matches",
+        "weight": -0.0025984186791619826
+      },
+      {
+        "position": 7,
+        "token": "which",
+        "weight": 0.00047878438715145836
+      },
+      {
+        "position": 9,
+        "token": "this",
+        "weight": 0.0010968194650205587
+      },
+      {
+        "position": 10,
+        "token": "option",
+        "weight": -0.00047631547601937295
+      }
+    ]
+  },
+  "fileMappedLines": 10,
+  "firstRunSeconds": 12.64,
+  "restoredReopenSeconds": 0.011,
+  "deniedUnsharedModel": true,
+  "reusedSync": true,
+  "reopenedAfterDisableAndRestore": true
+}

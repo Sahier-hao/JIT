@@ -1,0 +1,37 @@
+{
+  "sourceRevision": "d447266797e330834c82ec9013acdb9a52bc04fd",
+  "files": 457,
+  "sha256": "e938a0c4deae4b4724ca6bf6af98612f7bf31f6ff1111ec2613555b3b70a299f",
+  "site": "https://localhost:18863",
+  "snapshot": "194578a2-8301-5602-87ed-a6f48ef4f152",
+  "sync": "7c35e395-adec-4fdd-978b-dfb679493837",
+  "sourceDbVersion": 46,
+  "restoredDbVersion": 46,
+  "integrity": "ok",
+  "secureCookie": true,
+  "reportChecks": {
+    "attachmentsSha256WithoutExportTime": {
+      "report": "6b81dac57d8e78de4be28f15b4a9b673df42e163af8620f45bf0388ddaf2c78c",
+      "bundle": "209c1e0700a5dcd3cb3063b973d1ae3984a3139dc483e4283fd62866fd70a0ca"
+    },
+    "otherAccountStatus": {
+      "report": 403,
+      "bundle": 403
+    },
+    "scoredCommits": 3,
+    "snapshotId": "194578a2-8301-5602-87ed-a6f48ef4f152",
+    "analysisId": "7c35e395-adec-4fdd-978b-dfb679493837",
+    "baseSha": "1880038ce9bf866663d602870d59eb98ed15dab9",
+    "headSha": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+    "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+    "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+    "branch": {
+      "syncId": "11983791-9e8c-4562-9143-54da2236dd69",
+      "headCommit": "4c63a720535736560ec6ff4fe7a55f789dd15fc4",
+      "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+      "runId": "a3e006e9-5645-45a9-95ed-b1526d5fbe4d",
+      "otherAccountStatus": 403
+    }
+  },
+  "identicalReportContentAfterRestore": true
+}

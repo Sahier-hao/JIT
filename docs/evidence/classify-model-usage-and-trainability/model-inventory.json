@@ -1,0 +1,64 @@
+{
+  "database": ".cache\\jit-upgrade\\branch-acl-browser\\catalog.sqlite3",
+  "modelCount": 2,
+  "models": [
+    {
+      "modelId": "f48b27f4-0361-47cf-8644-75f6d5d7ebe1",
+      "name": "逻辑回归 · kamei14-git-v2",
+      "method": "logistic-regression-l2-v1",
+      "featureSchemaVersion": "kamei14-git-v2",
+      "state": "ready",
+      "enabled": true,
+      "isDefault": true,
+      "owner": "journey-owner",
+      "shared": false,
+      "usage": {
+        "kind": "trainable",
+        "label": "可训练",
+        "trainable": true,
+        "reason": null
+      },
+      "interface": {
+        "input": "commit-features",
+        "languages": null,
+        "tasks": [
+          "commit-score"
+        ],
+        "explanationKind": "occlusion-mean-v1"
+      }
+    },
+    {
+      "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+      "name": "JITLine · 多语言试用",
+      "method": "jitline-multilanguage-trial-v1",
+      "featureSchemaVersion": "jitline-git-multilanguage-v1",
+      "state": "ready",
+      "enabled": true,
+      "isDefault": false,
+      "owner": null,
+      "shared": true,
+      "usage": {
+        "kind": "admin-preinstalled",
+        "label": "管理员预装",
+        "trainable": false,
+        "reason": "由管理员部署的试用包提供，不能用自有数据训练。"
+      },
+      "interface": {
+        "input": "pinned-git-commit",
+        "languages": [
+          "c",
+          "cpp",
+          "go",
+          "javascript",
+          "python",
+          "typescript"
+        ],
+        "tasks": [
+          "commit-score",
+          "line-ranking"
+        ],
+        "explanationKind": "lime-token-contribution"
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "sourceRevision": "d447266797e330834c82ec9013acdb9a52bc04fd",
+  "files": 457,
+  "sha256": "e938a0c4deae4b4724ca6bf6af98612f7bf31f6ff1111ec2613555b3b70a299f",
+  "site": "https://localhost:18861",
+  "snapshot": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+  "sync": "531d2e87-b6da-457f-86b0-7868cf814dd3",
+  "sourceDbVersion": 46,
+  "restoredDbVersion": 46,
+  "integrity": "ok",
+  "secureCookie": true,
+  "model": {
+    "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+    "method": "jitline-multilanguage-trial-v1",
+    "name": "JITLine · 多语言试用",
+    "sha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a",
+    "releaseState": "trial"
+  },
+  "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+  "evidenceSha256": "9b8ca415b63f6a1fd0d4e4bd5c531c7e89ea8522953e80bb7ae2855843295414",
+  "identicalEvidenceAfterRestore": true,
+  "reportChecks": {
+    "attachmentsSha256WithoutExportTime": {
+      "report": "991bc31bd8349eb755ccb4721ca43c49be444b86560df99cb1283a0c97395564",
+      "bundle": "dcf1c24115dd17a058c92fb2557b2f00724a17e15d1b38485fe6aa1d8b93f44d"
+    },
+    "otherAccountStatus": {},
+    "scoredCommits": 2,
+    "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+    "analysisId": "531d2e87-b6da-457f-86b0-7868cf814dd3",
+    "baseSha": "67d27df4986c068e9ee051efa94c216062c5cdb8",
+    "headSha": "83cfaa4687aa80fae29cfce88c6c40c999f133e2",
+    "modelId": "f69b9491-1d09-5806-8bdc-cccb8bf9c271",
+    "runId": "a172212b-e525-59a5-bb04-35f77fa0f0ee"
+  },
+  "identicalReportContentAfterRestore": true
+}

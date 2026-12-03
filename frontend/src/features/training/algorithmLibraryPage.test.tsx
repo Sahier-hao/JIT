@@ -54,6 +54,7 @@ const CAPABILITIES = {
   }, {
     id: 'deepjit', label: 'DeepJIT', commitLanguages: ['java'], lineLanguages: [],
     status: 'author-input-only', reason: '仅 Java 作者输入完成真实推理',
+    trainingInput: '提交说明与提交标签', workspaceAccess: '由管理员部署已验证的消息模型包',
   }],
   boundaries: ['没有新的语言模型通过发布资格。', '仓库内时间切分不是未见仓库泛化。'],
 }
@@ -113,8 +114,12 @@ it('browses visual algorithm structures and method details', async () => {
   expect(screen.getByRole('img', { name: /表格残差网络 算法结构图/ })).toBeVisible()
   expect(screen.getByText('缺少依赖：torch')).toBeVisible()
   expect(screen.getByText('特征标准化')).toBeVisible()
-  expect(await screen.findByText('研究证据 · 未通过发布资格')).toBeVisible()
+  expect(await screen.findByText('研究与试用')).toBeVisible()
+  expect(screen.getByRole('link', { name: '模型与入口' })).toHaveAttribute('href',
+    '#/docs/multilanguage-capabilities?section=method-capabilities')
   expect(screen.getByText('apache/commons-lang')).toBeVisible()
+  expect(screen.getByText('提交说明与提交标签')).toBeVisible()
+  expect(screen.getByText('由管理员部署已验证的消息模型包')).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(2)
 })
 

@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/apiClient'
-import { contractFailed, record, recordList, text, textList } from '@/lib/apiContract'
+import { contractFailed, record, recordList, text, textList, textOrNull } from '@/lib/apiContract'
 
 export interface MultilanguageLanguageCapability {
   id: string
@@ -25,6 +25,8 @@ export interface MultilanguageMethodCapability {
   lineLanguages: string[]
   status: string
   reason: string
+  trainingInput: string | null
+  workspaceAccess: string | null
 }
 
 export interface MultilanguageCapabilities {
@@ -103,6 +105,8 @@ export async function multilanguageCapabilities(signal?: AbortSignal): Promise<M
       lineLanguages: textList(item.lineLanguages),
       status: text(item.status),
       reason: text(item.reason),
+      trainingInput: textOrNull(item.trainingInput),
+      workspaceAccess: textOrNull(item.workspaceAccess),
     })),
     boundaries: textList(body.boundaries),
   }

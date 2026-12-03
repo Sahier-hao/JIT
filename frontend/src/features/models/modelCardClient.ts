@@ -1,5 +1,6 @@
 import { apiRequest } from '@/lib/apiClient'
 import { finiteNumber, record, text, textList, textOrNull } from '@/lib/apiContract'
+import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
 
 export type ModelMetricMap = Record<string, unknown>
 
@@ -62,6 +63,10 @@ export interface ModelCard {
   trainingPerformance: ModelMetricMap | null
   diagnostics: ModelMetricMap | null
   source: ModelMetricMap | null
+  repositoryPredictionSupported?: boolean
+  usage: ModelUsage | null
+  modelInterface: ModelInterface | null
+  trial?: { input: string; languages: string[]; tasks: string[]; explanationKind: string | null; prPredictionSupported: boolean }
   partitions: ModelCardPartition[]
   limitations: string[]
   benefit: ModelCardBenefit
@@ -91,12 +96,15 @@ function partitionValue(name: ModelCardPartition['name'], raw: unknown): ModelCa
 
 export function parseModelCard(raw: unknown): ModelCard {
   const value = record(raw)
-  const metrics = record(value.metricsByPartition)
-  const partitions = record(value.partitions)
-  const benefit = record(value.benefit)
+  const available = value.available === true
+  const hasPartitions = available && typeof value.input !== 'string'
+  const metrics = hasPartitions ? record(value.metricsByPartition) : {}
+  const partitions = hasPartitions ? record(value.partitions) : {}
+  const benefit = hasPartitions || value.benefit != null ? record(value.benefit) : {}
   const release = value.release == null ? {} : record(value.release)
+  const compatibility = record(value.compatibility ?? {})
   return {
-    available: value.available === true,
+    available,
     reason: textOrNull(value.reason),
     modelId: text(value.modelId),
     name: text(value.name),
@@ -115,7 +123,17 @@ export function parseModelCard(raw: unknown): ModelCard {
     trainingPerformance: value.trainingPerformance == null ? null : record(value.trainingPerformance),
     diagnostics: value.diagnostics == null ? null : record(value.diagnostics),
     source: value.source == null ? null : record(value.source),
-    partitions: (['train', 'validation', 'test'] as const).map(name => {
+    repositoryPredictionSupported: typeof compatibility.repositoryPredictionSupported === 'boolean' ? compatibility.repositoryPredictionSupported : undefined,
+    usage: parseModelUsage(value.usage),
+    modelInterface: parseModelInterface(value.interface),
+    trial: typeof value.input === 'string' ? {
+      input: value.input,
+      languages: textList(value.languages),
+      tasks: textList(value.tasks),
+      explanationKind: textOrNull(value.explanationKind),
+      prPredictionSupported: compatibility.prPredictionSupported === true,
+    } : undefined,
+    partitions: hasPartitions ? (['train', 'validation', 'test'] as const).map(name => {
       const metric = record(metrics[name])
       const split = record(partitions[name])
       return partitionValue(name, {
@@ -125,7 +143,7 @@ export function parseModelCard(raw: unknown): ModelCard {
         positives: split.positives,
         negatives: split.negatives,
       })
-    }),
+    }) : [],
     limitations: textList(value.limitations),
     benefit: {
       available: benefit.available === true,

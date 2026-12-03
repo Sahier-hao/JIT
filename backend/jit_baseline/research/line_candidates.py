@@ -265,13 +265,14 @@ def _score_rows(rows, scorer, seed=None):
     return {row["id"]: SCORERS[scorer](row["text"]) for row in rows}
 
 
-def _commit_metrics(rows, scores, budgets=BUDGETS):
+def _commit_metrics(rows, scores, budgets=BUDGETS, *, unscored_as_miss=False):
     """按提交分组计算 IFA、Top-K、MRR 与行预算召回。
 
     同分时按 (commit, path, line) 固定顺序，预算按整行累计、不拆分。
     `topK`/`hitAtK` 是“前 K 行至少命中一条正例”的含正例提交比例；
     `positiveRecallAtK` 是“前 K 行找回的正例数 / 全部正例数”。两者不同，
-    不能被合并成一个指标。
+    不能被合并成一个指标。给定 unscored_as_miss 时，缺分正例保留在召回分母，
+    未命中提交的倒数排名为零，首个正例位置仅在有命中的提交中统计。
     """
     groups = {}
     for row in rows:
@@ -280,12 +281,21 @@ def _commit_metrics(rows, scores, budgets=BUDGETS):
     top = {1: 0, 5: 0, 10: 0}
     top_positive = {1: 0, 5: 0, 10: 0}
     commits_with_positive = 0
+    no_scored_positive = 0
     total_positive = sum(1 for row in rows if row["labelStatus"] == "positive")
     for commit, items in groups.items():
+        if unscored_as_miss:
+            if not any(item["labelStatus"] == "positive" for item in items):
+                continue
+            items = [item for item in items if scores.get(item["id"]) is not None]
         ordered = sorted(items, key=lambda item: (-scores[item["id"]], item["path"], item["line"]))
         first = next((index for index, item in enumerate(ordered)
                       if item["labelStatus"] == "positive"), None)
         if first is None:
+            if unscored_as_miss:
+                commits_with_positive += 1
+                no_scored_positive += 1
+                reciprocal_ranks.append(0.0)
             continue
         commits_with_positive += 1
         ifa_values.append(first)
@@ -317,13 +327,19 @@ def _commit_metrics(rows, scores, budgets=BUDGETS):
                   f"positiveRecallAt{k}": (top_positive[k] / total_positive
                                             if total_positive else None) for k in top
               }}
-    ordered_all = sorted(rows, key=lambda item: (-scores[item["id"]], item["path"], item["line"]))
+    available = [row for row in rows if scores.get(row["id"]) is not None] if unscored_as_miss else rows
+    if unscored_as_miss:
+        result.update(scoredCandidates=len(available), commitsWithoutScoredPositive=no_scored_positive)
+    ordered_all = sorted(available, key=lambda item: (-scores[item["id"]], item["path"], item["line"]))
     for budget in budgets:
-        limit = int(len(ordered_all) * budget)
+        limit = int(len(rows) * budget)
         selected = ordered_all[:limit]
         hits = sum(1 for item in selected if item["labelStatus"] == "positive")
         result[f"recall@{int(budget * 100)}%"] = hits / total_positive if total_positive else None
-        result[f"budget@{int(budget * 100)}%"] = {"lines": limit, "positives": hits}
+        budget_result = {"lines": limit, "positives": hits}
+        if unscored_as_miss:
+            budget_result["scoredLinesReviewed"] = len(selected)
+        result[f"budget@{int(budget * 100)}%"] = budget_result
     return result
 
 

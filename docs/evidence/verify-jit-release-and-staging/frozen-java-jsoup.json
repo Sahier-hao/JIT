@@ -1,0 +1,22 @@
+{
+  "protocol": "external-java-jitline-v1",
+  "method": "jitline-java-trial-v1",
+  "manifestSha256": "d351e43f730a2fecb42a77f3500afcd7528e1b89e39d00092395a2625d25b704",
+  "modelSha256": "b24ffbddf0f560be64c66676638c9635c187c45d24e2297ed8787935cd9194af",
+  "since": "2025-01-01",
+  "until": "2025-06-30",
+  "observeThrough": "2026-07-01",
+  "maturityDays": 90,
+  "szz": "full",
+  "randomSeeds": [42, 43, 44],
+  "lineBudget": 0.2,
+  "limit": 2000,
+  "inclusion": "窗口内有 Java 新侧代码变更且成熟的非合并 Git 提交；每个已确认含 Java 行正例的提交以完整新增候选评估，保持模型未打分行在候选内。",
+  "selection": "Checkstyle 跨文件 blame 仍在运行时追加一个历史规模更小的公开 Java 项目，保留原任务与冻结规则。",
+  "repositories": {
+    "jsoup": {
+      "url": "https://github.com/jhy/jsoup",
+      "revision": "d90d57521d931db7bf7ee464a4c0a1a9293db088"
+    }
+  }
+}

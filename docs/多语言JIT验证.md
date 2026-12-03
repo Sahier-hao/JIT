@@ -12,8 +12,38 @@
 - 七语言都运行了统一 Kamei 14 字段提交基线；Java、C++、Go 的测试正例不足 20，只保留探索结论。
 - 七语言都运行了完整候选上的结构、关键词、文件顺序和固定随机基线；这些是候选排序启发式，不是 JITLine/JIT-Fine/JIT-Smart 作者模型。
 - 五方法×七语言矩阵共 35 格：19 格有真实运行，16 格保留具体阻塞；0 格通过正式评价门槛，因为七语言都只有 1 个仓库。
-- 当前没有新的多语言模型通过 `jit-release-v1`，也没有登记为默认或用户可选模型。
+- 当前没有新的多语言模型通过 `jit-release-v1`，也没有设为默认；JITLine 与四个跨语言研究试用包可另行登记，由管理员决定是否开放。
 - 行级影子门槛未通过：`express` 与 `vue-core` 都已在历史观察中使用，当前没有满足样本与仓库数要求的 fresh-unseen 仓库；只有 `vue-core` 五项指标全部优于文件顺序和三个随机基线。
+
+## 产品内多语言试用（2026-12-02）
+
+本变更新增一个六语言 pooled 训练的 JITLine 试用包（C、C++、Go、JavaScript、Python、TypeScript），以及 DeepJIT、JIT-Fine、JIT-Smart 各自显式声明语言的跨语言迁移包。Java 继续使用原作者材料包。证据见 [多语言 JITLine 与跨语言研究试用验收](evidence/add-jitline-multilanguage-review/README.md)。
+
+| 语言 | 测试提交 / 正例 | AP | ROC-AUC | Recall@20%LOC | Popt |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| C | 249 / 54 | 0.6047 | 0.8168 | 0.0926 | 0.8089 |
+| C++ | 5 / 0 | — | — | — | — |
+| Go | 10 / 0 | — | — | — | — |
+| JavaScript | 118 / 19 | 0.3170 | 0.7071 | 0.1053 | 0.8313 |
+| Python | 299 / 39 | 0.3558 | 0.7685 | 0.1282 | 0.7602 |
+| TypeScript | 243 / 49 | 0.3665 | 0.6617 | 0.1837 | 0.7255 |
+
+这是单仓库、仓库内时间测试的 pooled 模型结果，不是作者协议复现，也不是跨项目泛化。C++/Go 没有测试正例，JavaScript 低于 20 个正例，全部只作为探索性试用。
+
+同批固定提交的离线/在线对照覆盖 6 语言 10 个提交，14 项特征和提交分最大差异均为 0，最高分行与固定源码一致。真实 PR 验收：
+
+- `expressjs/body-parser#789`：空仓库缓存，2 个有支持代码的提交被评分，`lib/read.js` 10 条可定位行，首次 12.64 s，备份恢复重开 0.011 s。
+- `apache/commons-lang#1901`：Java 原包回归，`DataSize.java` 181 条新增行映射，首次 10.79 s，重开 0.015 s。
+- 同一 JS PR 上，DeepJIT 两个消息版、JIT-Fine、JIT-Smart 跨语言包均完成登记和真实分析；JIT-Fine 覆盖 3/3 与 9/14 行，JIT-Smart 覆盖 4 与 17 行，DeepJIT 只输出提交分。
+- 普通账户在网页完成模型选择、行级证据读取、源码定位、按行加入个人审查记录，刷新后草稿保留；第二账户看不到第一账户草稿。
+
+本轮同时修正了两个口径缺陷：在线历史特征把合并提交计入作者经验，以及零上下文补丁行数与 `git log --numstat` 强制相等造成的误报。fork 大仓库冷启动增加仓库缓存补齐后，同一 Java PR 的抓取从 572.4 s 降到 10.3 s；没有缓存的新仓库仍取决于实际网络。
+
+## 外部仓库评价
+
+2026-12-03 补充了两个 Python 外部仓库的试用包评估。Werkzeug 和 Marshmallow 上分别使用 148 和 77 条固定提交，五个已有试用包均完成冻结权重推理。行级指标同时记录完整候选和共同可评分子集。两仓库的正例量与行级样本门槛未达标，结果用于探索。详见 [Python 外部仓库试用包评价](evidence/evaluate-python-external-trials/README.md)。
+
+随后补充 JavaScript 的 Koa、Joi 和 TypeScript 的 Got、React Hook Form，使用相同的五个冻结试用包完成 20 次运行，共覆盖 628 条固定提交。JavaScript 没有通过提交样本门槛的仓库，TypeScript 仅 Got 通过。两个语言均无通过行级样本门槛的仓库。逐库证据保留 SZZ 观察截断、完整候选和共同可评分范围。详见 [JavaScript 和 TypeScript 外部仓库评价](evidence/evaluate-js-ts-external-trials/README.md)。
 
 ## 固定输入
 
@@ -129,6 +159,26 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 矩阵的完整机器可读结果在 `method-matrix.json`，每格保存 `runId`、`smokeType`、`authorProtocol`、`migration`、`messageOnly`、`materialHashes`、`formalGate`、`lineMetricsSource`、`status` 和阻塞原因。只有带真实运行目录的格才标为已运行；所有格都因仓库数门槛未通过而 `formalEvaluation=false`。
 
+### 当前登记和产品入口
+
+| 方法 | Java | JavaScript | TypeScript | Python | C | C++ | Go |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kamei 特征与经典模型 | 提交级 | 提交级 | 提交级 | 提交级 | 提交级 | 提交级 | 提交级 |
+| DeepJIT | 两个提交说明包可试用 | 跨语言消息包可部署 | 跨语言消息包可部署 | 跨语言消息包与作者消息推理 | 跨语言消息包可部署 | 跨语言消息包可部署 | 跨语言消息包可部署 |
+| JITLine | 提交分与 LIME 行排序可试用 | 多语言 pooled 包可部署 | 多语言 pooled 包可部署 | 多语言 pooled 包可部署 | 多语言 pooled 包可部署 | 多语言 pooled 包可部署 | 多语言 pooled 包可部署 |
+| JIT-Fine | 提交分与 CLS 注意力可试用 | 跨语言注意力包可部署 | 跨语言注意力包可部署 | 跨语言注意力包可部署 | 跨语言注意力包可部署 | 跨语言注意力包可部署 | 跨语言注意力包可部署 |
+| JIT-Smart | 提交分与 HAN 增删行分类分可试用 | 跨语言行分类包可部署 | 跨语言行分类包可部署 | 跨语言行分类包可部署 | 跨语言行分类包可部署 | 跨语言行分类包可部署 | 跨语言行分类包可部署 |
+
+「可部署」表示产物格式、清单、语言声明和推理入口已实现并有真实提交或真实 PR 运行；是否在某个站点开放仍由管理员决定。除 Java 外的行级结果来自 Java 权重的跨语言迁移，效果尚待独立评价。DeepJIT 消息版只读取提交说明，不提供行输出。
+
+经典模型的提交级使用范围由登记产物的字段契约决定。兼容入口包括单条、批量、分支和 PR。六字段与 Git v2 分开登记，v1 与 2013 作者字段供历史或离线使用，v3 时间衰减版本用于实验。Kamei 和 DeepJIT 行级任务不适用。表中的「实验」「作者」和「released」表示已有离线结果，对应包在相关语言的用户入口尚未验证。Java 研究试用适用于公开 PR，需管理员已启用并开放。试用模型加载、实际新提交、来源与解释覆盖见 [JITLine](evidence/add-jitline-live-review/README.md) 和 [其余四个登记版本](evidence/add-registered-research-pr-trials/README.md)。
+
+旧 JavaScript、TypeScript 和 Java 自研行模型继续保留历史回归。管理员可按项目调整之后的选择，已有作业重试取原模型，留存报告继续按当次模型访问。
+
+JITLine 在两个此前未用于本版本训练或选型的外部 Java 仓库完成固定评价。Caffeine 39 个提交、22 个正例，jsoup 102 个提交、19 个正例。两者的 ROC-AUC 分别为 0.64973 和 0.63570，行级指标有不同取舍，当前未达到 MRQ 或 LLP-07。见[外部核验](evidence/verify-jit-release-and-staging/README.md)。
+
+同一模型已完成 Checkstyle 的受限诊断。SZZ 回溯达到预算上限，213 个 Java 提交仅观测到 11 个正例。行诊断的一个提交只有正例候选，所有排序结果相同。此运行单独记录覆盖和耗时。[Checkstyle 结果](evidence/verify-jit-release-and-staging/checkstyle-metrics.json)
+
 ## 为什么不能做五方法统一排名
 
 - Kamei 七语言成员来自本项目的固定仓库时间切分。
@@ -161,7 +211,7 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 1. 七种语言都缺少第二个满足测试正例和仓库数门槛的 fixed 仓库；Go `cobra` 只有 1 个测试正例，`gin` 首批也只有 1 个成熟正例。
 2. JITLine 原 train/test/dict pickle 不在可用 Zenodo 记录中；需要补齐或继续明确使用命名替代版本。
-3. JIT-Fine/JIT-Smart 需要本地迁移数据或兼容的 GPU/依赖环境；当前只有 Java CPU 小跑。
+3. JIT-Fine/JIT-Smart 已能用 Java CPU 权重生成跨语言试用包并在真实 JS PR 上输出注意力或行分类分；仍缺目标语言的独立训练与评价数据，跨语言效果未验证。DeepJIT 消息包同样只有 Java 词表。
 4. JavaScript/TypeScript/C/Python 的本地迁移已运行，但都没有第二个 fresh-unseen 仓库；不得用单仓库宣称跨项目定位收益。
 5. `C`/`C++` 头文件需要继续显式 hint；没有 hint 的历史描述保持 `unrecorded` 或 `other`，不静默回填。
 

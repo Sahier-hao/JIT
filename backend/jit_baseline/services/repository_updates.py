@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from ..catalog_storage import utc_now
 from ..errors import BaselineError
 from ..repository_probe import probe_repository
+from .analysis_access import model_visible
 from .sync import PROGRESS
 
 LOGGER = logging.getLogger('jit.catalog')
@@ -60,7 +61,7 @@ class RepositoryUpdates:
         self.executor.shutdown(wait=True)
 
     def _row(self, repository_id):
-        repository = self.service.sync.repository_get(repository_id)
+        repository = self._public_project(repository_id)
         if repository is None:
             raise BaselineError('REPOSITORY_UNKNOWN', '仓库不存在')
         source = self.service.sync.get(repository['viewSyncId']) if repository['viewSyncId'] else None
@@ -73,6 +74,13 @@ class RepositoryUpdates:
             db.execute('INSERT OR IGNORE INTO repository_watch(repository_id,branch) VALUES (?,?)',
                        (repository_id, branch))
             return dict(db.execute('SELECT * FROM repository_watch WHERE repository_id=?', (repository_id,)).fetchone())
+
+    def _public_project(self, repository_id):
+        repository = self.service.sync.repository_get(repository_id)
+        if repository is None:
+            return None
+        return self.service.project_projection(repository, lambda kind, model: model_visible(
+            self.service.catalog, None, kind, model))
 
     def _write(self, repository_id, **fields):
         assignments = ','.join(f'{key}=?' for key in fields)
@@ -175,7 +183,7 @@ class RepositoryUpdates:
             if row['check_token'] != token:
                 return
             self._write(repository_id, lease_until=after(120))
-            repo = self.service.sync.repository_get(repository_id)
+            repo = self._public_project(repository_id)
             result = self.probe(repo['url'], row['branch'], self.stop)
             if self.stop.is_set():
                 raise BaselineError('SYNC_INTERRUPTED', '检查已停止')

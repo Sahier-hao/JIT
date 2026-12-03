@@ -9,6 +9,7 @@ import { repositoryModels, type ModelChoice } from '@/features/models/modelClien
 import { projectsChanged } from '@/features/projects/projectEvents'
 import type { SyncView } from '@/features/projects/repositoryContract'
 import { createRepositorySync } from '@/lib/apiClient'
+import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 export interface BranchAnalysisSeed {
   branch?: string
@@ -37,7 +38,8 @@ function readDraft(key: string): { branch?: string; choice?: string } {
 }
 
 export function AnalysisForm({ repositoryUrl, defaultBranch, onStarted, onCancel, initial }: AnalysisFormProps) {
-  const draftKey = `jit:analysis-draft:${repositoryUrl}`
+  const { account } = useReviewAccount()
+  const draftKey = `jit:analysis-draft:${encodeURIComponent(account ?? '')}:${repositoryUrl}`
   const [saved] = useState(() => initial ? {
     branch: initial.branch, choice: initial.modelId ?? undefined,
   } : readDraft(draftKey))

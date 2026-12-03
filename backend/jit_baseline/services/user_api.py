@@ -663,6 +663,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.get('/api/v1/user/models')
     def user_models(request: Request):
+        from ..ml.catalog import analysis_compatibility
+        from ..ml.model_usage import describe_usage
+
         username = _user(request)
         # 列表读取已保存的校验状态；模型详情或实际使用会重新加载并校验产物。
         registered = catalog.registered_models()
@@ -677,6 +680,8 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                 'enabled': model['enabled'], 'parameters': model.get('parameters'),
                 'datasetVersion': model.get('artifactDatasetVersion'),
                 'mine': owned, 'shared': bool(model.get('shared')),
+                **analysis_compatibility(model),
+                **describe_usage(model),
             }
         return {'models': [view(model, owned=True) for model in mine] +
                           [view(model, owned=False) for model in shared]}
@@ -778,6 +783,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             job = sync_service.get(sync_id.strip())
             if job.get('repositoryId') != repository_id.strip() or job.get('status') != 'completed':
                 raise BaselineError('NOT_FOUND', '项目分析提交不存在或分析未完成')
+            from .analysis_access import job_is_visible, model_visible
+            if not job_is_visible(job, lambda kind, model: model_visible(catalog, username, kind, model)):
+                raise BaselineError('MODEL_FORBIDDEN', '当前账户无权读取项目分析')
             record = sync_service.commit(sync_id.strip(), commit_id.strip())
             if record is None:
                 raise BaselineError('NOT_FOUND', '项目分析中没有该提交')

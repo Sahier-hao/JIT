@@ -15,6 +15,18 @@ it('loads missing PR cache once without submitting analysis and preserves the pr
   expect(fetch.mock.calls.some(([path]) => String(path).includes('/analyses'))).toBe(false)
   expect(localStorage.getItem(WORK_KEY)).toBeNull()
 })
+it('does not render a saved PR result from a previous account', async () => {
+  const prior = prPage()
+  localStorage.setItem(`jit.cache.v1:prs:${PROJECT}:open:1`, JSON.stringify({
+    at: Date.now(), value: { ...prior, pullRequests: [{ ...prior.pullRequests[0], title: '旧账户的模型结果' }] },
+  }))
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async path => response(
+    String(path).includes('/pull-requests?') ? prPage() : null,
+  ))
+  render(<ProjectPullRequests repositoryId={PROJECT} navigate={vi.fn()}/>)
+  expect(screen.queryByText(/旧账户的模型结果/)).not.toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: '#12 修复边界' })).toBeVisible()
+})
 it('retries failed discovery and paginates closed and all ranges explicitly', async () => {
   let failed = true
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async path => {

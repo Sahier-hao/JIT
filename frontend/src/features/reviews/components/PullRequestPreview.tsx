@@ -119,7 +119,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
       <p className="text-xs text-foreground-3">{source.author} <span aria-hidden="true">·</span> {source.baseBranch} → {source.headBranch} <span aria-hidden="true">·</span> 文件 {source.files.length}/{source.totalFiles} <span aria-hidden="true">·</span> 提交 {source.commits.length}/{source.totalCommits} <span aria-hidden="true">·</span> 读取于 {displayTime(source.capturedAt)}</p>
     </header>
 
-    <PRModelClues analysis={analysis}/>
+    <PRModelClues analysis={analysis} exportSnapshotId={source.snapshotId}/>
 
     {!filesOpen ? <>
       <section className="grid gap-3" aria-label="PR 提交风险排序">

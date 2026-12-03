@@ -1,6 +1,8 @@
 # Frozen evidence hashes refer to exact bytes; do not normalize line endings.
 docs/evidence/add-author-method-reproduction/** -text
 docs/evidence/add-multilanguage-jit-validation/** -text
+docs/evidence/evaluate-python-external-trials/*.json -text whitespace=cr-at-eol
+docs/evidence/evaluate-js-ts-external-trials/*.json -text whitespace=cr-at-eol
 docs/evidence/add-same-batch-method-comparison/** -text whitespace=cr-at-eol
 docs/evidence/add-java-line-review-model/** -text whitespace=cr-at-eol
 docs/evidence/complete-admin-training-workbench/** -text whitespace=cr-at-eol

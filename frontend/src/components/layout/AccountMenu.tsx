@@ -17,7 +17,7 @@ export function AccountMenu({ username, role, onProfile, onLogout }: {
   return <DropdownMenu modal={false}>
     <DropdownMenuTrigger asChild>
       <Button type="button" size="sm" variant="ghost" title={username}
-        className="h-9 max-w-[min(38vw,11rem)] gap-1.5 rounded-full border border-border-soft bg-card py-0 pl-1 pr-2 text-sm data-[state=open]:bg-sunken">
+        className="h-9 min-w-0 max-w-[min(38vw,11rem)] shrink gap-1.5 rounded-full border border-border-soft bg-card py-0 pl-1 pr-2 text-sm data-[state=open]:bg-sunken">
         <span className="grid size-6 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
           <Icon className="size-3.5" aria-hidden="true"/>
         </span>
