@@ -576,21 +576,36 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
     async def user_register_experiment(experiment_id: str, request: Request):
         username = _user(request)
         view = _owned_experiment(experiment_id, username)
+        from ..research.methods import is_research_method
+
         candidates = catalog.experiment_runs(registration_state='unregistered')['runs']
         by_key = {item['artifactKey']: item for item in candidates}
-        items = []
+        items, research = [], []
         for task in view['tasks']:
             if task['status'] != 'succeeded' or task.get('modelId'):
+                continue
+            if is_research_method(task['method']):
+                try:
+                    entry = await run_in_threadpool(_register_research_task, task, username, request)
+                    if entry.get('modelId'):
+                        training_service.tasks.update(
+                            task['taskId'], model_id=entry['modelId'], run_id=entry.get('runId'))
+                    research.append({'taskId': task['taskId'], **entry})
+                except BaselineError as exc:
+                    research.append({'taskId': task['taskId'], 'status': 'failed',
+                                     'code': exc.code, 'message': str(exc)})
                 continue
             candidate = by_key.get(task['artifactKey'])
             if candidate is not None:
                 items.append({'candidateId': candidate['candidateId'],
                               'expectedManifestSha256': candidate['manifestSha256']})
-        if not items:
+        if not items and not research:
             return {'items': [], 'registered': 0, 'failed': 0}
-        promoted = await run_in_threadpool(
-            catalog.promote_experiments, items,
-            request_id=getattr(request.state, 'request_id', None), owner_user_id=username)
+        promoted = ({'items': [], 'registered': 0, 'failed': 0} if not items else
+                    await run_in_threadpool(
+                        catalog.promote_experiments, items,
+                        request_id=getattr(request.state, 'request_id', None),
+                        owner_user_id=username))
         key_to_task = {task['artifactKey']: task for task in view['tasks']}
         for entry in promoted['items']:
             detail = catalog.experiment_detail(entry['candidateId'])
@@ -598,7 +613,29 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             if task is not None and entry.get('modelId'):
                 training_service.tasks.update(task['taskId'], model_id=entry['modelId'],
                                               run_id=entry['runId'])
+        promoted['items'] = [*promoted['items'], *research]
+        promoted['registered'] += sum(entry.get('status') in ('registered', 'reused')
+                                      for entry in research)
+        promoted['failed'] += sum(entry.get('status') == 'failed' for entry in research)
         return promoted
+
+    def _register_research_task(task, username, request):
+        from ..author_repro import jitline_package, pr_text_package
+
+        key = task.get('artifactKey')
+        if not isinstance(key, str) or not key:
+            raise BaselineError('ARTIFACT_UNAVAILABLE', '训练任务没有可登记的模型产物')
+        directory = Path(catalog.root) / key
+        manifest = next((directory / name for name in (
+            jitline_package.MANIFEST, pr_text_package.MANIFEST) if (directory / name).is_file()), None)
+        if manifest is None:
+            raise BaselineError('ARTIFACT_UNAVAILABLE', '训练产物缺少模型清单')
+        result = catalog.register_user_research(key, sha256(manifest.read_bytes()),
+                                                owner_user_id=username)
+        model = result['model']
+        return {'status': 'registered' if result['created'] else 'reused',
+                'modelId': model['modelId'], 'runId': model.get('runId'),
+                'artifactRunId': model.get('artifactRunId')}
 
     @app.post('/api/v1/user/training-experiments/{experiment_id}/tasks/{task_id}/register')
     async def user_register_experiment_task(experiment_id: str, task_id: str, request: Request):
@@ -619,6 +656,15 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                     'runId': model.get('runId'),
                     'artifactRunId': model.get('artifactRunId'),
                 }
+        from ..research.methods import is_research_method
+
+        if is_research_method(task['method']):
+            registration = await run_in_threadpool(
+                _register_research_task, task, username, request)
+            if registration.get('modelId'):
+                training_service.tasks.update(
+                    task_id, model_id=registration['modelId'], run_id=registration.get('runId'))
+            return registration
         candidates = catalog.experiment_runs(registration_state='unregistered')['runs']
         candidate = next((item for item in candidates
                           if item.get('artifactKey') == task.get('artifactKey')), None)

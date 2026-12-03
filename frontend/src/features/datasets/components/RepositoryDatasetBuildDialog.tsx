@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { LoaderCircle } from 'lucide-react'
@@ -44,6 +45,7 @@ export function RepositoryDatasetBuildDialog({ open, onOpenChange, onCompleted, 
   const [rangeMode, setRangeMode] = useState<DatasetBuildRangeMode>('all')
   const [since, setSince] = useState('')
   const [until, setUntil] = useState('')
+  const [withText, setWithText] = useState(false)
   const [task, setTask] = useState<DatasetBuildTask | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -60,6 +62,7 @@ export function RepositoryDatasetBuildDialog({ open, onOpenChange, onCompleted, 
     setRangeMode('all')
     setSince('')
     setUntil('')
+    setWithText(false)
     setLoadingTask(Boolean(initialTaskId))
     if (!initialTaskId) return
     readBuild(initialTaskId, projectId, controller.signal).then(selected => {
@@ -70,6 +73,7 @@ export function RepositoryDatasetBuildDialog({ open, onOpenChange, onCompleted, 
       setRangeMode(selected.since || selected.until ? 'custom' : 'all')
       setSince(selected.since?.slice(0, 10) ?? '')
       setUntil(selected.until?.slice(0, 10) ?? '')
+      setWithText(selected.withText)
     }).catch(failure => {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
@@ -106,7 +110,7 @@ export function RepositoryDatasetBuildDialog({ open, onOpenChange, onCompleted, 
     setError('')
     try {
       const selectedBranch = branch.trim()
-      const inputs = { ...selectedWindow, ...(selectedBranch ? { branch: selectedBranch } : {}) }
+      const inputs = { ...selectedWindow, ...(withText ? { withText: true } : {}), ...(selectedBranch ? { branch: selectedBranch } : {}) }
       const created = projectId
         ? await createDatasetBuild(projectId, inputs)
         : await createUserDatasetBuild({ repositoryUrl: repositoryUrl.trim(), ...inputs })
@@ -156,6 +160,11 @@ export function RepositoryDatasetBuildDialog({ open, onOpenChange, onCompleted, 
         <label className="grid gap-1.5"><span className="text-xs font-medium text-foreground-2">分支或提交</span><Input aria-label="构建分支" value={branch} onChange={event => setBranch(event.target.value)} placeholder="留空使用仓库默认分支" disabled={busy || active || Boolean(initialTaskId)}/></label>
         <DatasetBuildRangeField mode={rangeMode} onModeChange={setRangeMode} since={since} until={until}
           onSinceChange={setSince} onUntilChange={setUntil} disabled={busy || active || Boolean(initialTaskId)}/>
+        <label className="flex items-center gap-2 text-xs text-foreground-2">
+          <Checkbox checked={withText} disabled={busy || active || Boolean(initialTaskId)}
+            onCheckedChange={value => setWithText(value === true)}/>
+          采集提交说明与新增代码文本，用于研究方法训练
+        </label>
         <DatasetBuildTaskSummary task={task}/>
       </div> : null}
       {error ? <p className="text-xs text-rose" role="alert">{error}</p> : null}

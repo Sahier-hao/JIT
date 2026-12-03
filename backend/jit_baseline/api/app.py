@@ -591,21 +591,45 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return JSONResponse(result, status_code=201 if result['created'] else 200)
 
     @app.get('/api/v1/training-methods')
-    def training_methods(schema: str | None = None):
+    def training_methods(schema: str | None = None, datasetVersion: str | None = None):
         from ..algorithms import ALGORITHMS, method_catalog, param_specs
         from .. import collect
+        from ..research.methods import GUIDES, RESEARCH_METHODS
         from ..schemas import resolve
+        import importlib.util
         try:
             name = resolve(schema or collect.SCHEMA_NAME).name
         except BaselineError:
             raise RequestError('INPUT_INVALID', field='schema')
+        manifest = None
+        if datasetVersion:
+            try:
+                manifest = dataset_module.load_all(registry_root).get(datasetVersion)
+            except BaselineError:
+                manifest = None
+        research_available = bool(manifest and manifest.get('text')) and name == 'kamei14-git-v2'
         methods = method_catalog(name)
+        for method, entry in RESEARCH_METHODS.items():
+            missing = [dependency for dependency in entry['requires']
+                       if importlib.util.find_spec(dependency) is None]
+            methods.append({
+                'method': method, 'name': entry['name'], 'label': entry['label'],
+                'category': entry['category'], 'requires': list(entry['requires']),
+                'detail': entry['detail'], 'preprocess': list(entry['preprocess']),
+                'explanation': dict(entry['explanation']), 'guide': dict(GUIDES[method]),
+                'available': not missing and research_available,
+                'supportedSchema': research_available,
+                'reason': ('缺少依赖：' + '、'.join(missing)) if missing
+                          else (None if research_available
+                                else '该研究方法需要包含提交说明与代码文本的 kamei14-git-v2 数据版本'),
+                'params': [],
+            })
         for item in methods:
-            defaults = ALGORITHMS[item['method']]['params']
+            defaults = ALGORITHMS[item['method']]['params'] if item['method'] in ALGORITHMS else {}
             item['params'] = [
                 {'name': key, **declaration, 'default': defaults.get(key)}
                 for key, declaration in param_specs(item['method']).items()
-            ]
+            ] if item['method'] in ALGORITHMS else item['params']
         return {'schema': name, 'methods': methods}
 
     @app.get('/api/v1/models')

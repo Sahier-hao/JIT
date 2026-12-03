@@ -511,24 +511,33 @@ class ModelCatalog:
         directory = self._directory(key)
         return self.register(self._candidate_id(key), self._manifest_hash(directory), **kwargs)
 
-    def register_jitline(self, key, manifest_hash):
+    def register_jitline(self, key, manifest_hash, *, owner_user_id=None, channel='local-cli'):
         from ..author_repro import jitline_package
 
         directory = self._nested_directory(key)
         for name in (jitline_package.MANIFEST, jitline_package.WEIGHTS, jitline_package.BACKGROUND):
             self._file(directory, name)
         *_, manifest = jitline_package.load(directory, manifest_hash)
+        if manifest['format'] == jitline_package.USER_METHOD:
+            return self._register_pr_trial(
+                key, manifest_hash, manifest, jitline_package.USER_NAME, jitline_package.WEIGHTS,
+                ['commit-score', 'line-ranking'],
+                ['由当前账户在自建文本数据上训练；指标只对该数据与固定时间切分成立。',
+                 'LIME 词元贡献用于行排序，不是缺陷概率。'],
+                owner_user_id=owner_user_id, channel=channel)
         if manifest['format'] == jitline_package.LOCAL_METHOD:
             return self._register_pr_trial(
                 key, manifest_hash, manifest, 'JITLine · 多语言试用', jitline_package.WEIGHTS,
                 ['commit-score', 'line-ranking'],
                 ['使用固定仓库的本地训练数据和新增行；单仓库时间测试，属探索性试用。',
-                 'LIME 词元贡献用于行排序，不是缺陷概率。'])
+                 'LIME 词元贡献用于行排序，不是缺陷概率。'],
+                owner_user_id=owner_user_id, channel=channel)
         return self._register_pr_trial(
             key, manifest_hash, manifest, jitline_package.NAME, jitline_package.WEIGHTS,
-            ['commit-score', 'line-ranking'], jitline_package.LIMITATIONS)
+            ['commit-score', 'line-ranking'], jitline_package.LIMITATIONS,
+            owner_user_id=owner_user_id, channel=channel)
 
-    def register_pr_trial(self, key, manifest_hash):
+    def register_pr_trial(self, key, manifest_hash, *, owner_user_id=None, channel='local-cli'):
         from ..author_repro import pr_text_package
 
         directory = self._nested_directory(key)
@@ -543,17 +552,35 @@ class ModelCatalog:
             'jitfine': ['对齐试跑权重。专家特征使用固定训练集缩放。注意力按实际保留词元展示。'],
             'jitsmart': ['对齐试跑权重。专家特征使用固定训练集缩放。行分来自 HAN 分类分支。'],
         }
-        if manifest['format'] in pr_text_package.MULTILANGUAGE_FORMATS:
+        if manifest['format'] in pr_text_package.USER_FORMATS:
+            limitations[origin].append('由当前账户在自建文本数据上训练；指标只对该数据与固定时间切分成立。')
+        elif manifest['format'] in pr_text_package.MULTILANGUAGE_FORMATS:
             if origin == 'deepjit':
                 limitations[origin].append('词表与权重来自 Java 训练数据，其他语言提交说明属迁移试用。')
             else:
                 limitations[origin].append('使用 Java 对齐试跑权重，其他语言的有效性尚待独立评价。')
         return self._register_pr_trial(key, manifest_hash, manifest, name, pr_text_package.CHECKPOINT,
-                                       ['commit-score', *explanations[origin]], limitations[origin])
+                                       ['commit-score', *explanations[origin]], limitations[origin],
+                                       owner_user_id=owner_user_id, channel=channel)
 
-    def _register_pr_trial(self, key, manifest_hash, manifest, name, weight_file, tasks, limitations):
+    def register_user_research(self, key, manifest_hash, *, owner_user_id):
+        """Register a user's own research package; ownership is part of the model identity."""
+        from ..author_repro import jitline_package, pr_text_package
+
+        directory = self._nested_directory(key)
+        if (directory / jitline_package.MANIFEST).is_file():
+            return self.register_jitline(key, manifest_hash, owner_user_id=owner_user_id,
+                                         channel='training-task')
+        if (directory / pr_text_package.MANIFEST).is_file():
+            return self.register_pr_trial(key, manifest_hash, owner_user_id=owner_user_id,
+                                          channel='training-task')
+        raise RequestError('ARTIFACT_INVALID')
+
+    def _register_pr_trial(self, key, manifest_hash, manifest, name, weight_file, tasks, limitations,
+                           *, owner_user_id=None, channel='local-cli'):
         method, input_schema = manifest['format'], manifest['inputSchema']
-        identity_key = f'{method}:{manifest_hash}'
+        owner_key = owner_user_id or 'shared'
+        identity_key = f'{method}:{manifest_hash}:{owner_key}'
         artifact_run = identity({'method': method, 'manifestSha256': manifest_hash})
         model_id = str(uuid5(NAMESPACE_URL, identity_key))
         location_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:{key}'))
@@ -570,7 +597,7 @@ class ModelCatalog:
                    'artifactModelId': method, 'method': method,
                    'name': name, 'sha256': manifest['files'][weight_file],
                    'featureSchemaVersion': input_schema, 'featureSchema': schema,
-                   'jsonPredictionSupported': False, 'ownerUserId': None, 'origin': 'local',
+                   'jsonPredictionSupported': False, 'ownerUserId': owner_user_id, 'origin': 'local',
                    'trainingEnvironment': {}, 'verificationEnvironment': verification_environment,
                    'reproducibility': {'status': 'trial'},
                    'languages': manifest.get('languages', ['java']), 'tasks': tasks, 'releaseState': 'trial',
@@ -591,12 +618,12 @@ class ModelCatalog:
             created = db.execute(
                 'INSERT OR IGNORE INTO model_version '
                 '(id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id) VALUES (?,?,?,?,?,?,?)',
-                (model_id, run_id, location_id, 'ready', None, encoded(payload), None)).rowcount > 0
-            db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL,payload_json=? WHERE id=?",
-                       (location_id, encoded(payload), model_id))
-            if created:
+                (model_id, run_id, location_id, 'ready', None, encoded(payload), owner_user_id)).rowcount > 0
+            db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL,payload_json=?,owner_user_id=COALESCE(owner_user_id,?) WHERE id=?",
+                       (location_id, encoded(payload), owner_user_id, model_id))
+            if created and owner_user_id is None:
                 db.execute('INSERT INTO model_policy VALUES (?,0)', (model_id,))
-            self._event(db, self._candidate_id(key), str(uuid4()), 'local-cli',
+            self._event(db, self._candidate_id(key), str(uuid4()), channel,
                         'created' if created else 'reused', run_id=run_id, model_id=model_id)
         return {'created': created, 'model': self.identity(model_id)}
 

@@ -1143,18 +1143,21 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
         if register and path is not None:
             path = _publish_output(path, blob)
         text_meta = None
+        text_payload = None
         if with_text:
-            if path is None:
-                raise BaselineError("INPUT_INVALID", "文本采集需要 --output 指定 CSV 路径")
-            text_path = path.with_name(path.stem + ".text.jsonl")
             text_bytes = collected["text"]["bytes"]
-            _write_sidecar(text_path, text_bytes)
-            text_meta = {"path": _relative_backend(text_path),
-                         "sha256": hashlib.sha256(text_bytes).hexdigest(),
+            text_payload = text_bytes
+            text_meta = {"sha256": hashlib.sha256(text_bytes).hexdigest(),
                          "bytes": len(text_bytes), "rule": TEXT_RULE,
                          "records": len(collected["text"]["records"]),
                          "truncated": collected["text"]["truncated"],
                          "skippedFiles": collected["text"]["skippedFiles"]}
+            if path is not None:
+                text_path = path.with_name(path.stem + ".text.jsonl")
+                _write_sidecar(text_path, text_bytes)
+                text_meta["path"] = _relative_backend(text_path)
+            elif not return_blob:
+                raise BaselineError("INPUT_INVALID", "文本采集需要 --output 指定 CSV 路径")
         evidence_meta = None
         evidence = collected.get("labelEvidence") or []
         if evidence and path is not None:
@@ -1178,6 +1181,8 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
             result["blob"] = blob
             result["rawRecords"] = collected["records"]
             result["status"] = collected["status"]
+            if text_payload is not None:
+                result["textPayload"] = text_payload
             result["statusEntries"] = collected["status"]
             result["labeling"] = labeling
         if path is not None:

@@ -36,6 +36,21 @@ def test_preinstalled_trial_keeps_declared_interface():
     }
 
 
+def test_user_trained_trial_declares_retraining_capability():
+    result = describe_usage({
+        'featureSchemaVersion': 'jitline-git-multilanguage-v1',
+        'method': 'jitline-user-v1',
+        'featureSchema': {'input': 'pinned-git-commit'},
+        'languages': ['python'],
+        'tasks': ['commit-score', 'line-ranking'],
+        'explanationKind': 'lime-token-contribution',
+    })
+    assert result['usage']['kind'] == 'trainable'
+    assert result['usage']['trainable'] is True
+    assert '我的训练' in result['usage']['reason']
+    assert result['interface']['languages'] == ['python']
+
+
 def test_semantic_model_is_import_only():
     result = describe_usage({
         'featureSchemaVersion': 'kamei14-semantic-codebert-v1',

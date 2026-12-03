@@ -1,5 +1,6 @@
 """Public GitHub source snapshots. Personal review work never enters this store."""
 import base64
+import http.client
 import json
 import os
 import re
@@ -97,7 +98,8 @@ def github_request(path):
                 except (TypeError, ValueError, OverflowError):
                     pass
             raise error from exc
-        except (URLError, socket.timeout, TimeoutError) as exc:
+        except (URLError, socket.timeout, TimeoutError, http.client.HTTPException,
+                ConnectionError, OSError) as exc:
             if attempt == 2:
                 raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
             time.sleep(0.5 * (attempt + 1))
