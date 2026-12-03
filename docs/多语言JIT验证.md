@@ -39,9 +39,13 @@
 
 本轮同时修正了两个口径缺陷：在线历史特征把合并提交计入作者经验，以及零上下文补丁行数与 `git log --numstat` 强制相等造成的误报。fork 大仓库冷启动增加仓库缓存补齐后，同一 Java PR 的抓取从 572.4 s 降到 10.3 s；没有缓存的新仓库仍取决于实际网络。
 
-## 固定输入
+## 外部仓库评价
 
 2026-12-03 补充了两个 Python 外部仓库的试用包评估。Werkzeug 和 Marshmallow 上分别使用 148 和 77 条固定提交，五个已有试用包均完成冻结权重推理。行级指标同时记录完整候选和共同可评分子集。两仓库的正例量与行级样本门槛未达标，结果用于探索。详见 [Python 外部仓库试用包评价](evidence/evaluate-python-external-trials/README.md)。
+
+随后补充 JavaScript 的 Koa、Joi 和 TypeScript 的 Got、React Hook Form，使用相同的五个冻结试用包完成 20 次运行，共覆盖 628 条固定提交。JavaScript 没有通过提交样本门槛的仓库，TypeScript 仅 Got 通过。两个语言均无通过行级样本门槛的仓库。逐库证据保留 SZZ 观察截断、完整候选和共同可评分范围。详见 [JavaScript 和 TypeScript 外部仓库评价](evidence/evaluate-js-ts-external-trials/README.md)。
+
+## 固定输入
 
 | 语言 | 仓库 | revision | 窗口 | 成熟记录 / 正例 | 许可证 | 历史用途 |
 | --- | --- | --- | --- | ---: | --- | --- |
