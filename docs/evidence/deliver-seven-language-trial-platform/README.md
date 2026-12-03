@@ -35,7 +35,7 @@
 - 「我的训练」显示 JITLine 与 DeepJIT 消息版可用；两种方法均成功。JITLine 测试 AP 0.3646、ROC-AUC 0.8056；DeepJIT 消息版测试 AP 0.2307。验证/测试成员与时间切分保存在任务和模型清单。
 - 两个模型登记为当前账户私有模型；第二账户看不到，直接分析返回 403。
 - 用户模型在 [Flask#5660](https://github.com/pallets/flask/pull/5660) 上完成真实分析：JITLine 提交分 0.32，215 条行候选、120 条有行分；DeepJIT 只输出提交分 0.2218。完整结果见 [user-training.json](user-training.json)。
-- 数据库备份恢复后模型仍可加载、旧行证据相同；使用从 `3dc499e` 构建的最终测试包重启后，对新的跨仓库 PR [pydantic 的 PR 14445](https://github.com/pydantic/pydantic/pull/14445) 重新完成一次分析（提交分 0.0433，1 条行候选，该新增行没有词元贡献）。
+- 数据库备份恢复后模型仍可加载、旧行证据相同；使用从 `28f302c` 构建的最终测试包重启后，对新的跨仓库 PR [pydantic 的 PR 14445](https://github.com/pydantic/pydantic/pull/14445) 重新完成一次分析（提交分 0.0433，1 条行候选，该新增行没有词元贡献）。
 
 测试站流程见 [staging-user-flow.json](staging-user-flow.json) 与 [staging-restart.json](staging-restart.json)；账号密码未进入证据。
 
@@ -80,7 +80,7 @@ python scripts/staging_package.py pack .cache/jit-upgrade/round7/jit-staging.zip
 python scripts/staging_package.py verify .cache/jit-upgrade/round7/jit-staging.zip
 ```
 
-测试站 HTTPS 使用 [测试站点部署](../../测试站点部署.md) 的 Caddy 拓扑；本机验收端口为 18860/18861，证书为 Caddy 本地 CA。
+测试站 HTTPS 使用 [测试站点部署](../../测试站点部署.md) 的 Caddy 拓扑；本机验收端口为 18860/18861，证书为 Caddy 本地 CA。流程脚本为 `backend/scripts/verify_staging_user_flow.py`，恢复与跨仓库复跑脚本为 `backend/scripts/verify_staging_restart.py`。
 
 ## 明确限制
 
