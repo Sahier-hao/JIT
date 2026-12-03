@@ -129,6 +129,24 @@ Top-1 是“前 1 行至少命中一条正例”的含正例提交比例；20% �
 
 矩阵的完整机器可读结果在 `method-matrix.json`，每格保存 `runId`、`smokeType`、`authorProtocol`、`migration`、`messageOnly`、`materialHashes`、`formalGate`、`lineMetricsSource`、`status` 和阻塞原因。只有带真实运行目录的格才标为已运行；所有格都因仓库数门槛未通过而 `formalEvaluation=false`。
 
+### 当前登记和产品入口
+
+| 方法 | Java | JavaScript | TypeScript | Python | C | C++ | Go |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Kamei 特征与经典模型 | 提交级 | 提交级 | 提交级 | 提交级 | 提交级 | 提交级 | 提交级 |
+| DeepJIT | 两个提交说明包可试用 | 真实 diff 迁移实验 | 真实 diff 迁移实验 | OpenStack 作者消息推理与真实 diff 迁移 | 真实 diff 迁移实验 | 待验证 | 待验证 |
+| JITLine | 提交分与 LIME 行排序可试用 | 本地迁移实验 | 本地迁移实验 | released OpenStack 表与本地迁移 | 本地迁移实验 | released Qt 表与表索引 | 待验证 |
+| JIT-Fine | 提交分与 CLS 注意力可试用 | 待验证 | 待验证 | 待验证 | 待验证 | 待验证 | 待验证 |
+| JIT-Smart | 提交分与 HAN 增删行分类分可试用 | 待验证 | 待验证 | 待验证 | 待验证 | 待验证 | 待验证 |
+
+经典模型的提交级使用范围由登记产物的字段契约决定。兼容入口包括单条、批量、分支和 PR。六字段与 Git v2 分开登记，v1 与 2013 作者字段供历史或离线使用，v3 时间衰减版本用于实验。Kamei 和 DeepJIT 行级任务不适用。表中的「实验」「作者」和「released」表示已有离线结果，对应包在相关语言的用户入口尚未验证。Java 研究试用适用于公开 PR，需管理员已启用并开放。试用模型加载、实际新提交、来源与解释覆盖见 [JITLine](evidence/add-jitline-live-review/README.md) 和 [其余四个登记版本](evidence/add-registered-research-pr-trials/README.md)。
+
+旧 JavaScript、TypeScript 和 Java 自研行模型继续保留历史回归。管理员可按项目调整之后的选择，已有作业重试取原模型，留存报告继续按当次模型访问。
+
+JITLine 在两个此前未用于本版本训练或选型的外部 Java 仓库完成固定评价。Caffeine 39 个提交、22 个正例，jsoup 102 个提交、19 个正例。两者的 ROC-AUC 分别为 0.64973 和 0.63570，行级指标有不同取舍，当前未达到 MRQ 或 LLP-07。见[外部核验](evidence/verify-jit-release-and-staging/README.md)。
+
+同一模型已完成 Checkstyle 的受限诊断。SZZ 回溯达到预算上限，213 个 Java 提交仅观测到 11 个正例。行诊断的一个提交只有正例候选，所有排序结果相同。此运行单独记录覆盖和耗时。[Checkstyle 结果](evidence/verify-jit-release-and-staging/checkstyle-metrics.json)
+
 ## 为什么不能做五方法统一排名
 
 - Kamei 七语言成员来自本项目的固定仓库时间切分。

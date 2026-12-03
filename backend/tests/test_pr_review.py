@@ -35,6 +35,8 @@ def review(tmp_path):
             return [{'sha': pr['head']['sha'], 'commit': {'message': 'handle expiry'}}]
         if '/pulls?' in path:
             return [deepcopy(pr)]
+        if path == '/repos/example/project':
+            return deepcopy(pr['base']['repo'])
         return deepcopy(pr)
     service = PullRequestReview(sync, request=request, allow_private=False)
     yield service, pr, files, calls, storage
@@ -394,7 +396,7 @@ def test_duplicate_case_projects_keep_scoped_snapshots_and_old_identity(review):
 
 
 def test_project_context_mismatch_and_private_source_are_rejected_before_snapshot(review):
-    service, pr, _, _, _ = review
+    service, pr, _, calls, _ = review
     other = service.sync.create_repository({'repositoryUrl': 'https://github.com/other/project'})[0]
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12, other['repositoryId'])
@@ -403,6 +405,11 @@ def test_project_context_mismatch_and_private_source_are_rejected_before_snapsho
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12)
     assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    restricted = service.sync.create_repository({'repositoryUrl': 'https://github.com/example/project'})[0]
+    with pytest.raises(BaselineError) as failure:
+        service.count_open(restricted['repositoryId'])
+    assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    assert not any(path.startswith('/search/issues') for path in calls)
 
 
 def test_authenticated_private_repository_can_be_read(review):

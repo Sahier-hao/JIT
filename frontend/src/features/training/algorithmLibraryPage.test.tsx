@@ -113,7 +113,9 @@ it('browses visual algorithm structures and method details', async () => {
   expect(screen.getByRole('img', { name: /表格残差网络 算法结构图/ })).toBeVisible()
   expect(screen.getByText('缺少依赖：torch')).toBeVisible()
   expect(screen.getByText('特征标准化')).toBeVisible()
-  expect(await screen.findByText('研究证据 · 未通过发布资格')).toBeVisible()
+  expect(await screen.findByText('研究与试用')).toBeVisible()
+  expect(screen.getByRole('link', { name: '模型与入口' })).toHaveAttribute('href',
+    '#/docs/multilanguage-capabilities?section=method-capabilities')
   expect(screen.getByText('apache/commons-lang')).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(2)
 })

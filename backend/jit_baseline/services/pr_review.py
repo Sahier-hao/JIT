@@ -158,7 +158,7 @@ class PullRequestReview:
             raise BaselineError('INPUT_INVALID', 'PR 列表参数无效')
         metadata = self.request(f'/repos/{owner}/{name}')
         if metadata.get('private') and not self.allow_private:
-            raise BaselineError('PR_PRIVATE_REPOSITORY', '私有仓库需要先关联 GitHub 账户')
+            raise BaselineError('PR_PRIVATE_REPOSITORY', '当前站点只支持公开 GitHub 仓库的 PR')
         items = self.request(f'/repos/{owner}/{name}/pulls?state={state}&sort=updated&direction=desc&per_page=30&page={page}')
         if not isinstance(items, list):
             raise BaselineError('PR_SOURCE_UNAVAILABLE', '无法读取 PR 列表')
@@ -185,6 +185,8 @@ class PullRequestReview:
         owner, name, number = github_source(repository['url'])
         if number:
             raise BaselineError('INPUT_INVALID', '项目来源不是仓库地址')
+        if not self.allow_private and self.request(f'/repos/{owner.lower()}/{name.lower()}').get('private'):
+            raise BaselineError('PR_PRIVATE_REPOSITORY', '当前站点只支持公开 GitHub 仓库的 PR')
         query = quote(f'repo:{owner.lower()}/{name.lower()} type:pr state:open')
         result = self.request(f'/search/issues?q={query}&per_page=1')
         total = result.get('total_count') if isinstance(result, dict) else None
@@ -220,7 +222,7 @@ class PullRequestReview:
             private = bool(pr['base']['repo'].get('private')
                            or (pr['head'].get('repo') or {}).get('private'))
             if private and not self.allow_private:
-                raise BaselineError('PR_PRIVATE_REPOSITORY', '私有仓库需要先关联 GitHub 账户')
+                raise BaselineError('PR_PRIVATE_REPOSITORY', '当前站点只支持公开 GitHub 仓库的 PR')
             if pr['base']['repo']['full_name'].lower() != f'{owner}/{name}':
                 raise BaselineError('PR_SOURCE_UNAVAILABLE', '只支持属于该项目的 PR')
             base, head = pr['base']['sha'], pr['head']['sha']
