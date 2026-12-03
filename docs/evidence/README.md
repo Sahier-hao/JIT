@@ -7,6 +7,7 @@
 - `evaluation-matrix/`：多模型评价矩阵。
 - `add-author-method-reproduction/`：五套公开方法的作者输入、预测、指标与阻塞。
 - `add-multilanguage-jit-validation/`：七语言固定输入、完整候选、方法矩阵和行级门槛。
+- `deliver-seven-language-trial-platform/`：七语言普通用户试用、C/C++ 头文件证据、用户文本训练、测试站、CLI/VS Code 与浏览器验收。
 - `add-same-batch-method-comparison/`：作者行表到 Git 行号的身份映射与 Java 同批行级比较。
 - `review-benefit-2026-11-16/`、`label-observation-2026-11-15/` 等按 change 冻结的报告。
 - 其他按日期或 change 命名的目录：历史交付与验收证据，只读保留。

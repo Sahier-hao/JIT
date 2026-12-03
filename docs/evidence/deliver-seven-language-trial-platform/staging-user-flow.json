@@ -1,0 +1,373 @@
+{
+  "users": {
+    "owner": "staging-owner",
+    "other": "staging-other"
+  },
+  "build": {
+    "taskId": "8746399d-ead6-44a5-b28f-b10beb6bb7ab",
+    "status": "completed",
+    "version": "kamei14-git-v2-flask-2022-01-11_2024-11-27",
+    "withText": true,
+    "quality": {
+      "blankLabels": 0,
+      "excluded": {
+        "missingRequiredField": 0,
+        "noAddedLines": 20,
+        "outsideWindow": 0,
+        "tooManyFiles": 0,
+        "tooMuchChurn": 0
+      },
+      "featureMissing": {
+        "age": 0,
+        "entropy": 0,
+        "exp": 0,
+        "fix": 0,
+        "la": 0,
+        "ld": 0,
+        "lt": 0,
+        "nd": 0,
+        "ndev": 0,
+        "nf": 0,
+        "ns": 0,
+        "nuc": 0,
+        "rexp": 0,
+        "sexp": 0
+      },
+      "includedRows": 473,
+      "positiveLabels": 26,
+      "rawRows": 493
+    }
+  },
+  "methods": [
+    {
+      "method": "jitline-user-train-v1",
+      "available": true,
+      "reason": null
+    },
+    {
+      "method": "deepjit-message-user-train-v1",
+      "available": true,
+      "reason": null
+    }
+  ],
+  "training": {
+    "experimentId": "26fceb73-fe1e-4615-b06d-4b1f6aed3fd8",
+    "status": "succeeded",
+    "tasks": [
+      {
+        "taskId": "d1c0b2bb-5102-49ef-af51-d38a016484e0",
+        "method": "jitline-user-train-v1",
+        "status": "succeeded",
+        "error": null,
+        "metrics": {
+          "averagePrecision": {
+            "reason": null,
+            "value": 0.3645833333333333
+          },
+          "confusion": {
+            "fn": 4,
+            "fp": 0,
+            "tn": 27,
+            "tp": 0
+          },
+          "counts": {
+            "negative": 27,
+            "positive": 4,
+            "records": 31
+          },
+          "effort": {
+            "budgetLoc": 377.40000000000003,
+            "name": "Recall@20%LOC (risk-ranked)",
+            "ordering": "risk-desc,time-desc,id-asc",
+            "policy": "whole-commit-prefix-stop",
+            "selectedCount": 4,
+            "totalLoc": 1887,
+            "usedLoc": 266
+          },
+          "f1": {
+            "reason": null,
+            "value": 0.0
+          },
+          "ifa": {
+            "reason": null,
+            "value": 1
+          },
+          "popt": {
+            "reason": null,
+            "value": 0.7206224289035948
+          },
+          "poptEffort": {
+            "areaModel": 0.6634207737148913,
+            "areaOracle": 0.8703630100688926,
+            "areaWorst": 0.1296369899311075,
+            "name": "Popt (density-ranked, full-range)",
+            "ordering": "density-desc,time-desc,id-asc",
+            "policy": "trapezoid-full-range",
+            "totalLoc": 1887
+          },
+          "precision": {
+            "reason": "没有预测为正的提交",
+            "value": null
+          },
+          "recall": {
+            "reason": null,
+            "value": 0.0
+          },
+          "recall20Loc": {
+            "reason": null,
+            "value": 0.25
+          },
+          "reference": {
+            "allNegative": {
+              "confusion": {
+                "fn": 4,
+                "fp": 0,
+                "tn": 27,
+                "tp": 0
+              },
+              "f1": {
+                "reason": null,
+                "value": 0.0
+              },
+              "precision": {
+                "reason": "没有预测为正的提交",
+                "value": null
+              },
+              "recall": {
+                "reason": null,
+                "value": 0.0
+              }
+            },
+            "apNoInformation": 0.12903225806451613
+          },
+          "rocAuc": {
+            "reason": null,
+            "value": 0.8055555555555556
+          },
+          "threshold": 0.5
+        }
+      },
+      {
+        "taskId": "8476e950-c2d9-462a-a8df-3df72eaa829f",
+        "method": "deepjit-message-user-train-v1",
+        "status": "succeeded",
+        "error": null,
+        "metrics": {
+          "averagePrecision": {
+            "reason": null,
+            "value": 0.23068181818181815
+          },
+          "confusion": {
+            "fn": 3,
+            "fp": 4,
+            "tn": 23,
+            "tp": 1
+          },
+          "counts": {
+            "negative": 27,
+            "positive": 4,
+            "records": 31
+          },
+          "effort": {
+            "budgetLoc": 377.40000000000003,
+            "name": "Recall@20%LOC (risk-ranked)",
+            "ordering": "risk-desc,time-desc,id-asc",
+            "policy": "whole-commit-prefix-stop",
+            "selectedCount": 4,
+            "totalLoc": 1887,
+            "usedLoc": 82
+          },
+          "f1": {
+            "reason": null,
+            "value": 0.2222222222222222
+          },
+          "ifa": {
+            "reason": null,
+            "value": 4
+          },
+          "popt": {
+            "reason": null,
+            "value": 0.617420854945448
+          },
+          "poptEffort": {
+            "areaModel": 0.5869766825649179,
+            "areaOracle": 0.8703630100688926,
+            "areaWorst": 0.1296369899311075,
+            "name": "Popt (density-ranked, full-range)",
+            "ordering": "density-desc,time-desc,id-asc",
+            "policy": "trapezoid-full-range",
+            "totalLoc": 1887
+          },
+          "precision": {
+            "reason": null,
+            "value": 0.2
+          },
+          "recall": {
+            "reason": null,
+            "value": 0.25
+          },
+          "recall20Loc": {
+            "reason": null,
+            "value": 0.0
+          },
+          "reference": {
+            "allNegative": {
+              "confusion": {
+                "fn": 4,
+                "fp": 0,
+                "tn": 27,
+                "tp": 0
+              },
+              "f1": {
+                "reason": null,
+                "value": 0.0
+              },
+              "precision": {
+                "reason": "没有预测为正的提交",
+                "value": null
+              },
+              "recall": {
+                "reason": null,
+                "value": 0.0
+              }
+            },
+            "apNoInformation": 0.12903225806451613
+          },
+          "rocAuc": {
+            "reason": null,
+            "value": 0.7083333333333334
+          },
+          "threshold": 0.5
+        }
+      }
+    ]
+  },
+  "registered": [
+    {
+      "method": "jitline-user-train-v1",
+      "status": "registered",
+      "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+      "runId": "46acb133-7fb6-5644-a70d-43bc56fd9889",
+      "artifactRunId": "dbd03960f0f9f4a68c939b1de1e7b47a7143372da63f04051d46ad1853bf0d6c"
+    },
+    {
+      "method": "deepjit-message-user-train-v1",
+      "status": "registered",
+      "modelId": "9950a214-4cf4-59b0-a507-e65cbc7a63ae",
+      "runId": "7afa34a0-916f-5143-808e-85744e667eb0",
+      "artifactRunId": "a0fef1205953434e225f71bee32a9dd4bb1a4eb8ab5f6cdb21a6eb574fa8b806"
+    }
+  ],
+  "ownerModels": [
+    {
+      "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+      "name": "JITLine · 我的训练",
+      "mine": true,
+      "shared": false,
+      "usage": {
+        "kind": "trainable",
+        "label": "可训练",
+        "trainable": true,
+        "reason": "该研究模型由账户在自建文本数据上训练；可在「我的训练」中重新训练。"
+      }
+    },
+    {
+      "modelId": "9950a214-4cf4-59b0-a507-e65cbc7a63ae",
+      "name": "DeepJIT · 我的训练消息版",
+      "mine": true,
+      "shared": false,
+      "usage": {
+        "kind": "trainable",
+        "label": "可训练",
+        "trainable": true,
+        "reason": "该研究模型由账户在自建文本数据上训练；可在「我的训练」中重新训练。"
+      }
+    }
+  ],
+  "otherSeesPrivate": false,
+  "analyses": [
+    {
+      "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+      "syncId": "2d7831be-a282-49db-90ba-f680a4760345",
+      "status": "completed",
+      "error": null,
+      "scores": [
+        {
+          "commitId": "028160e49f9d07f0244bcb149f74fd1946950941",
+          "risk": 0.32,
+          "files": [
+            "src/flask/sansio/sessions.py",
+            "src/flask/sessions.py"
+          ],
+          "addedLines": 225,
+          "deletedLines": 203,
+          "fileCount": 2
+        }
+      ],
+      "explanation": {
+        "aggregation": "sum-positive-token-weights",
+        "backgroundRows": 256,
+        "discretizeContinuous": false,
+        "kind": "lime-token-contribution",
+        "randomStateScope": "commit",
+        "samples": 512,
+        "seed": 42
+      },
+      "languages": [
+        "python"
+      ],
+      "commits": 1,
+      "lines": 215,
+      "scored": 120
+    },
+    {
+      "modelId": "9950a214-4cf4-59b0-a507-e65cbc7a63ae",
+      "syncId": "0ebfd7d7-f64b-44df-84f9-46b306a14f89",
+      "status": "completed",
+      "error": null,
+      "scores": [
+        {
+          "commitId": "028160e49f9d07f0244bcb149f74fd1946950941",
+          "risk": 0.22183312475681305,
+          "files": [
+            "src/flask/sansio/sessions.py",
+            "src/flask/sessions.py"
+          ],
+          "addedLines": 225,
+          "deletedLines": 203,
+          "fileCount": 2
+        }
+      ],
+      "explanation": {
+        "codeInput": "constant-author-placeholder",
+        "kind": "commit-message",
+        "maxMessageTokens": 256
+      },
+      "languages": [
+        "python"
+      ],
+      "commits": 0,
+      "lines": 0,
+      "scored": 0
+    }
+  ],
+  "download": {
+    "reportBytes": 79859,
+    "bundleBytes": 100870,
+    "model": {
+      "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+      "runId": "46acb133-7fb6-5644-a70d-43bc56fd9889",
+      "featureSchema": "jitline-git-multilanguage-v1"
+    },
+    "coverage": {
+      "commitsTotal": 1,
+      "commitsScored": 1,
+      "commitsComplete": true,
+      "unscoredCommitIds": [],
+      "filesTotal": 2,
+      "filesComplete": true
+    },
+    "candidates": 0
+  },
+  "otherAccess": "403 /api/v1/pr-snapshots/8228db62-9e04-5fcd-94dc-53247c2680dd/line-evidence?path=src%2Fflask%2Fsansio%2Fsessions.py&syncId=2d7831be-a282-49db-90ba-f680a4760345 "
+}
