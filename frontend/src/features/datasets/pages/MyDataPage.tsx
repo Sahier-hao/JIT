@@ -303,7 +303,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       <p role="alert">{taskError}</p>
       <Button onClick={() => { setTaskError(''); setTaskRevision(value => value + 1) }} variant="outline" size="sm" type="button">重新读取任务</Button>
     </div> : null}
-    <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
+    <div className="mx-auto grid min-h-0 w-full max-w-[106rem] flex-1 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
       <aside className="min-h-0">
         <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
           <div className="grid gap-2 border-b border-border-soft p-2">
@@ -338,7 +338,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
           </div>
         </div>
       </aside>
-      <div className="grid min-h-0 min-w-0 max-w-[76rem] auto-rows-max content-start gap-4 overflow-x-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable]" data-scroll-region="dataset-detail" tabIndex={0} role="region" aria-label={tab === 'builds' ? '构建任务' : '数据详情'}>
+      <div className="mx-auto grid min-h-0 min-w-0 w-full max-w-[76rem] auto-rows-max content-start gap-4 overflow-x-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable]" data-scroll-region="dataset-detail" tabIndex={0} role="region" aria-label={tab === 'builds' ? '构建任务' : '数据详情'}>
         {tab === 'builds' ? <EmptyState title="构建任务" description="选择任务查看进度、重试或打开已生成的数据。"/> : current ? <DatasetDetail dataset={current} preview={preview} previewError={previewError} busy={busy} actions={{
           onTrain: () => navigate({ name: 'my-training', datasetVersion: current.version }),
           onHistory: () => navigate({ name: 'my-training', historyDatasetVersion: current.version }),

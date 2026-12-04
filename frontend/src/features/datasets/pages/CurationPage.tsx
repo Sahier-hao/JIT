@@ -129,7 +129,7 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
 
   const { dataset, steps, preview, stale } = editor
 
-  return <section className="mx-auto grid w-full max-w-[76rem] min-w-0 gap-6">
+  return <section className="mx-auto grid w-full max-w-[76rem] min-w-0 gap-6 @container">
     <WorkspacePageHeader title="清洗与预处理"
       meta={datasets ? `${datasets.length} 个可清洗版本` : undefined}
       actions={<Button variant="ghost" onClick={() => navigate({ name: 'my-data' })} type="button">返回我的数据</Button>}/>
@@ -152,7 +152,7 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
     {datasets && datasets.length > 0 && dataset && !editor.outcome
       ? <div role="region" aria-label="清洗与预处理" className="grid gap-5">
         <DatasetSummary dataset={dataset} options={datasets} version={editor.version} onVersion={editor.setVersion}/>
-        <div className="grid gap-5 min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] min-[1180px]:items-start">
+        <div className="grid gap-5 @[960px]:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @[960px]:items-start">
           <div className="grid min-w-0 gap-5">
             <CurationSteps dataset={dataset} steps={steps} busy={Boolean(editor.busy)}
               onAdd={editor.addStep} onChange={editor.updateStep} onMove={editor.moveStep} onRemove={editor.removeStep}/>
