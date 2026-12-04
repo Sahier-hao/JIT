@@ -1,8 +1,8 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "0f742138ee5651ff585778232caaf89fe7d24786",
-  "generatedAt": "2026-12-04T11:08:44.332979+00:00",
-  "sourceRunId": "799ee04d7227c64cd6a1d96a51837b1b2436c21be7cc94403d2095fef4b6405d",
+  "gitHead": "c099d7d2be1ac7dff95d4bb26125633e07833bc4",
+  "generatedAt": "2026-12-04T11:26:09.878776+00:00",
+  "sourceRunId": "51251b9c895f8eacdb38d9da5d097d4d351a31b82d57254d8eedf99d58ca1baf",
   "fileCount": 41,
   "files": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "evidence/case-results.jsonl",
-      "sha256": "1f8deeb32347bd2a479c607e54f52afa1bb10c1ca34c851c6449cb120456bc13"
+      "sha256": "51be8b35bb51b4b8788734cdbd5fc6b22cbcd126cd1ff86fd64e468ac909adbb"
     },
     {
       "path": "evidence/guided-model-review-evidence.json",
@@ -51,11 +51,11 @@
     },
     {
       "path": "evidence/junit.xml",
-      "sha256": "cb8945312d837732e7d4285d0c4bf9eab834cc70e92c15831b301ac009245beb"
+      "sha256": "7928e9cff48fd0163dc98e1dcf2c3851062a72d73e68b206da546604e4d91d27"
     },
     {
       "path": "evidence/matrix.json",
-      "sha256": "b1730f46e2b89bbbb4b7b23e03279df2e8fee39d3a019d43fa7f7a9c8a07dfdc"
+      "sha256": "b3f033cea4b8814d18c9e291bbf657cc3cd2360569f521d09c1839d78a36e80e"
     },
     {
       "path": "evidence/network-manifest.json",
@@ -67,11 +67,11 @@
     },
     {
       "path": "evidence/report.json",
-      "sha256": "08bd462fbdffde89ca07b49ae33afd58cbd6f962a73503e7fc50d16512e6349a"
+      "sha256": "9104287e9cf2677bf2999e8635f3b2348068f819ad5f09de0bd7b1b39a7051eb"
     },
     {
       "path": "evidence/report.md",
-      "sha256": "86307742d13f506eda2379f0049318eee20a3b8367b62d0220ee1b56c2fb6623"
+      "sha256": "a07828f3f0c58ca273b6f5f02552731bb713f362114add87644e37869375b3d9"
     },
     {
       "path": "evidence/run-cases.log",
