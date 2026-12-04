@@ -1,6 +1,6 @@
 # 集成测试交付报告
 
-- 提交：`c099d7d2be1ac7dff95d4bb26125633e07833bc4`
+- 提交：`60997351d9acdce3a198abbccca24b95023cde01`
 - OpenAPI SHA-256：`3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e`
 - 操作数：122
 - 业务操作：118
@@ -8,8 +8,8 @@
 - 六场景案例：732
 - 高风险操作：97/97 完成
 - 机器检查：通过
-- 人工复核：未完成
-- 最终状态：未通过
+- 人工复核：完成
+- 最终状态：通过
 
 ## 场景汇总
 
@@ -28,36 +28,8 @@
 
 ## 人工复核
 
-- 人工复核未完成
-- 缺少最终审核结论
-- 核心业务断言尚未逐条复核
-- exportPRAnalysis normal 未给出审核结论
-- exportPRAnalysis normal 核心断言未复核
-- exportPRAnalysis missing_required 未给出审核结论
-- exportPRAnalysis missing_required 核心断言未复核
-- exportPRAnalysis invalid_input 未给出审核结论
-- exportPRAnalysis invalid_input 核心断言未复核
-- exportPRAnalysis boundary 未给出审核结论
-- exportPRAnalysis boundary 核心断言未复核
-- exportPRAnalysis business_assertion 未给出审核结论
-- exportPRAnalysis business_assertion 核心断言未复核
-- exportPRAnalysis concurrency_failure 未给出审核结论
-- exportPRAnalysis concurrency_failure 核心断言未复核
-- generateRepositoryExplanationNarrative normal 未给出审核结论
-- generateRepositoryExplanationNarrative normal 核心断言未复核
-- generateRepositoryExplanationNarrative missing_required 未给出审核结论
-- generateRepositoryExplanationNarrative missing_required 核心断言未复核
-- generateRepositoryExplanationNarrative invalid_input 未给出审核结论
-- generateRepositoryExplanationNarrative invalid_input 核心断言未复核
-- generateRepositoryExplanationNarrative boundary 未给出审核结论
-- generateRepositoryExplanationNarrative boundary 核心断言未复核
-- generateRepositoryExplanationNarrative business_assertion 未给出审核结论
-- generateRepositoryExplanationNarrative business_assertion 核心断言未复核
-- generateRepositoryExplanationNarrative concurrency_failure 未给出审核结论
-- generateRepositoryExplanationNarrative concurrency_failure 核心断言未复核
-- listResearchLineModels normal 未给出审核结论
-- listResearchLineModels normal 核心断言未复核
-- listResearchLineModels missing_required 未给出审核结论
+- 审核人：徐卓航
+- 日期：2026-12-04
 
 ## 状态说明
 
