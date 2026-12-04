@@ -29,7 +29,7 @@ METHODS = {
         ),
         "unit": "probability",
         "baseline": "training-partition-mean",
-        "cost": "one replacement prediction per input feature",
+        "cost": "one batch prediction containing the original input and one replacement per input feature",
         "deterministic": True,
         "limitations": (
             "衡量单个字段被训练分区均值替换后的风险变化，不是可相加的模型分解。",

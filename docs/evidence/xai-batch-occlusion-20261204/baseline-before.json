@@ -1,0 +1,699 @@
+{
+  "kind": "xai-occlusion-benchmark",
+  "mode": "legacy",
+  "measuredAt": "2026-12-03T18:28:27.902763+00:00",
+  "environment": {
+    "python": "3.14.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "cpuCount": 16,
+    "executable": "D:\\code\\jit-defect-prediction\\backend\\.venv\\Scripts\\python.exe"
+  },
+  "settings": {
+    "explainRepeats": 40,
+    "stabilityRepeats": 15,
+    "baseline": "frozen-test-record-mean",
+    "data": {
+      "six": "D:\\code\\jit-defect-prediction\\backend\\data\\openstack",
+      "fourteen": "D:\\code\\jit-defect-prediction\\backend\\data\\datasets\\kamei14-git-v2-cobra\\kamei14-git-v2-cobra-2022-01-06_2024-12-28.json"
+    }
+  },
+  "cases": [
+    {
+      "caseId": "six-logistic-regression",
+      "schema": "openstack-six-v1",
+      "algorithm": "logistic-regression-l2-v1",
+      "modelType": "LogisticRegression",
+      "featureCount": 6,
+      "buildSeconds": 3.981,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        5.0,
+        5.0,
+        0.9129986686368237,
+        25.0,
+        1.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 15.7883,
+          "p95Ms": 35.3718,
+          "meanMs": 18.6969,
+          "minMs": 13.4851,
+          "maxMs": 38.1978,
+          "forwardCalls": 7,
+          "forwardRows": 7
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 72.7514,
+          "p95Ms": 155.5646,
+          "meanMs": 83.4149,
+          "minMs": 58.247,
+          "maxMs": 155.5646,
+          "forwardCalls": 28,
+          "forwardRows": 28
+        },
+        "result": {
+          "topFeatures": [
+            "la",
+            "ent",
+            "nd",
+            "ld",
+            "ns"
+          ],
+          "directions": [
+            "decreases",
+            "increases",
+            "increases",
+            "decreases",
+            "increases"
+          ],
+          "summary": "本次预测风险为 0.116，影响最大的是 la（拉低 0.085），另有 4 个特征有可测影响。归因来自模型推理，不是缺陷结论。"
+        },
+        "stabilityResult": {
+          "status": "unstable",
+          "rounds": 3,
+          "topFeatures": [
+            [
+              "la",
+              "ent",
+              "ns"
+            ],
+            [
+              "la",
+              "ent",
+              "nd"
+            ],
+            [
+              "la",
+              "ent",
+              "ns"
+            ]
+          ],
+          "baseOrder": [
+            "la",
+            "ent",
+            "nd"
+          ]
+        }
+      },
+      "service": {
+        "generateMs": 177.9813,
+        "savedReadMs": 27.4142,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": [
+          "ns",
+          "la",
+          "nf",
+          "nd",
+          "ent"
+        ]
+      }
+    },
+    {
+      "caseId": "six-decision-tree",
+      "schema": "openstack-six-v1",
+      "algorithm": "decision-tree-v1",
+      "modelType": "DecisionTreeClassifier",
+      "featureCount": 6,
+      "buildSeconds": 1.09,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        5.0,
+        5.0,
+        0.9129986686368237,
+        25.0,
+        1.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 16.2085,
+          "p95Ms": 41.8419,
+          "meanMs": 19.5007,
+          "minMs": 12.632,
+          "maxMs": 43.3446,
+          "forwardCalls": 7,
+          "forwardRows": 7
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 74.2352,
+          "p95Ms": 101.6705,
+          "meanMs": 77.7954,
+          "minMs": 57.9917,
+          "maxMs": 101.6705,
+          "forwardCalls": 28,
+          "forwardRows": 28
+        },
+        "result": {
+          "topFeatures": [
+            "la",
+            "ent"
+          ],
+          "directions": [
+            "decreases",
+            "decreases"
+          ],
+          "summary": "本次预测风险为 0.114，影响最大的是 la（拉低 0.148），另有 1 个特征有可测影响。归因来自模型推理，不是缺陷结论。"
+        },
+        "stabilityResult": {
+          "status": "stable",
+          "rounds": 3,
+          "topFeatures": [
+            [
+              "la",
+              "ent"
+            ],
+            [
+              "la",
+              "ent"
+            ],
+            [
+              "la",
+              "ent"
+            ]
+          ],
+          "baseOrder": [
+            "la",
+            "ent"
+          ]
+        }
+      },
+      "service": {
+        "generateMs": 213.1371,
+        "savedReadMs": 21.5001,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": [
+          "la",
+          "ent"
+        ]
+      }
+    },
+    {
+      "caseId": "six-random-forest",
+      "schema": "openstack-six-v1",
+      "algorithm": "random-forest-v1",
+      "modelType": "RandomForestClassifier",
+      "featureCount": 6,
+      "buildSeconds": 2.162,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        5.0,
+        5.0,
+        0.9129986686368237,
+        25.0,
+        1.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 109.4786,
+          "p95Ms": 169.7918,
+          "meanMs": 114.2741,
+          "minMs": 77.577,
+          "maxMs": 201.4669,
+          "forwardCalls": 7,
+          "forwardRows": 7
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 424.1942,
+          "p95Ms": 587.123,
+          "meanMs": 432.9362,
+          "minMs": 365.7596,
+          "maxMs": 587.123,
+          "forwardCalls": 28,
+          "forwardRows": 28
+        },
+        "result": {
+          "topFeatures": [
+            "la",
+            "ld",
+            "nd",
+            "ent",
+            "nf"
+          ],
+          "directions": [
+            "decreases",
+            "increases",
+            "decreases",
+            "decreases",
+            "increases"
+          ],
+          "summary": "本次预测风险为 0.140，影响最大的是 la（拉低 0.059），另有 4 个特征有可测影响。归因来自模型推理，不是缺陷结论。"
+        },
+        "stabilityResult": {
+          "status": "unstable",
+          "rounds": 3,
+          "topFeatures": [
+            [
+              "la",
+              "ld",
+              "nd"
+            ],
+            [
+              "la",
+              "ent",
+              "ld"
+            ],
+            [
+              "la",
+              "ld",
+              "nd"
+            ]
+          ],
+          "baseOrder": [
+            "la",
+            "ld",
+            "nd"
+          ]
+        }
+      },
+      "service": {
+        "generateMs": 691.2659,
+        "savedReadMs": 22.6169,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": [
+          "la",
+          "ent",
+          "nf",
+          "nd",
+          "ld"
+        ]
+      }
+    },
+    {
+      "caseId": "six-gaussian-naive-bayes",
+      "schema": "openstack-six-v1",
+      "algorithm": "gaussian-naive-bayes-v1",
+      "modelType": "GaussianNB",
+      "featureCount": 6,
+      "buildSeconds": 1.007,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        5.0,
+        5.0,
+        0.9129986686368237,
+        25.0,
+        1.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 18.9747,
+          "p95Ms": 34.9251,
+          "meanMs": 20.8714,
+          "minMs": 13.7055,
+          "maxMs": 36.9632,
+          "forwardCalls": 7,
+          "forwardRows": 7
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 73.4683,
+          "p95Ms": 97.8,
+          "meanMs": 78.3791,
+          "minMs": 58.907,
+          "maxMs": 97.8,
+          "forwardCalls": 28,
+          "forwardRows": 28
+        },
+        "result": {
+          "topFeatures": [
+            "ld",
+            "la",
+            "nd",
+            "ent",
+            "nf"
+          ],
+          "directions": [
+            "decreases",
+            "decreases",
+            "increases",
+            "increases",
+            "increases"
+          ],
+          "summary": "本次预测风险为 0.247，影响最大的是 ld（拉低 0.180），另有 4 个特征有可测影响。归因来自模型推理，不是缺陷结论。"
+        },
+        "stabilityResult": {
+          "status": "unstable",
+          "rounds": 3,
+          "topFeatures": [
+            [
+              "la",
+              "ld",
+              "nd"
+            ],
+            [
+              "ld",
+              "la",
+              "nd"
+            ],
+            [
+              "la",
+              "ld",
+              "nd"
+            ]
+          ],
+          "baseOrder": [
+            "ld",
+            "la",
+            "nd"
+          ]
+        }
+      },
+      "service": {
+        "generateMs": 238.8235,
+        "savedReadMs": 29.1209,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": [
+          "ns",
+          "la",
+          "ent",
+          "nd",
+          "nf"
+        ]
+      }
+    },
+    {
+      "caseId": "six-gradient-boosting",
+      "schema": "openstack-six-v1",
+      "algorithm": "gradient-boosting-v1",
+      "modelType": "GradientBoostingClassifier",
+      "featureCount": 6,
+      "buildSeconds": 2.351,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        5.0,
+        5.0,
+        0.9129986686368237,
+        25.0,
+        1.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 19.7814,
+          "p95Ms": 36.071,
+          "meanMs": 21.6638,
+          "minMs": 13.8523,
+          "maxMs": 38.5636,
+          "forwardCalls": 7,
+          "forwardRows": 7
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 90.1612,
+          "p95Ms": 129.122,
+          "meanMs": 96.2606,
+          "minMs": 69.9826,
+          "maxMs": 129.122,
+          "forwardCalls": 28,
+          "forwardRows": 28
+        },
+        "result": {
+          "topFeatures": [
+            "la",
+            "ld",
+            "ent",
+            "nd",
+            "nf"
+          ],
+          "directions": [
+            "decreases",
+            "increases",
+            "decreases",
+            "increases",
+            "increases"
+          ],
+          "summary": "本次预测风险为 0.164，影响最大的是 la（拉低 0.092），另有 4 个特征有可测影响。归因来自模型推理，不是缺陷结论。"
+        },
+        "stabilityResult": {
+          "status": "unstable",
+          "rounds": 3,
+          "topFeatures": [
+            [
+              "la",
+              "nd",
+              "ld"
+            ],
+            [
+              "ent",
+              "la",
+              "nd"
+            ],
+            [
+              "la",
+              "nd",
+              "ld"
+            ]
+          ],
+          "baseOrder": [
+            "la",
+            "ld",
+            "ent"
+          ]
+        }
+      },
+      "service": {
+        "generateMs": 204.1739,
+        "savedReadMs": 21.0764,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": [
+          "la",
+          "nd",
+          "ent",
+          "nf",
+          "ld"
+        ]
+      }
+    },
+    {
+      "caseId": "fourteen-logistic-regression",
+      "schema": "kamei14-git-v2",
+      "algorithm": "logistic-regression-l2-v1",
+      "modelType": "LogisticRegression",
+      "featureCount": 14,
+      "buildSeconds": 0.191,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        -0.0,
+        1.0,
+        0.0,
+        64.0,
+        0.0,
+        1.0,
+        145.8190972222222,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 44.2047,
+          "p95Ms": 66.3113,
+          "meanMs": 45.6024,
+          "minMs": 29.0005,
+          "maxMs": 76.4791,
+          "forwardCalls": 15,
+          "forwardRows": 15
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 174.2921,
+          "p95Ms": 255.5106,
+          "meanMs": 176.6987,
+          "minMs": 138.5209,
+          "maxMs": 255.5106,
+          "forwardCalls": 60,
+          "forwardRows": 60
+        },
+        "result": {
+          "topFeatures": [
+            "la",
+            "ld",
+            "ndev",
+            "sexp",
+            "rexp"
+          ],
+          "directions": [
+            "decreases",
+            "decreases",
+            "decreases",
+            "increases",
+            "decreases"
+          ],
+          "summary": "本次预测风险为 0.005，影响最大的是 la（拉低 0.012），另有 4 个特征有可测影响。归因来自模型推理，不是缺陷结论。"
+        },
+        "stabilityResult": {
+          "status": "stable",
+          "rounds": 3,
+          "topFeatures": [
+            [
+              "la",
+              "ld",
+              "ndev"
+            ],
+            [
+              "la",
+              "ld",
+              "ndev"
+            ],
+            [
+              "la",
+              "ld",
+              "ndev"
+            ]
+          ],
+          "baseOrder": [
+            "la",
+            "ld",
+            "ndev"
+          ]
+        }
+      },
+      "service": {
+        "generateMs": 295.0221,
+        "savedReadMs": 38.3475,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": [
+          "ns",
+          "nd",
+          "nf",
+          "age",
+          "la"
+        ]
+      }
+    },
+    {
+      "caseId": "fourteen-random-forest",
+      "schema": "kamei14-git-v2",
+      "algorithm": "random-forest-v1",
+      "modelType": "RandomForestClassifier",
+      "featureCount": 14,
+      "buildSeconds": 0.513,
+      "selectedRecordIndex": 0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        -0.0,
+        1.0,
+        0.0,
+        64.0,
+        0.0,
+        1.0,
+        145.8190972222222,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "baseline": "frozen-test-record-mean",
+      "legacy": {
+        "explanation": {
+          "implementation": "legacy",
+          "repeats": 40,
+          "warmup": 5,
+          "p50Ms": 231.228,
+          "p95Ms": 281.7256,
+          "meanMs": 233.7549,
+          "minMs": 174.7393,
+          "maxMs": 329.1242,
+          "forwardCalls": 15,
+          "forwardRows": 15
+        },
+        "stability": {
+          "implementation": "legacy",
+          "repeats": 15,
+          "warmup": 3,
+          "p50Ms": 969.561,
+          "p95Ms": 1200.3164,
+          "meanMs": 971.0455,
+          "minMs": 833.4169,
+          "maxMs": 1200.3164,
+          "forwardCalls": 60,
+          "forwardRows": 60
+        },
+        "result": {
+          "topFeatures": [],
+          "directions": [],
+          "summary": "本次预测风险为 0.054，没有单个特征产生可测的推动。"
+        },
+        "stabilityResult": {
+          "status": "stable",
+          "rounds": 3,
+          "topFeatures": [
+            [],
+            [],
+            []
+          ],
+          "baseOrder": []
+        }
+      },
+      "service": {
+        "generateMs": 1306.086,
+        "savedReadMs": 24.3745,
+        "readsSavedExplanation": true,
+        "explanationStatus": "supported",
+        "forwardCallsOnRead": 0,
+        "generatedTopFeatures": []
+      }
+    }
+  ]
+}
