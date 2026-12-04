@@ -946,6 +946,63 @@ export type ModelSharing = {
     shared: boolean;
 };
 
+export type ModelLifecycleUpdate = {
+    state: 'trial' | 'candidate' | 'released';
+    report?: {
+        [key: string]: unknown;
+    };
+    reportId?: Hash;
+    reason?: string | null;
+};
+
+export type ModelLifecycle = {
+    modelId: Uuid;
+    state: 'ready' | 'invalid';
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
+    evaluation: {
+        [key: string]: unknown;
+    };
+    reports: Array<{
+        [key: string]: unknown;
+    }>;
+    events: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+export type ModelEvaluationReportUpload = {
+    report: {
+        [key: string]: unknown;
+    };
+};
+
+export type ModelLifecycleChange = {
+    modelId: Uuid;
+    changed: boolean;
+    fromState: 'trial' | 'candidate' | 'released';
+    toState: 'trial' | 'candidate' | 'released';
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
+    reportId?: string | null;
+    overridden: boolean;
+    evaluation?: {
+        [key: string]: unknown;
+    } | null;
+    event?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+export type ModelEvaluationReportStored = {
+    modelId: Uuid;
+    created: boolean;
+    reportId: Hash;
+    evaluation: {
+        [key: string]: unknown;
+    };
+};
+
 export type ModelChoiceList = {
     models: Array<{
         modelId: Uuid;
@@ -957,6 +1014,9 @@ export type ModelChoiceList = {
         isDefault: boolean;
         repositoryPredictionSupported: boolean;
         prPredictionSupported?: boolean;
+        lifecycleState: 'trial' | 'candidate' | 'released';
+        lifecycleLabel: string;
+        research: boolean;
         mine: boolean;
         shared: boolean;
         usage: ModelUsage;
@@ -2053,6 +2113,8 @@ export type ModelInfo = {
     } | null;
     ownerUserId?: string | null;
     shared?: boolean;
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
     error?: {
         code: GlobalErrorCode;
         message: string;
@@ -2082,6 +2144,14 @@ export type ModelCard = {
     source?: {
         [key: string]: unknown;
     };
+    lifecycleState?: string | null;
+    lifecycleLabel?: string | null;
+    evaluation?: {
+        [key: string]: unknown;
+    };
+    research?: {
+        [key: string]: unknown;
+    } | null;
     partitions?: {
         [key: string]: unknown;
     };
@@ -2179,6 +2249,8 @@ export type ModelDetail = {
         code: GlobalErrorCode;
         message: string;
     };
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
     artifactKey: string;
     metrics: {
         [key: string]: unknown;
@@ -2190,6 +2262,9 @@ export type ModelDetail = {
         [key: string]: unknown;
     };
     source: {
+        [key: string]: unknown;
+    };
+    evaluation?: {
         [key: string]: unknown;
     };
     card: ModelCard;
@@ -7600,6 +7675,139 @@ export type AdminLogoutResponses = {
 };
 
 export type AdminLogoutResponse = AdminLogoutResponses[keyof AdminLogoutResponses];
+
+export type GetModelLifecycleData = {
+    body?: never;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/lifecycle';
+};
+
+export type GetModelLifecycleErrors = {
+    /**
+     * 管理员会话缺失或过期
+     */
+    401: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 该模型不是研究模型
+     */
+    422: unknown;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetModelLifecycleError = GetModelLifecycleErrors[keyof GetModelLifecycleErrors];
+
+export type GetModelLifecycleResponses = {
+    /**
+     * 生命周期、评价与审计
+     */
+    200: ModelLifecycle;
+};
+
+export type GetModelLifecycleResponse = GetModelLifecycleResponses[keyof GetModelLifecycleResponses];
+
+export type UpdateModelLifecycleData = {
+    body: ModelLifecycleUpdate;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/lifecycle';
+};
+
+export type UpdateModelLifecycleErrors = {
+    /**
+     * 管理员会话缺失或过期
+     */
+    401: unknown;
+    /**
+     * 跨来源写入被拒绝
+     */
+    403: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * REPORT_REQUIRED、RELEASE_UNQUALIFIED 或默认模型回退冲突
+     */
+    409: unknown;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UpdateModelLifecycleError = UpdateModelLifecycleErrors[keyof UpdateModelLifecycleErrors];
+
+export type UpdateModelLifecycleResponses = {
+    /**
+     * 已保存的生命周期变更
+     */
+    200: ModelLifecycleChange;
+};
+
+export type UpdateModelLifecycleResponse = UpdateModelLifecycleResponses[keyof UpdateModelLifecycleResponses];
+
+export type UploadModelEvaluationReportData = {
+    body: ModelEvaluationReportUpload;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/evaluation-reports';
+};
+
+export type UploadModelEvaluationReportErrors = {
+    /**
+     * 管理员会话缺失或过期
+     */
+    401: unknown;
+    /**
+     * 跨来源写入被拒绝
+     */
+    403: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * REPORT_INVALID 或该模型不是研究模型
+     */
+    422: unknown;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UploadModelEvaluationReportError = UploadModelEvaluationReportErrors[keyof UploadModelEvaluationReportErrors];
+
+export type UploadModelEvaluationReportResponses = {
+    /**
+     * 同一报告已存在，复用身份
+     */
+    200: ModelEvaluationReportStored;
+    /**
+     * 新报告已保存
+     */
+    201: ModelEvaluationReportStored;
+};
+
+export type UploadModelEvaluationReportResponse = UploadModelEvaluationReportResponses[keyof UploadModelEvaluationReportResponses];
 
 export type UpdateModelPolicyData = {
     body: ModelPolicyUpdate;

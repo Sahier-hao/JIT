@@ -6,6 +6,7 @@ from ..benefit_reports import BenefitReportService
 from ..data import BaselineError
 from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
 from ..ml.model_usage import describe_usage
+from ..ml.research_evaluation import LIFECYCLE_LABELS
 from ..model_diagnostics import PARTITION_LABELS, DiagnosticReportService
 from ..release_reports import ReleaseReportService
 from ..schemas import resolve
@@ -177,6 +178,9 @@ class ModelCardService:
                 "featureSchemaVersion": identity.get("featureSchemaVersion"),
                 "enabled": identity.get("enabled"),
                 "isDefault": identity.get("isDefault"),
+                "lifecycleState": identity.get("lifecycleState", "released"),
+                "lifecycleLabel": LIFECYCLE_LABELS.get(
+                    identity.get("lifecycleState", "released"), "已发布"),
                 "limitations": identity.get('limitations') or [],
                 **describe_usage(identity),
             }
@@ -206,6 +210,9 @@ class ModelCardService:
             "featureSchemaVersion": schema.name,
             "enabled": bool(payload.get("enabled")),
             "isDefault": bool(payload.get("isDefault")),
+            "lifecycleState": payload.get("lifecycleState", "released"),
+            "lifecycleLabel": LIFECYCLE_LABELS.get(
+                payload.get("lifecycleState", "released"), "已发布"),
             "runId": payload.get("runId"),
             "artifactRunId": manifest["runId"],
             "modelSha256": manifest["config"]["modelSha256"],
@@ -243,15 +250,19 @@ class ModelCardService:
         compatibility = analysis_compatibility(model)
         available = compatibility['prPredictionSupported']
         reason = None
+        manifest = None
         if available:
             try:
-                self.catalog.load_pr_trial(model['modelId'])
+                *_, manifest = self.catalog.load_pr_trial(model['modelId'])
             except BaselineError as exc:
                 available = False
                 reason = str(exc)
                 compatibility['prPredictionSupported'] = False
         else:
             reason = '模型已停用' if not model['enabled'] else '模型产物未通过校验'
+        lifecycle_view = self.catalog.lifecycle(model['modelId'])
+        lifecycle = lifecycle_view['lifecycleState']
+        evaluation = lifecycle_view['evaluation']
         return {
             'available': available,
             'reason': reason,
@@ -261,6 +272,8 @@ class ModelCardService:
             'featureSchemaVersion': model['featureSchemaVersion'],
             'enabled': model['enabled'],
             'isDefault': model['isDefault'],
+            'lifecycleState': lifecycle,
+            'lifecycleLabel': LIFECYCLE_LABELS[lifecycle],
             'runId': model['runId'],
             'artifactRunId': model['artifactRunId'],
             'modelSha256': model['sha256'],
@@ -269,6 +282,66 @@ class ModelCardService:
             'tasks': model['tasks'],
             'explanationKind': model['explanationKind'],
             'limitations': model['limitations'],
+            'evaluation': evaluation,
+            'research': self._research_evidence(manifest),
             'compatibility': compatibility,
             **describe_usage(model),
+        }
+
+    @staticmethod
+    def _research_evidence(manifest):
+        """用户自训研究包的训练事实；管理员预装包没有该段。"""
+        if not isinstance(manifest, dict):
+            return None
+        dataset = manifest.get('dataset') or {}
+        if dataset.get('variant') != 'user-text-dataset':
+            return None
+        evaluation = manifest.get('evaluation')
+        sources = dataset.get('sources') or {}
+        versions = sorted({source.get('datasetVersion') for source in sources.values()
+                           if isinstance(source, dict) and source.get('datasetVersion')})
+        partitions = {}
+        for name in PARTITIONS:
+            metrics = evaluation.get(name) if isinstance(evaluation, dict) else None
+            available = (isinstance(metrics, dict)
+                         and any(isinstance(metrics.get(key), dict)
+                                 for key in ('averagePrecision', 'rocAuc')))
+            reason = None
+            if not available:
+                reason = metrics.get('reason') if isinstance(metrics, dict) else None
+                if not isinstance(reason, str) or not reason:
+                    reason = '训练产物未记录该分区指标'
+            partitions[name] = {
+                'label': PARTITION_LABELS[name],
+                'available': available,
+                'metrics': metrics if available else None,
+                'reason': reason,
+            }
+        test = evaluation.get('test') if isinstance(evaluation, dict) else None
+        if not isinstance(test, dict):
+            test = evaluation.get('validation') if isinstance(evaluation, dict) else None
+        test_available = (isinstance(test, dict)
+                          and any(isinstance(test.get(key), dict)
+                                  for key in ('averagePrecision', 'rocAuc')))
+        test_reason = None
+        if not test_available:
+            test_reason = test.get('reason') if isinstance(test, dict) else None
+            if not isinstance(test_reason, str) or not test_reason:
+                test_reason = '训练产物未记录测试或验证指标'
+        train_rows = sum(source.get('trainRows') or 0 for source in sources.values()
+                         if isinstance(source, dict))
+        test_rows = sum(source.get('testRows') or 0 for source in sources.values()
+                        if isinstance(source, dict))
+        return {
+            'available': True,
+            'datasetVersion': versions[0] if len(versions) == 1 else None,
+            'datasetVersions': versions,
+            'datasetVersionReason': None if len(versions) == 1
+            else ('未记录训练数据版本' if not versions else '各语言训练来源的数据版本不一致'),
+            'split': dataset.get('split'),
+            'metrics': test if test_available else None,
+            'metricsByPartition': partitions,
+            'dataScale': {'trainRows': train_rows, 'testRows': test_rows,
+                          'languages': list(sources)},
+            'reason': test_reason,
         }

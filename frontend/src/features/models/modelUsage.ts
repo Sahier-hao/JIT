@@ -40,6 +40,31 @@ export const MODEL_EXPLANATION_LABELS: Record<string, string> = {
   'line-classifier-score': 'HAN 行分类分',
   'commit-message': '无行级解释',
 }
+export const MODEL_LANGUAGE_LABELS: Record<string, string> = {
+  c: 'C', cpp: 'C++', go: 'Go', java: 'Java', javascript: 'JavaScript', python: 'Python', typescript: 'TypeScript',
+}
+export const MODEL_LIFECYCLE_LABELS: Record<string, string> = {
+  trial: '试用', candidate: '候选', released: '已发布',
+}
+const MULTILANGUAGE_SET = ['c', 'cpp', 'go', 'javascript', 'python', 'typescript']
+
+export function modelLanguageText(languages: string[] | null | undefined): string {
+  return (languages ?? []).map(language => MODEL_LANGUAGE_LABELS[language] ?? language).join('、')
+}
+
+/** 选择器里的覆盖范围简称；未声明时返回空字符串，不推断。 */
+export function modelLanguageCoverage(languages: string[] | null | undefined): string {
+  const values = new Set(languages ?? [])
+  if (!values.size) return ''
+  if (values.size === 7 && values.has('java') && MULTILANGUAGE_SET.every(language => values.has(language))) return '七语言'
+  if (values.size === 6 && MULTILANGUAGE_SET.every(language => values.has(language))) return '六语言'
+  if (values.size === 1 && values.has('java')) return 'Java'
+  return modelLanguageText([...values])
+}
+
+export function modelLifecycleLabel(state: string | null | undefined): string {
+  return (state && MODEL_LIFECYCLE_LABELS[state]) || '已发布'
+}
 
 /** 旧响应或测试夹具没有用途字段时返回 null，不猜测类别。 */
 export function parseModelUsage(raw: unknown): ModelUsage | null {

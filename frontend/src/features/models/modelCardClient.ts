@@ -43,6 +43,46 @@ export interface ModelCardRelease {
   approvedDefault: ModelMetricMap | null
 }
 
+export interface ModelCardEvaluation {
+  available: boolean
+  reason: string | null
+  reportId: string | null
+  status: string | null
+  summary: string | null
+  reasons: string[]
+  protocol: ModelMetricMap | null
+  sample: ModelMetricMap | null
+  languages: string[]
+  commitMetrics: ModelMetricMap | null
+  metricReasons: ModelMetricMap
+  lineMetrics: ModelMetricMap | null
+  latency: ModelMetricMap | null
+  sampleThresholds: ModelMetricMap | null
+  approvedBy: string | null
+  generatedAt: string | null
+  createdBy?: string | null
+  createdAt?: string | null
+}
+
+export interface ModelCardResearchPartition {
+  label: string
+  available: boolean
+  metrics: ModelMetricMap | null
+  reason: string | null
+}
+
+export interface ModelCardResearch {
+  available: boolean
+  datasetVersion: string | null
+  datasetVersions: string[]
+  datasetVersionReason: string | null
+  split: string | null
+  metrics: ModelMetricMap | null
+  metricsByPartition: Record<'train' | 'validation' | 'test', ModelCardResearchPartition>
+  dataScale: ModelMetricMap | null
+  reason: string | null
+}
+
 export interface ModelCard {
   available: boolean
   reason: string | null
@@ -64,9 +104,13 @@ export interface ModelCard {
   diagnostics: ModelMetricMap | null
   source: ModelMetricMap | null
   repositoryPredictionSupported?: boolean
+  lifecycleState: string | null
+  lifecycleLabel: string | null
   usage: ModelUsage | null
   modelInterface: ModelInterface | null
   trial?: { input: string; languages: string[]; tasks: string[]; explanationKind: string | null; prPredictionSupported: boolean }
+  evaluation: ModelCardEvaluation
+  research: ModelCardResearch | null
   partitions: ModelCardPartition[]
   limitations: string[]
   benefit: ModelCardBenefit
@@ -91,6 +135,62 @@ function partitionValue(name: ModelCardPartition['name'], raw: unknown): ModelCa
     negatives: numberOrNull(value.negatives),
     start: textOrNull(value.start),
     end: textOrNull(value.end),
+  }
+}
+
+function parseEvaluation(raw: unknown): ModelCardEvaluation {
+  const value = raw == null ? {} : record(raw)
+  const available = value.available === true
+  return {
+    available,
+    reason: textOrNull(value.reason),
+    reportId: textOrNull(value.reportId),
+    status: textOrNull(value.status),
+    summary: textOrNull(value.summary),
+    reasons: Array.isArray(value.reasons) ? textList(value.reasons) : [],
+    protocol: value.protocol == null ? null : record(value.protocol),
+    sample: value.sample == null ? null : record(value.sample),
+    languages: Array.isArray(value.languages) ? textList(value.languages) : [],
+    commitMetrics: value.commitMetrics == null ? null : record(value.commitMetrics),
+    metricReasons: value.metricReasons == null ? {} : record(value.metricReasons),
+    lineMetrics: value.lineMetrics == null ? null : record(value.lineMetrics),
+    latency: value.latency == null ? null : record(value.latency),
+    sampleThresholds: value.sampleThresholds == null ? null : record(value.sampleThresholds),
+    approvedBy: textOrNull(value.approvedBy),
+    generatedAt: textOrNull(value.generatedAt),
+    createdBy: textOrNull(value.createdBy),
+    createdAt: textOrNull(value.createdAt),
+  }
+}
+
+function parseResearchPartition(raw: unknown): ModelCardResearchPartition {
+  const value = record(raw)
+  return {
+    label: text(value.label),
+    available: value.available === true,
+    metrics: value.metrics == null ? null : record(value.metrics),
+    reason: textOrNull(value.reason),
+  }
+}
+
+function parseResearch(raw: unknown): ModelCardResearch | null {
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const value = record(raw)
+  const partitions = record(value.metricsByPartition)
+  return {
+    available: value.available === true,
+    datasetVersion: textOrNull(value.datasetVersion),
+    datasetVersions: Array.isArray(value.datasetVersions) ? textList(value.datasetVersions) : [],
+    datasetVersionReason: textOrNull(value.datasetVersionReason),
+    split: textOrNull(value.split),
+    metrics: value.metrics == null ? null : record(value.metrics),
+    metricsByPartition: {
+      train: parseResearchPartition(partitions.train),
+      validation: parseResearchPartition(partitions.validation),
+      test: parseResearchPartition(partitions.test),
+    },
+    dataScale: value.dataScale == null ? null : record(value.dataScale),
+    reason: textOrNull(value.reason),
   }
 }
 
@@ -124,8 +224,12 @@ export function parseModelCard(raw: unknown): ModelCard {
     diagnostics: value.diagnostics == null ? null : record(value.diagnostics),
     source: value.source == null ? null : record(value.source),
     repositoryPredictionSupported: typeof compatibility.repositoryPredictionSupported === 'boolean' ? compatibility.repositoryPredictionSupported : undefined,
+    lifecycleState: textOrNull(value.lifecycleState),
+    lifecycleLabel: textOrNull(value.lifecycleLabel),
     usage: parseModelUsage(value.usage),
     modelInterface: parseModelInterface(value.interface),
+    evaluation: parseEvaluation(value.evaluation),
+    research: parseResearch(value.research),
     trial: typeof value.input === 'string' ? {
       input: value.input,
       languages: textList(value.languages),

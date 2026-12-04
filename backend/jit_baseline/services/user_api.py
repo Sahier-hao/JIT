@@ -709,8 +709,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.get('/api/v1/user/models')
     def user_models(request: Request):
-        from ..ml.catalog import analysis_compatibility
+        from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
         from ..ml.model_usage import describe_usage
+        from ..ml.research_evaluation import LIFECYCLE_LABELS
 
         username = _user(request)
         # 列表读取已保存的校验状态；模型详情或实际使用会重新加载并校验产物。
@@ -720,12 +721,16 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                   if model.get('shared') and model.get('ownerUserId') != username
                   and model.get('state') == 'ready' and model.get('enabled')]
         def view(model, *, owned):
+            lifecycle = model.get('lifecycleState', 'released')
             return {
                 'modelId': model['modelId'], 'name': model['name'], 'method': model['method'],
                 'featureSchemaVersion': model['featureSchemaVersion'], 'state': model['state'],
                 'enabled': model['enabled'], 'parameters': model.get('parameters'),
                 'datasetVersion': model.get('artifactDatasetVersion'),
                 'mine': owned, 'shared': bool(model.get('shared')),
+                'lifecycleState': lifecycle,
+                'lifecycleLabel': LIFECYCLE_LABELS.get(lifecycle, '已发布'),
+                'research': model['featureSchemaVersion'] in PR_TRIAL_SCHEMAS,
                 **analysis_compatibility(model),
                 **describe_usage(model),
             }

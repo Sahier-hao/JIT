@@ -801,6 +801,22 @@ paths:
           type: string
           default: head
           title: Side
+      - name: syncId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Syncid
+      - name: commitId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Commitid
       responses:
         '200':
           description: Successful Response
@@ -846,6 +862,41 @@ paths:
         schema:
           type: string
           title: Snapshot Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/pr-snapshots/{snapshot_id}/analyses/{sync_id}/export/{kind}:
+    get:
+      summary: Export Pull Request Analysis
+      operationId: export_pull_request_analysis_api_v1_pr_snapshots__snapshot_id__analyses__sync_id__export__kind__get
+      parameters:
+      - name: snapshot_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Snapshot Id
+      - name: sync_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Sync Id
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Kind
       responses:
         '200':
           description: Successful Response
@@ -924,6 +975,39 @@ paths:
         schema:
           type: string
           title: Batch Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/prediction-batches:
+    post:
+      summary: Create Prediction Batch
+      operationId: create_prediction_batch_api_v1_prediction_batches_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/predictions/{prediction_id}/explanation:
+    get:
+      summary: Prediction Explanation
+      operationId: prediction_explanation_api_v1_predictions__prediction_id__explanation_get
+      parameters:
+      - name: prediction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Prediction Id
       responses:
         '200':
           description: Successful Response
@@ -1057,6 +1141,14 @@ paths:
           - type: string
           - type: 'null'
           title: Schema
+      - name: datasetVersion
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Datasetversion
       responses:
         '200':
           description: Successful Response
@@ -1385,6 +1477,115 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/experiments:
+    post:
+      summary: Create Experiment
+      operationId: create_experiment_api_v1_experiments_post
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/experiments/{run_id}:
+    get:
+      summary: Experiment Detail
+      operationId: experiment_detail_api_v1_experiments__run_id__get
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Run Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/comparisons:
+    get:
+      summary: Compare Runs
+      operationId: compare_runs_api_v1_comparisons_get
+      parameters:
+      - name: runIds
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Runids
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/trends:
+    get:
+      summary: Run Trend
+      operationId: run_trend_api_v1_trends_get
+      parameters:
+      - name: runId
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Runid
+      - name: bucket
+        in: query
+        required: false
+        schema:
+          type: string
+          default: week
+          title: Bucket
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/experiments/{run_id}/report:
+    get:
+      summary: Experiment Report
+      operationId: experiment_report_api_v1_experiments__run_id__report_get
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Run Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/models/{model_id}/benefit:
     get:
       summary: Model Benefit
@@ -1412,6 +1613,74 @@ paths:
     get:
       summary: Model Release
       operationId: model_release_api_v1_models__model_id__release_get
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/models/{model_id}/lifecycle:
+    get:
+      summary: Model Lifecycle
+      operationId: model_lifecycle_api_v1_models__model_id__lifecycle_get
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      summary: Update Model Lifecycle
+      operationId: update_model_lifecycle_api_v1_models__model_id__lifecycle_post
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/models/{model_id}/evaluation-reports:
+    post:
+      summary: Store Model Evaluation Report
+      operationId: store_model_evaluation_report_api_v1_models__model_id__evaluation_reports_post
       parameters:
       - name: model_id
         in: path
@@ -1754,6 +2023,39 @@ paths:
         schema:
           type: string
           title: Version
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/datasets/import:
+    post:
+      summary: Import Dataset
+      operationId: import_dataset_api_v1_datasets_import_post
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/datasets/versions/{dataset_version}/quality:
+    get:
+      summary: Dataset Quality
+      operationId: dataset_quality_api_v1_datasets_versions__dataset_version__quality_get
+      parameters:
+      - name: dataset_version
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Dataset Version
       responses:
         '200':
           description: Successful Response
@@ -3859,16 +4161,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
-  /api/v1/research/line-model:
+  /api/v1/research/line-models:
     get:
-      summary: Line Model Metadata
-      operationId: line_model_metadata_api_v1_research_line_model_get
+      summary: Line Model Catalog
+      operationId: line_model_catalog_api_v1_research_line_models_get
       responses:
         '200':
           description: Successful Response
           content:
             application/json:
               schema: {}
+  /api/v1/research/line-model:
+    get:
+      summary: Line Model Metadata
+      operationId: line_model_metadata_api_v1_research_line_model_get
+      parameters:
+      - name: language
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Language
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/research/line-model/score:
     post:
       summary: Line Model Score

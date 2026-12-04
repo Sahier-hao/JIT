@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
 
-export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; enabled: boolean; isDefault: boolean; mine: boolean; shared: boolean; usage: ModelUsage | null; modelInterface: ModelInterface | null }
+export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; prPredictionSupported: boolean; enabled: boolean; isDefault: boolean; lifecycleState: string; lifecycleLabel: string; research: boolean; mine: boolean; shared: boolean; usage: ModelUsage | null; modelInterface: ModelInterface | null }
 export interface MethodParam {
   name: string
   label: string
@@ -93,7 +93,18 @@ export async function trainingMethods(schema?: string, signal?: AbortSignal, dat
 }
 export async function repositoryModels(signal?: AbortSignal, scope: 'repository' | 'pr' = 'repository'): Promise<ModelChoice[]> {
   const body = record(await apiRequest({ path: '/api/v1/repository-models', method: 'GET', signal }))
-  return recordList(body.models).map(raw => ({ modelId: text(raw.modelId), name: text(raw.name), method: text(raw.method), state: text(raw.state), enabled: raw.enabled !== false, isDefault: raw.isDefault === true, mine: raw.mine === true, shared: raw.shared === true, repositoryPredictionSupported: (scope === 'pr' ? raw.prPredictionSupported ?? raw.repositoryPredictionSupported : raw.repositoryPredictionSupported) === true, featureSchemaVersion: typeof raw.featureSchemaVersion === 'string' ? raw.featureSchemaVersion : undefined, usage: parseModelUsage(raw.usage), modelInterface: parseModelInterface(raw.interface) }))
+  return recordList(body.models).map(raw => ({
+    modelId: text(raw.modelId), name: text(raw.name), method: text(raw.method),
+    state: text(raw.state), enabled: raw.enabled !== false, isDefault: raw.isDefault === true,
+    mine: raw.mine === true, shared: raw.shared === true,
+    repositoryPredictionSupported: (scope === 'pr' ? raw.prPredictionSupported ?? raw.repositoryPredictionSupported : raw.repositoryPredictionSupported) === true,
+    prPredictionSupported: raw.prPredictionSupported === true,
+    lifecycleState: typeof raw.lifecycleState === 'string' ? raw.lifecycleState : 'released',
+    lifecycleLabel: typeof raw.lifecycleLabel === 'string' ? raw.lifecycleLabel : '已发布',
+    research: raw.research === true,
+    featureSchemaVersion: typeof raw.featureSchemaVersion === 'string' ? raw.featureSchemaVersion : undefined,
+    usage: parseModelUsage(raw.usage), modelInterface: parseModelInterface(raw.interface),
+  }))
 }
 
 /** 项目可选模型：按缓存共享，避免每个组件各自请求同一列表。 */

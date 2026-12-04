@@ -1,6 +1,7 @@
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ModelChoice } from '@/features/models/modelClient'
 import { repositorySchemaReason } from '@/features/models/modelCompatibility'
+import { modelLanguageCoverage } from '@/features/models/modelUsage'
 
 /** 可参与仓库分析/试算的模型：已校验、启用且字段规范兼容。 */
 export function usableModel(model?: ModelChoice | null): boolean {
@@ -18,7 +19,17 @@ export function modelUnavailableReason(model: ModelChoice): string {
 
 function optionLabel(model: ModelChoice, duplicate: boolean): string {
   const name = duplicate ? `${model.name} · ${model.modelId.slice(0, 8)}` : model.name
-  return `${name}${model.isDefault ? ' · 默认' : ''}`
+  const coverage = modelLanguageCoverage(model.modelInterface?.languages)
+  return `${name}${coverage ? ` · ${coverage}` : ''}${model.isDefault ? ' · 默认' : ''}`
+}
+
+/** 管理员预装的论文方法试用包与用户自训研究模型；与普通共享模型分开。 */
+function researchModel(model: ModelChoice): boolean {
+  return model.research || model.usage?.kind === 'admin-preinstalled'
+}
+
+function trialModel(model: ModelChoice): boolean {
+  return researchModel(model) && model.lifecycleState !== 'released'
 }
 
 export interface ModelSelectProps {
@@ -47,8 +58,10 @@ export function ModelSelect({ models, value, onValueChange, label, placeholder =
   const shown = allowUnavailable ? pool : pool.filter(usableModel)
   const groups = [
     { key: 'mine', label: '我的模型', items: shown.filter(model => model.mine) },
-    { key: 'shared', label: '共享模型', items: shown.filter(model => model.shared && !model.mine) },
-    { key: 'other', label: '其他模型', items: shown.filter(model => !model.mine && !model.shared) },
+    { key: 'trial', label: '论文方法试用', items: shown.filter(model => !model.mine && trialModel(model)) },
+    { key: 'research', label: '研究模型', items: shown.filter(model => !model.mine && researchModel(model) && !trialModel(model)) },
+    { key: 'shared', label: '共享模型', items: shown.filter(model => !model.mine && !researchModel(model) && model.shared) },
+    { key: 'other', label: '其他模型', items: shown.filter(model => !model.mine && !researchModel(model) && !model.shared) },
   ].filter(group => group.items.length)
   const names = new Map<string, number>()
   for (const model of shown) names.set(model.name, (names.get(model.name) ?? 0) + 1)
