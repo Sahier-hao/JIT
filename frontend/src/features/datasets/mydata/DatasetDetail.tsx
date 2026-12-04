@@ -124,9 +124,8 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
       <DatasetRowsTable version={dataset.version}/>
     </DetailSection>
 
-    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
-      <div className="grid min-w-0 gap-4">
-        <DetailSection title="来源与时间" icon={GitBranch}>
+    <div className="grid min-w-0 items-stretch gap-4 xl:grid-cols-2">
+        <DetailSection title="来源与时间" icon={GitBranch} className="h-full">
           <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
             <Fact label="来源" className="sm:col-span-2">{usageLabel(dataset.usage, dataset)}{sourceUrl ? <span className="text-foreground-3"> · </span> : null}
               {sourceUrl ? (/^https?:\/\//.test(sourceUrl)
@@ -146,7 +145,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           </dl>
         </DetailSection>
 
-        <DetailSection title="数据质量" icon={Database}>
+        <DetailSection title="数据质量" icon={Database} className="h-full">
           <div className="grid gap-4">
             <div>
               <div className="flex items-baseline justify-between gap-2">
@@ -178,10 +177,8 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
             </div>
           </div>
         </DetailSection>
-      </div>
 
-      <div className="grid min-w-0 gap-4">
-        <DetailSection title="标签与限制" icon={ShieldAlert}>
+        <DetailSection title="标签与限制" icon={ShieldAlert} className="h-full">
           <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
             <Fact label="标签规则" className="sm:col-span-2">{dataset.labelRule ?? '未声明'}</Fact>
             {observedThrough ? <Fact label="观察截止">{observedThrough}</Fact> : null}
@@ -199,7 +196,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           </div>
         </DetailSection>
 
-        <DetailSection title="文件与谱系" icon={FileArchive}>
+        <DetailSection title="文件与谱系" icon={FileArchive} className="h-full">
           <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
             <Fact label="CSV 文件" className="sm:col-span-2"><span className="break-all font-mono text-[11px]">{valueLabel(dataset.file.name)}</span></Fact>
             <Fact label="文件大小">{bytesText(dataset.file.bytes)}</Fact>
@@ -210,7 +207,6 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
             {recipeHash ? <Fact label="清洗配方" className="sm:col-span-2"><code className="break-all font-mono text-[11px]">{recipeHash}</code></Fact> : null}
           </dl>
         </DetailSection>
-      </div>
     </div>
   </>
 }
