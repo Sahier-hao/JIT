@@ -31,6 +31,18 @@ Change：`upgrade-xai-and-ide-review-workbench`
 
 HAR 已通过项目净化脚本移除认证、Cookie、令牌等敏感头；只提交净化后的请求/响应记录。
 
+## 干净检出
+
+从交付提交创建独立 `git worktree`，重新执行 `npm ci`，未复用工作区源码或构建产物：
+
+- `openspec validate upgrade-xai-and-ide-review-workbench --strict`：通过。
+- 不依赖被 Git 忽略原始数据文件的后端交付回归：`31 passed`。
+- VS Code Node/TypeScript 测试：`34 passed`。
+- 真实 VS Code 扩展宿主冒烟：通过。
+- 前端 TypeScript 构建检查：通过。
+
+依赖本机原始 `backend/data/openstack/openstack.csv` 的模型构建测试不属于干净检出可执行集合；该文件按仓库约定由 fetch 命令重新取得，不提交 Git。主工作区使用已取得的数据运行同一批模型测试并通过。
+
 ## VS Code 工作台截图
 
 - `screenshots/workbench-desktop.png`

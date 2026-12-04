@@ -76,6 +76,6 @@
 - [x] 9.3 构建 VSIX 并运行 TypeScript 单测、真实 Git 仓库测试和扩展宿主冒烟
 - [x] 9.4 生成扩展工作台、多方法解释和窄屏截图，验证关键状态与安全提示可见
 - [x] 9.5 运行训练评估、预测工作流和 IDE 引导式真实 E2E，验证无 mock 业务响应
-- [ ] 9.6 在干净检出运行统一交付命令和 `openspec validate upgrade-xai-and-ide-review-workbench --strict`
+- [x] 9.6 在干净检出运行统一交付命令和 `openspec validate upgrade-xai-and-ide-review-workbench --strict`
 - [x] 9.7 更新 Web 插件指南、扩展 README、方法说明、截图证据和变更记录
 - [ ] 9.8 提交独立 PR，核对最新 origin/main、PR head、CI 和工作区状态
