@@ -46,7 +46,7 @@ METHODS = {
         ),
         "unit": "probability",
         "baseline": "training-partition-mean",
-        "cost": "one replacement prediction per input feature",
+        "cost": "one batch prediction containing the original input and one replacement per input feature",
         "costClass": "medium",
         "deterministic": True,
         "approximation": None,

@@ -229,12 +229,17 @@ class RepositoryExplanationService:
                         snapshot.schema,
                     )
 
-                current = predict(values)[0]
-                if not math.isclose(current, context['risk'], rel_tol=1e-7, abs_tol=1e-8):
-                    raise BaselineError(
-                        'SCORE_MISMATCH',
-                        '原模型重算与保存分数不一致，保留旧分数且未生成解释',
-                    )
+                def predict_many(vectors):
+                    try:
+                        return predict_risks(
+                            snapshot.model,
+                            [{'features': vector} for vector in vectors],
+                            snapshot.schema,
+                        )
+                    except BaselineError as exc:
+                        # 批量入口的推理失败按接口不可用处理，交由逐特征路径决定最终结果。
+                        raise attribution.BatchInferenceUnavailable(str(exc)) from exc
+
                 partition_ids = attribution.training_partition_ids(
                     self.catalog.model_directory(context['modelId']),
                 )
@@ -259,7 +264,14 @@ class RepositoryExplanationService:
                     baseline,
                     background=background,
                 )
+                inference_mode = 'batch'
                 if method_id == explanations.LINEAR_METHOD:
+                    current = predict(values)[0]
+                    if not math.isclose(current, context['risk'], rel_tol=1e-7, abs_tol=1e-8):
+                        raise BaselineError(
+                            'SCORE_MISMATCH',
+                            '原模型重算与保存分数不一致，保留旧分数且未生成解释',
+                        )
                     explained = explanations.linear_logodds(
                         snapshot.model,
                         values,
@@ -314,18 +326,63 @@ class RepositoryExplanationService:
                         explanation_input,
                     )
                 else:
-                    explained = attribution.explain(
-                        predict,
-                        values,
-                        baseline,
-                        names,
-                    )
-                    stable = attribution.stability(
-                        predict,
-                        values,
-                        baseline,
-                        names,
-                    )
+                    try:
+                        explained = attribution.explain_batch(
+                            predict_many,
+                            values,
+                            baseline,
+                            names,
+                        )
+                        current = explained.pop('baseRisk')
+                    except attribution.BatchInferenceUnavailable:
+                        # 接口不支持批量时回退逐特征推理；结果口径不变，限制中说明本次方式。
+                        inference_mode = 'sequential'
+                        current = predict(values)[0]
+                        explained = attribution.explain(
+                            predict,
+                            values,
+                            baseline,
+                            names,
+                        )
+                    if not math.isclose(current, context['risk'], rel_tol=1e-7, abs_tol=1e-8):
+                        raise BaselineError(
+                            'SCORE_MISMATCH',
+                            '原模型重算与保存分数不一致，保留旧分数且未生成解释',
+                        )
+                    if inference_mode == 'batch':
+                        try:
+                            stable = attribution.stability_batch(
+                                predict_many,
+                                values,
+                                baseline,
+                                names,
+                            )
+                        except attribution.BatchInferenceUnavailable:
+                            inference_mode = 'sequential'
+                            stable = attribution.stability(
+                                predict,
+                                values,
+                                baseline,
+                                names,
+                            )
+                    else:
+                        stable = attribution.stability(
+                            predict,
+                            values,
+                            baseline,
+                            names,
+                        )
+                if method_id in {
+                    explanations.LIME_METHOD,
+                    explanations.TREE_SHAP_METHOD,
+                    explanations.INTEGRATED_GRADIENTS_METHOD,
+                }:
+                    current = float(explained['currentOutput'])
+                    if not math.isclose(current, context['risk'], rel_tol=1e-7, abs_tol=1e-8):
+                        raise BaselineError(
+                            'SCORE_MISMATCH',
+                            '原模型重算与保存分数不一致，保留旧分数且未生成解释',
+                        )
                 explanations.validate_explanation(declaration, {
                     **explained,
                     "currentOutput": explained.get("currentOutput", current),
@@ -372,6 +429,10 @@ class RepositoryExplanationService:
                 if not partition_ids:
                     result['limitations'].append(
                         '训练分区背景不可用，本次归因按零基线计算。',
+                    )
+                if inference_mode == 'sequential':
+                    result['limitations'].append(
+                        '批量推理不可用，本次解释使用逐特征推理。',
                     )
                 if stable['status'] != 'stable':
                     result['limitations'].append(

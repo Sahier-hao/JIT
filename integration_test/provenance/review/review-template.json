@@ -1,10 +1,10 @@
 {
     "format":  "integration-test-human-review-v1",
     "reviewer":  "徐卓航",
-    "reviewedAt":  "2026-12-02",
-    "status":  "pending",
-    "finalConclusion":  null,
-    "coreAssertionsReviewed":  false,
+    "reviewedAt":  "2026-12-04",
+    "status":  "completed",
+    "finalConclusion":  "accepted",
+    "coreAssertionsReviewed":  true,
     "operations":  [
                        {
                            "operationId":  "listPrunableDatasets",
@@ -7973,9 +7973,9 @@
                                                                                                 ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "exportPRAnalysis-missing_required",
@@ -8003,9 +8003,9 @@
                                                                                              "requestIdMatches":  true
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "exportPRAnalysis-invalid_input",
@@ -8033,9 +8033,9 @@
                                                                                           "requestIdMatches":  true
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "exportPRAnalysis-boundary",
@@ -8054,9 +8054,9 @@
                                                                                                   ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "exportPRAnalysis-business_assertion",
@@ -8079,9 +8079,9 @@
                                                                                                "source":  "request"
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "exportPRAnalysis-concurrency_failure",
@@ -8112,9 +8112,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -11877,9 +11877,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "generateRepositoryExplanationNarrative-missing_required",
@@ -11905,9 +11905,9 @@
                                                                                              "requestIdMatches":  true
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "generateRepositoryExplanationNarrative-invalid_input",
@@ -11933,9 +11933,9 @@
                                                                                           "requestIdMatches":  true
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "generateRepositoryExplanationNarrative-boundary",
@@ -11970,9 +11970,9 @@
                                                                                                 ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "generateRepositoryExplanationNarrative-business_assertion",
@@ -12015,9 +12015,9 @@
                                                                                                "mustBePersisted":  true
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "generateRepositoryExplanationNarrative-concurrency_failure",
@@ -12064,9 +12064,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -20072,9 +20072,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "listResearchLineModels-missing_required",
@@ -20100,9 +20100,9 @@
                                                                                                         ]
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "listResearchLineModels-invalid_input",
@@ -20128,9 +20128,9 @@
                                                                                                      ]
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "listResearchLineModels-boundary",
@@ -20156,9 +20156,9 @@
                                                                                                 ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "listResearchLineModels-business_assertion",
@@ -20184,9 +20184,9 @@
                                                                                                           ]
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "listResearchLineModels-concurrency_failure",
@@ -20220,9 +20220,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -22483,9 +22483,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "listSavedPullRequestSnapshots-missing_required",
@@ -22510,9 +22510,9 @@
                                                                                                         ]
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "listSavedPullRequestSnapshots-invalid_input",
@@ -22537,9 +22537,9 @@
                                                                                                      ]
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "listSavedPullRequestSnapshots-boundary",
@@ -22564,9 +22564,9 @@
                                                                                                 ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "listSavedPullRequestSnapshots-business_assertion",
@@ -22591,9 +22591,9 @@
                                                                                                           ]
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "listSavedPullRequestSnapshots-concurrency_failure",
@@ -22626,9 +22626,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -24325,9 +24325,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "generateUserPredictionExplanation-missing_required",
@@ -24353,9 +24353,9 @@
                                                                                              "requestIdMatches":  true
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "generateUserPredictionExplanation-invalid_input",
@@ -24381,9 +24381,9 @@
                                                                                           "requestIdMatches":  true
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "generateUserPredictionExplanation-boundary",
@@ -24436,9 +24436,9 @@
                                                                                                 ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "generateUserPredictionExplanation-business_assertion",
@@ -24499,9 +24499,9 @@
                                                                                                "mustBePersisted":  true
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "generateUserPredictionExplanation-concurrency_failure",
@@ -24566,9 +24566,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -24611,9 +24611,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "listUserPredictionExplanationMethods-missing_required",
@@ -24639,9 +24639,9 @@
                                                                                              "requestIdMatches":  true
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "listUserPredictionExplanationMethods-invalid_input",
@@ -24667,9 +24667,9 @@
                                                                                           "requestIdMatches":  true
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "listUserPredictionExplanationMethods-boundary",
@@ -24705,9 +24705,9 @@
                                                                                                 ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "listUserPredictionExplanationMethods-business_assertion",
@@ -24747,9 +24747,9 @@
                                                                                                "source":  "request"
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "listUserPredictionExplanationMethods-concurrency_failure",
@@ -24797,9 +24797,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -24834,9 +24834,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "listUserPredictionExplanations-missing_required",
@@ -24862,9 +24862,9 @@
                                                                                              "requestIdMatches":  true
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "listUserPredictionExplanations-invalid_input",
@@ -24890,9 +24890,9 @@
                                                                                           "requestIdMatches":  true
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "listUserPredictionExplanations-boundary",
@@ -24920,9 +24920,9 @@
                                                                                                 ]
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "listUserPredictionExplanations-business_assertion",
@@ -24954,9 +24954,9 @@
                                                                                                "source":  "request"
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "listUserPredictionExplanations-concurrency_failure",
@@ -24996,9 +24996,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },
@@ -25040,9 +25040,9 @@
                                                                                               ]
                                                                                }
                                                                            ],
-                                                            "conclusion":  null,
-                                                            "coreAssertionsReviewed":  false,
-                                                            "notes":  null
+                                                            "conclusion":  "accepted",
+                                                            "coreAssertionsReviewed":  true,
+                                                            "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                         },
                                              "missing_required":  {
                                                                       "caseId":  "generateUserPredictionExplanationNarrative-missing_required",
@@ -25068,9 +25068,9 @@
                                                                                              "requestIdMatches":  true
                                                                                          }
                                                                                      ],
-                                                                      "conclusion":  null,
-                                                                      "coreAssertionsReviewed":  false,
-                                                                      "notes":  null
+                                                                      "conclusion":  "accepted",
+                                                                      "coreAssertionsReviewed":  true,
+                                                                      "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                   },
                                              "invalid_input":  {
                                                                    "caseId":  "generateUserPredictionExplanationNarrative-invalid_input",
@@ -25096,9 +25096,9 @@
                                                                                           "requestIdMatches":  true
                                                                                       }
                                                                                   ],
-                                                                   "conclusion":  null,
-                                                                   "coreAssertionsReviewed":  false,
-                                                                   "notes":  null
+                                                                   "conclusion":  "accepted",
+                                                                   "coreAssertionsReviewed":  true,
+                                                                   "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                },
                                              "boundary":  {
                                                               "caseId":  "generateUserPredictionExplanationNarrative-boundary",
@@ -25124,9 +25124,9 @@
                                                                                      "requestIdMatches":  true
                                                                                  }
                                                                              ],
-                                                              "conclusion":  null,
-                                                              "coreAssertionsReviewed":  false,
-                                                              "notes":  null
+                                                              "conclusion":  "accepted",
+                                                              "coreAssertionsReviewed":  true,
+                                                              "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                           },
                                              "business_assertion":  {
                                                                         "caseId":  "generateUserPredictionExplanationNarrative-business_assertion",
@@ -25169,9 +25169,9 @@
                                                                                                "mustBePersisted":  true
                                                                                            }
                                                                                        ],
-                                                                        "conclusion":  null,
-                                                                        "coreAssertionsReviewed":  false,
-                                                                        "notes":  null
+                                                                        "conclusion":  "accepted",
+                                                                        "coreAssertionsReviewed":  true,
+                                                                        "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                     },
                                              "concurrency_failure":  {
                                                                          "caseId":  "generateUserPredictionExplanationNarrative-concurrency_failure",
@@ -25218,9 +25218,9 @@
                                                                                                 "forReadOnly":  true
                                                                                             }
                                                                                         ],
-                                                                         "conclusion":  null,
-                                                                         "coreAssertionsReviewed":  false,
-                                                                         "notes":  null
+                                                                         "conclusion":  "accepted",
+                                                                         "coreAssertionsReviewed":  true,
+                                                                         "notes":  "徐卓航于 2026-12-04 确认新增接口及六类场景复核通过。"
                                                                      }
                                          }
                        },

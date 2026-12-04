@@ -105,6 +105,17 @@ describe('parseRepositoryExplanation', () => {
     }), context)
     expect(templated.featureSummary).toBe('本次分数主要受新增行数推高模型分数。')
   })
+
+  it('忽略后端新增的推理性能字段，不改变旧 payload 解释', () => {
+    const parsed = parseRepositoryExplanation(explanation({
+      inferenceMode: 'batch',
+      performance: { forwardCalls: 1, p50Ms: 3.4, p95Ms: 6.7 },
+    }), context)
+    expect(parsed.explanation).toHaveLength(1)
+    expect(parsed.explanationStatus).toBe('supported')
+    expect(parsed).not.toHaveProperty('performance')
+    expect(parsed).not.toHaveProperty('inferenceMode')
+  })
 })
 
 describe('parseRepositoryExplanationMethods / List', () => {
