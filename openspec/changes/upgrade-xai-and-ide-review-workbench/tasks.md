@@ -78,4 +78,4 @@
 - [x] 9.5 运行训练评估、预测工作流和 IDE 引导式真实 E2E，验证无 mock 业务响应
 - [x] 9.6 在干净检出运行统一交付命令和 `openspec validate upgrade-xai-and-ide-review-workbench --strict`
 - [x] 9.7 更新 Web 插件指南、扩展 README、方法说明、截图证据和变更记录
-- [ ] 9.8 提交独立 PR，核对最新 origin/main、PR head、CI 和工作区状态
+- [x] 9.8 提交独立 PR，核对最新 origin/main、PR head、CI 和工作区状态
