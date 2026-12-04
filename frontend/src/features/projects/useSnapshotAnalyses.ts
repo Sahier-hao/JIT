@@ -7,6 +7,7 @@ import {
   type CommitLabelEvidence, type SyncView,
 } from '@/features/projects/repositoryContract'
 import { useRepositoryModels } from '@/features/models/modelClient'
+import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 export type BindingKind = 'snapshot-model-v1' | 'legacy-head-v1'
 export interface CommitRisk {
@@ -27,6 +28,7 @@ export interface SnapshotAnalysis {
   coverageComplete?: boolean
   scoredCommits?: number
   totalCommits?: number
+  hasModelEvidence?: boolean
 }
 
 /** 只读详情与工作单共用的快照分析视图：一次读取，按提交派生风险映射。 */
@@ -62,6 +64,7 @@ export function parseSnapshotAnalyses(raw: unknown, snapshotId: string): Snapsho
       coverageComplete: item.coverageComplete === undefined ? undefined : flag(item.coverageComplete),
       scoredCommits: item.scoredCommits === undefined ? undefined : finiteNumber(item.scoredCommits),
       totalCommits: item.totalCommits === undefined ? undefined : finiteNumber(item.totalCommits),
+      hasModelEvidence: item.hasModelEvidence === undefined ? undefined : flag(item.hasModelEvidence),
       fileRisks: item.fileRisks === undefined ? [] : recordList(item.fileRisks).map(file => ({ path: text(file.path), risk: riskNumber(file.risk) })),
       scores: recordList(item.scores).map(score => ({
         commitId: text(score.commitId),
@@ -81,8 +84,9 @@ export function parseSnapshotAnalyses(raw: unknown, snapshotId: string): Snapsho
 }
 
 export function useSnapshotAnalyses(snapshotId: string, fallbackTotalCommits = 0): SnapshotAnalyses {
+  const account = useReviewAccount()
   const analysesQuery = useQuery({
-    queryKey: ['pr-snapshot-analyses', snapshotId],
+    queryKey: ['pr-snapshot-analyses', snapshotId, account.account, account.generation],
     queryFn: async ({ signal }) => parseSnapshotAnalyses(
       await apiRequest({ path: `/api/v1/pr-snapshots/${encodeURIComponent(snapshotId)}/analyses`, method: 'GET', signal }),
       snapshotId,

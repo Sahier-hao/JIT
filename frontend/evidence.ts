@@ -16,6 +16,9 @@ export const runEvidenceDir = '../docs/evidence/_run'
 /** 运行工作区内的截图目录。 */
 export const runScreenshotDir = `${runEvidenceDir}/screenshots`
 
+/** 真实前后端 E2E 的 HAR 工作区；打包时再脱敏并复制到提交目录。 */
+export const runNetworkDir = `${runEvidenceDir}/network`
+
 /** 运行期夹具目录：跨测试或跨语言交接用，冻结时排除。 */
 export const runFixtureDir = `${runEvidenceDir}/fixtures`
 

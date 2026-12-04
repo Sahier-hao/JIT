@@ -1,4 +1,4 @@
-import { apiDownload, apiRequest } from '@/lib/apiClient'
+import { apiRequest, saveDownload } from '@/lib/apiClient'
 import { finiteNumber, record, text, textOrNull, utcTimestamp } from '@/lib/apiContract'
 
 export interface ProjectDataset {
@@ -65,16 +65,8 @@ export async function downloadProjectDataset(
   format: 'zip' | 'xlsx',
   signal?: AbortSignal,
 ): Promise<void> {
-  const { blob, filename } = await apiDownload(
+  await saveDownload(
     `/api/v1/repositories/${encodeURIComponent(repositoryId)}/analyses/${encodeURIComponent(syncId)}/dataset/export/${format}`,
     signal,
   )
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

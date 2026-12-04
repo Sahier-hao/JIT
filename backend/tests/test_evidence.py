@@ -109,3 +109,27 @@ def test_freeze_keeps_files_it_did_not_include_and_is_reproducible(tmp_path):
     assert second["sourceRunId"] == first["sourceRunId"]
     assert second["files"] == first["files"]
     assert evidence.check(target)["passed"] is True
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        '{"note": "' + "�" * 2 + '"}',
+        '{"note": "?? JIT-Fine"}',
+    ],
+)
+def test_freeze_rejects_unreadable_structured_evidence(tmp_path, payload):
+    from jit_baseline import evidence
+    run = workspace(tmp_path)
+    (run / "status.json").write_text(payload, encoding="utf-8")
+    with pytest.raises(ValueError, match="不可读文本"):
+        evidence.freeze(tmp_path / "archive", run)
+    assert not (tmp_path / "archive" / evidence.MANIFEST_NAME).exists()
+
+
+def test_freeze_accepts_readable_chinese_evidence(tmp_path):
+    from jit_baseline import evidence
+    run = workspace(tmp_path)
+    (run / "status.json").write_text('{"note": "证据中文可读"}', encoding="utf-8")
+    manifest = evidence.freeze(tmp_path / "archive", run)
+    assert manifest["fileCount"] == 3

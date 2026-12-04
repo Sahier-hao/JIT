@@ -27,6 +27,7 @@ pluggy==1.6.0
 pydantic==2.14.0
 pydantic-core==2.50.0
 python-dateutil==3.0.0
+python-multipart==0.0.22
 pygments==2.21.0
 pytest==9.1.1
 pytest-cov==6.2.1

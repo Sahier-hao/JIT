@@ -1,0 +1,37 @@
+{
+  "incompatibleLanguage": {
+    "modelId": "464155e2-9c9a-5d62-bff9-443f3482374b",
+    "languages": [
+      "java"
+    ],
+    "snapshotId": "cf1a0e18-1ca3-5de1-a166-84745ec57680",
+    "syncId": "e116cbe6-8191-4fc8-a4bc-3c1d1bb14ce1",
+    "status": "failed",
+    "error": {
+      "code": "INPUT_SCHEMA_MISMATCH",
+      "message": "这个 PR 没有可分析的改动（模型支持 Java），请选择兼容模型"
+    },
+    "seconds": 0.11
+  },
+  "emptyGitCache": {
+    "snapshotId": "8899db7b-6869-5e35-8ba0-a20983f1c90a",
+    "syncId": "6b5c527b-b47f-49b9-aee4-c66452d4598f",
+    "status": "failed",
+    "error": {
+      "code": "REPOSITORY_UNAVAILABLE",
+      "message": "git 命令超时，请缩小范围"
+    },
+    "seconds": 0.04,
+    "totalSeconds": 0.09
+  },
+  "emptyGitCacheRetry": {
+    "syncId": "64cba60a-1bd2-4c04-b17c-c5861a01cdfb",
+    "status": "completed",
+    "error": null,
+    "seconds": 11.64,
+    "headerHint": "cpp",
+    "headerHintState": "source-extension",
+    "lines": 45,
+    "scored": 26
+  }
+}

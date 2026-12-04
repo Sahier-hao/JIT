@@ -82,7 +82,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "6abda041c4d56707126d1c64597349b53cb5267b4c2846e22b338dcee03eabab"
+      "sha256": "a33a04795133e2a5160e2e662ae9ec704594dd49bb00afc47d61d2048dc637f0"
     },
     {
       "path": "runs/deepjit-evaluate/command.txt",
@@ -322,7 +322,7 @@
     },
     {
       "path": "status.json",
-      "sha256": "8af8a4d6a8ad9f8eee9a500dbd0a2e38a6310734b35d4d3b0575cf3be3f5e136"
+      "sha256": "42d892d9385887025e894fe9eaa8c6744609792c9ced9e192c0fba5609da69bd"
     },
     {
       "path": "v3-pydantic/dataset-manifest.json",
@@ -357,8 +357,8 @@
       "sha256": "87b0e646ca355b16c002b350e22136df6199b12b8181d92f2341a563ee14272b"
     }
   ],
-  "frozenUtc": "2026-11-28T16:13:12.322508+00:00",
+  "frozenUtc": "2026-11-30T00:15:52.439059+00:00",
   "kind": "verification-evidence-freeze",
-  "sourceRunId": "70c275065e927170d4f6cd3522158e53058f6731fb486d9287b6e0851b272d68",
+  "sourceRunId": "9f8c12dafd8f667942a2fe8bb9d24292258778ee05405b3d9065ea753d328c1b",
   "workspace": "docs/evidence/_run/author-repro-20261128"
 }

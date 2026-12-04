@@ -26,6 +26,8 @@ export interface CandidateEntry {
   line: number
   ruleId: string
   message: string
+  codeText?: string
+  evidenceKind?: 'model-line'
 }
 
 /** 只保留能落到有效行号的候选，供编辑器诊断使用。 */
@@ -37,10 +39,12 @@ export function candidateEntries(report: CommitAnalysisReport): CandidateEntry[]
       line: candidate.line,
       ruleId: candidate.ruleId,
       message: messageFor(candidate),
+      ...(candidate.evidenceKind === 'model-line' ? { evidenceKind: candidate.evidenceKind, codeText: candidate.codeText } : {}),
     }))
 }
 
 function messageFor(candidate: AnalysisCandidate): string {
+  if (candidate.evidenceKind === 'model-line') return `模型行级证据 · ${candidate.message}`
   const description = candidate.message || '静态规则命中'
   const evidence = candidate.evidence ? `；命中证据：${candidate.evidence}` : ''
   const suggestion = candidate.suggestion?.title

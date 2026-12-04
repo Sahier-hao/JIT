@@ -14,10 +14,21 @@ from fastapi import FastAPI, Request
 
 from ..api_errors import RequestError
 from ..config import BACKEND
+from . import line_models
 from .line_artifact import PREVIEW_SCHEMA, preview_digest
 from .line_features import numeric_values
 
 DEFAULT_MODEL = BACKEND / "research" / "line-model-v1.json"
+MODEL_ENV = {
+    "line-model-v1": "JIT_LINE_PREVIEW_MODEL",
+    "line-model-java-v1": "JIT_LINE_JAVA_MODEL",
+}
+ATTRIBUTION = {
+    "kind": "log-odds",
+    "label": "行内特征 log-odds 贡献",
+    "unit": "logit",
+    "available": True,
+}
 MAX_LINES = 2000
 MAX_CHARS = 200_000
 MAX_BODY_BYTES = 1_000_000
@@ -52,17 +63,42 @@ FEATURE_LABELS = {
 }
 
 
-def model_path(configured: str | Path | None = None) -> Path:
-    return Path(configured or os.environ.get("JIT_LINE_PREVIEW_MODEL") or DEFAULT_MODEL)
+def model_path(configured: str | Path | None = None,
+               language: str | None = None) -> Path:
+    """Resolve the frozen artifact for one language.
+
+    An explicit path wins so tests and maintenance commands can point at a
+    disposable copy.  Otherwise the language mapping decides, and an
+    environment variable may override that single model.
+    """
+    if configured:
+        return Path(configured)
+    if language:
+        entry = line_models.for_language(language)
+        if entry is None:
+            raise RequestError("LINE_PREVIEW_LANGUAGE")
+        variable = MODEL_ENV.get(entry["id"])
+        override = os.environ.get(variable) if variable else None
+        return Path(override) if override else Path(entry["path"])
+    return Path(os.environ.get("JIT_LINE_PREVIEW_MODEL") or DEFAULT_MODEL)
+
+
+def entry_for_model(model: dict[str, Any]) -> dict[str, Any] | None:
+    for language in _supported(model):
+        entry = line_models.for_language(language)
+        if entry is not None:
+            return entry
+    return None
 
 
 def _invalid() -> RequestError:
     return RequestError("LINE_PREVIEW_UNAVAILABLE")
 
 
-def load_model(path: str | Path | None = None) -> dict[str, Any]:
+def load_model(path: str | Path | None = None,
+               language: str | None = None) -> dict[str, Any]:
     try:
-        raw = model_path(path).read_text(encoding="utf-8")
+        raw = model_path(path, language).read_text(encoding="utf-8")
     except OSError as exc:
         raise _invalid() from exc
     try:
@@ -143,8 +179,60 @@ def line_logit(
     return score, contributions
 
 
-def metadata(path: str | Path | None = None) -> dict[str, Any]:
-    model = load_model(path)
+def model_identity(model: dict[str, Any]) -> dict[str, Any]:
+    """Return the business identity already frozen in the artifact."""
+    entry = entry_for_model(model)
+    split = model.get("split") or {}
+    samples = model.get("samples") or {}
+    metrics = model.get("metrics") or {}
+    localization = model.get("localization") or {}
+    top_hits = localization.get("topKHit") or {}
+    public = line_models.public_entry(entry) if entry else {
+        "id": "unknown-line-model",
+        "name": "未知行级研究模型",
+        "shortName": "未知行级模型",
+        "method": "unknown",
+        "version": model.get("schema"),
+        "languages": _supported(model),
+        "status": "unavailable",
+        "evidence": None,
+    }
+    return {
+        **public,
+        "artifactSha256": model.get("artifactSha256"),
+        "generatedAt": model.get("generatedAt"),
+        "training": {
+            "repos": split.get("trainRepos") or [],
+            "commits": split.get("trainCommits"),
+            "samples": samples.get("train"),
+            "positives": samples.get("trainPositives"),
+        },
+        "holdout": {
+            "repo": split.get("testRepo"),
+            "repos": split.get("testRepos") or [],
+            "commits": split.get("testCommits"),
+            "samples": samples.get("test"),
+            "positives": samples.get("testPositives"),
+            "kind": split.get("kind"),
+        },
+        "metrics": {
+            "rocAuc": metrics.get("rocAuc"),
+            "prAuc": metrics.get("prAuc"),
+            "brier": metrics.get("brier"),
+            "randomPrAuc": (model.get("referenceBaselines") or {}).get("randomPrAuc"),
+        },
+        "localization": {
+            "proxy": localization.get("proxy") is True,
+            "top5": top_hits.get("top5"),
+            "recallAt20PercentLines": localization.get("recallAt20PercentLines"),
+        },
+        "limitations": model.get("limitations") or [],
+    }
+
+
+def metadata(path: str | Path | None = None,
+             language: str | None = None) -> dict[str, Any]:
+    model = load_model(path, language)
     split = model.get("split") or {}
     samples = model.get("samples") or {}
     metrics = model.get("metrics") or {}
@@ -154,6 +242,8 @@ def metadata(path: str | Path | None = None) -> dict[str, Any]:
         "schema": "line-preview-metadata-v1",
         "available": True,
         "languages": _supported(model),
+        "identity": model_identity(model),
+        "attribution": dict(ATTRIBUTION),
         "training": {
             "repos": split.get("trainRepos") or [],
             "commits": split.get("trainCommits"),
@@ -248,7 +338,10 @@ def _rank(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def score_lines(code: str, language: str, path: str | Path | None = None) -> dict[str, Any]:
-    model = load_model(path)
+    entry = line_models.for_language(language)
+    if entry is None:
+        raise RequestError("LINE_PREVIEW_LANGUAGE")
+    model = load_model(path, language)
     if language not in _supported(model):
         raise RequestError("LINE_PREVIEW_LANGUAGE")
     text = code.replace("\r\n", "\n").replace("\r", "\n")
@@ -271,6 +364,8 @@ def score_lines(code: str, language: str, path: str | Path | None = None) -> dic
     return {
         "schema": "line-preview-score-v1",
         "language": language,
+        "model": model_identity(model),
+        "attribution": dict(ATTRIBUTION),
         "lines": results,
         "count": len(results),
         "skippedBlank": total - len(results),
@@ -310,6 +405,8 @@ def score_patch_candidates(
     return {
         "schema": "line-preview-score-v1",
         "language": language,
+        "model": model_identity(model),
+        "attribution": dict(ATTRIBUTION),
         "lines": results,
         "count": len(results),
         "skippedBlank": None,
@@ -321,10 +418,36 @@ def score_patch_candidates(
     }
 
 
+def catalog() -> dict[str, Any]:
+    """Read-only inventory of frozen line models; never trains or registers."""
+    entries = []
+    for entry in line_models.LINE_MODELS:
+        item = line_models.public_entry(entry)
+        try:
+            meta = metadata(language=entry["languages"][0])
+            item.update({
+                "available": True,
+                "artifactSha256": meta["artifactSha256"],
+                "training": meta["training"],
+                "holdout": meta["holdout"],
+                "metrics": meta["metrics"],
+                "attribution": meta["attribution"],
+                "limitations": meta["limitations"],
+            })
+        except RequestError as exc:
+            item.update({"available": False, "reason": exc.code})
+        entries.append(item)
+    return {"schema": "line-model-catalog-v1", "models": entries}
+
+
 def install_research_routes(app: FastAPI, path: str | Path | None = None) -> None:
+    @app.get("/api/v1/research/line-models")
+    def line_model_catalog():
+        return catalog()
+
     @app.get("/api/v1/research/line-model")
-    def line_model_metadata():
-        return metadata(path)
+    def line_model_metadata(language: str | None = None):
+        return metadata(path, language)
 
     @app.post("/api/v1/research/line-model/score")
     async def line_model_score(request: Request):

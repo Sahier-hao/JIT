@@ -1,0 +1,1421 @@
+{
+  "input": {
+    "repository": {
+      "url": "https://github.com/pallets/werkzeug",
+      "revision": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "license": "BSD-3-Clause"
+    },
+    "protocolSha256": "e548fb846d6ec28c0d03b8620b24abf4d7d8198431b7f44038d840d50fc96386",
+    "status": "completed",
+    "observation": {
+      "protocol": "mature-observed-v1",
+      "labelRule": "szz-full-v1",
+      "sampleWindow": {
+        "since": "2023-01-01",
+        "until": "2024-09-30",
+        "startEpoch": 1672531200,
+        "endEpoch": 1727654400
+      },
+      "observationWindow": {
+        "fromEpoch": 1672531200,
+        "throughEpoch": 1740787200,
+        "through": "2025-03-01T00:00:00Z"
+      },
+      "observedThrough": 1740787200,
+      "observedThroughIso": "2025-03-01T00:00:00Z",
+      "requestedThrough": 1740787200,
+      "maturityDays": 90,
+      "revision": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "revisionEpoch": 1794251183,
+      "historyStatus": "complete",
+      "coverage": {
+        "complete": true,
+        "truncated": false,
+        "historyBounded": false,
+        "unresolvedRanges": 0,
+        "reason": null
+      },
+      "statusRule": "commit-label-status-v1",
+      "counts": {
+        "originalRecords": 288,
+        "eligibleRecords": 288,
+        "excludedImmature": 0,
+        "excludedUnknown": 0,
+        "positivesOriginal": 17,
+        "positivesEligible": 17
+      }
+    },
+    "szz": {
+      "rule": "szz-full-v1",
+      "mode": "full",
+      "fixCommits": 34,
+      "labeledCommits": 17,
+      "evidencePairs": 23,
+      "unresolvedRanges": 0,
+      "skippedFiles": 35,
+      "skippedExcluded": 242,
+      "skippedWhitespace": 0,
+      "skippedNoiseLines": 0,
+      "skippedDocsOnly": 12,
+      "outsideWindow": 16,
+      "budgetSeconds": 600,
+      "truncated": false,
+      "budgetHits": {},
+      "fixSignals": {
+        "issue": 0,
+        "issueRef": 4,
+        "keyword": 30
+      },
+      "issueLookup": {
+        "attempted": 0,
+        "succeeded": 0,
+        "failed": 0,
+        "unavailable": 1
+      }
+    },
+    "gitVersion": "git version 2.53.0.windows.1",
+    "rawCommits": 297,
+    "commitsWithCandidates": 148,
+    "members": 148,
+    "positives": 16,
+    "excluded": {},
+    "candidateSummary": {
+      "format": "line-candidates-v1",
+      "population": "introduced-added-lines-v1",
+      "datasetVersion": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "repo": "werkzeug",
+      "revision": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "commits": 297,
+      "commitsWithCandidates": 255,
+      "candidates": 9903,
+      "positives": 64,
+      "uncoverable": 0,
+      "uncoverableReasons": {},
+      "exclusions": {
+        "missingDiff": 0,
+        "skippedPath": 349,
+        "generatedPath": 0,
+        "noise": 1455,
+        "binary": 6,
+        "empty": 42
+      },
+      "byLanguage": {
+        "yaml": 373,
+        "other": 1666,
+        "python": 7677,
+        "toml": 147,
+        "json": 17,
+        "shell": 10,
+        "javascript": 13
+      },
+      "generatedPathScope": "excluded-by-pathspec (dist/build/vendor/node_modules/coverage/*.min.js/*.bundle.js)"
+    },
+    "files": {
+      "collection.csv": "3143e3174bcac9b0c8ceec36e4d81a4e3fba87cd6ab1197476e2de8017eb682f",
+      "candidates.jsonl": "1d91b7808add85f74a3cde7cfa76c3e796aaa4aee49b0e85e9cfbf46a2c41420",
+      "members.jsonl": "644da4238b332982ad5e3893589dd3f8773191ee66f07fae87ea82da5725f288",
+      "inputs.jsonl": "99155784ec6cd94c0ad9565de8e0d699a600360c72cd196cdc7f29b447b2eee3"
+    }
+  },
+  "methods": {
+    "jitline-multilanguage-trial-v1": {
+      "method": "jitline-multilanguage-trial-v1",
+      "model": {
+        "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+        "modelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a"
+      },
+      "protocolSha256": "e548fb846d6ec28c0d03b8620b24abf4d7d8198431b7f44038d840d50fc96386",
+      "inputSha256": "99155784ec6cd94c0ad9565de8e0d699a600360c72cd196cdc7f29b447b2eee3",
+      "status": "completed",
+      "environment": {
+        "python": "3.14.2",
+        "platform": "Windows",
+        "textThreads": 2
+      },
+      "lineSemantics": "lime-token-contribution",
+      "dependencies": {
+        "scikit-learn": "1.9.1",
+        "lime": "0.2.0.1",
+        "numpy": "2.5.3",
+        "scipy": "1.18.1",
+        "joblib": "1.6.0"
+      },
+      "predictionSha256": "c685a7cceec84610e1d8da073786f2fecd605c409a107ac71eed26693c68f806",
+      "seconds": 7.691,
+      "runId": "8d6fc4d9bdf8e532fdb97d4fc0b11af735c1841bf0de1e274ba89ed417e8cbf8",
+      "commitMetrics": {
+        "precision": {
+          "value": 0.28,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.875,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.42424242424242425,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 14,
+          "fp": 36,
+          "tn": 96,
+          "fn": 2
+        },
+        "rocAuc": {
+          "value": 0.8617424242424242,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.4069085885335291,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.1875,
+          "reason": null
+        },
+        "counts": {
+          "records": 148,
+          "positive": 16,
+          "negative": 132
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 27307,
+          "budgetLoc": 5461.400000000001,
+          "usedLoc": 4450,
+          "selectedCount": 10,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.10810810810810811,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 132,
+              "fn": 16
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8187783210875297,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 27307,
+          "areaModel": 0.7849956055223936,
+          "areaOracle": 0.9470122129856815,
+          "areaWorst": 0.05298778701431876,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "riskDensityCommitMetrics": {
+        "recall20Loc": {
+          "value": 0.6875,
+          "reason": null
+        },
+        "popt": {
+          "value": 0.8187783210875297,
+          "reason": null
+        }
+      },
+      "unscoredLineReasons": {
+        "no-token-contribution": 2965
+      },
+      "lineCoverageCounters": {}
+    },
+    "deepjit-message-multilanguage-v1": {
+      "method": "deepjit-message-multilanguage-v1",
+      "model": {
+        "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+        "modelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f"
+      },
+      "protocolSha256": "e548fb846d6ec28c0d03b8620b24abf4d7d8198431b7f44038d840d50fc96386",
+      "inputSha256": "99155784ec6cd94c0ad9565de8e0d699a600360c72cd196cdc7f29b447b2eee3",
+      "status": "completed",
+      "environment": {
+        "python": "3.14.2",
+        "platform": "Windows",
+        "textThreads": 2
+      },
+      "lineSemantics": "commit-message",
+      "dependencies": {
+        "torch": "2.14.1",
+        "numpy": "2.5.3"
+      },
+      "predictionSha256": "b55bd6005e030b95f051d9787bf51d31491e844ea497ac440597bf4423543013",
+      "seconds": 20.908,
+      "runId": "d877228285c84763bc505d5352ac5c6f83192eb0a8b3adf1ed3fecabfac35017",
+      "commitMetrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 132,
+          "fn": 16
+        },
+        "rocAuc": {
+          "value": 0.5778882575757576,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.23664668031655783,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.4375,
+          "reason": null
+        },
+        "counts": {
+          "records": 148,
+          "positive": 16,
+          "negative": 132
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 27307,
+          "budgetLoc": 5461.400000000001,
+          "usedLoc": 4331,
+          "selectedCount": 36,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.10810810810810811,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 132,
+              "fn": 16
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.809953662220629,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 27307,
+          "areaModel": 0.7771061449445197,
+          "areaOracle": 0.9470122129856815,
+          "areaWorst": 0.05298778701431876,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "riskDensityCommitMetrics": {
+        "recall20Loc": {
+          "value": 0.6875,
+          "reason": null
+        },
+        "popt": {
+          "value": 0.809953662220629,
+          "reason": null
+        }
+      }
+    },
+    "deepjit-25-message-multilanguage-v1": {
+      "method": "deepjit-25-message-multilanguage-v1",
+      "model": {
+        "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+        "modelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b"
+      },
+      "protocolSha256": "e548fb846d6ec28c0d03b8620b24abf4d7d8198431b7f44038d840d50fc96386",
+      "inputSha256": "99155784ec6cd94c0ad9565de8e0d699a600360c72cd196cdc7f29b447b2eee3",
+      "status": "completed",
+      "environment": {
+        "python": "3.14.2",
+        "platform": "Windows",
+        "textThreads": 2
+      },
+      "lineSemantics": "commit-message",
+      "dependencies": {
+        "torch": "2.14.1",
+        "numpy": "2.5.3"
+      },
+      "predictionSha256": "4dfb9d9c8b6395b4da9c444621917a2d7ebc596164613d9a5d63480ebcd83b34",
+      "seconds": 23.644,
+      "runId": "052375745176067e90c01997e80d45d164483b5a4e929a34037b769b08cdfc52",
+      "commitMetrics": {
+        "precision": {
+          "value": null,
+          "reason": "没有预测为正的提交"
+        },
+        "recall": {
+          "value": 0.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.0,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 0,
+          "fp": 0,
+          "tn": 132,
+          "fn": 16
+        },
+        "rocAuc": {
+          "value": 0.5551609848484849,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.16647829407105003,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.25,
+          "reason": null
+        },
+        "counts": {
+          "records": 148,
+          "positive": 16,
+          "negative": 132
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 27307,
+          "budgetLoc": 5461.400000000001,
+          "usedLoc": 2947,
+          "selectedCount": 21,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.10810810810810811,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 132,
+              "fn": 16
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8132126673664267,
+          "reason": null
+        },
+        "ifa": {
+          "value": 3,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 27307,
+          "areaModel": 0.7800197751492292,
+          "areaOracle": 0.9470122129856815,
+          "areaWorst": 0.05298778701431876,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "riskDensityCommitMetrics": {
+        "recall20Loc": {
+          "value": 0.6875,
+          "reason": null
+        },
+        "popt": {
+          "value": 0.8132126673664267,
+          "reason": null
+        }
+      }
+    },
+    "jitfine-git-multilanguage-v1": {
+      "method": "jitfine-git-multilanguage-v1",
+      "model": {
+        "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+        "modelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e"
+      },
+      "protocolSha256": "e548fb846d6ec28c0d03b8620b24abf4d7d8198431b7f44038d840d50fc96386",
+      "inputSha256": "99155784ec6cd94c0ad9565de8e0d699a600360c72cd196cdc7f29b447b2eee3",
+      "status": "completed",
+      "environment": {
+        "python": "3.14.2",
+        "platform": "Windows",
+        "textThreads": 2
+      },
+      "lineSemantics": "cls-attention",
+      "dependencies": {
+        "torch": "2.14.1",
+        "numpy": "2.5.3",
+        "transformers": "5.21.1",
+        "tokenizers": "0.23.3"
+      },
+      "predictionSha256": "049b48c7030ebe2000bbd2ed50b08379386bc7dfdef6cbf335b9de9cabcf9b00",
+      "seconds": 253.763,
+      "runId": "9869226eb670fd7eb54edad0bb81b4be14f898e3bc5fc8a0ea95441b6a50c75c",
+      "commitMetrics": {
+        "precision": {
+          "value": 0.15625,
+          "reason": null
+        },
+        "recall": {
+          "value": 0.3125,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.20833333333333334,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 5,
+          "fp": 27,
+          "tn": 105,
+          "fn": 11
+        },
+        "rocAuc": {
+          "value": 0.6164772727272727,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.266749633654513,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.1875,
+          "reason": null
+        },
+        "counts": {
+          "records": 148,
+          "positive": 16,
+          "negative": 132
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 27307,
+          "budgetLoc": 5461.400000000001,
+          "usedLoc": 5191,
+          "selectedCount": 9,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.10810810810810811,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 132,
+              "fn": 16
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8030541972811751,
+          "reason": null
+        },
+        "ifa": {
+          "value": 0,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 27307,
+          "areaModel": 0.7709378547625149,
+          "areaOracle": 0.9470122129856815,
+          "areaWorst": 0.05298778701431876,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "riskDensityCommitMetrics": {
+        "recall20Loc": {
+          "value": 0.6875,
+          "reason": null
+        },
+        "popt": {
+          "value": 0.8030541972811751,
+          "reason": null
+        }
+      },
+      "unscoredLineReasons": {
+        "ambiguous-token-boundary": 343,
+        "truncated": 3073
+      },
+      "lineCoverageCounters": {}
+    },
+    "jitsmart-git-multilanguage-v1": {
+      "method": "jitsmart-git-multilanguage-v1",
+      "model": {
+        "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+        "modelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d"
+      },
+      "protocolSha256": "e548fb846d6ec28c0d03b8620b24abf4d7d8198431b7f44038d840d50fc96386",
+      "inputSha256": "99155784ec6cd94c0ad9565de8e0d699a600360c72cd196cdc7f29b447b2eee3",
+      "status": "completed",
+      "environment": {
+        "python": "3.14.2",
+        "platform": "Windows",
+        "textThreads": 2
+      },
+      "lineSemantics": "line-classifier-score",
+      "dependencies": {
+        "torch": "2.14.1",
+        "numpy": "2.5.3",
+        "transformers": "5.21.1",
+        "tokenizers": "0.23.3"
+      },
+      "predictionSha256": "d0a67a59814492e22129408856350266a693cb19f090d956f6cca1313d709e4c",
+      "seconds": 339.953,
+      "runId": "81b59f5ee88b09d98dec55528b7e5eefb1db0af6c9120d40a95b4c3a1e11afe7",
+      "commitMetrics": {
+        "precision": {
+          "value": 0.10810810810810811,
+          "reason": null
+        },
+        "recall": {
+          "value": 1.0,
+          "reason": null
+        },
+        "f1": {
+          "value": 0.1951219512195122,
+          "reason": null
+        },
+        "confusion": {
+          "tp": 16,
+          "fp": 132,
+          "tn": 0,
+          "fn": 0
+        },
+        "rocAuc": {
+          "value": 0.5052083333333333,
+          "reason": null
+        },
+        "averagePrecision": {
+          "value": 0.11424140504785857,
+          "reason": null
+        },
+        "recall20Loc": {
+          "value": 0.3125,
+          "reason": null
+        },
+        "counts": {
+          "records": 148,
+          "positive": 16,
+          "negative": 132
+        },
+        "effort": {
+          "name": "Recall@20%LOC (risk-ranked)",
+          "totalLoc": 27307,
+          "budgetLoc": 5461.400000000001,
+          "usedLoc": 5242,
+          "selectedCount": 44,
+          "ordering": "risk-desc,time-desc,id-asc",
+          "policy": "whole-commit-prefix-stop"
+        },
+        "reference": {
+          "apNoInformation": 0.10810810810810811,
+          "allNegative": {
+            "precision": {
+              "value": null,
+              "reason": "没有预测为正的提交"
+            },
+            "recall": {
+              "value": 0.0,
+              "reason": null
+            },
+            "f1": {
+              "value": 0.0,
+              "reason": null
+            },
+            "confusion": {
+              "tp": 0,
+              "fp": 0,
+              "tn": 132,
+              "fn": 16
+            }
+          }
+        },
+        "threshold": 0.5,
+        "popt": {
+          "value": 0.8050792350426252,
+          "reason": null
+        },
+        "ifa": {
+          "value": 8,
+          "reason": null
+        },
+        "poptEffort": {
+          "name": "Popt (density-ranked, full-range)",
+          "ordering": "density-desc,time-desc,id-asc",
+          "totalLoc": 27307,
+          "areaModel": 0.7727482879847656,
+          "areaOracle": 0.9470122129856815,
+          "areaWorst": 0.05298778701431876,
+          "policy": "trapezoid-full-range"
+        }
+      },
+      "riskDensityCommitMetrics": {
+        "recall20Loc": {
+          "value": 0.75,
+          "reason": null
+        },
+        "popt": {
+          "value": 0.8050792350426252,
+          "reason": null
+        }
+      },
+      "unscoredLineReasons": {
+        "没有匹配的模型行": 2920
+      },
+      "lineCoverageCounters": {
+        "lineTruncations": 10583,
+        "lineTokenTruncations": 61,
+        "commitTokenTruncations": 93749
+      }
+    }
+  },
+  "commitBaselines": {
+    "time": {
+      "recall20Loc": {
+        "value": 0.125,
+        "reason": null
+      },
+      "popt": {
+        "value": 0.4734492204500652,
+        "reason": null
+      }
+    },
+    "random-42": {
+      "recall20Loc": {
+        "value": 0.125,
+        "reason": null
+      },
+      "popt": {
+        "value": 0.4123831955147079,
+        "reason": null
+      }
+    },
+    "random-43": {
+      "recall20Loc": {
+        "value": 0.3125,
+        "reason": null
+      },
+      "popt": {
+        "value": 0.4324697268375104,
+        "reason": null
+      }
+    },
+    "random-44": {
+      "recall20Loc": {
+        "value": 0.375,
+        "reason": null
+      },
+      "popt": {
+        "value": 0.5822764394152734,
+        "reason": null
+      }
+    }
+  },
+  "lineMetrics": {
+    "full": {
+      "jitline-multilanguage-trial-v1": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 23.454545454545453,
+        "ifaMedian": 9,
+        "firstPositiveMeanRank1Based": 24.454545454545453,
+        "firstPositiveMedianRank1Based": 10,
+        "mrr": 0.10344239094239094,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.26666666666666666,
+          "top10": 0.4
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.26666666666666666,
+          "hitAt10": 0.4
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.09523809523809523,
+          "positiveRecallAt10": 0.19047619047619047
+        },
+        "scoredCandidates": 626,
+        "commitsWithoutScoredPositive": 4,
+        "recall@20%": 0.5952380952380952,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 25,
+          "scoredLinesReviewed": 626
+        }
+      },
+      "jitfine-git-multilanguage-v1": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 6.333333333333333,
+        "ifaMedian": 1,
+        "firstPositiveMeanRank1Based": 7.333333333333333,
+        "firstPositiveMedianRank1Based": 2,
+        "mrr": 0.10350877192982456,
+        "top": {
+          "top1": 0.06666666666666667,
+          "top5": 0.13333333333333333,
+          "top10": 0.13333333333333333
+        },
+        "hitAtK": {
+          "hitAt1": 0.06666666666666667,
+          "hitAt5": 0.13333333333333333,
+          "hitAt10": 0.13333333333333333
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.023809523809523808,
+          "positiveRecallAt5": 0.047619047619047616,
+          "positiveRecallAt10": 0.11904761904761904
+        },
+        "scoredCandidates": 175,
+        "commitsWithoutScoredPositive": 12,
+        "recall@20%": 0.16666666666666666,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 7,
+          "scoredLinesReviewed": 175
+        }
+      },
+      "jitsmart-git-multilanguage-v1": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 12.153846153846153,
+        "ifaMedian": 8,
+        "firstPositiveMeanRank1Based": 13.153846153846153,
+        "firstPositiveMedianRank1Based": 9,
+        "mrr": 0.14115939370208822,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.26666666666666666,
+          "top10": 0.4666666666666667
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.26666666666666666,
+          "hitAt10": 0.4666666666666667
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.11904761904761904,
+          "positiveRecallAt10": 0.2619047619047619
+        },
+        "scoredCandidates": 671,
+        "commitsWithoutScoredPositive": 2,
+        "recall@20%": 0.7857142857142857,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 33,
+          "scoredLinesReviewed": 671
+        }
+      },
+      "file-order-v1": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 58.8,
+        "ifaMedian": 16,
+        "firstPositiveMeanRank1Based": 59.8,
+        "firstPositiveMedianRank1Based": 17,
+        "mrr": 0.09644249619510975,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.13333333333333333,
+          "top10": 0.3333333333333333
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.13333333333333333,
+          "hitAt10": 0.3333333333333333
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.09523809523809523,
+          "positiveRecallAt10": 0.16666666666666666
+        },
+        "scoredCandidates": 3591,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.3333333333333333,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 14,
+          "scoredLinesReviewed": 718
+        }
+      },
+      "structure-v1": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 49.666666666666664,
+        "ifaMedian": 14,
+        "firstPositiveMeanRank1Based": 50.666666666666664,
+        "firstPositiveMedianRank1Based": 15,
+        "mrr": 0.11319141044855965,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.2,
+          "top10": 0.3333333333333333
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.2,
+          "hitAt10": 0.3333333333333333
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.07142857142857142,
+          "positiveRecallAt10": 0.14285714285714285
+        },
+        "scoredCandidates": 3591,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.21428571428571427,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 9,
+          "scoredLinesReviewed": 718
+        }
+      },
+      "keyword-v1": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 13.733333333333333,
+        "ifaMedian": 13,
+        "firstPositiveMeanRank1Based": 14.733333333333333,
+        "firstPositiveMedianRank1Based": 14,
+        "mrr": 0.18425568608177303,
+        "top": {
+          "top1": 0.06666666666666667,
+          "top5": 0.26666666666666666,
+          "top10": 0.4
+        },
+        "hitAtK": {
+          "hitAt1": 0.06666666666666667,
+          "hitAt5": 0.26666666666666666,
+          "hitAt10": 0.4
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.023809523809523808,
+          "positiveRecallAt5": 0.11904761904761904,
+          "positiveRecallAt10": 0.19047619047619047
+        },
+        "scoredCandidates": 3591,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.2857142857142857,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 12,
+          "scoredLinesReviewed": 718
+        }
+      },
+      "random-42": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 28.066666666666666,
+        "ifaMedian": 10,
+        "firstPositiveMeanRank1Based": 29.066666666666666,
+        "firstPositiveMedianRank1Based": 11,
+        "mrr": 0.17686852272008738,
+        "top": {
+          "top1": 0.06666666666666667,
+          "top5": 0.2,
+          "top10": 0.4666666666666667
+        },
+        "hitAtK": {
+          "hitAt1": 0.06666666666666667,
+          "hitAt5": 0.2,
+          "hitAt10": 0.4666666666666667
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.023809523809523808,
+          "positiveRecallAt5": 0.07142857142857142,
+          "positiveRecallAt10": 0.16666666666666666
+        },
+        "scoredCandidates": 3591,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.21428571428571427,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 9,
+          "scoredLinesReviewed": 718
+        }
+      },
+      "random-43": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 49.6,
+        "ifaMedian": 19,
+        "firstPositiveMeanRank1Based": 50.6,
+        "firstPositiveMedianRank1Based": 20,
+        "mrr": 0.238025419546298,
+        "top": {
+          "top1": 0.13333333333333333,
+          "top5": 0.26666666666666666,
+          "top10": 0.4
+        },
+        "hitAtK": {
+          "hitAt1": 0.13333333333333333,
+          "hitAt5": 0.26666666666666666,
+          "hitAt10": 0.4
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.047619047619047616,
+          "positiveRecallAt5": 0.14285714285714285,
+          "positiveRecallAt10": 0.23809523809523808
+        },
+        "scoredCandidates": 3591,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.23809523809523808,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 10,
+          "scoredLinesReviewed": 718
+        }
+      },
+      "random-44": {
+        "candidates": 3591,
+        "positives": 42,
+        "commitsWithPositive": 15,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 49.666666666666664,
+        "ifaMedian": 12,
+        "firstPositiveMeanRank1Based": 50.666666666666664,
+        "firstPositiveMedianRank1Based": 13,
+        "mrr": 0.1827984073904598,
+        "top": {
+          "top1": 0.06666666666666667,
+          "top5": 0.4,
+          "top10": 0.4666666666666667
+        },
+        "hitAtK": {
+          "hitAt1": 0.06666666666666667,
+          "hitAt5": 0.4,
+          "hitAt10": 0.4666666666666667
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.023809523809523808,
+          "positiveRecallAt5": 0.16666666666666666,
+          "positiveRecallAt10": 0.19047619047619047
+        },
+        "scoredCandidates": 3591,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.3333333333333333,
+        "budget@20%": {
+          "lines": 718,
+          "positives": 14,
+          "scoredLinesReviewed": 718
+        }
+      }
+    },
+    "commonScored": {
+      "jitline-multilanguage-trial-v1": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 6.0,
+        "ifaMedian": 6,
+        "firstPositiveMeanRank1Based": 7.0,
+        "firstPositiveMedianRank1Based": 7,
+        "mrr": 0.14285714285714285,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.0,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.0,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.0,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.0,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 0,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "jitfine-git-multilanguage-v1": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 0.5,
+        "ifaMedian": 1,
+        "firstPositiveMeanRank1Based": 1.5,
+        "firstPositiveMedianRank1Based": 2,
+        "mrr": 0.75,
+        "top": {
+          "top1": 0.5,
+          "top5": 1.0,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.5,
+          "hitAt5": 1.0,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.2,
+          "positiveRecallAt5": 0.4,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.2,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 1,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "jitsmart-git-multilanguage-v1": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 3.5,
+        "ifaMedian": 6,
+        "firstPositiveMeanRank1Based": 4.5,
+        "firstPositiveMedianRank1Based": 7,
+        "mrr": 0.3214285714285714,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.5,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.5,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.8,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.4,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 2,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "file-order-v1": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 5.5,
+        "ifaMedian": 6,
+        "firstPositiveMeanRank1Based": 6.5,
+        "firstPositiveMedianRank1Based": 7,
+        "mrr": 0.15476190476190477,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.0,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.0,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.0,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.0,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 0,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "structure-v1": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 3.0,
+        "ifaMedian": 5,
+        "firstPositiveMeanRank1Based": 4.0,
+        "firstPositiveMedianRank1Based": 6,
+        "mrr": 0.3333333333333333,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.5,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.5,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.2,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.0,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 0,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "keyword-v1": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 5.5,
+        "ifaMedian": 6,
+        "firstPositiveMeanRank1Based": 6.5,
+        "firstPositiveMedianRank1Based": 7,
+        "mrr": 0.15476190476190477,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.0,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.0,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.0,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.0,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 0,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "random-42": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 1.0,
+        "ifaMedian": 2,
+        "firstPositiveMeanRank1Based": 2.0,
+        "firstPositiveMedianRank1Based": 3,
+        "mrr": 0.6666666666666666,
+        "top": {
+          "top1": 0.5,
+          "top5": 1.0,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.5,
+          "hitAt5": 1.0,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.2,
+          "positiveRecallAt5": 0.8,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.2,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 1,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "random-43": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 4.5,
+        "ifaMedian": 7,
+        "firstPositiveMeanRank1Based": 5.5,
+        "firstPositiveMedianRank1Based": 8,
+        "mrr": 0.22916666666666666,
+        "top": {
+          "top1": 0.0,
+          "top5": 0.5,
+          "top10": 1.0
+        },
+        "hitAtK": {
+          "hitAt1": 0.0,
+          "hitAt5": 0.5,
+          "hitAt10": 1.0
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.0,
+          "positiveRecallAt5": 0.4,
+          "positiveRecallAt10": 1.0
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.2,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 1,
+          "scoredLinesReviewed": 20
+        }
+      },
+      "random-44": {
+        "candidates": 101,
+        "positives": 5,
+        "commitsWithPositive": 2,
+        "ordering": "score-desc,path-asc,line-asc",
+        "ifaMean": 5.5,
+        "ifaMedian": 11,
+        "firstPositiveMeanRank1Based": 6.5,
+        "firstPositiveMedianRank1Based": 12,
+        "mrr": 0.5416666666666666,
+        "top": {
+          "top1": 0.5,
+          "top5": 0.5,
+          "top10": 0.5
+        },
+        "hitAtK": {
+          "hitAt1": 0.5,
+          "hitAt5": 0.5,
+          "hitAt10": 0.5
+        },
+        "positiveRecallAtK": {
+          "positiveRecallAt1": 0.2,
+          "positiveRecallAt5": 0.4,
+          "positiveRecallAt10": 0.8
+        },
+        "scoredCandidates": 101,
+        "commitsWithoutScoredPositive": 0,
+        "recall@20%": 0.0,
+        "budget@20%": {
+          "lines": 20,
+          "positives": 0,
+          "scoredLinesReviewed": 20
+        }
+      }
+    }
+  },
+  "lineMemberSha256": "b4f0816baf16bb9b3ff97dda30c216af4661141c2aa85a8a3bed6f5d3f9874eb",
+  "commonLineMemberSha256": "6053d94a865443c5926ef6521aef8df231cac5d8e03faa4757b6e65106cc389e",
+  "thresholds": {
+    "minimumTestPositives": 20,
+    "minimumCommitsWithPositives": 20,
+    "minimumCandidateLines": 1000,
+    "minimumRepositoriesForGeneralization": 2
+  },
+  "sampleGates": {
+    "observationComplete": true,
+    "commitPositives": false,
+    "linePositiveCommits": false,
+    "candidateLines": true
+  },
+  "releaseEligible": false
+}

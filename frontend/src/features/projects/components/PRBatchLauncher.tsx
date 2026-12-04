@@ -35,7 +35,7 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
     setReadError('')
     const load = async () => {
       const [catalog, count] = await Promise.allSettled([
-        repositoryModels(controller.signal),
+        repositoryModels(controller.signal, 'pr'),
         projectPROpenCount(repositoryId, controller.signal),
       ])
       if (controller.signal.aborted) return

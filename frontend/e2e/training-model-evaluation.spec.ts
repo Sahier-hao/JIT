@@ -1,7 +1,13 @@
+// [AI生成]: 1 条
+// [AI生成-人工修改]: 0 条
+// [手写]: 0 条
+// 来源提示词: integration_test/provenance/prompts/integration-delivery.md
 import { expect, test, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { ensureDir, runEvidenceDir, runScreenshotDir } from '../evidence.ts'
 import { loginOrCreateUser } from './support/user-session.ts'
+import { captureNetworkEvidence } from './support/network-evidence.ts'
 
 async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -16,9 +22,11 @@ async function waitForExperimentStatus(page: Page, experimentId: string, expecte
   }, { timeout: 60_000 }).toBe(expected)
 }
 
-test('trains, registers and evaluates exact models through the isolated service', async ({ page }, info) => {
+test('[AI生成] trains, registers and evaluates exact models through the isolated service', async ({ page }, info) => {
   test.setTimeout(360_000)
+  const runId = randomUUID()
   await loginOrCreateUser(page)
+  const stopNetwork = captureNetworkEvidence(page, 'training-evaluation')
 
   const datasetsResponse = await page.request.get('/api/v1/user/datasets?scope=usable')
   expect(datasetsResponse.ok()).toBeTruthy()
@@ -232,6 +240,8 @@ test('trains, registers and evaluates exact models through the isolated service'
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/training-evaluation-390-${info.project.name}.png`, fullPage: true })
 
   const summary = {
+    runId,
+    networkEntries: await stopNetwork(),
     datasetVersion: labeled!.version,
     legacyDatasetVersion: legacy!.version,
     experimentId,

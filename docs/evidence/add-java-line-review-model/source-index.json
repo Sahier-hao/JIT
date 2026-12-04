@@ -1,0 +1,56 @@
+{
+  "schema": "java-line-model-source-index-v1",
+  "model": {
+    "path": "backend/research/line-model-java-v1.json",
+    "sha256": "3fe3844ce9762926d8174c342d773f8c8f4dd5cdc9916ddba4a6b92113b459e7"
+  },
+  "inputs": {
+    "datasetManifest": {
+      "path": "data/datasets/kamei14-git-v2-commons-lang/kamei14-git-v2-commons-lang-2022-01-30_2026-10-30.json",
+      "sha256": "22ff99970be68cb6fef9d18beda39b79d06307c60158abc89edc5346a51b6175"
+    },
+    "datasetCsv": {
+      "path": "artifacts/collection-batches/work/20261117-135630-79116af6/11-kamei14-git-v2-commons-lang.csv",
+      "sha256": "c94ef18278669d47d5b2bad27d2aec4896d97426fe2ecc979a706d9124ad053c"
+    },
+    "candidates": {
+      "path": "artifacts/multilang/candidates/java-commons-lang.jsonl",
+      "sha256": "5824e1af80a4e935d0e6c65d0ccb0cfcb1815a2f24b2d75a99d4862ab9654722"
+    },
+    "samples": {
+      "path": "artifacts/line-training/java-commons-lang-same.jsonl",
+      "sha256": "756d077902517d5641e4988652f6219ac349e22e64acec49321755467cc2d609"
+    }
+  },
+  "reports": {
+    "model-report.json": "e93a65968f6d7de8afa71dfacb3e87b5336041d01c2761574e169a11fa71abf9",
+    "model-manifest.json": "7741f729386f8b78f4364d66fa9b0cd481729efcbc0047d9ebc14f85f8d84df9",
+    "line-shadow.json": "b1b0f5a2acb41bab86ce0c7db074922a80d380d113849a57f5c1eba050e931c2",
+    "model-card.json": "021d1a5cdf47d5bfbe9b374dd7455527e524ea48305bac391e643edd962728d8",
+    "README.md": "438f5c75341bcc33b9dd02be287362dff5e662c3a8850ae77bc81ea34023e3cc"
+  },
+  "verification": {
+    "verification/acceptance.md": "b6832c016d5a5c40f5bef3d131a4e8a26c04ac6fff5301eeaeefd1b2a647433f",
+    "verification/api/analyses-model-disabled.json": "da4c2f26a7ec4acab839f7fe636f3c857df4ad3f064cbb64c3652662a85eb8c0",
+    "verification/api/commit-explanation.json": "be27c6ce4d580d9368a4b8f7249a852a2d191eb945d4a3675454b819dc117b81",
+    "verification/api/explanation-methods.json": "f5e6c2a98916613919e29221c65a3c44849b291a30d07677ad45fedc360bed0b",
+    "verification/api/java-line-supported.json": "067d2d9c74eb356ec2ccd82e3070357047c0530c40dbe012a540ea052bcce88a",
+    "verification/api/model-unavailable.json": "0dcc58a79ad2cd470e5efb85a465d1b318aa6de98838291de4cd9eeaf01baab8",
+    "verification/api/new-analysis-model-disabled.json": "bb57ad94fd476fd09d3d99bbf33870c7658e68c46b5c731cd0f335998fea6227",
+    "verification/api/pr-analysis.json": "da4c2f26a7ec4acab839f7fe636f3c857df4ad3f064cbb64c3652662a85eb8c0",
+    "verification/api/restore-analyses.json": "da4c2f26a7ec4acab839f7fe636f3c857df4ad3f064cbb64c3652662a85eb8c0",
+    "verification/api/restore-line.json": "067d2d9c74eb356ec2ccd82e3070357047c0530c40dbe012a540ea052bcce88a",
+    "verification/api/skipped-test-path.json": "c5c879f9bbe31cd10d4f5529ec2ee89b0744165a72577cfebc99b91f27a93ccd",
+    "verification/api/unsupported-language.json": "f975e21cfebe3317b69240b3e052928d6ebe708d2d74da3a0802a09842685894",
+    "verification/browser-commit-score.png": "43d73cebf4ee6657283b70440de70ccf0895c9e53ab8045e9baa485d6ed62ef4",
+    "verification/browser-line-model-identity.png": "1617c8b51bed343aae48ee249a8773a789674132fe83bddd736f2dbc721fc552",
+    "verification/browser-line-panel.png": "34cda73adb82db1dc25ca2409784445df7aa0b92d12288a14fb1f9befc8fcbc8",
+    "verification/browser-unsupported-language.png": "5bdc559577334ae2d6cf65c4b4a60dbd7c8e76ecac035221b8f1517e4fac2c84"
+  },
+  "revision": "00efc7500abe2d1a810cb7138995c2dfbe5fa9a2",
+  "repository": "https://github.com/apache/commons-lang",
+  "notes": [
+    "Evaluation is a same-repository commit-grouped holdout, not an unseen-repository test.",
+    "The model is a research preview and is not registered in the model catalog."
+  ]
+}

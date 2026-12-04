@@ -4,12 +4,13 @@ import { expect, it } from 'vitest'
 import { DOC_ARTICLES, DOC_GROUPS, articleBySlug, articlesInGroup } from '@/features/docs/catalog'
 import { parseDocsArticle, searchDocs } from '@/features/docs/docsContent'
 
-it('publishes nine unique articles across all four navigation groups', () => {
-  expect(DOC_ARTICLES).toHaveLength(9)
-  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(9)
+it('publishes eleven unique articles across all four navigation groups', () => {
+  expect(DOC_ARTICLES).toHaveLength(11)
+  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(11)
   expect(DOC_GROUPS).toHaveLength(4)
   for (const group of DOC_GROUPS) expect(articlesInGroup(group.id).length).toBeGreaterThan(0)
   expect(articleBySlug('first-pr-review')?.group).toBe('quick-start')
+  expect(articleBySlug('references')?.group).toBe('background')
 })
 
 it('gives every article unique stable section ids and no duplicate page title', () => {
@@ -43,10 +44,13 @@ it('uses local public images that exist in the build input', () => {
 
 it('searches real Chinese terms and returns linkable context', () => {
   const checks = [
+    ['多语言', 'multilanguage-capabilities'],
     ['风险分', 'reading-results'],
     ['私有仓库', 'faq'],
     ['模型兼容', 'faq'],
     ['VS Code', 'vscode-commit-check'],
+    ['参考论文', 'references'],
+    ['参考文献', 'references'],
   ] as const
   for (const [query, slug] of checks) {
     const results = searchDocs(query)

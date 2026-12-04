@@ -1,18 +1,26 @@
+// [AI生成]: 1 条
+// [AI生成-人工修改]: 0 条
+// [手写]: 0 条
+// 来源提示词: integration_test/provenance/prompts/integration-delivery.md
 import { expect, test, type Page } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
 import { ensureDir, runEvidenceDir, runScreenshotDir } from '../evidence.ts'
 import { loginOrCreateUser } from './support/user-session.ts'
+import { captureNetworkEvidence } from './support/network-evidence.ts'
 
 const preview = 'https://github.com/preview/project'
-const api = 'http://127.0.0.1:18860'
+const api = process.env.JIT_REGRESSION_API ?? 'http://127.0.0.1:18860'
 
 async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
 
-test('guides training, exposes the IDE page and verifies fixed PR/commit line evidence', async ({ page }, info) => {
+test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/commit line evidence', async ({ page }, info) => {
   test.setTimeout(300_000)
+  const runId = randomUUID()
   await loginOrCreateUser(page)
+  const stopNetwork = captureNetworkEvidence(page, 'guided-evidence')
 
   // Real training method directory -> inline explanation -> restore default.
   const csv = 'commit_id,author_date,bugcount,ns,nd,nf,ent,la,ld\n'
@@ -80,9 +88,9 @@ test('guides training, exposes the IDE page and verifies fixed PR/commit line ev
   await expect(detail).toBeVisible()
   await detail.locator('summary').filter({ hasText: '行级研究证据' }).click()
   await detail.getByLabel('文件').selectOption('review.ts')
-  await expect(detail.getByRole('heading', { name: '行级研究证据' })).toBeVisible()
-  await expect(detail.getByText(/第 \d+ 行排序分数/)).toBeVisible()
-  await expect(detail.getByText(/不求和、不统一排名/)).toBeVisible()
+  await expect(detail.getByRole('heading', { name: '行级研究排序' })).toBeVisible()
+  await expect(detail.getByText(/第 \d+ \/ \d+ 位/)).toBeVisible()
+  await expect(detail.getByText(/不是缺陷概率，也不改变提交风险/)).toBeVisible()
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/commit-line-evidence-${info.project.name}.png`, fullPage: false })
   await page.keyboard.press('Escape')
 
@@ -104,13 +112,13 @@ test('guides training, exposes the IDE page and verifies fixed PR/commit line ev
   await page.getByLabel('预览文件').selectOption('review.ts')
   const requestForFirst = page.waitForRequest(request => request.url().includes('/line-evidence?')
     && new URL(request.url()).searchParams.get('path') === 'review.ts')
-  await page.getByRole('tab', { name: '行级证据', exact: true }).click()
+  await page.getByRole('button', { name: '行级排序', exact: true }).click()
   await requestForFirst
   await page.getByLabel('预览文件').selectOption('review2.ts')
-  await page.getByRole('tab', { name: '行级证据', exact: true }).click()
+  await page.getByRole('button', { name: '行级排序', exact: true }).click()
   await expect(page.getByText('当前文件：')).toContainText('review2.ts')
-  await expect(page.getByRole('heading', { name: '行级研究证据' })).toBeVisible()
-  await expect(page.getByText(/不求和、不统一排名/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: '行级研究排序' })).toBeVisible()
+  await expect(page.getByText(/不是缺陷概率，也不改变提交风险/)).toBeVisible()
   await expect(page.getByText('当前文件：')).not.toContainText('review.ts')
   await noOverflow(page)
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/pr-line-evidence-${info.project.name}.png`, fullPage: false })
@@ -121,12 +129,14 @@ test('guides training, exposes the IDE page and verifies fixed PR/commit line ev
   const source1 = (await pr1.json()).snapshot
   await page.goto(`/#/reviews/preview/project/1?snapshotId=${source1.snapshotId}&mode=preview`)
   await page.getByLabel('预览文件').selectOption('review.py')
-  await page.getByRole('tab', { name: '行级证据', exact: true }).click()
-  await expect(page.getByText(/当前文件语言不在研究模型覆盖范围/)).toBeVisible()
+  await page.getByRole('button', { name: '行级排序', exact: true }).click()
+  await expect(page.getByText(/当前文件语言不在行级研究模型覆盖范围/)).toBeVisible()
 
   await page.setViewportSize({ width: 390, height: 844 })
   await noOverflow(page)
   const summary = {
+    runId,
+    networkEntries: await stopNetwork(),
     projectId: project.repositoryId,
     fixedCommitId: commit!.commitId,
     fixedPrSnapshotId: source2.snapshotId,

@@ -1,4 +1,10 @@
 # Frozen evidence hashes refer to exact bytes; do not normalize line endings.
+docs/evidence/add-author-method-reproduction/** -text
+docs/evidence/add-multilanguage-jit-validation/** -text
+docs/evidence/evaluate-python-external-trials/*.json -text whitespace=cr-at-eol
+docs/evidence/evaluate-js-ts-external-trials/*.json -text whitespace=cr-at-eol
+docs/evidence/add-same-batch-method-comparison/** -text whitespace=cr-at-eol
+docs/evidence/add-java-line-review-model/** -text whitespace=cr-at-eol
 docs/evidence/complete-admin-training-workbench/** -text whitespace=cr-at-eol
 docs/evidence/register-promotable-experiment-models/** -text whitespace=cr-at-eol
 docs/evidence/separate-run-evidence-from-archive/** -text
@@ -18,3 +24,4 @@ frontend/src/lib/api-generated/** -text
 # Dataset descriptors and CSVs are content-addressed; keep checkout bytes stable.
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.json -text
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.csv -text
+backend/artifacts/current-v2-release/dataset/jit-current-v2-pooled.csv -text

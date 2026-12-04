@@ -108,10 +108,10 @@ def _group(repository_id, source):
     return dict(groupId=_digest(dict(repositoryId=repository_id, **identity)), **identity, sourceSyncIds=[])
 
 
-def _groups(db, repository_id):
+def _groups(db, repository_id, can_view=None):
     collected = {}
     for row in db.execute('SELECT * FROM repository_sync WHERE repository_id=? ORDER BY completed_at,id', (repository_id,)):
-        if _comparable(row):
+        if _comparable(row) and (can_view is None or can_view('branch', row['model_id'])):
             group = _group(repository_id, _source(row))
             entry = collected.setdefault(group['groupId'], group)
             entry['sourceSyncIds'].append(row['id'])
@@ -130,8 +130,16 @@ def _unavailable(sync_id):
     return error
 
 
-def _load_source(db, repository_id, sync_id):
+def _require_source_access(row, can_view):
+    from .analysis_access import require_visible
+    require_visible(can_view, row['source_kind'],
+                    row['model_id'] or row['resolved_model_id'] or row['requested_model_id'])
+
+
+def _load_source(db, repository_id, sync_id, can_view=None):
     row = db.execute('SELECT * FROM repository_sync WHERE repository_id=? AND id=?', (repository_id, sync_id)).fetchone()
+    if row is not None:
+        _require_source_access(row, can_view)
     if row is None or row['status'] != 'completed':
         raise _unavailable(sync_id)
     commits = []
@@ -222,16 +230,16 @@ class ProjectTrendService:
         self.storage = sync_service.sync.storage
         self.catalog = getattr(sync_service, 'catalog', None)
 
-    def groups(self, repository_id):
+    def groups(self, repository_id, *, can_view=None):
         with self.storage.connection() as db:
             _require_repository(db, repository_id)
-            groups = _groups(db, repository_id)
+            groups = _groups(db, repository_id, can_view)
         return dict(repositoryId=repository_id, groups=groups, limitations=[
             '仅列出用途为分支且具有完整冻结口径的成功分析；PR 和元数据不足的记录不参与拼接。',
             '旧用途未知的成功记录只能通过 sourceSyncId 显式查看单一来源。',
             '同组重叠提交仍须在创建视图时通过时间、特征与分数一致性检查。'])
 
-    def create(self, repository_id, payload):
+    def create(self, repository_id, payload, *, can_view=None):
         if not isinstance(payload, dict) or set(payload)-{'groupId', 'sourceSyncId', 'start', 'end', 'grain'}:
             raise RequestError('INPUT_INVALID')
         for field in ('groupId', 'sourceSyncId'):
@@ -242,12 +250,13 @@ class ProjectTrendService:
         query = _query(payload)
         with self.storage.connection(write=True) as db:
             _require_repository(db, repository_id)
-            groups = _groups(db, repository_id)
+            groups = _groups(db, repository_id, can_view)
             if 'sourceSyncId' in payload:
                 sync_id = payload['sourceSyncId']
                 row = db.execute('SELECT * FROM repository_sync WHERE id=? AND repository_id=?', (sync_id, repository_id)).fetchone()
                 if row is None:
                     raise RequestError('NOT_FOUND')
+                _require_source_access(row, can_view)
                 if row['status'] != 'completed':
                     raise _unavailable(sync_id)
                 if row['source_kind'] not in ('branch', 'unknown'):
@@ -274,7 +283,7 @@ class ProjectTrendService:
                 selected, mode = group['sourceSyncIds'], 'group'
             if group['distributionRule'] not in (None, DISTRIBUTION_RULE):
                 raise RequestError('INPUT_SCHEMA_MISMATCH', field='distributionRule')
-            loaded = [_load_source(db, repository_id, sync_id) for sync_id in selected]
+            loaded = [_load_source(db, repository_id, sync_id, can_view) for sync_id in selected]
             commits = _deduplicate(loaded)
             manifest = dict(format=FORMAT, repositoryId=repository_id, mode=mode, group=group, query=query,
                             sources=[dict(syncId=source['syncId'], fingerprint=fingerprint)
@@ -283,27 +292,29 @@ class ProjectTrendService:
             existing = db.execute('SELECT * FROM project_trend_view WHERE signature=?', (signature,)).fetchone()
             if existing:
                 # 相同固定来源与查询复用视图；损坏的旧 manifest 不由新查询静默修复。
-                manifest, loaded, commits = self._load(db, repository_id, existing)
-                return self._view(db, existing, manifest, loaded, commits)
+                manifest, loaded, commits = self._load(db, repository_id, existing, can_view)
+                return self._view(db, existing, manifest, loaded, commits, can_view)
             view_id, now = str(uuid.uuid4()), utc_now()
             db.execute('INSERT INTO project_trend_view(id,repository_id,signature,payload_json,created_at) VALUES (?,?,?,?,?)',
                        (view_id, repository_id, signature, _dump(manifest), now))
-            return self._view(db, dict(id=view_id, created_at=now), manifest, loaded, commits)
+            return self._view(db, dict(id=view_id, created_at=now), manifest, loaded, commits, can_view)
 
     @staticmethod
-    def _load(db, repository_id, view):
+    def _load(db, repository_id, view, can_view=None):
         try:
             manifest = json.loads(view['payload_json'])
             if (manifest['format'] != FORMAT or manifest['repositoryId'] != repository_id
                     or _digest(manifest) != view['signature']):
                 raise ValueError('固定视图声明不符')
-            loaded = [_load_source(db, repository_id, item['syncId']) for item in manifest['sources']]
+            loaded = [_load_source(db, repository_id, item['syncId'], can_view) for item in manifest['sources']]
             if not loaded or [item['syncId'] for item in manifest['sources']] != manifest['group']['sourceSyncIds']:
                 raise ValueError('固定来源清单不符')
             for recorded, current in zip(manifest['sources'], loaded, strict=True):
                 if recorded['fingerprint'] != current[3]:
                     raise _unavailable(recorded['syncId'])
             return manifest, loaded, _deduplicate(loaded)
+        except RequestError:
+            raise
         except (ValueError, TypeError, KeyError) as exc:
             raise _unavailable(None) from exc
 
@@ -357,7 +368,7 @@ class ProjectTrendService:
                 return 'recent-unseen'
         return 'unknown'
 
-    def _view(self, db, view, manifest, loaded, commits):
+    def _view(self, db, view, manifest, loaded, commits, can_view=None):
         query, group = manifest['query'], manifest['group']
         coverage, labels = self._partition_coverage(loaded)
         start, end = date.fromisoformat(query['start']), date.fromisoformat(query['end'])
@@ -377,7 +388,7 @@ class ProjectTrendService:
                                 partitions=self._partition_counts(rows, labels, coverage)))
         has_new = False
         if manifest['mode'] == 'group':
-            current = next((item for item in _groups(db, manifest['repositoryId']) if item['groupId'] == group['groupId']), None)
+            current = next((item for item in _groups(db, manifest['repositoryId'], can_view) if item['groupId'] == group['groupId']), None)
             has_new = bool(current and set(current['sourceSyncIds'])-set(group['sourceSyncIds']))
         limitations = list(LIMITATIONS)
         if manifest['mode'] == 'single':
@@ -406,20 +417,20 @@ class ProjectTrendService:
             raise RequestError('NOT_FOUND')
         return view
 
-    def get(self, repository_id, view_id):
+    def get(self, repository_id, view_id, *, can_view=None):
         with self.storage.connection() as db:
             view = self._find(db, repository_id, view_id)
-            manifest, loaded, commits = self._load(db, repository_id, view)
-            return self._view(db, view, manifest, loaded, commits)
+            manifest, loaded, commits = self._load(db, repository_id, view, can_view)
+            return self._view(db, view, manifest, loaded, commits, can_view)
 
-    def commits(self, repository_id, view_id, limit=50, offset=0, start=None, end=None):
+    def commits(self, repository_id, view_id, limit=50, offset=0, start=None, end=None, *, can_view=None):
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
             raise RequestError('INPUT_INVALID', field='limit')
         if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
             raise RequestError('INPUT_INVALID', field='offset')
         with self.storage.connection() as db:
             view = self._find(db, repository_id, view_id)
-            manifest, loaded, commits = self._load(db, repository_id, view)
+            manifest, loaded, commits = self._load(db, repository_id, view, can_view)
             coverage, labels = self._partition_coverage(loaded)
             query = manifest['query']
             left = _date(start if start is not None else query['start'], 'start')

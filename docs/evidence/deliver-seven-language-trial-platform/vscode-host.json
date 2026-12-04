@@ -1,0 +1,15 @@
+{
+  "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+  "runId": "46acb133-7fb6-5644-a70d-43bc56fd9889",
+  "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
+  "commitsScored": 1,
+  "commitsTotal": 1,
+  "candidates": 128,
+  "diagnostics": 128,
+  "location": {
+    "path": "src/flask/sansio/sessions.py",
+    "line": 1
+  },
+  "editedFileHasNoJITDiagnostics": true,
+  "changedHeadState": "stale"
+}

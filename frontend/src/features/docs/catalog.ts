@@ -6,6 +6,8 @@ import vscodeCommitCheck from '../../../content/docs/articles/vscode-commit-chec
 import whatIsJit from '../../../content/docs/articles/what-is-jit.md?raw'
 import readingResults from '../../../content/docs/articles/reading-results.md?raw'
 import labelsAndMetrics from '../../../content/docs/articles/labels-and-metrics.md?raw'
+import multilanguageCapabilities from '../../../content/docs/articles/multilanguage-capabilities.md?raw'
+import references from '../../../content/docs/articles/references.md?raw'
 import faq from '../../../content/docs/articles/faq.md?raw'
 
 export type DocsGroupId = 'quick-start' | 'guides' | 'background' | 'faq'
@@ -98,11 +100,27 @@ export const DOC_ARTICLES: DocArticle[] = [
     body: labelsAndMetrics,
   },
   {
+    slug: 'multilanguage-capabilities',
+    title: '多语言能力与证据',
+    summary: '分清论文验证、作者复现、目标语言测试和产品可选四个事实。',
+    group: 'background',
+    order: 9,
+    body: multilanguageCapabilities,
+  },
+  {
+    slug: 'references',
+    title: '参考论文与来源',
+    summary: '按方法、数据、语义模型和评价口径列出系统参考的 JIT 论文、原文链接与本项目使用边界。',
+    group: 'background',
+    order: 10,
+    body: references,
+  },
+  {
     slug: 'faq',
     title: '常见问题',
     summary: '排查仓库访问、GitHub 授权、模型为空、限流和评估入口问题。',
     group: 'faq',
-    order: 9,
+    order: 11,
     body: faq,
   },
 ]

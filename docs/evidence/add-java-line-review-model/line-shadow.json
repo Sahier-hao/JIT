@@ -1,0 +1,243 @@
+{
+  "generatedAt": "2026-11-26",
+  "inputs": [
+    {
+      "comparison": {
+        "betterOnEveryMetric": false,
+        "byMetric": {
+          "meanLinesToFirstPositive": {
+            "baselines": {
+              "file-order": 34.43181818181818,
+              "random-42": 21.901515151515152,
+              "random-43": 19.015151515151516,
+              "random-44": 20.734848484848484
+            },
+            "betterThanAll": true,
+            "model": 17.53030303030303
+          },
+          "mrr": {
+            "baselines": {
+              "file-order": 0.3391931026138205,
+              "random-42": 0.36376666381897477,
+              "random-43": 0.4123755433058589,
+              "random-44": 0.3761942723389796
+            },
+            "betterThanAll": true,
+            "model": 0.47617850468616235
+          },
+          "recallAt1": {
+            "baselines": {
+              "file-order": 0.1175843253968254,
+              "random-42": 0.12233734804757533,
+              "random-43": 0.16966856971591818,
+              "random-44": 0.1301130214482487
+            },
+            "betterThanAll": false,
+            "model": 0.1634452160493827
+          },
+          "recallAt10": {
+            "baselines": {
+              "file-order": 0.5056626874808693,
+              "random-42": 0.5068386602421807,
+              "random-43": 0.4888995367047952,
+              "random-44": 0.5029496030888634
+            },
+            "betterThanAll": true,
+            "model": 0.6240145508850359
+          },
+          "recallAt5": {
+            "baselines": {
+              "file-order": 0.3619814896803533,
+              "random-42": 0.36895965399474756,
+              "random-43": 0.381874594611337,
+              "random-44": 0.3549049308658266
+            },
+            "betterThanAll": true,
+            "model": 0.4790294387191669
+          }
+        }
+      },
+      "invalidRows": 0,
+      "languages": {
+        "html": 16,
+        "java": 76290,
+        "other": 3387,
+        "yaml": 1275
+      },
+      "path": "artifacts\\multilang\\candidates\\java-commons-lang.jsonl",
+      "positiveRate": 0.009581858697076943,
+      "reason": null,
+      "relationshipToModel": "training",
+      "repo": "kamei14-git-v2-commons-lang",
+      "scorers": {
+        "file-order": {
+          "commitsWithPositive": 132,
+          "hitAtK": {
+            "hitAt1": 0.22727272727272727,
+            "hitAt10": 0.5833333333333334,
+            "hitAt5": 0.44696969696969696
+          },
+          "meanLinesToFirstPositive": 34.43181818181818,
+          "medianLinesToFirstPositive": 6,
+          "microRecallAtK": {
+            "recallAt1": 0.04103967168262654,
+            "recallAt10": 0.23392612859097128,
+            "recallAt5": 0.15321477428180574
+          },
+          "mrr": 0.3391931026138205,
+          "positives": 731,
+          "recallAtK": {
+            "recallAt1": 0.1175843253968254,
+            "recallAt10": 0.5056626874808693,
+            "recallAt5": 0.3619814896803533
+          }
+        },
+        "model": {
+          "commitsWithPositive": 132,
+          "hitAtK": {
+            "hitAt1": 0.3181818181818182,
+            "hitAt10": 0.7651515151515151,
+            "hitAt5": 0.6515151515151515
+          },
+          "meanLinesToFirstPositive": 17.53030303030303,
+          "medianLinesToFirstPositive": 3,
+          "microRecallAtK": {
+            "recallAt1": 0.057455540355677154,
+            "recallAt10": 0.31874145006839943,
+            "recallAt5": 0.2106703146374829
+          },
+          "mrr": 0.47617850468616235,
+          "positives": 731,
+          "recallAtK": {
+            "recallAt1": 0.1634452160493827,
+            "recallAt10": 0.6240145508850359,
+            "recallAt5": 0.4790294387191669
+          }
+        },
+        "random-42": {
+          "commitsWithPositive": 132,
+          "hitAtK": {
+            "hitAt1": 0.22727272727272727,
+            "hitAt10": 0.6742424242424242,
+            "hitAt5": 0.5227272727272727
+          },
+          "meanLinesToFirstPositive": 21.901515151515152,
+          "medianLinesToFirstPositive": 5,
+          "microRecallAtK": {
+            "recallAt1": 0.04103967168262654,
+            "recallAt10": 0.25991792065663477,
+            "recallAt5": 0.16689466484268126
+          },
+          "mrr": 0.36376666381897477,
+          "positives": 731,
+          "recallAtK": {
+            "recallAt1": 0.12233734804757533,
+            "recallAt10": 0.5068386602421807,
+            "recallAt5": 0.36895965399474756
+          }
+        },
+        "random-43": {
+          "commitsWithPositive": 132,
+          "hitAtK": {
+            "hitAt1": 0.30303030303030304,
+            "hitAt10": 0.6363636363636364,
+            "hitAt5": 0.553030303030303
+          },
+          "meanLinesToFirstPositive": 19.015151515151516,
+          "medianLinesToFirstPositive": 4,
+          "microRecallAtK": {
+            "recallAt1": 0.05471956224350205,
+            "recallAt10": 0.24350205198358413,
+            "recallAt5": 0.16552667578659372
+          },
+          "mrr": 0.4123755433058589,
+          "positives": 731,
+          "recallAtK": {
+            "recallAt1": 0.16966856971591818,
+            "recallAt10": 0.4888995367047952,
+            "recallAt5": 0.381874594611337
+          }
+        },
+        "random-44": {
+          "commitsWithPositive": 132,
+          "hitAtK": {
+            "hitAt1": 0.25,
+            "hitAt10": 0.6287878787878788,
+            "hitAt5": 0.5151515151515151
+          },
+          "meanLinesToFirstPositive": 20.734848484848484,
+          "medianLinesToFirstPositive": 5,
+          "microRecallAtK": {
+            "recallAt1": 0.04514363885088919,
+            "recallAt10": 0.25170998632010944,
+            "recallAt5": 0.15595075239398085
+          },
+          "mrr": 0.3761942723389796,
+          "positives": 731,
+          "recallAtK": {
+            "recallAt1": 0.1301130214482487,
+            "recallAt10": 0.5029496030888634,
+            "recallAt5": 0.3549049308658266
+          }
+        }
+      },
+      "sha256": "5824e1af80a4e935d0e6c65d0ccb0cfcb1815a2f24b2d75a99d4862ab9654722",
+      "status": "evaluated",
+      "supportedRows": 76290,
+      "thresholdEligible": true,
+      "thresholdReason": "样本量满足门槛",
+      "totalRows": 80968,
+      "unsupportedRows": 4678
+    }
+  ],
+  "limitations": [
+    "标签是历史 SZZ 弱标签；未被标记的候选行仍是未观测，不是已证实无缺陷。",
+    "冻结模型只覆盖 java；其他语言候选不适用，不能通过换语言绕过模型边界。",
+    "仓库与模型的关系逐项记为 training、prior-holdout 或 unseen；关系不改变同一固定候选总体和 SZZ 弱标签的限制。",
+    "完整候选集是提交 diff 的新增/修改行，不是整个文件或 PR 的全部行；指标不能直接换算成审查节省。"
+  ],
+  "model": {
+    "artifactSha256": "3fe3844ce9762926d8174c342d773f8c8f4dd5cdc9916ddba4a6b92113b459e7",
+    "id": "line-model-java-v1",
+    "method": "linear-logodds-line-v1",
+    "name": "Java 行级研究模型",
+    "priorHoldout": null,
+    "supportedLanguages": [
+      "java"
+    ],
+    "trainRepos": [
+      "kamei14-git-v2-commons-lang"
+    ]
+  },
+  "protocol": {
+    "fileOrder": "sort candidates by path then line, equivalent to reading diff files in order",
+    "labels": "historical SZZ positives; unobserved is not confirmed clean",
+    "linesToFirstPositive": "1-based rank of the first positive line; mean is lower-is-better",
+    "microRecall": "all positives captured in each commit's top-k divided by all positives",
+    "minimumSamples": {
+      "candidates": 1000,
+      "commitsWithPositive": 20
+    },
+    "model": "frozen line-preview-model-v1; no retraining or tuning",
+    "mrr": "mean reciprocal rank of the first positive line per commit",
+    "population": "introduced-added-lines-v1 complete candidate rows",
+    "random": [
+      42,
+      43,
+      44
+    ],
+    "recall": "macro mean across commits with at least one positive; top-k rows per commit",
+    "threshold": "at least two eligible, previously-unseen repositories must beat every baseline on all five localization metrics"
+  },
+  "schema": "line-shadow-evaluation-v1",
+  "summary": {
+    "applicableRepos": 1,
+    "conclusion": "未通过门槛：不足两个适用仓库在全部指标上稳定优于随机与文件顺序基线，保留研究预览，不接入 A3",
+    "passingRepos": [],
+    "repositoriesBeatingAllBaselines": 0,
+    "thresholdEligibleRepos": 1,
+    "thresholdPassed": false,
+    "unseenEligible": [],
+    "unseenEligibleRepos": 0
+  }
+}

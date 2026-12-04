@@ -1,5 +1,6 @@
 """Public GitHub source snapshots. Personal review work never enters this store."""
 import base64
+import http.client
 import json
 import os
 import re
@@ -76,27 +77,35 @@ def github_request(path):
     token = github_token()
     if token:
         request.add_header('Authorization', 'Bearer ' + token)
-    try:
-        with build_opener(GitHubRedirect()).open(request, timeout=15) as response:
-            data = response.read(8 * 1024 * 1024 + 1)
-            if len(data) > 8 * 1024 * 1024:
-                raise BaselineError('PR_SOURCE_TOO_LARGE', '远端响应超过读取上限')
-            return json.loads(data)
-    except HTTPError as exc:
-        code = 'PR_RATE_LIMITED' if exc.code in (403, 429) else 'PR_SOURCE_UNAVAILABLE'
-        error = BaselineError(code, 'GitHub 读取失败，请稍后重试')
-        error.retry_after = 300
-        if code == 'PR_RATE_LIMITED':
-            retry = exc.headers.get('Retry-After')
-            reset = exc.headers.get('X-RateLimit-Reset')
-            try:
-                seconds = float(retry) if retry and retry.isdigit() else (parsedate_to_datetime(retry).timestamp() - time.time() if retry else 0)
-                error.retry_after = max(1, int(seconds), int(reset or 0) - int(time.time()))
-            except (TypeError, ValueError, OverflowError):
-                pass
-        raise error from exc
-    except (URLError, socket.timeout, TimeoutError, ValueError) as exc:
-        raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
+    # 代理或跨境链路偶发 TLS/连接中断；只对连接级失败做有限重试，HTTP 错误不重试。
+    for attempt in range(3):
+        try:
+            with build_opener(GitHubRedirect()).open(request, timeout=15) as response:
+                data = response.read(8 * 1024 * 1024 + 1)
+                if len(data) > 8 * 1024 * 1024:
+                    raise BaselineError('PR_SOURCE_TOO_LARGE', '远端响应超过读取上限')
+                return json.loads(data)
+        except HTTPError as exc:
+            code = 'PR_RATE_LIMITED' if exc.code in (403, 429) else 'PR_SOURCE_UNAVAILABLE'
+            error = BaselineError(code, 'GitHub 读取失败，请稍后重试')
+            error.retry_after = 300
+            if code == 'PR_RATE_LIMITED':
+                retry = exc.headers.get('Retry-After')
+                reset = exc.headers.get('X-RateLimit-Reset')
+                try:
+                    seconds = float(retry) if retry and retry.isdigit() else (parsedate_to_datetime(retry).timestamp() - time.time() if retry else 0)
+                    error.retry_after = max(1, int(seconds), int(reset or 0) - int(time.time()))
+                except (TypeError, ValueError, OverflowError):
+                    pass
+            raise error from exc
+        except (URLError, socket.timeout, TimeoutError, http.client.HTTPException,
+                ConnectionError, OSError) as exc:
+            if attempt == 2:
+                raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
+            time.sleep(0.5 * (attempt + 1))
+        except ValueError as exc:
+            raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试') from exc
+    raise BaselineError('PR_SOURCE_UNAVAILABLE', 'GitHub 读取失败，请重试')
 
 
 def summary(pr, owner, name):
@@ -111,7 +120,8 @@ class PullRequestReview:
         self.sync = sync_service
         self.storage = sync_service.sync.storage
         self.request = request or github_request
-        self.allow_private = bool(github_token()) if allow_private is None else allow_private
+        # 服务端令牌可用于公开请求的额度，仓库权限仍由用户工作区决定。
+        self.allow_private = allow_private is True
         self.lock = threading.Lock()
 
     def _repository(self, owner, name, repository_id=None):
@@ -157,7 +167,7 @@ class PullRequestReview:
             raise BaselineError('INPUT_INVALID', 'PR 列表参数无效')
         metadata = self.request(f'/repos/{owner}/{name}')
         if metadata.get('private') and not self.allow_private:
-            raise BaselineError('PR_PRIVATE_REPOSITORY', '私有仓库需要先关联 GitHub 账户')
+            raise BaselineError('PR_PRIVATE_REPOSITORY', '当前站点只支持公开 GitHub 仓库的 PR')
         items = self.request(f'/repos/{owner}/{name}/pulls?state={state}&sort=updated&direction=desc&per_page=30&page={page}')
         if not isinstance(items, list):
             raise BaselineError('PR_SOURCE_UNAVAILABLE', '无法读取 PR 列表')
@@ -184,6 +194,8 @@ class PullRequestReview:
         owner, name, number = github_source(repository['url'])
         if number:
             raise BaselineError('INPUT_INVALID', '项目来源不是仓库地址')
+        if not self.allow_private and self.request(f'/repos/{owner.lower()}/{name.lower()}').get('private'):
+            raise BaselineError('PR_PRIVATE_REPOSITORY', '当前站点只支持公开 GitHub 仓库的 PR')
         query = quote(f'repo:{owner.lower()}/{name.lower()} type:pr state:open')
         result = self.request(f'/search/issues?q={query}&per_page=1')
         total = result.get('total_count') if isinstance(result, dict) else None
@@ -219,7 +231,7 @@ class PullRequestReview:
             private = bool(pr['base']['repo'].get('private')
                            or (pr['head'].get('repo') or {}).get('private'))
             if private and not self.allow_private:
-                raise BaselineError('PR_PRIVATE_REPOSITORY', '私有仓库需要先关联 GitHub 账户')
+                raise BaselineError('PR_PRIVATE_REPOSITORY', '当前站点只支持公开 GitHub 仓库的 PR')
             if pr['base']['repo']['full_name'].lower() != f'{owner}/{name}':
                 raise BaselineError('PR_SOURCE_UNAVAILABLE', '只支持属于该项目的 PR')
             base, head = pr['base']['sha'], pr['head']['sha']
@@ -304,29 +316,53 @@ class PullRequestReview:
             raise BaselineError('NOT_FOUND', 'PR 版本不存在')
         return json.loads(row[0])
 
-    def analyze(self, snapshot_id, payload, *, retry=False, automatic=False):
+    def analyze(self, snapshot_id, payload, *, retry=False, automatic=False, authorize=None, can_view=None):
         source = self.get(snapshot_id)
         if (not isinstance(payload, dict) or set(payload) - {'modelId', 'retry'}
                 or 'retry' in payload and type(payload['retry']) is not bool):
             raise BaselineError('INPUT_INVALID', '分析参数无效')
-        if not source['headRepository']:
-            raise BaselineError('PR_SOURCE_UNAVAILABLE', '目标仓库不可用，仍可阅读保存的代码')
+        retry = retry or payload.get('retry', False)
+        model_id = payload.get('modelId')
+        if retry and not model_id:
+            model_id = self.retry_model(snapshot_id)
+            if not model_id:
+                raise BaselineError('TASK_NOT_RETRYABLE', '当前 PR 版本没有可重试的模型分析，请先选择模型分析')
+        model_id = model_id or self.sync.catalog.default_model_id()
+        if not model_id:
+            raise BaselineError('DEFAULT_MODEL_REQUIRED', '请管理员先设置默认模型或明确选择模型')
+        if authorize is not None:
+            authorize(model_id)
         dates = [item['time'][:10] for item in source['commits'] if item.get('time')]
-        data = dict(repositoryUrl='https://github.com/' + source['headRepository'], branch=source['headSha'],
+        data = dict(repositoryUrl='https://github.com/' + (source['headRepository'] or source['baseRepository']), branch=source['headSha'],
                     strategy='generic-model', commitLimit=5000)
         if dates:
             data.update(since=min(dates), until=max(dates))
-        if 'modelId' in payload:
-            data['modelId'] = payload['modelId']
-        self.sync.create(data, _pr_source=source, _retry=retry or payload.get('retry', False), _automatic=automatic)
-        return self.analyses(snapshot_id)
+        data['modelId'] = model_id
+        self.sync.create(data, _pr_source=source, _retry=retry, _automatic=automatic)
+        return self.analyses(snapshot_id, can_view=can_view)
 
-    def analyses(self, snapshot_id):
+    def retry_model(self, snapshot_id):
+        with self.storage.connection() as db:
+            row = db.execute('SELECT COALESCE(s.resolved_model_id,s.requested_model_id,s.model_id) AS model_id '
+                             'FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id '
+                             'WHERE a.snapshot_id=? AND s.status IN (?,?,?) '
+                             'ORDER BY a.created_at DESC,s.rowid DESC LIMIT 1',
+                             (snapshot_id, 'failed', 'cancelled', 'interrupted')).fetchone()
+        return row['model_id'] if row else None
+
+    def analyses(self, snapshot_id, *, can_view=None):
         source = self.get(snapshot_id)
         with self.storage.connection() as db:
-            associations = db.execute('SELECT a.sync_id,l.sync_id IS NOT NULL AS legacy FROM pr_analysis a '
+            visibility = ''
+            if can_view is not None:
+                db.create_function('can_view_pr', 1, lambda model: not model or can_view(model))
+                visibility = 'AND can_view_pr(COALESCE(s.model_id,s.resolved_model_id,s.requested_model_id)) '
+            associations = db.execute('SELECT a.sync_id,l.sync_id IS NOT NULL AS legacy, '
+                'e.sync_id IS NOT NULL AS has_model_evidence FROM pr_analysis a '
+                'JOIN repository_sync s ON s.id=a.sync_id '
                 'LEFT JOIN pr_legacy_analysis_binding l ON l.snapshot_id=a.snapshot_id AND l.sync_id=a.sync_id '
-                'WHERE a.snapshot_id=? ORDER BY a.created_at DESC LIMIT 20', (snapshot_id,)).fetchall()
+                'LEFT JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
+                f'WHERE a.snapshot_id=? {visibility}ORDER BY a.created_at DESC,s.rowid DESC LIMIT 20', (snapshot_id,)).fetchall()
         records = []
         for association in associations:
             identity, legacy = association['sync_id'], bool(association['legacy'])
@@ -385,6 +421,7 @@ class PullRequestReview:
                                 fileRisks=[dict(path=path, risk=risk) for path, risk in
                                            sorted(file_risks.items(), key=lambda pair: (-pair[1], pair[0]))],
                                 bindingKind='legacy-head-v1' if legacy else 'snapshot-model-v1', bindingLimitations=limitations,
+                                hasModelEvidence=bool(valid and association['has_model_evidence']),
                                 coverageComplete=bool(valid and source['commitsComplete'] and len(scores) == source['totalCommits']),
                                 scoredCommits=len(scores), totalCommits=source['totalCommits']))
         return dict(snapshotId=snapshot_id, analyses=records)
@@ -506,13 +543,43 @@ class PullRequestReview:
                     'ruleId': row['rule_id'], 'ruleVersion': row['rule_version'],
                 })) for row in rows]}
 
-    def line_evidence(self, snapshot_id, path, side='head'):
+    def evidence_model_id(self, snapshot_id, sync_id):
+        with self.storage.connection() as db:
+            row = db.execute('SELECT s.model_id FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id '
+                             'JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
+                             'WHERE a.snapshot_id=? AND a.sync_id=? AND s.status=?',
+                             (snapshot_id, sync_id, 'completed')).fetchone()
+        if row is None:
+            raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条模型分析记录')
+        return row['model_id']
+
+    def line_evidence(self, snapshot_id, path, side='head', sync_id=None, commit_id=None):
         if side != 'head':
             raise BaselineError('INPUT_INVALID', '行级研究证据只读取 PR 目标侧的固定新增或修改行')
         source = self.get(snapshot_id)
         file = next((item for item in source['files'] if item['path'] == path), None)
         if file is None:
             raise BaselineError('INPUT_INVALID', '文件不属于当前固定 PR 快照')
+        if sync_id is not None:
+            with self.storage.connection() as db:
+                saved = db.execute('SELECT e.payload_json FROM pr_model_evidence e '
+                                   'JOIN pr_analysis a ON a.sync_id=e.sync_id WHERE a.snapshot_id=? AND e.sync_id=?',
+                                   (snapshot_id, sync_id)).fetchone()
+            if saved is None:
+                raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条模型分析记录')
+            evidence = json.loads(saved[0])
+            commits = []
+            related_paths = {path, file.get('previousPath')}
+            for commit in evidence['commits']:
+                if commit_id is not None and commit['commitId'] != commit_id:
+                    continue
+                lines = sorted((line for line in commit['lines'] if line['path'] in related_paths or line.get('headPath') == path),
+                               key=lambda line: (line['score'] is None, -float(line['score'] or 0),
+                                                 line['side'] != 'head', line['line']))
+                skipped = [entry for entry in commit['skippedFiles'] if entry.get('path') in related_paths]
+                if lines or skipped:
+                    commits.append(dict(commit, lines=lines, skippedFiles=skipped))
+            return dict(evidence, path=path, commits=commits)
         return build_line_evidence(
             source_kind='pr-snapshot',
             resource_id=snapshot_id,

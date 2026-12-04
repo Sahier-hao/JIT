@@ -73,7 +73,7 @@ def _write_checksum(package, *, digest=None, name=None):
     )
 
 
-def test_repository_bundle_is_present_and_exactly_nine_models():
+def test_repository_bundle_is_present_and_exactly_nine_models(tmp_path):
     from jit_baseline.model_packages import inspect_bundled_model_package
     package = BACKEND / "model-packages" / "jit-nine-models-v1.zip"
     inspected = inspect_bundled_model_package(package)
@@ -82,6 +82,42 @@ def test_repository_bundle_is_present_and_exactly_nine_models():
     assert inspected["modelCount"] == 9
     assert inspected["fileCount"] == 81
     assert len({item["artifactRunId"] for item in inspected["models"]}) == 9
+
+    import hashlib
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "regression_environment",
+        BACKEND / "scripts" / "regression_environment.py",
+    )
+    environment = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(environment)
+    environment.BACKEND = tmp_path
+    packages = tmp_path / "model-packages"
+    packages.mkdir()
+    expected = []
+    for artifact_key in ("pooled-a", "pooled-b"):
+        payload = f"{artifact_key}-manifest".encode()
+        expected.append(artifact_key)
+        with zipfile.ZipFile(packages / f"{artifact_key}.zip", "w") as archive:
+            archive.writestr(
+                "model-package.json",
+                json.dumps({
+                    "models": [{
+                        "artifactKey": artifact_key,
+                        "packagePath": artifact_key,
+                        "files": [{
+                            "path": "manifest.json",
+                            "sha256": hashlib.sha256(payload).hexdigest(),
+                        }],
+                    }],
+                }),
+            )
+            archive.writestr(f"{artifact_key}/manifest.json", payload)
+    assert environment._prepare_model_artifacts() == expected
+    assert all(
+        (tmp_path / "artifacts" / key / "manifest.json").is_file()
+        for key in expected
+    )
 
 
 def test_bundled_inspection_rejects_missing_checksum_name_mismatch_and_wrong_count(

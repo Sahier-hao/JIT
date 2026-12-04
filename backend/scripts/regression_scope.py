@@ -42,6 +42,7 @@ KEY_BACKEND = (
     "tests/test_pr_updates.py",
     "tests/test_api.py",
     "tests/test_openapi.py",
+    "tests/test_integration_delivery.py",
     "tests/test_admin_route_security.py",
     "tests/test_catalog_storage_wal.py",
     "tests/test_szz_evidence_order.py",

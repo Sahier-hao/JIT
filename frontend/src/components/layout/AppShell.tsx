@@ -93,7 +93,7 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
           <Button variant="ghost" size="sm" asChild aria-label="打开产品文档">
             <a href="#/docs" target="_blank" rel="noopener noreferrer"><BookOpenText aria-hidden="true" size={16}/><span className="hidden sm:inline">文档</span></a>
           </Button>
-          <ActiveJobsIndicator jobs={activeJobs} navigate={navigate}/><UserAccount session={session} onChange={onSession} navigate={navigate} route={route}/><NotificationEntry navigate={navigate}/><AppearanceControl/>
+          <ActiveJobsIndicator jobs={activeJobs} navigate={navigate}/><UserAccount session={session} onChange={onSession} navigate={navigate} route={route}/><NotificationEntry key={session?.username} navigate={navigate}/><AppearanceControl/>
         </div>
       </header>
       <main id="product-main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-page-x py-6 pb-14 outline-none max-[640px]:px-page-x-narrow">{children}</main>

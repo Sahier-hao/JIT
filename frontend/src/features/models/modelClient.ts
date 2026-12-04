@@ -1,8 +1,10 @@
 import { apiRequest } from '@/lib/apiClient'
 import { record, recordList, text } from '@/lib/apiContract'
 import { useQuery } from '@tanstack/react-query'
+import { useReviewAccount } from '@/features/reviews/reviewAccount'
+import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
 
-export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; enabled: boolean; isDefault: boolean; mine: boolean; shared: boolean }
+export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; enabled: boolean; isDefault: boolean; mine: boolean; shared: boolean; usage: ModelUsage | null; modelInterface: ModelInterface | null }
 export interface MethodParam {
   name: string
   label: string
@@ -39,8 +41,11 @@ export interface MethodChoice {
   guide: MethodGuide
   params: MethodParam[]
 }
-export async function trainingMethods(schema?: string, signal?: AbortSignal): Promise<{ schema: string; methods: MethodChoice[] }> {
-  const query = schema ? `?schema=${encodeURIComponent(schema)}` : ''
+export async function trainingMethods(schema?: string, signal?: AbortSignal, datasetVersion?: string): Promise<{ schema: string; methods: MethodChoice[] }> {
+  const params = new URLSearchParams()
+  if (schema) params.set('schema', schema)
+  if (datasetVersion) params.set('datasetVersion', datasetVersion)
+  const query = params.size ? `?${params}` : ''
   const body = record(await apiRequest({ path: `/api/v1/training-methods${query}`, method: 'GET', signal }))
   return {
     schema: text(body.schema),
@@ -86,15 +91,16 @@ export async function trainingMethods(schema?: string, signal?: AbortSignal): Pr
     })),
   }
 }
-export async function repositoryModels(signal?: AbortSignal): Promise<ModelChoice[]> {
+export async function repositoryModels(signal?: AbortSignal, scope: 'repository' | 'pr' = 'repository'): Promise<ModelChoice[]> {
   const body = record(await apiRequest({ path: '/api/v1/repository-models', method: 'GET', signal }))
-  return recordList(body.models).map(raw => ({ modelId: text(raw.modelId), name: text(raw.name), method: text(raw.method), state: text(raw.state), enabled: raw.enabled !== false, isDefault: raw.isDefault === true, mine: raw.mine === true, shared: raw.shared === true, repositoryPredictionSupported: raw.repositoryPredictionSupported === true, featureSchemaVersion: typeof raw.featureSchemaVersion === 'string' ? raw.featureSchemaVersion : undefined }))
+  return recordList(body.models).map(raw => ({ modelId: text(raw.modelId), name: text(raw.name), method: text(raw.method), state: text(raw.state), enabled: raw.enabled !== false, isDefault: raw.isDefault === true, mine: raw.mine === true, shared: raw.shared === true, repositoryPredictionSupported: (scope === 'pr' ? raw.prPredictionSupported ?? raw.repositoryPredictionSupported : raw.repositoryPredictionSupported) === true, featureSchemaVersion: typeof raw.featureSchemaVersion === 'string' ? raw.featureSchemaVersion : undefined, usage: parseModelUsage(raw.usage), modelInterface: parseModelInterface(raw.interface) }))
 }
 
 /** 项目可选模型：按缓存共享，避免每个组件各自请求同一列表。 */
 export function useRepositoryModels(enabled = true) {
+  const { account, generation } = useReviewAccount()
   return useQuery({
-    queryKey: ['repository-models'],
+    queryKey: ['repository-models', account, generation],
     queryFn: ({ signal }) => repositoryModels(signal),
     staleTime: 60_000,
     enabled,

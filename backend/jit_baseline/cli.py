@@ -60,8 +60,53 @@ def main():
     author_run.add_argument("--smote-k", type=int, default=9)
     author_run.add_argument("--test-project", default=None,
                             help="JIT-Smart cross-project target project")
+    author_run.add_argument("--test-commits", default=None,
+                            help="Comma-separated commit ids for a fixed line-comparison batch")
     author_report = commands.add_parser("author-report", help="Read a saved author reproduction run")
     author_report.add_argument("--run", type=Path, required=True)
+    author_line_identity = commands.add_parser(
+        "author-line-identity",
+        help="Map author line indices to real Git new-side line numbers")
+    author_line_identity.add_argument("--run", type=Path, required=True)
+    author_line_identity.add_argument("--repo", action="append", default=[],
+                                      metavar="PROJECT=PATH",
+                                      help="Project repository; repeat for each project")
+    author_line_identity.add_argument("--default-repo", type=Path, default=None,
+                                      help="Repository used when a row has no project")
+    author_line_identity.add_argument("--output", type=Path, default=None)
+    author_line_score = commands.add_parser(
+        "author-line-score",
+        help="Emit unified commit/path/line/score/label rows from an identity output")
+    author_line_score.add_argument("--run", type=Path, required=True)
+    author_line_score.add_argument("--method", required=True)
+    author_line_score.add_argument("--output", type=Path, required=True)
+    author_line_compare = commands.add_parser(
+        "author-line-compare",
+        help="Compare author line scores on the exact common line keys")
+    author_line_compare.add_argument("--method", action="append", default=[],
+                                     metavar="NAME=PATH",
+                                     help="Score JSONL; repeat for each method")
+    author_line_compare.add_argument("--output", type=Path, required=True)
+    multilang_inventory = commands.add_parser("multilang-inventory",
+                                              help="Inspect fixed seven-language JIT inputs")
+    multilang_inventory.add_argument("--registry", type=Path, default=None)
+    multilang_inventory.add_argument("--output", type=Path, default=None)
+    multilang_evaluate = commands.add_parser("multilang-evaluate",
+                                             help="Evaluate available seven-language baselines")
+    multilang_evaluate.add_argument("--registry", type=Path, default=None)
+    multilang_evaluate.add_argument("--runs-root", type=Path, default=None,
+                                    help="运行产物根目录；默认 backend/artifacts/multilang/runs")
+    multilang_evaluate.add_argument("--evidence-dir", type=Path, default=None,
+                                    help="同时导出 method-matrix/status 等证据文件到该目录")
+    multilang_evaluate.add_argument("--no-resume", action="store_false",
+                                    dest="resume", default=True,
+                                    help="不复用已完成运行；遇到非空运行目录时报错")
+    multilang_evaluate.add_argument("--output", type=Path, required=True)
+    multilang_compare = commands.add_parser(
+        "multilang-compare",
+        help="Compare local method runs on identical members and labels")
+    multilang_compare.add_argument("--runs-root", type=Path, default=None)
+    multilang_compare.add_argument("--output", type=Path, default=None)
     run = commands.add_parser("run")
     run.add_argument("--output", type=Path, default=DEFAULT_RUN)
     run.add_argument("--schema", default=None, help="具名特征 schema；默认 openstack-six-v1")
@@ -263,6 +308,8 @@ def main():
     collect.add_argument('--schema', choices=['kamei14-git-v2', 'kamei14-git-v3'],
                          default='kamei14-git-v2',
                          help='Feature schema; v3 uses time-decayed rexp; v2 remains default')
+    collect.add_argument('--language-hint', choices=['c', 'cpp'], default=None,
+                         help='Resolve ambiguous .h files for C/C++ collections')
     collect.add_argument('--repo', required=True, help='本地仓库路径或远程仓库地址')
     collect.add_argument('--since', default=None, help='起始时间（YYYY-MM-DD 或 ISO）')
     collect.add_argument('--until', default=None, help='样本截止时间（YYYY-MM-DD 或 ISO），之后提交不进入样本')
@@ -440,6 +487,7 @@ def main():
                                                   with_text=args.with_text, szz=args.szz,
                                                   observe_through=args.observe_through,
                                                   schema=args.schema, revision=args.revision,
+                                                  language_hint=args.language_hint,
                                                   maturity_days=(args.maturity_days
                                                                  if args.maturity_days is not None else 90))
         elif args.command == 'collect-batch':
@@ -760,6 +808,52 @@ def main():
         elif args.command == "author-report":
             from .author_repro.cli import report_result
             result = report_result(args.run)
+        elif args.command == "author-line-identity":
+            from .author_repro.line_identity import author_project_lookup, map_run
+            repos = {}
+            for spec in args.repo:
+                project, separator, path = spec.partition("=")
+                if not separator or not project or not path:
+                    parser.error("--repo 需要 PROJECT=PATH")
+                repos[project] = Path(path)
+            if args.default_repo is not None:
+                repos["*"] = args.default_repo
+            output = args.output or (args.run / "line-identity")
+            result = map_run(args.run, repos, output=output,
+                             project_lookup=author_project_lookup())
+        elif args.command == "author-line-score":
+            from .author_repro.line_scoring import score_run
+            result = score_run(args.run, args.method, output=args.output)
+        elif args.command == "author-line-compare":
+            from .author_repro.line_scoring import compare_methods
+            inputs = {}
+            for spec in args.method:
+                name, separator, path = spec.partition("=")
+                if not separator or not name or not path:
+                    parser.error("--method 需要 NAME=PATH")
+                inputs[name] = Path(path)
+            result = compare_methods(inputs, output=args.output)
+        elif args.command == "multilang-inventory":
+            from .multilanguage import inventory
+            result = inventory(args.registry)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, result)
+        elif args.command == "multilang-evaluate":
+            from .multilanguage import evaluate_registry
+            result = evaluate_registry(args.registry, args.output,
+                                       runs_root=args.runs_root,
+                                       resume=args.resume)
+            if args.evidence_dir is not None:
+                from .multilang_evidence import export_evidence
+                export_evidence(result, args.evidence_dir,
+                                runs_root=args.runs_root)
+        elif args.command == "multilang-compare":
+            from .multilang_compare import compare_commits
+            result = compare_commits(args.runs_root)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, result)
         else:
             import uvicorn
             uvicorn.run("jit_baseline.api:app", host="127.0.0.1", port=args.port, workers=1)

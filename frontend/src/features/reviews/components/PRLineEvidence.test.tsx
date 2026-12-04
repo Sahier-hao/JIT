@@ -54,6 +54,6 @@ it('shows unsupported-language instead of a zero result', async () => {
     language: null, artifactSha256: null, intercept: null, lines: [],
   }))
   render(<PRLineEvidence source={SOURCE} file={file('src/one.py')}/>)
-  expect(await screen.findByText(/当前文件语言不在研究模型覆盖范围/)).toBeVisible()
+  expect(await screen.findByText(/当前文件语言不在行级研究模型覆盖范围/)).toBeVisible()
   expect(screen.queryByText(/风险为 0/)).not.toBeInTheDocument()
 })

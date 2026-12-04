@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-11-29
+goal: 让 Java、JavaScript、TypeScript、Python、C、C++、Go
+  的数据、候选行、标签成熟度、方法覆盖和评价结果可复核，并保留不可覆盖与样本不足的阻塞。

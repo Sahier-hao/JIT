@@ -32,7 +32,8 @@ async function themeColor(page: Page, token: string) {
 }
 
 test('四主题和窄屏下的标准控件、分析草稿与角色工作区', async ({ page, request }, info) => {
-  const state = await (await request.get('http://127.0.0.1:18860/__test/context')).json() as { repositoryId: string; branchSyncId: string }
+  const api = process.env.JIT_REGRESSION_API ?? 'http://127.0.0.1:18860'
+  const state = await (await request.get(`${api}/__test/context`)).json() as { repositoryId: string; branchSyncId: string }
   const username = `shadcn${Date.now()}`
   const registered = await page.request.post('/api/user/register', { data: { username, password: 'shadcn-test-pass-1' } })
   expect(registered.ok()).toBeTruthy()

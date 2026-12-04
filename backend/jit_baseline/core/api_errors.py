@@ -14,7 +14,10 @@ if not LOGGER.handlers:
     handler.setFormatter(logging.Formatter('%(levelname)s jit.catalog %(message)s'))
     LOGGER.addHandler(handler)
 API_PATHS = {'/api/v1/model-candidates', '/api/v1/models/register', '/api/v1/experiment-runs',
+             '/api/v1/datasets/import', '/api/v1/experiments', '/api/v1/comparisons',
+             '/api/v1/trends',
                 '/api/v1/models', '/api/v1/predictions', '/api/v1/datasets', '/api/v1/commits',
+                '/api/v1/prediction-batches',
                 '/api/v1/repository-syncs', '/api/v1/repositories', '/api/v1/repository-models',
                 '/api/v1/model-cards', '/api/v1/training-tasks', '/api/v1/training-methods'}
 MESSAGES = {
@@ -37,6 +40,7 @@ MESSAGES = {
     'PR_VERSION_CHANGED': '读取期间 PR 版本发生变化，请重新检查；旧版本保持不变',
     'PR_SOURCE_TOO_LARGE': 'PR 响应或文件列表过大，未取得完整来源，请重试或在 GitHub 核对',
     'PR_CONTENT_UNAVAILABLE': '该文件是二进制、过大或非 UTF-8 文本，无法完整显示；不能计入已阅读范围',
+    'MULTILANG_CAPABILITIES_INVALID': '多语言能力摘要暂时不可用，请检查证据产物',
     'NOT_FOUND': '指定资源不存在',
     'INPUT_INVALID': '请求格式或字段值无效',
     'INPUT_SCHEMA_MISMATCH': '输入与所选模型的 schema 不匹配或未支持',
@@ -132,6 +136,8 @@ STATUS.update({'TRAINING_TIMEOUT': 504, 'TRAINING_INTERRUPTED': 503,
                'TASK_NOT_RETRYABLE': 409, 'TASK_NOT_READY': 409,
                'PR_BATCH_NOT_CANCELLABLE': 409, 'TASK_SERVICE_STOPPING': 503,
                'REPORT_NOT_FOUND': 404, 'REPORT_INVALID': 422,
+               'EVIDENCE_UNKNOWN': 404, 'EVIDENCE_INVALID': 422,
+               'RUN_NOT_READY': 409,
           'LINE_PREVIEW_UNAVAILABLE': 503, 'LINE_PREVIEW_LANGUAGE': 422,
           'LINE_PREVIEW_TOO_LARGE': 413, 'LINE_PREVIEW_EMPTY': 422,
                'MODEL_DEPENDENCY_UNAVAILABLE': 503,
@@ -146,14 +152,17 @@ class RequestError(BaselineError):
 
 
 def managed_path(path):
+    if path == '/api/v1/capabilities/multilanguage':
+        return True
     if path == '/api/v1/project-events' or re.fullmatch(
             r'/api/v1/repositories/[^/]+/(?:overview|events|pull-requests(?:/(?:refresh|analyze|count|\d+/analyze))?|pull-request-batches(?:/(?:latest|[^/]+(?:/(?:retry|cancel))?))?|pr-tracking(?:/check)?|trend-groups|trend-views(?:/[^/]+(?:/commits)?)?|dataset-builds(?:/[^/]+(?:/(?:cancel|retry))?)?)', path):
         return True
-    if path == '/api/v1/review-sources' or re.fullmatch(r'/api/v1/pr-snapshots/[^/]+(?:/context|/analyses|/candidates|/line-evidence)?|/api/v1/pr-sources/[^/]+/[^/]+/[^/]+/refresh', path):
+    if path == '/api/v1/review-sources' or re.fullmatch(r'/api/v1/pr-snapshots/[^/]+(?:/context|/analyses(?:/[^/]+/export/[^/]+)?|/candidates|/line-evidence)?|/api/v1/pr-sources/[^/]+/[^/]+/[^/]+/refresh', path):
         return True
-    return path.startswith('/api/admin/') or path.startswith('/api/user') or path.startswith('/api/v1/user') or path.startswith('/api/v1/research/') or path.startswith('/api/v1/models/') or path.startswith('/api/v1/model-cards/') or path.startswith('/api/v1/training-tasks') or path.startswith('/api/v1/training-experiments') or path.startswith('/api/v1/experiment-runs') or path in API_PATHS or bool(re.fullmatch(
+    return path.startswith('/api/admin/') or path.startswith('/api/user') or path.startswith('/api/v1/user') or path.startswith('/api/v1/research/') or path.startswith('/api/v1/models/') or path.startswith('/api/v1/model-cards/') or path.startswith('/api/v1/training-tasks') or path.startswith('/api/v1/training-experiments') or path.startswith('/api/v1/experiment-runs') or path.startswith('/api/v1/experiments') or path in API_PATHS or bool(re.fullmatch(
         r'/api/v1/(?:feature-schemas|prediction-batches)/[^/]+'
-        r'|/api/v1/datasets(?:/[^/]+(?:/versions|/split-preview)?)?'
+        r'|/api/v1/predictions/[^/]+/explanation'
+        r'|/api/v1/datasets(?:/versions/[^/]+/quality|/[^/]+(?:/versions|/split-preview)?)?'
         r'|/api/v1/repository-syncs(?:/[^/]+(?:/cancel|/commits(?:/[^/]+)?)?)?'
         r'|/api/v1/repositories(?:/[^/]+(?:/(?:commits(?:/[^/]+(?:/(?:explanation|explanations|explanation-methods|line-evidence))?)?|summary|syncs|updates|refresh|comparison|analyses/[^/]+/dataset(?:/export/[^/]+)?))?)?'
         r'|/api/v1/commits(?:/[^/]+)?', path))

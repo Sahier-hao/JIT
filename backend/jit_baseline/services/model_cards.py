@@ -4,6 +4,8 @@ from __future__ import annotations
 from ..artifacts import PARTITIONS
 from ..benefit_reports import BenefitReportService
 from ..data import BaselineError
+from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
+from ..ml.model_usage import describe_usage
 from ..model_diagnostics import PARTITION_LABELS, DiagnosticReportService
 from ..release_reports import ReleaseReportService
 from ..schemas import resolve
@@ -162,10 +164,9 @@ class ModelCardService:
         try:
             snapshot, payload = self.catalog.load_model(model_id)
         except BaselineError as exc:
-            try:
-                identity = self.catalog.identity(model_id)
-            except BaselineError:
-                raise
+            identity = self.catalog.identity(model_id)
+            if identity.get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
+                return self._trial_card(identity)
             return {
                 "available": False,
                 "reason": str(exc),
@@ -176,7 +177,8 @@ class ModelCardService:
                 "featureSchemaVersion": identity.get("featureSchemaVersion"),
                 "enabled": identity.get("enabled"),
                 "isDefault": identity.get("isDefault"),
-                "limitations": [],
+                "limitations": identity.get('limitations') or [],
+                **describe_usage(identity),
             }
 
         summary = snapshot.summary
@@ -233,8 +235,40 @@ class ModelCardService:
             "limitations": list(summary.get("limitations") or []),
             "benefit": _benefit_projection(self.benefits, manifest["runId"]),
             "release": _release_projection(self.releases, manifest, schema),
-            "compatibility": {
-                "repositoryPredictionSupported": schema.name in (
-                    "openstack-six-v1", "kamei14-git-v1", "kamei14-git-v2")
-            },
+            "compatibility": analysis_compatibility(payload),
+            **describe_usage(payload),
+        }
+
+    def _trial_card(self, model):
+        compatibility = analysis_compatibility(model)
+        available = compatibility['prPredictionSupported']
+        reason = None
+        if available:
+            try:
+                self.catalog.load_pr_trial(model['modelId'])
+            except BaselineError as exc:
+                available = False
+                reason = str(exc)
+                compatibility['prPredictionSupported'] = False
+        else:
+            reason = '模型已停用' if not model['enabled'] else '模型产物未通过校验'
+        return {
+            'available': available,
+            'reason': reason,
+            'modelId': model['modelId'],
+            'name': model['name'],
+            'method': model['method'],
+            'featureSchemaVersion': model['featureSchemaVersion'],
+            'enabled': model['enabled'],
+            'isDefault': model['isDefault'],
+            'runId': model['runId'],
+            'artifactRunId': model['artifactRunId'],
+            'modelSha256': model['sha256'],
+            'input': model['featureSchema']['input'],
+            'languages': model['languages'],
+            'tasks': model['tasks'],
+            'explanationKind': model['explanationKind'],
+            'limitations': model['limitations'],
+            'compatibility': compatibility,
+            **describe_usage(model),
         }

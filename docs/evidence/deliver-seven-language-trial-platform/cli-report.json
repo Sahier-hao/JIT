@@ -1,0 +1,4774 @@
+{
+  "format": "jit-pr-check-v1",
+  "generatedAt": "2026-12-03T15:18:19.563522Z",
+  "repository": {
+    "owner": "pallets",
+    "name": "flask"
+  },
+  "pullRequest": {
+    "number": 5660,
+    "title": "Move parts of the session code to sansio",
+    "url": "https://github.com/pallets/flask/pull/5660"
+  },
+  "baseSha": "6b054f8f3876ff4c31580b014d344c4cf491059d",
+  "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
+  "snapshotId": "8228db62-9e04-5fcd-94dc-53247c2680dd",
+  "analysis": {
+    "syncId": "2d7831be-a282-49db-90ba-f680a4760345",
+    "status": "completed",
+    "datasetVersion": null,
+    "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+    "runId": "46acb133-7fb6-5644-a70d-43bc56fd9889"
+  },
+  "model": {
+    "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+    "runId": "46acb133-7fb6-5644-a70d-43bc56fd9889",
+    "featureSchema": "jitline-git-multilanguage-v1"
+  },
+  "coverage": {
+    "commitsTotal": 1,
+    "commitsScored": 1,
+    "commitsComplete": true,
+    "unscoredCommitIds": [],
+    "filesTotal": 2,
+    "filesComplete": true
+  },
+  "commits": [
+    {
+      "commitId": "028160e49f9d07f0244bcb149f74fd1946950941",
+      "epoch": 1735070824,
+      "risk": 0.32,
+      "addedLines": 225,
+      "deletedLines": 203,
+      "files": 2,
+      "subject": "Move parts of the session code to sansio",
+      "authorName": "pgjones",
+      "repairEvidence": []
+    }
+  ],
+  "candidates": [],
+  "personalDataIncluded": false,
+  "limitations": [
+    "模型分数是提交级估计，不是缺陷概率，也不是行级定位。",
+    "报告只读取已保存分数，不重新推理、不训练、不选择模型。",
+    "后续修复证据来自历史 SZZ，只是参考证据，不是模型生成的修复建议。",
+    "默认不包含个人草稿、笔记或反馈；报告不修改远端 PR，也不构成合并门禁。",
+    "该分析没有静态代码候选位置，候选未生成或不可用。"
+  ],
+  "modelEvidence": {
+    "schema": "pr-model-evidence-v1",
+    "snapshotId": "8228db62-9e04-5fcd-94dc-53247c2680dd",
+    "baseSha": "6b054f8f3876ff4c31580b014d344c4cf491059d",
+    "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
+    "syncId": "2d7831be-a282-49db-90ba-f680a4760345",
+    "model": {
+      "modelId": "63102958-68dd-54d4-9d3a-8e96b86df01d",
+      "method": "jitline-user-v1",
+      "name": "JITLine · 我的训练",
+      "sha256": "9935c928fc8700ccf55fc012e6de40825f9186d57e7f0c91907c9908bfb9b5c4",
+      "releaseState": "trial"
+    },
+    "manifestSha256": "a3768f391fd6496ef2c9d8b13e743e0970f7c2215fabc2298b32d7beb548035f",
+    "explanation": {
+      "aggregation": "sum-positive-token-weights",
+      "backgroundRows": 256,
+      "discretizeContinuous": false,
+      "kind": "lime-token-contribution",
+      "randomStateScope": "commit",
+      "samples": 512,
+      "seed": 42
+    },
+    "inputSchema": "jitline-git-multilanguage-v1",
+    "languages": [
+      "python"
+    ],
+    "headerHint": null,
+    "headerHintState": "no-source-hint",
+    "commits": [
+      {
+        "commitId": "028160e49f9d07f0244bcb149f74fd1946950941",
+        "score": 0.32,
+        "lines": [
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 1,
+            "text": "from __future__ import annotations",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 1,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "__future__",
+                "weight": -1.751119610310752e-25
+              },
+              {
+                "position": 1,
+                "token": "annotations",
+                "weight": -1.731069917333555e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 2,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 2,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 3,
+            "text": "import collections.abc as c",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 3,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "collections",
+                "weight": -6.476027543508085e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 4,
+            "text": "import typing as t",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 4,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "typing",
+                "weight": -1.4487779158649661e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 5,
+            "text": "from abc import ABCMeta",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 5,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 6,
+            "text": "from collections.abc import MutableMapping",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 6,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "collections",
+                "weight": -6.476027543508085e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 7,
+            "text": "from datetime import datetime",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 7,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "datetime",
+                "weight": -5.960229979606647e-25
+              },
+              {
+                "position": 1,
+                "token": "datetime",
+                "weight": -5.960229979606647e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 8,
+            "text": "from datetime import timezone",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 8,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "datetime",
+                "weight": -5.960229979606647e-25
+              },
+              {
+                "position": 1,
+                "token": "timezone",
+                "weight": -2.4539758496619426e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 9,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 9,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 10,
+            "text": "from werkzeug.datastructures import CallbackDict",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 10,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "werkzeug",
+                "weight": -2.8695659578779045e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 11,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 11,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 12,
+            "text": "from .app import App",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 12,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 13,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 13,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 14,
+            "text": "if t.TYPE_CHECKING:  # pragma: no cover",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 14,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "pragma",
+                "weight": -3.183008088336722e-26
+              },
+              {
+                "position": 4,
+                "token": "no",
+                "weight": -3.8082064780781047e-25
+              },
+              {
+                "position": 5,
+                "token": "cover",
+                "weight": -3.105757646708105e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 15,
+            "text": "    import typing_extensions as te",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 15,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "typing_extensions",
+                "weight": -3.468664118270923e-25
+              },
+              {
+                "position": 1,
+                "token": "te",
+                "weight": -4.414383993420613e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 16,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 16,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 17,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 17,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 18,
+            "text": "class SessionMixin(MutableMapping[str, t.Any]):",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 18,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 19,
+            "text": "    \"\"\"Expands a basic dictionary with session attributes.\"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 19,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 20,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 20,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 21,
+            "text": "    @property",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 21,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 22,
+            "text": "    def permanent(self) -> bool:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 22,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 23,
+            "text": "        \"\"\"This reflects the ``'_permanent'`` key in the dict.\"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 23,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 24,
+            "text": "        return self.get(\"_permanent\", False)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 24,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "get",
+                "weight": -4.784803866721498e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 25,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 25,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 26,
+            "text": "    @permanent.setter",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 26,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "setter",
+                "weight": -1.185263283259336e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 27,
+            "text": "    def permanent(self, value: bool) -> None:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 27,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 28,
+            "text": "        self[\"_permanent\"] = bool(value)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 28,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 29,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 29,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 30,
+            "text": "    #: Some implementations can detect whether a session is newly",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 30,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "can",
+                "weight": -2.122733597600197e-25
+              },
+              {
+                "position": 5,
+                "token": "whether",
+                "weight": -2.69639639183673e-25
+              },
+              {
+                "position": 7,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 31,
+            "text": "    #: created, but that is not guaranteed. Use with caution. The mixin",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 31,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "created",
+                "weight": -3.0002859247705635e-25
+              },
+              {
+                "position": 2,
+                "token": "but",
+                "weight": -2.4540632454445807e-25
+              },
+              {
+                "position": 3,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 32,
+            "text": "    # default is hard-coded ``False``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 32,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 33,
+            "text": "    new = False",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 33,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "new",
+                "weight": -2.732064055930709e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 34,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 34,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 35,
+            "text": "    #: Some implementations can detect changes to the session and set",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 35,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "can",
+                "weight": -2.122733597600197e-25
+              },
+              {
+                "position": 6,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 7,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 8,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 36,
+            "text": "    #: this when that happens. The mixin default is hard coded to",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 36,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 2,
+                "token": "when",
+                "weight": -2.881166059587173e-25
+              },
+              {
+                "position": 3,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              },
+              {
+                "position": 4,
+                "token": "happens",
+                "weight": -6.19377131362533e-26
+              },
+              {
+                "position": 7,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 10,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 37,
+            "text": "    #: ``True``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 37,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 38,
+            "text": "    modified = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 38,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 39,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 39,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 40,
+            "text": "    #: Some implementations can detect when session data is read or",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 40,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "can",
+                "weight": -2.122733597600197e-25
+              },
+              {
+                "position": 5,
+                "token": "when",
+                "weight": -2.881166059587173e-25
+              },
+              {
+                "position": 6,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 7,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 41,
+            "text": "    #: written and set this when that happens. The mixin default is hard",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 41,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 3,
+                "token": "when",
+                "weight": -2.881166059587173e-25
+              },
+              {
+                "position": 4,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              },
+              {
+                "position": 5,
+                "token": "happens",
+                "weight": -6.19377131362533e-26
+              },
+              {
+                "position": 8,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 42,
+            "text": "    #: coded to ``True``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 42,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 43,
+            "text": "    accessed = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 43,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 44,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 44,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 45,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 45,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 46,
+            "text": "class SecureCookieSession(CallbackDict[str, t.Any], SessionMixin):",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 46,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 47,
+            "text": "    \"\"\"Base class for sessions based on signed cookies.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 47,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              },
+              {
+                "position": 3,
+                "token": "on",
+                "weight": -2.031704162395893e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 48,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 48,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 49,
+            "text": "    This session backend will set the :attr:`modified` and",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 49,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 3,
+                "token": "will",
+                "weight": -1.906077335401173e-25
+              },
+              {
+                "position": 4,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "attr",
+                "weight": -1.6244434302477887e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 50,
+            "text": "    :attr:`accessed` attributes. It cannot reliably track whether a",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 50,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "attr",
+                "weight": -1.6244434302477887e-25
+              },
+              {
+                "position": 7,
+                "token": "whether",
+                "weight": -2.69639639183673e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 51,
+            "text": "    session is new (vs. empty), so :attr:`new` remains hard coded to",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 51,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 1,
+                "token": "new",
+                "weight": -2.732064055930709e-25
+              },
+              {
+                "position": 3,
+                "token": "empty",
+                "weight": -6.168256280410282e-26
+              },
+              {
+                "position": 4,
+                "token": "so",
+                "weight": -8.723417556526018e-26
+              },
+              {
+                "position": 5,
+                "token": "attr",
+                "weight": -1.6244434302477887e-25
+              },
+              {
+                "position": 7,
+                "token": "remains",
+                "weight": -3.131400954169703e-26
+              },
+              {
+                "position": 10,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 52,
+            "text": "    ``False``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 52,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 53,
+            "text": "    \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 53,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 54,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 54,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 55,
+            "text": "    #: When data is changed, this is set to ``True``. Only the session",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 55,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              },
+              {
+                "position": 3,
+                "token": "changed",
+                "weight": -1.4267694294919368e-25
+              },
+              {
+                "position": 4,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 5,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 8,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 9,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 56,
+            "text": "    #: dictionary itself is tracked; if the session contains mutable",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 56,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "itself",
+                "weight": -4.912707913450466e-25
+              },
+              {
+                "position": 4,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 6,
+                "token": "contains",
+                "weight": -2.0358979447223418e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 57,
+            "text": "    #: data (for example a nested dict) then this must be set to",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 57,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              },
+              {
+                "position": 2,
+                "token": "example",
+                "weight": -2.878168923862367e-26
+              },
+              {
+                "position": 4,
+                "token": "nested",
+                "weight": -3.053278137750099e-26
+              },
+              {
+                "position": 6,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 7,
+                "token": "must",
+                "weight": -1.7187553695865484e-25
+              },
+              {
+                "position": 8,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 9,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 58,
+            "text": "    #: ``True`` manually when modifying that data. The session cookie",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 58,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "manually",
+                "weight": -4.897829795758697e-25
+              },
+              {
+                "position": 3,
+                "token": "when",
+                "weight": -2.881166059587173e-25
+              },
+              {
+                "position": 5,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              },
+              {
+                "position": 6,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              },
+              {
+                "position": 8,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 9,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 59,
+            "text": "    #: will only be written to the response if this is ``True``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 59,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "will",
+                "weight": -1.906077335401173e-25
+              },
+              {
+                "position": 2,
+                "token": "only",
+                "weight": -1.2345275101236891e-24
+              },
+              {
+                "position": 3,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 5,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 7,
+                "token": "response",
+                "weight": -6.096323142787273e-26
+              },
+              {
+                "position": 8,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 60,
+            "text": "    modified = False",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 60,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 61,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 61,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 62,
+            "text": "    #: When data is read or written, this is set to ``True``. Used by",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 62,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              },
+              {
+                "position": 5,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 6,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 9,
+                "token": "by",
+                "weight": -3.06395688627864e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 63,
+            "text": "    # :class:`.SecureCookieSessionInterface` to add a ``Vary: Cookie``",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 63,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 4,
+                "token": "add",
+                "weight": -3.4479424581893225e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 64,
+            "text": "    #: header, which allows caching proxies to cache different pages for",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 64,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "which",
+                "weight": -4.902704809638725e-25
+              },
+              {
+                "position": 6,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 8,
+                "token": "different",
+                "weight": -8.90993535826746e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 65,
+            "text": "    #: different users.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 65,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "different",
+                "weight": -8.90993535826746e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 66,
+            "text": "    accessed = False",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 66,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 67,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 67,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 68,
+            "text": "    def __init__(",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 68,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "__init__",
+                "weight": -3.166153793042546e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 69,
+            "text": "        self,",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 69,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 70,
+            "text": "        initial: c.Mapping[str, t.Any] | c.Iterable[tuple[str, t.Any]] | None = None,",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 70,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 71,
+            "text": "    ) -> None:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 71,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 72,
+            "text": "        def on_update(self: te.Self) -> None:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 72,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "te",
+                "weight": -4.414383993420613e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 73,
+            "text": "            self.modified = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 73,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 74,
+            "text": "            self.accessed = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 74,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 75,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 75,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 76,
+            "text": "        super().__init__(initial, on_update)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 76,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "__init__",
+                "weight": -3.166153793042546e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 77,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 77,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 78,
+            "text": "    def __getitem__(self, key: str) -> t.Any:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 78,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "__getitem__",
+                "weight": -5.95520097694518e-26
+              },
+              {
+                "position": 1,
+                "token": "key",
+                "weight": -3.5949579401077805e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 79,
+            "text": "        self.accessed = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 79,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 80,
+            "text": "        return super().__getitem__(key)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 80,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "__getitem__",
+                "weight": -5.95520097694518e-26
+              },
+              {
+                "position": 1,
+                "token": "key",
+                "weight": -3.5949579401077805e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 81,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 81,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 82,
+            "text": "    def get(self, key: str, default: t.Any = None) -> t.Any:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 82,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "get",
+                "weight": -4.784803866721498e-26
+              },
+              {
+                "position": 1,
+                "token": "key",
+                "weight": -3.5949579401077805e-25
+              },
+              {
+                "position": 2,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 83,
+            "text": "        self.accessed = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 83,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 84,
+            "text": "        return super().get(key, default)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 84,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "get",
+                "weight": -4.784803866721498e-26
+              },
+              {
+                "position": 1,
+                "token": "key",
+                "weight": -3.5949579401077805e-25
+              },
+              {
+                "position": 2,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 85,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 85,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 86,
+            "text": "    def setdefault(self, key: str, default: t.Any = None) -> t.Any:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 86,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "key",
+                "weight": -3.5949579401077805e-25
+              },
+              {
+                "position": 2,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 87,
+            "text": "        self.accessed = True",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 87,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 88,
+            "text": "        return super().setdefault(key, default)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 88,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "key",
+                "weight": -3.5949579401077805e-25
+              },
+              {
+                "position": 2,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 89,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 89,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 90,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 90,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 91,
+            "text": "class NullSession(SecureCookieSession):",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 91,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 92,
+            "text": "    \"\"\"Class used to generate nicer error messages if sessions are not",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 92,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "used",
+                "weight": -2.823869260270637e-25
+              },
+              {
+                "position": 2,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 3,
+                "token": "generate",
+                "weight": -1.1455296630373502e-25
+              },
+              {
+                "position": 5,
+                "token": "error",
+                "weight": -1.210701213852635e-25
+              },
+              {
+                "position": 6,
+                "token": "messages",
+                "weight": -1.9861563088640895e-25
+              },
+              {
+                "position": 7,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              },
+              {
+                "position": 8,
+                "token": "are",
+                "weight": -3.1532192882295867e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 93,
+            "text": "    available.  Will still allow read-only access to the empty session",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 93,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "available",
+                "weight": -1.1478343792103095e-25
+              },
+              {
+                "position": 2,
+                "token": "still",
+                "weight": -3.463967009678015e-25
+              },
+              {
+                "position": 6,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 7,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 8,
+                "token": "empty",
+                "weight": -6.168256280410282e-26
+              },
+              {
+                "position": 9,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 94,
+            "text": "    but fail on setting.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 94,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "but",
+                "weight": -2.4540632454445807e-25
+              },
+              {
+                "position": 1,
+                "token": "fail",
+                "weight": -3.4427595548149626e-25
+              },
+              {
+                "position": 2,
+                "token": "on",
+                "weight": -2.031704162395893e-25
+              },
+              {
+                "position": 3,
+                "token": "setting",
+                "weight": -1.0430987040738113e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 95,
+            "text": "    \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 95,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 96,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 96,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 97,
+            "text": "    def _fail(self, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 97,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 98,
+            "text": "        raise RuntimeError(",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 98,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 99,
+            "text": "            \"The session is unavailable because no secret \"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 99,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 100,
+            "text": "            \"key was set.  Set the secret_key on the \"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 100,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 101,
+            "text": "            \"application to something unique and secret.\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 101,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 102,
+            "text": "        )",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 102,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 103,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 103,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 104,
+            "text": "    __setitem__ = __delitem__ = clear = pop = popitem = update = setdefault = _fail  # type: ignore # noqa: B950",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 104,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 4,
+                "token": "clear",
+                "weight": -3.279854287838226e-26
+              },
+              {
+                "position": 6,
+                "token": "pop",
+                "weight": -8.066286701094011e-26
+              },
+              {
+                "position": 10,
+                "token": "update",
+                "weight": -1.5359223416504203e-25
+              },
+              {
+                "position": 16,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              },
+              {
+                "position": 18,
+                "token": "noqa",
+                "weight": -2.2719228690042336e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 105,
+            "text": "    del _fail",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 105,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 106,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 106,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 107,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 107,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 108,
+            "text": "class SessionInterface(metaclass=ABCMeta):  # noqa: B024",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 108,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "noqa",
+                "weight": -2.2719228690042336e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 109,
+            "text": "    \"\"\"This is a SansIO abstract base class used by Flask and Quart to",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 109,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 4,
+                "token": "base",
+                "weight": -1.4534910718990856e-25
+              },
+              {
+                "position": 5,
+                "token": "used",
+                "weight": -2.823869260270637e-25
+              },
+              {
+                "position": 6,
+                "token": "by",
+                "weight": -3.06395688627864e-25
+              },
+              {
+                "position": 9,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 110,
+            "text": "    then define thebasic interface to implement in order to replace",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 110,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 3,
+                "token": "interface",
+                "weight": -1.4245697752398352e-24
+              },
+              {
+                "position": 4,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 6,
+                "token": "order",
+                "weight": -9.84584292062437e-25
+              },
+              {
+                "position": 7,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 8,
+                "token": "replace",
+                "weight": -9.822337181985569e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 111,
+            "text": "    the default session interface of the frameworks.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 111,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 1,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 2,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 3,
+                "token": "interface",
+                "weight": -1.4245697752398352e-24
+              },
+              {
+                "position": 4,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 112,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 112,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 113,
+            "text": "    .. versionadded:: 3.2.0",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 113,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "versionadded",
+                "weight": -3.39716604642463e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 114,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 114,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 115,
+            "text": "    \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 115,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 116,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 116,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 117,
+            "text": "    #: :meth:`make_null_session` will look here for the class that should",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 117,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "meth",
+                "weight": -2.42991758165936e-25
+              },
+              {
+                "position": 3,
+                "token": "will",
+                "weight": -1.906077335401173e-25
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 7,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              },
+              {
+                "position": 8,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 118,
+            "text": "    #: be created when a null session is requested.  Likewise the",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 118,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 2,
+                "token": "created",
+                "weight": -3.0002859247705635e-25
+              },
+              {
+                "position": 3,
+                "token": "when",
+                "weight": -2.881166059587173e-25
+              },
+              {
+                "position": 6,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 9,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 119,
+            "text": "    #: :meth:`is_null_session` method will perform a typecheck against",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 119,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "meth",
+                "weight": -2.42991758165936e-25
+              },
+              {
+                "position": 3,
+                "token": "method",
+                "weight": -9.950152891629099e-26
+              },
+              {
+                "position": 4,
+                "token": "will",
+                "weight": -1.906077335401173e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 120,
+            "text": "    #: this type.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 120,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 121,
+            "text": "    null_session_class = NullSession",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 121,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 122,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 122,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 123,
+            "text": "    #: A flag that indicates if the session interface is pickle based.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 123,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "flag",
+                "weight": -1.4003695605035854e-25
+              },
+              {
+                "position": 3,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 6,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 7,
+                "token": "interface",
+                "weight": -1.4245697752398352e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 124,
+            "text": "    #: This can be used by Flask extensions to make a decision in regards",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 124,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "can",
+                "weight": -2.122733597600197e-25
+              },
+              {
+                "position": 3,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 4,
+                "token": "used",
+                "weight": -2.823869260270637e-25
+              },
+              {
+                "position": 5,
+                "token": "by",
+                "weight": -3.06395688627864e-25
+              },
+              {
+                "position": 7,
+                "token": "extensions",
+                "weight": -2.8894445926651757e-26
+              },
+              {
+                "position": 8,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 9,
+                "token": "make",
+                "weight": -4.906337432175199e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 125,
+            "text": "    #: to how to deal with the session object.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 125,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 2,
+                "token": "how",
+                "weight": -3.043487337450742e-26
+              },
+              {
+                "position": 3,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 4,
+                "token": "deal",
+                "weight": -2.473981605645971e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 6,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 126,
+            "text": "    #:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 126,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 127,
+            "text": "    #: .. versionadded:: 0.10",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 127,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "versionadded",
+                "weight": -3.39716604642463e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 128,
+            "text": "    pickle_based = False",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 128,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 129,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 129,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 130,
+            "text": "    def is_null_session(self, obj: object) -> bool:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 130,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "is_null_session",
+                "weight": -6.952205569414545e-25
+              },
+              {
+                "position": 1,
+                "token": "obj",
+                "weight": -6.128330424059839e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 131,
+            "text": "        \"\"\"Checks if a given object is a null session.  Null sessions are",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 131,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "given",
+                "weight": -1.2882222193334287e-25
+              },
+              {
+                "position": 5,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 7,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              },
+              {
+                "position": 8,
+                "token": "are",
+                "weight": -3.1532192882295867e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 132,
+            "text": "        not asked to be saved.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 132,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 2,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 133,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 133,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 134,
+            "text": "        This checks if the object is an instance of :attr:`null_session_class`",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 134,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 3,
+                "token": "an",
+                "weight": -1.0880618844366933e-25
+              },
+              {
+                "position": 4,
+                "token": "instance",
+                "weight": -2.3623846098681324e-26
+              },
+              {
+                "position": 5,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 6,
+                "token": "attr",
+                "weight": -1.6244434302477887e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 135,
+            "text": "        by default.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 135,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "by",
+                "weight": -3.06395688627864e-25
+              },
+              {
+                "position": 1,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 136,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 136,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 137,
+            "text": "        return isinstance(obj, self.null_session_class)",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 137,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "obj",
+                "weight": -6.128330424059839e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 138,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 138,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 139,
+            "text": "    def get_cookie_name(self, app: App) -> str:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 139,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 140,
+            "text": "        \"\"\"The name of the session cookie. Uses``app.config[\"SESSION_COOKIE_NAME\"]``.\"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 140,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 141,
+            "text": "        return app.config[\"SESSION_COOKIE_NAME\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 141,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 142,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 142,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 143,
+            "text": "    def get_cookie_domain(self, app: App) -> str | None:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 143,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 144,
+            "text": "        \"\"\"The value of the ``Domain`` parameter on the session cookie. If not set,",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 144,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 2,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 3,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "parameter",
+                "weight": -2.4448955415557437e-25
+              },
+              {
+                "position": 6,
+                "token": "on",
+                "weight": -2.031704162395893e-25
+              },
+              {
+                "position": 7,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 8,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 9,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 145,
+            "text": "        browsers will only send the cookie to the exact domain it was set from.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 145,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "will",
+                "weight": -1.906077335401173e-25
+              },
+              {
+                "position": 2,
+                "token": "only",
+                "weight": -1.2345275101236891e-24
+              },
+              {
+                "position": 3,
+                "token": "send",
+                "weight": -2.8088718328496718e-25
+              },
+              {
+                "position": 4,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 6,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 7,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 8,
+                "token": "exact",
+                "weight": -3.460239667420656e-25
+              },
+              {
+                "position": 9,
+                "token": "domain",
+                "weight": -1.2654460669998306e-25
+              },
+              {
+                "position": 10,
+                "token": "it",
+                "weight": -2.7849897153323912e-25
+              },
+              {
+                "position": 11,
+                "token": "was",
+                "weight": -4.923725793590808e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 146,
+            "text": "        Otherwise, they will send it to any subdomain of the given value as well.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 146,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "will",
+                "weight": -1.906077335401173e-25
+              },
+              {
+                "position": 3,
+                "token": "send",
+                "weight": -2.8088718328496718e-25
+              },
+              {
+                "position": 4,
+                "token": "it",
+                "weight": -2.7849897153323912e-25
+              },
+              {
+                "position": 5,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 6,
+                "token": "subdomain",
+                "weight": -3.511624180341384e-26
+              },
+              {
+                "position": 7,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 8,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 9,
+                "token": "given",
+                "weight": -1.2882222193334287e-25
+              },
+              {
+                "position": 10,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 11,
+                "token": "well",
+                "weight": -1.2804356271428133e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 147,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 147,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 148,
+            "text": "        Uses the :data:`SESSION_COOKIE_DOMAIN` config.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 148,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              },
+              {
+                "position": 4,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 149,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 149,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 150,
+            "text": "        .. versionchanged:: 2.3",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 150,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "versionchanged",
+                "weight": -1.4029205049408648e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 151,
+            "text": "            Not set by default, does not fall back to ``SERVER_NAME``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 151,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "by",
+                "weight": -3.06395688627864e-25
+              },
+              {
+                "position": 2,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 3,
+                "token": "does",
+                "weight": -2.8384308744887878e-25
+              },
+              {
+                "position": 4,
+                "token": "fall",
+                "weight": -3.4559508487103277e-25
+              },
+              {
+                "position": 5,
+                "token": "back",
+                "weight": -6.942397130825999e-25
+              },
+              {
+                "position": 6,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 152,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 152,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 153,
+            "text": "        return app.config[\"SESSION_COOKIE_DOMAIN\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 153,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 154,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 154,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 155,
+            "text": "    def get_cookie_path(self, app: App) -> str:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 155,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 156,
+            "text": "        \"\"\"Returns the path for which the cookie should be valid.  The",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 156,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "path",
+                "weight": -1.3682471920520304e-26
+              },
+              {
+                "position": 3,
+                "token": "which",
+                "weight": -4.902704809638725e-25
+              },
+              {
+                "position": 4,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 6,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              },
+              {
+                "position": 7,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 157,
+            "text": "        default implementation uses the value from the ``SESSION_COOKIE_PATH``",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 157,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 2,
+                "token": "uses",
+                "weight": -3.4326021298027665e-25
+              },
+              {
+                "position": 3,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 4,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 158,
+            "text": "        config var if it's set, and falls back to ``APPLICATION_ROOT`` or",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 158,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "back",
+                "weight": -6.942397130825999e-25
+              },
+              {
+                "position": 5,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 159,
+            "text": "        uses ``/`` if it's ``None``.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 159,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "uses",
+                "weight": -3.4326021298027665e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 160,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 160,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 161,
+            "text": "        return app.config[\"SESSION_COOKIE_PATH\"] or app.config[\"APPLICATION_ROOT\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 161,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 162,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 162,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 163,
+            "text": "    def get_cookie_httponly(self, app: App) -> bool:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 163,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "get_cookie_httponly",
+                "weight": -4.929831114444682e-25
+              },
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 164,
+            "text": "        \"\"\"Returns True if the session cookie should be httponly.  This",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 164,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 3,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 4,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              },
+              {
+                "position": 5,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 6,
+                "token": "httponly",
+                "weight": -1.6125680834775564e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 165,
+            "text": "        currently just returns the value of the ``SESSION_COOKIE_HTTPONLY``",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 165,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "currently",
+                "weight": -1.4767715564633733e-24
+              },
+              {
+                "position": 2,
+                "token": "returns",
+                "weight": -1.571135606628839e-24
+              },
+              {
+                "position": 3,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 4,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 5,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 166,
+            "text": "        config var.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 166,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 167,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 167,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 168,
+            "text": "        return app.config[\"SESSION_COOKIE_HTTPONLY\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 168,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 169,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 169,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 170,
+            "text": "    def get_cookie_secure(self, app: App) -> bool:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 170,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 171,
+            "text": "        \"\"\"Returns True if the cookie should be secure.  This currently",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 171,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 3,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              },
+              {
+                "position": 4,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 5,
+                "token": "secure",
+                "weight": -2.435842755982618e-25
+              },
+              {
+                "position": 7,
+                "token": "currently",
+                "weight": -1.4767715564633733e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 172,
+            "text": "        just returns the value of the ``SESSION_COOKIE_SECURE`` setting.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 172,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "returns",
+                "weight": -1.571135606628839e-24
+              },
+              {
+                "position": 2,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 3,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 4,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 7,
+                "token": "setting",
+                "weight": -1.0430987040738113e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 173,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 173,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 174,
+            "text": "        return app.config[\"SESSION_COOKIE_SECURE\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 174,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 175,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 175,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 176,
+            "text": "    def get_cookie_samesite(self, app: App) -> str | None:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 176,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 177,
+            "text": "        \"\"\"Return ``'Strict'`` or ``'Lax'`` if the cookie should use the",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 177,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 3,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 4,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              },
+              {
+                "position": 5,
+                "token": "use",
+                "weight": -5.624829689982119e-26
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 178,
+            "text": "        ``SameSite`` attribute. This currently just returns the value of",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 178,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "attribute",
+                "weight": -7.77621233549823e-26
+              },
+              {
+                "position": 3,
+                "token": "currently",
+                "weight": -1.4767715564633733e-24
+              },
+              {
+                "position": 5,
+                "token": "returns",
+                "weight": -1.571135606628839e-24
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 7,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 8,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 179,
+            "text": "        the :data:`SESSION_COOKIE_SAMESITE` setting.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 179,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 1,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              },
+              {
+                "position": 3,
+                "token": "setting",
+                "weight": -1.0430987040738113e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 180,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 180,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 181,
+            "text": "        return app.config[\"SESSION_COOKIE_SAMESITE\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 181,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 182,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 182,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 183,
+            "text": "    def get_cookie_partitioned(self, app: App) -> bool:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 183,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 184,
+            "text": "        \"\"\"Returns True if the cookie should be partitioned. By default, uses",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 184,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 3,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              },
+              {
+                "position": 4,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 7,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 8,
+                "token": "uses",
+                "weight": -3.4326021298027665e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 185,
+            "text": "        the value of :data:`SESSION_COOKIE_PARTITIONED`.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 185,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 1,
+                "token": "value",
+                "weight": -3.5803131165644865e-25
+              },
+              {
+                "position": 2,
+                "token": "of",
+                "weight": -3.6822668148196875e-25
+              },
+              {
+                "position": 3,
+                "token": "data",
+                "weight": -4.259291277784824e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 186,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 186,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 187,
+            "text": "        .. versionadded:: 3.1",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 187,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "versionadded",
+                "weight": -3.39716604642463e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 188,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 188,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 189,
+            "text": "        return app.config[\"SESSION_COOKIE_PARTITIONED\"]  # type: ignore[no-any-return]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 189,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 1,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 4,
+                "token": "ignore",
+                "weight": -8.192696153021403e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 190,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 190,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 191,
+            "text": "    def get_expiration_time(self, app: App, session: SessionMixin) -> datetime | None:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 191,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 3,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 6,
+                "token": "datetime",
+                "weight": -5.960229979606647e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 192,
+            "text": "        \"\"\"A helper method that returns an expiration date for the session",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 192,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "method",
+                "weight": -9.950152891629099e-26
+              },
+              {
+                "position": 3,
+                "token": "that",
+                "weight": -5.106897598460901e-25
+              },
+              {
+                "position": 4,
+                "token": "returns",
+                "weight": -1.571135606628839e-24
+              },
+              {
+                "position": 5,
+                "token": "an",
+                "weight": -1.0880618844366933e-25
+              },
+              {
+                "position": 8,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 9,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 193,
+            "text": "        or ``None`` if the session is linked to the browser session.  The",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 193,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 4,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 6,
+                "token": "browser",
+                "weight": -4.916362307354803e-25
+              },
+              {
+                "position": 7,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 194,
+            "text": "        default implementation returns now + the permanent session",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 194,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 2,
+                "token": "returns",
+                "weight": -1.571135606628839e-24
+              },
+              {
+                "position": 3,
+                "token": "now",
+                "weight": -2.4369748087359324e-25
+              },
+              {
+                "position": 5,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 7,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 195,
+            "text": "        lifetime configured on the application.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 195,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "configured",
+                "weight": -4.908764138764521e-25
+              },
+              {
+                "position": 2,
+                "token": "on",
+                "weight": -2.031704162395893e-25
+              },
+              {
+                "position": 3,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 4,
+                "token": "application",
+                "weight": -9.62642892326627e-26
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 196,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 196,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 197,
+            "text": "        if session.permanent:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 197,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 198,
+            "text": "            return datetime.now(timezone.utc) + app.permanent_session_lifetime",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 198,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "datetime",
+                "weight": -5.960229979606647e-25
+              },
+              {
+                "position": 1,
+                "token": "now",
+                "weight": -2.4369748087359324e-25
+              },
+              {
+                "position": 2,
+                "token": "timezone",
+                "weight": -2.4539758496619426e-25
+              },
+              {
+                "position": 3,
+                "token": "utc",
+                "weight": -1.636875154969071e-25
+              },
+              {
+                "position": 5,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 6,
+                "token": "permanent_session_lifetime",
+                "weight": -2.459776495830531e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 199,
+            "text": "        return None",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 199,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 200,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 200,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 201,
+            "text": "    def should_set_cookie(self, app: App, session: SessionMixin) -> bool:",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 201,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 3,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 202,
+            "text": "        \"\"\"Used by session backends to determine if a ``Set-Cookie`` header",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 202,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "by",
+                "weight": -3.06395688627864e-25
+              },
+              {
+                "position": 2,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 4,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 203,
+            "text": "        should be set for this session cookie for this response. If the session",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 203,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "should",
+                "weight": -1.1316539084175169e-24
+              },
+              {
+                "position": 1,
+                "token": "be",
+                "weight": -2.8214091076949534e-25
+              },
+              {
+                "position": 2,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 3,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 4,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 5,
+                "token": "this",
+                "weight": -6.173745956816171e-25
+              },
+              {
+                "position": 6,
+                "token": "response",
+                "weight": -6.096323142787273e-26
+              },
+              {
+                "position": 8,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 9,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 204,
+            "text": "        has been modified, the cookie is set. If the session is permanent and",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 204,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "has",
+                "weight": -4.895420972941823e-25
+              },
+              {
+                "position": 3,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 4,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 7,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 205,
+            "text": "        the ``SESSION_REFRESH_EACH_REQUEST`` config is true, the cookie is",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 205,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 2,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              },
+              {
+                "position": 3,
+                "token": "true",
+                "weight": -9.45196779231745e-26
+              },
+              {
+                "position": 4,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "cookie",
+                "weight": -1.0455991626070199e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 206,
+            "text": "        always set.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 206,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "always",
+                "weight": -1.9608833448488216e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 207,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 207,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 208,
+            "text": "        This check is usually skipped if the session was deleted.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 208,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "usually",
+                "weight": -2.435970648146637e-25
+              },
+              {
+                "position": 3,
+                "token": "skipped",
+                "weight": -4.9221811600288e-25
+              },
+              {
+                "position": 4,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 5,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 6,
+                "token": "was",
+                "weight": -4.923725793590808e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 209,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 209,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 210,
+            "text": "        .. versionadded:: 0.11",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 210,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "versionadded",
+                "weight": -3.39716604642463e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 211,
+            "text": "        \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 211,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 212,
+            "text": "",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 212,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 213,
+            "text": "        return session.modified or (",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 213,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 214,
+            "text": "            session.permanent and app.config[\"SESSION_REFRESH_EACH_REQUEST\"]",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 214,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 2,
+                "token": "app",
+                "weight": -4.7659857057894875e-25
+              },
+              {
+                "position": 3,
+                "token": "config",
+                "weight": -1.9068095035872677e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sansio/sessions.py",
+            "side": "head",
+            "line": 215,
+            "text": "        )",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 215,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 10,
+            "text": "from .sansio.sessions import NullSession as NullSession",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 10,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 11,
+            "text": "from .sansio.sessions import SecureCookieSession as SecureCookieSession",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 11,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 12,
+            "text": "from .sansio.sessions import SessionInterface as SansioSessionInterface",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 12,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 13,
+            "text": "from .sansio.sessions import SessionMixin as SessionMixin",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 13,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "sessions",
+                "weight": -3.445331959749951e-24
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 21,
+            "text": "class SessionInterface(SansioSessionInterface):",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 21,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 22,
+            "text": "    \"\"\"The basic interface you have to implement in order to replace",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 22,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 2,
+                "token": "interface",
+                "weight": -1.4245697752398352e-24
+              },
+              {
+                "position": 3,
+                "token": "you",
+                "weight": -1.0450333098922143e-24
+              },
+              {
+                "position": 4,
+                "token": "have",
+                "weight": -4.270618118165317e-25
+              },
+              {
+                "position": 5,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 7,
+                "token": "order",
+                "weight": -9.84584292062437e-25
+              },
+              {
+                "position": 8,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 9,
+                "token": "replace",
+                "weight": -9.822337181985569e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 23,
+            "text": "    the default session interface. The only methods you have to",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 23,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 0,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              },
+              {
+                "position": 1,
+                "token": "default",
+                "weight": -6.585222130996159e-25
+              },
+              {
+                "position": 2,
+                "token": "session",
+                "weight": -5.4826946687999896e-24
+              },
+              {
+                "position": 3,
+                "token": "interface",
+                "weight": -1.4245697752398352e-24
+              },
+              {
+                "position": 5,
+                "token": "only",
+                "weight": -1.2345275101236891e-24
+              },
+              {
+                "position": 6,
+                "token": "methods",
+                "weight": -3.242030031574238e-26
+              },
+              {
+                "position": 7,
+                "token": "you",
+                "weight": -1.0450333098922143e-24
+              },
+              {
+                "position": 8,
+                "token": "have",
+                "weight": -4.270618118165317e-25
+              },
+              {
+                "position": 9,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 24,
+            "text": "    implement are :meth:`open_session` and :meth:`save_session`, the",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 24,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "are",
+                "weight": -3.1532192882295867e-25
+              },
+              {
+                "position": 2,
+                "token": "meth",
+                "weight": -2.42991758165936e-25
+              },
+              {
+                "position": 4,
+                "token": "meth",
+                "weight": -2.42991758165936e-25
+              },
+              {
+                "position": 6,
+                "token": "the",
+                "weight": -5.449240503979758e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 25,
+            "text": "    others have useful defaults which you don't need to change.",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 25,
+            "score": 0,
+            "tokens": [
+              {
+                "position": 1,
+                "token": "have",
+                "weight": -4.270618118165317e-25
+              },
+              {
+                "position": 3,
+                "token": "defaults",
+                "weight": -6.309884398339152e-26
+              },
+              {
+                "position": 4,
+                "token": "which",
+                "weight": -4.902704809638725e-25
+              },
+              {
+                "position": 5,
+                "token": "you",
+                "weight": -1.0450333098922143e-24
+              },
+              {
+                "position": 7,
+                "token": "need",
+                "weight": -3.490751495624201e-25
+              },
+              {
+                "position": 8,
+                "token": "to",
+                "weight": -4.683655650717379e-25
+              },
+              {
+                "position": 9,
+                "token": "change",
+                "weight": -4.921570941575904e-25
+              }
+            ]
+          },
+          {
+            "path": "src/flask/sessions.py",
+            "side": "head",
+            "line": 56,
+            "text": "    \"\"\"",
+            "revision": "028160e49f9d07f0244bcb149f74fd1946950941",
+            "headLine": 56,
+            "score": null,
+            "tokens": [],
+            "reason": "no-token-contribution"
+          }
+        ],
+        "coverage": {
+          "candidates": 225,
+          "covered": 128
+        },
+        "parent": "6b054f8f3876ff4c31580b014d344c4cf491059d",
+        "skippedFiles": []
+      }
+    ],
+    "skippedCommits": []
+  },
+  "contentSha256": "3d842d4b83abbf9779aaf707bbf52e2c8de0d523b21e4ff928cc595daba75f96"
+}

@@ -1,0 +1,15 @@
+{
+  "runId": "8433429c-5a0c-478e-a523-c9006f31eaad",
+  "networkEntries": 37,
+  "datasetVersion": "model-evaluation-labeled-2020-09-13_2022-03-20",
+  "legacyDatasetVersion": "model-evaluation-legacy-2020-09-13_2022-03-20",
+  "experimentId": "a2fab65d-d680-4006-8353-a9b839bca0fc",
+  "taskId": "8610049a-55cc-447a-b51f-5ffb195fd090",
+  "modelId": "5995f262-ee7c-431a-a8c3-fb6ee00b6310",
+  "predictionBatchId": "63945020-68fc-4501-b7bc-0bd65316dc53",
+  "legacyPredictionBatchId": "a49e556d-a74e-4036-a5c7-7e6e1a2ab2ed",
+  "splitPreset": "temporal-custom-65-20-15",
+  "splitMemberSha256": "116024aba6381239f398f41701951b053d3d73a9dfe81c534a4415c48c254240",
+  "evaluationMode": "formal-training-test",
+  "predictionMode": "exploratory-saved-batch"
+}

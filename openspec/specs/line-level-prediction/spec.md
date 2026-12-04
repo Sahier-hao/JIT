@@ -206,21 +206,120 @@
 
 ### Requirement: LLP-09 PR 文件的行级研究排序
 
-PR 文件视图 SHALL 对当前固定快照中真实新增/修改的 JavaScript/TypeScript 行提供只读研究排序；候选 MUST 来自完整 diff 的新侧行，MUST NOT 把删除行、整份源码或未覆盖语言凑入。排序只使用新增行文本与结构特征，MUST NOT 为生成排序实时读取完整文件。每条 MUST 显示行号、代码和 0–1 研究排序分，并固定标注“研究排序，不是缺陷概率”；点击只定位到该行，MUST NOT 创建或修改个人草稿、提交级分数、默认模型或合并状态。模型不可用、diff 不完整、候选超过上限或无新增行时 MUST 显示原因，MUST NOT 用其他模型或提交级分数替代。
+PR 文件视图 SHALL 对当前冻结行级模型声明覆盖的语言，在当前固定快照的真实新增/修改行上提供只读研究排序；候选 MUST 来自完整 diff 的新侧行，MUST NOT 把删除行、整份源码或未覆盖语言凑入。排序只使用新增行文本与结构特征，MUST NOT 为生成排序实时读取完整文件。每条 MUST 显示路径、目标侧 Git 行号、代码和 0–1 研究排序分，并固定标注“研究排序，不是缺陷概率”；点击只定位到该行，MUST NOT 创建或修改个人草稿、提交级分数、默认模型或合并状态。页面 MUST 展示所用模型标识、方法、产物校验值、语言覆盖和候选来源。模型不可用、diff 不完整、候选超过上限、语言未覆盖或没有新增行时 MUST 显示原因，MUST NOT 用其他模型或提交级分数替代。
 
 #### Scenario: 显示当前文件新增行排序
 
-- **WHEN** 用户打开一个含 JavaScript/TypeScript 改动的固定 PR 文件并选择「行级排序」
+- **WHEN** 用户打开一个语言被冻结行级模型覆盖、且含新增/修改行的固定 PR 文件并选择「行级排序」
 - **THEN** 只显示该文件真实新增/修改行，按研究模型排序分降序排列
 - **AND** 固定说明研究排序不是缺陷概率
+- **AND** 页面显示模型名称、方法、版本或产物哈希、语言覆盖与候选来源
 
 #### Scenario: 点击定位
 
 - **WHEN** 用户点击一条行级排序结果中的「在代码中定位」
-- **THEN** 代码区定位到该目标行
+- **THEN** 代码区定位到该目标侧 Git 行号
 - **AND** 不创建或修改个人草稿、提交级分数和合并状态
 
 #### Scenario: 不支持或不完整
 
-- **WHEN** 文件语言不在模型覆盖范围、diff 不完整、候选超过上限或没有新增行
+- **WHEN** 文件语言不在当前行级模型覆盖范围、diff 不完整、候选超过上限或没有新增行
 - **THEN** 显示具体原因，不把整份源码或其他分数当作行级结果
+
+### Requirement: LLP-10 多语言完整候选定位评估
+
+行级评价 SHALL 支持声明覆盖的语言，并在每个语言上使用固定 revision 的真实完整候选、成熟 SZZ 证据和真实 Git 行号。报告 MUST 分语言、仓库和候选覆盖列出 Recall@1/5/10、MRR、首个正例行、行预算召回、随机与文件顺序基线；不满足最少含正例提交或候选门槛时 MUST 标为探索性。
+
+#### Scenario: 单语言评估
+
+- **WHEN** 某语言的候选和标签达到冻结门槛
+- **THEN** 在该语言的完整候选上报告行级指标和基线
+
+#### Scenario: 候选不可覆盖
+
+- **WHEN** 正例无法映射到新侧候选
+- **THEN** 记录不可覆盖数并从共同可评分范围排除，不伪造行
+
+#### Scenario: 样本不足
+
+- **WHEN** 某语言含正例提交或候选不足
+- **THEN** 保留探索结果，不宣称定位收益
+
+### Requirement: LLP-08 行级指标来源与候选身份
+
+行级报告 SHALL 为每组指标记录 `lineMetricsSource`、`methodOutput`、候选身份和覆盖范围。方法自身输出 MUST 使用 `lineMetricsSource=method-output`；结构、关键词、文件顺序和随机基线 MUST 使用 `lineMetricsSource=candidate-heuristic-baselines` 且 `methodOutput=false`。作者表索引结果 MUST 使用独立字段并保留 `gitLine=null` 与原因；MUST NOT 与真实 Git 新侧行号候选合并成同一排行榜。
+
+#### Scenario: 通用启发式
+
+- **WHEN** 报告展示结构、关键词、文件顺序或随机打分
+- **THEN** 每组指标标明来源为候选启发式基线且不是方法输出
+
+#### Scenario: 作者表索引
+
+- **WHEN** 作者数据只提供文件与表内行索引
+- **THEN** 结果保留表索引身份和 `gitLine=null` 原因，不声明真实 Git 行定位
+
+#### Scenario: 混合来源比较
+
+- **WHEN** 两个行级结果的候选身份或来源不同
+- **THEN** 报告声明不可直接排名，并分别给出共同可评分范围与完整覆盖
+
+### Requirement: LLP-11 行级模型身份与按语言选择
+
+系统 SHALL 为请求的固定对象按文件语言选择已冻结的行级研究模型，并在响应中绑定模型业务标识、方法、版本、产物 `artifactSha256`、声明语言、训练/留出摘要和限制。模型选择 MUST 由固定映射和产物声明共同决定；未覆盖语言 MUST 返回明确不可用状态，MUST NOT 回退其他语言模型、提交级模型、默认模型或历史缓存。模型文件缺失、结构无效或哈希不匹配 MUST 返回 `model-unavailable`，不生成行级排序。行级模型 MUST NOT 写入模型目录库或改变项目默认模型。
+
+#### Scenario: Java 文件选择 Java 模型
+
+- **WHEN** 固定 PR 文件路径解析为 Java，且 Java 行级模型产物校验通过
+- **THEN** 响应绑定该 Java 模型标识、方法、版本和产物哈希，并只对该文件 patch 新侧行打分
+
+#### Scenario: 语言未覆盖
+
+- **WHEN** 文件语言没有对应的冻结模型，或产物声明的语言不包含该语言
+- **THEN** 返回 `unsupported-language` 且候选行列表为空，不借用另一语言模型
+
+#### Scenario: 产物损坏
+
+- **WHEN** 模型文件缺失、结构无效或 `artifactSha256` 不匹配
+- **THEN** 返回 `model-unavailable`，不生成排序，也不回退目录库模型或提交级分数
+
+### Requirement: LLP-12 方法特定依据与展示边界
+
+行级证据 SHALL 以 `attribution.kind` 标明依据类型：`log-odds`、`token`、`attention`、`line-score` 或 `none`，并给出可读标签、单位和是否可用。`log-odds` MUST 提供截距、原始 logit、前 3 个绝对贡献最大特征和其余贡献合计，使截距加全部贡献等于原始 logit；`token` MUST 提供词元和贡献，MUST NOT 把词元贡献加总为缺陷概率；`attention` MUST 标为注意力，不称因果归因；只有逐行分的方法 MUST 标为 `line-score` 并明确解释不可用；没有方法输出时 MUST 标为 `none`。页面 MUST 展示实际来源，MUST NOT 用排序分、其他方法贡献或静态规则补充缺失依据。
+
+#### Scenario: 线性 log-odds 依据
+
+- **WHEN** 响应包含 `attribution.kind=log-odds`
+- **THEN** 页面显示前 3 个行内特征贡献、截距和其余贡献合计
+- **AND** 固定说明“行级特征贡献，不是缺陷原因”
+
+#### Scenario: 只有排序
+
+- **WHEN** 方法只提供逐行排序分或没有可核对依据
+- **THEN** 页面显示排序分并明确标注解释不可用
+- **AND** 不渲染空贡献表，也不借用其他模型贡献
+
+#### Scenario: 注意力依据
+
+- **WHEN** 响应包含 `attribution.kind=attention`
+- **THEN** 页面把权重标为注意力，不称因果解释或缺陷原因
+
+### Requirement: Java PR 上的 JITLine 试用推理
+
+系统 SHALL 为可用的 JITLine Java 试用模型从已固定的提交与父链生成输入。服务 SHALL 保存实际模型标识、权重与解释配置的摘要、提交分、改动行分和词元贡献。输入、产物或历史不完整时 SHALL 返回原因。
+
+#### Scenario: 新提交没有缺陷标签
+- **WHEN** 审查者为兼容 Java PR 运行已开放的 JITLine 模型
+- **THEN** 提交评分和 LIME 排序可基于真实改动生成，结果以试用身份展示
+
+#### Scenario: 权重停用后重开
+- **WHEN** 已完成运行的模型停用后审查者重开原运行
+- **THEN** 系统返回该运行已保存的模型身份及证据
+
+### Requirement: 真实模型行级输出单位
+
+系统 SHALL 按当次模型的真实解释类型显示行输出，并记录候选输入的覆盖或截断。
+
+#### Scenario: 阅读不同方法的结果
+- **WHEN** 审查者阅读 JIT-Fine、JIT-Smart 或 DeepJIT 消息模型的历史运行
+- **THEN** 系统分别呈现注意力、行分类分或只有提交分的输入范围，并可读回相同固定模型身份

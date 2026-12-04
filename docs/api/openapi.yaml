@@ -8,11 +8,27 @@ tags:
 - name: 现有历史回放
 - name: 目标共享产品
 paths:
+  /api/v1/capabilities/multilanguage:
+    get:
+      operationId: getMultilanguageCapabilities
+      summary: 七语言只读能力与证据摘要
+      description: 返回脱敏的固定输入、提交/行级能力、覆盖、研究状态和限制；不返回本机路径、原始候选或私有仓库信息，不提供可选模型。
+      security: []
+      tags: [目标共享产品]
+      responses:
+        '200':
+          description: 七语言研究能力摘要
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MultilanguageCapabilities'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/project-events:
     get:
       operationId: listProjectEvents
       summary: 跨项目的持久站内事件
-      description: 只返回公开来源与任务事实；已读、笔记和个人结论仍由当前浏览器保存。
+      description: 只返回公开来源与任务事实；已读、笔记和个人结论仍由当前浏览器保存。 模型相关提醒及分页计数按当前账户可见范围返回。
       security: []
       tags: [目标共享产品]
       parameters:
@@ -30,6 +46,7 @@ paths:
     - $ref: '#/components/parameters/ProjectRepositoryId'
     get:
       operationId: listRepositoryEvents
+      description: 模型相关提醒及分页计数按当前账户可见范围返回。
       summary: 当前项目的持久站内事件
       security: []
       tags: [目标共享产品]
@@ -53,7 +70,7 @@ paths:
     get:
       operationId: listRepositoryPullRequests
       summary: 读取项目已缓存的公开 PR 清单
-      description: GET 不访问远端、不补建设置。checkedAt 是该页成功缓存时间；未缓存或不支持的项目诚实返回空页，不将缺页解释为 PR 已关闭。
+      description: GET 不访问远端、不补建设置。checkedAt 是该页成功缓存时间；未缓存或不支持的项目诚实返回空页，不将缺页解释为 PR 已关闭。 分析状态及其分数仅含当前账户可见的模型。
       security: []
       tags: [目标共享产品]
       responses:
@@ -97,7 +114,7 @@ paths:
     post:
       operationId: refreshRepositoryPullRequests
       summary: 显式刷新项目公开 PR 清单的一页
-      description: 服务端校验基项目与公开 GitHub 身份。远端失败返回保留的缓存及 errorCode，不将缓存失败伪装成新鲜完整清单；非 GitHub 返回 supported=false。
+      description: 服务端校验基项目与公开 GitHub 身份。远端失败返回保留的缓存及 errorCode，不将缓存失败伪装成新鲜完整清单；非 GitHub 返回 supported=false。 分析状态及其分数仅含当前账户可见的模型。
       security: []
       tags: [目标共享产品]
       responses:
@@ -131,6 +148,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PRBatchAnalyze'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/RepositoryUnknown'
         '409':
@@ -147,7 +166,7 @@ paths:
     get:
       operationId: getLatestRepositoryPullRequestBatch
       summary: 读取项目最近一次批量分析批次
-      description: 未发起过批次时返回 null。批次只保存固定模型、逐条快照与任务引用，不复制分数；逐条 effectiveStatus 同时读取实际任务状态。
+      description: 未发起过批次时返回 null。批次只保存固定模型、逐条快照与任务引用，不复制分数；逐条 effectiveStatus 同时读取实际任务状态。 优先返回当前账户可见的最近批次，没有可见批次时返回 null。
       security: []
       tags: [目标共享产品]
       responses:
@@ -185,6 +204,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PRBatchAnalyze'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -218,6 +239,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PRBatchAnalyze'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -247,6 +270,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PRBatchAnalyze'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -267,7 +292,7 @@ paths:
     post:
       operationId: analyzeRepositoryPullRequest
       summary: 为单个项目 PR 读取固定快照并创建模型分析
-      description: 返回该快照的模型任务与已有分数；同一快照同一模型已有完成结果时复用，不重复执行；显式选择不同兼容模型可重新分析并保留旧结果。旧任务与新任务的来源边界按 PRAnalyses 说明。
+      description: 返回该快照的模型任务与已有分数；同一快照同一模型已有完成结果时复用。显式选择不同兼容模型可重新分析并保留旧结果。未指定模型的重试绑定该快照最近一次失败、取消或中断任务的模型，没有可重试任务时返回 409。响应中的任务和分数按当前账户过滤。
       security: []
       tags: [目标共享产品]
       requestBody:
@@ -283,8 +308,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PRAnalyses'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          $ref: '#/components/responses/ProjectConflict'
         '422':
           $ref: '#/components/responses/InputInvalid'
         '503':
@@ -300,6 +329,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PRTracking'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/RepositoryUnknown'
         '503':
@@ -319,6 +350,8 @@ paths:
       responses:
         '200':
           $ref: '#/components/responses/PRTracking'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/RepositoryUnknown'
         '409':
@@ -343,6 +376,8 @@ paths:
       responses:
         '202':
           $ref: '#/components/responses/PRTracking'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/RepositoryUnknown'
         '503':
@@ -386,6 +421,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ProjectTrendCreate'
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           $ref: '#/components/responses/ProjectTrend'
         '404':
@@ -409,6 +446,8 @@ paths:
       security: []
       tags: [目标共享产品]
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           $ref: '#/components/responses/ProjectTrend'
         '404':
@@ -445,6 +484,8 @@ paths:
         schema:
           $ref: '#/components/schemas/ProjectTrendDate'
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           description: 固定来源的风险排序分页
           headers:
@@ -596,6 +637,11 @@ paths:
       x-auth-status: implemented
       x-access-policy: member-or-admin
       responses:
+        '200':
+          description: 相同来源任务已重试时返回已有子任务，不重复创建。
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DatasetBuildTaskView'}
         '202':
           description: 已创建带 parentTaskId 的新任务。
           content:
@@ -864,7 +910,7 @@ paths:
     get:
       operationId: getPRLineEvidence
       summary: 读取固定 PR 快照真实新增行的行级研究证据
-      description: 只使用已保存的完整 patch、固定 head SHA 与完整文件内容；patch 不完整、语言不支持或源码不可用时返回结构化状态，不读取当前远端或工作树。
+      description: 指定 syncId 时读取该固定快照已保存的模型行级证据，并校验模型可见性。未指定时返回既有行级研究预览。
       security: []
       x-implementation-status: implemented
       parameters:
@@ -886,15 +932,82 @@ paths:
           type: string
           enum: [head]
           default: head
+      - name: syncId
+        in: query
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: commitId
+        in: query
+        schema:
+          type: string
       responses:
         '200':
           description: 行级研究证据或明确不可用状态
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/LineReviewEvidence'
+                oneOf:
+                - $ref: '#/components/schemas/LineReviewEvidence'
+                - $ref: '#/components/schemas/PRModelEvidence'
+        '403':
+          description: 当前用户无权读取此模型的运行记录
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}:
+    get:
+      operationId: exportPRAnalysis
+      summary: 下载固定 PR 分析包或 VS Code 报告
+      description: 只读取指定成功分析的保存结果，遵循当前模型共享权限。附件不包含个人审查草稿。
+      security: []
+      tags:
+      - 目标共享产品
+      parameters:
+      - name: snapshotId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: kind
+        in: path
+        required: true
+        schema:
+          type: string
+          enum: [bundle, report]
+      responses:
+        '200':
+          description: JSON 附件
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
+        '404':
+          description: 固定快照或分析不存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: 分析未成功完成或身份不匹配
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
         '422':
           $ref: '#/components/responses/InputInvalid'
         '503':
@@ -903,7 +1016,7 @@ paths:
     get:
       operationId: getPRModelClues
       summary: 读取该固定版本的模型任务与已覆盖提交分数
-      description: 只读保存结果；不加载模型。只有成功任务的实际 HEAD 等于快照目标才返回分数，缺失条目不计为低风险。
+      description: 只读保存结果；不加载模型。只有成功任务的实际 HEAD 等于快照目标才返回分数，缺失条目不计为低风险。 活动任务和历史结果均遵循当前账户的模型权限。
       security: []
       tags:
       - 目标共享产品
@@ -951,7 +1064,7 @@ paths:
     post:
       operationId: createPRModelClues
       summary: 主动创建绑定 PR HEAD 的现成模型分析
-      description: 指定真实兼容模型或在任务创建时绑定管理员默认模型。原任务复用、失败恢复及模型准入沿用分析服务；不生成 PR 整体缺陷概率，不接收个人记录。
+      description: 新分析使用显式指定的兼容模型或绑定当时的管理员默认模型。未指定模型的重试绑定该快照最近一次失败、取消或中断任务的模型，没有可重试任务时返回 409。响应遵循当前账户的模型权限。
       security: []
       tags:
       - 目标共享产品
@@ -962,6 +1075,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PRAnalyses'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '422':
           $ref: '#/components/responses/InputInvalid'
         '503':
@@ -1143,6 +1258,8 @@ paths:
                 $ref: '#/components/schemas/CommitDetail'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '401':
           description: Administrator session required; no maintenance data is returned.
       description: 未知提交或未知版本返回 404，不返回空对象。
@@ -1330,7 +1447,7 @@ paths:
       - US-02
       - US-03
       - US-23
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '201':
           description: 候选成功响应，尚未实现
@@ -1373,7 +1490,7 @@ paths:
       x-user-stories:
       - US-02
       - US-03
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1456,7 +1573,7 @@ paths:
       - US-05
       - US-06
       - US-07
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '202':
           description: 候选成功响应，尚未实现
@@ -1489,7 +1606,7 @@ paths:
       - US-06
       - US-07
       - US-23
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1551,6 +1668,8 @@ paths:
                 $ref: '#/components/schemas/EvaluationEvidenceEntry'
         '401':
           $ref: '#/components/responses/AdminRequired'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -1805,7 +1924,7 @@ paths:
       x-api-id: API-10
       x-user-stories:
       - US-16
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1815,6 +1934,8 @@ paths:
                 $ref: '#/components/schemas/Explanation'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '409':
           $ref: '#/components/responses/ContextMismatch'
         '401':
@@ -1889,7 +2010,7 @@ paths:
       x-user-stories:
       - US-09
       - US-24
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '201':
           description: 候选成功响应，尚未实现
@@ -1935,7 +2056,7 @@ paths:
       x-api-id: API-13
       x-user-stories:
       - US-20
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1945,6 +2066,8 @@ paths:
                 $ref: '#/components/schemas/Comparison'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '409':
           $ref: '#/components/responses/ContextMismatch'
       x-auth-status: proposed
@@ -1970,7 +2093,7 @@ paths:
       x-api-id: API-14
       x-user-stories:
       - US-21
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -1980,6 +2103,8 @@ paths:
                 $ref: '#/components/schemas/Trend'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
         '409':
           $ref: '#/components/responses/RunNotReady'
       x-auth-status: proposed
@@ -2010,7 +2135,7 @@ paths:
       x-api-id: API-15
       x-user-stories:
       - US-22
-      x-implementation-status: planned
+      x-implementation-status: implemented
       responses:
         '200':
           description: 候选成功响应，尚未实现
@@ -2522,6 +2647,12 @@ paths:
               type: object
               additionalProperties: false
       responses:
+        '200':
+          description: 相同来源任务已重试时返回已有子任务，不重复创建。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingTaskView'
         '202':
           description: 已创建带 parentTaskId 的新排队任务。
           content:
@@ -2576,14 +2707,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositorySyncView'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '422':
           $ref: '#/components/responses/InputInvalid'
         '502':
           $ref: '#/components/responses/RepositoryUnavailable'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
-      description: 只接受公开 HTTP(S) 地址；file、ssh、git 等协议与内网主机返回 422 INPUT_INVALID。`strategy` 三选一，缺省 `auto`（按数据量给建议）。接口立即返回作业视图，进度靠轮询
-        `GET /api/v1/repository-syncs/{syncId}`。
+      description: 只接受公开 HTTP(S) 地址；file、ssh、git 等协议与内网主机返回 422 INPUT_INVALID。`strategy` 缺省为 `auto`。显式选择或从全局默认解析出的模型均先校验当前账户的权限。接口立即返回作业视图，进度靠轮询 `GET /api/v1/repository-syncs/{syncId}`。
       security: []
     get:
       operationId: listRepositorySyncs
@@ -2623,7 +2755,7 @@ paths:
           $ref: '#/components/responses/InputInvalid'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
-      description: limit 越界返回 422，不静默截断。列表不含提交级数据。
+      description: limit 越界返回 422，不静默截断。列表不含提交级数据。 PR 来源的任务及分页计数遵循当前账户的模型权限。
       security: []
   /api/v1/repository-syncs/{syncId}:
     get:
@@ -2650,6 +2782,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositorySyncView'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -2682,6 +2816,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositorySyncView'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -2734,6 +2870,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositorySyncCommitPage'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -2773,6 +2911,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositorySyncCommit'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -3000,6 +3140,8 @@ paths:
         schema:
           $ref: '#/components/schemas/Uuid'
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '409':
           description: REPOSITORY_ANALYSIS_UNAVAILABLE，指定分析尚未成功完成
           content:
@@ -3088,6 +3230,8 @@ paths:
           - time
           default: risk
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '409':
           description: REPOSITORY_ANALYSIS_UNAVAILABLE，指定分析尚未成功完成
           content:
@@ -3140,6 +3284,8 @@ paths:
           type: string
           minLength: 1
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '409':
           description: REPOSITORY_ANALYSIS_UNAVAILABLE，指定分析尚未成功完成
           content:
@@ -3196,6 +3342,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LineReviewEvidence'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -3241,6 +3389,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositoryExplanation'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -3256,6 +3406,8 @@ paths:
       x-implementation-status: implemented
       security: []
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           description: 已保存的成功解释，或可重试的生成失败状态。
           content:
@@ -3296,6 +3448,8 @@ paths:
       x-implementation-status: implemented
       security: []
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '200':
           description: 已保存解释列表，按注册方法顺序稳定排序。
           content:
@@ -3342,6 +3496,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RepositoryExplanationMethods'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -3389,6 +3545,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnalysisComparison'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
@@ -3423,6 +3581,8 @@ paths:
         schema:
           $ref: '#/components/schemas/Uuid'
       responses:
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '409':
           description: REPOSITORY_ANALYSIS_UNAVAILABLE，指定分析尚未成功完成
           content:
@@ -3605,6 +3765,7 @@ paths:
     get:
       operationId: getPublicModelCard
       summary: 读取普通用户可访问的只读模型卡
+      description: 已登录用户只能读取本人或管理员开放的模型卡。匿名访问沿用无归属模型的读取规则。
       tags: [目标共享产品]
       x-implementation-status: implemented
       x-auth-status: implemented
@@ -3618,11 +3779,13 @@ paths:
           $ref: '#/components/schemas/Uuid'
       responses:
         '200':
-          description: 模型身份、数据规模、三档诊断、限制和审查收益；不可用时给出原因。
+          description: 模型身份、分析兼容性与限制。研究试用模型提供输入、语言和输出声明，数值模型提供数据规模、分区诊断和审查收益。
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ModelCard'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -4029,6 +4192,98 @@ paths:
           $ref: '#/components/responses/NotFound'
 components:
   schemas:
+    MultilanguageId:
+      type: string
+      enum: [java, javascript, typescript, python, c, cpp, go]
+    MultilanguageProtocol:
+      type: object
+      additionalProperties: false
+      required: [splitPreset, minimumTestPositives, minimumCommitsWithPositives,
+                 minimumCandidateLines, minimumRepositoriesForGeneralization,
+                 releaseStatus, evidence]
+      properties:
+        splitPreset: {type: string, minLength: 1}
+        minimumTestPositives: {type: integer, minimum: 1}
+        minimumCommitsWithPositives: {type: integer, minimum: 1}
+        minimumCandidateLines: {type: integer, minimum: 1}
+        minimumRepositoriesForGeneralization: {type: integer, minimum: 1}
+        releaseStatus: {const: not-release-qualified}
+        evidence: {type: string, minLength: 1}
+    MultilanguageLanguageCapability:
+      type: object
+      additionalProperties: false
+      required: [id, label, repository, records, positives, testMembers, testPositives,
+                 commitAveragePrecision, commitRocAuc, candidateLines, candidatePositives,
+                 commitsWithCandidatesPositive, status, reason]
+      properties:
+        id: {$ref: '#/components/schemas/MultilanguageId'}
+        label: {type: string, minLength: 1}
+        repository: {type: string, minLength: 1}
+        records: {type: integer, minimum: 0}
+        positives: {type: integer, minimum: 0}
+        testMembers: {type: integer, minimum: 0}
+        testPositives: {type: integer, minimum: 0}
+        commitAveragePrecision:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        commitRocAuc:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        candidateLines: {type: integer, minimum: 0}
+        candidatePositives: {type: integer, minimum: 0}
+        commitsWithCandidatesPositive: {type: integer, minimum: 0}
+        status:
+          type: string
+          enum: [exploratory, single-repository-research, insufficient]
+        reason: {type: string, minLength: 1}
+    MultilanguageMethodCapability:
+      type: object
+      additionalProperties: false
+      required: [id, label, commitLanguages, lineLanguages, status, reason, trainingInput, workspaceAccess]
+      properties:
+        id: {type: string, enum: [kamei, deepjit, jitline, jitfine, jitsmart]}
+        label: {type: string, minLength: 1}
+        commitLanguages:
+          type: array
+          items: {$ref: '#/components/schemas/MultilanguageId'}
+        lineLanguages:
+          type: array
+          items: {$ref: '#/components/schemas/MultilanguageId'}
+        status:
+          type: string
+          enum: [research-baseline, author-input-only, research-preview]
+        reason: {type: string, minLength: 1}
+        trainingInput: {type: string, minLength: 1}
+        workspaceAccess: {type: string, minLength: 1}
+    MultilanguageCapabilities:
+      type: object
+      additionalProperties: false
+      required: [schema, generatedAt, protocol, modelSelection, selectableModels,
+                 languages, methods, boundaries]
+      properties:
+        schema: {const: multilanguage-jit-capabilities-v1}
+        generatedAt: {type: string, minLength: 1}
+        protocol: {$ref: '#/components/schemas/MultilanguageProtocol'}
+        modelSelection: {const: not-available}
+        selectableModels:
+          type: array
+          maxItems: 0
+          items: {type: string}
+        languages:
+          type: array
+          minItems: 7
+          maxItems: 7
+          items: {$ref: '#/components/schemas/MultilanguageLanguageCapability'}
+        methods:
+          type: array
+          minItems: 5
+          maxItems: 5
+          items: {$ref: '#/components/schemas/MultilanguageMethodCapability'}
+        boundaries:
+          type: array
+          items: {type: string, minLength: 1}
     TrainingThresholdSelection:
       type: object
       required: [strategy]
@@ -5181,6 +5436,215 @@ components:
           type: number
         otherContribution:
           type: number
+    LineEvidenceModel:
+      type: object
+      additionalProperties: false
+      required: [id, name, shortName, method, version, languages, status, evidence, artifactSha256, generatedAt, training, holdout, metrics, localization, limitations]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        shortName:
+          type: string
+        method:
+          type: string
+        version:
+          type: string
+        languages:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        evidence:
+          type: [string, 'null']
+        artifactSha256:
+          type: [string, 'null']
+          pattern: ^[a-f0-9]{64}$
+        generatedAt:
+          type: [string, 'null']
+        training:
+          type: object
+          additionalProperties: false
+          required: [repos, commits, samples, positives]
+          properties:
+            repos:
+              type: array
+              items:
+                type: string
+            commits:
+              type: [integer, 'null']
+            samples:
+              type: [integer, 'null']
+            positives:
+              type: [integer, 'null']
+        holdout:
+          type: object
+          additionalProperties: false
+          required: [repo, repos, commits, samples, positives, kind]
+          properties:
+            repo:
+              type: [string, 'null']
+            repos:
+              type: array
+              items:
+                type: string
+            commits:
+              type: [integer, 'null']
+            samples:
+              type: [integer, 'null']
+            positives:
+              type: [integer, 'null']
+            kind:
+              type: [string, 'null']
+        metrics:
+          type: object
+          additionalProperties: false
+          required: [rocAuc, prAuc, brier, randomPrAuc]
+          properties:
+            rocAuc:
+              type: [number, 'null']
+            prAuc:
+              type: [number, 'null']
+            brier:
+              type: [number, 'null']
+            randomPrAuc:
+              type: [number, 'null']
+        localization:
+          type: object
+          additionalProperties: false
+          required: [proxy, top5, recallAt20PercentLines]
+          properties:
+            proxy:
+              type: boolean
+            top5:
+              type: [number, 'null']
+            recallAt20PercentLines:
+              type: [number, 'null']
+        limitations:
+          type: array
+          items:
+            type: string
+    LineAttribution:
+      type: object
+      additionalProperties: false
+      required: [kind, label, unit, available]
+      properties:
+        kind:
+          type: string
+          enum: [log-odds, token, attention, line-score, none]
+        label:
+          type: string
+        unit:
+          type: [string, 'null']
+        available:
+          type: boolean
+    PRModelEvidence:
+      type: object
+      required: [schema, snapshotId, syncId, baseSha, headSha, path, model, explanation, manifestSha256, inputSchema, commits, skippedCommits]
+      properties:
+        schema:
+          const: pr-model-evidence-v1
+        snapshotId:
+          $ref: '#/components/schemas/Uuid'
+        syncId:
+          $ref: '#/components/schemas/Uuid'
+        baseSha:
+          type: string
+        headSha:
+          type: string
+        path:
+          type: string
+        inputSchema:
+          type: string
+        manifestSha256:
+          $ref: '#/components/schemas/Hash'
+        model:
+          type: object
+          required: [modelId, method, name, sha256, releaseState]
+          properties:
+            modelId:
+              $ref: '#/components/schemas/Uuid'
+            method:
+              type: string
+            name:
+              type: string
+            sha256:
+              $ref: '#/components/schemas/Hash'
+            releaseState:
+              const: trial
+        explanation:
+          type: object
+          required: [kind]
+          properties:
+            kind:
+              enum: [lime-token-contribution, cls-attention, line-classifier-score, commit-message]
+            seed:
+              type: integer
+            samples:
+              type: integer
+            backgroundRows:
+              type: integer
+            aggregation:
+              type: string
+        commits:
+          type: array
+          items:
+            type: object
+            required: [commitId, score, lines, skippedFiles]
+            properties:
+              commitId:
+                type: string
+              score:
+                type: number
+              lines:
+                type: array
+                items:
+                  type: object
+                  required: [path, side, line, text, revision, headLine, score, tokens]
+                  properties:
+                    path:
+                      type: string
+                    side:
+                      enum: [base, head]
+                    line:
+                      type: integer
+                      minimum: 1
+                    text:
+                      type: string
+                    revision:
+                      type: string
+                    headLine:
+                      type: [integer, 'null']
+                    headPath:
+                      type: string
+                    mappingReason:
+                      enum: [rewritten, absent-from-snapshot]
+                    score:
+                      type: [number, 'null']
+                    reason:
+                      type: [string, 'null']
+                    tokens:
+                      type: array
+                      items:
+                        type: object
+                        required: [position, token, weight]
+                        properties:
+                          position:
+                            type: integer
+                          token:
+                            type: string
+                          weight:
+                            type: number
+              skippedFiles:
+                type: array
+                items:
+                  type: object
+        skippedCommits:
+          type: array
+          items:
+            type: object
     LineReviewEvidence:
       type: object
       additionalProperties: false
@@ -5204,6 +5668,8 @@ components:
       - intercept
       - lines
       - caveats
+      - model
+      - attribution
       properties:
         schema:
           type: string
@@ -5241,11 +5707,11 @@ components:
           enum: [head]
         language:
           type: [string, 'null']
-          enum: [javascript, typescript, null]
+          enum: [javascript, typescript, java, null]
         coverage:
           type: object
           additionalProperties: false
-          required: [patchComplete, status, addedLines, eligibleLines, skippedBlank, textSource, usesFullFile]
+          required: [patchComplete, status, addedLines, eligibleLines, skippedBlank, textSource, usesFullFile, gitLines, supportedLanguages]
           properties:
             patchComplete:
               type: boolean
@@ -5266,6 +5732,13 @@ components:
             usesFullFile:
               type: boolean
               enum: [false]
+            gitLines:
+              type: boolean
+              enum: [true]
+            supportedLanguages:
+              type: array
+              items:
+                type: string
         explanationMethod:
           type: string
           enum: [linear-logodds-line-v1]
@@ -5287,6 +5760,12 @@ components:
           type: array
           items:
             type: string
+        model:
+          oneOf:
+          - $ref: '#/components/schemas/LineEvidenceModel'
+          - type: 'null'
+        attribution:
+          $ref: '#/components/schemas/LineAttribution'
     PRBatchAnalyzeRequest:
       type: object
       additionalProperties: false
@@ -5541,6 +6020,8 @@ components:
                 type: array
                 items:
                   type: string
+              hasModelEvidence:
+                type: boolean
                 description: 历史关联尚未冻结的来源或模型上下文限制；不能把旧HEAD结果宣称为具备新任务的完整绑定证明。
               coverageComplete:
                 type: boolean
@@ -5738,13 +6219,49 @@ components:
                 type: boolean
               repositoryPredictionSupported:
                 type: boolean
+              prPredictionSupported:
+                type: boolean
               mine:
                 type: boolean
               shared:
                 type: boolean
-            required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, mine, shared]
+              usage:
+                $ref: '#/components/schemas/ModelUsage'
+              interface:
+                $ref: '#/components/schemas/ModelInterface'
+            required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, mine, shared, usage, interface]
             additionalProperties: false
       required: [models]
+      additionalProperties: false
+    ModelUsage:
+      type: object
+      properties:
+        kind:
+          enum: [trainable, import-only, admin-preinstalled]
+        label:
+          type: string
+        trainable:
+          type: boolean
+        reason:
+          type: [string, 'null']
+      required: [kind, label, trainable, reason]
+      additionalProperties: false
+    ModelInterface:
+      type: object
+      properties:
+        input:
+          type: [string, 'null']
+        languages:
+          type: [array, 'null']
+          items:
+            $ref: '#/components/schemas/MultilanguageId'
+        tasks:
+          type: array
+          items:
+            type: string
+        explanationKind:
+          type: [string, 'null']
+      required: [input, languages, tasks, explanationKind]
       additionalProperties: false
     ModelRegistration:
       type: object
@@ -8620,6 +9137,14 @@ components:
       - artifacts
       - limitations
       additionalProperties: false
+    PRTrialInputSchema:
+      type: object
+      required: [version, jsonPredictionSupported, input]
+      properties:
+        version: {type: string}
+        jsonPredictionSupported: {const: false}
+        input: {enum: [commit-message, pinned-git-commit]}
+      additionalProperties: false
     ModelInfo:
       type: object
       properties:
@@ -8665,7 +9190,13 @@ components:
           type: string
           minLength: 1
         featureSchema:
-          $ref: '#/components/schemas/FeatureSchema'
+          oneOf:
+          - $ref: '#/components/schemas/FeatureSchema'
+          - $ref: '#/components/schemas/PRTrialInputSchema'
+        releaseState: {const: trial}
+        explanationKind: {type: string}
+        languages: {type: array, items: {type: string}}
+        tasks: {type: array, items: {type: string}}
         jsonPredictionSupported:
           type: boolean
         trainingEnvironment:
@@ -8817,6 +9348,24 @@ components:
           type: object
         compatibility:
           type: object
+          properties:
+            repositoryPredictionSupported: {type: boolean}
+            prPredictionSupported: {type: boolean}
+        input:
+          type: string
+          enum: [commit-message, pinned-git-commit]
+        languages:
+          type: array
+          items: {$ref: '#/components/schemas/MultilanguageId'}
+        tasks:
+          type: array
+          items: {type: string}
+        explanationKind:
+          type: string
+        usage:
+          $ref: '#/components/schemas/ModelUsage'
+        interface:
+          $ref: '#/components/schemas/ModelInterface'
       required:
       - available
       - reason
@@ -8827,6 +9376,8 @@ components:
       - enabled
       - isDefault
       - limitations
+      - usage
+      - interface
       additionalProperties: false
     ModelReleaseResponse:
       type: object
@@ -8894,7 +9445,16 @@ components:
           type: string
           minLength: 1
         featureSchema:
-          $ref: '#/components/schemas/FeatureSchema'
+          oneOf:
+          - $ref: '#/components/schemas/FeatureSchema'
+          - $ref: '#/components/schemas/PRTrialInputSchema'
+        releaseState: {const: trial}
+        explanationKind: {type: string}
+        languages: {type: array, items: {type: string}}
+        tasks: {type: array, items: {type: string}}
+        explanation: {type: object}
+        manifestSha256:
+          $ref: '#/components/schemas/Hash'
         jsonPredictionSupported:
           type: boolean
         trainingEnvironment:
@@ -8936,7 +9496,7 @@ components:
         artifactKey: {type: string, minLength: 1}
         metrics: {type: object}
         trainingSeconds: {type: [number, 'null'], minimum: 0}
-        threshold: {type: number}
+        threshold: {type: [number, 'null']}
         metricSet: {type: [string, 'null']}
         split: {type: object}
         source: {type: object}
@@ -11068,8 +11628,17 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/ProjectTrendView'
+    PRModelForbidden:
+      description: MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+      headers:
+        X-Request-Id:
+          $ref: '#/components/headers/ProjectRequestId'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SharedError'
     ProjectConflict:
-      description: TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
+      description: TREND_SOURCE_CONFLICT、TREND_SOURCE_UNAVAILABLE、MODEL_DISABLED、DEFAULT_MODEL_REQUIRED、TASK_NOT_RETRYABLE 或 CONFLICT_ACTIVE_SYNC；原有固定结果不被替换。
       headers:
         X-Request-Id:
           $ref: '#/components/headers/ProjectRequestId'

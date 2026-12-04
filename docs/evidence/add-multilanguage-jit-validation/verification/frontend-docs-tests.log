@@ -1,0 +1,47 @@
+
+
+> jit-review-workbench@0.0.0 check:docs
+
+> vitest run src/features/docs src/components/shared/Markdown.test.tsx
+
+
+
+
+
+ RUN  v5.1.1 <repo>/frontend
+
+
+
+ ✓ src/components/shared/Markdown.test.tsx (2 tests) 340ms
+
+   ✓ renders document headings, internal navigation, external targets and scrollable tables 311ms
+
+ ✓ src/features/docs/docsContent.test.ts (8 tests) 13ms
+
+ ✓ src/features/docs/pages/DocsPage.test.tsx (6 tests) 1582ms
+
+   ✓ shows the first-review path, four groups and anonymous search 431ms
+
+   ✓ supports arrow navigation, Enter and Escape in search 439ms
+
+
+
+ Test Files  3 passed (3)
+
+      Tests  16 passed (16)
+
+   Start at  02:28:33
+
+   Duration  60.55s (environment 56%, import 26%, setup 14%, tests 2%, transform 1%)
+
+
+
+Environment  jsdom was created 3 times · 67.44s total, 56% of tracked time
+
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+
+
+JSON report written to <repo>/docs/evidence/_run/unit-results.json

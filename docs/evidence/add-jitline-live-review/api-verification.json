@@ -1,0 +1,75 @@
+{
+  "pr": "https://github.com/apache/commons-lang/pull/1892",
+  "snapshotId": "194578a2-8301-5602-87ed-a6f48ef4f152",
+  "baseSha": "1880038ce9bf866663d602870d59eb98ed15dab9",
+  "headSha": "9909a120c3fd8414f58c326c38e6c6bd384356bd",
+  "syncId": "1a6678ff-917a-4685-93e5-a5bde438b4a7",
+  "model": {
+    "modelId": "c42dbe8e-b0a7-5004-85cf-871880ce275e",
+    "method": "jitline-java-trial-v1",
+    "name": "JITLine · Java 试用",
+    "sha256": "b24ffbddf0f560be64c66676638c9635c187c45d24e2297ed8787935cd9194af",
+    "releaseState": "trial"
+  },
+  "manifestSha256": "d351e43f730a2fecb42a77f3500afcd7528e1b89e39d00092395a2625d25b704",
+  "scores": [
+    {
+      "commitId": "4639a959443d74e9d8f797595280d5dfb124394c",
+      "risk": 0.36333333333333334,
+      "files": [
+        "src/main/java/org/apache/commons/lang3/SerializationUtils.java"
+      ],
+      "addedLines": 96,
+      "deletedLines": 2,
+      "fileCount": 1
+    }
+  ],
+  "file": "src/main/java/org/apache/commons/lang3/SerializationUtils.java",
+  "verifiedLine": {
+    "path": "src/main/java/org/apache/commons/lang3/SerializationUtils.java",
+    "side": "head",
+    "line": 247,
+    "text": "    public static <T> T deserialize(final byte[] objectData, final ClassLoader classLoader) {",
+    "revision": "4639a959443d74e9d8f797595280d5dfb124394c",
+    "headLine": 247,
+    "score": 0.00012779544183871955,
+    "tokens": [
+      {
+        "position": 0,
+        "token": "public",
+        "weight": 4.185448568821551e-05
+      },
+      {
+        "position": 1,
+        "token": "static",
+        "weight": -6.0596051572231126e-05
+      },
+      {
+        "position": 4,
+        "token": "deserialize",
+        "weight": -9.20116778262808e-05
+      },
+      {
+        "position": 5,
+        "token": "final",
+        "weight": 2.6279656190804368e-05
+      },
+      {
+        "position": 6,
+        "token": "byte",
+        "weight": 3.3381643768895306e-05
+      },
+      {
+        "position": 8,
+        "token": "final",
+        "weight": 2.6279656190804368e-05
+      }
+    ]
+  },
+  "fileMappedLines": 96,
+  "firstRunSeconds": 201.14,
+  "restoredReopenSeconds": 0.048,
+  "deniedUnsharedModel": true,
+  "reusedSync": true,
+  "reopenedAfterDisableAndRestore": true
+}

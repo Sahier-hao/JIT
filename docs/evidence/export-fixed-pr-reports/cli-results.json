@@ -1,0 +1,14 @@
+{
+  "classic": {
+    "matchesWebExceptGeneratedAtAndDigest": true,
+    "digestRecomputed": true,
+    "jsonExit": 0,
+    "markdownExit": 0
+  },
+  "research": {
+    "matchesWebExceptGeneratedAtAndDigest": true,
+    "digestRecomputed": true,
+    "jsonExit": 0,
+    "markdownExit": 0
+  }
+}

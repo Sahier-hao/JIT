@@ -24,7 +24,9 @@
       "authorProtocolTraining": false,
       "lineSupported": false,
       "productRegistered": false,
-      "blocker": "Full 25-epoch training not rerun; author weights + test inference complete."
+      "blocker": "OpenStack code column is the placeholder string \"added _ code removed _ code\"; author weights consume commit messages only. Full 25-epoch training not rerun.",
+      "messageOnly": true,
+      "codeLevelAuthorProtocol": false
     },
     "jitline": {
       "materials": true,

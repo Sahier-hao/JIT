@@ -10,6 +10,7 @@ export interface DatasetBuildTask {
   since: string | null
   until: string | null
   commitLimit: number
+  withText: boolean
   status: DatasetBuildStatus
   stage: string
   error: { code: string; message: string } | null
@@ -47,6 +48,7 @@ export function parseDatasetBuild(raw: unknown, repositoryId?: string): DatasetB
     since: textOrNull(value.since),
     until: textOrNull(value.until),
     commitLimit: countOrNull(value.commitLimit) ?? 0,
+    withText: value.withText === true,
     status: status as DatasetBuildStatus,
     stage: text(value.stage),
     error: error ? { code: text(error.code), message: text(error.message) } : null,
@@ -64,7 +66,7 @@ export function parseDatasetBuild(raw: unknown, repositoryId?: string): DatasetB
   }
 }
 
-export async function createDatasetBuild(repositoryId: string, body: { branch?: string; since?: string; until?: string }) {
+export async function createDatasetBuild(repositoryId: string, body: { branch?: string; since?: string; until?: string; withText?: boolean }) {
   const id = encodeURIComponent(repositoryId)
   return parseDatasetBuild(await apiRequest({
     path: `/api/v1/repositories/${id}/dataset-builds`,
@@ -79,6 +81,7 @@ export async function createUserDatasetBuild(body: {
   since?: string
   until?: string
   commitLimit?: number
+  withText?: boolean
 }) {
   return parseDatasetBuild(await apiRequest({
     path: '/api/v1/user/dataset-builds', method: 'POST', body,

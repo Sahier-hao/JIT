@@ -145,7 +145,7 @@ export function TrainingCreateDialog({ open, onOpenChange, initialDatasetVersion
     setInitialNote('')
     if (!open || !schema) return
     const controller = new AbortController()
-    trainingMethods(schema, controller.signal).then(value => {
+    trainingMethods(schema, controller.signal, version).then(value => {
       if (controller.signal.aborted) return
       const usable = value.methods.filter(item => item.supportedSchema)
       setMethods(usable)
@@ -160,7 +160,7 @@ export function TrainingCreateDialog({ open, onOpenChange, initialDatasetVersion
       if (!controller.signal.aborted) reportFailure(failure, '训练方法读取失败')
     })
     return () => controller.abort()
-  }, [open, schema, initialMethod, onLoginRequired])
+  }, [open, schema, version, initialMethod, onLoginRequired])
 
   useEffect(() => {
     setPreview(null)

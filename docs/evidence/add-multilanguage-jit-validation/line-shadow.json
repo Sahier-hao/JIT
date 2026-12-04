@@ -1,0 +1,440 @@
+{
+  "generatedAt": "2026-11-26",
+  "inputs": [
+    {
+      "comparison": {
+        "betterOnEveryMetric": false,
+        "byMetric": {
+          "meanLinesToFirstPositive": {
+            "baselines": {
+              "file-order": 5.3816793893129775,
+              "random-42": 4.4793893129771,
+              "random-43": 4.6091603053435115,
+              "random-44": 4.314503816793893
+            },
+            "betterThanAll": false,
+            "model": 4.416793893129771
+          },
+          "mrr": {
+            "baselines": {
+              "file-order": 0.5687116614897664,
+              "random-42": 0.598950691862676,
+              "random-43": 0.5968866997575797,
+              "random-44": 0.6150318875802889
+            },
+            "betterThanAll": true,
+            "model": 0.6184950043694302
+          },
+          "recallAt1": {
+            "baselines": {
+              "file-order": 0.24816253974329477,
+              "random-42": 0.24499569647833694,
+              "random-43": 0.2497647350200389,
+              "random-44": 0.25417338676324497
+            },
+            "betterThanAll": true,
+            "model": 0.25837078769994054
+          },
+          "recallAt10": {
+            "baselines": {
+              "file-order": 0.7397063554983956,
+              "random-42": 0.7606412253989262,
+              "random-43": 0.7390232876341769,
+              "random-44": 0.750195164665428
+            },
+            "betterThanAll": true,
+            "model": 0.7769650424398028
+          },
+          "recallAt5": {
+            "baselines": {
+              "file-order": 0.5862388916603083,
+              "random-42": 0.5790859615700251,
+              "random-43": 0.5759588622786771,
+              "random-44": 0.5809012087177187
+            },
+            "betterThanAll": true,
+            "model": 0.6106742788832858
+          }
+        }
+      },
+      "invalidRows": 0,
+      "languages": {
+        "javascript": 28315,
+        "json": 1319,
+        "other": 2758,
+        "shell": 21,
+        "yaml": 1519
+      },
+      "path": "javascript-express.jsonl",
+      "positiveRate": 0.1257990464418153,
+      "reason": null,
+      "relationshipToModel": "unseen",
+      "repo": "kamei14-git-v2-express",
+      "scorers": {
+        "file-order": {
+          "commitsWithPositive": 655,
+          "hitAtK": {
+            "hitAt1": 0.4259541984732824,
+            "hitAt10": 0.8641221374045801,
+            "hitAt5": 0.7465648854961832
+          },
+          "meanLinesToFirstPositive": 5.3816793893129775,
+          "medianLinesToFirstPositive": 2,
+          "microRecallAtK": {
+            "recallAt1": 0.07832678270634474,
+            "recallAt10": 0.41016282987085906,
+            "recallAt5": 0.27288040426726556
+          },
+          "mrr": 0.5687116614897664,
+          "positives": 3562,
+          "recallAtK": {
+            "recallAt1": 0.24816253974329477,
+            "recallAt10": 0.7397063554983956,
+            "recallAt5": 0.5862388916603083
+          }
+        },
+        "model": {
+          "commitsWithPositive": 655,
+          "hitAtK": {
+            "hitAt1": 0.4687022900763359,
+            "hitAt10": 0.9145038167938931,
+            "hitAt5": 0.8229007633587786
+          },
+          "meanLinesToFirstPositive": 4.416793893129771,
+          "medianLinesToFirstPositive": 2,
+          "microRecallAtK": {
+            "recallAt1": 0.08618753509264458,
+            "recallAt10": 0.4455362156092083,
+            "recallAt5": 0.28860190903986527
+          },
+          "mrr": 0.6184950043694302,
+          "positives": 3562,
+          "recallAtK": {
+            "recallAt1": 0.25837078769994054,
+            "recallAt10": 0.7769650424398028,
+            "recallAt5": 0.6106742788832858
+          }
+        },
+        "random-42": {
+          "commitsWithPositive": 655,
+          "hitAtK": {
+            "hitAt1": 0.44732824427480916,
+            "hitAt10": 0.9099236641221374,
+            "hitAt5": 0.7984732824427481
+          },
+          "meanLinesToFirstPositive": 4.4793893129771,
+          "medianLinesToFirstPositive": 2,
+          "microRecallAtK": {
+            "recallAt1": 0.08225715889949467,
+            "recallAt10": 0.42981471083660866,
+            "recallAt5": 0.27568781583380125
+          },
+          "mrr": 0.598950691862676,
+          "positives": 3562,
+          "recallAtK": {
+            "recallAt1": 0.24499569647833694,
+            "recallAt10": 0.7606412253989262,
+            "recallAt5": 0.5790859615700251
+          }
+        },
+        "random-43": {
+          "commitsWithPositive": 655,
+          "hitAtK": {
+            "hitAt1": 0.45038167938931295,
+            "hitAt10": 0.8946564885496183,
+            "hitAt5": 0.7908396946564885
+          },
+          "meanLinesToFirstPositive": 4.6091603053435115,
+          "medianLinesToFirstPositive": 2,
+          "microRecallAtK": {
+            "recallAt1": 0.0828186412128018,
+            "recallAt10": 0.42223469960696236,
+            "recallAt5": 0.27288040426726556
+          },
+          "mrr": 0.5968866997575797,
+          "positives": 3562,
+          "recallAtK": {
+            "recallAt1": 0.2497647350200389,
+            "recallAt10": 0.7390232876341769,
+            "recallAt5": 0.5759588622786771
+          }
+        },
+        "random-44": {
+          "commitsWithPositive": 655,
+          "hitAtK": {
+            "hitAt1": 0.47480916030534354,
+            "hitAt10": 0.9099236641221374,
+            "hitAt5": 0.7923664122137405
+          },
+          "meanLinesToFirstPositive": 4.314503816793893,
+          "medianLinesToFirstPositive": 2,
+          "microRecallAtK": {
+            "recallAt1": 0.08731049971925885,
+            "recallAt10": 0.4239191465468838,
+            "recallAt5": 0.274564851207187
+          },
+          "mrr": 0.6150318875802889,
+          "positives": 3562,
+          "recallAtK": {
+            "recallAt1": 0.25417338676324497,
+            "recallAt10": 0.750195164665428,
+            "recallAt5": 0.5809012087177187
+          }
+        }
+      },
+      "sha256": "f0688b9e53d8bb83333c3a975a474d7f78d1a0bad890f3e89fd5f1d56bdff852",
+      "status": "evaluated",
+      "supportedRows": 28315,
+      "thresholdEligible": true,
+      "thresholdReason": "样本量满足门槛",
+      "totalRows": 33932,
+      "unsupportedRows": 5617
+    },
+    {
+      "comparison": {
+        "betterOnEveryMetric": true,
+        "byMetric": {
+          "meanLinesToFirstPositive": {
+            "baselines": {
+              "file-order": 24.577225130890053,
+              "random-42": 14.74607329842932,
+              "random-43": 13.548429319371728,
+              "random-44": 12.801047120418849
+            },
+            "betterThanAll": true,
+            "model": 12.323298429319372
+          },
+          "mrr": {
+            "baselines": {
+              "file-order": 0.3270572426990839,
+              "random-42": 0.4130043616110228,
+              "random-43": 0.40584074368682305,
+              "random-44": 0.4020020203424624
+            },
+            "betterThanAll": true,
+            "model": 0.44342392537272685
+          },
+          "recallAt1": {
+            "baselines": {
+              "file-order": 0.1095485637058746,
+              "random-42": 0.12545089342547952,
+              "random-43": 0.12114057108422993,
+              "random-44": 0.1236711493112754
+            },
+            "betterThanAll": true,
+            "model": 0.13492821209262026
+          },
+          "recallAt10": {
+            "baselines": {
+              "file-order": 0.3902177471953335,
+              "random-42": 0.4533594340908565,
+              "random-43": 0.45140662885815225,
+              "random-44": 0.45715746808287766
+            },
+            "betterThanAll": true,
+            "model": 0.5127543003116412
+          },
+          "recallAt5": {
+            "baselines": {
+              "file-order": 0.2778287127111631,
+              "random-42": 0.31157809159189037,
+              "random-43": 0.3027789102393934,
+              "random-44": 0.3029049013381437
+            },
+            "betterThanAll": true,
+            "model": 0.3678661164851558
+          }
+        }
+      },
+      "invalidRows": 0,
+      "languages": {
+        "css": 7,
+        "html": 443,
+        "javascript": 3769,
+        "json": 3669,
+        "other": 17036,
+        "toml": 3,
+        "typescript": 99934,
+        "yaml": 52106
+      },
+      "path": "typescript-vue-core.jsonl",
+      "positiveRate": 0.059120758319431456,
+      "reason": null,
+      "relationshipToModel": "unseen",
+      "repo": "kamei14-git-v2-vue-core",
+      "scorers": {
+        "file-order": {
+          "commitsWithPositive": 764,
+          "hitAtK": {
+            "hitAt1": 0.21465968586387435,
+            "hitAt10": 0.5366492146596858,
+            "hitAt5": 0.418848167539267
+          },
+          "meanLinesToFirstPositive": 24.577225130890053,
+          "medianLinesToFirstPositive": 8,
+          "microRecallAtK": {
+            "recallAt1": 0.02674930680150057,
+            "recallAt10": 0.17664328820747024,
+            "recallAt5": 0.1024302723862339
+          },
+          "mrr": 0.3270572426990839,
+          "positives": 6131,
+          "recallAtK": {
+            "recallAt1": 0.1095485637058746,
+            "recallAt10": 0.3902177471953335,
+            "recallAt5": 0.2778287127111631
+          }
+        },
+        "model": {
+          "commitsWithPositive": 764,
+          "hitAtK": {
+            "hitAt1": 0.306282722513089,
+            "hitAt10": 0.75,
+            "hitAt5": 0.6020942408376964
+          },
+          "meanLinesToFirstPositive": 12.323298429319372,
+          "medianLinesToFirstPositive": 4,
+          "microRecallAtK": {
+            "recallAt1": 0.03816669385092154,
+            "recallAt10": 0.24335344968194422,
+            "recallAt5": 0.14565323764475616
+          },
+          "mrr": 0.44342392537272685,
+          "positives": 6131,
+          "recallAtK": {
+            "recallAt1": 0.13492821209262026,
+            "recallAt10": 0.5127543003116412,
+            "recallAt5": 0.3678661164851558
+          }
+        },
+        "random-42": {
+          "commitsWithPositive": 764,
+          "hitAtK": {
+            "hitAt1": 0.2801047120418848,
+            "hitAt10": 0.7133507853403142,
+            "hitAt5": 0.556282722513089
+          },
+          "meanLinesToFirstPositive": 14.74607329842932,
+          "medianLinesToFirstPositive": 4,
+          "microRecallAtK": {
+            "recallAt1": 0.0349045832653727,
+            "recallAt10": 0.2175827760561083,
+            "recallAt5": 0.12722231283640514
+          },
+          "mrr": 0.4130043616110228,
+          "positives": 6131,
+          "recallAtK": {
+            "recallAt1": 0.12545089342547952,
+            "recallAt10": 0.4533594340908565,
+            "recallAt5": 0.31157809159189037
+          }
+        },
+        "random-43": {
+          "commitsWithPositive": 764,
+          "hitAtK": {
+            "hitAt1": 0.27356020942408377,
+            "hitAt10": 0.7133507853403142,
+            "hitAt5": 0.5654450261780105
+          },
+          "meanLinesToFirstPositive": 13.548429319371728,
+          "medianLinesToFirstPositive": 5,
+          "microRecallAtK": {
+            "recallAt1": 0.03408905561898548,
+            "recallAt10": 0.21138476594356548,
+            "recallAt5": 0.12298156907519164
+          },
+          "mrr": 0.40584074368682305,
+          "positives": 6131,
+          "recallAtK": {
+            "recallAt1": 0.12114057108422993,
+            "recallAt10": 0.45140662885815225,
+            "recallAt5": 0.3027789102393934
+          }
+        },
+        "random-44": {
+          "commitsWithPositive": 764,
+          "hitAtK": {
+            "hitAt1": 0.2643979057591623,
+            "hitAt10": 0.7172774869109948,
+            "hitAt5": 0.5484293193717278
+          },
+          "meanLinesToFirstPositive": 12.801047120418849,
+          "medianLinesToFirstPositive": 4,
+          "microRecallAtK": {
+            "recallAt1": 0.03294731691404339,
+            "recallAt10": 0.20893818300440384,
+            "recallAt5": 0.11988256401892024
+          },
+          "mrr": 0.4020020203424624,
+          "positives": 6131,
+          "recallAtK": {
+            "recallAt1": 0.1236711493112754,
+            "recallAt10": 0.45715746808287766,
+            "recallAt5": 0.3029049013381437
+          }
+        }
+      },
+      "sha256": "56240b51f2a5b4ea5b60d25a45c3eddd508113acf42768e43cd54ec3c3cca929",
+      "status": "evaluated",
+      "supportedRows": 103703,
+      "thresholdEligible": true,
+      "thresholdReason": "样本量满足门槛",
+      "totalRows": 176967,
+      "unsupportedRows": 73264
+    }
+  ],
+  "limitations": [
+    "标签是历史 SZZ 弱标签；未被标记的候选行仍是未观测，不是已证实无缺陷。",
+    "冻结模型只覆盖 JavaScript/TypeScript；Python 候选仓库不适用，不能通过换语言绕过模型边界。",
+    "axios 是冻结模型原实验的留出仓库，但未参与系数训练；express 相对该模型未参与训练或留出。两者都没有人工复核的新盲测标签。",
+    "完整候选集是提交 diff 的新增/修改行，不是整个文件或 PR 的全部行；指标不能直接换算成审查节省。"
+  ],
+  "model": {
+    "artifactSha256": "271a6c6b590796660fe350580c20ec886f3f29a6b0f1af8cc83752add5598123",
+    "priorHoldout": "axios",
+    "supportedLanguages": [
+      "javascript",
+      "typescript"
+    ],
+    "trainRepos": [
+      "JIT",
+      "cc-switch"
+    ]
+  },
+  "protocol": {
+    "fileOrder": "sort candidates by path then line, equivalent to reading diff files in order",
+    "labels": "historical SZZ positives; unobserved is not confirmed clean",
+    "linesToFirstPositive": "1-based rank of the first positive line; mean is lower-is-better",
+    "microRecall": "all positives captured in each commit's top-k divided by all positives",
+    "minimumSamples": {
+      "candidates": 1000,
+      "commitsWithPositive": 20
+    },
+    "model": "frozen line-preview-model-v1; no retraining or tuning",
+    "mrr": "mean reciprocal rank of the first positive line per commit",
+    "population": "introduced-added-lines-v1 complete candidate rows",
+    "random": [
+      42,
+      43,
+      44
+    ],
+    "recall": "macro mean across commits with at least one positive; top-k rows per commit",
+    "threshold": "at least two eligible, previously-unseen repositories must beat every baseline on all five localization metrics"
+  },
+  "schema": "line-shadow-evaluation-v1",
+  "summary": {
+    "applicableRepos": 2,
+    "conclusion": "未通过门槛：不足两个适用仓库在全部指标上稳定优于随机与文件顺序基线，保留研究预览，不接入 A3",
+    "passingRepos": [
+      "kamei14-git-v2-vue-core"
+    ],
+    "repositoriesBeatingAllBaselines": 1,
+    "thresholdEligibleRepos": 2,
+    "thresholdPassed": false,
+    "unseenEligible": [
+      "kamei14-git-v2-express",
+      "kamei14-git-v2-vue-core"
+    ],
+    "unseenEligibleRepos": 2
+  }
+}

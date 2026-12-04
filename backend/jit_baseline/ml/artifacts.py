@@ -58,7 +58,9 @@ def identity(obj):
 
 
 def write_json(path, obj):
-    Path(path).write_text(json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    payload = json.dumps(obj, ensure_ascii=False, sort_keys=True, allow_nan=False, indent=2) + "\n"
+    with Path(path).open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(payload)
 
 
 def read_json(path):

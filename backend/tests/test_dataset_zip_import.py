@@ -269,7 +269,7 @@ def test_background_failed_import_keeps_reason_and_allows_another_upload(workspa
     assert storage.user_datasets('reader') == []
 
     standard = ('commit_id,author_date,bugcount,ns,nd,nf,ent,la,ld\n'
-                + 'b' * 40 + ',1350000000,1,1,1,1,0,1,0\n').encode()
+                + 'b' * 40 + ',1700000000,1,1,1,1,0,1,0\n').encode()
     _, result = finish(client.post(
         '/api/v1/user/dataset-imports?format=csv&filename=normal.csv&schema=openstack-six-v1',
         content=standard, headers={'Content-Type': 'text/csv'}))

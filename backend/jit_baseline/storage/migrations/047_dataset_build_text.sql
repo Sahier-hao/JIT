@@ -1,0 +1,1 @@
+ALTER TABLE dataset_build_task ADD COLUMN with_text INTEGER NOT NULL DEFAULT 0;

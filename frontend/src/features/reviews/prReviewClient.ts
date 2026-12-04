@@ -21,7 +21,7 @@ export interface PRSuggestion {
   manualChecks: string[]
   example: { before: string; after: string } | null
 }
-export interface PRCandidate { side: 'base' | 'head'; path: string; line: number; ruleId: string; ruleVersion: string; message: string; evidence: string; suggestion?: PRSuggestion | null }
+export interface PRCandidate { side: 'base' | 'head'; path: string; line: number; ruleId: string; ruleVersion: string; message: string; evidence: string; suggestion?: PRSuggestion | null; evidenceKind?: 'model-line' }
 export type PRCodeLocation = Pick<PRCandidate, 'side' | 'line'>
 export interface PRFileCoverage { path: string; side: PRCandidate['side']; reason: string | null }
 export interface PRCandidates {

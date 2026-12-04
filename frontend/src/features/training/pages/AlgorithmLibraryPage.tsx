@@ -9,7 +9,9 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { trainingMethods, type MethodChoice } from '@/features/models/modelClient'
+import { DocsHelpLink } from '@/features/docs/components/DocsHelpLink'
 import { AlgorithmDiagram } from '@/features/training/components/AlgorithmDiagram'
+import { MultilanguageCapabilityPanel } from '@/features/training/components/MultilanguageCapabilityPanel'
 import type { Route } from '@/app/navigation'
 
 const CATEGORY_LABELS: Record<string, string> = { classic: '经典模型', deep: '深度模型' }
@@ -101,7 +103,8 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
   if (methods === null && !error) return <section className="grid gap-4"><WorkspacePageHeader title="算法库"/><LoadingNotice label="正在读取算法库"/></section>
 
   return <section className="grid gap-5">
-    <WorkspacePageHeader title="算法库" meta={methods ? <><span>{counts.all} 个方法</span>{schema ? <span className="ml-2 font-mono text-xs">{schema}</span> : null}</> : undefined}/>
+    <WorkspacePageHeader title="算法库" meta={methods ? <><span>{counts.all} 个方法</span>{schema ? <span className="ml-2 font-mono text-xs">{schema}</span> : null}</> : undefined}
+      actions={<DocsHelpLink article="references" section="commit-level-methods" label="论文与来源"/>}/>
 
     {error ? <div className="flex flex-wrap items-center gap-2 border border-rose/20 bg-rose-soft px-3 py-2 text-xs text-rose-deep">
       <p role="alert">{error}</p>
@@ -210,5 +213,6 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
         </div>
       </article> : null}
     </div>
+    <MultilanguageCapabilityPanel/>
   </section>
 }

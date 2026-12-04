@@ -1,0 +1,130 @@
+{
+  "score": 0.5974771976470947,
+  "coverage": {
+    "lineTruncations": 0,
+    "lineTokenTruncations": 0,
+    "commitTokenTruncations": 0,
+    "covered": 10
+  },
+  "lines": [
+    {
+      "path": "lib/response.js",
+      "side": "base",
+      "line": 28,
+      "text": "var statusCodes = http.STATUS_CODES;",
+      "revision": "a9f15aaefc396b487f18d583b1a3c39ee53e1db6",
+      "headLine": null,
+      "score": 0.503964900970459,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "base",
+      "line": 132,
+      "text": "    chunk = statusCodes[chunk];",
+      "revision": "a9f15aaefc396b487f18d583b1a3c39ee53e1db6",
+      "headLine": null,
+      "score": 0.5039626955986023,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "base",
+      "line": 337,
+      "text": "  var body = statusCodes[statusCode] || String(statusCode);",
+      "revision": "a9f15aaefc396b487f18d583b1a3c39ee53e1db6",
+      "headLine": null,
+      "score": 0.503960371017456,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "base",
+      "line": 879,
+      "text": "      body = statusCodes[status] + '. Redirecting to ' + address;",
+      "revision": "a9f15aaefc396b487f18d583b1a3c39ee53e1db6",
+      "headLine": null,
+      "score": 0.5039591193199158,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "base",
+      "line": 884,
+      "text": "      body = '<p>' + statusCodes[status] + '. Redirecting to <a href=\"' + u + '\">' + u + '</a></p>';",
+      "revision": "a9f15aaefc396b487f18d583b1a3c39ee53e1db6",
+      "headLine": null,
+      "score": 0.5039583444595337,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 23,
+      "text": "var statuses = require('statuses')",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 23,
+      "score": 0.503957986831665,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 132,
+      "text": "    chunk = statuses[chunk]",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 132,
+      "score": 0.5039576292037964,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 337,
+      "text": "  var body = statuses[statusCode] || String(statusCode)",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 337,
+      "score": 0.5039570331573486,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 879,
+      "text": "      body = statuses[status] + '. Redirecting to ' + address",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 879,
+      "score": 0.5039569735527039,
+      "tokens": []
+    },
+    {
+      "path": "lib/response.js",
+      "side": "head",
+      "line": 884,
+      "text": "      body = '<p>' + statuses[status] + '. Redirecting to <a href=\"' + u + '\">' + u + '</a></p>'",
+      "revision": "034165caeb558560c19a0b3105d913c11999cdd0",
+      "headLine": 884,
+      "score": 0.5039570331573486,
+      "tokens": []
+    }
+  ],
+  "commitId": "034165caeb558560c19a0b3105d913c11999cdd0",
+  "method": "jitsmart-git-multilanguage-v1",
+  "checkpointSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d",
+  "languages": [
+    "java",
+    "javascript",
+    "typescript",
+    "python",
+    "c",
+    "cpp",
+    "go"
+  ],
+  "loadedSeconds": 6.304069599995273,
+  "collectSeconds": 0.8595316999999341,
+  "inferenceSeconds": 1.7017718000060995,
+  "torchVersion": "2.14.1+cpu",
+  "device": "cpu",
+  "changedLines": 10,
+  "peakProcessMemoryBytes": 2027667456
+}

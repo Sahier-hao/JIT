@@ -14,6 +14,7 @@ from pathlib import Path
 
 from ..config import BACKEND
 from ..errors import BaselineError
+from ..multilang_languages import language_for_path
 from .line_dataset import LANGUAGE, _git, _is_source_path, _noise_line, _repo_path
 
 FORMAT = "line-candidates-v1"
@@ -155,6 +156,7 @@ def export_candidates(manifest, repo, output):
     version = manifest.get("version") or manifest.get("dataset")
     repo_name = manifest.get("dataset") or version
     revision = ((manifest.get("collection") or {}).get("repository") or {}).get("head")
+    language_hint = ((manifest.get("collection") or {}).get("languages") or {}).get("hint")
     summary = {
         "format": FORMAT, "population": POPULATION, "datasetVersion": version,
         "repo": repo_name, "revision": revision, "commits": len(commits),
@@ -184,7 +186,7 @@ def export_candidates(manifest, repo, output):
                 evidence_entry = marks.get(line)
                 if evidence_entry:
                     covered.add((commit, path, line))
-                language = LANGUAGE.get(Path(path).suffix.lower(), "other")
+                language = language_for_path(path, hint=language_hint)
                 row = {
                     "schema": FORMAT, "population": POPULATION,
                     "datasetId": manifest.get("dataset"), "datasetVersion": version,
@@ -250,44 +252,94 @@ def _score_rows(rows, scorer, seed=None):
         generator.shuffle(order)
         return {rows[index]["id"]: 1.0 - rank / max(len(rows) - 1, 1)
                 for rank, index in enumerate(order)}
+    if scorer == "file-order-v1":
+        result = {}
+        by_commit = {}
+        for index, row in enumerate(rows):
+            by_commit.setdefault(row["commitId"], []).append((index, row))
+        for items in by_commit.values():
+            group_size = max(len(items) - 1, 1)
+            for rank, (_, row) in enumerate(items):
+                result[row["id"]] = 1.0 - rank / group_size
+        return result
     return {row["id"]: SCORERS[scorer](row["text"]) for row in rows}
 
 
-def _commit_metrics(rows, scores, budgets=BUDGETS):
-    """按提交分组计算 IFA、Top-K 命中与行预算召回。
+def _commit_metrics(rows, scores, budgets=BUDGETS, *, unscored_as_miss=False):
+    """按提交分组计算 IFA、Top-K、MRR 与行预算召回。
 
     同分时按 (commit, path, line) 固定顺序，预算按整行累计、不拆分。
+    `topK`/`hitAtK` 是“前 K 行至少命中一条正例”的含正例提交比例；
+    `positiveRecallAtK` 是“前 K 行找回的正例数 / 全部正例数”。两者不同，
+    不能被合并成一个指标。给定 unscored_as_miss 时，缺分正例保留在召回分母，
+    未命中提交的倒数排名为零，首个正例位置仅在有命中的提交中统计。
     """
     groups = {}
     for row in rows:
         groups.setdefault(row["commitId"], []).append(row)
-    ifa_values, top = [], {1: 0, 5: 0, 10: 0}
+    ifa_values, reciprocal_ranks = [], []
+    top = {1: 0, 5: 0, 10: 0}
+    top_positive = {1: 0, 5: 0, 10: 0}
     commits_with_positive = 0
+    no_scored_positive = 0
+    total_positive = sum(1 for row in rows if row["labelStatus"] == "positive")
     for commit, items in groups.items():
+        if unscored_as_miss:
+            if not any(item["labelStatus"] == "positive" for item in items):
+                continue
+            items = [item for item in items if scores.get(item["id"]) is not None]
         ordered = sorted(items, key=lambda item: (-scores[item["id"]], item["path"], item["line"]))
         first = next((index for index, item in enumerate(ordered)
                       if item["labelStatus"] == "positive"), None)
         if first is None:
+            if unscored_as_miss:
+                commits_with_positive += 1
+                no_scored_positive += 1
+                reciprocal_ranks.append(0.0)
             continue
         commits_with_positive += 1
         ifa_values.append(first)
+        reciprocal_ranks.append(1.0 / (first + 1))
         for k in top:
             if first < k:
                 top[k] += 1
-    total_positive = sum(1 for row in rows if row["labelStatus"] == "positive")
+            top_positive[k] += sum(
+                1 for item in ordered[:k] if item["labelStatus"] == "positive"
+            )
     result = {"candidates": len(rows), "positives": total_positive,
               "commitsWithPositive": commits_with_positive,
+              "ordering": "score-desc,path-asc,line-asc",
               "ifaMean": (sum(ifa_values) / len(ifa_values)) if ifa_values else None,
               "ifaMedian": (sorted(ifa_values)[len(ifa_values) // 2] if ifa_values else None),
+              "firstPositiveMeanRank1Based": (
+                  (sum(ifa_values) / len(ifa_values) + 1) if ifa_values else None
+              ),
+              "firstPositiveMedianRank1Based": (
+                  sorted(ifa_values)[len(ifa_values) // 2] + 1 if ifa_values else None
+              ),
+              "mrr": (sum(reciprocal_ranks) / len(reciprocal_ranks)
+                      if reciprocal_ranks else None),
               "top": {f"top{k}": (top[k] / commits_with_positive if commits_with_positive else None)
-                      for k in top}}
-    ordered_all = sorted(rows, key=lambda item: (-scores[item["id"]], item["path"], item["line"]))
+                      for k in top},
+              "hitAtK": {f"hitAt{k}": (top[k] / commits_with_positive
+                                      if commits_with_positive else None) for k in top},
+              "positiveRecallAtK": {
+                  f"positiveRecallAt{k}": (top_positive[k] / total_positive
+                                            if total_positive else None) for k in top
+              }}
+    available = [row for row in rows if scores.get(row["id"]) is not None] if unscored_as_miss else rows
+    if unscored_as_miss:
+        result.update(scoredCandidates=len(available), commitsWithoutScoredPositive=no_scored_positive)
+    ordered_all = sorted(available, key=lambda item: (-scores[item["id"]], item["path"], item["line"]))
     for budget in budgets:
-        limit = int(len(ordered_all) * budget)
+        limit = int(len(rows) * budget)
         selected = ordered_all[:limit]
         hits = sum(1 for item in selected if item["labelStatus"] == "positive")
         result[f"recall@{int(budget * 100)}%"] = hits / total_positive if total_positive else None
-        result[f"budget@{int(budget * 100)}%"] = {"lines": limit, "positives": hits}
+        budget_result = {"lines": limit, "positives": hits}
+        if unscored_as_miss:
+            budget_result["scoredLinesReviewed"] = len(selected)
+        result[f"budget@{int(budget * 100)}%"] = budget_result
     return result
 
 
@@ -313,7 +365,7 @@ def evaluate_candidates(inputs, output):
                  "excludedGenerated": generated.get((repo, version), 0),
                  "positives": sum(1 for row in rows if row["labelStatus"] == "positive"),
                  "scorers": {}}
-        for scorer in ("structure-v1", "keyword-v1"):
+        for scorer in ("structure-v1", "keyword-v1", "file-order-v1"):
             entry["scorers"][scorer] = _commit_metrics(rows, _score_rows(rows, scorer))
         for seed in SEEDS:
             entry["scorers"][f"random-{seed}"] = _commit_metrics(

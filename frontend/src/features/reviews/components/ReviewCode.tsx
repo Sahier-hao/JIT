@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CodeDiff } from '@/features/reviews/components/CodeDiff'
 import { PRLineEvidence } from '@/features/reviews/components/PRLineEvidence'
+import { PRModelLineEvidence } from '@/features/reviews/components/PRModelLineEvidence'
+import type { SnapshotAnalysis } from '@/features/projects/useSnapshotAnalyses'
 import { ReviewCandidates } from '@/features/reviews/components/ReviewCandidates'
 import { getPRContext, type PRCandidate, type PRCodeLocation, type PRContext, type PRFile, type PRSnapshot } from '@/features/reviews/prReviewClient'
 import { codeSideLabels, type CandidateDecision } from '@/features/reviews/prReview'
@@ -18,7 +20,7 @@ const errorMessage = (error: unknown) => error instanceof Error ? error.message 
 
 type DiffView = 'unified' | 'split'
 
-export function ReviewCode({ source, file, checks, view, onViewChange, location, locationRequest = 0, onAnchor, onAdd, decisions, onDecision, actions, drafts, compactInspector = false }: {
+export function ReviewCode({ source, file, checks, view, onViewChange, location, locationRequest = 0, onAnchor, onAdd, decisions, onDecision, actions, drafts, compactInspector = false, analyses = [], selectedCommit = null }: {
   source: PRSnapshot
   file: PRFile
   checks: PRCandidateChecks
@@ -33,6 +35,8 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   actions?: (readable: boolean) => ReactNode
   drafts?: ReactNode
   compactInspector?: boolean
+  analyses?: SnapshotAnalysis[]
+  selectedCommit?: string | null
 }) {
   const account = useReviewAccount()
   const code = useRef<HTMLDivElement>(null)
@@ -96,6 +100,13 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
       row?.scrollIntoView({ block: 'center' })
     }, 0)
   }
+  function locateSavedEvidence(line: number) {
+    setManualViewAt(undefined)
+    setCodeView(file.patchComplete ? 'diff' : 'head')
+    setSelection({ location: { side: 'head', line }, request: locationRequest })
+  }
+  const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
+  const trialAttempt = analyses.find(item => /^(jitline|jitfine|jitsmart|deepjit)-.*-java-v1$/.test(item.sync.featureSchemaVersion ?? ''))
   const readable = file.patchComplete || Boolean(base.data?.complete && head.data?.complete)
   const analysisError = checks.error(file.path)
   const targetUnavailable = target && targetSide === codeView && sourceContext.data &&
@@ -153,7 +164,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
       </div>
       {actions || compactInspector ? <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border-soft bg-card px-3 py-1.5">
         {actions?.(readable)}
-        {compactInspector ? <Button type="button" size="sm" variant="outline" className="xl:hidden"
+        {compactInspector ? <Button type="button" size="sm" variant="outline"
           aria-expanded={inspectorOpen} aria-controls={inspectorId} onClick={() => setInspectorOpen(open => !open)}>
           {inspectorOpen ? '收起侧栏' : '规则与问题'}
         </Button> : null}
@@ -185,7 +196,10 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         </TabsContent>
         {drafts ? <TabsContent value="drafts" className="flex min-h-0 flex-col">{drafts}</TabsContent> : null}
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
-          <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>
+          {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns} selectedCommit={selectedCommit}
+            onLocate={locateSavedEvidence} onAdd={onAdd}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
+              Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
+            </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}
         </TabsContent>
       </Tabs>
     </aside>

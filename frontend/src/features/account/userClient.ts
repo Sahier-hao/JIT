@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiRequest } from '@/lib/apiClient'
 import { record, recordList, text, textOrNull, finiteNumber, textList } from '@/lib/apiContract'
+import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
 import {
   experimentMethodResult, trainingExperiment, trainingTask,
   type Row, type TrainingExperiment, type TrainingExperimentComparison,
@@ -65,6 +66,10 @@ export interface UserModel {
   featureSchemaVersion: string
   state: string
   enabled: boolean
+  repositoryPredictionSupported?: boolean
+  prPredictionSupported?: boolean
+  usage: ModelUsage | null
+  modelInterface: ModelInterface | null
   parameters: Row | null
   datasetVersion: string | null
   mine: boolean
@@ -164,8 +169,12 @@ export async function userModels(signal?: AbortSignal): Promise<UserModel[]> {
       modelId: text(value.modelId), name: text(value.name), method: text(value.method),
       featureSchemaVersion: text(value.featureSchemaVersion), state: text(value.state),
       enabled: value.enabled === true, parameters: value.parameters == null ? null : record(value.parameters),
+      repositoryPredictionSupported: typeof value.repositoryPredictionSupported === 'boolean' ? value.repositoryPredictionSupported : undefined,
+      prPredictionSupported: value.prPredictionSupported === true,
       datasetVersion: textOrNull(value.datasetVersion),
       mine: value.mine === true, shared: value.shared === true,
+      usage: parseModelUsage(value.usage),
+      modelInterface: parseModelInterface(value.interface),
     }
   })
 }

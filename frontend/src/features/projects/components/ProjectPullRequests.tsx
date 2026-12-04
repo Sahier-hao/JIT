@@ -19,7 +19,6 @@ import { displayTime } from '@/lib/domain'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
 import { ModelSelect, usableModel } from '@/features/models/components/ModelSelect'
 import { analyzeProjectPR, cancelProjectPRBatch, getTracking, latestProjectPRBatch, projectPRs, retryProjectPRBatch, type PRBatch, type PRState, type PRTracking, type ProjectPR, type ProjectPRPage } from '@/features/projects/projectActivityClient'
-import { cacheKey, readCache, writeCache } from '@/lib/localCache'
 import { readWorks, remoteStateLabels as remoteLabel, workKey } from '@/features/reviews/prReview'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 import { repositoryRoute, type Route } from '@/app/navigation'
@@ -78,11 +77,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   const [sortBy, setSortBy] = useState<'updated' | 'risk'>('updated')
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)
-  const listKey = cacheKey('prs', repositoryId, state, page)
-  const [loaded, setLoaded] = useState<{ key: string; value: ProjectPRPage } | null>(() => {
-    const cached = readCache<ProjectPRPage>(listKey, 10 * 60_000)
-    return cached ? { key: listKey, value: cached } : null
-  })
+  const listKey = `${repositoryId}:${state}:${page}`
+  const [loaded, setLoaded] = useState<{ key: string; value: ProjectPRPage } | null>(null)
   const result = loaded?.key === listKey ? loaded.value : null
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
@@ -143,16 +139,12 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }
   useEffect(() => {
     const controller = new AbortController(); setBusy(true); setError(null)
-    const cached = readCache<ProjectPRPage>(listKey, 10 * 60_000)
-    if (cached) setLoaded(previous => previous?.key === listKey ? previous : { key: listKey, value: cached })
     const refresh = refreshRequested.current; refreshRequested.current = false
     async function load() {
       let value = await projectPRs(repositoryId, state, page, refresh, controller.signal)
-      const key = `${repositoryId}:${state}:${page}`
-      if (!refresh && value.supported && !value.checkedAt && !value.errorCode && !automatic.current.has(key)) { automatic.current.add(key); value = await projectPRs(repositoryId, state, page, true, controller.signal) }
+      if (!refresh && value.supported && !value.checkedAt && !value.errorCode && !automatic.current.has(listKey)) { automatic.current.add(listKey); value = await projectPRs(repositoryId, state, page, true, controller.signal) }
       if (!controller.signal.aborted) {
         setLoaded({ key: listKey, value })
-        if (value.supported && !value.errorCode) writeCache(listKey, value)
       }
     }
     void load().catch(e => { if (!controller.signal.aborted) setError(e) }).finally(() => { if (!controller.signal.aborted) setBusy(false) })
@@ -165,7 +157,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }, [repositoryId, trackingOpen])
   useEffect(() => {
     const controller = new AbortController()
-    repositoryModels(controller.signal).then(value => { if (!controller.signal.aborted) setModels(value) }).catch(() => {})
+    repositoryModels(controller.signal, 'pr').then(value => { if (!controller.signal.aborted) setModels(value) }).catch(() => {})
     return () => controller.abort()
   }, [])
   const batchActive = Boolean(batch && ['discovering', 'running'].includes(batch.status))
@@ -223,7 +215,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
     setAnalyzingNumber(pr.number); setAnalysisError('')
     try {
       const retry = analysisGroup(pr.analysisStatus) === 'failed'
-      trackActiveSyncs(await analyzeProjectPR(repositoryId, pr.number, modelId, retry), pr)
+      trackActiveSyncs(await analyzeProjectPR(repositoryId, pr.number, retry ? pr.modelId ?? modelId : modelId, retry), pr)
       setAttempt(value => value + 1)
     } catch (failure) {
       setAnalysisError(failure instanceof Error ? failure.message : `提交 #${pr.number} 分析失败`)
@@ -309,7 +301,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
             </div>
           </div> : null}
           {batchError && !batch ? <div className="border-b border-border-soft px-4 py-2 sm:px-5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose/30 bg-rose-soft px-3 py-2 text-xs text-rose-deep" role="alert"><span>{batchError}</span><Button size="sm" onClick={() => setAttempt(value => value + 1)} variant="outline" type="button">重试读取</Button></div></div> : null}
-          {result.errorCode ? <div className="border-b border-border-soft px-4 py-2 sm:px-5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-xs text-amber-deep" role="alert"><span>{privateRepository ? '这是私有仓库，需要先关联有权限的 GitHub 账户后才能同步 PR。' : `远端检查未完成（${result.errorCode}）；以下是上次缓存，缺失条目不能认定为已关闭。`}</span><Button size="sm" disabled={busy && !privateRepository} onClick={privateRepository ? () => navigate({ name: 'profile' }) : refresh} variant="outline" type="button">{privateRepository ? '关联 GitHub' : '重试检查'}</Button></div></div> : null}
+          {result.errorCode ? <div className="border-b border-border-soft px-4 py-2 sm:px-5"><div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber/30 bg-amber-soft px-3 py-2 text-xs text-amber-deep" role="alert"><span>{privateRepository ? '当前站点只支持公开 GitHub 仓库的 PR。' : `远端检查未完成（${result.errorCode}）；以下是上次缓存，缺失条目不能认定为已关闭。`}</span>{!privateRepository ? <Button size="sm" disabled={busy} onClick={refresh} variant="outline" type="button">重试检查</Button> : null}</div></div> : null}
           {analysisError ? <div className="border-b border-border-soft px-4 py-2 sm:px-5"><div className="rounded-lg border border-rose/30 bg-rose-soft px-3 py-2 text-xs text-rose-deep" role="alert">{analysisError}</div></div> : null}
           {busy ? <div className="border-b border-border-soft px-4 py-2 sm:px-5"><ProgressBar value={null} state="queued" label="正在读取 PR 列表"/></div> : null}
 
@@ -338,7 +330,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
                     {pr.modelId ? <span>{modelName(pr.modelId)}</span> : null}
                     {pr.headSha ? <span>head <code className="font-mono text-[11px]">{pr.headSha.slice(0, 10)}</code></span> : null}
                     {pr.commitCount != null ? <span>{pr.commitCount} 个提交{pr.commitsComplete === false ? '（列表不完整）' : ''}</span> : null}
-                    {pr.featureSource ? <span>复用已保存特征</span> : null}
+                    {pr.featureSource?.kind === 'repository-features' ? <span>复用已保存特征</span> : null}
                     {pr.maxRisk != null ? <div className="flex items-center gap-1.5 text-foreground-2" title="该 PR 已分析提交中的最高分数；排序参考，不是 PR 整体缺陷概率">
                       <span className="whitespace-nowrap">最高风险</span>
                       <Risk risk={pr.maxRisk}/>
@@ -361,6 +353,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
                     {pr.analysisStatus !== 'completed'
                       ? <Button size="sm" variant="ghost" disabled={rowRunning || analyzingNumber !== null} onClick={() => void analyzeOne(pr)} type="button">{rowLabel}</Button>
                       : <Button size="sm" variant="ghost" disabled={analyzingNumber !== null} onClick={() => openReanalyze(pr)} type="button">换模型</Button>}
+                    {pr.analysisStatus !== 'completed' && !rowRunning && models.some(model => usableModel(model))
+                      ? <Button size="sm" variant="ghost" disabled={analyzingNumber !== null} onClick={() => openReanalyze(pr)} type="button">选模型</Button> : null}
                     <Button size="sm" variant="link" className="gap-1 px-1 text-sm text-accent" onClick={() => navigate({ name: 'pr-work', repositoryId, owner: result.owner!, repositoryName: result.name!, number: pr.number })} type="button">{hasWork ? '继续审查' : '查看 PR'}<ArrowUpRight aria-hidden="true" size={14}/></Button>
                   </> : <a className="text-xs text-accent underline-offset-2 hover:underline" href={pr.url} target="_blank" rel="noreferrer">在 GitHub 核对</a>}
                 </div>

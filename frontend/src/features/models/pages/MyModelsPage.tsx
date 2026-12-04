@@ -24,20 +24,27 @@ function ModelRow({ model, openCard, navigate }: {
   navigate: (route: Route) => void
 }) {
   const compatibility = repositoryModelStatus(model)
+  const prOnly = model.prPredictionSupported && model.repositoryPredictionSupported === false
+  const canRetrain = model.mine && model.usage?.trainable !== false
+    && ['kamei14-git-v1', 'kamei14-2013-v1'].includes(model.featureSchemaVersion)
+  const usageTone = model.usage?.kind === 'trainable' ? 'bg-teal-soft text-teal-deep'
+    : model.usage?.kind === 'admin-preinstalled' ? 'bg-accent-soft text-accent'
+      : 'bg-amber-soft text-amber-deep'
   return <article className="grid gap-1.5 rounded-xl border border-border-soft bg-card p-card">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <strong className="text-sm font-medium text-foreground">{model.name}</strong>
-      <span className="text-xs text-foreground-3"><Button size="sm" variant="link" className="h-auto p-0 text-xs font-normal" onClick={() => navigate({ name: 'algorithms', method: model.method })} type="button">{trainingMethodName(model.method)}</Button> · {model.featureSchemaVersion}</span>
+      <span className="text-xs text-foreground-3">{prOnly ? model.featureSchemaVersion : <><Button size="sm" variant="link" className="h-auto p-0 text-xs font-normal" onClick={() => navigate({ name: 'algorithms', method: model.method })} type="button">{trainingMethodName(model.method)}</Button> · {model.featureSchemaVersion}</>}</span>
     </div>
-    <code className="break-all font-mono text-[11px] text-foreground-3">{paramsText(model.parameters)}</code>
+    {!prOnly ? <code className="break-all font-mono text-[11px] text-foreground-3">{paramsText(model.parameters)}</code> : null}
     <div className="flex flex-wrap items-center gap-2">
       <span className={model.state === 'ready' ? 'rounded-sm bg-teal-soft px-1.5 py-0.5 text-[11px] text-teal-deep' : 'rounded-sm bg-rose-soft px-1.5 py-0.5 text-[11px] text-rose-deep'}>{model.state === 'ready' ? '已校验' : '不可用'}</span>
+      {model.usage ? <span className={`rounded-sm px-1.5 py-0.5 text-[11px] ${usageTone}`} title={model.usage.reason ?? undefined}>{model.usage.label}</span> : null}
       <span className="rounded-sm bg-soft px-1.5 py-0.5 text-[11px] text-foreground-3">{model.enabled ? '已启用' : '已停用'}</span>
       <span className={compatibility.supported ? 'rounded-sm bg-teal-soft px-1.5 py-0.5 text-[11px] text-teal-deep' : 'rounded-sm bg-amber-soft px-1.5 py-0.5 text-[11px] text-amber-deep'}>{compatibility.label}</span>
       {!model.mine ? <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[11px] text-accent">管理员开放</span>
         : model.shared ? <span className="rounded-sm bg-accent-soft px-1.5 py-0.5 text-[11px] text-accent">已开放</span> : null}
       <Button size="sm" variant="ghost" onClick={() => openCard(model.modelId)} type="button">查看模型详情</Button>
-      {!compatibility.supported ? <Button size="sm" variant="outline" onClick={() => navigate({ name: 'my-training', schema: 'kamei14-git-v2' })} type="button">用 v2 口径重训</Button> : null}
+      {canRetrain ? <Button size="sm" variant="outline" onClick={() => navigate({ name: 'my-training', schema: 'kamei14-git-v2' })} type="button">用 v2 口径重训</Button> : null}
     </div>
     {compatibility.reason ? <p className="text-xs leading-body text-foreground-3">{compatibility.reason}</p> : null}
     {model.mine && model.datasetVersion ? <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 border-t border-border-soft pt-1.5">

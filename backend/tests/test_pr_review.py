@@ -11,6 +11,58 @@ from jit_baseline.errors import BaselineError
 from jit_baseline.sync import SyncService
 
 
+def test_github_request_retries_transient_connection_failures(monkeypatch):
+    from urllib.error import URLError
+
+    from jit_baseline.services import pr_review
+
+    attempts = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self, size):
+            return b'{"ok": true}'
+
+    class Opener:
+        def open(self, request, timeout):
+            attempts.append(request.full_url)
+            if len(attempts) < 3:
+                raise URLError('temporary connection reset')
+            return Response()
+
+    monkeypatch.setenv('JIT_GITHUB_TOKEN', 'test-token')
+    monkeypatch.setattr(pr_review, 'build_opener', lambda handler: Opener())
+    monkeypatch.setattr(pr_review.time, 'sleep', lambda seconds: None)
+    assert pr_review.github_request('/repos/example/project') == {'ok': True}
+    assert len(attempts) == 3
+
+
+def test_github_request_maps_remote_disconnect_to_retryable_source_error(monkeypatch):
+    import http.client
+
+    from jit_baseline.services import pr_review
+
+    attempts = []
+
+    class Opener:
+        def open(self, request, timeout):
+            attempts.append(request.full_url)
+            raise http.client.RemoteDisconnected('remote end closed connection')
+
+    monkeypatch.setenv('JIT_GITHUB_TOKEN', 'test-token')
+    monkeypatch.setattr(pr_review, 'build_opener', lambda handler: Opener())
+    monkeypatch.setattr(pr_review.time, 'sleep', lambda seconds: None)
+    with pytest.raises(BaselineError) as caught:
+        pr_review.github_request('/repos/example/project')
+    assert caught.value.code == 'PR_SOURCE_UNAVAILABLE'
+    assert len(attempts) == 3
+
+
 @pytest.fixture
 def review(tmp_path):
     from jit_baseline.pr_review import PullRequestReview
@@ -35,6 +87,8 @@ def review(tmp_path):
             return [{'sha': pr['head']['sha'], 'commit': {'message': 'handle expiry'}}]
         if '/pulls?' in path:
             return [deepcopy(pr)]
+        if path == '/repos/example/project':
+            return deepcopy(pr['base']['repo'])
         return deepcopy(pr)
     service = PullRequestReview(sync, request=request, allow_private=False)
     yield service, pr, files, calls, storage
@@ -94,6 +148,7 @@ def test_pr_line_evidence_is_explicit_when_patch_or_language_is_unavailable(revi
     unsupported = service.line_evidence(source['snapshotId'], 'src/token.py')
     assert unsupported['status'] == 'unsupported-language'
     assert unsupported['lines'] == []
+    assert unsupported['coverage']['supportedLanguages'] == ['java', 'javascript', 'typescript']
 
     pr['head']['sha'] = 'd' * 40
     files[0]['filename'] = 'src/token.ts'
@@ -103,6 +158,34 @@ def test_pr_line_evidence_is_explicit_when_patch_or_language_is_unavailable(revi
     assert missing['status'] == 'patch-incomplete'
     with pytest.raises(BaselineError):
         service.line_evidence(source['snapshotId'], 'src/token.ts', 'base')
+
+
+def test_java_line_evidence_selects_java_model_with_real_git_lines(review):
+    service, pr, files, calls, _ = review
+    pr['head']['sha'] = 'f' * 40
+    files[0].update(
+        filename='src/main/java/org/apache/commons/lang3/Token.java',
+        additions=3,
+        patch='@@ -1 +1,3 @@\n-old\n+class Token {\n+  int value() { return compute(1, 2); }\n+}\n',
+    )
+    source = service.refresh('example', 'project', 12)['snapshot']
+    result = service.line_evidence(
+        source['snapshotId'], 'src/main/java/org/apache/commons/lang3/Token.java')
+    assert result['status'] == 'supported'
+    assert result['language'] == 'java'
+    assert result['model']['id'] == 'line-model-java-v1'
+    assert result['model']['artifactSha256'] == result['artifactSha256']
+    assert result['attribution'] == {
+        'kind': 'log-odds',
+        'label': '行内特征 log-odds 贡献',
+        'unit': 'logit',
+        'available': True,
+    }
+    assert {row['line'] for row in result['lines']} == {1, 2, 3}
+    assert [row['rank'] for row in result['lines']] == [1, 2, 3]
+    assert result['coverage']['gitLines'] is True
+    assert result['coverage']['textSource'] == 'patch'
+    assert not any('/contents/' in path for path in calls)
 
 
 def test_race_and_remote_failure_do_not_replace_snapshot(review):
@@ -302,6 +385,16 @@ def test_terminal_pr_requires_explicit_retry_and_keeps_fixed_model(bound_review,
     assert service.sync.get(job['syncId'])['status'] == terminal
 
 
+def test_retry_model_uses_failed_snapshot_model_even_with_a_newer_job(bound_review):
+    service = bound_review[0]
+    source = service.refresh('example', 'project', 12)['snapshot']
+    job = service.analyze(source['snapshotId'], {'modelId': 'other-model'})['analyses'][0]['sync']
+    assert service.retry_model(source['snapshotId']) is None
+    service.sync.sync.finish(job['syncId'], 'failed', 'SYNC_INTERRUPTED', '测试中断')
+    service.analyze(source['snapshotId'], {'modelId': 'chosen-model'})
+    assert service.retry_model(source['snapshotId']) == 'other-model'
+
+
 def test_concurrent_manual_and_automatic_share_single_atomic_task(bound_review):
     from concurrent.futures import ThreadPoolExecutor
     service, _, _, _, storage = bound_review
@@ -355,7 +448,7 @@ def test_duplicate_case_projects_keep_scoped_snapshots_and_old_identity(review):
 
 
 def test_project_context_mismatch_and_private_source_are_rejected_before_snapshot(review):
-    service, pr, _, _, _ = review
+    service, pr, _, calls, _ = review
     other = service.sync.create_repository({'repositoryUrl': 'https://github.com/other/project'})[0]
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12, other['repositoryId'])
@@ -364,6 +457,11 @@ def test_project_context_mismatch_and_private_source_are_rejected_before_snapsho
     with pytest.raises(BaselineError) as failure:
         service.refresh('example', 'project', 12)
     assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    restricted = service.sync.create_repository({'repositoryUrl': 'https://github.com/example/project'})[0]
+    with pytest.raises(BaselineError) as failure:
+        service.count_open(restricted['repositoryId'])
+    assert failure.value.code == 'PR_PRIVATE_REPOSITORY'
+    assert not any(path.startswith('/search/issues') for path in calls)
 
 
 def test_authenticated_private_repository_can_be_read(review):

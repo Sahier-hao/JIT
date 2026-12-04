@@ -1,0 +1,54 @@
+{
+  "protocol": "javascript-external-pr-trials-v1",
+  "language": "javascript",
+  "since": "2019-01-01",
+  "until": "2025-12-31",
+  "observeThrough": "2026-06-30",
+  "maturityDays": 90,
+  "szz": "full",
+  "szzMaxSeconds": 600,
+  "limit": 2000,
+  "randomSeeds": [
+    42,
+    43,
+    44
+  ],
+  "lineBudget": 0.2,
+  "featureSchema": "kamei14-git-v2",
+  "textFeatureSchema": "kamei14-git-v3",
+  "repositories": {
+    "koa": {
+      "url": "https://github.com/koajs/koa",
+      "revision": "2862e789fc20232aa7ee30a4c99a71862cc8f580",
+      "license": "MIT"
+    },
+    "joi": {
+      "url": "https://github.com/hapijs/joi",
+      "revision": "7cfb3ce20017a4289f7efdcd8803625d4be889df",
+      "license": "BSD-3-Clause"
+    }
+  },
+  "models": {
+    "jitline-multilanguage-trial-v1": {
+      "manifestSha256": "be9d2e29b4cae41559db4d566020aa2b333f887192941a0662b2bc70dc9fd68e",
+      "modelSha256": "e26680b620f14da9e5f1fdf24b1b801cdd30bff87d39a740e4fd3853ca85285a"
+    },
+    "deepjit-message-multilanguage-v1": {
+      "manifestSha256": "0735789f5012b6b9fe989251fb0bc90cd8ad7e9edbb6a81d60c24d73909f7a46",
+      "modelSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f"
+    },
+    "deepjit-25-message-multilanguage-v1": {
+      "manifestSha256": "51f7eb947209a44ff89a544f02e2562cb9d210aa8419e2fd4dffea6a91c3bd0f",
+      "modelSha256": "59cf594cba29b57ebd87fb3b199af05f8460e8de92ccdd1f94a1eef32f5de17b"
+    },
+    "jitfine-git-multilanguage-v1": {
+      "manifestSha256": "5595f9655041025099c3492cb5788f59cb48f2caa51410e14590b28aed0ed8dd",
+      "modelSha256": "96b99aac5a059c9969d523f6ea89f9a57749ef1582106c693221a68f5d0d9e2e"
+    },
+    "jitsmart-git-multilanguage-v1": {
+      "manifestSha256": "04d2abb23103a5609cf62798e028b07dad2d441df417b8428189bcb66956d02d",
+      "modelSha256": "84834b626ae6444edbfe87e55629fed6b76c245b53ef50ed5b961039869aa42d"
+    }
+  },
+  "maxCommitsPerRepository": 220
+}

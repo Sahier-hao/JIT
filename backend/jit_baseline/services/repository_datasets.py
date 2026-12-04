@@ -83,6 +83,25 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
 
     source_key = "sourceSyncId" if usage in ("branch", "pr") else "sourceBuildId"
 
+    text_meta = collected.get("text")
+    text_payload = collected.get("textPayload")
+    if text_payload is not None:
+        if not isinstance(text_payload, (bytes, bytearray)):
+            raise BaselineError("DATASET_INVALID", "文本旁车内容不是字节")
+        text_bytes = bytes(text_payload)
+        text_digest = hashlib.sha256(text_bytes).hexdigest()
+        text_path = room / f"{dataset}-text-{text_digest[:16]}.jsonl"
+        if text_path.exists():
+            if text_path.read_bytes() != text_bytes:
+                raise BaselineError("DATASET_EXISTS", "文本旁车已存在且内容不同，不覆盖")
+        else:
+            temporary = text_path.with_name(text_path.name + ".tmp")
+            temporary.write_bytes(text_bytes)
+            temporary.replace(text_path)
+        text_meta = dict(text_meta or {},
+                         path=manifest_relative(text_path), sha256=text_digest,
+                         bytes=len(text_bytes))
+
     def import_after(entry, csv):
         return store.import_dataset(csv, _absolute(entry["path"]), storage)
 
@@ -95,6 +114,7 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
             "labelStatusFile": status_meta,
             "usage": usage,
             source_key: source_id,
+            **({"text": text_meta} if text_meta else {}),
         },
         provenance={
             "publisher": "collected",

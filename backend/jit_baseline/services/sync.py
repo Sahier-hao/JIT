@@ -25,10 +25,15 @@ from ..admission import maturity_status
 from .. import model_lineage
 
 from .analysis_scope import build_scope, partition_for
+from .analysis_access import job_is_visible, sync_filter
+from ..api_errors import RequestError
 from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
+from ..ml.catalog import (DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA,
+                          JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS, SCORING_SCHEMAS)
+from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
@@ -45,7 +50,6 @@ logger = logging.getLogger(__name__)
 
 SCHEMA_NAME = collect.SCHEMA_NAME
 GENERIC_SCHEMA = "openstack-six-v1"
-SCORING_SCHEMAS = (GENERIC_SCHEMA, SCHEMA_NAME)
 # 14 维采集记录投影到通用模型 6 个入模字段；`ent` 对应采集器的 `entropy`。
 GENERIC_PROJECTION = {"ent": "entropy"}
 STRATEGIES = ("auto", "generic-model", "force-train")
@@ -316,7 +320,8 @@ class SyncStorage:
             db.execute(f'UPDATE repository_sync SET {assignments} WHERE id=?', (*fields.values(), sync_id))
             if status == 'failed':
                 self._write_analysis_event(
-                    db, row, 'analysis-failed', '分析失败', message, fields.get('model_id', row['model_id']),
+                    db, row, 'analysis-failed', '分析失败', message,
+                    fields.get('model_id') or row['model_id'] or row['resolved_model_id'] or row['requested_model_id'],
                     now, {'errorCode': code})
 
     @staticmethod
@@ -357,11 +362,12 @@ class SyncStorage:
                  *PROGRESS)).fetchone()
         return _view(row) if row is not None else None
 
-    def pages(self, limit=20, offset=0):
+    def pages(self, limit=20, offset=0, *, can_view=None):
         with self.storage.connection() as db:
-            rows = db.execute("SELECT * FROM repository_sync ORDER BY created_at DESC, id DESC "
+            where = 'WHERE 1=1' + sync_filter(db, can_view)
+            rows = db.execute(f"SELECT * FROM repository_sync {where} ORDER BY created_at DESC, id DESC "
                               "LIMIT ? OFFSET ?", (limit, offset)).fetchall()
-            total = db.execute("SELECT COUNT(*) FROM repository_sync").fetchone()[0]
+            total = db.execute(f"SELECT COUNT(*) FROM repository_sync {where}").fetchone()[0]
         return [_view(row) for row in rows], total
 
     def interrupted(self):
@@ -393,13 +399,18 @@ class SyncStorage:
 
     def complete(self, sync_id, repository_id, rows, *, head_commit, dataset_version, run_id, model_id,
                  analysis_branch=None, feature_schema_version=None, feature_source_json=None,
-                 split_policy_json=None):
+                 split_policy_json=None, model_evidence=None):
         """原子发布结果，只有分支分析能推进项目当前结果。"""
         counts, now = distribution_of([row['risk'] for row in rows]), utc_now()
         with self.storage.connection(write=True) as db:
             source = db.execute('SELECT * FROM repository_sync WHERE id=?', (sync_id,)).fetchone()
             check_control(source)
             self.write_commits(sync_id, rows, connection=db)
+            if model_evidence is not None:
+                if source['source_kind'] != 'pr' or source['source_snapshot_id'] != model_evidence['snapshotId']:
+                    raise BaselineError('CONTEXT_MISMATCH', '模型证据与任务快照不一致')
+                db.execute('INSERT INTO pr_model_evidence VALUES (?,?)',
+                           (sync_id, json.dumps(model_evidence, ensure_ascii=False, allow_nan=False)))
             db.execute("UPDATE repository_sync SET status='completed',stage='completed',completed_at=?,"
                        "updated_at=?,head_commit=?,dataset_version=?,run_id=?,model_id=?,analysis_branch=?,"
                        "feature_schema_version=COALESCE(?,feature_schema_version),distribution_rule=?,"
@@ -520,9 +531,10 @@ class SyncStorage:
                                unknown_count=counts["unknown"],
                                distribution_rule=DISTRIBUTION_RULE)
 
-    def repository_syncs(self, repository_id, limit=20, offset=0, *, exclude_pr=False):
+    def repository_syncs(self, repository_id, limit=20, offset=0, *, exclude_pr=False, can_view=None):
         condition = " AND COALESCE(source_kind,'branch')!='pr'" if exclude_pr else ''
         with self.storage.connection() as db:
+            condition += sync_filter(db, can_view)
             rows = db.execute(
                 "SELECT * FROM repository_sync WHERE repository_id=?" + condition +
                 " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",
@@ -531,13 +543,26 @@ class SyncStorage:
                                (repository_id,)).fetchone()[0]
         return [_view(row) for row in rows], total
 
-    def repository_latest_sync(self, repository_id):
+    def repository_latest_sync(self, repository_id, *, can_view=None, completed=False):
         with self.storage.connection() as db:
+            condition = sync_filter(db, can_view)
+            if completed:
+                condition += " AND status='completed'"
             row = db.execute(
-                "SELECT * FROM repository_sync WHERE repository_id=? AND source_kind!='pr' "
-                "ORDER BY created_at DESC, id DESC LIMIT 1",
+                "SELECT * FROM repository_sync WHERE repository_id=? AND source_kind!='pr'" + condition +
+                " ORDER BY created_at DESC, id DESC LIMIT 1",
                 (repository_id,)).fetchone()
         return _view(row) if row is not None else None
+
+    def has_hidden_analyses(self, repository_id, can_view):
+        if can_view is None:
+            return False
+        with self.storage.connection() as db:
+            db.create_function('can_view_sync', 2, can_view)
+            return db.execute(
+                'SELECT 1 FROM repository_sync WHERE repository_id=? '
+                'AND NOT can_view_sync(source_kind,COALESCE(model_id,resolved_model_id,requested_model_id)) LIMIT 1',
+                (repository_id,)).fetchone() is not None
 
     def repository_active(self, repository_id):
         placeholders = ", ".join("?" for _ in PROGRESS)
@@ -854,6 +879,8 @@ class SyncService:
         return self.get(sync_id)
 
     def _positions(self, items):
+        if not any(item['status'] == 'queued' for item in items):
+            return items
         positions = self.sync.queue_positions()
         for item in items:
             item['queuePosition'] = positions.get(item['syncId']) if item['status'] == 'queued' else None
@@ -929,18 +956,22 @@ class SyncService:
             "created_at": now, "updated_at": now})
         return repository_id
 
-    def create(self, payload, request_id=None, *, _pr_source=None, _retry=False, _automatic=False):
+    def create(self, payload, request_id=None, *, authorize=None, _pr_source=None, _retry=False, _automatic=False):
         data = sync_input(payload, allow_local=self.allow_local)
         model_id = payload.get('modelId')
         schema_version = None
         if model_id is not None:
             if not isinstance(model_id, str) or not model_id.strip() or data['requestedStrategy'] != 'generic-model':
                 raise BaselineError('INPUT_INVALID', '指定模型时请选择现成模型策略')
-            _, model = self._generic_model(model_id)
-            schema_version = model.get('featureSchemaVersion')
+            if authorize is not None:
+                authorize(model_id)
+            schema_version = self._pr_model_schema(model_id) if _pr_source is not None else (
+                self._generic_model(model_id)[1].get('featureSchemaVersion'))
         resolved_model_id = model_id
         if not model_id and data['requestedStrategy'] != 'force-train':
             resolved_model_id = self.catalog.default_model_id()
+            if authorize is not None and resolved_model_id:
+                authorize(resolved_model_id)
             if data['requestedStrategy'] == 'generic-model':
                 if not resolved_model_id:
                     raise BaselineError('DEFAULT_MODEL_REQUIRED', '请管理员先设置默认模型或明确选择模型')
@@ -1001,12 +1032,12 @@ class SyncService:
             raise BaselineError("NOT_FOUND", "同步作业不存在")
         return self._positions([item])[0]
 
-    def pages(self, limit=20, offset=0):
+    def pages(self, limit=20, offset=0, *, can_view=None):
         if not 1 <= limit <= 100:
             raise BaselineError("INPUT_INVALID", "limit 必须在 1 到 100 之间")
         if offset < 0:
             raise BaselineError("INPUT_INVALID", "offset 不能为负")
-        items, total = self.sync.pages(limit, offset)
+        items, total = self.sync.pages(limit, offset, can_view=can_view)
         return {"syncs": self._positions(items), "total": total, "limit": limit, "offset": offset}
 
     def commits(self, sync_id, limit=100, offset=0, *, search=None, start=None, end=None,
@@ -1060,14 +1091,13 @@ class SyncService:
             self.sync.storage.commit_label_evidence(version, record["commitId"])
             if version and record["label"] == 1 else [])
 
-    def repositories(self, limit=50, offset=0):
+    def repositories(self, limit=50, offset=0, *, can_view=None):
         if not 1 <= limit <= 100:
             raise BaselineError("INPUT_INVALID", "limit 必须在 1 到 100 之间")
         if offset < 0:
             raise BaselineError("INPUT_INVALID", "offset 不能为负")
         items, total = self.sync.repositories(limit, offset)
-        for item in items:
-            item['latestSync'] = self.get(item['latestSyncId']) if item.get('latestSyncId') else None
+        items = [self.project_projection(item, can_view) for item in items]
         return {"repositories": items, "total": total, "limit": limit, "offset": offset}
 
     def create_repository(self, payload):
@@ -1125,9 +1155,11 @@ class SyncService:
         self.sync.repository_refresh(repository_id, sync_id)
         return self.sync.repository_get(repository_id)
 
-    def delete_repository(self, repository_id):
+    def delete_repository(self, repository_id, *, can_view=None):
         """删除与任务创建共用锁，检查期间不允许新的任务进入。"""
         with self._lock:
+            if self.sync.has_hidden_analyses(repository_id, can_view):
+                raise RequestError('MODEL_FORBIDDEN')
             return self._delete_repository(repository_id)
 
     def _delete_repository(self, repository_id):
@@ -1144,7 +1176,7 @@ class SyncService:
             raise BaselineError("CONFLICT_ACTIVE_SYNC", "该项目还有进行中的分析或数据集构建，请等待结束后再删除")
         return self.sync.repository_delete(repository_id)
 
-    def repository_syncs(self, repository_id, limit=20, offset=0, *, exclude_pr=False):
+    def repository_syncs(self, repository_id, limit=20, offset=0, *, exclude_pr=False, can_view=None):
         """项目的分析记录：按创建时间倒序分页，包含失败与中断的历史。"""
         if self.sync.repository_get(repository_id) is None:
             raise BaselineError("REPOSITORY_UNKNOWN", "仓库不存在")
@@ -1152,7 +1184,7 @@ class SyncService:
             raise BaselineError("INPUT_INVALID", "limit 必须在 1 到 100 之间")
         if offset < 0:
             raise BaselineError("INPUT_INVALID", "offset 不能为负")
-        items, total = self.sync.repository_syncs(repository_id, limit, offset, exclude_pr=exclude_pr)
+        items, total = self.sync.repository_syncs(repository_id, limit, offset, exclude_pr=exclude_pr, can_view=can_view)
         return {"repositoryId": repository_id, "syncs": self._positions(items), "total": total,
                 "limit": limit, "offset": offset}
 
@@ -1179,22 +1211,44 @@ class SyncService:
                     latest_sync_at=(latest or {}).get("createdAt"))
         return {"syncId": sync_id, "commits": commits}
 
-    def repository(self, repository_id, *, view_sync_id=None):
+    def _source_projection(self, repo, source):
+        if source is None:
+            return dict(repo, viewSyncId=None, headCommit=None, commitCount=0,
+                        distribution=distribution_of([]), distributionRule=None)
+        with self.sync.storage.connection() as db:
+            risks = [row[0] for row in db.execute('SELECT risk FROM repository_commit WHERE sync_id=?',
+                                                  (source['syncId'],))]
+        return dict(repo, viewSyncId=source['syncId'], headCommit=source.get('headCommit'),
+                    commitCount=len(risks), distribution=distribution_of(risks), distributionRule=DISTRIBUTION_RULE)
+
+    def project_projection(self, repo, can_view):
+        repository_id = repo['repositoryId']
+        latest = self.sync.get(repo['latestSyncId']) if repo['latestSyncId'] else None
+        selected = self.sync.get(repo['viewSyncId']) if repo['viewSyncId'] else None
+        if latest and not job_is_visible(latest, can_view):
+            latest = self.sync.repository_latest_sync(repository_id, can_view=can_view)
+            repo = dict(repo, latestSyncId=(latest or {}).get('syncId'), latestSyncAt=(latest or {}).get('createdAt'))
+        if selected and not job_is_visible(selected, can_view):
+            selected = self.sync.repository_latest_sync(repository_id, can_view=can_view, completed=True)
+            repo = self._source_projection(repo, selected)
+        return dict(repo, latestSync=self._positions([latest])[0] if latest else None)
+
+    def repository(self, repository_id, *, view_sync_id=None, can_view=None):
         repo = self.sync.repository_get(repository_id)
         if repo is None:
             raise BaselineError("REPOSITORY_UNKNOWN", "仓库不存在")
+        repo = self.project_projection(repo, can_view)
         selected = view_sync_id if view_sync_id is not None else repo['viewSyncId']
         source = self.sync.get(selected) if selected else None
         if view_sync_id is not None:
             if source is None or source['repositoryId'] != repository_id:
                 raise BaselineError('REPOSITORY_ANALYSIS_UNKNOWN', '该仓库中不存在指定分析')
+            if not job_is_visible(source, can_view):
+                raise RequestError('MODEL_FORBIDDEN')
             if source['status'] != 'completed':
                 raise BaselineError('REPOSITORY_ANALYSIS_UNAVAILABLE', '指定分析尚未成功完成')
         context = None
         if source:
-            with self.sync.storage.connection() as db:
-                risks = [row[0] for row in db.execute('SELECT risk FROM repository_commit WHERE sync_id=?', (selected,))]
-            counts = distribution_of(risks)
             context = {key: source.get(key) for key in ('repositoryId', 'syncId', 'branch', 'completedAt',
                        'headCommit', 'datasetVersion', 'modelId', 'runId', 'modelStrategy', 'degradeReason',
                        'sourceKind', 'sourceSnapshotId', 'featureSchemaVersion')}
@@ -1202,18 +1256,16 @@ class SyncService:
                            missingMetadata=[key for key in ('completedAt', 'headCommit') if not source.get(key)])
             context['scope'] = self.analysis_scope(selected)
             context['branch'] = source.get('analysisBranch') or source['branch']
-            repo = dict(repo, viewSyncId=selected, headCommit=source.get('headCommit'),
-                        commitCount=len(risks), distribution=counts, distributionRule=DISTRIBUTION_RULE)
+            repo = self._source_projection(repo, source)
         return dict(repo, modelStrategy=(source or {}).get("modelStrategy"),
                     degradeReason=(source or {}).get("degradeReason"),
                     runId=(source or {}).get("runId"), modelId=(source or {}).get("modelId"),
                     datasetVersion=(source or {}).get("datasetVersion"),
-                    limitations=list(REPOSITORY_LIMITATIONS), viewContext=context,
-                    latestSync=self.get(repo['latestSyncId']) if repo['latestSyncId'] else None)
+                    limitations=list(REPOSITORY_LIMITATIONS), viewContext=context)
 
     def repository_commits(self, repository_id, limit=50, offset=0, *, search=None,
-                           start=None, end=None, sort="risk", view_sync_id=None):
-        repo = self.repository(repository_id, view_sync_id=view_sync_id)
+                           start=None, end=None, sort="risk", view_sync_id=None, can_view=None):
+        repo = self.repository(repository_id, view_sync_id=view_sync_id, can_view=can_view)
         if not 1 <= limit <= 200:
             raise BaselineError("INPUT_INVALID", "limit 必须在 1 到 200 之间")
         if offset < 0:
@@ -1249,8 +1301,8 @@ class SyncService:
                     partition=partition_for(scope, record['commitId'], record.get('epoch'), labels),
                     explanationStatus='not-supported', explanationReason='仓库分析未提供逐条模型归因')
 
-    def repository_commit(self, repository_id, commit_id, *, view_sync_id=None):
-        repo = self.repository(repository_id, view_sync_id=view_sync_id)
+    def repository_commit(self, repository_id, commit_id, *, view_sync_id=None, can_view=None):
+        repo = self.repository(repository_id, view_sync_id=view_sync_id, can_view=can_view)
         if not repo["viewSyncId"]:
             raise BaselineError("NOT_FOUND", "该仓库还没有可查看的提交")
         record = self.sync.commit(repo["viewSyncId"], commit_id)
@@ -1273,8 +1325,8 @@ class SyncService:
             options["request"] = self.commit_evidence_request
         return commit_line_evidence(repo, commit_id, path, **options)
 
-    def repository_summary(self, repository_id, *, view_sync_id=None):
-        repo = self.repository(repository_id, view_sync_id=view_sync_id)
+    def repository_summary(self, repository_id, *, view_sync_id=None, can_view=None):
+        repo = self.repository(repository_id, view_sync_id=view_sync_id, can_view=can_view)
         dist = repo["distribution"]
         return {"repositoryId": repository_id, "viewSyncId": repo["viewSyncId"],
                 "total": repo["commitCount"], "high": dist["high"], "medium": dist["medium"],
@@ -1353,6 +1405,133 @@ class SyncService:
             raise BaselineError('INPUT_SCHEMA_MISMATCH', '所选模型无法读取仓库采集特征，请选择兼容模型')
         return snapshot, payload
 
+    def _pr_model_schema(self, model_id):
+        try:
+            identity = self.catalog.identity(model_id)
+        except BaselineError as exc:
+            if exc.code != 'NOT_FOUND':
+                raise
+            return self._generic_model(model_id)[1].get('featureSchemaVersion')
+        schema = identity.get('featureSchemaVersion')
+        if schema in PR_TRIAL_SCHEMAS:
+            if not identity['enabled']:
+                raise BaselineError('MODEL_DISABLED', '所选模型已停用，请重新选择')
+            if identity['state'] != 'ready':
+                raise BaselineError('MODEL_NOT_READY', '所选模型产物不可用，请联系维护者检查')
+            return schema
+        return self._generic_model(model_id)[1].get('featureSchemaVersion')
+
+    def _pinned_pr_source(self, item):
+        with self.sync.storage.connection() as db:
+            row = db.execute('SELECT payload_json FROM pr_snapshot WHERE id=? AND repository_id=?',
+                             (item['sourceSnapshotId'], item['repositoryId'])).fetchone()
+        if row is None:
+            raise BaselineError('CONTEXT_MISMATCH', '分析找不到固定 PR 快照')
+        source = json.loads(row['payload_json'])
+        if source['headSha'] != item['branch']:
+            raise BaselineError('CONTEXT_MISMATCH', '分析的 head 已变化')
+        return source
+
+    def _run_fixed_pr_table(self, item, started):
+        from .pr_git_input import fixed_repository, read_pr_features
+
+        sync_id, model_id = item['syncId'], item['resolvedModelId']
+        source = self._pinned_pr_source(item)
+        self._step(sync_id, 'collecting', started)
+        with fixed_repository(source) as repository:
+            records = [row for row in read_pr_features(repository, source)
+                       if row['files'] and len(row['parents']) <= 1]
+        if not records:
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', '固定 PR 没有可计算特征的非合并提交')
+        self._step(sync_id, 'scoring', started)
+        snapshot, payload = self._generic_model(model_id)
+        schema = snapshot.schema
+        fields = schema.in_model_names()
+        inputs = (generic_inputs([{'metrics': row['features']} for row in records], fields) if schema.name == GENERIC_SCHEMA
+                  else [{'features': [row['features'][name] for name in fields]} for row in records])
+        scores = predict_risks(snapshot.model, inputs, schema)
+        rows = [dict(id=record['id'], epoch=record['epoch'], risk=score, features=record['features'],
+                     addedLines=record['features']['la'], deletedLines=record['features']['ld'],
+                     files=record['features']['nf'], filePaths=[file['path'] for file in record['files']],
+                     label=0, labelNote='not-observed', subject=record['subject'], authorName=record['author'])
+                for record, score in zip(records, scores, strict=True)]
+        audit = {'kind': 'fixed-pr-git', 'schema': SCHEMA_NAME, 'baseSha': source['baseSha'],
+                 'headSha': source['headSha'], 'modelSha256': payload['sha256']}
+        self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
+                           dataset_version=None, run_id=payload['runId'], model_id=model_id,
+                           feature_schema_version=schema.name, feature_source_json=json.dumps(audit))
+
+    def _run_pr_trial(self, item, started):
+        from .pr_git_input import fixed_repository, read_trial_commits
+
+        sync_id, model_id = item['syncId'], item['resolvedModelId']
+        schema = item['featureSchemaVersion']
+        source = self._pinned_pr_source(item)
+        languages = self.catalog.identity(model_id).get('languages', ['java'])
+        header_hint, header_state = header_language_hint(
+            [file['path'] for file in source['files']], languages)
+        feature_schema = collect.SCHEMA_NAME if schema == JITLINE_MULTILANGUAGE_SCHEMA else collect.REXP_DECAY_SCHEMA
+        self._step(sync_id, 'collecting', started)
+        with fixed_repository(source) as repository:
+            commits = list(read_trial_commits(
+                repository, source, languages=languages, schema=feature_schema,
+                header_hint=header_hint, header_state=header_state))
+        if schema in DEEPJIT_TRIAL_SCHEMAS:
+            ready = [row for row in commits
+                     if any(language_for_path(file['path'], hint=header_hint) in languages
+                            for file in row['files'])]
+        elif schema == JITLINE_MULTILANGUAGE_SCHEMA:
+            from ..author_repro import jitline_package
+
+            for commit in commits:
+                commit['code'] = jitline_package.added_code(line['text'] for line in commit['lines'] if line['side'] == 'head')
+                if not commit['code']:
+                    commit['skipped'].extend({'path': path, 'reason': 'no-added-code'}
+                                             for path in dict.fromkeys(line['path'] for line in commit['lines']))
+            ready = [row for row in commits if row['code']]
+        else:
+            ready = [row for row in commits if row['lines']]
+        if not ready:
+            supported = '、'.join(LANGUAGE_LABELS[language] for language in languages)
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', f'这个 PR 没有可分析的改动（模型支持 {supported}），请选择兼容模型')
+        if schema in JITLINE_SCHEMAS:
+            from ..author_repro import jitline, jitline_package as runtime
+
+            if schema != JITLINE_MULTILANGUAGE_SCHEMA:
+                for commit in ready:
+                    commit['code'] = jitline.change_text(
+                        (line['text'] for line in commit['lines'] if line['side'] == 'head'),
+                        (line['text'] for line in commit['lines'] if line['side'] == 'base'))
+        else:
+            from ..author_repro import pr_text_package as runtime
+
+            runtime.torch.set_num_threads(min(4, os.cpu_count() or 1))
+        self._step(sync_id, 'scoring', started)
+        self._pr_model_schema(model_id)
+        bundle, payload, manifest_sha256, explanation = self.catalog.load_pr_trial(model_id)
+        rows, output = [], []
+        for commit, prediction in zip(ready, runtime.predict(bundle, ready), strict=True):
+            self._step(sync_id, 'scoring', started)
+            features = commit['features']
+            rows.append(dict(id=commit['id'], epoch=commit['epoch'], risk=prediction['score'],
+                             addedLines=features['la'], deletedLines=features['ld'], files=features['nf'],
+                             features=features, filePaths=[file['path'] for file in commit['files']],
+                             label=0, labelNote='not-observed', subject=commit['subject'], authorName=commit['author']))
+            output.append(dict(prediction, parent=commit['parents'][0] if commit['parents'] else None,
+                               skippedFiles=commit['skipped']))
+        ready_ids = {row['id'] for row in ready}
+        evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
+                    'baseSha': source['baseSha'], 'headSha': source['headSha'], 'syncId': sync_id,
+                    'model': {key: payload[key] for key in ('modelId', 'method', 'name', 'sha256', 'releaseState')},
+                    'manifestSha256': manifest_sha256, 'explanation': explanation,
+                    'inputSchema': schema, 'languages': languages,
+                    'headerHint': header_hint, 'headerHintState': header_state, 'commits': output,
+                    'skippedCommits': [{'commitId': commit['id'], 'files': commit['skipped']}
+                                       for commit in commits if commit['id'] not in ready_ids]}
+        self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
+                           dataset_version=None, run_id=payload['runId'], model_id=model_id,
+                           feature_schema_version=schema, model_evidence=evidence)
+
     def _persist(self, sync_id, item, collected):
         """写 CSV、登记数据集并入库；返回描述文件绝对路径与版本名（RCL-08）。"""
         manifest_path, version, parsed, _, admission_view = persist_collected_dataset(
@@ -1372,6 +1551,9 @@ class SyncService:
             return
         decision, version, run_id = None, None, None
         try:
+            if item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS:
+                self._run_pr_trial(item, started)
+                return
             reused = self._reuse_pr_features(item)
             if reused is not None:
                 self._step(sync_id, "scoring", started)
@@ -1388,7 +1570,8 @@ class SyncService:
                 run_id = payload.get("runId")
                 risks = predict_risks(snapshot.model, inputs, schema)
                 feature_source = json.dumps(
-                    {"kind": "repository-features", "schema": reused['schema'], "sources": reused['sources']},
+                    {"kind": "repository-features", "schema": reused['schema'], "sources": reused['sources'],
+                     "modelSha256": payload.get('sha256')},
                     ensure_ascii=False, sort_keys=True)
                 self.sync.complete(sync_id, item.get('repositoryId'), [
                     {"id": record["id"], "epoch": record["epoch"], "risk": risk,
@@ -1400,6 +1583,9 @@ class SyncService:
                     for record, risk in zip(records, risks, strict=True)],
                     head_commit=item['branch'], dataset_version=None, run_id=run_id, model_id=model_id,
                     feature_schema_version=schema.name, feature_source_json=feature_source)
+                return
+            if item.get('sourceKind') == 'pr' and self._isolated:
+                self._run_fixed_pr_table(item, started)
                 return
             self._step(sync_id, "collecting", started)
             collected = self.collect(item["repositoryUrl"], since=item["since"], until=item["until"],

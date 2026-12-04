@@ -1,0 +1,26 @@
+{
+  "score": 0.022397004067897797,
+  "lines": [],
+  "coverage": {
+    "input": "commit-message"
+  },
+  "commitId": "12288b15e6f687056355d0a6d5e4672b6fef95c4",
+  "method": "deepjit-message-multilanguage-v1",
+  "checkpointSha256": "c3cdd3b62aca5e73bbf889a09a96027f709a112781830f368060a25f72a7249f",
+  "languages": [
+    "java",
+    "javascript",
+    "typescript",
+    "python",
+    "c",
+    "cpp",
+    "go"
+  ],
+  "loadedSeconds": 27.73775139999634,
+  "collectSeconds": 2.9273369000002276,
+  "inferenceSeconds": 0.06487210000341292,
+  "torchVersion": "2.14.1+cpu",
+  "device": "cpu",
+  "changedLines": 26,
+  "peakProcessMemoryBytes": 572620800
+}
