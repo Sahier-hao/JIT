@@ -2,11 +2,13 @@ import { CopyIdentifier } from '@/components/shared/CopyIdentifier'
 import { Button } from '@/components/ui/button'
 import {
   AlertTriangle, CheckCircle2, Clock3, Database, ExternalLink, FileArchive,
-  Gauge, GitBranch, ShieldAlert, Table2, Trash2,
+  Gauge, GitBranch, ShieldAlert, Trash2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { DatasetFact as Fact, DatasetMetric as HeroMetric, DatasetSection as DetailSection } from '@/features/datasets/DatasetPresentation'
+import { useEffect, useState } from 'react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { DatasetFact as Fact, DatasetMetric as HeroMetric } from '@/features/datasets/DatasetPresentation'
 import { formatDate, valueLabel } from '@/features/admin/adminContracts'
 import type { UserDataset, UserSplitPreview } from '@/features/account/userClient'
 import { labelMaturityItems } from '@/lib/datasetMaturity'
@@ -94,6 +96,9 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
   const inclusionRatio = ratioText(includedRows, rawRows)
   const inclusionPercent = includedRows != null && rawRows != null && rawRows > 0
     ? Math.max(0, Math.min(100, includedRows / rawRows * 100)) : 0
+  const [tab, setTab] = useState<'rows' | 'metadata'>('rows')
+
+  useEffect(() => { setTab('rows') }, [dataset.version])
 
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
@@ -102,6 +107,9 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           <div className="min-w-0">
             <h2 className="text-2xl [overflow-wrap:anywhere] font-semibold tracking-tight text-foreground">{datasetTitle(dataset)}</h2>
             <CopyIdentifier value={dataset.version} label="数据版本"/>
+            {(sourceUrl || sourceUpload) ? <p className="mt-1 max-w-[44rem] truncate text-xs text-foreground-3" title={sourceUrl || sourceUpload}>
+              <span className="text-foreground-4">来源 </span>{sourceUrl || sourceUpload}
+            </p> : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{usageLabel(dataset.usage, dataset)}</span>
               <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{dataset.mine ? '我的数据' : '共享数据'}</span>
@@ -132,15 +140,21 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         : preview && !preview.available ? <div className="flex items-start gap-2 border-t border-rose/20 bg-rose-soft px-5 py-3 text-xs text-rose-deep" role="status"><AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={14}/><div className="min-w-0"><span>{preview.reason?.message ?? '训练准入未通过'}</span>{needsRebuild && /^https?:\/\//.test(sourceUrl) ? <div className="mt-2"><Button size="sm" variant="outline" type="button" onClick={() => actions.onRebuild(sourceUrl, branch || 'HEAD')}>重新构建</Button></div> : null}</div></div> : null}
     </section>
 
-    <DetailSection title="数据明细" icon={Table2}>
-      <DatasetRowsTable version={dataset.version}/>
-    </DetailSection>
+    <Tabs value={tab} onValueChange={value => setTab(value as 'rows' | 'metadata')}>
+      <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="数据版本内容">
+        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border-soft px-5 py-2.5">
+          <TabsList aria-label="数据版本视图" className="h-8 bg-sunken">
+            <TabsTrigger value="rows" className="flex-none px-3 text-xs">数据明细</TabsTrigger>
+            <TabsTrigger value="metadata" className="flex-none px-3 text-xs">来源与元数据</TabsTrigger>
+          </TabsList>
+          {tab === 'rows' ? <span className="text-[11px] text-foreground-4">只读 · 按页读取</span> : null}
+        </header>
 
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="数据来源与元数据">
-      <header className="flex items-center gap-2 border-b border-border-soft px-5 py-4">
-        <FileArchive aria-hidden="true" className="text-accent" size={16} strokeWidth={1.6}/>
-        <h2 className="text-sm font-semibold text-foreground">来源与元数据</h2>
-      </header>
+        <TabsContent value="rows">
+          <div className="p-5"><DatasetRowsTable version={dataset.version}/></div>
+        </TabsContent>
+
+        <TabsContent value="metadata">
       <div className="divide-y divide-border-soft">
         <MetaBlock title="来源与时间" icon={GitBranch}>
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -225,6 +239,8 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           </dl>
         </MetaBlock>
       </div>
-    </section>
+        </TabsContent>
+      </section>
+    </Tabs>
   </>
 }
