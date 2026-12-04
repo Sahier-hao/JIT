@@ -4,6 +4,7 @@ import { REPOSITORY } from './repository-setup.ts'
 import { ensureDir, runEvidenceDir, runScreenshotDir } from '../evidence.ts'
 import { loginOrCreateUser } from './support/user-session.ts'
 import { chooseModel } from './support/model-select.ts'
+import { captureNetworkEvidence } from './support/network-evidence.ts'
 
 const explanationCalls: { method: string; url: string; status: number | null }[] = []
 
@@ -41,8 +42,9 @@ async function completedJob(request: APIRequestContext, id: string) {
   return job
 }
 
-test('固定分析生成两种解释并刷新重开、切换提交和窄屏核对', async ({ page }, info) => {
+test('固定分析生成遮挡、log-odds 与 LIME 解释并刷新重开、切换提交和窄屏核对', async ({ page }, info) => {
   test.setTimeout(240000)
+  const flushNetwork = captureNetworkEvidence(page, `multi-method-explanations-${info.project.name}`)
   const created = await page.request.post('/api/v1/repositories', { data: { repositoryUrl: REPOSITORY.replaceAll('\\', '/') } })
   expect(created.ok()).toBe(true)
   const project = await created.json()
@@ -73,12 +75,13 @@ test('固定分析生成两种解释并刷新重开、切换提交和窄屏核�
 
   const selector = detail.getByLabel('解释方法')
   await expect(selector).toBeVisible()
-  await expect(selector.locator('option')).toHaveCount(2)
+  await expect(selector.locator('option')).toHaveCount(3)
 
   // 显式生成遮挡解释（probability）。
   await selector.selectOption('occlusion-mean-v1')
   await detail.getByRole('button', { name: '生成模型解释' }).click()
   await expect(detail.getByRole('button', { name: '生成模型解释' })).toBeHidden({ timeout: 90000 })
+  await detail.getByText(/完整依据（/).click()
   await expect(detail.getByRole('columnheader', { name: /带符号贡献（概率变化）/ })).toBeVisible()
   await expect(detail.getByText('解释方法与来源')).toBeVisible()
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/explanation-occlusion-${info.project.name}.png`, fullPage: false })
@@ -93,10 +96,19 @@ test('固定分析生成两种解释并刷新重开、切换提交和窄屏核�
   await expect(detail.getByRole('alert')).toBeVisible()
   await detail.getByRole('button', { name: '生成模型解释' }).click()
   await expect(detail.getByRole('button', { name: '生成模型解释' })).toBeHidden({ timeout: 90000 })
+  await detail.getByText(/完整依据（/).click()
   await expect(detail.getByText(/贡献合计：.*（log-odds）/)).toBeVisible()
   await expect(detail.getByRole('columnheader', { name: /带符号贡献（log-odds 变化）/ })).toBeVisible()
 
-  // 两种方法并列核对，不求和、不共享排名。
+  // LIME 的背景来自训练分区；当前外部模型训练数据未导入时，必须明确不可用，不能伪造局部权重。
+  await selector.selectOption('lime-tabular-v1')
+  await detail.getByRole('button', { name: '生成模型解释' }).click()
+  await expect(detail.getByRole('button', { name: '生成模型解释' })).toBeHidden({ timeout: 90000 })
+  await expect(detail.getByText(/训练分区背景/)).toBeVisible()
+  await expect(detail.getByRole('button', { name: '重新尝试生成' })).toBeVisible()
+
+  // 两种可用方法并列核对，不求和、不共享排名；LIME 不可用原因单独展示。
+  await detail.getByText(/与其他已保存方法核对/).click()
   await expect(detail.getByText('多方法并列核对')).toBeVisible()
   await expect(detail.getByText('不同方法单位不同，不求和、不共享排名、不自动选择“最佳解释”。')).toBeVisible()
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/explanation-methods-${info.project.name}.png`, fullPage: false })
@@ -104,6 +116,7 @@ test('固定分析生成两种解释并刷新重开、切换提交和窄屏核�
   // 切换回遮挡解释，仍能读到已保存结果（不重新生成）。
   const postsBeforeSwitch = explanationCalls.filter((call) => call.method === 'POST' && call.url.includes('/explanation?')).length
   await selector.selectOption('occlusion-mean-v1')
+  await detail.getByText(/完整依据（/).click()
   await expect(detail.getByRole('columnheader', { name: /带符号贡献（概率变化）/ })).toBeVisible()
   expect(explanationCalls.filter((call) => call.method === 'POST' && call.url.includes('/explanation?')).length).toBe(postsBeforeSwitch)
 
@@ -116,6 +129,7 @@ test('固定分析生成两种解释并刷新重开、切换提交和窄屏核�
   await expect(reopened).toBeVisible()
   await expect(reopened.getByLabel('解释方法')).toBeVisible()
   await reopened.getByLabel('解释方法').selectOption('linear-logodds-v1')
+  await reopened.getByText(/完整依据（/).click()
   await expect(reopened.getByText(/贡献合计：.*（log-odds）/)).toBeVisible()
   await expect(reopened.getByRole('table', { name: /linear-logodds-v1/ }).getByRole('rowheader').first()).toBeVisible()
   expect(explanationCalls.filter((call) => call.method === 'POST')).toHaveLength(postsBeforeSwitch)
@@ -137,7 +151,9 @@ test('固定分析生成两种解释并刷新重开、切换提交和窄屏核�
   writeFileSync(`${ensureDir(runEvidenceDir)}/explanation-requests.json`, `${JSON.stringify(explanationCalls, null, 2)}\n`, 'utf-8')
   expect(explanationCalls.some((call) => call.method === 'POST' && call.status === 200 && call.url.includes('method=occlusion-mean-v1'))).toBe(true)
   expect(explanationCalls.some((call) => call.method === 'POST' && call.status === 200 && call.url.includes('method=linear-logodds-v1'))).toBe(true)
+  expect(explanationCalls.some((call) => call.method === 'POST' && call.status === 200 && call.url.includes('method=lime-tabular-v1'))).toBe(true)
   expect(explanationCalls.some((call) => call.method === 'POST' && call.status === null && call.url.includes('method=linear-logodds-v1'))).toBe(true)
   expect(explanationCalls.some((call) => call.url.includes('/explanation-methods?'))).toBe(true)
   expect(explanationCalls.some((call) => call.url.includes('/explanations?'))).toBe(true)
+  expect(await flushNetwork()).toBeGreaterThan(0)
 })

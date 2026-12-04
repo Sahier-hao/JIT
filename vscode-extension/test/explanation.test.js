@@ -39,7 +39,8 @@ test('renders a read-only data view with commit, model, score and contributions'
   assert.match(markdown, /逻辑回归/)
   assert.match(markdown, /新增行数/)
   assert.match(markdown, /不是已确认缺陷/)
-  assert.match(markdown, /Top 特征贡献/)
+  assert.match(markdown, /occlusion-mean-v1/)
+  assert.match(markdown, /不自动选择最佳解释/)
 })
 
 test('states when an explanation is not supported without changing the score', () => {

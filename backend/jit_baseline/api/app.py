@@ -1388,6 +1388,21 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         authorize_sync_result(viewSyncId, request)
         return explanation_service.methods(repository_id, commit_id, viewSyncId)
 
+    @app.post('/api/v1/repositories/{repository_id}/commits/{commit_id}/explanations/narrative')
+    async def repository_explanation_narrative(repository_id: str, commit_id: str, request: Request,
+                                               viewSyncId: str):
+        authorize_sync_result(viewSyncId, request)
+        payload = await read_object(request)
+        if set(payload) - {'enabled'} or not isinstance(payload.get('enabled', False), bool):
+            raise RequestError('INPUT_INVALID')
+        return await run_in_threadpool(
+            explanation_service.narrate,
+            repository_id,
+            commit_id,
+            viewSyncId,
+            payload.get('enabled', False),
+        )
+
     @app.get('/api/v1/repositories/{repository_id}/comparison')
     def compare_repository_analyses(repository_id: str, request: Request, baseSyncId: str, targetSyncId: str,
                                    limit: int = 20, offset: int = 0, change: str = 'all'):

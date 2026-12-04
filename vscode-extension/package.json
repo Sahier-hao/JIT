@@ -1,8 +1,8 @@
 {
   "name": "jit-commit-analysis",
   "displayName": "JIT Commit Analysis",
-  "description": "提交后自动检查 JIT 提交级预测分数与可疑代码行",
-  "version": "0.4.0",
+  "description": "JIT 多方法解释、行级证据与只读 PR 审查工作台",
+  "version": "0.5.0",
   "publisher": "local",
   "private": true,
   "engines": {
@@ -20,10 +20,18 @@
     "onCommand:jitReport.selectModel",
     "onCommand:jitReport.showExplanation",
     "onCommand:jitReport.toggleAutoCheck",
-    "onView:jitReport.view"
+    "onCommand:jitReport.configureLocalService",
+    "onCommand:jitReport.setLocalSession",
+    "onCommand:jitReport.clearLocalSession",
+    "onView:jitReport.view",
+    "onView:jitReport.workbench"
   ],
   "contributes": {
     "commands": [
+      {
+        "command": "jitReport.openWorkbench",
+        "title": "JIT: 打开审查工作台"
+      },
       {
         "command": "jitReport.import",
         "title": "JIT: 导入提交分析报告"
@@ -59,18 +67,59 @@
       {
         "command": "jitReport.toggleAutoCheck",
         "title": "JIT: 开启/关闭提交后自动检查"
+      },
+      {
+        "command": "jitReport.configureLocalService",
+        "title": "JIT: 配置本机只读服务"
+      },
+      {
+        "command": "jitReport.setLocalSession",
+        "title": "JIT: 设置本机服务会话"
+      },
+      {
+        "command": "jitReport.clearLocalSession",
+        "title": "JIT: 清除本机服务会话"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "jitReview",
+          "title": "JIT 审查",
+          "icon": "media/jit.svg"
+        }
+      ]
+    },
     "views": {
-      "explorer": [
+      "jitReview": [
+        {
+          "id": "jitReport.workbench",
+          "name": "工作台",
+          "type": "webview"
+        },
         {
           "id": "jitReport.view",
-          "name": "JIT 提交分析"
+          "name": "证据导航"
         }
       ]
     },
     "menus": {
       "view/title": [
+        {
+          "command": "jitReport.selectModel",
+          "when": "view == jitReport.workbench",
+          "group": "navigation@0"
+        },
+        {
+          "command": "jitReport.import",
+          "when": "view == jitReport.workbench",
+          "group": "navigation@1"
+        },
+        {
+          "command": "jitReport.refresh",
+          "when": "view == jitReport.workbench",
+          "group": "navigation@2"
+        },
         {
           "command": "jitReport.checkHead",
           "when": "view == jitReport.view",
@@ -138,13 +187,31 @@
           "type": "boolean",
           "default": true,
           "description": "把可疑代码行写入 Problems 并标在对应行号。"
+        },
+        "jitCommitAnalysis.localServiceEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "显式启用后只读连接本机 JIT 服务；默认关闭且不发起网络请求。"
+        },
+        "jitCommitAnalysis.localServiceUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "description": "本机服务地址；只接受 http://127.0.0.1:<port>。"
+        },
+        "jitCommitAnalysis.localServiceTimeoutMs": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 500,
+          "maximum": 30000,
+          "description": "本机服务读取超时（毫秒）。"
         }
       }
     }
   },
   "scripts": {
     "compile": "tsc -p .",
-    "test": "npm run compile && node --test test/report.test.js test/command.test.js test/checker.test.js test/models.test.js test/explanation.test.js test/python.test.js test/real-repository.test.js",
+    "test": "npm run compile && node --test test/report.test.js test/command.test.js test/checker.test.js test/models.test.js test/explanation.test.js test/python.test.js test/real-repository.test.js test/multi-method-workbench.test.js",
+    "test:host": "npm run compile && node test/run-host.js",
     "package": "npx --yes @vscode/vsce package --no-dependencies"
   },
   "devDependencies": {

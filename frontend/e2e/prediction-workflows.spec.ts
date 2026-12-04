@@ -56,6 +56,18 @@ test('[AI生成] 缺陷预测单条与批量同分、无标签 CSV、刷新重�
   await expect(page.getByRole('heading', { name: 'e2e-prediction' })).toBeVisible()
   const reopened = await firstResult(page)
   expect(reopened).toEqual(batch)
+  await page.getByRole('button', { name: /查看解释（/ }).first().click()
+  const explanationDialog = page.getByRole('dialog', { name: '特征归因' })
+  await expect(explanationDialog).toBeVisible()
+  await explanationDialog.getByLabel('解释方法').selectOption('linear-logodds-v1')
+  await explanationDialog.getByRole('button', { name: '显式生成解释' }).click()
+  await expect(explanationDialog.getByRole('columnheader', { name: /log-odds/ })).toBeVisible({ timeout: 90_000 })
+  await expect(explanationDialog.getByText(/不是缺陷原因/)).toBeVisible()
+  await page.screenshot({
+    path: `${ensureDir(runScreenshotDir)}/prediction-explanation-1440.png`,
+    fullPage: false,
+  })
+  await page.keyboard.press('Escape')
 
   await page.getByRole('button', { name: '新建预测' }).click()
   await page.getByRole('tab', { name: '单条预测' }).click()

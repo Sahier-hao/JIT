@@ -6,6 +6,8 @@ import threading
 from ..api_errors import RequestError
 from ..errors import BaselineError
 from ..ml import attribution, explanations
+from ..ml.explanation_input import ExplanationInput
+from ..ml.explanation_narrative import ExplanationNarrativeService
 from ..ml.model import predict_risks
 from ..storage.catalog_storage import utc_now
 
@@ -70,6 +72,10 @@ class RepositoryExplanationService:
             explanationReason=None,
             reasonCode=None,
             contributionTotal=None,
+            currentOutput=None,
+            baselineOutput=None,
+            completeness=None,
+            approximation=None,
             baselineSource=None,
             baselineDatasetVersion=None,
             missingBaselineFeatures=[],
@@ -87,6 +93,10 @@ class RepositoryExplanationService:
         result.setdefault('explanationMethod', method_id)
         result.setdefault('explanationUnit', declaration['unit'])
         result.setdefault('contributionTotal', None)
+        result.setdefault('currentOutput', None)
+        result.setdefault('baselineOutput', None)
+        result.setdefault('completeness', None)
+        result.setdefault('approximation', declaration.get('approximation'))
         result.setdefault('limitations', [LIMITATION, *declaration['limitations']])
         return result
 
@@ -142,6 +152,16 @@ class RepositoryExplanationService:
     def list_saved(self, repository_id, commit_id, view_sync_id):
         _, context = self._context(repository_id, commit_id, view_sync_id)
         return dict(self._context_view(context), explanations=self._saved_methods(context))
+
+    def narrate(self, repository_id, commit_id, view_sync_id, enabled=False):
+        _, context = self._context(repository_id, commit_id, view_sync_id)
+        saved = self._saved_methods(context)
+        return ExplanationNarrativeService().narrate_and_store(
+            self.storage,
+            f"repository:{view_sync_id}:{commit_id}",
+            saved,
+            enabled=enabled,
+        )
 
     def methods(self, repository_id, commit_id, view_sync_id):
         _, context = self._context(repository_id, commit_id, view_sync_id)
@@ -220,6 +240,20 @@ class RepositoryExplanationService:
                     partition_ids,
                 )
                 missing = [name for name in names if name not in baseline]
+                background = None
+                if method_id in (explanations.LIME_METHOD, explanations.TREE_SHAP_METHOD):
+                    background = self._training_background(
+                        model['artifactDatasetVersion'],
+                        partition_ids,
+                        names,
+                    )
+                explanation_input = ExplanationInput(
+                    snapshot.model,
+                    names,
+                    values,
+                    baseline,
+                    background=background,
+                )
                 if method_id == explanations.LINEAR_METHOD:
                     explained = explanations.linear_logodds(
                         snapshot.model,
@@ -232,6 +266,47 @@ class RepositoryExplanationService:
                         values,
                         baseline,
                         names,
+                    )
+                elif method_id == explanations.LIME_METHOD:
+                    explained = explanations.lime_tabular(explanation_input)
+                    stable = explanations.contribution_stability(
+                        lambda perturbed: explanations.lime_tabular(
+                            ExplanationInput(
+                                snapshot.model,
+                                names,
+                                perturbed,
+                                baseline,
+                                background=background,
+                            )
+                        ),
+                        explanation_input,
+                    )
+                elif method_id == explanations.TREE_SHAP_METHOD:
+                    explained = explanations.tree_shap(explanation_input)
+                    stable = explanations.contribution_stability(
+                        lambda perturbed: explanations.tree_shap(
+                            ExplanationInput(
+                                snapshot.model,
+                                names,
+                                perturbed,
+                                baseline,
+                                background=background,
+                            )
+                        ),
+                        explanation_input,
+                    )
+                elif method_id == explanations.INTEGRATED_GRADIENTS_METHOD:
+                    explained = explanations.integrated_gradients(explanation_input)
+                    stable = explanations.contribution_stability(
+                        lambda perturbed: explanations.integrated_gradients(
+                            ExplanationInput(
+                                snapshot.model,
+                                names,
+                                perturbed,
+                                baseline,
+                            )
+                        ),
+                        explanation_input,
                     )
                 else:
                     explained = attribution.explain(
@@ -246,6 +321,11 @@ class RepositoryExplanationService:
                         baseline,
                         names,
                     )
+                explanations.validate_explanation(declaration, {
+                    **explained,
+                    "currentOutput": explained.get("currentOutput", current),
+                    "baselineOutput": explained.get("baselineOutput", 0.0),
+                })
                 items = [item for item in explained['items'] if item['delta'] != 0]
                 summary = explained['summary']
                 if method_id == explanations.DEFAULT_METHOD and not items:
@@ -260,9 +340,13 @@ class RepositoryExplanationService:
                         items, declaration['unit'], stable,
                     ),
                     contributionTotal=explained.get('contributionTotal'),
+                    currentOutput=explained.get('currentOutput', current),
+                    baselineOutput=explained.get('baselineOutput', 0.0),
+                    completeness=explained.get('completeness'),
+                    approximation=explained.get('approximation'),
                     featureSchemaVersion=snapshot.schema.name,
                     modelSha256=model['sha256'],
-                    baselineSource=(
+                    baselineSource=explained.get('baselineSource') or (
                         'training-partition-mean'
                         if partition_ids and not missing
                         else 'zero'
@@ -355,6 +439,22 @@ class RepositoryExplanationService:
             values.append(value)
         return values
 
+    def _training_background(self, dataset_version, partition_ids, names, limit=64):
+        """Read a bounded, real training-partition sample for local explanations."""
+        if not dataset_version or not partition_ids:
+            return None
+        rows = []
+        for commit_id in list(dict.fromkeys(partition_ids))[:limit]:
+            record = self.storage.commit(dataset_version, commit_id)
+            if record is None:
+                continue
+            try:
+                values = self._feature_values(record, names)
+            except BaselineError:
+                continue
+            rows.append(values)
+        return rows or None
+
     @staticmethod
     def _reason(error):
         if error.code in (
@@ -363,6 +463,7 @@ class RepositoryExplanationService:
             'SCORE_MISMATCH',
             'FEATURES_INVALID',
             'INPUT_SCHEMA_MISMATCH',
+            'EXPLANATION_BACKGROUND_INSUFFICIENT',
         ):
             return str(error)
         return (

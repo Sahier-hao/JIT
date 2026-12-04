@@ -137,6 +137,7 @@ def test_explanation_catalog_returns_only_methods_supported_by_the_fitted_model(
 
     assert [item["method"] for item in explanations.applicable_methods("kamei14-git-v1", logistic)] == [
         explanations.DEFAULT_METHOD,
+        explanations.LIME_METHOD,
         explanations.LINEAR_METHOD,
     ]
     assert explanations.METHODS[explanations.LINEAR_METHOD]["applicableModels"] == (
@@ -144,6 +145,8 @@ def test_explanation_catalog_returns_only_methods_supported_by_the_fitted_model(
     )
     assert [item["method"] for item in explanations.applicable_methods("kamei14-git-v1", tree)] == [
         explanations.DEFAULT_METHOD,
+        explanations.LIME_METHOD,
+        explanations.TREE_SHAP_METHOD,
     ]
     assert explanations.applicable_methods("code-semantic-codebert-v1", logistic) == []
 

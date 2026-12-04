@@ -7,6 +7,7 @@ import {
 export type PredictionMode = 'single' | 'batch'
 export type PredictionPartition = 'train' | 'validation' | 'test'
 export type LabelAvailability = 'available' | 'unavailable'
+export type ExplanationUnit = 'probability' | 'logit' | 'local-weight' | 'gradient'
 
 export interface PredictionModel {
   modelId: string
@@ -81,6 +82,50 @@ export interface PredictionExplanationItem {
   direction: 'increases' | 'decreases'
 }
 
+export interface PredictionExplanation {
+  status: 'supported' | 'not-supported'
+  method: string
+  unit: ExplanationUnit
+  items: PredictionExplanationItem[]
+  summary: string | null
+  featureSummary: string | null
+  contributionTotal: number | null
+  currentOutput: number | null
+  baselineOutput: number | null
+  baselineSource: string | null
+  stability: { status: 'stable' | 'unstable'; rounds: number } | null
+  generatedAt: string | null
+  reasonCode: string | null
+  reason: string | null
+  limitations: string[]
+}
+
+export interface PredictionExplanationMethod {
+  method: string
+  name: string
+  unit: ExplanationUnit
+  baseline: string
+  cost: string
+  costClass: 'low' | 'medium' | 'high'
+  deterministic: boolean
+  limitations: string[]
+}
+
+export interface PredictionExplanationMethods {
+  batchId: string
+  predictionId: string
+  recordId: string
+  risk: number
+  modelId: string
+  runId: string | null
+  featureSchemaVersion: string | null
+  defaultMethod: string
+  modelAvailable: boolean
+  reasonCode: string | null
+  methods: PredictionExplanationMethod[]
+  savedMethods: { method: string; status: string; generatedAt: string | null }[]
+}
+
 export interface PredictionRecord {
   predictionId: string
   recordId: string
@@ -98,6 +143,7 @@ export interface PredictionRecord {
     items: PredictionExplanationItem[]
     summary: string
   } | null
+  explanations: PredictionExplanation[]
 }
 
 export interface PredictionBatchDetail extends PredictionBatch {
@@ -330,13 +376,17 @@ function batch(raw: unknown): PredictionBatch {
   }
 }
 
-function explanation(raw: unknown): PredictionRecord['explanation'] {
+function predictionExplanation(raw: unknown): PredictionExplanation | null {
   if (raw == null) return null
   const value = record(raw)
-  if (value.status !== 'supported') return null
+  const status = value.status === 'supported' ? 'supported' : 'not-supported'
+  const unit = value.unit === 'logit' || value.unit === 'local-weight' || value.unit === 'gradient'
+    ? value.unit : 'probability'
+  const stabilityRaw = value.stability == null ? null : record(value.stability)
   return {
-    status: text(value.status),
+    status,
     method: text(value.method),
+    unit,
     items: recordList(value.items).map(item => ({
       feature: text(item.feature),
       value: finiteNumber(item.value),
@@ -344,12 +394,30 @@ function explanation(raw: unknown): PredictionRecord['explanation'] {
       delta: finiteNumber(item.delta),
       direction: item.direction === 'decreases' ? 'decreases' : 'increases',
     })),
-    summary: text(value.summary),
+    summary: textOrNull(value.summary),
+    featureSummary: textOrNull(value.featureSummary),
+    contributionTotal: value.contributionTotal == null ? null : finiteNumber(value.contributionTotal),
+    currentOutput: value.currentOutput == null ? null : finiteNumber(value.currentOutput),
+    baselineOutput: value.baselineOutput == null ? null : finiteNumber(value.baselineOutput),
+    baselineSource: textOrNull(value.baselineSource),
+    stability: stabilityRaw ? {
+      status: stabilityRaw.status === 'unstable' ? 'unstable' : 'stable',
+      rounds: count(stabilityRaw.rounds),
+    } : null,
+    generatedAt: textOrNull(value.generatedAt),
+    reasonCode: textOrNull(value.reasonCode),
+    reason: textOrNull(value.reason),
+    limitations: Array.isArray(value.limitations)
+      ? value.limitations.map(item => text(item)) : [],
   }
 }
 
 function predictionRecord(raw: unknown): PredictionRecord {
   const value = record(raw)
+  const explanations = (Array.isArray(value.explanations) ? value.explanations : [])
+    .map(predictionExplanation)
+    .filter((item): item is PredictionExplanation => item !== null)
+  const legacy = predictionExplanation(value.explanation)
   return {
     predictionId: text(value.predictionId),
     recordId: text(value.recordId),
@@ -363,7 +431,15 @@ function predictionRecord(raw: unknown): PredictionRecord {
     features: Object.fromEntries(
       Object.entries(record(value.features)).map(([key, item]) => [key, finiteNumber(item)]),
     ),
-    explanation: explanation(value.explanation),
+    explanation: legacy ? {
+      status: legacy.status,
+      method: legacy.method,
+      items: legacy.items,
+      summary: legacy.summary ?? '',
+    } : null,
+    explanations: explanations.length
+      ? explanations
+      : legacy && legacy.status === 'supported' ? [legacy] : [],
   }
 }
 
@@ -503,6 +579,116 @@ export async function predictionBatch(
     offset: count(value.offset),
     sort: value.sort === 'time' ? 'time' : 'risk',
     search: textOrNull(value.search),
+  }
+}
+
+function predictionExplanationPath(batchId: string, predictionId: string, resource: string): string {
+  return `/api/v1/user/prediction-batches/${encodeURIComponent(batchId)}/records/` +
+    `${encodeURIComponent(predictionId)}/${resource}`
+}
+
+export async function predictionExplanationMethods(
+  batchId: string,
+  predictionId: string,
+  signal?: AbortSignal,
+): Promise<PredictionExplanationMethods> {
+  const value = record(await apiRequest({
+    path: predictionExplanationPath(batchId, predictionId, 'explanation-methods'),
+    method: 'GET',
+    signal,
+  }))
+  return {
+    batchId: text(value.batchId),
+    predictionId: text(value.predictionId),
+    recordId: text(value.recordId),
+    risk: riskNumber(value.risk),
+    modelId: text(value.modelId),
+    runId: textOrNull(value.runId),
+    featureSchemaVersion: textOrNull(value.featureSchemaVersion),
+    defaultMethod: text(value.defaultMethod),
+    modelAvailable: value.modelAvailable === true,
+    reasonCode: textOrNull(value.reasonCode),
+    methods: recordList(value.methods).map((item): PredictionExplanationMethod => {
+      const raw = record(item)
+      const unit = raw.unit === 'logit' || raw.unit === 'local-weight' || raw.unit === 'gradient'
+        ? raw.unit : 'probability'
+      const costClass = raw.costClass === 'low' || raw.costClass === 'high' ? raw.costClass : 'medium'
+      return {
+        method: text(raw.method),
+        name: text(raw.name),
+        unit,
+        baseline: text(raw.baseline),
+        cost: text(raw.cost),
+        costClass,
+        deterministic: raw.deterministic === true,
+        limitations: Array.isArray(raw.limitations)
+          ? raw.limitations.map(note => text(note)) : [],
+      }
+    }),
+    savedMethods: recordList(value.savedMethods).map(item => {
+      const raw = record(item)
+      return {
+        method: text(raw.method),
+        status: text(raw.status),
+        generatedAt: textOrNull(raw.generatedAt),
+      }
+    }),
+  }
+}
+
+export async function predictionExplanations(
+  batchId: string,
+  predictionId: string,
+  signal?: AbortSignal,
+): Promise<PredictionExplanation[]> {
+  const value = record(await apiRequest({
+    path: predictionExplanationPath(batchId, predictionId, 'explanations'),
+    method: 'GET',
+    signal,
+  }))
+  return recordList(value.explanations)
+    .map(predictionExplanation)
+    .filter((item): item is PredictionExplanation => item !== null)
+}
+
+export async function generatePredictionExplanation(
+  batchId: string,
+  predictionId: string,
+  method: string,
+  signal?: AbortSignal,
+): Promise<PredictionExplanation> {
+  const query = new URLSearchParams({ method })
+  const value = await apiRequest({
+    path: `${predictionExplanationPath(batchId, predictionId, 'explanation')}?${query}`,
+    method: 'POST',
+    signal,
+  })
+  const parsed = predictionExplanation(value)
+  return parsed ?? contractFailed('预测解释响应无效')
+}
+
+export async function predictionExplanationNarrative(
+  batchId: string,
+  predictionId: string,
+  enabled: boolean,
+  signal?: AbortSignal,
+): Promise<{ fallback: boolean; reason: string | null; sentences: { text: string; evidenceIds: string[] }[] }> {
+  const value = record(await apiRequest({
+    path: predictionExplanationPath(batchId, predictionId, 'explanations/narrative'),
+    method: 'POST',
+    body: { enabled },
+    signal,
+  }))
+  return {
+    fallback: value.fallback === true,
+    reason: textOrNull(value.reason),
+    sentences: recordList(value.sentences).map(item => {
+      const raw = record(item)
+      return {
+        text: text(raw.text),
+        evidenceIds: Array.isArray(raw.evidenceIds) ? raw.evidenceIds.map(id => text(id)) : [],
+      }
+    }),
   }
 }
 
