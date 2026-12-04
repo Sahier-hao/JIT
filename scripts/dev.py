@@ -376,6 +376,8 @@ def main() -> int:
     backend_env = os.environ.copy()
     backend_env["PYTHONUNBUFFERED"] = "1"
     backend_env["PYTHONIOENCODING"] = "utf-8"
+    # 后端按该端口校验用户接口的 Origin；不传时非默认前端端口会被判为非本机页面。
+    backend_env["JIT_FRONTEND_PORT"] = str(args.frontend_port)
     frontend_env = os.environ.copy()
     frontend_env["JIT_FRONTEND_PORT"] = str(args.frontend_port)
     frontend_env["JIT_API_PROXY_TARGET"] = f"http://127.0.0.1:{args.backend_port}"

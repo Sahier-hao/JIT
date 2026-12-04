@@ -41,7 +41,7 @@ function changeText(before: number | null, after: number | null, digits = 0): st
   return `${format(before)} → ${format(after)}`
 }
 
-export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) {
+export function CurationPreviewPanel({ preview, seamless = false, summary = true }: { preview: CurationPreview; seamless?: boolean; summary?: boolean }) {
   const colors = useChartColors()
   const [selectedStep, setSelectedStep] = useState(preview.steps.at(-1)?.index ?? 0)
   const [selectedFeature, setSelectedFeature] = useState(
@@ -92,14 +92,16 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
         name: '步骤前',
         data: preview.steps.map(step => step.beforeStats.includedRows),
         itemStyle: { color: colors.categorical[0] },
-        barMaxWidth: 18,
+        barMaxWidth: 26,
+        label: { show: true, position: 'top', color: colors.text, fontSize: 10 },
       },
       {
         type: 'bar',
         name: '步骤后',
         data: preview.steps.map(step => step.afterStats.includedRows),
         itemStyle: { color: colors.categorical[1] },
-        barMaxWidth: 18,
+        barMaxWidth: 26,
+        label: { show: true, position: 'top', color: colors.text, fontSize: 10 },
       },
     ],
   }
@@ -144,7 +146,7 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
   }
 
   return <div className="grid gap-4">
-    <section className="grid gap-3 border-t border-border-soft pt-3" aria-labelledby="curation-result-summary">
+    {summary ? <section className={seamless ? 'grid gap-3' : 'grid gap-3 border-t border-border-soft pt-3'} aria-labelledby="curation-result-summary">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h3 id="curation-result-summary" className="text-sm font-semibold text-foreground">清洗预览</h3>
@@ -164,7 +166,7 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
       <p className="text-[11px] text-foreground-3">
         标签分布：正例 {numberText(beforePositive)} → {numberText(afterPositive)}，负例 {numberText(beforeRows - beforePositive)} → {numberText(afterRows - afterPositive)}
       </p>
-    </section>
+    </section> : null}
 
     <section className="grid gap-2" aria-labelledby="curation-step-chart">
       <div className="flex flex-wrap items-center justify-between gap-2">

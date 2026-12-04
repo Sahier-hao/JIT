@@ -1,15 +1,95 @@
 import { useEffect, useState } from 'react'
+import { CheckCircle2 } from 'lucide-react'
 import { WorkspacePageHeader } from '@/components/layout/WorkspacePageHeader'
 import { Button } from '@/components/ui/button'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { EmptyState } from '@/components/shared/Feedback'
 import { CardListSkeleton } from '@/components/shared/Skeletons'
 import { ApiError } from '@/lib/apiContract'
-import { userDatasets, type UserDataset } from '@/features/account/userClient'
-import { DatasetCurationDialog } from '@/features/datasets/components/DatasetCurationDialog'
-import { numberText, numeric } from '@/features/datasets/mydata/format'
+import { userDatasets, splitPreview, type UserDataset, type UserSplitPreview } from '@/features/account/userClient'
+import { DatasetMetric } from '@/features/datasets/DatasetPresentation'
+import { CurationOutcomeRail } from '@/features/datasets/components/CurationOutcomeRail'
+import { CurationPreviewPanel } from '@/features/datasets/components/CurationPreviewPanel'
+import { CurationSteps } from '@/features/datasets/components/CurationSteps'
+import { useCurationEditor, type CurationOutcome } from '@/features/datasets/curationEditor'
+import { DEFAULT_PRESET, datasetTitle, numberText, ratioText, usageLabel } from '@/features/datasets/mydata/format'
 import type { Route } from '@/app/navigation'
 
-/** 独立的清洗页：选版本、配规则、看逐步结果、生成新版本，再交给训练或预测。 */
+/** 版本号很长时只保留尾部短标识，避免下拉框在窄屏被截成看不出差异的前缀。 */
+function versionOption(item: UserDataset): string {
+  const tail = item.version.length > 24 ? `…${item.version.slice(-12)}` : item.version
+  return `${item.dataset} · ${tail}`
+}
+
+function DatasetSummary({ dataset, options, version, onVersion }: {
+  dataset: UserDataset
+  options: UserDataset[]
+  version: string
+  onVersion: (version: string) => void
+}) {
+  const includedRows = typeof dataset.quality.includedRows === 'number' ? dataset.quality.includedRows : null
+  const positiveLabels = typeof dataset.quality.positiveLabels === 'number' ? dataset.quality.positiveLabels : null
+  return <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
+    <div className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
+      <div className="min-w-0">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground [overflow-wrap:anywhere]">{datasetTitle(dataset)}</h2>
+        <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground-3">
+          <code className="break-all font-mono text-[11px] text-foreground-3">{dataset.version}</code>
+          <span aria-hidden="true" className="text-foreground-4">·</span>
+          <span>{usageLabel(dataset.usage, dataset)}</span>
+          <span aria-hidden="true" className="text-foreground-4">·</span>
+          <code className="font-mono text-[11px]">{dataset.schema}</code>
+        </div>
+      </div>
+      {options.length > 1 ? <Select value={version} onValueChange={onVersion}>
+        <SelectTrigger aria-label="清洗数据版本" className="h-9 w-[min(100%,18rem)] text-sm"><SelectValue/></SelectTrigger>
+        <SelectContent>{options.map(item => <SelectItem key={item.version} value={item.version}>{versionOption(item)}</SelectItem>)}</SelectContent>
+      </Select> : null}
+    </div>
+    <dl className="grid grid-cols-2 divide-x divide-y divide-border-soft border-t border-border-soft sm:grid-cols-4 sm:divide-y-0">
+      <DatasetMetric label="可清洗行数" value={numberText(includedRows)} note={typeof dataset.quality.rawRows === 'number' ? `原始 ${numberText(dataset.quality.rawRows)}` : null}/>
+      <DatasetMetric label="正例" value={numberText(positiveLabels)} note={ratioText(positiveLabels, includedRows)}/>
+      <DatasetMetric label="入模字段" value={String(dataset.featureFields.length)}/>
+      <DatasetMetric label="原始行数" value={numberText(typeof dataset.quality.rawRows === 'number' ? dataset.quality.rawRows : null)}
+        note={includedRows ? ratioText(includedRows, typeof dataset.quality.rawRows === 'number' ? dataset.quality.rawRows : null) : null}/>
+    </dl>
+  </section>
+}
+
+function DerivedCard({ outcome, trainPreview, navigate, onContinue }: {
+  outcome: CurationOutcome
+  trainPreview: UserSplitPreview | null
+  navigate: (route: Route) => void
+  onContinue: () => void
+}) {
+  const trainable = trainPreview === null ? null : trainPreview.available
+  const reason = trainPreview?.reason?.message ?? null
+  return <section className="overflow-hidden rounded-xl border border-teal/25 bg-card shadow-sm">
+    <div className="flex flex-wrap items-start gap-4 p-5">
+      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-soft text-teal-deep">
+        <CheckCircle2 size={20}/>
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-base font-semibold text-foreground">已生成新版本</h2>
+        <div className="mt-1.5 grid gap-1 text-xs text-foreground-3">
+          <span className="break-all"><span className="text-foreground-4">新版本 </span><code className="font-mono text-foreground-2">{outcome.version}</code></span>
+          <span className="break-all"><span className="text-foreground-4">来源 </span><code className="font-mono text-foreground-2">{outcome.sourceVersion}</code>，原版本仍保留在「我的数据」。</span>
+        </div>
+        {trainable === false && reason ? <p className="mt-2 rounded-lg bg-amber-soft/60 px-3 py-2 text-[11px] leading-snug text-amber-deep">{reason}</p> : null}
+      </div>
+    </div>
+    <div className="flex flex-wrap items-center gap-2 border-t border-border-soft bg-sunken/40 px-5 py-3">
+      <Button type="button" onClick={() => navigate({ name: 'my-data', datasetVersion: outcome.version })}>查看新版本</Button>
+      <Button type="button" variant="outline" disabled={trainable === false}
+        title={trainable === false ? reason ?? '该版本未通过训练准入' : undefined}
+        onClick={() => navigate({ name: 'my-training', datasetVersion: outcome.version })}>去训练</Button>
+      <Button type="button" variant="outline" onClick={() => navigate({ name: 'my-predictions', datasetVersion: outcome.version })}>去预测</Button>
+      <Button type="button" variant="ghost" onClick={onContinue}>继续清洗</Button>
+    </div>
+  </section>
+}
+
+/** 独立的数据清洗页：选版本、配规则、看逐步效果，生成不可变新版本后再交给训练或预测。 */
 export function CurationPage({ version, navigate, onLoginRequired }: {
   version?: string
   navigate: (route: Route) => void
@@ -18,7 +98,8 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
   const [datasets, setDatasets] = useState<UserDataset[] | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [derived, setDerived] = useState<{ version: string; source: string } | null>(null)
+  const [derivedTrain, setDerivedTrain] = useState<UserSplitPreview | null>(null)
+  const editor = useCurationEditor({ datasets: datasets ?? [], initialVersion: version, onLoginRequired })
 
   useEffect(() => {
     const controller = new AbortController()
@@ -33,10 +114,24 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
     return () => controller.abort()
   }, [attempt, onLoginRequired])
 
-  const seed = datasets?.find(item => item.version === version) ?? null
+  useEffect(() => {
+    if (editor.outcome) setAttempt(value => value + 1)
+  }, [editor.outcome])
 
-  return <section className="mx-auto grid w-full max-w-[68rem] min-w-0 gap-4">
-    <WorkspacePageHeader title="清洗与预处理" meta={datasets ? `可清洗 ${datasets.length} 个版本` : undefined}
+  useEffect(() => {
+    if (!editor.outcome) { setDerivedTrain(null); return }
+    const controller = new AbortController()
+    splitPreview(editor.outcome.version, DEFAULT_PRESET, controller.signal)
+      .then(value => { if (!controller.signal.aborted) setDerivedTrain(value) })
+      .catch(() => { if (!controller.signal.aborted) setDerivedTrain(null) })
+    return () => controller.abort()
+  }, [editor.outcome])
+
+  const { dataset, steps, preview, stale } = editor
+
+  return <section className="mx-auto grid w-full max-w-[76rem] min-w-0 gap-6">
+    <WorkspacePageHeader title="清洗与预处理"
+      meta={datasets ? `${datasets.length} 个可清洗版本` : undefined}
       actions={<Button variant="ghost" onClick={() => navigate({ name: 'my-data' })} type="button">返回我的数据</Button>}/>
 
     {error ? <EmptyState title="数据版本读取失败" description={error}>
@@ -49,27 +144,27 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
       <Button variant="default" onClick={() => navigate({ name: 'my-data' })} type="button">打开我的数据</Button>
     </EmptyState> : null}
 
-    {datasets && datasets.length > 0 && derived ? <section className="grid gap-3 rounded-xl border border-border-soft bg-card p-5" aria-label="清洗完成">
-      <div className="grid gap-1">
-        <h2 className="text-base font-semibold text-foreground">已生成新版本</h2>
-        <p className="break-all font-mono text-xs text-foreground-3">{derived.version}</p>
-        <p className="text-xs text-foreground-3">来源 {derived.source}，原版本仍保留在「我的数据」。</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={() => navigate({ name: 'my-data', datasetVersion: derived.version })}>查看新版本</Button>
-        <Button type="button" variant="outline" onClick={() => navigate({ name: 'my-training', datasetVersion: derived.version })}>去训练</Button>
-        <Button type="button" variant="outline" onClick={() => navigate({ name: 'my-predictions', datasetVersion: derived.version })}>去预测</Button>
-        <Button type="button" variant="ghost" onClick={() => { setDerived(null); setAttempt(value => value + 1) }}>继续清洗</Button>
-      </div>
-    </section> : null}
+    {editor.outcome ? <DerivedCard outcome={editor.outcome} trainPreview={derivedTrain} navigate={navigate} onContinue={() => {
+      editor.clearOutcome()
+      editor.reset()
+    }}/> : null}
 
-    {datasets && datasets.length > 0 && !derived ? <>
-      <p className="text-xs leading-body text-foreground-3">
-        {numberText(datasets.reduce((sum, item) => sum + (numeric(item.quality.includedRows) ?? 0), 0))} 行可清洗；操作按顺序执行，修改规则后需要重新预览，确认后生成不可变的新版本。
-      </p>
-      <DatasetCurationDialog inline open dataset={seed} datasets={datasets} onOpenChange={() => {}}
-        onDerived={value => setDerived({ version: value, source: seed?.version ?? datasets[0]?.version ?? '' })}
-        onLoginRequired={onLoginRequired}/>
-    </> : null}
+    {datasets && datasets.length > 0 && dataset && !editor.outcome
+      ? <div role="region" aria-label="清洗与预处理" className="grid gap-5">
+        <DatasetSummary dataset={dataset} options={datasets} version={editor.version} onVersion={editor.setVersion}/>
+        <div className="grid gap-5 min-[1180px]:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] min-[1180px]:items-start">
+          <div className="grid min-w-0 gap-5">
+            <CurationSteps dataset={dataset} steps={steps} busy={Boolean(editor.busy)}
+              onAdd={editor.addStep} onChange={editor.updateStep} onMove={editor.moveStep} onRemove={editor.removeStep}/>
+            {preview && !stale ? <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-5 shadow-sm" aria-label="逐步结果">
+              <h2 className="text-sm font-semibold text-foreground">清洗预览</h2>
+              <CurationPreviewPanel key={preview.recipeSha256} preview={preview} seamless summary={false}/>
+            </section> : null}
+          </div>
+          <CurationOutcomeRail preview={preview} stale={stale} busy={editor.busy} error={editor.error}
+            canPreview={editor.canPreview} canDerive={editor.canDerive}
+            onPreview={() => void editor.runPreview()} onDerive={() => void editor.derive()}/>
+        </div>
+      </div> : null}
   </section>
 }

@@ -284,6 +284,7 @@ it('previews, invalidates and derives from the cleaning page', async () => {
       preview: { sourceVersion: DATASET.version, recipeSha256: 'c'.repeat(64),
         stats: { rawRows: 20, includedRows: 18, excludedRows: 2, positiveLabels: 5, timeRange: null, excluded: { duplicate: 2 }, sampleExcluded: [] } },
     })
+    if (value.includes('/split-preview')) return Response.json({ ...SPLIT, datasetVersion: 'demo-cleaned' })
     return Response.json({})
   })
   render(<CurationPage version={DATASET.version} navigate={navigate} onLoginRequired={vi.fn()}/>)
@@ -304,6 +305,37 @@ it('previews, invalidates and derives from the cleaning page', async () => {
   expect(await screen.findByText('已生成新版本')).toBeVisible()
   await user.click(screen.getByRole('button', { name: '去训练' }))
   expect(navigate).toHaveBeenCalledWith({ name: 'my-training', datasetVersion: 'demo-cleaned' })
+})
+
+it('keeps the training handoff closed when the derived version is not trainable', async () => {
+  const navigate = vi.fn()
+  const preview = {
+    sourceVersion: DATASET.version, recipeSha256: 'c'.repeat(64),
+    stats: { rawRows: 20, includedRows: 18, excludedRows: 2, positiveLabels: 5, timeRange: null, excluded: {}, sampleExcluded: [] },
+    beforeStats: { rawRows: 20, includedRows: 20, excludedRows: 0, positiveLabels: 6, timeRange: null, excluded: {}, sampleExcluded: [] },
+    featureComparison: [], steps: [],
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {
+    const value = String(input)
+    if (value.includes('/api/v1/user/datasets?scope=')) return Response.json({ datasets: [DATASET] })
+    if (value.includes('/curation/preview') && options?.method === 'POST') return Response.json(preview)
+    if (value.includes('/curation/derive') && options?.method === 'POST') return Response.json({ dataset: { version: 'demo-cleaned' }, preview })
+    if (value.includes('/split-preview')) return Response.json({
+      ...SPLIT, datasetVersion: 'demo-cleaned', available: false,
+      reason: { code: 'LABEL_STATUS_MISSING', message: '这份数据缺少标签成熟度记录，无法安全判断哪些提交可用于训练' },
+    })
+    return Response.json({})
+  })
+  render(<CurationPage version={DATASET.version} navigate={navigate} onLoginRequired={vi.fn()}/>)
+  const user = userEvent.setup()
+  const panel = await screen.findByRole('region', { name: '清洗与预处理' })
+  await user.click(within(panel).getByRole('button', { name: '预览结果' }))
+  await waitFor(() => expect(within(panel).getByRole('button', { name: '生成新版本' })).toBeEnabled())
+  await user.click(within(panel).getByRole('button', { name: '生成新版本' }))
+  expect(await screen.findByText('已生成新版本')).toBeVisible()
+  expect(await screen.findByText('这份数据缺少标签成熟度记录，无法安全判断哪些提交可用于训练')).toBeVisible()
+  expect(screen.getByRole('button', { name: '去训练' })).toBeDisabled()
+  expect(navigate).not.toHaveBeenCalled()
 })
 
 it('adds and reorders dataset preprocessing operations on the cleaning page', async () => {
