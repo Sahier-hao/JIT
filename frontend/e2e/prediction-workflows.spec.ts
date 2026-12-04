@@ -19,7 +19,12 @@ async function overflowMetrics(page: import('@playwright/test').Page) {
 }
 
 async function firstResult(page: import('@playwright/test').Page) {
-  const row = page.getByRole('table').first().locator('tbody tr').first()
+  // 来源选择表只显示短记录号，结果断言必须限定到结果表。
+  const table = page.getByRole('table').filter({
+    has: page.getByRole('columnheader', { name: '样本 / 提交' }),
+  }).first()
+  await expect(table).toBeVisible()
+  const row = table.locator('tbody tr').first()
   await expect(row).toBeVisible()
   return {
     recordId: (await row.locator('td').nth(0).innerText()).trim(),

@@ -1,29 +1,29 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "84324b54227beb4a25b7ce46091467cd58aa7f0f",
-  "generatedAt": "2026-12-02T15:36:00.648768+00:00",
-  "sourceRunId": "335912a6cb746b3757fcb941c7d484e9b677e03fd69da9dd6570db78b6133d30",
+  "gitHead": "0f742138ee5651ff585778232caaf89fe7d24786",
+  "generatedAt": "2026-12-04T11:08:44.332979+00:00",
+  "sourceRunId": "799ee04d7227c64cd6a1d96a51837b1b2436c21be7cc94403d2095fef4b6405d",
   "fileCount": 41,
   "files": [
     {
       "path": "cases/api-cases.json",
-      "sha256": "14a2741dbc17a2481f5fa9270d4d610e0ac7d1bf368fe0e72ee02a8a375fe06c"
+      "sha256": "958b38f6454786a700b4c19cdfb526aa0b8070dfaa1e3a503e267e3c380795a0"
     },
     {
       "path": "evidence/browser-results-guided.json",
-      "sha256": "00caa8f1e36ffc899f3b0c6d8872e3a3db739b106ec2b319941244fbc072326d"
+      "sha256": "3a122fb2a3690b2a7ef7f2a03a09d865783c9d826714c06a64e13a3765ec5708"
     },
     {
       "path": "evidence/browser-results-training-evaluation.json",
-      "sha256": "06cf82126cd480d7cc3c40d4b3dabb8a9dec398b709c4e77f721b7a1ac9ab175"
+      "sha256": "7e43ea5364c8411760f2e842b978ccc6ed73046aafae9d2219f8d063f54e9cac"
     },
     {
       "path": "evidence/case-results.jsonl",
-      "sha256": "cab1f04d00344283002f0432785e5be83e7910feca7e0f558485dcc2dc7871b8"
+      "sha256": "1f8deeb32347bd2a479c607e54f52afa1bb10c1ca34c851c6449cb120456bc13"
     },
     {
       "path": "evidence/guided-model-review-evidence.json",
-      "sha256": "6b839aceb8061c5dcdc34be146696ffac1e6e534e2a553a9c8e5c840f8bb8fed"
+      "sha256": "d9dcb82918da9862597e7f44e9a7c61ff80f1663350838d4c14620996897180b"
     },
     {
       "path": "evidence/har/guided-evidence.sanitized.har",
@@ -51,11 +51,11 @@
     },
     {
       "path": "evidence/junit.xml",
-      "sha256": "2a0d9b710f527fa6bc694df8337196e013c0c5e1373fe3776cb874b824ffc481"
+      "sha256": "cb8945312d837732e7d4285d0c4bf9eab834cc70e92c15831b301ac009245beb"
     },
     {
       "path": "evidence/matrix.json",
-      "sha256": "8492b13e2196392ffc2f8c20a6e62f64e8ed2330b598cd0a609325a7a9f6a331"
+      "sha256": "b1730f46e2b89bbbb4b7b23e03279df2e8fee39d3a019d43fa7f7a9c8a07dfdc"
     },
     {
       "path": "evidence/network-manifest.json",
@@ -63,15 +63,15 @@
     },
     {
       "path": "evidence/prediction-workflows.json",
-      "sha256": "7cd936925bf4977e8ef56b23b3ae246efb0feceda8687f050fc0ea0b5a0b2f2b"
+      "sha256": "ec5b16d957888994a68328373831cea638debdc5bb51cfd9798164ef357f38c0"
     },
     {
       "path": "evidence/report.json",
-      "sha256": "0a2b70a59c27ac1fc3d13bb5ec53d3dd9e25442614aa3f8a3ebacefebdb2dafb"
+      "sha256": "08bd462fbdffde89ca07b49ae33afd58cbd6f962a73503e7fc50d16512e6349a"
     },
     {
       "path": "evidence/report.md",
-      "sha256": "e1a597b942dc40e1af96a3623dd092baa342208ba4f713114b3e6787157343f9"
+      "sha256": "86307742d13f506eda2379f0049318eee20a3b8367b62d0220ee1b56c2fb6623"
     },
     {
       "path": "evidence/run-cases.log",
@@ -79,43 +79,43 @@
     },
     {
       "path": "evidence/screenshots/commit-line-evidence-guided-evidence.png",
-      "sha256": "e2c4e0ede575b96f20655e137c090fdb15d1811ec441b605216de825a650bdd2"
+      "sha256": "5761acf426eb8693ce3e696bee408f82a926711fcff31940bfa36f68681e4dd4"
     },
     {
       "path": "evidence/screenshots/ide-plugin-guided-evidence.png",
-      "sha256": "e063aaac9d0e38bc3b6b6277e9db317b0bca096b1596f55f19810a398f67c46e"
+      "sha256": "5590572049fe3f40b10a3a62b51bdebee355664ff45b90c735ab171f3ae3498c"
     },
     {
       "path": "evidence/screenshots/pr-line-evidence-guided-evidence.png",
-      "sha256": "042ecc62a2e583522ac94c1dbe8cc0cf0de1ed90597e9ac78e23aee651e04d9c"
+      "sha256": "7cc3cb3309705a4e146611775d8ee851b9b76dd692e7a3a3c6107f27366f43bc"
     },
     {
       "path": "evidence/screenshots/prediction-evaluation-1440.png",
-      "sha256": "003c1e22add9e0991595b93ad2e9103c9b70786a3f2a5755b710871c7d1aa72e"
+      "sha256": "1f3e1cc9ed55ad9980b9d2583c788540604450aa5ed8947532ecad3d7005ffca"
     },
     {
       "path": "evidence/screenshots/prediction-evaluation-390.png",
-      "sha256": "e583741f94baf628998134e6e9b739e56776125acf4b1ecd1fdd76e57bb14462"
+      "sha256": "47c117eed15d605c5a539d8bc26a568d3c8d7317481018bf09023f8db5b1e89b"
     },
     {
       "path": "evidence/screenshots/prediction-result-1440.png",
-      "sha256": "274c35ca6b1d709d82b426b74876229f4feeccccc79c11cbc3c6c0ec0c2c05f6"
+      "sha256": "1d2b6799329a41d567fa12f98751c67d806f3fd86755a72cdbb91cd40ade0a73"
     },
     {
       "path": "evidence/screenshots/training-evaluation-1280.png",
-      "sha256": "2bde1359c92ef2e440137ef37a0a746c32b38218bdbe6edd89ec8d0a62f6986f"
+      "sha256": "77d9c23c9a38a42aad5c5b4a953a835a8b8da25bc948599f355406f4cf2d2f17"
     },
     {
       "path": "evidence/screenshots/training-evaluation-1440.png",
-      "sha256": "a38928256eb3a6b5ea997a190c90503b7820a6570a5466d6725c85202a1e429f"
+      "sha256": "d111751af0b1c6a7cd532c4f97b69a6923570547e78eaf93d69d17605f2f5cff"
     },
     {
       "path": "evidence/screenshots/training-evaluation-390.png",
-      "sha256": "cd04525d706af4c37f8606e0e6c205f682cabc60d9bf4568ebd4c7cf7724008b"
+      "sha256": "944b4a97a746bedaae759487c74afd7b825f904cc440d0768e01062b1ae03bd3"
     },
     {
       "path": "evidence/training-model-evaluation.json",
-      "sha256": "3aa9fdb29b4693af1e7685818d238cc2a65673a9b92e680cc33b4b8da6e15f74"
+      "sha256": "cff091441e7b4e75cd52b440cd5cab0c489c822c5702a44d2d2d4464643ac39b"
     },
     {
       "path": "provenance/manifest.json",
@@ -131,15 +131,15 @@
     },
     {
       "path": "provenance/review/review-template.json",
-      "sha256": "8253ceae495dd280644e8a90b5051c82bd4bb515b3d7f70b1d427bf21c0a43de"
+      "sha256": "fb95550c025b99964fd573066fbeea537653dab66ffc789924dcd6c583ad5a94"
     },
     {
       "path": "README.md",
-      "sha256": "74181674085eaeea375f80a18ff72ffdb5e73d0f5794aa3e33ae35a748e6f01e"
+      "sha256": "95904395383025d8c23523e24a0967dab79fb0d042cdc09460883e611fa7d758"
     },
     {
       "path": "scripts/integration_delivery.py",
-      "sha256": "a3317c2f40543de2e74208e006743f1103ad4e45abbae69f600408b5dc41f096"
+      "sha256": "e9a2d47c6fa374aff80ceedbd4613c8f85c7dd1d8e2df393b850596e2ac7c2f0"
     },
     {
       "path": "scripts/sanitize-network-evidence.mjs",
@@ -147,19 +147,19 @@
     },
     {
       "path": "tests/backend/support/integration_delivery.py",
-      "sha256": "be0f74d2c9e75e1d048fc5b93ceeb60afabcfdaddac6146b09310b5b8ac0ff9f"
+      "sha256": "64baa2e771c0f5ac5642872e59bf2653b23f2a1d1a23bf23019048d77cd37d4b"
     },
     {
       "path": "tests/backend/test_integration_delivery.py",
-      "sha256": "882d7cf88f47a3e88df172022845a5ff7e553553bf83f2cd9099107dee93e4d1"
+      "sha256": "0a91d2ec5c8d168a3d0d636d7aac15c2b47572e57bd8a72826f2a42ec1522fc3"
     },
     {
       "path": "tests/e2e/guided-model-review-evidence.spec.ts",
-      "sha256": "a1611b6b2a2e5dd1f7b06524362518fb83c64a38e520b786364c9c101b5ee372"
+      "sha256": "3a5d69df1252359d5d8e4bb43a67747a9af62a8e03012005bc91e8944a6b945f"
     },
     {
       "path": "tests/e2e/prediction-workflows.spec.ts",
-      "sha256": "8910f951160243018f5fa5dcceda080480b38e8018ce5fd01633069a88603a9b"
+      "sha256": "3118fb8b412e276eb48dd042cb399b69af568ddda6969f7186db558e7ad00a33"
     },
     {
       "path": "tests/e2e/support/network-evidence.ts",
@@ -174,17 +174,17 @@
     {
       "source": "backend/jit_baseline/integration_delivery.py",
       "destination": "tests/backend/support/integration_delivery.py",
-      "sha256": "be0f74d2c9e75e1d048fc5b93ceeb60afabcfdaddac6146b09310b5b8ac0ff9f"
+      "sha256": "64baa2e771c0f5ac5642872e59bf2653b23f2a1d1a23bf23019048d77cd37d4b"
     },
     {
       "source": "backend/scripts/integration_delivery.py",
       "destination": "scripts/integration_delivery.py",
-      "sha256": "a3317c2f40543de2e74208e006743f1103ad4e45abbae69f600408b5dc41f096"
+      "sha256": "e9a2d47c6fa374aff80ceedbd4613c8f85c7dd1d8e2df393b850596e2ac7c2f0"
     },
     {
       "source": "backend/tests/test_integration_delivery.py",
       "destination": "tests/backend/test_integration_delivery.py",
-      "sha256": "882d7cf88f47a3e88df172022845a5ff7e553553bf83f2cd9099107dee93e4d1"
+      "sha256": "0a91d2ec5c8d168a3d0d636d7aac15c2b47572e57bd8a72826f2a42ec1522fc3"
     },
     {
       "source": "frontend/e2e/training-model-evaluation.spec.ts",
@@ -194,12 +194,12 @@
     {
       "source": "frontend/e2e/prediction-workflows.spec.ts",
       "destination": "tests/e2e/prediction-workflows.spec.ts",
-      "sha256": "8910f951160243018f5fa5dcceda080480b38e8018ce5fd01633069a88603a9b"
+      "sha256": "3118fb8b412e276eb48dd042cb399b69af568ddda6969f7186db558e7ad00a33"
     },
     {
       "source": "frontend/e2e/guided-model-review-evidence.spec.ts",
       "destination": "tests/e2e/guided-model-review-evidence.spec.ts",
-      "sha256": "a1611b6b2a2e5dd1f7b06524362518fb83c64a38e520b786364c9c101b5ee372"
+      "sha256": "3a5d69df1252359d5d8e4bb43a67747a9af62a8e03012005bc91e8944a6b945f"
     },
     {
       "source": "frontend/e2e/support/network-evidence.ts",
@@ -214,85 +214,85 @@
     {
       "source": "docs/evidence/_run/screenshots/training-evaluation-1440-training-evaluation.png",
       "destination": "evidence/screenshots/training-evaluation-1440.png",
-      "sha256": "a38928256eb3a6b5ea997a190c90503b7820a6570a5466d6725c85202a1e429f",
+      "sha256": "d111751af0b1c6a7cd532c4f97b69a6923570547e78eaf93d69d17605f2f5cff",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/training-evaluation-1280-training-evaluation.png",
       "destination": "evidence/screenshots/training-evaluation-1280.png",
-      "sha256": "2bde1359c92ef2e440137ef37a0a746c32b38218bdbe6edd89ec8d0a62f6986f",
+      "sha256": "77d9c23c9a38a42aad5c5b4a953a835a8b8da25bc948599f355406f4cf2d2f17",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/training-evaluation-390-training-evaluation.png",
       "destination": "evidence/screenshots/training-evaluation-390.png",
-      "sha256": "cd04525d706af4c37f8606e0e6c205f682cabc60d9bf4568ebd4c7cf7724008b",
+      "sha256": "944b4a97a746bedaae759487c74afd7b825f904cc440d0768e01062b1ae03bd3",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/prediction-result-1440.png",
       "destination": "evidence/screenshots/prediction-result-1440.png",
-      "sha256": "274c35ca6b1d709d82b426b74876229f4feeccccc79c11cbc3c6c0ec0c2c05f6",
+      "sha256": "1d2b6799329a41d567fa12f98751c67d806f3fd86755a72cdbb91cd40ade0a73",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/prediction-evaluation-1440.png",
       "destination": "evidence/screenshots/prediction-evaluation-1440.png",
-      "sha256": "003c1e22add9e0991595b93ad2e9103c9b70786a3f2a5755b710871c7d1aa72e",
+      "sha256": "1f3e1cc9ed55ad9980b9d2583c788540604450aa5ed8947532ecad3d7005ffca",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/prediction-evaluation-390.png",
       "destination": "evidence/screenshots/prediction-evaluation-390.png",
-      "sha256": "e583741f94baf628998134e6e9b739e56776125acf4b1ecd1fdd76e57bb14462",
+      "sha256": "47c117eed15d605c5a539d8bc26a568d3c8d7317481018bf09023f8db5b1e89b",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/ide-plugin-guide-guided-evidence.png",
       "destination": "evidence/screenshots/ide-plugin-guided-evidence.png",
-      "sha256": "e063aaac9d0e38bc3b6b6277e9db317b0bca096b1596f55f19810a398f67c46e",
+      "sha256": "5590572049fe3f40b10a3a62b51bdebee355664ff45b90c735ab171f3ae3498c",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/commit-line-evidence-guided-evidence.png",
       "destination": "evidence/screenshots/commit-line-evidence-guided-evidence.png",
-      "sha256": "e2c4e0ede575b96f20655e137c090fdb15d1811ec441b605216de825a650bdd2",
+      "sha256": "5761acf426eb8693ce3e696bee408f82a926711fcff31940bfa36f68681e4dd4",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/screenshots/pr-line-evidence-guided-evidence.png",
       "destination": "evidence/screenshots/pr-line-evidence-guided-evidence.png",
-      "sha256": "042ecc62a2e583522ac94c1dbe8cc0cf0de1ed90597e9ac78e23aee651e04d9c",
+      "sha256": "7cc3cb3309705a4e146611775d8ee851b9b76dd692e7a3a3c6107f27366f43bc",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/browser-results.json",
       "destination": "evidence/browser-results-training-evaluation.json",
-      "sha256": "06cf82126cd480d7cc3c40d4b3dabb8a9dec398b709c4e77f721b7a1ac9ab175",
+      "sha256": "7e43ea5364c8411760f2e842b978ccc6ed73046aafae9d2219f8d063f54e9cac",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/regression-pr/results.json",
       "destination": "evidence/browser-results-guided.json",
-      "sha256": "00caa8f1e36ffc899f3b0c6d8872e3a3db739b106ec2b319941244fbc072326d",
+      "sha256": "3a122fb2a3690b2a7ef7f2a03a09d865783c9d826714c06a64e13a3765ec5708",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/training-model-evaluation.json",
       "destination": "evidence/training-model-evaluation.json",
-      "sha256": "3aa9fdb29b4693af1e7685818d238cc2a65673a9b92e680cc33b4b8da6e15f74",
+      "sha256": "cff091441e7b4e75cd52b440cd5cab0c489c822c5702a44d2d2d4464643ac39b",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/prediction-workflows.json",
       "destination": "evidence/prediction-workflows.json",
-      "sha256": "7cd936925bf4977e8ef56b23b3ae246efb0feceda8687f050fc0ea0b5a0b2f2b",
+      "sha256": "ec5b16d957888994a68328373831cea638debdc5bb51cfd9798164ef357f38c0",
       "optional": true
     },
     {
       "source": "docs/evidence/_run/guided-model-review-evidence.json",
       "destination": "evidence/guided-model-review-evidence.json",
-      "sha256": "6b839aceb8061c5dcdc34be146696ffac1e6e534e2a553a9c8e5c840f8bb8fed",
+      "sha256": "d9dcb82918da9862597e7f44e9a7c61ff80f1663350838d4c14620996897180b",
       "optional": true
     }
   ]

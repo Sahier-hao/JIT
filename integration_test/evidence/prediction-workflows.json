@@ -1,9 +1,9 @@
 {
-  "runId": "d22677b8-54d1-4dd9-9c6d-5c583e1f4af8",
-  "networkEntries": 48,
+  "runId": "34a13da5-a3f8-4774-bfdb-6f106c75491a",
+  "networkEntries": 58,
   "datasetVersion": "e2e-prediction-2024-01-01_2024-01-12",
-  "evaluationBatchId": "d7b4cf12-cd4d-49ef-968d-18b4491f3479",
-  "evaluationModelId": "3cbf5786-55db-471c-bb23-b9adc0e9dba5",
+  "evaluationBatchId": "1b5acc9a-8a3a-43c5-9226-1efba59aaac9",
+  "evaluationModelId": "ec502c6f-2cdf-4dec-99ea-daa19c5c53db",
   "partition": "test",
   "splitPreset": "temporal-70-15-15"
 }

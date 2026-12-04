@@ -11566,6 +11566,12 @@ components:
     ExplanationNarrative:
       type: object
       properties:
+        repositoryId: {$ref: '#/components/schemas/Uuid'}
+        viewSyncId: {$ref: '#/components/schemas/Uuid'}
+        commitId: {type: string}
+        batchId: {$ref: '#/components/schemas/Uuid'}
+        predictionId: {$ref: '#/components/schemas/Uuid'}
+        enabled: {type: boolean}
         format: {const: explanation-narrative-v1}
         provider: {type: [string, 'null']}
         model: {type: [string, 'null']}

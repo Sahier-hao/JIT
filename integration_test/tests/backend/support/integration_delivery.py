@@ -327,7 +327,9 @@ def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
                 request["query"]["side"] = "boundary"
         elif isinstance(request["json"], dict):
             key = next(iter(request["json"]), None)
-            if key and isinstance(request["json"].get(key), (int, float)):
+            if key and isinstance(request["json"].get(key), bool):
+                request["json"][key] = "not-a-boolean"
+            elif key and isinstance(request["json"].get(key), (int, float)):
                 request["json"][key] = 0
             elif key:
                 request["json"][key] = ""

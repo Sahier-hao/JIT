@@ -1393,7 +1393,11 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                                viewSyncId: str):
         authorize_sync_result(viewSyncId, request)
         payload = await read_object(request)
-        if set(payload) - {'enabled'} or not isinstance(payload.get('enabled', False), bool):
+        if (
+            set(payload) - {'enabled'}
+            or 'enabled' not in payload
+            or not isinstance(payload['enabled'], bool)
+        ):
             raise RequestError('INPUT_INVALID')
         return await run_in_threadpool(
             explanation_service.narrate,

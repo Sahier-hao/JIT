@@ -3379,6 +3379,12 @@ export type UserPredictionExplanationList = {
 };
 
 export type ExplanationNarrative = {
+    repositoryId?: Uuid;
+    viewSyncId?: Uuid;
+    commitId?: string;
+    batchId?: Uuid;
+    predictionId?: Uuid;
+    enabled?: boolean;
     format: 'explanation-narrative-v1';
     provider: string | null;
     model: string | null;

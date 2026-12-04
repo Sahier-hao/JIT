@@ -520,6 +520,10 @@ class UserPredictionService:
             f"prediction:{batch_id}:{prediction_id}",
             saved,
             enabled=enabled,
+            scope={
+                'batchId': batch_id,
+                'predictionId': prediction_id,
+            },
         )
 
     def generate_explanation(self, username, batch_id, prediction_id, method=None):

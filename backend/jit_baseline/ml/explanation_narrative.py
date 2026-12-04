@@ -247,11 +247,13 @@ class ExplanationNarrativeService:
                 "模型叙述未通过证据校验，已回退模板摘要。",
             )
 
-    def narrate_and_store(self, storage, scope_key, explanations, *, enabled=False):
+    def narrate_and_store(self, storage, scope_key, explanations, *, enabled=False, scope=None):
         from ..storage.catalog_storage import utc_now
 
         result = {
             **self.narrate(explanations, enabled=enabled),
+            **(scope or {}),
+            "enabled": bool(enabled),
             "createdAt": utc_now(),
         }
         with storage.connection(write=True) as db:

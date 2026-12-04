@@ -967,7 +967,11 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         request: Request,
     ):
         payload = await read_object(request)
-        if set(payload) - {'enabled'} or not isinstance(payload.get('enabled', False), bool):
+        if (
+            set(payload) - {'enabled'}
+            or 'enabled' not in payload
+            or not isinstance(payload['enabled'], bool)
+        ):
             raise BaselineError('INPUT_INVALID', '叙述请求字段无效')
         return await run_in_threadpool(
             predictions.narrate_explanations,

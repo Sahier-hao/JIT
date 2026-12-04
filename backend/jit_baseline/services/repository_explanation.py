@@ -161,6 +161,11 @@ class RepositoryExplanationService:
             f"repository:{view_sync_id}:{commit_id}",
             saved,
             enabled=enabled,
+            scope={
+                'repositoryId': repository_id,
+                'viewSyncId': view_sync_id,
+                'commitId': commit_id,
+            },
         )
 
     def methods(self, repository_id, commit_id, view_sync_id):
