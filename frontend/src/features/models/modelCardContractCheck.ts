@@ -10,6 +10,7 @@ type ScalarKeys =
   | 'available' | 'reason' | 'modelId' | 'name' | 'method' | 'featureSchemaVersion'
   | 'runId' | 'artifactRunId' | 'modelSha256' | 'datasetVersion' | 'datasetSha256'
   | 'metricSet' | 'threshold' | 'splitRule' | 'limitations'
+  | 'lifecycleState' | 'lifecycleLabel'
 type CardFromContract = Pick<GeneratedModelCard, ScalarKeys>
 type _Aligned = ModelCard extends CardFromContract ? true : never
 const _aligned: _Aligned = true

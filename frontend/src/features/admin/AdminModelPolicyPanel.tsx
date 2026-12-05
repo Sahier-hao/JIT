@@ -1,21 +1,157 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch'
-import type { AdminModel } from '@/features/admin/adminContracts'
+import { fetchModelLifecycle, setModelLifecycle, type AdminModel, type ModelLifecycle } from '@/features/admin/adminContracts'
 
 export function supportsRepositoryScoring(model: AdminModel) {
   return model.repositorySchemaCompatible
     ?? ['openstack-six-v1', 'kamei14-git-v2'].includes(model.featureSchemaVersion)
 }
 
-export function AdminModelPolicyPanel({ model, busy, saving, update, updateSharing, open }: {
+const EVALUATION_LABELS: Record<string, string> = {
+  qualified: '发布合格',
+  unqualified: '未通过发布门槛',
+  'insufficient-evidence': '证据不足',
+}
+
+function LifecycleSection({ model, refresh, busy }: { model: AdminModel; refresh: () => void; busy: boolean }) {
+  const [lifecycle, setLifecycle] = useState<ModelLifecycle | null>(null)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [publishOpen, setPublishOpen] = useState(false)
+  const [publishError, setPublishError] = useState('')
+  const [reportId, setReportId] = useState('')
+  const [reportFile, setReportFile] = useState<File | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setError('')
+    fetchModelLifecycle(model.modelId, controller.signal)
+      .then(value => {
+        if (controller.signal.aborted) return
+        setLifecycle(value)
+        setReportId(current => current || (typeof value.reports[0]?.reportId === 'string' ? value.reports[0].reportId : ''))
+      })
+      .catch(failure => {
+        if (controller.signal.aborted) return
+        setError(failure instanceof Error ? failure.message : '生命周期读取失败')
+      })
+    return () => controller.abort()
+  }, [model.modelId, revision])
+
+  async function change(state: string) {
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      await setModelLifecycle(model.modelId, { state })
+      setNotice(`生命周期已更新为${state === 'candidate' ? '候选' : '试用'}。`)
+      setRevision(value => value + 1)
+      refresh()
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : '生命周期保存失败')
+    } finally { setSaving(false) }
+  }
+
+  async function publish() {
+    setSaving(true)
+    setPublishError('')
+    try {
+      let body: { state: string; report?: unknown; reportId?: string }
+      if (reportFile) {
+        let report: unknown
+        try {
+          report = JSON.parse(await reportFile.text())
+        } catch {
+          setPublishError('报告文件不是有效的 JSON。')
+          return
+        }
+        body = { state: 'released', report }
+      } else {
+        body = { state: 'released', reportId }
+      }
+      await setModelLifecycle(model.modelId, body)
+      setPublishOpen(false)
+      setNotice('模型已发布；现有 PR 分析结果未改变。')
+      setRevision(value => value + 1)
+      refresh()
+    } catch (failure) {
+      setPublishError(failure instanceof Error ? failure.message : '发布失败')
+    } finally { setSaving(false) }
+  }
+
+  const disabled = busy || saving
+  const state = lifecycle?.lifecycleState || model.lifecycleState
+  const evaluation = lifecycle?.evaluation
+  const evaluationStatus = typeof evaluation?.status === 'string' ? evaluation.status : null
+  return <section className="grid min-w-0 gap-2 border-t border-border-soft pt-4" aria-label="生命周期与发布">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <h3 className="text-sm font-medium text-foreground">生命周期</h3>
+      <span className={state === 'released' ? 'rounded-sm bg-teal-soft px-1.5 py-0.5 text-[11px] text-teal-deep'
+        : state === 'candidate' ? 'rounded-sm bg-amber-soft px-1.5 py-0.5 text-[11px] text-amber-deep'
+          : 'rounded-sm bg-soft px-1.5 py-0.5 text-[11px] text-foreground-3'}>{lifecycle?.lifecycleLabel || model.lifecycleLabel}</span>
+    </div>
+    {model.prTrial ? <>
+      <p className="text-xs text-foreground-3">{evaluation?.available ? `${EVALUATION_LABELS[evaluationStatus ?? ''] ?? '已评价'} · ${evaluation.summary ?? ''}` : '未评估'}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        {state === 'trial' ? <Button size="sm" type="button" variant="outline" disabled={disabled} onClick={() => void change('candidate')}>标记为候选</Button> : null}
+        {state !== 'released' ? <Button size="sm" type="button" disabled={disabled || model.state !== 'ready'} onClick={() => { setPublishError(''); setPublishOpen(true) }}>发布</Button> : null}
+        {state !== 'trial' ? <Button size="sm" type="button" variant="outline" disabled={disabled} onClick={() => void change('trial')}>回退试用</Button> : null}
+        {saving ? <span className="text-xs text-foreground-3" role="status">正在保存…</span> : null}
+      </div>
+      {error ? <p className="text-xs text-rose" role="alert">{error}</p> : null}
+      {notice ? <p className="text-xs text-foreground-2" role="status">{notice}</p> : null}
+    </> : <p className="text-xs text-foreground-3">仓库分析模型固定为已发布，不提供生命周期操作。</p>}
+    <AlertDialog open={publishOpen} onOpenChange={open => { setPublishOpen(open); if (!open) { setPublishError(''); setReportFile(null) } }}>
+      <AlertDialogContent className="max-h-[90dvh] overflow-y-auto">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="break-words [overflow-wrap:anywhere]">发布「{model.name}」</AlertDialogTitle>
+          <AlertDialogDescription>发布必须引用匹配当前模型身份、结论为合格且样本门槛满足的评价报告。</AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="grid gap-2">
+          {lifecycle?.reports.length ? <label className="grid gap-1 text-xs text-foreground-3">
+            选择已有报告
+            <NativeSelect aria-label="评价报告" size="sm" value={reportId} onChange={event => { setReportId(event.target.value); setReportFile(null) }}>
+              <option value="">不使用已有报告</option>
+              {lifecycle.reports.map(report => {
+                const id = typeof report.reportId === 'string' ? report.reportId : ''
+                const status = typeof report.status === 'string' ? EVALUATION_LABELS[report.status] ?? report.status : '状态未知'
+                const generated = typeof report.generatedAt === 'string' ? report.generatedAt : ''
+                return <option key={id} value={id}>{`${status} · ${generated} · ${id.slice(0, 12)}`}</option>
+              })}
+            </NativeSelect>
+          </label> : null}
+          <label className="grid gap-1 text-xs text-foreground-3">
+            或上传 JSON 报告
+            <input className="text-xs" type="file" accept=".json,application/json"
+              onChange={event => { setReportFile(event.target.files?.[0] ?? null); if (event.target.files?.[0]) setReportId('') }}/>
+          </label>
+          {reportFile ? <p className="text-xs text-foreground-2">已选择 {reportFile.name}</p>
+            : reportId ? <p className="text-xs text-foreground-2">已选择报告 {reportId.slice(0, 12)}</p>
+            : <p className="text-xs text-foreground-3">请选择或上传评价报告。</p>}
+          {publishError ? <p className="text-xs text-rose" role="alert">{publishError}</p> : null}
+        </div>
+        <AlertDialogFooter>
+          <Button size="sm" type="button" variant="outline" onClick={() => setPublishOpen(false)}>取消</Button>
+          <Button size="sm" type="button" disabled={disabled || (!reportId && !reportFile)} onClick={() => void publish()}>确认发布</Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  </section>
+}
+
+export function AdminModelPolicyPanel({ model, busy, saving, update, updateSharing, open, refresh }: {
   model: AdminModel
   busy: boolean
   saving: boolean
   update: (id: string, changes: { enabled?: boolean; isDefault?: boolean }) => Promise<void>
   updateSharing: (id: string, shared: boolean) => Promise<void>
   open: () => void
+  refresh: () => void
 }) {
   const [confirm, setConfirm] = useState(false)
   const [shareConfirm, setShareConfirm] = useState(false)
@@ -57,6 +193,7 @@ export function AdminModelPolicyPanel({ model, busy, saving, update, updateShari
         : ready && model.prTrial ? <p className="text-xs text-foreground-3">适用于 Java PR 试用。</p>
           : ready && !compatible ? <p className="text-xs text-foreground-3">此字段规范不适用于仓库打分。</p> : null}
     </section>
+    <LifecycleSection model={model} refresh={refresh} busy={busy || saving}/>
     <section className="grid min-w-0 gap-2 border-t border-border-soft pt-4" aria-label="共享设置">
       <div className="flex items-start justify-between gap-3">
         <div className="grid gap-0.5">

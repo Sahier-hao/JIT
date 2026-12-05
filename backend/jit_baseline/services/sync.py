@@ -1508,7 +1508,8 @@ class SyncService:
             runtime.torch.set_num_threads(min(4, os.cpu_count() or 1))
         self._step(sync_id, 'scoring', started)
         self._pr_model_schema(model_id)
-        bundle, payload, manifest_sha256, explanation = self.catalog.load_pr_trial(model_id)
+        bundle, payload, manifest_sha256, explanation, manifest = self.catalog.load_pr_trial(model_id)
+        lifecycle_state = dict(self.catalog.identity(model_id)).get('lifecycleState')
         rows, output = [], []
         for commit, prediction in zip(ready, runtime.predict(bundle, ready), strict=True):
             self._step(sync_id, 'scoring', started)
@@ -1523,6 +1524,9 @@ class SyncService:
         evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
                     'baseSha': source['baseSha'], 'headSha': source['headSha'], 'syncId': sync_id,
                     'model': {key: payload[key] for key in ('modelId', 'method', 'name', 'sha256', 'releaseState')},
+                    'lifecycleState': lifecycle_state,
+                    'package': {'format': manifest.get('format'),
+                                'datasetVariant': (manifest.get('dataset') or {}).get('variant')},
                     'manifestSha256': manifest_sha256, 'explanation': explanation,
                     'inputSchema': schema, 'languages': languages,
                     'headerHint': header_hint, 'headerHintState': header_state, 'commits': output,

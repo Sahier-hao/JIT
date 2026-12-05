@@ -1,0 +1,70 @@
+{
+  "models": [
+    {
+      "modelId": "464155e2-9c9a-5d62-bff9-443f3482374b",
+      "name": "JITLine · Java 试用",
+      "featureSchemaVersion": "jitline-git-java-v1",
+      "lifecycleState": "released",
+      "lifecycleLabel": "已发布",
+      "evaluationStatus": "qualified",
+      "reportId": "a809e07d868289a8f0ca2899d1da146b0db5be540f5ff2fd476a9b83d61bddab",
+      "sampleThresholdsMet": true,
+      "override": false
+    },
+    {
+      "modelId": "2d139342-c10a-5b31-b95a-664c2994b59d",
+      "name": "JITLine · 多语言试用",
+      "featureSchemaVersion": "jitline-git-multilanguage-v1",
+      "lifecycleState": "released",
+      "lifecycleLabel": "已发布",
+      "evaluationStatus": "insufficient-evidence",
+      "reportId": "d41ce6aa272e37faeaf50a759411efc8448c8d9afee0f11739322600bfebd33e",
+      "sampleThresholdsMet": false,
+      "override": true
+    },
+    {
+      "modelId": "a953df7f-85e8-539a-9f8b-3ade446b21a9",
+      "name": "DeepJIT · 作者消息跨语言试用",
+      "featureSchemaVersion": "deepjit-message-multilanguage-v1",
+      "lifecycleState": "released",
+      "lifecycleLabel": "已发布",
+      "evaluationStatus": "insufficient-evidence",
+      "reportId": "1806a7c9cba6754d270a2cff4049eef5a9736df9cb5a9f591aae5b0b627269cf",
+      "sampleThresholdsMet": false,
+      "override": true
+    },
+    {
+      "modelId": "f85b5d54-f266-5af5-bda4-05347263c1b6",
+      "name": "DeepJIT · 25 epoch 消息跨语言试用",
+      "featureSchemaVersion": "deepjit-message-multilanguage-v1",
+      "lifecycleState": "released",
+      "lifecycleLabel": "已发布",
+      "evaluationStatus": "insufficient-evidence",
+      "reportId": "10049d4bb838217f907553f292898b09c64508aa931cb38ff69d5e0bda24ad57",
+      "sampleThresholdsMet": false,
+      "override": true
+    },
+    {
+      "modelId": "a19b1211-dfd5-501c-884b-dee39ff70783",
+      "name": "JIT-Fine · 跨语言试用",
+      "featureSchemaVersion": "jitfine-git-multilanguage-v1",
+      "lifecycleState": "released",
+      "lifecycleLabel": "已发布",
+      "evaluationStatus": "insufficient-evidence",
+      "reportId": "17fcd6de38ee6db9fcdc661285cdeb615788adaa295c095f387fc559527b62f1",
+      "sampleThresholdsMet": false,
+      "override": true
+    },
+    {
+      "modelId": "85ab1108-c3e6-5022-9518-ec966475b450",
+      "name": "JIT-Smart · 跨语言试用",
+      "featureSchemaVersion": "jitsmart-git-multilanguage-v1",
+      "lifecycleState": "released",
+      "lifecycleLabel": "已发布",
+      "evaluationStatus": "insufficient-evidence",
+      "reportId": "99090cffcb5232fd7ef4f95c88abd282d4beb22a703d180b5da27b4f13ef820d",
+      "sampleThresholdsMet": false,
+      "override": true
+    }
+  ]
+}

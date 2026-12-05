@@ -1,10 +1,10 @@
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table'
 import { Button } from '@/components/ui/button'
 import { metricReason, metricValue, type Row } from '@/features/admin/adminContracts'
-import type { ModelCard, ModelCardBenefit, ModelCardPartition } from '@/features/models/modelCardClient'
+import type { ModelCard, ModelCardBenefit, ModelCardEvaluation, ModelCardPartition, ModelCardResearch } from '@/features/models/modelCardClient'
 import { releaseEffortDeltas, releaseWorstProject } from '@/releaseEvidence'
 import { repositorySchemaReason } from '@/features/models/modelCompatibility'
-import { MODEL_EXPLANATION_LABELS, MODEL_INPUT_LABELS, MODEL_TASK_LABELS } from '@/features/models/modelUsage'
+import { MODEL_EXPLANATION_LABELS, MODEL_INPUT_LABELS, MODEL_TASK_LABELS, modelLanguageText } from '@/features/models/modelUsage'
 
 
 const METRICS = [
@@ -14,10 +14,6 @@ const METRICS = [
   ['popt', 'Popt'],
   ['ifa', 'IFA'],
 ] as const
-
-const LANGUAGES: Record<string, string> = {
-  c: 'C', cpp: 'C++', go: 'Go', java: 'Java', javascript: 'JavaScript', python: 'Python', typescript: 'TypeScript',
-}
 
 function valueText(value: unknown, fallback = '未提供') {
   return typeof value === 'string' || typeof value === 'number' ? String(value) : fallback
@@ -112,6 +108,95 @@ function coverageText(strategy: Row) {
   return `${covered}/${positives}`
 }
 
+const EVALUATION_STATUS: Record<string, string> = {
+  qualified: '发布合格',
+  unqualified: '未通过发布门槛',
+  'insufficient-evidence': '证据不足',
+}
+
+function metricOrDash(metrics: Row | null, key: string, kind: 'percent' | 'number' = 'number') {
+  if (!metrics) return '—'
+  const raw = metrics[key]
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return kind === 'percent' ? `${(raw * 100).toFixed(1)}%` : raw.toFixed(4)
+  }
+  const value = metricValue(metrics, key)
+  if (value === null) return `—${metricReason(metrics, key) ? `（${metricReason(metrics, key)}）` : ''}`
+  return kind === 'percent' ? `${(value * 100).toFixed(1)}%` : value.toFixed(4)
+}
+
+function EvaluationView({ evaluation }: { evaluation: ModelCardEvaluation }) {
+  if (!evaluation.available) {
+    return <section className="grid gap-2">
+      <h2 className="text-base font-semibold text-foreground">发布评价</h2>
+      <p className="text-xs text-foreground-3">{evaluation.reason ?? '未评估'}</p>
+    </section>
+  }
+  const sample = evaluation.sample ?? {}
+  const repositories = Array.isArray(sample.repositories) ? sample.repositories.map(item => record(item)) : []
+  const thresholds = evaluation.sampleThresholds ?? {}
+  const latency = evaluation.latency ?? {}
+  const line = evaluation.lineMetrics ?? {}
+  const lineAvailable = line.available === true
+  return <section className="grid gap-2">
+    <h2 className="text-base font-semibold text-foreground">发布评价</h2>
+    <p className="rounded-sm bg-accent-soft p-2.5 text-sm text-foreground" role="status">
+      {EVALUATION_STATUS[evaluation.status ?? ''] ?? evaluation.status ?? '评价状态未提供'} · {evaluation.summary ?? '无结论摘要'}
+    </p>
+    <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
+      <div><dt>评价协议</dt><dd>{valueText(record(evaluation.protocol ?? {}).name)} {valueText(record(evaluation.protocol ?? {}).version, '')}</dd></div>
+      <div><dt>外部样本</dt><dd>{repositories.map(repository => valueText(repository.name)).join('、') || '未提供'} · {valueText(sample.commitCount, '—')} 个提交 · {valueText(sample.positiveCount, '—')} 个正例</dd></div>
+      <div><dt>提交级指标</dt><dd>AP {metricOrDash(evaluation.commitMetrics, 'averagePrecision')} · ROC-AUC {metricOrDash(evaluation.commitMetrics, 'rocAuc')} · Recall@20%LOC {metricOrDash(evaluation.commitMetrics, 'recall20Loc', 'percent')} · Popt {metricOrDash(evaluation.commitMetrics, 'popt')}</dd></div>
+      {Object.keys(evaluation.metricReasons).length ? <div><dt>指标原因</dt><dd>{Object.entries(evaluation.metricReasons).map(([name, reason]) => `${name} ${valueText(reason)}`).join(' · ')}</dd></div> : null}
+      <div><dt>行级指标</dt><dd>{lineAvailable ? `Top-1 ${metricOrDash(line, 'top1', 'percent')} · Top-5 ${metricOrDash(line, 'top5', 'percent')} · MRR ${metricOrDash(line, 'mrr')}` : valueText(line.reason, '不适用')}</dd></div>
+      <div><dt>延迟</dt><dd>{typeof latency.p50Ms === 'number' || typeof latency.p95Ms === 'number' ? `p50 ${valueText(latency.p50Ms, '—')} ms · p95 ${valueText(latency.p95Ms, '—')} ms${latency.device ? ` · ${valueText(latency.device)}` : ''}` : valueText(latency.reason, '未记录')}</dd></div>
+      <div><dt>样本门槛</dt><dd>{thresholds.met === true ? '已满足' : '未满足'} · 至少 {valueText(thresholds.minCommits, '—')} 个提交 / {valueText(thresholds.minPositiveCommits, '—')} 个正例{Array.isArray(thresholds.reasons) && thresholds.reasons.length ? ` · ${thresholds.reasons.map(item => valueText(item)).join('；')}` : ''}</dd></div>
+      <div><dt>审批</dt><dd>{valueText(evaluation.approvedBy)} · {valueText(evaluation.generatedAt)}</dd></div>
+      <div><dt>报告</dt><dd><code>{valueText(evaluation.reportId)}</code></dd></div>
+    </dl>
+    {evaluation.reasons.length ? <ul className="list-disc pl-5 text-xs leading-body text-foreground-3">{evaluation.reasons.map((item, index) => <li key={index}>{item}</li>)}</ul> : null}
+  </section>
+}
+
+function ResearchPartition({ label, metrics, available, reason }: {
+  label: string
+  metrics: Row | null
+  available: boolean
+  reason: string | null
+}) {
+  return <article className="grid gap-1.5 rounded-sm border border-border-soft p-2.5">
+    <header className="flex flex-wrap items-start justify-between gap-2">
+      <h3 className="text-sm font-semibold text-foreground">{label}</h3>
+      <span className="text-[11px] text-foreground-4">{available ? '已记录' : '未记录'}</span>
+    </header>
+    {available && metrics ? <dl className="grid gap-0.5 text-xs [&>div]:flex [&>div]:justify-between [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-0.5 [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:tabular-nums">
+      {METRICS.map(([key, metricLabel]) => <div key={key}><dt>{metricLabel}</dt><dd>{metricOrDash(metrics, key)}</dd></div>)}
+    </dl> : <p className="text-xs text-foreground-3">{reason ?? '未记录'}</p>}
+  </article>
+}
+
+function ResearchView({ research }: { research: ModelCardResearch }) {
+  const partitions = research.metricsByPartition
+  const scale = research.dataScale ?? {}
+  return <section className="grid gap-2">
+    <h2 className="text-base font-semibold text-foreground">训练指标</h2>
+    <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
+      <div><dt>测试指标</dt><dd>AP {metricOrDash(research.metrics, 'averagePrecision')} · ROC-AUC {metricOrDash(research.metrics, 'rocAuc')}</dd></div>
+      <div><dt>数据版本</dt><dd><code>{research.datasetVersion ?? research.datasetVersionReason ?? '未记录'}</code></dd></div>
+      <div><dt>时间切分</dt><dd>{research.split ?? '未记录'}</dd></div>
+      <div><dt>样本</dt><dd>训练 {valueText(scale.trainRows, '—')} 条 · 测试 {valueText(scale.testRows, '—')} 条 · 语言 {modelLanguageText(Array.isArray(scale.languages) ? scale.languages.map(item => String(item)) : []) || '未记录'}</dd></div>
+    </dl>
+    {research.reason ? <p className="text-xs text-foreground-3">{research.reason}</p> : null}
+    <div className="grid gap-2 sm:grid-cols-3">
+      {(['train', 'validation', 'test'] as const).map(name => <ResearchPartition key={name}
+        label={partitions[name].label || name}
+        metrics={partitions[name].metrics}
+        available={partitions[name].available}
+        reason={partitions[name].reason}/>)}
+    </div>
+  </section>
+}
+
 function UsageSection({ card }: { card: ModelCard }) {
   const usage = card.usage
   const declared = card.modelInterface
@@ -120,7 +205,7 @@ function UsageSection({ card }: { card: ModelCard }) {
   if (declared?.input) rows.push(['输入', MODEL_INPUT_LABELS[declared.input] ?? declared.input])
   if (declared?.tasks.length) rows.push(['输出', declared.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、')])
   if (declared?.explanationKind) rows.push(['解释口径', MODEL_EXPLANATION_LABELS[declared.explanationKind] ?? declared.explanationKind])
-  if (declared?.languages?.length) rows.push(['覆盖语言', declared.languages.map(language => LANGUAGES[language] ?? language).join('、')])
+  if (declared?.languages?.length) rows.push(['覆盖语言', modelLanguageText(declared.languages)])
   if (!rows.length) return null
   return <section className="grid gap-2">
     <h2 className="text-base font-semibold text-foreground">使用条件</h2>
@@ -143,13 +228,19 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
         <span className="text-xs text-foreground-3">{trial.prPredictionSupported ? '仅用于 PR 分析' : card.reason ?? '不可用'}</span>
       </header>
       <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[92px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
+        <div><dt>生命周期</dt><dd>{card.lifecycleLabel ?? '已发布'}{card.lifecycleState ? `（${card.lifecycleState}）` : ''}</dd></div>
         <div><dt>用途</dt><dd>{card.usage?.label ?? '管理员预装'}{card.usage?.reason ? ` · ${card.usage.reason}` : ''}</dd></div>
+        <div><dt>来源</dt><dd>{card.usage?.kind === 'admin-preinstalled' ? '论文方法试用包' : '账户自训研究包'}</dd></div>
         <div><dt>输入</dt><dd>{MODEL_INPUT_LABELS[trial.input] ?? trial.input}</dd></div>
-        <div><dt>覆盖语言</dt><dd>{trial.languages.map(language => LANGUAGES[language] ?? language).join('、') || '未声明'}</dd></div>
+        <div><dt>覆盖语言</dt><dd>{modelLanguageText(trial.languages) || '未声明'}</dd></div>
         <div><dt>输出</dt><dd>{trial.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') || '未声明'}</dd></div>
         <div><dt>解释口径</dt><dd>{trial.explanationKind ? MODEL_EXPLANATION_LABELS[trial.explanationKind] ?? trial.explanationKind : '未声明'}</dd></div>
+        <div><dt>评价状态</dt><dd>{card.evaluation.available ? EVALUATION_STATUS[card.evaluation.status ?? ''] ?? card.evaluation.status : '未评估'}</dd></div>
+        <div><dt>使用位置</dt><dd>PR 审查 → 选模型或换模型</dd></div>
         <div><dt>运行 ID</dt><dd>{card.runId ?? '未记录'}</dd></div>
       </dl>
+      <EvaluationView evaluation={card.evaluation}/>
+      {card.research ? <ResearchView research={card.research}/> : null}
       {card.limitations.length ? <ul className="grid list-disc gap-1 pl-5 text-xs text-foreground-3">{card.limitations.map(item => <li key={item}>{item}</li>)}</ul> : null}
       {!card.available && retry ? <Button className="justify-self-start" size="sm" onClick={retry} variant="outline" type="button">重试</Button> : null}
     </div>

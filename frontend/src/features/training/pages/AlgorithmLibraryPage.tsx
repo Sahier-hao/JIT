@@ -8,7 +8,8 @@ import {
   Boxes, CheckCircle2, Cpu, RefreshCw, ShieldCheck, TriangleAlert,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { trainingMethods, type MethodChoice } from '@/features/models/modelClient'
+import { trainingMethods, repositoryModels, type MethodChoice, type ModelChoice } from '@/features/models/modelClient'
+import { MODEL_TASK_LABELS, modelLanguageCoverage, modelLifecycleLabel } from '@/features/models/modelUsage'
 import { DocsHelpLink } from '@/features/docs/components/DocsHelpLink'
 import { AlgorithmDiagram } from '@/features/training/components/AlgorithmDiagram'
 import { MultilanguageCapabilityPanel } from '@/features/training/components/MultilanguageCapabilityPanel'
@@ -52,6 +53,8 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
   const [selected, setSelected] = useState('')
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
+  const [researchModels, setResearchModels] = useState<ModelChoice[] | null>(null)
+  const [researchError, setResearchError] = useState('')
   const parametersRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -66,6 +69,21 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
       else setError(failure instanceof Error ? failure.message : '算法目录读取失败')
+    })
+    return () => controller.abort()
+  }, [onLoginRequired, reload])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    setResearchError('')
+    repositoryModels(controller.signal, 'pr').then(choices => {
+      if (controller.signal.aborted) return
+      setResearchModels(choices.filter(choice => choice.research
+        || choice.usage?.kind === 'admin-preinstalled'))
+    }).catch(failure => {
+      if (controller.signal.aborted) return
+      if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
+      else setResearchError(failure instanceof Error ? failure.message : '研究模型读取失败')
     })
     return () => controller.abort()
   }, [onLoginRequired, reload])
@@ -213,6 +231,20 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
         </div>
       </article> : null}
     </div>
+    <section className="grid gap-2 rounded-lg border border-border-soft bg-card p-4" aria-label="已登记研究模型">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold text-foreground">已登记研究模型</h2>
+        <span className="text-xs text-foreground-3">{researchModels ? `${researchModels.length} 个` : ''}</span>
+      </div>
+      {researchError ? <p className="text-xs text-rose" role="alert">{researchError}</p>
+        : researchModels === null ? <p className="text-xs text-foreground-3" role="status">正在读取研究模型。</p>
+          : researchModels.length ? <ul className="grid gap-1.5">
+            {researchModels.map(model => <li key={model.modelId} className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border-soft pt-1.5 text-xs">
+              <strong className="font-medium text-foreground">{model.name}</strong>
+              <span className="text-foreground-3">{modelLanguageCoverage(model.modelInterface?.languages) || '语言未声明'} · {model.lifecycleLabel || modelLifecycleLabel(model.lifecycleState)} · {model.modelInterface?.tasks.length ? model.modelInterface.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') : '任务未声明'}</span>
+            </li>)}
+          </ul> : <p className="text-xs text-foreground-3">当前实例没有已登记研究模型。</p>}
+    </section>
     <MultilanguageCapabilityPanel/>
   </section>
 }

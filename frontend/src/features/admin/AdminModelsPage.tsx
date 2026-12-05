@@ -151,8 +151,10 @@ export function AdminModelsPage({ selectedModelId, navigate, expired }: {
           {visible.map(model => {
             const active = model.modelId === selected?.modelId
             const status = catalogStatus(model)
-            const remark = [model.isDefault ? '默认' : null, model.shared ? '开放' : null].filter(Boolean).join(' · ')
-              || (status === 'unavailable' ? '不可用' : status === 'disabled' ? '已停用' : null)
+            const remark = [model.isDefault ? '默认' : null, model.shared ? '开放' : null,
+              model.prTrial ? model.lifecycleLabel : null,
+              status === 'unavailable' ? '不可用' : status === 'disabled' ? '已停用' : null]
+              .filter(Boolean).join(' · ')
             const target: Route = { name: 'admin', view: 'models', selectedModelId: model.modelId }
             return <li key={model.modelId} className="min-w-0">
               <a {...linkTo(target, route => {
@@ -173,7 +175,7 @@ export function AdminModelsPage({ selectedModelId, navigate, expired }: {
         </ul> : <p className="px-3 py-8 text-center text-sm text-foreground-3">{models.length ? '没有匹配的模型' : '尚无已登记模型'}</p>}
         detail={selected ? <>
           {saveError?.id === selected.modelId ? <ErrorNotice>{saveError.message}</ErrorNotice> : null}
-          <AdminModelPolicyPanel key={selected.modelId} model={selected} busy={loading || !!busy} saving={busy === selected.modelId} update={updatePolicy} updateSharing={updateSharing}
+          <AdminModelPolicyPanel key={selected.modelId} model={selected} busy={loading || !!busy} saving={busy === selected.modelId} update={updatePolicy} updateSharing={updateSharing} refresh={refresh}
             open={() => navigate({ name: 'admin', view: 'models', resourceId: selected.modelId })}/>
         </> : missing ? <EmptyState title="找不到这个模型">
           <Button type="button" variant="outline" onClick={() => navigate({ name: 'admin', view: 'models' })}>查看模型目录</Button>

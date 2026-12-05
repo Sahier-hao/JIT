@@ -12,6 +12,8 @@ export interface AdminModel {
   isDefault: boolean
   shared: boolean
   featureSchemaVersion: string
+  lifecycleState: string
+  lifecycleLabel: string
   repositorySchemaCompatible?: boolean
   prTrial?: boolean
   validationMessage?: string
@@ -146,6 +148,8 @@ function registeredModels(catalog: Row): AdminModel[] {
         isDefault: value.isDefault === true,
         shared: value.shared === true,
         featureSchemaVersion: text(value.featureSchemaVersion),
+        lifecycleState: typeof value.lifecycleState === 'string' ? value.lifecycleState : 'released',
+        lifecycleLabel: typeof value.lifecycleLabel === 'string' ? value.lifecycleLabel : '已发布',
         repositorySchemaCompatible: typeof value.repositorySchemaCompatible === 'boolean' ? value.repositorySchemaCompatible : undefined,
         prTrial: value.releaseState === 'trial',
         validationMessage: value.error == null ? undefined : textOrNull(record(value.error).message) ?? undefined,
@@ -175,6 +179,8 @@ export async function fetchAdminModel(modelId: string, signal?: AbortSignal): Pr
     isDefault: body.isDefault === true,
     shared: body.shared === true,
     featureSchemaVersion: text(body.featureSchemaVersion),
+    lifecycleState: typeof body.lifecycleState === 'string' ? body.lifecycleState : 'released',
+    lifecycleLabel: typeof body.lifecycleLabel === 'string' ? body.lifecycleLabel : '已发布',
     runId: text(body.runId),
     artifactRunId: text(body.artifactRunId),
     artifactDatasetVersion: text(body.artifactDatasetVersion),
@@ -314,4 +320,46 @@ export async function fetchModelCoverage(signal?: AbortSignal): Promise<ModelCov
     offset: finiteNumber(value.offset),
     latestImport: value.latestImport === null ? null : packageImport(value.latestImport),
   }
+}
+
+export interface ModelLifecycle {
+  modelId: string
+  state: string
+  lifecycleState: string
+  lifecycleLabel: string
+  evaluation: Row
+  reports: Row[]
+  events: Row[]
+}
+
+function modelLifecycle(raw: unknown): ModelLifecycle {
+  const value = record(raw)
+  return {
+    modelId: text(value.modelId),
+    state: text(value.state),
+    lifecycleState: text(value.lifecycleState),
+    lifecycleLabel: text(value.lifecycleLabel),
+    evaluation: record(value.evaluation),
+    reports: recordList(value.reports),
+    events: recordList(value.events),
+  }
+}
+
+export async function fetchModelLifecycle(modelId: string, signal?: AbortSignal): Promise<ModelLifecycle> {
+  return modelLifecycle(record(await apiRequest({
+    path: `/api/v1/models/${encodeURIComponent(modelId)}/lifecycle`,
+    method: 'GET', signal, timeoutMs: ADMIN_READ_TIMEOUT_MS,
+  })))
+}
+
+export async function setModelLifecycle(modelId: string, body: {
+  state: string
+  report?: unknown
+  reportId?: string
+  reason?: string
+}): Promise<Row> {
+  return record(await apiRequest({
+    path: `/api/v1/models/${encodeURIComponent(modelId)}/lifecycle`,
+    method: 'POST', body, timeoutMs: ADMIN_READ_TIMEOUT_MS,
+  }))
 }

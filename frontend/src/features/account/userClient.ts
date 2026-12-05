@@ -68,6 +68,9 @@ export interface UserModel {
   enabled: boolean
   repositoryPredictionSupported?: boolean
   prPredictionSupported?: boolean
+  lifecycleState: string
+  lifecycleLabel: string
+  research: boolean
   usage: ModelUsage | null
   modelInterface: ModelInterface | null
   parameters: Row | null
@@ -171,6 +174,9 @@ export async function userModels(signal?: AbortSignal): Promise<UserModel[]> {
       enabled: value.enabled === true, parameters: value.parameters == null ? null : record(value.parameters),
       repositoryPredictionSupported: typeof value.repositoryPredictionSupported === 'boolean' ? value.repositoryPredictionSupported : undefined,
       prPredictionSupported: value.prPredictionSupported === true,
+      lifecycleState: typeof value.lifecycleState === 'string' ? value.lifecycleState : 'released',
+      lifecycleLabel: typeof value.lifecycleLabel === 'string' ? value.lifecycleLabel : '已发布',
+      research: value.research === true,
       datasetVersion: textOrNull(value.datasetVersion),
       mine: value.mine === true, shared: value.shared === true,
       usage: parseModelUsage(value.usage),

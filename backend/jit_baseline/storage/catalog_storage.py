@@ -58,9 +58,10 @@ MIGRATIONS = ((1, Path(__file__).parent / 'migrations/001_catalog.sql'),
               (44, Path(__file__).parent / 'migrations/044_model_sharing.sql'),
               (45, Path(__file__).parent / 'migrations/045_prediction_modes_and_sources.sql'),
               (46, Path(__file__).parent / 'migrations/046_pr_model_evidence.sql'),
-             (47, Path(__file__).parent / 'migrations/047_dataset_build_text.sql'),
-             (48, Path(__file__).parent / 'migrations/048_user_prediction_explanations.sql'),
-             (49, Path(__file__).parent / 'migrations/049_explanation_narrative.sql'))
+              (47, Path(__file__).parent / 'migrations/047_dataset_build_text.sql'),
+              (48, Path(__file__).parent / 'migrations/048_user_prediction_explanations.sql'),
+              (49, Path(__file__).parent / 'migrations/049_explanation_narrative.sql'),
+              (50, Path(__file__).parent / 'migrations/050_model_lifecycle.sql'))
 VERSION = MIGRATIONS[-1][0]
 LABEL_RULE = 'bugcount > 0; blank = 0'
 

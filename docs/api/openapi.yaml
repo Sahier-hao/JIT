@@ -3728,6 +3728,125 @@ paths:
           description: Invalid account or password
         '429':
           description: Too many login attempts
+  /api/v1/models/{modelId}/lifecycle:
+    get:
+      operationId: getModelLifecycle
+      summary: 读取研究模型生命周期与评价报告
+      description: 仅管理员可读取。返回当前生命周期、最近评价报告摘要、报告列表与审计事件；没有报告时 evaluation.available 为 false。
+      security:
+      - AdminSession: []
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: 生命周期、评价与审计
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelLifecycle'
+        '401':
+          description: 管理员会话缺失或过期
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: 该模型不是研究模型
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    post:
+      operationId: updateModelLifecycle
+      summary: 标记候选、发布或回退研究模型生命周期
+      description: 仅管理员可修改。发布必须选择或上传匹配模型身份、结论为 qualified 且样本门槛满足的评价报告；审计记录保存操作者、前后状态和报告。
+      security:
+      - AdminSession: []
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelLifecycleUpdate'
+      responses:
+        '200':
+          description: 已保存的生命周期变更
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelLifecycleChange'
+        '401':
+          description: 管理员会话缺失或过期
+        '403':
+          description: 跨来源写入被拒绝
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: REPORT_REQUIRED、RELEASE_UNQUALIFIED 或默认模型回退冲突
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/models/{modelId}/evaluation-reports:
+    post:
+      operationId: uploadModelEvaluationReport
+      summary: 保存研究模型评价报告
+      description: 仅管理员可保存。报告校验模型身份、结构、样本门槛和内容哈希后写入目录库；不自动发布模型。
+      security:
+      - AdminSession: []
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelEvaluationReportUpload'
+      responses:
+        '201':
+          description: 新报告已保存
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelEvaluationReportStored'
+        '200':
+          description: 同一报告已存在，复用身份
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelEvaluationReportStored'
+        '401':
+          description: 管理员会话缺失或过期
+        '403':
+          description: 跨来源写入被拒绝
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: REPORT_INVALID 或该模型不是研究模型
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/models/{modelId}/policy:
     patch:
       operationId: updateModelPolicy
@@ -6348,6 +6467,93 @@ components:
           type: boolean
       required: [modelId, shared]
       additionalProperties: false
+    ModelLifecycleUpdate:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [trial, candidate, released]
+        report:
+          type: object
+        reportId:
+          $ref: '#/components/schemas/Hash'
+        reason:
+          type: [string, 'null']
+      required: [state]
+      additionalProperties: false
+    ModelLifecycle:
+      type: object
+      properties:
+        modelId:
+          $ref: '#/components/schemas/Uuid'
+        state:
+          type: string
+          enum: [ready, invalid]
+        lifecycleState:
+          type: string
+          enum: [trial, candidate, released]
+        lifecycleLabel:
+          type: string
+        evaluation:
+          type: object
+        reports:
+          type: array
+          items:
+            type: object
+        events:
+          type: array
+          items:
+            type: object
+      required: [modelId, state, lifecycleState, lifecycleLabel, evaluation, reports, events]
+      additionalProperties: false
+    ModelEvaluationReportUpload:
+      type: object
+      properties:
+        report:
+          type: object
+      required: [report]
+      additionalProperties: false
+    ModelLifecycleChange:
+      type: object
+      properties:
+        modelId:
+          $ref: '#/components/schemas/Uuid'
+        changed:
+          type: boolean
+        fromState:
+          type: string
+          enum: [trial, candidate, released]
+        toState:
+          type: string
+          enum: [trial, candidate, released]
+        lifecycleState:
+          type: string
+          enum: [trial, candidate, released]
+        lifecycleLabel:
+          type: string
+        reportId:
+          type: [string, 'null']
+        overridden:
+          type: boolean
+        evaluation:
+          type: [object, 'null']
+        event:
+          type: [object, 'null']
+      required: [modelId, changed, fromState, toState, lifecycleState, lifecycleLabel, overridden]
+      additionalProperties: false
+    ModelEvaluationReportStored:
+      type: object
+      properties:
+        modelId:
+          $ref: '#/components/schemas/Uuid'
+        created:
+          type: boolean
+        reportId:
+          $ref: '#/components/schemas/Hash'
+        evaluation:
+          type: object
+      required: [modelId, created, reportId, evaluation]
+      additionalProperties: false
     ModelChoiceList:
       type: object
       properties:
@@ -6374,6 +6580,13 @@ components:
                 type: boolean
               prPredictionSupported:
                 type: boolean
+              lifecycleState:
+                type: string
+                enum: [trial, candidate, released]
+              lifecycleLabel:
+                type: string
+              research:
+                type: boolean
               mine:
                 type: boolean
               shared:
@@ -6382,7 +6595,7 @@ components:
                 $ref: '#/components/schemas/ModelUsage'
               interface:
                 $ref: '#/components/schemas/ModelInterface'
-            required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, mine, shared, usage, interface]
+            required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, lifecycleState, lifecycleLabel, research, mine, shared, usage, interface]
             additionalProperties: false
       required: [models]
       additionalProperties: false
@@ -9403,6 +9616,11 @@ components:
           - 'null'
         shared:
           type: boolean
+        lifecycleState:
+          type: string
+          enum: [trial, candidate, released]
+        lifecycleLabel:
+          type: string
         error:
           type: object
           properties:
@@ -9440,6 +9658,8 @@ components:
       - releaseReportId
       - defaultCandidate
       - releaseError
+      - lifecycleState
+      - lifecycleLabel
       additionalProperties: false
     ModelCard:
       type: object
@@ -9481,6 +9701,14 @@ components:
           type: [object, 'null']
         source:
           type: object
+        lifecycleState:
+          type: [string, 'null']
+        lifecycleLabel:
+          type: [string, 'null']
+        evaluation:
+          type: object
+        research:
+          type: [object, 'null']
         partitions:
           type: object
         metricsByPartition:
@@ -9646,6 +9874,11 @@ components:
           - code
           - message
           additionalProperties: false
+        lifecycleState:
+          type: string
+          enum: [trial, candidate, released]
+        lifecycleLabel:
+          type: string
         artifactKey: {type: string, minLength: 1}
         metrics: {type: object}
         trainingSeconds: {type: [number, 'null'], minimum: 0}
@@ -9653,6 +9886,7 @@ components:
         metricSet: {type: [string, 'null']}
         split: {type: object}
         source: {type: object}
+        evaluation: {type: object}
         card:
           $ref: '#/components/schemas/ModelCard'
       required:
@@ -9684,6 +9918,8 @@ components:
       - metricSet
       - split
       - source
+      - lifecycleState
+      - lifecycleLabel
       additionalProperties: false
     ExperimentMetric:
       type: object
