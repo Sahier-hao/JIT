@@ -1,6 +1,6 @@
 # JIT Commit Analysis（VS Code 扩展）
 
-提交后在本地运行 JIT 提交检查：Activity Bar 的「JIT 审查」工作台显示当前模型、提交级预测分数、多方法解释、行级研究证据、静态候选和人工核对建议。TreeView 只保留为证据导航；扩展默认离线读取报告，不修改源码、不自动提交，也不执行报告中的 HTML 或命令。
+提交后在本地运行 JIT 提交检查：状态栏显示**提交级预测分数**，Problems 和侧栏标出**可疑代码行**；也可以从提交节点只读查看提交解释。扩展只读代码和报告，不修改源码、不自动提交、不访问网络执行远端内容。
 
 ## 提交后检查
 
@@ -17,8 +17,6 @@
 - `jitCommitAnalysis.backendPath`、`databasePath`、`artifactRoot`：JIT 后端、目录库和模型产物目录。
 - `jitCommitAnalysis.riskThreshold`：状态栏提醒阈值，默认 0.5。
 - `jitCommitAnalysis.showCandidates`：是否把可疑代码行写入 Problems。
-- `jitCommitAnalysis.localServiceEnabled`：默认关闭的本机只读 PR 模式。
-- `jitCommitAnalysis.localServiceUrl`：只接受 `http://127.0.0.1:<port>`；凭据保存在 VS Code SecretStorage，不暴露给 Webview。
 
 ## 模型列表 CLI
 
@@ -35,26 +33,13 @@ cd backend
 
 在 PR 只读预览选择「下载分析 → VS Code 报告」，或下载 CLI 分析包后使用 `pr-check-report --format json`。也可用 `pr-check-export` 从本机目录库导出分析包。执行 `JIT: 导入提交分析报告` 打开 JSON，侧栏显示已评分与总提交数。只有提交分的报告显示原模型与提交分。当前 HEAD 和行文本均匹配时，可以从侧栏跳到目标侧模型行。Problems 用「JIT 模型行级证据」标注来源。
 
-`pr-check-analyze` 会生成 `jit-commit-analysis-v2`，并保留旧 `jit-commit-analysis-v1` 导入：
+`pr-check-analyze` 会为评分提交附带 `explanation`：
 
-- 提交同时保留单数 `explanation` 兼容字段和 `explanations[]` 多方法数组；
-- 方法目录声明单位、基线、成本、确定性和近似预算；
-- 不同方法分别展示，不求和、不统一排名或自动选择“最佳解释”；
+- `status=supported` 时包含 `method`、Top 特征贡献和中文摘要；
 - 归因失败时为 `not-supported`，不改分数；
-- `lineEvidence` 在可支持的单个提交上显示真实行级研究证据；缺失时明确原因；
-- 旧 v1 报告可继续导入。
+- 报告仍是 `jit-commit-analysis-v1`，旧报告可继续导入。
 
-Activity Bar 工作台使用受限 CSP、随机 nonce 和固定消息白名单，支持键盘、焦点、高对比主题、减少动效和窄侧栏。Markdown 解释文档继续作为辅助入口，展示提交 SHA、模型身份、方法单位、基线、稳定性与等价贡献表。报告文本只作数据展示，不注入 HTML 或执行命令。
-
-## 解释方法
-
-- `occlusion-mean-v1`：概率单位，逐字段替换训练分区均值；
-- `linear-logodds-v1`：仅二元逻辑回归，log-odds 可加分解；
-- `lime-tabular-v1`：固定背景、种子和采样预算的局部代理权重；
-- `tree-shap-v1`：决策树、随机森林和梯度提升树的概率 TreeSHAP；
-- `integrated-gradients-v1`：项目深度模型的确定性积分梯度。
-
-概率贡献保留 `[-1,1]` 校验；log-odds、局部代理权重和梯度贡献只要求有限数。所有方法都保留各自基线、稳定性、完整性和限制。
+扩展从侧栏提交节点、通知和命令面板打开 `JIT: 查看提交解释`，使用只读虚拟 Markdown 文档展示提交 SHA、模型身份、提交级预测分数、中文摘要和 Top 特征贡献。报告文本只作数据展示，不注入 HTML 或执行命令。
 
 ## 构建与验证
 
@@ -62,16 +47,15 @@ Activity Bar 工作台使用受限 CSP、随机 nonce 和固定消息白名单�
 cd vscode-extension
 npm install
 npm test
-npm run test:host
 npm run package
 ```
 
-2026-12-04 实测：
+2026-11-28 实测：
 
-- `npm test`：34 项通过。
-- `npm run test:host`：使用本机 VS Code 真实 Extension Development Host 启动扩展，v2 报告导入、身份匹配、Problems 证据和有效行定位通过。
-- `npm run package`：生成 `jit-commit-analysis-0.5.0.vsix`。
-- 工作台桌面、多方法和窄屏渲染截图以及真实 Web E2E 请求记录位于 `docs/evidence/upgrade-xai-and-ide-review-workbench/`。
+- `npm test`：25 项通过。
+- `npm run package`：生成 `jit-commit-analysis-0.4.0.vsix`，23 个文件、41.06 KB。
+- 隔离扩展目录安装后 `--list-extensions --show-versions` 显示 `local.jit-commit-analysis@0.4.0`。
+- 扩展宿主冒烟被本机 VS Code 安装目录 ACL 阻止，Electron 在加载扩展前退出；错误原文与复现命令见 `docs/审计/2026-11-28-ide-plugin-0.4.0.md`。未把该尝试记作宿主通过。
 
 ## 真实临时仓库实测
 

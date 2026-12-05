@@ -10,7 +10,7 @@ import { loginOrCreateUser } from './support/user-session.ts'
 import { captureNetworkEvidence } from './support/network-evidence.ts'
 
 const preview = 'https://github.com/preview/project'
-const api = process.env.JIT_REGRESSION_API ?? 'http://127.0.0.1:18860'
+const api = 'http://127.0.0.1:18860'
 
 async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)

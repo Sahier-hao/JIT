@@ -14,7 +14,7 @@ function clipboard(writeText: (value: string) => Promise<void>) {
 it('explains the plugin journey, trust boundary and identity states', () => {
   render(<VSCodePluginPage/>)
   expect(screen.getByRole('heading', { name: 'IDE 插件', level: 1 })).toBeVisible()
-  expect(screen.getByText('在 VS Code 工作台里核对风险、多方法解释和代码行证据')).toBeVisible()
+  expect(screen.getByText('把提交级风险带进 VS Code，再从证据回到代码行')).toBeVisible()
   expect(screen.getByRole('heading', { name: '从报告到代码行' })).toBeVisible()
   expect(screen.getByText('本页不提供稳定 VSIX 下载。请从本地构建产物或已核对的 CI artifact 安装，并确认包版本与当前交付一致。')).toBeVisible()
   expect(screen.getByRole('table', { name: '' })).toBeVisible()

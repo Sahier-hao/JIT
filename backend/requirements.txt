@@ -37,7 +37,6 @@ regex==2026.9.29
 safetensors==0.8.0
 scikit-learn==1.9.1
 scipy==1.18.1
-shap==0.54.1
 six==1.17.0
 starlette==1.7.0
 tokenizers==0.23.3

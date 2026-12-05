@@ -1,12 +1,12 @@
 # 集成测试交付报告
 
-- 提交：`60997351d9acdce3a198abbccca24b95023cde01`
-- OpenAPI SHA-256：`3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e`
-- 操作数：122
-- 业务操作：118
+- 提交：`54569fd0118954562401dbe75ac878415b8fd277`
+- OpenAPI SHA-256：`5adebf20ee1ca795a495a71905cf44b56876fc695684f0a5f14d75604af7cfea`
+- 操作数：114
+- 业务操作：110
 - admin 认证：4
-- 六场景案例：732
-- 高风险操作：97/97 完成
+- 六场景案例：684
+- 高风险操作：90/90 完成
 - 机器检查：通过
 - 人工复核：完成
 - 最终状态：通过
@@ -15,12 +15,12 @@
 
 | 场景 | 通过 | 失败 | 缺失 | 跳过 |
 | --- | ---: | ---: | ---: | ---: |
-| normal | 122 | 0 | 0 | 0 |
-| missing_required | 122 | 0 | 0 | 0 |
-| invalid_input | 122 | 0 | 0 | 0 |
-| boundary | 122 | 0 | 0 | 0 |
-| business_assertion | 122 | 0 | 0 | 0 |
-| concurrency_failure | 122 | 0 | 0 | 0 |
+| normal | 114 | 0 | 0 | 0 |
+| missing_required | 114 | 0 | 0 | 0 |
+| invalid_input | 114 | 0 | 0 | 0 |
+| boundary | 114 | 0 | 0 | 0 |
+| business_assertion | 114 | 0 | 0 | 0 |
+| concurrency_failure | 114 | 0 | 0 | 0 |
 
 ## 机器缺口
 
@@ -29,7 +29,7 @@
 ## 人工复核
 
 - 审核人：徐卓航
-- 日期：2026-12-04
+- 日期：2026-12-02
 
 ## 状态说明
 

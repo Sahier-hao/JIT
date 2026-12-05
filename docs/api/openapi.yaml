@@ -8,22 +8,6 @@ tags:
 - name: 现有历史回放
 - name: 目标共享产品
 paths:
-  /api/v1/research/line-models:
-    get:
-      operationId: listResearchLineModels
-      summary: 列出只读行级研究模型目录
-      x-implementation-status: implemented
-      responses:
-        '200':
-          description: 行级研究模型及可用状态。
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  schema: {const: line-model-catalog-v1}
-                  models: {type: array, items: {type: object, additionalProperties: true}}
-                required: [schema, models]
   /api/v1/capabilities/multilanguage:
     get:
       operationId: getMultilanguageCapabilities
@@ -3522,45 +3506,6 @@ paths:
           $ref: '#/components/responses/InputInvalid'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
-  /api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative:
-    parameters:
-    - name: repositoryId
-      in: path
-      required: true
-      schema: {$ref: '#/components/schemas/Uuid'}
-    - name: commitId
-      in: path
-      required: true
-      schema: {type: string, minLength: 1}
-    - name: viewSyncId
-      in: query
-      required: true
-      schema: {type: string, minLength: 1}
-    post:
-      operationId: generateRepositoryExplanationNarrative
-      summary: 为已保存解释生成默认关闭的证据约束辅助叙述
-      description: 只发送已保存方法、单位、基线、稳定性和特征证据；未配置或校验失败时回退模板。不会修改分数、贡献或原解释。
-      x-implementation-status: implemented
-      security: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              properties:
-                enabled: {type: boolean, default: false}
-              required: [enabled]
-      responses:
-        '200':
-          description: 辅助叙述或模板回退。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ExplanationNarrative'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/InputInvalid'}
-        '503': {$ref: '#/components/responses/StorageUnavailable'}
   /api/v1/repositories/{repositoryId}/comparison:
     get:
       operationId: compareSavedRepositoryAnalyses
@@ -3989,28 +3934,6 @@ paths:
                 $ref: '#/components/schemas/SharedError'
         '422':
           $ref: '#/components/responses/InputInvalid'
-  /api/v1/user/pr-snapshots:
-    get:
-      operationId: listSavedPullRequestSnapshots
-      summary: 为显式启用的本机只读扩展列出已保存 PR 快照
-      x-implementation-status: implemented
-      parameters:
-      - {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
-      responses:
-        '200':
-          description: 只读 PR 列表，不包含写操作。
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  pullRequests:
-                    type: array
-                    items:
-                      type: object
-                      additionalProperties: true
-                required: [pullRequests]
-        '422': {$ref: '#/components/responses/InputInvalid'}
   /api/v1/user/prediction-batches:
     get:
       operationId: listUserPredictionBatches
@@ -4208,82 +4131,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/InputInvalid'
-  /api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods:
-    parameters:
-    - {name: batchId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    - {name: predictionId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    get:
-      operationId: listUserPredictionExplanationMethods
-      summary: 查询选定预测记录可用的解释方法
-      x-implementation-status: implemented
-      responses:
-        '200':
-          description: 实际适用方法与已保存方法。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/UserPredictionExplanationMethods'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/InputInvalid'}
-  /api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations:
-    parameters:
-    - {name: batchId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    - {name: predictionId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    get:
-      operationId: listUserPredictionExplanations
-      summary: 列出预测记录已保存的逐方法解释
-      x-implementation-status: implemented
-      responses:
-        '200':
-          description: 独立保存的解释列表。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/UserPredictionExplanationList'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/InputInvalid'}
-  /api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation:
-    parameters:
-    - {name: batchId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    - {name: predictionId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    - {name: method, in: query, required: false, schema: {type: string, minLength: 1}}
-    post:
-      operationId: generateUserPredictionExplanation
-      summary: 为预测记录显式生成指定方法的解释
-      description: 新方法独立保存，不覆盖原预测分数或其他方法；未知或不兼容方法明确拒绝。
-      x-implementation-status: implemented
-      responses:
-        '200':
-          description: 已保存解释或可重试的不可用原因。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/UserPredictionMethodExplanation'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/InputInvalid'}
-        '503': {$ref: '#/components/responses/StorageUnavailable'}
-  /api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative:
-    parameters:
-    - {name: batchId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    - {name: predictionId, in: path, required: true, schema: {$ref: '#/components/schemas/Uuid'}}
-    post:
-      operationId: generateUserPredictionExplanationNarrative
-      summary: 为预测记录已保存解释生成证据约束辅助叙述
-      x-implementation-status: implemented
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              properties: {enabled: {type: boolean, default: false}}
-              required: [enabled]
-      responses:
-        '200':
-          description: 辅助叙述或模板回退。
-          content:
-            application/json:
-              schema: {$ref: '#/components/schemas/ExplanationNarrative'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '422': {$ref: '#/components/responses/InputInvalid'}
   /api/v1/user/prediction-batches/{batchId}/evaluation:
     get:
       operationId: getUserPredictionEvaluation
@@ -10300,7 +10147,7 @@ components:
     RepositoryExplanation:
       type: object
       additionalProperties: false
-      required: [repositoryId, viewSyncId, commitId, modelId, runId, datasetVersion, risk, explanationStatus, explanation, explanationMethod, explanationUnit, explanationSummary, explanationReason, reasonCode, contributionTotal, currentOutput, baselineOutput, completeness, approximation, baselineSource, baselineDatasetVersion, missingBaselineFeatures, featureSchemaVersion, modelSha256, generatedAt, limitations]
+      required: [repositoryId, viewSyncId, commitId, modelId, runId, datasetVersion, risk, explanationStatus, explanation, explanationMethod, explanationUnit, explanationSummary, explanationReason, reasonCode, contributionTotal, baselineSource, baselineDatasetVersion, missingBaselineFeatures, featureSchemaVersion, modelSha256, generatedAt, limitations]
       properties:
         repositoryId:
           $ref: '#/components/schemas/Uuid'
@@ -10329,7 +10176,7 @@ components:
         explanationMethod:
           type: [string, 'null']
         explanationUnit:
-          enum: [probability, logit, local-weight, gradient]
+          enum: [probability, logit]
         explanationSummary:
           type: [string, 'null']
         featureSummary:
@@ -10343,36 +10190,8 @@ components:
         contributionTotal:
           type: [number, 'null']
           description: 仅可相加的线性分解提供总贡献；遮挡法为 null。
-        currentOutput:
-          type: [number, 'null']
-          description: 当前记录的模型输出；单位随方法定义。
-        baselineOutput:
-          type: [number, 'null']
-          description: 该方法基线对应的模型输出。
-        completeness:
-          type: [object, 'null']
-          additionalProperties: false
-          properties:
-            error: {type: number, minimum: 0}
-            tolerance: {type: number, minimum: 0}
-            steps: {type: integer, minimum: 1}
-            outputSpace: {type: string}
-            additive: {type: boolean}
-            passed: {type: boolean}
-          required: [error, tolerance]
-        approximation:
-          type: [object, 'null']
-          additionalProperties: false
-          properties:
-            kind: {type: string}
-            seed: {type: integer, minimum: 0}
-            backgroundSamples: {type: integer, minimum: 0}
-            numSamples: {type: integer, minimum: 1}
-            numFeatures: {type: integer, minimum: 1}
-            localScore: {type: number}
-            steps: {type: integer, minimum: 1}
         baselineSource:
-          enum: [zero, mixed, model-dataset-mean, training-partition-mean, training-partition-background, model-tree-path-dependent, null]
+          enum: [zero, mixed, model-dataset-mean, training-partition-mean, null]
         baselineDatasetVersion:
           type: [string, 'null']
         baselineHash:
@@ -10475,7 +10294,7 @@ components:
     ExplanationMethod:
       type: object
       additionalProperties: false
-      required: [method, name, applicableModels, unit, baseline, cost, costClass, deterministic, approximation, limitations]
+      required: [method, name, applicableModels, unit, baseline, cost, deterministic, limitations]
       properties:
         method:
           type: string
@@ -10490,25 +10309,14 @@ components:
             type: string
             minLength: 1
         unit:
-          enum: [probability, logit, local-weight, gradient]
+          enum: [probability, logit]
         baseline:
-          enum: [training-partition-mean, training-partition-background, model-tree-path-dependent]
+          enum: [training-partition-mean]
         cost:
           type: string
           minLength: 1
-        costClass:
-          enum: [low, medium, high]
         deterministic:
           type: boolean
-        approximation:
-          type: [object, 'null']
-          additionalProperties: false
-          properties:
-            kind: {type: string}
-            seed: {type: integer, minimum: 0}
-            backgroundSamples: {type: integer, minimum: 0}
-            numSamples: {type: integer, minimum: 1}
-            steps: {type: integer, minimum: 1}
         limitations:
           type: array
           minItems: 1
@@ -11444,155 +11252,17 @@ components:
       additionalProperties: false
     UserPredictionExplanation:
       type: object
-      description: 旧版或记录摘要解释；兼容字段保持原语义。
       properties:
-        status: {enum: [supported, not-supported]}
+        status:
+          type: string
+          enum: [supported, not-supported]
         method: {type: [string, 'null']}
-        unit: {enum: [probability, logit, local-weight, gradient]}
         items:
           type: array
           maxItems: 5
           items: {$ref: '#/components/schemas/UserPredictionExplanationItem'}
         summary: {type: string, minLength: 1}
-        contributionTotal: {type: [number, 'null']}
-      required: [status, method, unit, items, summary, contributionTotal]
-      additionalProperties: false
-    UserPredictionMethodExplanation:
-      type: object
-      properties:
-        format: {const: prediction-explanation-v1}
-        batchId: {$ref: '#/components/schemas/Uuid'}
-        predictionId: {$ref: '#/components/schemas/Uuid'}
-        recordId: {type: string, minLength: 1}
-        risk: {type: number, minimum: 0, maximum: 1}
-        modelId: {type: string, minLength: 1}
-        runId: {type: [string, 'null']}
-        featureSchemaVersion: {type: [string, 'null']}
-        modelSha256: {type: [string, 'null']}
-        status:
-          type: string
-          enum: [supported, not-supported]
-        method: {type: [string, 'null']}
-        unit: {enum: [probability, logit, local-weight, gradient]}
-        items:
-          type: array
-          maxItems: 5
-          items: {$ref: '#/components/schemas/UserPredictionExplanationItem'}
-        summary: {type: [string, 'null']}
-        featureSummary: {type: [string, 'null']}
-        contributionTotal: {type: [number, 'null']}
-        currentOutput: {type: [number, 'null']}
-        baselineOutput: {type: [number, 'null']}
-        baselineSource: {type: [string, 'null']}
-        baselineHash: {type: [string, 'null']}
-        missingBaselineFeatures: {type: array, items: {type: string}}
-        trainingPartitionSize: {type: integer, minimum: 0}
-        completeness: {type: [object, 'null']}
-        approximation: {type: [object, 'null']}
-        stability:
-          type: [object, 'null']
-          properties:
-            status: {enum: [stable, unstable]}
-            rounds: {type: integer, minimum: 1}
-            topFeatures: {type: array, items: {type: array, items: {type: string}}}
-            baseOrder: {type: array, items: {type: string}}
-            unit: {enum: [probability, logit, local-weight, gradient]}
-          required: [status, rounds, topFeatures, baseOrder]
-        generatedAt: {type: string, format: date-time}
-        reasonCode: {type: [string, 'null']}
-        reason: {type: [string, 'null']}
-        limitations: {type: array, items: {type: string}}
-      required: [format, batchId, predictionId, recordId, risk, modelId, runId,
-                 featureSchemaVersion, modelSha256, status, method, unit, items,
-                 summary, featureSummary, contributionTotal, currentOutput, baselineOutput,
-                 baselineSource, baselineHash, missingBaselineFeatures, trainingPartitionSize,
-                 completeness, approximation, stability, generatedAt, reasonCode, reason, limitations]
-      additionalProperties: false
-    UserPredictionExplanationMethod:
-      type: object
-      properties:
-        method: {type: string, minLength: 1}
-        name: {type: string, minLength: 1}
-        unit: {enum: [probability, logit, local-weight, gradient]}
-        baseline: {type: string, minLength: 1}
-        cost: {type: string, minLength: 1}
-        costClass: {enum: [low, medium, high]}
-        deterministic: {type: boolean}
-        limitations: {type: array, items: {type: string}}
-      required: [method, name, unit, baseline, cost, costClass, deterministic, limitations]
-      additionalProperties: false
-    UserPredictionExplanationMethods:
-      type: object
-      properties:
-        batchId: {$ref: '#/components/schemas/Uuid'}
-        predictionId: {$ref: '#/components/schemas/Uuid'}
-        recordId: {type: string, minLength: 1}
-        risk: {type: number, minimum: 0, maximum: 1}
-        modelId: {type: string, minLength: 1}
-        runId: {type: [string, 'null']}
-        featureSchemaVersion: {type: [string, 'null']}
-        defaultMethod: {type: string, minLength: 1}
-        modelAvailable: {type: boolean}
-        reasonCode: {type: [string, 'null']}
-        modelSha256: {type: [string, 'null']}
-        methods:
-          type: array
-          items: {$ref: '#/components/schemas/UserPredictionExplanationMethod'}
-        savedMethods:
-          type: array
-          items:
-            type: object
-            properties:
-              method: {type: string, minLength: 1}
-              status: {enum: [supported, not-supported]}
-              generatedAt: {type: [string, 'null'], format: date-time}
-            required: [method, status, generatedAt]
-            additionalProperties: false
-      required: [batchId, predictionId, recordId, risk, modelId, runId,
-                 featureSchemaVersion, defaultMethod, modelAvailable, reasonCode,
-                 methods, savedMethods]
-      additionalProperties: false
-    UserPredictionExplanationList:
-      type: object
-      properties:
-        batchId: {$ref: '#/components/schemas/Uuid'}
-        predictionId: {$ref: '#/components/schemas/Uuid'}
-        recordId: {type: string, minLength: 1}
-        explanations:
-          type: array
-          items: {$ref: '#/components/schemas/UserPredictionMethodExplanation'}
-      required: [batchId, predictionId, recordId, explanations]
-      additionalProperties: false
-    ExplanationNarrative:
-      type: object
-      properties:
-        repositoryId: {$ref: '#/components/schemas/Uuid'}
-        viewSyncId: {$ref: '#/components/schemas/Uuid'}
-        commitId: {type: string}
-        batchId: {$ref: '#/components/schemas/Uuid'}
-        predictionId: {$ref: '#/components/schemas/Uuid'}
-        enabled: {type: boolean}
-        format: {const: explanation-narrative-v1}
-        provider: {type: [string, 'null']}
-        model: {type: [string, 'null']}
-        promptVersion: {type: string, minLength: 1}
-        fallback: {type: boolean}
-        reasonCode: {type: [string, 'null']}
-        reason: {type: [string, 'null']}
-        sentences:
-          type: array
-          items:
-            type: object
-            properties:
-              text: {type: string, minLength: 1}
-              evidenceIds: {type: array, items: {type: string}}
-            required: [text, evidenceIds]
-            additionalProperties: false
-        inputSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
-        outputSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
-        createdAt: {type: string, format: date-time}
-      required: [format, provider, model, promptVersion, fallback, reasonCode,
-                 reason, sentences, inputSha256, outputSha256, createdAt]
+      required: [status, method, items, summary]
       additionalProperties: false
     UserPredictionRecord:
       type: object
@@ -11612,11 +11282,8 @@ components:
           type: object
           additionalProperties: {type: number}
         explanation: {anyOf: [{$ref: '#/components/schemas/UserPredictionExplanation'}, {type: 'null'}]}
-        explanations:
-          type: array
-          items: {$ref: '#/components/schemas/UserPredictionMethodExplanation'}
       required: [predictionId, recordId, authorTime, label, labelStatus, labelAvailability,
-                 sourceKind, sourceRef, risk, features, explanation, explanations]
+                 sourceKind, sourceRef, risk, features, explanation]
       additionalProperties: false
     UserPredictionBatch:
       type: object

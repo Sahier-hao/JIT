@@ -164,7 +164,7 @@ def managed_path(path):
         r'|/api/v1/predictions/[^/]+/explanation'
         r'|/api/v1/datasets(?:/versions/[^/]+/quality|/[^/]+(?:/versions|/split-preview)?)?'
         r'|/api/v1/repository-syncs(?:/[^/]+(?:/cancel|/commits(?:/[^/]+)?)?)?'
-        r'|/api/v1/repositories(?:/[^/]+(?:/(?:commits(?:/[^/]+(?:/(?:explanation|explanations(?:/narrative)?|explanation-methods|line-evidence))?)?|summary|syncs|updates|refresh|comparison|analyses/[^/]+/dataset(?:/export/[^/]+)?))?)?'
+        r'|/api/v1/repositories(?:/[^/]+(?:/(?:commits(?:/[^/]+(?:/(?:explanation|explanations|explanation-methods|line-evidence))?)?|summary|syncs|updates|refresh|comparison|analyses/[^/]+/dataset(?:/export/[^/]+)?))?)?'
         r'|/api/v1/commits(?:/[^/]+)?', path))
 
 

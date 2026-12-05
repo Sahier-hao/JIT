@@ -60,7 +60,7 @@ class StubCatalog:
 def test_scores_a_real_commit_range_with_live_features(tmp_path):
     repo, base, head = make_repo(tmp_path)
     report = commit_analysis.analyze(repo, base, head, StubCatalog(), "model-1")
-    assert report["format"] == "jit-commit-analysis-v2"
+    assert report["format"] == "jit-commit-analysis-v1"
     assert report["repository"]["baseSha"] == base
     assert report["repository"]["headSha"] == head
     assert report["coverage"]["commitsTotal"] == 1
@@ -70,13 +70,6 @@ def test_scores_a_real_commit_range_with_live_features(tmp_path):
     assert commit["files"] == 1
     assert commit["explanation"]["status"] == "supported"
     assert commit["explanation"]["method"] == "occlusion-mean-v1"
-    assert commit["explanation"]["unit"] == "probability"
-    assert [item["method"] for item in commit["explanations"]] == ["occlusion-mean-v1"]
-    assert commit["lineEvidence"]["status"] == "not-available"
-    assert report["explanationsStatus"] == "supported"
-    assert {item["method"] for item in report["methodDirectory"]} == {
-        "occlusion-mean-v1", "lime-tabular-v1", "linear-logodds-v1",
-    }
     assert isinstance(commit["explanation"]["items"], list)
     assert commit["explanation"]["summary"]
     rules = {item["ruleId"] for item in report["candidates"]}
@@ -91,24 +84,6 @@ def test_analysis_content_hash_is_idempotent(tmp_path):
     second = commit_analysis.analyze(repo, base, head, catalog, "model-1")
     assert first["analysisId"] == second["analysisId"]
     assert first["contentSha256"] == second["contentSha256"]
-
-
-# [AI生成]
-def test_report_v2_keeps_selected_methods_and_units_independent(tmp_path):
-    repo, base, head = make_repo(tmp_path)
-    report = commit_analysis.analyze(
-        repo, base, head, StubCatalog(), "model-1",
-        methods=["occlusion-mean-v1", "linear-logodds-v1"],
-    )
-    assert report["selectedMethods"] == ["occlusion-mean-v1", "linear-logodds-v1"]
-    explanations = report["commits"][0]["explanations"]
-    assert [item["method"] for item in explanations] == [
-        "occlusion-mean-v1", "linear-logodds-v1",
-    ]
-    assert [item["unit"] for item in explanations] == ["probability", "logit"]
-    assert explanations[1]["contributionTotal"] + explanations[1]["baselineOutput"] == pytest.approx(
-        explanations[1]["currentOutput"], abs=1e-8,
-    )
 
 
 def test_no_changes_and_non_ancestor_are_clear_errors(tmp_path):
@@ -145,10 +120,10 @@ def test_explanation_failure_does_not_change_the_saved_score(tmp_path, monkeypat
     report = commit_analysis.analyze(repo, base, head, StubCatalog(), "model-1")
     commit = report["commits"][0]
     assert 0 <= commit["risk"] <= 1
-    assert commit["explanation"]["status"] == "not-supported"
-    assert commit["explanation"]["method"] == "occlusion-mean-v1"
-    assert commit["explanation"]["reasonCode"] == "EXPLANATION_FAILED"
-    assert commit["explanation"]["items"] == []
+    assert commit["explanation"] == {
+        "status": "not-supported", "method": None, "items": [],
+        "summary": "本次归因计算不可用。 提交级预测分数仍然有效。",
+    }
 
 
 def test_compatible_models_only_lists_enabled_commit_schema_models():

@@ -11,8 +11,6 @@ export interface AnalysisCommit {
   files: number
   filePaths: string[]
   explanation: AnalysisExplanation | null
-  explanations: AnalysisExplanation[]
-  lineEvidence: AnalysisLineEvidence
 }
 
 export interface AnalysisCandidate {
@@ -24,9 +22,7 @@ export interface AnalysisCandidate {
   message: string
   evidence: string
   codeText?: string
-  evidenceKind?: 'model-line' | 'rule'
-  lineEvidenceStatus?: string
-  researchScore?: number | null
+  evidenceKind?: 'model-line'
   suggestion?: { title: string; rationale: string; manualChecks: string[] } | null
 }
 
@@ -38,56 +34,21 @@ export interface AnalysisExplanationItem {
   direction: 'increases' | 'decreases'
 }
 
-export type AnalysisExplanationUnit = 'probability' | 'logit' | 'local-weight' | 'gradient'
-
 export interface AnalysisExplanation {
   status: 'supported' | 'not-supported'
   method: string | null
-  unit: AnalysisExplanationUnit | null
   items: AnalysisExplanationItem[]
   summary: string
-  contributionTotal: number | null
-  baselineSource: string | null
-  stability: 'stable' | 'unstable' | null
-  limitations: string[]
-}
-
-export interface AnalysisMethod {
-  method: string
-  name: string
-  unit: AnalysisExplanationUnit
-  baseline: string
-  cost: string
-  costClass: 'low' | 'medium' | 'high'
-  deterministic: boolean
-  limitations: string[]
-}
-
-export interface AnalysisLineEvidence {
-  status: 'available' | 'not-available'
-  reason: string | null
-  researchScore: number | null
-  researchScoreLabel: string
-  contributions: AnalysisExplanationItem[]
-  lines: {
-    path: string
-    line: number
-    text: string
-    score: number
-    contributions: AnalysisExplanationItem[]
-  }[]
 }
 
 export interface CommitAnalysisReport {
-  format: 'jit-commit-analysis-v1' | 'jit-commit-analysis-v2' | 'jit-pr-check-v1'
+  format: 'jit-commit-analysis-v1' | 'jit-pr-check-v1'
   analysisId: string
   contentSha256: string | null
   repository: { path: string; baseSha: string; headSha: string; commitsInRange: number }
   model: { modelId: string | null; name: string | null; runId: string; method: string | null; featureSchema: string | null }
   coverage: { commitsTotal: number; commitsScored: number; candidateFiles: number }
-  explanationsStatus?: 'supported' | 'not-supported'
   commits: AnalysisCommit[]
-  methodDirectory: AnalysisMethod[]
   candidates: AnalysisCandidate[]
   limitations: string[]
 }
@@ -131,51 +92,6 @@ function safeRelativePath(value: unknown): string {
   return parts.join('/')
 }
 
-function explanationUnit(value: unknown): AnalysisExplanationUnit | null {
-  if (value == null) return null
-  if (value !== 'probability' && value !== 'logit' && value !== 'local-weight' && value !== 'gradient') {
-    fail('解释单位无效')
-  }
-  return value
-}
-
-function explanationItem(item: unknown, field = 'explanation'): AnalysisExplanationItem {
-  if (typeof item !== 'object' || item === null || Array.isArray(item)) {
-    fail(`${field} 特征项无效`)
-  }
-  const entry = item as Record<string, unknown>
-  if (entry.direction !== 'increases' && entry.direction !== 'decreases') {
-    fail(`${field} 方向无效`)
-  }
-  return {
-    feature: text(entry.feature, `${field}.feature`),
-    value: number(entry.value, `${field}.value`),
-    baseline: number(entry.baseline, `${field}.baseline`),
-    delta: number(entry.delta, `${field}.delta`),
-    direction: entry.direction,
-  }
-}
-
-function methodDeclaration(value: unknown): AnalysisMethod {
-  const raw = object(value, 'methodDirectory')
-  const unit = explanationUnit(raw.unit)
-  if (!unit) fail('方法目录缺少解释单位')
-  const costClass = text(raw.costClass, 'methodDirectory.costClass')
-  if (costClass !== 'low' && costClass !== 'medium' && costClass !== 'high') fail('方法成本等级无效')
-  if (typeof raw.deterministic !== 'boolean') fail('方法确定性无效')
-  return {
-    method: text(raw.method, 'methodDirectory.method'),
-    name: text(raw.name, 'methodDirectory.name'),
-    unit,
-    baseline: text(raw.baseline, 'methodDirectory.baseline'),
-    cost: text(raw.cost, 'methodDirectory.cost'),
-    costClass,
-    deterministic: raw.deterministic,
-    limitations: Array.isArray(raw.limitations)
-      ? raw.limitations.filter((item): item is string => typeof item === 'string') : [],
-  }
-}
-
 function explanation(value: unknown, commitId: string): AnalysisExplanation | null {
   if (value == null) return null
   if (typeof value !== 'object' || Array.isArray(value)) fail(`提交 ${commitId} 的解释无效`)
@@ -184,9 +100,22 @@ function explanation(value: unknown, commitId: string): AnalysisExplanation | nu
     fail(`提交 ${commitId} 的解释状态无效`)
   }
   if (!Array.isArray(raw.items)) fail(`提交 ${commitId} 的解释贡献列表无效`)
-  const items = raw.items.map((item, index) => explanationItem(
-    item, `提交 ${commitId} 的解释项 ${index}`,
-  ))
+  const items = raw.items.map((item, index) => {
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+      fail(`提交 ${commitId} 的解释项 ${index} 无效`)
+    }
+    const entry = item as Record<string, unknown>
+    if (entry.direction !== 'increases' && entry.direction !== 'decreases') {
+      fail(`提交 ${commitId} 的解释项 ${index} 方向无效`)
+    }
+    return {
+      feature: text(entry.feature, 'explanation.feature'),
+      value: number(entry.value, 'explanation.value'),
+      baseline: number(entry.baseline, 'explanation.baseline'),
+      delta: number(entry.delta, 'explanation.delta'),
+      direction: entry.direction,
+    } satisfies AnalysisExplanationItem
+  })
   if (items.length > 5) fail(`提交 ${commitId} 的解释项超过 5 条`)
   if (raw.status === 'supported' && (typeof raw.method !== 'string' || !raw.method.trim())) {
     fail(`提交 ${commitId} 的已支持解释缺少方法`)
@@ -194,22 +123,11 @@ function explanation(value: unknown, commitId: string): AnalysisExplanation | nu
   if (raw.status === 'not-supported' && items.length) {
     fail(`提交 ${commitId} 的未支持解释不应包含贡献项`)
   }
-  const unit = explanationUnit(raw.unit ?? raw.explanationUnit)
-  const stability = typeof raw.stability === 'string'
-    ? raw.stability
-    : raw.stability == null ? null : text(object(raw.stability, 'stability').status, 'stability.status')
-  if (stability !== null && stability !== 'stable' && stability !== 'unstable') fail('稳定性状态无效')
   return {
     status: raw.status,
     method: typeof raw.method === 'string' && raw.method.trim() ? raw.method : null,
-    unit,
     items,
     summary: text(raw.summary, 'explanation.summary'),
-    contributionTotal: raw.contributionTotal == null ? null : number(raw.contributionTotal, 'contributionTotal'),
-    baselineSource: typeof raw.baselineSource === 'string' ? raw.baselineSource : null,
-    stability,
-    limitations: Array.isArray(raw.limitations)
-      ? raw.limitations.filter((item): item is string => typeof item === 'string') : [],
   }
 }
 
@@ -218,16 +136,13 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('报告不是 JSON 对象')
   const value = raw as Record<string, unknown>
   if (value.format === 'jit-pr-check-v1') return parseSavedPR(value)
-  if (value.format !== 'jit-commit-analysis-v1' && value.format !== 'jit-commit-analysis-v2') {
-    fail('不是受支持的 JIT 提交分析报告')
-  }
-  const format = value.format
+  if (value.format !== 'jit-commit-analysis-v1') fail('不是受支持的 JIT 提交分析报告')
   const repository = value.repository as Record<string, unknown>
   const model = value.model as Record<string, unknown>
   const coverage = value.coverage as Record<string, unknown>
   if (!repository || !model || !coverage) fail('报告缺少仓库、模型或覆盖信息')
   return {
-    format,
+    format: 'jit-commit-analysis-v1',
     analysisId: text(value.analysisId, 'analysisId'),
     contentSha256: text(value.contentSha256, 'contentSha256'),
     repository: {
@@ -250,17 +165,6 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
     },
     commits: list(value.commits).map(item => {
       const commit = item as Record<string, unknown>
-      const explanations = format === 'jit-commit-analysis-v2'
-        ? list(commit.explanations).map(entry => explanation(entry, text(commit.commitId, 'commit.commitId')))
-          .filter((entry): entry is AnalysisExplanation => entry !== null)
-        : [explanation(commit.explanation, text(commit.commitId, 'commit.commitId'))]
-          .filter((entry): entry is AnalysisExplanation => entry !== null)
-      const line = commit.lineEvidence == null ? null : object(commit.lineEvidence, 'lineEvidence')
-      const lineStatus = line ? text(line.status, 'lineEvidence.status') : 'not-available'
-      if (lineStatus !== 'available' && lineStatus !== 'not-available') fail('行级研究证据状态无效')
-      if (lineStatus === 'available' && (line!.researchScore == null || !Array.isArray(line!.contributions))) {
-        fail('行级研究证据缺少排序分或贡献')
-      }
       return {
         commitId: text(commit.commitId, 'commit.commitId'),
         risk: number(commit.risk, 'commit.risk'),
@@ -271,33 +175,9 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
         deletedLines: number(commit.deletedLines ?? 0, 'commit.deletedLines'),
         files: number(commit.files ?? 0, 'commit.files'),
         filePaths: Array.isArray(commit.filePaths) ? commit.filePaths.map(path => safeRelativePath(path)) : [],
-        explanation: explanations.find(entry => entry.status === 'supported') ?? explanations[0] ?? null,
-        explanations,
-        lineEvidence: {
-          status: lineStatus,
-          reason: line && typeof line.reason === 'string' ? line.reason : null,
-          researchScore: line?.researchScore == null ? null : number(line.researchScore, 'researchScore'),
-          researchScoreLabel: '研究排序分，不是缺陷概率',
-          contributions: line?.contributions == null
-            ? [] : list(line.contributions).map(entry => explanationItem(entry, 'lineEvidence.contributions')),
-          lines: line?.lines == null ? [] : list(line.lines).map(entry => {
-            const item = object(entry, 'lineEvidence.lines')
-            return {
-              path: safeRelativePath(item.path),
-              line: number(item.line, 'lineEvidence.line'),
-              text: typeof item.text === 'string' ? item.text : '',
-              score: number(item.score, 'lineEvidence.score'),
-              contributions: Array.isArray(item.contributions)
-                ? item.contributions.map(value => explanationItem(value, 'lineEvidence.contributions'))
-                : [],
-            }
-          }),
-        },
+        explanation: explanation(commit.explanation, text(commit.commitId, 'commit.commitId')),
       }
     }),
-    methodDirectory: format === 'jit-commit-analysis-v2'
-      ? list(value.methodDirectory).map(methodDeclaration)
-      : [],
     candidates: list(value.candidates).map(item => {
       const candidate = item as Record<string, unknown>
       const suggestion = candidate.suggestion as Record<string, unknown> | null | undefined
@@ -309,12 +189,6 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
         ruleVersion: typeof candidate.ruleVersion === 'string' ? candidate.ruleVersion : '',
         message: typeof candidate.message === 'string' ? candidate.message : '',
         evidence: typeof candidate.evidence === 'string' ? candidate.evidence : '',
-        evidenceKind: candidate.evidenceKind === 'model-line' || candidate.evidenceKind === 'rule'
-          ? candidate.evidenceKind : undefined,
-        lineEvidenceStatus: typeof candidate.lineEvidenceStatus === 'string'
-          ? candidate.lineEvidenceStatus : undefined,
-        researchScore: candidate.researchScore == null
-          ? null : number(candidate.researchScore, 'candidate.researchScore'),
         suggestion: suggestion ? {
           title: text(suggestion.title, 'suggestion.title'),
           rationale: text(suggestion.rationale, 'suggestion.rationale'),
@@ -366,28 +240,17 @@ function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
     model: { modelId, runId, name: saved?.name ?? modelId, method: saved?.method ?? null,
       featureSchema: saved?.schema ?? (typeof topModel.featureSchema === 'string' ? topModel.featureSchema : null) },
     coverage: { commitsTotal: total, commitsScored: count, candidateFiles: new Set(candidates.map(item => item.path)).size },
-    commits: scored.map(item => {
-      const entry = explanation(item.explanation, String(item.commitId)) ?? (saved ? {
-        status: 'not-supported' as const, method: saved.kind,
-        unit: null, items: [],
+    commits: scored.map(item => ({
+      commitId: text(item.commitId, 'commitId'), risk: number(item.risk, 'risk'),
+      subject: typeof item.subject === 'string' ? item.subject : '', authorName: typeof item.authorName === 'string' ? item.authorName : '',
+      time: typeof item.epoch === 'number' ? new Date(item.epoch * 1000).toISOString() : '',
+      addedLines: number(item.addedLines, 'addedLines'), deletedLines: number(item.deletedLines, 'deletedLines'), files: number(item.files, 'files'),
+      filePaths: [...(saved?.pathsByCommit.get(String(item.commitId)) ?? [])],
+      explanation: explanation(item.explanation, String(item.commitId)) ?? (saved ? {
+        status: 'not-supported', method: saved.kind, items: [],
         summary: saved.kind === 'commit-message' ? '此模型读取提交说明，提供提交分。' : `此报告保存 ${prExplanations[saved.kind]} 的行级证据。`,
-        contributionTotal: null, baselineSource: null, stability: null, limitations: [],
-      } : null)
-      return {
-        commitId: text(item.commitId, 'commitId'), risk: number(item.risk, 'risk'),
-        subject: typeof item.subject === 'string' ? item.subject : '', authorName: typeof item.authorName === 'string' ? item.authorName : '',
-        time: typeof item.epoch === 'number' ? new Date(item.epoch * 1000).toISOString() : '',
-        addedLines: number(item.addedLines, 'addedLines'), deletedLines: number(item.deletedLines, 'deletedLines'), files: number(item.files, 'files'),
-        filePaths: [...(saved?.pathsByCommit.get(String(item.commitId)) ?? [])],
-        explanation: entry,
-        explanations: entry ? [entry] : [],
-        lineEvidence: {
-          status: 'not-available', reason: null, researchScore: null,
-          researchScoreLabel: '研究排序分，不是缺陷概率', contributions: [], lines: [],
-        },
-      }
-    }),
-    methodDirectory: [],
+      } : null),
+    })),
     candidates,
     limitations: Array.isArray(report.limitations) ? report.limitations.filter((item): item is string => typeof item === 'string') : [],
   }

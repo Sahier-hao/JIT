@@ -9,12 +9,12 @@ ROOT = Path(__file__).resolve().parents[2]
 # [AI生成]
 def test_real_inventory_counts_and_four_admin_auth():
     data = inventory.build_inventory(inventory.DEFAULT_OPENAPI)
-    assert data["totalOperations"] == 122
-    assert data["businessOperations"] == 118
+    assert data["totalOperations"] == 115
+    assert data["businessOperations"] == 111
     assert {item["operationId"] for item in data["adminAuthOperations"]} == {
         "adminSetup", "adminLogin", "adminSession", "adminLogout",
     }
-    assert len({item["key"] for item in data["operations"]}) == 118
+    assert len({item["key"] for item in data["operations"]}) == 111
     for item in data["operations"]:
         assert item["method"] and item["path"] and item["operationId"]
         assert item["riskDomain"] and item["riskTier"] in {"high", "medium", "low"}

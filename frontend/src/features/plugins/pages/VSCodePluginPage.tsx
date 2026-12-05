@@ -47,20 +47,20 @@ const STATES = [
 
 export function VSCodePluginPage() {
   return <section className="grid gap-5">
-    <WorkspacePageHeader title="IDE 插件" meta={<span>VS Code · 报告版本 v1/v2 双读</span>}/>
+    <WorkspacePageHeader title="IDE 插件" meta={<span>VS Code · 报告版本 jit-commit-analysis-v1</span>}/>
 
     <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="grid content-start gap-3">
         <span className="w-fit rounded-full border border-border-strong px-2.5 py-1 text-xs font-medium text-foreground-2">只读交接</span>
         <div>
-          <h2 className="font-display text-2xl font-semibold tracking-tight">在 VS Code 工作台里核对风险、多方法解释和代码行证据</h2>
+          <h2 className="font-display text-2xl font-semibold tracking-tight">把提交级风险带进 VS Code，再从证据回到代码行</h2>
           <p className="mt-2 max-w-[760px] text-sm leading-6 text-foreground-3">
-            JIT 审查工作台位于 Activity Bar，默认只读导入报告；显式启用后也可只连接 <code>http://127.0.0.1:&lt;port&gt;</code> 浏览已保存 PR。两种模式都不执行命令、不修改源码、不提供评论或合并操作。
+            JIT Commit Analysis 只导入已经生成的报告。扩展核对仓库、提交和工作树身份后展示风险、候选与建议；不执行命令、不访问网络、不修改源码。
           </p>
         </div>
         <ul className="grid gap-2 text-sm text-foreground-2 sm:grid-cols-2">
           <li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="text-teal-deep"/><span>报告来自固定提交范围</span></li>
-          <li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="text-teal-deep"/><span>Activity Bar 工作台与身份核对</span></li>
+          <li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="text-teal-deep"/><span>显式导入与身份核对</span></li>
           <li className="flex items-center gap-2"><CheckCircle2 aria-hidden="true" className="text-teal-deep"/><span>候选可跳转到原文件行</span></li>
           <li className="flex items-center gap-2"><ShieldCheck aria-hidden="true" className="text-teal-deep"/><span>不自动修复、不评论 PR</span></li>
         </ul>
@@ -70,9 +70,8 @@ export function VSCodePluginPage() {
         <div className="grid gap-2">
           {[
             ['报告身份', 'match'],
-            ['解释方法', '并列核对'],
-            ['行级研究', '独立排序分'],
-            ['本地 PR', '默认关闭'],
+            ['提交风险', '已读取'],
+            ['候选与建议', '只读展示'],
           ].map(([label, value]) => <div key={label} className="flex items-center justify-between rounded-md border border-border-soft bg-card px-3 py-2 text-xs">
             <span className="text-foreground-3">{label}</span><strong className="font-mono text-foreground">{value}</strong>
           </div>)}
@@ -85,10 +84,10 @@ export function VSCodePluginPage() {
       <h2 id="plugin-workflow" className="text-base font-semibold">从报告到代码行</h2>
       <ol className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
         {[
-          ['1', '取得报告', '生成 `jit-commit-analysis-v2`；旧 v1 报告仍可导入。'],
-          ['2', '打开工作台', '从 Activity Bar 的「JIT 审查」进入，查看当前模型和报告概览。'],
-          ['3', '并列核对', '切换遮挡、log-odds、LIME、TreeSHAP 或积分梯度；不选“最佳方法”。'],
-          ['4', '核对后定位', '行级排序分、规则证据和贡献分栏展示；身份一致才打开代码行。'],
+          ['1', '取得报告', '在 PR 只读预览选择「下载分析 → VS Code 报告」。本地提交也可用下方命令生成。'],
+          ['2', '切到报告版本', '在 VS Code 打开对应 Git 工作区，检出报告的目标提交。'],
+          ['3', '显式导入', '在扩展视图选择报告；扩展只读取文件，不执行报告内容。'],
+          ['4', '核对后定位', '身份一致才打开提交或候选；过期、改动或越界时拒绝定位。'],
         ].map(([step, title, body]) => <li key={step} className="grid content-start gap-1.5 rounded-lg border border-border-soft bg-card p-3">
           <span className="grid size-7 place-items-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent">{step}</span>
           <strong className="text-sm">{title}</strong><p className="text-xs leading-5 text-foreground-3">{body}</p>
@@ -102,10 +101,10 @@ export function VSCodePluginPage() {
     </div>
 
     <figure className="overflow-hidden rounded-lg border border-border-soft bg-card">
-      <img src="/evidence/upgrade-xai-and-ide-review-workbench/screenshots/workbench-desktop.png" alt="JIT VS Code 工作台真实渲染截图"
+      <img src="/evidence/vscode-extension-host.png" alt="VS Code Extension Development Host 冒烟运行截图"
         className="aspect-[16/9] w-full object-cover object-left-top" loading="lazy"/>
       <figcaption className="border-t border-border-soft px-4 py-2 text-xs leading-5 text-foreground-3">
-        工作台渲染截图：展示模型卡、方法目录、多单位贡献、行级证据和规则建议。扩展宿主另有独立冒烟记录，不把静态渲染冒充宿主通过。
+        扩展宿主冒烟截图：证明隔离工作区和 Extension Development Host 能实际启动。该截图不替代完整报告导入、候选定位与文件变化的人工 GUI 巡览。
       </figcaption>
     </figure>
 
@@ -130,10 +129,10 @@ export function VSCodePluginPage() {
 
     <section className="grid gap-3 rounded-lg border border-border-soft bg-sunken p-4 sm:grid-cols-2">
       <div><h2 className="flex items-center gap-2 text-sm font-medium"><FileCheck2 aria-hidden="true" className="text-accent"/>当前交付范围</h2>
-        <p className="mt-2 text-xs leading-5 text-foreground-3">VS Code 扩展已交付 Activity Bar 工作台、多方法解释、行级证据、规则建议、真实模型选择、v1/v2 报告双读和显式启用的本地只读 PR 浏览。</p>
+        <p className="mt-2 text-xs leading-5 text-foreground-3">VS Code 扩展已交付：导入、身份核对、提交/候选展示、位置跳转和命令复制。Eclipse 与 Visual Studio 仍是可行性调研，不冒充可用插件。</p>
       </div>
       <div><h2 className="flex items-center gap-2 text-sm font-medium"><ShieldCheck aria-hidden="true" className="text-accent"/>信任边界</h2>
-        <p className="mt-2 text-xs leading-5 text-foreground-3">报告和本地服务文本都按不可信数据转义。Webview 使用 CSP、nonce 和消息白名单；本机模式只接受 loopback，不写入文件、不自动应用修复、不执行终端命令。</p>
+        <p className="mt-2 text-xs leading-5 text-foreground-3">报告中的路径、文本、链接和建议都按不可信数据展示。扩展不写入文件、不自动应用修复、不执行终端命令，也不上传仓库内容。</p>
       </div>
     </section>
   </section>

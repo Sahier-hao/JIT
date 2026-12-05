@@ -1,6 +1,5 @@
 import * as vscode from 'vscode'
 import { execFile } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, unlink } from 'node:fs/promises'
 import * as path from 'node:path'
@@ -14,8 +13,6 @@ import { analyzeCommitRange, errorText } from './analyze'
 import { candidateEntries, formatRisk, summarize } from './checker'
 import { explanationMarkdown } from './explanation'
 import { listCommitModels, modelChoices, type CommitModel } from './models'
-import { renderWorkbench, type WorkbenchLocalState, type WorkbenchMessage } from './workbench'
-import { LocalServiceClient, LocalServiceError, parseLocalServiceUrl } from './localService'
 import {
   defaultInterpreter, readSettings, resolveEnvironment, resolveSettings, type CheckSettings,
   type ResolvedEnvironment,
@@ -23,7 +20,6 @@ import {
 
 const run = promisify(execFile)
 const REPORT_KEY = 'jitReport.path'
-const LOCAL_SESSION_KEY = 'jitReport.localSession'
 const MAX_BYTES = 64 * 1024 * 1024
 
 type Node =
@@ -32,15 +28,6 @@ type Node =
   | { kind: 'commit'; commit: AnalysisCommit }
   | { kind: 'explanation'; commit: AnalysisCommit }
   | { kind: 'candidate'; candidate: AnalysisCandidate }
-
-let workbench: WorkbenchProvider | undefined
-let localState: WorkbenchLocalState = {
-  enabled: false,
-  status: 'off',
-  message: '本机服务模式默认关闭；只读取本地报告。',
-  pullRequests: [],
-  selected: null,
-}
 
 class ReportTree implements vscode.TreeDataProvider<Node> {
   private readonly changed = new vscode.EventEmitter<Node | undefined>()
@@ -51,7 +38,6 @@ class ReportTree implements vscode.TreeDataProvider<Node> {
 
   refresh(): void {
     this.changed.fire(undefined)
-    workbench?.refresh()
   }
 
   getChildren(element?: Node): Node[] {
@@ -159,174 +145,6 @@ class ExplanationProvider implements vscode.TextDocumentContentProvider {
 }
 
 let explanationProvider: ExplanationProvider
-
-class WorkbenchProvider implements vscode.WebviewViewProvider {
-  private view: vscode.WebviewView | undefined
-  private localRequest: AbortController | undefined
-
-  resolveWebviewView(view: vscode.WebviewView): void {
-    this.view = view
-    view.webview.options = { enableScripts: true, localResourceRoots: [] }
-    view.webview.onDidReceiveMessage((message: unknown) => this.receive(message))
-    this.refresh()
-  }
-
-  refresh(): void {
-    if (!this.view) return
-    const folder = workspaceFolder()
-    const settings = folder ? readSettings(folder) : null
-    if (!settings?.localServiceEnabled) {
-      localState = {
-        enabled: false,
-        status: 'off',
-        message: '本机服务模式默认关闭；只读取本地报告。',
-        pullRequests: [],
-        selected: null,
-      }
-    } else {
-      try {
-        parseLocalServiceUrl(settings.localServiceUrl)
-        localState = {
-          ...localState,
-          enabled: true,
-          status: localState.status === 'error' ? 'error' : localState.status,
-          message: localState.status === 'error'
-            ? localState.message
-            : '已显式启用，只允许访问 127.0.0.1；所有交互保持只读。',
-        }
-      } catch (error) {
-        localState = {
-          enabled: true,
-          status: 'error',
-          message: error instanceof Error ? error.message : '本机服务地址无效',
-          pullRequests: [],
-          selected: null,
-        }
-      }
-    }
-    const nonce = randomBytes(18).toString('hex')
-    this.view.webview.html = renderWorkbench(
-      tree?.report ?? null,
-      tree?.identity ?? null,
-      nonce,
-      localState,
-    )
-  }
-
-  private async receive(raw: unknown): Promise<void> {
-    if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return
-    const message = raw as Partial<WorkbenchMessage> & Record<string, unknown>
-    if (message.type === 'openCandidate') {
-      if (typeof message.path !== 'string' || !message.path
-          || !Number.isSafeInteger(message.line) || Number(message.line) < 1) return
-      await openAt(message.path, Number(message.line))
-      return
-    }
-    if (message.type === 'importReport') {
-      await importReport()
-    } else if (message.type === 'refresh') {
-      await recomputeIdentity()
-    } else if (message.type === 'selectModel') {
-      await vscode.commands.executeCommand('jitReport.selectModel')
-    } else if (message.type === 'checkHead') {
-      await runCheck('manual')
-    } else if (message.type === 'loadPullRequests') {
-      await this.loadPullRequests()
-    } else if (message.type === 'selectPullRequest' && typeof message.snapshotId === 'string') {
-      await this.loadPullRequest(message.snapshotId)
-    }
-  }
-
-  private client(): LocalServiceClient {
-    const folder = workspaceFolder()
-    if (!folder) throw new LocalServiceError('LOCAL_SERVICE_DISABLED', '当前没有工作区')
-    const settings = readSettings(folder)
-    if (!settings.localServiceEnabled) {
-      throw new LocalServiceError('LOCAL_SERVICE_DISABLED', '本机服务模式未启用')
-    }
-    return new LocalServiceClient(
-      settings.localServiceUrl,
-      () => Promise.resolve(extensionContext.secrets.get(LOCAL_SESSION_KEY)),
-      settings.localServiceTimeoutMs,
-    )
-  }
-
-  private async loadPullRequests(): Promise<void> {
-    this.localRequest?.abort()
-    const controller = new AbortController()
-    this.localRequest = controller
-    localState = { ...localState, status: 'loading', message: '正在读取本机 PR…' }
-    this.refresh()
-    try {
-      const pullRequests = await this.client().listPullRequests(controller.signal)
-      if (controller.signal.aborted) return
-      localState = {
-        enabled: true,
-        status: 'ready',
-        message: pullRequests.length ? '本机 PR 列表只读加载完成。' : '本机服务没有已保存的可浏览 PR。',
-        pullRequests,
-        selected: null,
-      }
-    } catch (error) {
-      if (controller.signal.aborted) return
-      localState = {
-        ...localState,
-        status: 'error',
-        message: error instanceof Error ? error.message : '本机服务不可用',
-      }
-    }
-    if (this.localRequest === controller) this.localRequest = undefined
-    this.refresh()
-  }
-
-  private async loadPullRequest(snapshotId: string): Promise<void> {
-    this.localRequest?.abort()
-    const controller = new AbortController()
-    this.localRequest = controller
-    localState = { ...localState, status: 'loading', message: '正在读取固定 PR 快照…' }
-    this.refresh()
-    try {
-      const result = await this.client().pullRequest(snapshotId, controller.signal)
-      if (controller.signal.aborted) return
-      const files = result.files.map((item, index) => {
-        if (item && typeof item === 'object') {
-          const value = item as Record<string, unknown>
-          return typeof value.path === 'string' ? value.path : `文件 ${index + 1}`
-        }
-        return `文件 ${index + 1}`
-      })
-      const diffs = result.files.flatMap(item => {
-        if (!item || typeof item !== 'object') return []
-        const value = item as Record<string, unknown>
-        return typeof value.patch === 'string' ? [value.patch.slice(0, 4000)] : []
-      })
-      localState = {
-        ...localState,
-        status: 'ready',
-        message: '固定 PR 快照已加载；没有提供任何写操作。',
-        selected: {
-          snapshotId,
-          title: String(result.pullRequest.title ?? snapshotId),
-          files,
-          analyses: result.analyses.map((item, index) =>
-            item && typeof item === 'object' && typeof (item as Record<string, unknown>).syncId === 'string'
-              ? String((item as Record<string, unknown>).syncId)
-              : `分析 ${index + 1}`),
-          diffs,
-        },
-      }
-    } catch (error) {
-      if (controller.signal.aborted) return
-      localState = {
-        ...localState,
-        status: 'error',
-        message: error instanceof Error ? error.message : 'PR 快照读取失败',
-      }
-    }
-    if (this.localRequest === controller) this.localRequest = undefined
-    this.refresh()
-  }
-}
 
 function workspaceFolder(): vscode.WorkspaceFolder | undefined {
   return vscode.workspace.workspaceFolders?.[0]
@@ -893,60 +711,6 @@ async function configure(): Promise<void> {
     })
 }
 
-async function configureLocalService(): Promise<void> {
-  const folder = workspaceFolder()
-  if (!folder) {
-    vscode.window.showWarningMessage('请先打开工作区。')
-    return
-  }
-  const current = readSettings(folder)
-  const enable = await input(
-    '本机 JIT 服务地址',
-    current.localServiceUrl || 'http://127.0.0.1:8000',
-    '只接受 http://127.0.0.1:<port>；所有 PR 与解释读取保持只读',
-  )
-  if (enable === undefined) return
-  try {
-    parseLocalServiceUrl(enable)
-  } catch (error) {
-    vscode.window.showErrorMessage(error instanceof Error ? error.message : '本机服务地址无效')
-    return
-  }
-  const accepted = await vscode.window.showWarningMessage(
-    '启用后扩展只会读取本机已保存的 PR、文件、diff、风险、解释和候选；不会提供评论、草稿、改码或合并操作。',
-    { modal: true },
-    '启用只读模式',
-  )
-  if (!accepted) return
-  const config = vscode.workspace.getConfiguration('jitCommitAnalysis', folder.uri)
-  await config.update('localServiceUrl', enable, vscode.ConfigurationTarget.Workspace)
-  await config.update('localServiceEnabled', true, vscode.ConfigurationTarget.Workspace)
-  workbench?.refresh()
-  vscode.window.showInformationMessage('本机只读服务模式已启用。')
-}
-
-async function setLocalSession(): Promise<void> {
-  const token = await vscode.window.showInputBox({
-    title: '设置本机服务会话',
-    prompt: '会话值只存入 VS Code SecretStorage，不会写入设置或发送给 Webview。',
-    password: true,
-    ignoreFocusOut: true,
-  })
-  if (token === undefined) return
-  if (!token.trim()) {
-    await extensionContext.secrets.delete(LOCAL_SESSION_KEY)
-    vscode.window.showInformationMessage('已清除本机服务会话。')
-    return
-  }
-  await extensionContext.secrets.store(LOCAL_SESSION_KEY, token.trim())
-  vscode.window.showInformationMessage('本机服务会话已安全保存。')
-}
-
-async function clearLocalSession(): Promise<void> {
-  await extensionContext.secrets.delete(LOCAL_SESSION_KEY)
-  vscode.window.showInformationMessage('本机服务会话已清除。')
-}
-
 async function selectModel(): Promise<void> {
   const folder = workspaceFolder()
   if (!folder) {
@@ -1085,7 +849,6 @@ export function activate(context: vscode.ExtensionContext): {
   diagnostics = vscode.languages.createDiagnosticCollection('jit')
   outputChannel = vscode.window.createOutputChannel('JIT 提交分析')
   explanationProvider = new ExplanationProvider()
-  workbench = new WorkbenchProvider()
   context.subscriptions.push(
     statusBar, diagnostics, outputChannel, explanationProvider,
     vscode.workspace.registerTextDocumentContentProvider('jit-commit-explanation', explanationProvider),
@@ -1098,14 +861,6 @@ export function activate(context: vscode.ExtensionContext): {
   )
   context.subscriptions.push(vscode.window.registerTreeDataProvider('jitReport.view', tree))
   context.subscriptions.push(
-    vscode.window.registerWebviewViewProvider('jitReport.workbench', workbench, {
-      webviewOptions: { retainContextWhenHidden: true },
-    }),
-  )
-  context.subscriptions.push(
-    vscode.commands.registerCommand('jitReport.openWorkbench', async () => {
-      await vscode.commands.executeCommand('jitReport.workbench.focus')
-    }),
     vscode.commands.registerCommand('jitReport.import', async (uri?: vscode.Uri) => {
       await importReport(uri?.fsPath)
     }),
@@ -1123,9 +878,6 @@ export function activate(context: vscode.ExtensionContext): {
     vscode.commands.registerCommand('jitReport.checkHead', async () => { await runCheck('manual') }),
     vscode.commands.registerCommand('jitReport.configure', configure),
     vscode.commands.registerCommand('jitReport.selectModel', selectModel),
-    vscode.commands.registerCommand('jitReport.configureLocalService', configureLocalService),
-    vscode.commands.registerCommand('jitReport.setLocalSession', setLocalSession),
-    vscode.commands.registerCommand('jitReport.clearLocalSession', clearLocalSession),
     vscode.commands.registerCommand('jitReport.toggleAutoCheck', toggleAutoCheck),
     vscode.commands.registerCommand('jitReport.showExplanation', showExplanation),
     vscode.commands.registerCommand('jitReport.openCommit', async (commit: AnalysisCommit) => {

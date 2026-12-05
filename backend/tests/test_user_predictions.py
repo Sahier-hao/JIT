@@ -165,68 +165,6 @@ def test_user_batch_prediction_supports_thresholds_and_reopens(prediction_fixtur
     assert getattr(invalid.value, "code", None) == "INPUT_INVALID"
 
 
-# [AI生成]
-def test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload(prediction_fixture):
-    from jit_baseline.services.user_predictions import UserPredictionService
-
-    service = UserPredictionService(
-        prediction_fixture["storage"], prediction_fixture["catalog"],
-    )
-    model = prediction_fixture["model"]
-    batch = service.create(
-        ACCOUNT,
-        DATASET_VERSION,
-        prediction_fixture["manifest"],
-        model["modelId"],
-        0.5,
-    )
-    detail = service.get(ACCOUNT, batch["batchId"], limit=1)
-    record = detail["records"][0]
-    with prediction_fixture["storage"].connection() as db:
-        legacy_before = db.execute(
-            "SELECT explanation_json FROM user_prediction_record WHERE id=?",
-            (record["predictionId"],),
-        ).fetchone()[0]
-
-    methods = service.explanation_methods(
-        ACCOUNT, batch["batchId"], record["predictionId"],
-    )
-    assert [item["method"] for item in methods["methods"]] == [
-        "occlusion-mean-v1",
-        "lime-tabular-v1",
-        "linear-logodds-v1",
-    ]
-    generated = service.generate_explanation(
-        ACCOUNT, batch["batchId"], record["predictionId"], "linear-logodds-v1",
-    )
-    assert generated["status"] == "supported", generated
-    assert generated["unit"] == "logit"
-    assert generated["contributionTotal"] is not None
-
-    with prediction_fixture["storage"].connection() as db:
-        legacy_after = db.execute(
-            "SELECT explanation_json FROM user_prediction_record WHERE id=?",
-            (record["predictionId"],),
-        ).fetchone()[0]
-        count = db.execute(
-            "SELECT count(*) FROM user_prediction_explanation WHERE prediction_id=?",
-            (record["predictionId"],),
-        ).fetchone()[0]
-    assert legacy_after == legacy_before
-    assert count == 1
-    saved = service.prediction_explanations(
-        ACCOUNT, batch["batchId"], record["predictionId"],
-    )
-    assert [item["method"] for item in saved["explanations"]] == [
-        "linear-logodds-v1",
-    ]
-    with pytest.raises(Exception) as invalid:
-        service.generate_explanation(
-            ACCOUNT, batch["batchId"], record["predictionId"], "not-real",
-        )
-    assert getattr(invalid.value, "code", None) == "EXPLANATION_METHOD_UNKNOWN"
-
-
 def test_prediction_evaluation_excludes_unavailable_labels():
     from jit_baseline.services.user_predictions import (
         _evaluation_state, _label_availability, _threshold_preview,

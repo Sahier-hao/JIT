@@ -52,36 +52,22 @@ export function explanationMarkdown(report: CommitAnalysisReport, commit: Analys
     '> 提交级预测分数是模型估计，不是已确认缺陷；以下是模型对本次输入的特征敏感度，不是缺陷原因。',
     '',
   ]
-  const explanations = (commit.explanations?.length ?? 0)
-    ? commit.explanations
-    : commit.explanation ? [commit.explanation] : []
-  if (!explanations.length) {
+  const explanation = commit.explanation
+  if (!explanation) {
     lines.push('本次报告没有保存提交解释。', '', '模型分数仍然有效。')
     return lines.join('\n')
   }
-  for (const explanation of explanations) {
-    const name = (report.methodDirectory ?? []).find(item => item.method === explanation.method)?.name
-      ?? explanation.method ?? '未命名方法'
-    const unit = explanation.unit === 'probability' ? '概率变化'
-      : explanation.unit === 'logit' ? 'log-odds'
-        : explanation.unit === 'local-weight' ? '局部代理权重'
-          : explanation.unit === 'gradient' ? '梯度贡献' : '单位未提供'
-    lines.push(`## ${name} · ${unit}`, '', localizeExplanationSummary(explanation.summary), '')
-    if (explanation.status !== 'supported' || explanation.items.length === 0) {
-      lines.push('本次没有可展示的特征归因。', '')
-      continue
-    }
-    lines.push(
-      '| 特征 | 本次值 | 基线 | 贡献 | 方向 |',
-      '| --- | ---: | ---: | ---: | --- |',
-      ...explanation.items.map(contributionLine),
-      '',
-      `- 基线：${explanation.baselineSource ?? '未提供'}`,
-      `- 稳定性：${explanation.stability ?? '未记录'}`,
-      `- 贡献合计：${explanation.contributionTotal == null ? '不适用' : explanation.contributionTotal.toFixed(6)}`,
-      '- 不同方法、单位和行级研究排序分不求和、不共享排名、不自动选择最佳解释。',
-      '',
-    )
+  lines.push('## 中文摘要', '', localizeExplanationSummary(explanation.summary), '')
+  if (explanation.status !== 'supported' || explanation.items.length === 0) {
+    lines.push('## 特征贡献', '', '本次没有可展示的特征归因。', '')
+    return lines.join('\n')
   }
+  lines.push(
+    '## Top 特征贡献（遮挡均值基线，概率分数变化）',
+    '',
+    '| 特征 | 本次值 | 基线 | 贡献 | 方向 |',
+    '| --- | ---: | ---: | ---: | --- |',
+    ...explanation.items.map(contributionLine),
+  )
   return lines.join('\n')
 }

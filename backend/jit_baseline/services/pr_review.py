@@ -162,36 +162,6 @@ class PullRequestReview:
             'pullRequest': public,
         }
 
-    def latest_snapshots(self, limit=50):
-        """Read-only local list of already saved public PR snapshots."""
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise BaselineError('INPUT_INVALID', 'PR 快照分页参数无效')
-        with self.storage.connection() as db:
-            rows = db.execute(
-                'SELECT l.snapshot_id,l.owner,l.name,l.number,l.remote_state,'
-                'l.checked_at,p.head_sha,p.payload_json '
-                'FROM pr_latest l JOIN pr_snapshot p ON p.id=l.snapshot_id '
-                'ORDER BY l.checked_at DESC,l.number DESC LIMIT ?',
-                (limit,),
-            ).fetchall()
-        result = []
-        for row in rows:
-            try:
-                snapshot = json.loads(row['payload_json'])
-            except (TypeError, ValueError):
-                continue
-            result.append({
-                'snapshotId': row['snapshot_id'],
-                'owner': row['owner'],
-                'name': row['name'],
-                'number': row['number'],
-                'title': snapshot.get('title') or f"PR #{row['number']}",
-                'headSha': row['head_sha'],
-                'updatedAt': snapshot.get('updatedAt') or row['checked_at'],
-                'remoteState': row['remote_state'] or snapshot.get('remoteState') or 'open',
-            })
-        return {'pullRequests': result}
-
     def _list(self, owner, name, state, page, repository):
         if state not in ('open', 'closed', 'all') or type(page) is not int or not 1 <= page <= 100:
             raise BaselineError('INPUT_INVALID', 'PR 列表参数无效')

@@ -8,11 +8,9 @@ import { useEffect, useRef, useState } from 'react'
 import {
   requestRepositoryExplanation,
   requestRepositoryExplanationMethods,
-  requestRepositoryExplanationNarrative,
   requestRepositoryExplanations,
   type ExplanationContext,
   type ExplanationMethod,
-  type ExplanationNarrative,
   type ExplanationUnit,
   type FeatureEffect,
   type RepositoryExplanation as Explanation,
@@ -28,9 +26,6 @@ const FEATURE_LABELS: Record<string, string> = {
 const SAVED_METHOD_LABELS: Record<string, string> = {
   'occlusion-mean-v1': '遮挡均值基线',
   'linear-logodds-v1': '逻辑回归 log-odds 分解',
-  'lime-tabular-v1': 'LIME 局部代理',
-  'tree-shap-v1': 'TreeSHAP 概率贡献',
-  'integrated-gradients-v1': 'Integrated Gradients',
 }
 
 function featureLabel(feature: string): string {
@@ -38,18 +33,13 @@ function featureLabel(feature: string): string {
 }
 
 function unitLabel(unit: ExplanationUnit): string {
-  if (unit === 'probability') return '概率变化'
-  if (unit === 'logit') return 'log-odds 变化'
-  if (unit === 'local-weight') return '局部代理权重'
-  return '梯度贡献'
+  return unit === 'probability' ? '概率变化' : 'log-odds 变化'
 }
 
 function baselineText(source: Explanation['baselineSource']): string {
   if (source === 'zero') return '零基线：训练分区背景不可用。'
   if (source === 'mixed') return '部分字段使用训练分区均值，其余字段使用零基线。'
   if (source === 'training-partition-mean') return '基线来自原模型训练分区的字段均值。'
-  if (source === 'training-partition-background') return '基线来自原模型训练分区的真实背景样本。'
-  if (source === 'model-tree-path-dependent') return '基线来自树模型训练路径分布。'
   if (source === 'model-dataset-mean') return '基线来自原模型绑定数据集的字段均值。'
   return '基线口径未提供。'
 }
@@ -64,15 +54,8 @@ function ContributionBars({ items, unit }: { items: FeatureEffect[]; unit: Expla
         return (
           <li key={item.feature} className="grid grid-cols-[minmax(88px,124px)_minmax(0,1fr)_64px] items-center gap-2 text-xs">
             <span className="truncate text-foreground-2" title={item.feature}>{featureLabel(item.feature)}</span>
-            <span className="relative h-2 overflow-hidden rounded-sm bg-strong" aria-hidden="true">
-              <i className="absolute inset-y-0 left-1/2 w-px bg-border-soft" />
-              <i
-                className={cn('absolute inset-y-0', item.delta > 0 ? 'bg-rose' : 'bg-teal')}
-                style={{
-                  left: item.delta > 0 ? '50%' : `${50 - width / 2}%`,
-                  width: `${width / 2}%`,
-                }}
-              />
+            <span className="h-1.5 overflow-hidden rounded-sm bg-strong" aria-hidden="true">
+              <i className={cn('block h-full', item.delta > 0 ? 'bg-rose' : 'bg-teal')} style={{ width: `${width}%` }} />
             </span>
             <span className="text-right font-mono tabular-nums text-foreground-3">{item.delta > 0 ? '+' : ''}{item.delta.toFixed(3)}</span>
           </li>
@@ -125,12 +108,6 @@ function MethodMetadata({ result, meta, context }: { result: Explanation; meta?:
           <dl className="grid gap-1 text-xs [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1 [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-all">
             <div><dt>方法</dt><dd>{meta?.name ?? SAVED_METHOD_LABELS[result.explanationMethod ?? ''] ?? result.explanationMethod}</dd></div>
             <div><dt>单位</dt><dd>{unitLabel(result.explanationUnit)}</dd></div>
-            {meta ? <div><dt>计算成本</dt><dd>{meta.cost}（{meta.costClass}）</dd></div> : null}
-            <div><dt>确定性</dt><dd>{meta ? (meta.deterministic ? '固定种子且可复现' : '非确定') : '未记录'}</dd></div>
-            {result.approximation ? <div><dt>近似预算</dt><dd>{Object.entries(result.approximation).map(([key, value]) => `${key}=${String(value)}`).join('，')}</dd></div> : null}
-            {result.completeness ? <div><dt>完整性误差</dt><dd>{result.completeness.error.toExponential(2)}（容差 {result.completeness.tolerance.toExponential(2)}）</dd></div> : null}
-            {result.currentOutput != null ? <div><dt>当前输出</dt><dd>{result.currentOutput.toFixed(6)}</dd></div> : null}
-            {result.baselineOutput != null ? <div><dt>基线输出</dt><dd>{result.baselineOutput.toFixed(6)}</dd></div> : null}
             <div><dt>数据口径</dt><dd>{result.featureSchemaVersion}</dd></div>
             <div><dt>基线数据</dt><dd>{result.baselineDatasetVersion}</dd></div>
             {result.baselineHash ? <div><dt>基线哈希</dt><dd><code>{result.baselineHash}</code></dd></div> : null}
@@ -148,26 +125,10 @@ function MethodMetadata({ result, meta, context }: { result: Explanation; meta?:
 function Comparison({ explanations, methods }: { explanations: Explanation[]; methods: ExplanationMethod[] }) {
   const supported = explanations.filter((item) => item.explanationStatus === 'supported')
   if (supported.length < 2) return null
-  const directions = new Map<string, Set<string>>()
-  for (const explanation of supported) {
-    for (const item of explanation.explanation) {
-      const values = directions.get(item.feature) ?? new Set<string>()
-      values.add(item.direction)
-      directions.set(item.feature, values)
-    }
-  }
-  const conflicts = [...directions.entries()]
-    .filter(([, values]) => values.size > 1)
-    .map(([feature]) => feature)
   return (
     <section className="grid gap-2" aria-label="多方法并列核对">
       <h4 className="text-sm font-medium text-foreground">多方法并列核对</h4>
       <p className="text-xs text-foreground-3">不同方法单位不同，不求和、不共享排名、不自动选择“最佳解释”。</p>
-      {conflicts.length ? (
-        <p className="rounded-sm bg-amber-soft px-2.5 py-2 text-xs text-amber-deep" role="status">
-          方向冲突：{conflicts.map(featureLabel).join('、')}。这表示方法之间存在差异，不表示某一种方法更可靠。
-        </p>
-      ) : <p className="text-xs text-foreground-4">共同特征的方向一致；仍需分别核对单位、基线和稳定性。</p>}
       <Table>
         <caption className="sr-only">同一提交多种解释方法的主要特征、方向、稳定性与限制</caption>
         <TableHeader>
@@ -217,14 +178,8 @@ export function RepositoryExplanation({ context, heading = true }: { context: Ex
   const key = JSON.stringify(context)
   const [state, setState] = useState<State>({ key: '', loading: true, saved: [] })
   const [attempt, setAttempt] = useState(0)
-  const [llmEnabled, setLlmEnabled] = useState(false)
-  const [narrative, setNarrative] = useState<ExplanationNarrative | null>(null)
-  const [narrativeBusy, setNarrativeBusy] = useState(false)
   const generation = useRef<AbortController | null>(null)
-  const narrativeRequest = useRef<AbortController | null>(null)
   useEffect(() => {
-    setNarrative(null)
-    setNarrativeBusy(false)
     const controller = new AbortController()
     Promise.all([
       requestRepositoryExplanationMethods(context, controller.signal),
@@ -246,8 +201,6 @@ export function RepositoryExplanation({ context, heading = true }: { context: Ex
       controller.abort()
       generation.current?.abort()
       generation.current = null
-      narrativeRequest.current?.abort()
-      narrativeRequest.current = null
     }
     // 序列化后的 context 已包含全部来源身份，父组件重渲染不重复请求。
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -286,36 +239,6 @@ export function RepositoryExplanation({ context, heading = true }: { context: Ex
       setState((previous) => ({ ...previous, busy: false, error: failure instanceof Error ? failure.message : '解释生成失败' }))
     } finally {
       if (generation.current === controller) generation.current = null
-    }
-  }
-  async function requestNarrative() {
-    if (narrativeBusy) return
-    const controller = new AbortController()
-    narrativeRequest.current?.abort()
-    narrativeRequest.current = controller
-    setNarrativeBusy(true)
-    setNarrative(null)
-    try {
-      const result = await requestRepositoryExplanationNarrative(context, llmEnabled, controller.signal)
-      if (!controller.signal.aborted) setNarrative(result)
-    } catch (failure) {
-      if (!controller.signal.aborted) {
-        setNarrative({
-          format: 'explanation-narrative-v1',
-          provider: null,
-          model: null,
-          promptVersion: 'unknown',
-          fallback: true,
-          reasonCode: 'NARRATIVE_UNAVAILABLE',
-          reason: failure instanceof Error ? failure.message : '辅助叙述读取失败',
-          sentences: [],
-          inputSha256: '',
-          outputSha256: '',
-        })
-      }
-    } finally {
-      if (narrativeRequest.current === controller) narrativeRequest.current = null
-      if (!controller.signal.aborted) setNarrativeBusy(false)
     }
   }
   const noMethods = current?.directory ? methods.length === 0 : false
@@ -385,39 +308,6 @@ export function RepositoryExplanation({ context, heading = true }: { context: Ex
             <summary className="cursor-pointer px-3 py-2 text-xs font-medium text-foreground-2">与其他已保存方法核对（{supported.length}）</summary>
             <div className="border-t border-border-soft p-3"><Comparison explanations={saved} methods={methods} /></div>
           </details> : null}
-          {supported.length ? (
-            <section className="grid gap-2 rounded-md border border-border-soft p-3" aria-label="证据约束辅助叙述">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-xs text-foreground-2">
-                  <input
-                    type="checkbox"
-                    checked={llmEnabled}
-                    onChange={(event) => { setLlmEnabled(event.target.checked); setNarrative(null) }}
-                  />
-                  允许把当前已保存的结构化证据发送给已配置的语言模型
-                </label>
-                <Button size="sm" variant="outline" type="button" disabled={narrativeBusy} onClick={() => void requestNarrative()}>
-                  {narrativeBusy ? '正在生成辅助叙述…' : llmEnabled ? '生成辅助叙述' : '查看模板摘要'}
-                </Button>
-              </div>
-              {narrative ? (
-                <div className="grid gap-1.5 text-xs leading-5" role="status">
-                  <p className="font-medium text-foreground-2">
-                    {narrative.fallback ? '模板回退' : `辅助说明 · ${narrative.provider ?? ''} / ${narrative.model ?? ''}`}
-                  </p>
-                  {narrative.reason ? <p className="text-foreground-3">{narrative.reason}</p> : null}
-                  {narrative.sentences.map((sentence, index) => (
-                    <div key={`${sentence.text}-${index}`} className="rounded-sm bg-sunken px-2 py-1.5">
-                      <p>{sentence.text}</p>
-                      <p className="mt-0.5 break-all font-mono text-[10px] text-foreground-4">
-                        证据：{sentence.evidenceIds.join('、') || '模板摘要'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </section>
-          ) : null}
         </>
       ) : null}
     </section>

@@ -12,9 +12,7 @@ from uuid import uuid4
 
 from ..catalog_storage import utc_now
 from ..data import BaselineError
-from ..ml import attribution, explanations, splits
-from ..ml.explanation_input import ExplanationInput
-from ..ml.explanation_narrative import ExplanationNarrativeService
+from ..ml import attribution, splits
 from ..ml.model import predict_risks
 from ..schemas import resolve
 
@@ -26,10 +24,6 @@ AVAILABLE_LABEL_STATUSES = frozenset(("positive", "unobserved"))
 UNLABELED_META_COLUMNS = {
     "recordid", "commitid", "id", "authortime", "recordtime", "source",
 }
-
-EXPLANATION_LIMITATION = (
-    "特征解释描述原模型对当前输入的敏感度，不是缺陷原因、因果结论或代码定位。"
-)
 
 
 def _canonical(value):
@@ -343,24 +337,6 @@ class UserPredictionService:
                 "FROM user_prediction_record WHERE batch_id=?",
                 (batch_id,),
             ).fetchall()
-            prediction_ids = [row["id"] for row in rows]
-            explanation_rows = (
-                db.execute(
-                    "SELECT prediction_id,method,payload_json "
-                    "FROM user_prediction_explanation WHERE prediction_id IN "
-                    f"({','.join('?' for _ in prediction_ids)}) "
-                    "ORDER BY created_at, method",
-                    prediction_ids,
-                ).fetchall()
-                if prediction_ids else []
-            )
-        saved_explanations = {}
-        for stored in explanation_rows:
-            try:
-                payload = json.loads(stored["payload_json"])
-            except (TypeError, ValueError):
-                continue
-            saved_explanations.setdefault(stored["prediction_id"], []).append(payload)
         records = []
         for item in rows:
             try:
@@ -369,20 +345,6 @@ class UserPredictionService:
                                if item["explanation_json"] else None)
             except (TypeError, ValueError):
                 continue
-            if isinstance(explanation, dict):
-                explanation = {
-                    **explanation,
-                    "method": explanation.get("method", attribution.METHOD),
-                    "unit": explanation.get("unit", "probability"),
-                    "contributionTotal": explanation.get("contributionTotal"),
-                    "status": explanation.get("status", "supported"),
-                }
-            methods = list(saved_explanations.get(item["id"], []))
-            if (
-                isinstance(explanation, dict)
-                and not any(value.get("method") == explanation.get("method") for value in methods)
-            ):
-                methods.insert(0, explanation)
             records.append({
                 "predictionId": item["id"],
                 "recordId": item["record_id"],
@@ -395,7 +357,6 @@ class UserPredictionService:
                 "risk": item["risk"],
                 "features": features,
                 "explanation": explanation,
-                "explanations": methods,
             })
         threshold = float(payload.get("threshold", 0.5))
         prepared, preview = self._reopen_metrics(all_rows)
@@ -421,325 +382,6 @@ class UserPredictionService:
             "sort": sort,
             "search": text or None,
         }
-
-    def _prediction(self, username, batch_id, prediction_id):
-        _batch_row, payload = self._owned(username, batch_id)
-        with self.storage.connection() as db:
-            row = db.execute(
-                "SELECT * FROM user_prediction_record WHERE id=? AND batch_id=?",
-                (prediction_id, batch_id),
-            ).fetchone()
-        if row is None:
-            raise BaselineError("NOT_FOUND", "预测记录不存在")
-        return row, payload
-
-    def _saved_prediction_explanations(self, prediction_id):
-        with self.storage.connection() as db:
-            rows = db.execute(
-                "SELECT payload_json FROM user_prediction_explanation "
-                "WHERE prediction_id=? ORDER BY created_at, method",
-                (prediction_id,),
-            ).fetchall()
-        result = []
-        for row in rows:
-            try:
-                result.append(json.loads(row["payload_json"]))
-            except (TypeError, ValueError) as exc:
-                raise BaselineError(
-                    "STORAGE_UNAVAILABLE",
-                    "预测解释内容不可用",
-                ) from exc
-        return result
-
-    def explanation_methods(self, username, batch_id, prediction_id):
-        row, payload = self._prediction(username, batch_id, prediction_id)
-        model_id = payload.get("model", {}).get("modelId")
-        if not model_id:
-            raise BaselineError("STORAGE_UNAVAILABLE", "预测批次缺少模型身份")
-        saved = self._saved_prediction_explanations(prediction_id)
-        result = {
-            "batchId": batch_id,
-            "predictionId": prediction_id,
-            "recordId": row["record_id"],
-            "risk": float(row["risk"]),
-            "modelId": model_id,
-            "runId": payload.get("model", {}).get("runId"),
-            "featureSchemaVersion": payload.get("model", {}).get("featureSchemaVersion"),
-            "defaultMethod": explanations.DEFAULT_METHOD,
-            "modelAvailable": False,
-            "reasonCode": None,
-            "methods": [],
-            "savedMethods": [
-                {
-                    "method": item.get("method"),
-                    "status": item.get("status"),
-                    "generatedAt": item.get("generatedAt"),
-                }
-                for item in saved
-                if isinstance(item, dict) and isinstance(item.get("method"), str)
-            ],
-        }
-        try:
-            snapshot, model, _names = self._visible_model(
-                username,
-                model_id,
-                expected_schema=payload.get("model", {}).get("featureSchemaVersion"),
-            )
-            result.update(
-                modelAvailable=True,
-                modelSha256=model.get("sha256"),
-                methods=explanations.applicable_methods(
-                    snapshot.schema.name,
-                    snapshot.model,
-                ),
-            )
-        except BaselineError as exc:
-            result["reasonCode"] = exc.code
-        return result
-
-    def prediction_explanations(self, username, batch_id, prediction_id):
-        row, _payload = self._prediction(username, batch_id, prediction_id)
-        return {
-            "batchId": batch_id,
-            "predictionId": prediction_id,
-            "recordId": row["record_id"],
-            "explanations": self._saved_prediction_explanations(prediction_id),
-        }
-
-    def narrate_explanations(
-        self,
-        username,
-        batch_id,
-        prediction_id,
-        enabled=False,
-    ):
-        _row, _payload = self._prediction(username, batch_id, prediction_id)
-        saved = self._saved_prediction_explanations(prediction_id)
-        return ExplanationNarrativeService().narrate_and_store(
-            self.storage,
-            f"prediction:{batch_id}:{prediction_id}",
-            saved,
-            enabled=enabled,
-            scope={
-                'batchId': batch_id,
-                'predictionId': prediction_id,
-            },
-        )
-
-    def generate_explanation(self, username, batch_id, prediction_id, method=None):
-        declaration = explanations.method(method or explanations.DEFAULT_METHOD)
-        method_id = declaration["method"]
-        row, payload = self._prediction(username, batch_id, prediction_id)
-        saved = self._saved_prediction_explanations(prediction_id)
-        existing = next(
-            (item for item in saved if item.get("method") == method_id),
-            None,
-        )
-        if existing and existing.get("status") == "supported":
-            return existing
-        model_id = payload.get("model", {}).get("modelId")
-        if not model_id:
-            raise BaselineError("STORAGE_UNAVAILABLE", "预测批次缺少模型身份")
-        snapshot, model, names = self._visible_model(
-            username,
-            model_id,
-            expected_schema=payload.get("model", {}).get("featureSchemaVersion"),
-        )
-        declaration = explanations.require_applicable(
-            method_id, snapshot.schema.name, snapshot.model,
-        )
-        try:
-            features = json.loads(row["features_json"])
-        except (TypeError, ValueError) as exc:
-            raise BaselineError("STORAGE_UNAVAILABLE", "预测特征内容不可用") from exc
-        values = _feature_vector(features, names, row["record_id"], strict=False)
-        current = predict_risks(
-            snapshot.model,
-            [{"features": values}],
-            snapshot.schema,
-        )[0]
-        if not math.isclose(current, float(row["risk"]), rel_tol=1e-7, abs_tol=1e-8):
-            raise BaselineError(
-                "SCORE_MISMATCH",
-                "原模型重算与保存分数不一致，未生成预测解释",
-            )
-        partition_ids = attribution.training_partition_ids(
-            self.catalog.model_directory(model_id),
-        )
-        version = model.get("artifactDatasetVersion")
-        baseline = attribution.feature_baseline(
-            self.storage,
-            version,
-            names,
-            partition_ids,
-        )
-        background = None
-        if method_id in (explanations.LIME_METHOD, explanations.TREE_SHAP_METHOD):
-            background = self._training_background(version, partition_ids, names)
-        adapter = ExplanationInput(
-            snapshot.model,
-            names,
-            values,
-            baseline,
-            background=background,
-        )
-        result = {
-            "format": "prediction-explanation-v1",
-            "batchId": batch_id,
-            "predictionId": prediction_id,
-            "recordId": row["record_id"],
-            "risk": float(row["risk"]),
-            "modelId": model_id,
-            "runId": model.get("runId") or model.get("artifactRunId"),
-            "featureSchemaVersion": snapshot.schema.name,
-            "modelSha256": model.get("sha256"),
-            "status": "not-supported",
-            "method": method_id,
-            "unit": declaration["unit"],
-            "items": [],
-            "summary": None,
-            "featureSummary": None,
-            "contributionTotal": None,
-            "currentOutput": None,
-            "baselineOutput": None,
-            "baselineSource": None,
-            "baselineHash": None,
-            "missingBaselineFeatures": [
-                name for name in names if name not in baseline
-            ],
-            "trainingPartitionSize": len(partition_ids or []),
-            "completeness": None,
-            "approximation": declaration.get("approximation"),
-            "stability": None,
-            "generatedAt": utc_now(),
-            "reasonCode": None,
-            "reason": None,
-            "limitations": [EXPLANATION_LIMITATION, *declaration["limitations"]],
-        }
-        try:
-            def predict(vector):
-                return predict_risks(
-                    snapshot.model,
-                    [{"features": vector}],
-                    snapshot.schema,
-                )[0]
-
-            if method_id == explanations.LINEAR_METHOD:
-                explained = explanations.linear_logodds(
-                    snapshot.model, values, baseline, names,
-                )
-                stable = explanations.linear_stability(
-                    snapshot.model, values, baseline, names,
-                )
-            elif method_id == explanations.LIME_METHOD:
-                explained = explanations.lime_tabular(adapter)
-                stable = explanations.contribution_stability(
-                    lambda perturbed: explanations.lime_tabular(
-                        ExplanationInput(
-                            snapshot.model, names, perturbed, baseline,
-                            background=background,
-                        )
-                    ),
-                    adapter,
-                )
-            elif method_id == explanations.TREE_SHAP_METHOD:
-                explained = explanations.tree_shap(adapter)
-                stable = explanations.contribution_stability(
-                    lambda perturbed: explanations.tree_shap(
-                        ExplanationInput(
-                            snapshot.model, names, perturbed, baseline,
-                            background=background,
-                        )
-                    ),
-                    adapter,
-                )
-            elif method_id == explanations.INTEGRATED_GRADIENTS_METHOD:
-                explained = explanations.integrated_gradients(adapter)
-                stable = explanations.contribution_stability(
-                    lambda perturbed: explanations.integrated_gradients(
-                        ExplanationInput(snapshot.model, names, perturbed, baseline)
-                    ),
-                    adapter,
-                )
-            else:
-                explained = attribution.explain(
-                    predict, values, baseline, names,
-                )
-                stable = attribution.stability(
-                    predict, values, baseline, names,
-                )
-            explanations.validate_explanation(declaration, {
-                **explained,
-                "currentOutput": explained.get("currentOutput", current),
-                "baselineOutput": explained.get("baselineOutput", 0.0),
-            })
-            result.update(
-                status="supported",
-                items=explained["items"],
-                summary=explained["summary"],
-                featureSummary=explanations.feature_summary(
-                    explained["items"], declaration["unit"], stable,
-                ),
-                contributionTotal=explained.get("contributionTotal"),
-                currentOutput=explained.get("currentOutput", current),
-                baselineOutput=explained.get("baselineOutput", 0.0),
-                baselineSource=explained.get("baselineSource") or (
-                    "training-partition-mean"
-                    if partition_ids and not result["missingBaselineFeatures"]
-                    else "zero"
-                    if len(result["missingBaselineFeatures"]) == len(names)
-                    else "mixed"
-                ),
-                baselineHash=attribution.baseline_hash(baseline),
-                completeness=explained.get("completeness"),
-                approximation=explained.get("approximation"),
-                stability=stable,
-            )
-        except BaselineError as exc:
-            result.update(
-                status="not-supported",
-                reasonCode=exc.code,
-                reason=str(exc),
-            )
-        except Exception:
-            result.update(
-                status="not-supported",
-                reasonCode="EXPLANATION_FAILED",
-                reason="本次预测解释计算失败，原分数和其他解释保持不变。",
-            )
-        with self.storage.connection(write=True) as db:
-            db.execute(
-                "INSERT INTO user_prediction_explanation"
-                "(prediction_id,method,payload_json,created_at) VALUES (?,?,?,?) "
-                "ON CONFLICT(prediction_id,method) DO UPDATE "
-                "SET payload_json=excluded.payload_json,created_at=excluded.created_at",
-                (
-                    prediction_id,
-                    method_id,
-                    json.dumps(result, ensure_ascii=False, allow_nan=False),
-                    result["generatedAt"],
-                ),
-            )
-        return result
-
-    def _training_background(self, dataset_version, partition_ids, names, limit=64):
-        if not dataset_version or not partition_ids:
-            return None
-        rows = []
-        for commit_id in list(dict.fromkeys(partition_ids))[:limit]:
-            record = self.storage.commit(dataset_version, commit_id)
-            if record is None:
-                continue
-            try:
-                rows.append(_feature_vector(
-                    record.get("features") or {},
-                    names,
-                    commit_id,
-                    strict=False,
-                ))
-            except BaselineError:
-                continue
-        return rows or None
 
     def evaluation(self, username, batch_id):
         detail = self.get(username, batch_id, limit=1, offset=0, sort="risk")

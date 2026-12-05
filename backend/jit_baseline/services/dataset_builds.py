@@ -445,7 +445,6 @@ class DatasetBuildService:
             "since": source["since"],
             "until": source["until"],
             "commitLimit": source["commitLimit"],
-            "withText": bool(source.get("withText")),
         }
         with self._lock:
             return self._enqueue(
@@ -471,7 +470,6 @@ class DatasetBuildService:
             "since": source["since"],
             "until": source["until"],
             "commitLimit": source["commitLimit"],
-            "withText": bool(source.get("withText")),
         }
         with self._lock:
             return self._enqueue(

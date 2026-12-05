@@ -1,9 +1,0 @@
-{
-  "runId": "e2790e1e-c3be-4e95-8e98-21285815bcc3",
-  "networkEntries": 56,
-  "datasetVersion": "e2e-prediction-2024-01-01_2024-01-12",
-  "evaluationBatchId": "5e42f31c-a011-42eb-98d0-cbd5e2653deb",
-  "evaluationModelId": "e6264fc6-d2c1-42ba-bf2c-b8c9687dcf58",
-  "partition": "test",
-  "splitPreset": "temporal-70-15-15"
-}

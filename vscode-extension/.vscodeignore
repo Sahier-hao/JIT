@@ -8,4 +8,3 @@ scripts/**
 *.vsix
 tsconfig.json
 package-lock.json
-host-smoke-result.json

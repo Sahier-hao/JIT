@@ -306,15 +306,8 @@ def _case_fixtures(case: dict, fixtures: dict) -> dict:
         "getUserPredictionBatch",
         "getUserPredictionEvaluation",
         "exportUserPredictionBatch",
-        "listUserPredictionExplanationMethods",
-        "listUserPredictionExplanations",
-        "generateUserPredictionExplanation",
-        "generateUserPredictionExplanationNarrative",
     }:
         values["batchId"] = fixtures["userBatchId"]
-        values["predictionId"] = fixtures.get(
-            "userPredictionId", fixtures.get("predictionId"),
-        )
     elif operation_id in {
         "getPredictionBatch",
         "getExplanation",
@@ -362,8 +355,6 @@ def _case_fixtures(case: dict, fixtures: dict) -> dict:
             "completedPRBatchId",
             fixtures["batchId"],
         )
-    if operation_id == "exportPRAnalysis":
-        values["syncId"] = fixtures["prAnalysisId"]
     return values
 
 
@@ -847,17 +838,6 @@ def _seed_authenticated_fixtures(client, app, fixtures: dict) -> None:
         raise RuntimeError(f"user prediction fixture failed: {prediction.status_code} {prediction.text}")
     fixtures["batchId"] = prediction.json()["batchId"]
     fixtures["userBatchId"] = fixtures["batchId"]
-    user_prediction = client.get(
-        f"/api/v1/user/prediction-batches/{fixtures['userBatchId']}?limit=1",
-    )
-    if user_prediction.status_code != 200:
-        raise RuntimeError(
-            f"user prediction detail fixture failed: "
-            f"{user_prediction.status_code} {user_prediction.text}"
-        )
-    user_records = user_prediction.json().get("records") or []
-    if user_records:
-        fixtures["userPredictionId"] = user_records[0]["predictionId"]
 
     admin = client.post("/api/admin/login", json={
         "username": fixtures["username"],
@@ -1042,22 +1022,11 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
         def shutdown(self, wait=True):
             self.tasks.clear()
 
-    class _DeferredExecutor:
-        def submit(self, function, *args):
-            future = Future()
-            future.set_result(None)
-            return future
-
-        def shutdown(self, wait=True):
-            return None
-
     from concurrent.futures import Future
     provider = _FakeGitHub()
     app.state.pr_review.request = provider
     app.state.pr_updates.executor.shutdown(wait=True)
     app.state.pr_updates.executor = _Worker()
-    app.state.sync._executor.shutdown(wait=True)
-    app.state.sync._executor = _Worker()
     app.state.updates.executor.shutdown(wait=True)
     app.state.updates.executor = _Worker()
     app.state.updates.probe = lambda url, branch, stop: {
@@ -1072,65 +1041,6 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
     )
     fixtures["snapshotId"] = prepared["snapshot"]["snapshotId"]
     fixtures["prPath"] = "src/integration.py"
-    analyzed = app.state.pr_review.analyze(
-        fixtures["snapshotId"],
-        {"modelId": fixtures["modelId"]},
-        authorize=lambda _model_id: None,
-        can_view=lambda _model_id: True,
-    )
-    analysis = analyzed["analyses"][0]
-    if analysis["sync"]["status"] != "completed":
-        sync_id = analysis["sync"]["syncId"]
-        snapshot, model_payload = app.state.catalog.load_model(fixtures["modelId"])
-        dataset_record = app.state.storage.commit(
-            fixtures["datasetVersion"],
-            fixtures["datasetCommitId"],
-        )
-        names = snapshot.schema.in_model_names()
-        values = [
-            dataset_record["features"].get(
-                "entropy", dataset_record["features"].get("ent"),
-            )
-            if name == "ent" else dataset_record["features"][name]
-            for name in names
-        ]
-        risk = predict_risks(
-            snapshot.model,
-            [{"features": values}],
-            snapshot.schema,
-        )[0]
-        app.state.sync.sync.update(
-            sync_id,
-            status="scoring",
-            stage="scoring",
-            error_code=None,
-            error_message=None,
-            completed_at=None,
-        )
-        app.state.sync.sync.complete(
-            sync_id,
-            fixtures["repositoryId"],
-            [{
-                "id": prepared["snapshot"]["headSha"],
-                "epoch": 1764547200,
-                "risk": risk,
-                "addedLines": 1,
-                "deletedLines": 1,
-                "files": 1,
-                "features": dataset_record["features"],
-                "label": 0,
-            }],
-            head_commit=prepared["snapshot"]["headSha"],
-            dataset_version=fixtures["datasetVersion"],
-            run_id=model_payload["runId"],
-            model_id=fixtures["modelId"],
-            analysis_branch=prepared["snapshot"]["headBranch"],
-            feature_schema_version=snapshot.schema.name,
-        )
-        analysis = app.state.pr_review.analyses(fixtures["snapshotId"])["analyses"][0]
-        if analysis["sync"]["status"] != "completed":
-            raise RuntimeError("PR analysis fixture completion failed")
-    fixtures["prAnalysisId"] = analysis["sync"]["syncId"]
 
     training = app.state.training
     manifest = next(
@@ -1376,14 +1286,6 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
             )
         batch_ids[key] = batch_id
     fixtures.update(batch_ids)
-
-    # Case execution must observe the same active-work deduplication contract
-    # consistently; failing workers would otherwise finish between concurrent
-    # requests and turn a reuse assertion into a race.
-    app.state.sync._executor.shutdown(wait=True)
-    app.state.sync._executor = _DeferredExecutor()
-    app.state.dataset_builds._executor.shutdown(wait=True)
-    app.state.dataset_builds._executor = _DeferredExecutor()
 
 
 def _run_cases(

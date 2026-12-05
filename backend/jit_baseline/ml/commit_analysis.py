@@ -9,8 +9,6 @@ from .. import candidate as candidate_rules
 
 from . import collect
 from . import attribution
-from . import explanations
-from .explanation_input import ExplanationInput
 
 from .catalog import ModelCatalog
 from ..catalog_storage import utc_now
@@ -175,84 +173,20 @@ def _not_supported(reason):
             "summary": f"{reason} 提交级预测分数仍然有效。"}
 
 
-def _single_commit_line_evidence(repo, record):
-    if len(record.get("filePaths") or []) != 1:
-        return {
-            "status": "not-available",
-            "reason": "单提交多文件时不自动选择行级模型证据",
-            "researchScore": None,
-            "researchScoreLabel": "研究排序分，不是缺陷概率",
-            "contributions": [],
-            "lines": [],
-        }
-    from ..services.commit_line_evidence import commit_line_evidence
-
-    path = record["filePaths"][0]
-    result = commit_line_evidence(
-        {"url": str(repo), "displayName": Path(repo).name},
-        record["id"],
-        path,
-        allow_local=True,
-    )
-    if result.get("status") != "supported" or not result.get("lines"):
-        return {
-            "status": "not-available",
-            "reason": result.get("reason") or result.get("status"),
-            "researchScore": None,
-            "researchScoreLabel": "研究排序分，不是缺陷概率",
-            "contributions": [],
-            "lines": [],
-        }
-    ranked = sorted(result["lines"], key=lambda item: item["score"], reverse=True)
-    lead = ranked[0]
-    return {
-        "status": "available",
-        "reason": None,
-        "researchScore": lead["score"],
-        "researchScoreLabel": "研究排序分，不是缺陷概率",
-        "researchScoreKind": "uncalibrated-research-ranking",
-        "languageCoverage": result.get("coverage"),
-        "model": result.get("model"),
-        "contributions": [
-            {
-                "feature": item["feature"],
-                "value": item.get("value", 0),
-                "baseline": item.get("baseline", 0),
-                "delta": item["contribution"],
-                "direction": "increases" if item["contribution"] > 0 else "decreases",
-            }
-            for item in lead.get("contributions", [])[:5]
-        ],
-        "lines": ranked,
-    }
-
-
-def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
-                         method_ids):
-    """Generate selected methods independently; one failure never changes a score."""
+def _commit_explanations(catalog, model_id, payload, snapshot, names, records):
+    """为已评分提交生成独立的特征归因；失败逐条降级，不影响分数。"""
     from .model import predict_risks
 
-    baseline, background, partition_ids = {}, None, None
-    dataset_version = payload.get("artifactDatasetVersion")
-    store = getattr(catalog, "store", None)
-    note = None
+    baseline, note = {}, None
     try:
         directory = catalog.model_directory(model_id)
         partition_ids = attribution.training_partition_ids(directory)
+        dataset_version = payload.get("artifactDatasetVersion")
+        store = getattr(catalog, "store", None)
         if store is not None and dataset_version:
             baseline = attribution.feature_baseline(
                 store, dataset_version, names, partition_ids,
             )
-            rows = []
-            for commit_id in list(dict.fromkeys(partition_ids or []))[:64]:
-                saved = store.commit(dataset_version, commit_id)
-                if saved is None:
-                    continue
-                try:
-                    rows.append([saved["features"][name] for name in names])
-                except (KeyError, TypeError):
-                    continue
-            background = rows or None
         if not baseline:
             note = "训练分区基线不可用，缺失字段按零基线计算。"
         elif any(name not in baseline for name in names):
@@ -260,154 +194,33 @@ def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
     except Exception:
         note = "训练分区基线不可用，缺失字段按零基线计算。"
 
-    selected = []
-    for method_id in method_ids:
-        try:
-            selected.append(explanations.require_applicable(
-                method_id, snapshot.schema.name, snapshot.model,
-            ))
-        except BaselineError as exc:
-            raise CommitAnalysisError(
-                exc.code,
-                f"所选解释方法不可用：{exc}",
-                5,
-            ) from exc
+    def predictor(values):
+        return predict_risks(
+            snapshot.model, [{"features": values}], snapshot.schema,
+        )
 
     result = {}
     for record in records:
-        values = record["features"]
-        current = float(predict_risks(
-            snapshot.model,
-            [{"features": values}],
-            snapshot.schema,
-        )[0])
-
-        def predict(vector):
-            return predict_risks(
-                snapshot.model,
-                [{"features": vector}],
-                snapshot.schema,
-            )[0]
-
-        adapter = ExplanationInput(
-            snapshot.model,
-            names,
-            values,
-            baseline,
-            background=background,
-        )
-        generated = []
-        for declaration in selected:
-            method_id = declaration["method"]
-            try:
-                if method_id == explanations.LINEAR_METHOD:
-                    explained = explanations.linear_logodds(
-                        snapshot.model, values, baseline, names,
-                    )
-                    stable = explanations.linear_stability(
-                        snapshot.model, values, baseline, names,
-                    )
-                elif method_id == explanations.LIME_METHOD:
-                    explained = explanations.lime_tabular(adapter)
-                    stable = explanations.contribution_stability(
-                        lambda perturbed: explanations.lime_tabular(
-                            ExplanationInput(
-                                snapshot.model, names, perturbed, baseline,
-                                background=background,
-                            )
-                        ),
-                        adapter,
-                    )
-                elif method_id == explanations.TREE_SHAP_METHOD:
-                    explained = explanations.tree_shap(adapter)
-                    stable = explanations.contribution_stability(
-                        lambda perturbed: explanations.tree_shap(
-                            ExplanationInput(
-                                snapshot.model, names, perturbed, baseline,
-                                background=background,
-                            )
-                        ),
-                        adapter,
-                    )
-                elif method_id == explanations.INTEGRATED_GRADIENTS_METHOD:
-                    explained = explanations.integrated_gradients(adapter)
-                    stable = explanations.contribution_stability(
-                        lambda perturbed: explanations.integrated_gradients(
-                            ExplanationInput(
-                                snapshot.model, names, perturbed, baseline,
-                            )
-                        ),
-                        adapter,
-                    )
-                else:
-                    explained = attribution.explain(
-                        predict, values, baseline, names,
-                    )
-                    stable = attribution.stability(
-                        predict, values, baseline, names,
-                    )
-                explanations.validate_explanation(declaration, {
-                    **explained,
-                    "currentOutput": explained.get("currentOutput", current),
-                    "baselineOutput": explained.get("baselineOutput", 0.0),
-                })
-                summary = explained["summary"]
-                if note:
-                    summary = f"{summary}（{note}）"
-                generated.append({
-                    "status": "supported",
-                    "method": method_id,
-                    "unit": declaration["unit"],
-                    "items": explained["items"],
-                    "summary": summary,
-                    "featureSummary": explanations.feature_summary(
-                        explained["items"], declaration["unit"], stable,
-                    ),
-                    "contributionTotal": explained.get("contributionTotal"),
-                    "currentOutput": explained.get("currentOutput", current),
-                    "baselineOutput": explained.get("baselineOutput", 0.0),
-                    "baselineSource": explained.get("baselineSource") or (
-                        "training-partition-mean"
-                        if partition_ids and not any(
-                            name not in baseline for name in names
-                        )
-                        else "mixed"
-                    ),
-                    "completeness": explained.get("completeness"),
-                    "approximation": explained.get("approximation"),
-                    "stability": stable,
-                    "limitations": list(declaration["limitations"]),
-                })
-            except BaselineError as exc:
-                generated.append({
-                    "status": "not-supported",
-                    "method": method_id,
-                    "unit": declaration["unit"],
-                    "items": [],
-                    "summary": f"{exc} 提交级预测分数仍然有效。",
-                    "featureSummary": None,
-                    "reasonCode": exc.code,
-                    "reason": str(exc),
-                    "limitations": list(declaration["limitations"]),
-                })
-            except Exception:
-                generated.append({
-                    "status": "not-supported",
-                    "method": method_id,
-                    "unit": declaration["unit"],
-                    "items": [],
-                    "summary": "本次解释计算不可用。提交级预测分数仍然有效。",
-                    "featureSummary": None,
-                    "reasonCode": "EXPLANATION_FAILED",
-                    "reason": "本次解释计算不可用。",
-                    "limitations": list(declaration["limitations"]),
-                })
-        result[record["id"]] = generated
+        try:
+            explained = attribution.explain(
+                predictor, record["features"], baseline, names,
+            )
+            summary = explained["summary"]
+            if note:
+                summary = f"{summary}（{note}）"
+            result[record["id"]] = {
+                "status": "supported",
+                "method": explained["method"],
+                "items": explained["items"],
+                "summary": summary,
+            }
+        except Exception:
+            result[record["id"]] = _not_supported("本次归因计算不可用。")
     return result
 
 
 def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
-            max_candidate_files=50, methods=None):
+            max_candidate_files=50):
     repo, base_sha, head_sha, ids = resolve_range(repo_path, base, head_ref)
     if len(ids) > max_commits:
         raise CommitAnalysisError(
@@ -428,71 +241,26 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
             f"模型特征 schema {snapshot.schema.name} 不能由提交采集直接生成", 5)
     for record in records:
         record["features"] = [record["metrics"][name] for name in names]
-    method_ids = methods or [explanations.DEFAULT_METHOD]
-    if not isinstance(method_ids, (list, tuple)) or not all(
-        isinstance(item, str) and item for item in method_ids
-    ):
-        raise CommitAnalysisError("INPUT_INVALID", "解释方法列表无效", 4)
-    method_ids = list(dict.fromkeys(method_ids))
-    method_directory = explanations.applicable_methods(
-        snapshot.schema.name, snapshot.model,
-    )
     from .model import predict_risks
     risks = predict_risks(snapshot.model, records, snapshot.schema)
-    explained_by_commit = _commit_explanations(
-        catalog, model_id, payload, snapshot, names, records, method_ids,
+    explanations = _commit_explanations(
+        catalog, model_id, payload, snapshot, names, records,
     )
-    line_by_commit = {}
-    if len(records) == 1:
-        try:
-            line_by_commit[records[0]["id"]] = _single_commit_line_evidence(
-                repo, records[0],
-            )
-        except Exception as exc:
-            line_by_commit[records[0]["id"]] = {
-                "status": "not-available",
-                "reason": f"行级研究证据生成失败：{type(exc).__name__}",
-                "researchScore": None,
-                "researchScoreLabel": "研究排序分，不是缺陷概率",
-                "contributions": [],
-                "lines": [],
-            }
     commits = [{
         "commitId": record["id"], "epoch": record["epoch"], "time": record["time"],
         "subject": record["subject"], "authorName": record["authorName"],
         "risk": float(risk), "addedLines": record["metrics"]["la"],
         "deletedLines": record["metrics"]["ld"], "files": record["metrics"]["nf"],
         "filePaths": record["filePaths"],
-        "explanation": next(
-            (
-                item for item in explained_by_commit[record["id"]]
-                if item["status"] == "supported"
-            ),
-            explained_by_commit[record["id"]][0] if explained_by_commit[record["id"]] else _not_supported(
-                "所选方法均不可用。",
-            ),
-        ),
-        "explanations": explained_by_commit[record["id"]],
-        "lineEvidence": line_by_commit.get(record["id"], {
-            "status": "not-available",
-            "reason": "本报告未运行可用的行级研究模型；静态规则候选另行展示。",
-            "researchScore": None,
-            "researchScoreLabel": "研究排序分，不是缺陷概率",
-            "contributions": [],
-            "lines": [],
-        }),
+        "explanation": explanations[record["id"]],
     } for record, risk in zip(records, risks, strict=True)]
     paths = sorted({path for record in records for path in record["filePaths"]})
     participants = _candidate_coverage(repo, head_sha, paths, max_candidate_files)
     fingerprint = _digest({"baseSha": base_sha, "headSha": head_sha,
                            "modelRunId": snapshot.manifest["runId"],
                            "commits": [item["commitId"] for item in commits]})
-    for candidate in participants["candidates"]:
-        candidate["evidenceKind"] = "rule"
-        candidate["lineEvidenceStatus"] = "rule-only"
-        candidate["researchScore"] = None
     body = {
-        "format": "jit-commit-analysis-v2",
+        "format": "jit-commit-analysis-v1",
         "generatedAt": utc_now(),
         "analysisId": fingerprint[:16],
         "contentSha256": None,
@@ -507,15 +275,6 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
             "parameters": snapshot.manifest["config"].get("model"),
             "modelSha256": snapshot.summary.get("modelSha256"),
         },
-        "methodDirectory": method_directory,
-        "selectedMethods": method_ids,
-        "explanationsStatus": (
-            "supported" if any(
-                item["status"] == "supported"
-                for values in explained_by_commit.values()
-                for item in values
-            ) else "not-supported"
-        ),
         "coverage": {"commitsTotal": len(ids), "commitsScored": len(commits),
                      "commitsWithoutChanges": len(ids) - len(commits),
                      "unparsedHistory": unparsed,
@@ -527,7 +286,6 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
             "分数是提交级模型估计，不是缺陷概率，也不是行级定位。",
             "候选位置来自静态规则，与模型分数分属不同依据，不换算成行级概率。",
             "历史特征依赖第一父链；合并提交不进入评分。",
-            "行级研究排序分（若提供）不是缺陷概率，也不与提交级特征贡献相加。",
             "报告默认不评论 PR、不阻断合并、不修改远端配置。",
         ],
     }
@@ -556,7 +314,6 @@ def markdown_report(report):
         f"- 目标：`{report['repository']['headSha']}`",
         f"- 模型：{report['model']['name']} · 运行 `{report['model']['runId']}`",
         f"- 覆盖：{report['coverage']['commitsScored']}/{report['coverage']['commitsTotal']} 个提交",
-        f"- 解释方法：{', '.join(item['name'] for item in report.get('methodDirectory', []))}",
         "",
         "## 提交分数",
         "",
@@ -566,21 +323,6 @@ def markdown_report(report):
     for item in report["commits"]:
         lines.append(f"| `{item['commitId'][:12]}` | {item['risk']:.4f} | {item['addedLines']} | "
                      f"{item['deletedLines']} | {item['files']} | {(item['subject'] or '')[:80]} |")
-    lines += ["", "## 提交解释", ""]
-    for commit in report["commits"]:
-        lines.append(f"### `{commit['commitId'][:12]}`")
-        lines.append("")
-        for explanation in commit.get("explanations", []):
-            unit = explanation.get("unit") or "unavailable"
-            lines.append(
-                f"- {explanation.get('method')} · {unit} · {explanation.get('status')}："
-                f"{explanation.get('summary') or '不可用'}"
-            )
-        lines.append("")
-        line_status = commit.get("lineEvidence") or {}
-        if line_status.get("status") != "available":
-            lines.append(f"- 行级研究证据不可用：{line_status.get('reason') or '未运行行级研究模型'}")
-            lines.append("")
     if report["candidates"]:
         lines += ["", "## 静态候选", ""]
         for item in report["candidates"]:

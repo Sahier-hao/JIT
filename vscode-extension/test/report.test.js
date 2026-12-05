@@ -81,7 +81,7 @@ test('rejects malformed explanation contributions', () => {
     items: [{ feature: 'la', value: 4, baseline: 2, delta: Number.NaN, direction: 'increases' }],
     summary: '摘要',
   }
-  assert.throws(() => parseReport(base), /delta.*不是数值/)
+  assert.throws(() => parseReport(base), /explanation.delta/)
   base.commits[0].explanation = {
     status: 'not-supported', method: 'x',
     items: [{ feature: 'la', value: 4, baseline: 2, delta: 0.1, direction: 'increases' }],
