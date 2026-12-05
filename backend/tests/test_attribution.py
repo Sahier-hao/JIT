@@ -137,6 +137,7 @@ def test_explanation_catalog_returns_only_methods_supported_by_the_fitted_model(
 
     assert [item["method"] for item in explanations.applicable_methods("kamei14-git-v1", logistic)] == [
         explanations.DEFAULT_METHOD,
+        explanations.LIME_METHOD,
         explanations.LINEAR_METHOD,
     ]
     assert explanations.METHODS[explanations.LINEAR_METHOD]["applicableModels"] == (
@@ -144,6 +145,8 @@ def test_explanation_catalog_returns_only_methods_supported_by_the_fitted_model(
     )
     assert [item["method"] for item in explanations.applicable_methods("kamei14-git-v1", tree)] == [
         explanations.DEFAULT_METHOD,
+        explanations.LIME_METHOD,
+        explanations.TREE_SHAP_METHOD,
     ]
     assert explanations.applicable_methods("code-semantic-codebert-v1", logistic) == []
 
@@ -202,3 +205,126 @@ def test_linear_logodds_is_rejected_for_a_compatible_schema_with_the_wrong_estim
             explanations.LINEAR_METHOD, "kamei14-git-v1", pipeline,
         )
     assert error.value.code == "EXPLANATION_METHOD_UNSUPPORTED"
+
+
+# [AI生成]
+def _batch_of(function):
+    def predict_batch(vectors):
+        return [function(vector) for vector in vectors]
+
+    return predict_batch
+
+
+# [AI生成]
+def test_batch_occlusion_matches_sequential_contributions_and_order():
+    from jit_baseline import attribution
+
+    def score(vector):
+        return 0.5 + 0.0002 * vector[0] + 0.0003 * vector[1] * vector[2]
+
+    names = ['a', 'b', 'c']
+    values = [3, 4, 5]
+    baseline = {'a': 1, 'b': 0, 'c': 2}
+    sequential = attribution.explain(score, values, baseline, names, top_k=3)
+    batched = attribution.explain_batch(_batch_of(score), values, baseline, names, top_k=3)
+
+    assert batched['method'] == attribution.METHOD
+    assert [item['feature'] for item in batched['items']] == [
+        item['feature'] for item in sequential['items']
+    ]
+    assert [item['direction'] for item in batched['items']] == [
+        item['direction'] for item in sequential['items']
+    ]
+    for left, right in zip(batched['items'], sequential['items'], strict=True):
+        assert left['delta'] == pytest.approx(right['delta'], abs=1e-12)
+    assert batched['summary'] == sequential['summary']
+    assert batched['baseRisk'] == pytest.approx(score(values), abs=1e-12)
+
+
+# [AI生成]
+def test_batch_occlusion_uses_one_bounded_forward_call():
+    from jit_baseline import attribution
+
+    calls = []
+
+    def predict_batch(vectors):
+        calls.append(len(vectors))
+        return [0.4 + 0.01 * index for index, _ in enumerate(vectors)]
+
+    result = attribution.explain_batch(
+        predict_batch, [1, 2, 3, 4], {}, ['a', 'b', 'c', 'd'], top_k=4,
+    )
+    assert calls == [5]
+    assert result['baseRisk'] == pytest.approx(0.4, abs=1e-12)
+    assert len(result['items']) == 4
+
+
+# [AI生成]
+def test_batch_occlusion_preserves_zero_contribution_rule():
+    from jit_baseline import attribution
+
+    result = attribution.explain_batch(
+        lambda vectors: [0.4 for _ in vectors], [1, 2], {}, ['a', 'b'],
+    )
+    assert result['items'] == []
+    assert '没有单个特征' in result['summary']
+
+
+# [AI生成]
+def test_batch_occlusion_rejects_invalid_batch_outputs():
+    from jit_baseline import attribution
+
+    names, values = ['a', 'b'], [1, 2]
+
+    with pytest.raises(ValueError):
+        attribution.explain_batch(lambda vectors: [0.4], values, {}, names)
+    with pytest.raises(ValueError):
+        attribution.explain_batch(lambda vectors: [float('nan')] * len(vectors), values, {}, names)
+    with pytest.raises(ValueError):
+        attribution.explain_batch(lambda vectors: [1.5] * len(vectors), values, {}, names)
+    with pytest.raises(ValueError):
+        attribution.explain_batch(lambda vectors: ['0.4'] * len(vectors), values, {}, names)
+    with pytest.raises(ValueError):
+        attribution.explain_batch(lambda vectors: [-0.1] * len(vectors), values, {}, names)
+
+
+# [AI生成]
+def test_batch_occlusion_reports_unavailable_interface_without_losing_results():
+    from jit_baseline import attribution
+
+    def unsupported(vectors):
+        raise TypeError('does not accept batches')
+
+    with pytest.raises(attribution.BatchInferenceUnavailable):
+        attribution.explain_batch(unsupported, [1, 2], {}, ['a', 'b'])
+
+
+# [AI生成]
+def test_batch_stability_matches_sequential_state_and_orders():
+    from jit_baseline import attribution
+
+    def score(vector):
+        return 0.5 + 0.0002 * vector[0] + 0.0003 * vector[1] * vector[2]
+
+    names = ['a', 'b', 'c']
+    values = [3, 4, 5]
+    baseline = {'a': 1, 'b': 0, 'c': 2}
+    sequential = attribution.stability(score, values, baseline, names, rounds=3)
+    batched = attribution.stability_batch(_batch_of(score), values, baseline, names, rounds=3)
+    assert batched == sequential
+
+
+# [AI生成]
+def test_batch_stability_uses_one_bounded_forward_call():
+    from jit_baseline import attribution
+
+    calls = []
+
+    def predict_batch(vectors):
+        calls.append(len(vectors))
+        return [0.4 + 0.001 * index for index, _ in enumerate(vectors)]
+
+    result = attribution.stability_batch(predict_batch, [1, 2, 3], {}, ['a', 'b', 'c'], rounds=3)
+    assert calls == [(1 + 3) * (1 + 3)]
+    assert result['status'] in ('stable', 'unstable')
+    assert len(result['topFeatures']) == 3

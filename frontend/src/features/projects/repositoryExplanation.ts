@@ -12,7 +12,7 @@ import {
   uuidText,
 } from '@/lib/apiContract'
 
-export type ExplanationUnit = 'probability' | 'logit'
+export type ExplanationUnit = 'probability' | 'logit' | 'local-weight' | 'gradient'
 export type ExplanationStatus = 'not-generated' | 'supported' | 'not-supported'
 
 export interface ExplanationContext {
@@ -40,6 +40,25 @@ export interface ExplanationStability {
   baseOrder: string[]
 }
 
+export interface ExplanationApproximation {
+  kind?: string
+  seed?: number
+  backgroundSamples?: number
+  numSamples?: number
+  numFeatures?: number
+  localScore?: number
+  steps?: number
+}
+
+export interface ExplanationCompleteness {
+  error: number
+  tolerance: number
+  steps?: number
+  outputSpace?: string
+  additive?: boolean
+  passed?: boolean
+}
+
 export interface RepositoryExplanation {
   explanationStatus: ExplanationStatus
   explanation: FeatureEffect[]
@@ -50,7 +69,18 @@ export interface RepositoryExplanation {
   explanationReason: string | null
   reasonCode: string | null
   contributionTotal: number | null
-  baselineSource: 'zero' | 'mixed' | 'model-dataset-mean' | 'training-partition-mean' | null
+  currentOutput: number | null
+  baselineOutput: number | null
+  completeness: ExplanationCompleteness | null
+  approximation: ExplanationApproximation | null
+  baselineSource:
+    | 'zero'
+    | 'mixed'
+    | 'model-dataset-mean'
+    | 'training-partition-mean'
+    | 'training-partition-background'
+    | 'model-tree-path-dependent'
+    | null
   baselineDatasetVersion: string | null
   baselineHash: string | null
   trainingPartitionSize: number | null
@@ -69,7 +99,9 @@ export interface ExplanationMethod {
   unit: ExplanationUnit
   baseline: string
   cost: string
+  costClass: 'low' | 'medium' | 'high'
   deterministic: boolean
+  approximation: ExplanationApproximation | null
   limitations: string[]
 }
 
@@ -104,13 +136,14 @@ export interface RepositoryExplanationList {
   explanations: RepositoryExplanation[]
 }
 
-/** 前端白名单：方法标识固定为后端已注册的两个方法，并锁定各自的贡献单位。 */
-const METHOD_UNITS: Record<string, ExplanationUnit> = {
-  'occlusion-mean-v1': 'probability',
-  'linear-logodds-v1': 'logit',
-}
-
-const BASELINE_SOURCES = ['zero', 'mixed', 'model-dataset-mean', 'training-partition-mean'] as const
+const BASELINE_SOURCES = [
+  'zero',
+  'mixed',
+  'model-dataset-mean',
+  'training-partition-mean',
+  'training-partition-background',
+  'model-tree-path-dependent',
+] as const
 
 function parseIdentity(raw: Record<string, unknown>, context: ExplanationContext, withRisk: boolean): void {
   if (
@@ -126,7 +159,32 @@ function parseIdentity(raw: Record<string, unknown>, context: ExplanationContext
 
 function parseExplanationUnit(value: unknown): ExplanationUnit {
   const raw = text(value)
-  if (raw !== 'probability' && raw !== 'logit') contractFailed('未知解释单位')
+  if (!['probability', 'logit', 'local-weight', 'gradient'].includes(raw)) contractFailed('未知解释单位')
+  return raw as ExplanationUnit
+}
+
+export interface NarrativeSentence {
+  text: string
+  evidenceIds: string[]
+}
+
+export interface ExplanationNarrative {
+  format: 'explanation-narrative-v1'
+  provider: string | null
+  model: string | null
+  promptVersion: string
+  fallback: boolean
+  reasonCode: string | null
+  reason: string | null
+  sentences: NarrativeSentence[]
+  inputSha256: string
+  outputSha256: string
+  createdAt?: string
+}
+
+function parseMethodId(value: unknown): string {
+  const raw = text(value)
+  if (!/^[a-z0-9][a-z0-9-]{2,63}$/.test(raw)) contractFailed('解释方法标识无效')
   return raw
 }
 
@@ -144,6 +202,38 @@ function parseBaselineSource(value: unknown): RepositoryExplanation['baselineSou
 
 function parseNullableFinite(value: unknown): number | null {
   return value === null || value === undefined ? null : finiteNumber(value)
+}
+
+function parseApproximation(value: unknown): ExplanationApproximation | null {
+  if (value === null || value === undefined) return null
+  const raw = record(value)
+  const result: ExplanationApproximation = {}
+  if (raw.kind !== undefined) result.kind = text(raw.kind)
+  for (const key of ['seed', 'backgroundSamples', 'numSamples', 'numFeatures', 'steps'] as const) {
+    if (raw[key] !== undefined) {
+      const parsed = finiteNumber(raw[key])
+      if (!Number.isInteger(parsed) || parsed < 0) contractFailed('解释近似预算无效')
+      result[key] = parsed
+    }
+  }
+  if (raw.localScore !== undefined) result.localScore = finiteNumber(raw.localScore)
+  return result
+}
+
+function parseCompleteness(value: unknown): ExplanationCompleteness | null {
+  if (value === null || value === undefined) return null
+  const raw = record(value)
+  const error = finiteNumber(raw.error)
+  const tolerance = finiteNumber(raw.tolerance)
+  if (error < 0 || tolerance < 0) contractFailed('解释完整性容差无效')
+  return {
+    error,
+    tolerance,
+    steps: raw.steps === undefined ? undefined : parseNonNegativeInteger(raw.steps),
+    outputSpace: raw.outputSpace === undefined ? undefined : text(raw.outputSpace),
+    additive: raw.additive === undefined ? undefined : flag(raw.additive),
+    passed: raw.passed === undefined ? undefined : flag(raw.passed),
+  }
 }
 
 function parseNonNegativeInteger(value: unknown): number {
@@ -194,11 +284,7 @@ export function parseRepositoryExplanation(
   parseIdentity(raw, context, true)
   const unit = parseExplanationUnit(raw.explanationUnit)
   const method = textOrNull(raw.explanationMethod)
-  if (method !== null) {
-    const declaredUnit = METHOD_UNITS[method]
-    if (declaredUnit === undefined) contractFailed('未知解释方法')
-    if (unit !== declaredUnit) contractFailed('解释方法与单位不一致')
-  }
+  if (method !== null) parseMethodId(method)
   if (expectation?.method !== undefined && method !== expectation.method) contractFailed('解释方法不一致')
   const status = parseStatus(raw.explanationStatus)
   const items = recordList(raw.explanation).map((item) => parseFeatureEffect(item, unit))
@@ -214,6 +300,8 @@ export function parseRepositoryExplanation(
   if (status === 'supported' && baselineSource === null) contractFailed('已支持解释缺少基线口径')
   const contributionTotal = parseNullableFinite(raw.contributionTotal)
   if (unit === 'logit' && status === 'supported' && contributionTotal === null) contractFailed('logit 解释缺少总贡献')
+  const completeness = parseCompleteness(raw.completeness)
+  if (completeness && !completeness.passed && status === 'supported') contractFailed('完整性未通过的贡献不能标为支持')
   const stability = raw.stability === null || raw.stability === undefined ? null : parseStability(raw.stability)
   return {
     explanationStatus: status,
@@ -225,6 +313,10 @@ export function parseRepositoryExplanation(
     explanationReason: textOrNull(raw.explanationReason),
     reasonCode: textOrNull(raw.reasonCode),
     contributionTotal,
+    currentOutput: parseNullableFinite(raw.currentOutput),
+    baselineOutput: parseNullableFinite(raw.baselineOutput),
+    completeness,
+    approximation: parseApproximation(raw.approximation),
     baselineSource,
     baselineDatasetVersion: textOrNull(raw.baselineDatasetVersion),
     baselineHash: raw.baselineHash === null || raw.baselineHash === undefined ? null : textOrNull(raw.baselineHash),
@@ -246,10 +338,8 @@ export function parseRepositoryExplanationMethods(
   const raw = record(value)
   parseIdentity(raw, context, false)
   const methods = recordList(raw.methods).map((item): ExplanationMethod => {
-    const methodId = text(item.method)
+    const methodId = parseMethodId(item.method)
     const unit = parseExplanationUnit(item.unit)
-    const declaredUnit = METHOD_UNITS[methodId]
-    if (declaredUnit !== undefined && unit !== declaredUnit) contractFailed('方法目录的单位不一致')
     const applicableModels = Array.isArray(item.applicableModels) && item.applicableModels.length
       ? item.applicableModels.map((model) => text(model))
       : contractFailed('方法适用模型无效')
@@ -263,7 +353,13 @@ export function parseRepositoryExplanationMethods(
       unit,
       baseline: text(item.baseline),
       cost: text(item.cost),
+      costClass: (() => {
+        const value = item.costClass === undefined ? 'medium' : text(item.costClass)
+        if (value !== 'low' && value !== 'medium' && value !== 'high') contractFailed('方法成本等级无效')
+        return value
+      })(),
       deterministic: flag(item.deterministic),
+      approximation: parseApproximation(item.approximation),
       limitations,
     }
   })
@@ -271,7 +367,7 @@ export function parseRepositoryExplanationMethods(
     const status = text(item.status)
     if (status !== 'supported' && status !== 'not-supported') contractFailed('已保存方法状态无效')
     return {
-      method: text(item.method),
+      method: parseMethodId(item.method),
       status,
       generatedAt: item.generatedAt == null ? null : utcTimestamp(item.generatedAt),
     }
@@ -342,4 +438,38 @@ export function requestRepositoryExplanations(
   return apiRequest({ path: explanationPath(context, 'explanations'), method: 'GET', signal }).then((body) =>
     parseRepositoryExplanationList(body, context),
   )
+}
+
+export function requestRepositoryExplanationNarrative(
+  context: ExplanationContext,
+  enabled: boolean,
+  signal?: AbortSignal,
+): Promise<ExplanationNarrative> {
+  return apiRequest({
+    path: explanationPath(context, 'explanations/narrative'),
+    method: 'POST',
+    body: { enabled },
+    signal,
+  }).then((body) => {
+    const raw = record(body)
+    const format = text(raw.format)
+    if (format !== 'explanation-narrative-v1') contractFailed('叙述格式无效')
+    const sentences = recordList(raw.sentences).map((sentence) => ({
+      text: text(sentence.text),
+      evidenceIds: parseTextList(sentence.evidenceIds, '叙述证据引用无效'),
+    }))
+    return {
+      format,
+      provider: textOrNull(raw.provider),
+      model: textOrNull(raw.model),
+      promptVersion: text(raw.promptVersion),
+      fallback: flag(raw.fallback),
+      reasonCode: textOrNull(raw.reasonCode),
+      reason: textOrNull(raw.reason),
+      sentences,
+      inputSha256: text(raw.inputSha256),
+      outputSha256: text(raw.outputSha256),
+      createdAt: raw.createdAt == null ? undefined : utcTimestamp(raw.createdAt),
+    }
+  })
 }

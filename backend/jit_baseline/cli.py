@@ -255,6 +255,11 @@ def main():
     pr_analyze.add_argument("--artifact-root", type=Path,
                             default=os.environ.get('JIT_ARTIFACT_ROOT', BACKEND / 'artifacts'))
     pr_analyze.add_argument("--max-commits", type=int, default=200, help="范围内提交数上限")
+    pr_analyze.add_argument(
+        "--methods",
+        default="occlusion-mean-v1",
+        help="逗号分隔的解释方法；例如 occlusion-mean-v1,linear-logodds-v1",
+    )
     pr_models = commands.add_parser(
         "pr-check-models", help="列出可由提交检查直接使用的已登记模型")
     pr_models.add_argument("--database", type=Path,
@@ -748,7 +753,8 @@ def main():
                                    args.artifact_root)
             report = commit_analysis.analyze(
                 args.repo, args.base, args.head, catalog, args.model_id,
-                max_commits=args.max_commits)
+                max_commits=args.max_commits,
+                methods=[item.strip() for item in args.methods.split(",") if item.strip()])
             commit_analysis.write_report(report, args.output, args.markdown)
             result = {"kind": report["format"], "analysisId": report["analysisId"],
                       "contentSha256": report["contentSha256"],

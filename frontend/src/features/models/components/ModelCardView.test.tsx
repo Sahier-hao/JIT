@@ -15,8 +15,16 @@ function card(overrides: Partial<ModelCard> = {}): ModelCard {
     trainingPerformance: { durationSeconds: 1.2, recordsPerSecond: 20 },
     diagnostics: { available: false, reason: '模型产物已直接记录三档指标' },
     source: { publisher: 'collected', revision: 'abc' },
+    lifecycleState: 'released',
+    lifecycleLabel: '已发布',
     usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
     modelInterface: { input: 'commit-features', languages: null, tasks: ['commit-score'], explanationKind: 'occlusion-mean-v1' },
+    evaluation: {
+      available: false, reason: '未评估', reportId: null, status: null, summary: null, reasons: [],
+      protocol: null, sample: null, languages: [], commitMetrics: null, metricReasons: {},
+      lineMetrics: null, latency: null, sampleThresholds: null, approvedBy: null, generatedAt: null,
+    },
+    research: null,
     partitions: [
       { name: 'train', label: '拟合诊断', available: true, source: 'artifact', reason: null, metrics: { averagePrecision: metric(0.8), rocAuc: metric(0.9) }, records: 20, positives: 4, negatives: 16, start: null, end: null },
       { name: 'validation', label: '模型选择背景', available: true, source: 'artifact', reason: null, metrics: { averagePrecision: metric(0.7), rocAuc: metric(0.8) }, records: 5, positives: 2, negatives: 3, start: null, end: null },
@@ -131,13 +139,92 @@ it('marks an import-only model and keeps the reason visible', () => {
 
 it('shows a preinstalled trial with its declared language coverage', () => {
   render(<ModelCardView card={card({
+    lifecycleState: 'trial', lifecycleLabel: '试用',
     usage: { kind: 'admin-preinstalled', label: '管理员预装', trainable: false, reason: '由管理员部署的试用包提供' },
     modelInterface: { input: 'pinned-git-commit', languages: ['java', 'python'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
     trial: { input: 'pinned-git-commit', languages: ['java', 'python'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution', prPredictionSupported: true },
     partitions: [],
   })}/>)
   expect(screen.getByText('管理员预装 · 由管理员部署的试用包提供')).toBeVisible()
+  expect(screen.getByText('论文方法试用包')).toBeVisible()
   expect(screen.getByText('固定 Git 提交及代码改动')).toBeVisible()
   expect(screen.getByText('Java、Python')).toBeVisible()
   expect(screen.getByText('LIME 词元贡献')).toBeVisible()
+  expect(screen.getByText('试用（trial）')).toBeVisible()
+  expect(screen.getAllByText('未评估').length).toBeGreaterThan(0)
+  expect(screen.getByText('PR 审查 → 选模型或换模型')).toBeVisible()
+})
+
+it('shows the candidate lifecycle without claiming a release', () => {
+  render(<ModelCardView card={card({
+    lifecycleState: 'candidate', lifecycleLabel: '候选',
+    usage: { kind: 'admin-preinstalled', label: '管理员预装', trainable: false, reason: null },
+    modelInterface: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score'], explanationKind: 'lime-token-contribution' },
+    trial: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score'], explanationKind: 'lime-token-contribution', prPredictionSupported: true },
+    partitions: [],
+  })}/>)
+  expect(screen.getByText('候选（candidate）')).toBeVisible()
+  expect(screen.getAllByText('未评估').length).toBeGreaterThan(0)
+  expect(screen.queryByText('发布合格')).not.toBeInTheDocument()
+})
+
+it('shows a released research model with its evaluation report', () => {
+  render(<ModelCardView card={card({
+    lifecycleState: 'released', lifecycleLabel: '已发布',
+    usage: { kind: 'admin-preinstalled', label: '管理员预装', trainable: false, reason: null },
+    modelInterface: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
+    trial: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution', prPredictionSupported: true },
+    partitions: [],
+    evaluation: {
+      available: true, reason: null, reportId: 'f'.repeat(64), status: 'qualified',
+      summary: '外部 PR 样本上优于基线', reasons: [],
+      protocol: { name: 'external-pr-commit-evaluation', version: '1' },
+      sample: { repositories: [{ name: 'apache/ant-ivy' }], commitCount: 300, positiveCount: 24, lineCount: 1200 },
+      languages: ['java'],
+      commitMetrics: { averagePrecision: 0.42, rocAuc: 0.78, recall20Loc: 0.31, popt: 0.86 },
+      metricReasons: {},
+      lineMetrics: { available: true, top1: 0.2, top5: 0.5, mrr: 0.33, recall20PercentLines: 0.4, reason: null },
+      latency: { p50Ms: 120, p95Ms: 300, device: 'cpu', reason: null },
+      sampleThresholds: { minCommits: 200, minPositiveCommits: 20, met: true, reasons: [] },
+      approvedBy: 'admin', generatedAt: '2026-12-04T00:00:00Z',
+      createdBy: 'admin', createdAt: '2026-12-04T00:00:00Z',
+    },
+  })}/>)
+  expect(screen.getByText('已发布（released）')).toBeVisible()
+  expect(screen.getByText(/发布合格 · 外部 PR 样本上优于基线/)).toBeVisible()
+  expect(screen.getByText(/AP 0.4200/)).toBeVisible()
+  expect(screen.getByText(/Recall@20%LOC 31.0%/)).toBeVisible()
+  expect(screen.getByText(/p50 120 ms/)).toBeVisible()
+  expect(screen.getByText(/apache\/ant-ivy/)).toBeVisible()
+})
+
+it('shows user research training metrics and explicit missing partitions', () => {
+  render(<ModelCardView card={card({
+    lifecycleState: 'trial', lifecycleLabel: '试用',
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: '该研究模型由账户在自建文本数据上训练' },
+    modelInterface: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
+    trial: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution', prPredictionSupported: true },
+    partitions: [],
+    research: {
+      available: true,
+      datasetVersion: 'repo-data-v1',
+      datasetVersions: ['repo-data-v1'],
+      datasetVersionReason: null,
+      split: 'temporal-70-15-15',
+      metrics: { averagePrecision: { value: 0.35, reason: null }, rocAuc: { value: 0.72, reason: null } },
+      metricsByPartition: {
+        train: { label: '拟合诊断', available: true, metrics: { averagePrecision: { value: 0.8, reason: null } }, reason: null },
+        validation: { label: '模型选择背景', available: false, metrics: null, reason: '验证分区没有正例' },
+        test: { label: '冻结泛化评价', available: true, metrics: { averagePrecision: { value: 0.35, reason: null }, rocAuc: { value: 0.72, reason: null } }, reason: null },
+      },
+      dataScale: { trainRows: 100, testRows: 20, languages: ['java'] },
+      reason: null,
+    },
+  })}/>)
+  expect(screen.getByRole('heading', { name: '训练指标' })).toBeVisible()
+  expect(screen.getByText(/AP 0.3500 · ROC-AUC 0.7200/)).toBeVisible()
+  expect(screen.getByText('repo-data-v1')).toBeVisible()
+  expect(screen.getByText('temporal-70-15-15')).toBeVisible()
+  expect(screen.getByText('验证分区没有正例')).toBeVisible()
+  expect(screen.getByText('账户自训研究包')).toBeVisible()
 })

@@ -1,0 +1,142 @@
+{
+  "format": "jit-commit-analysis-v2",
+  "generatedAt": "2026-12-04T00:00:00Z",
+  "analysisId": "fixture-v2",
+  "contentSha256": "fixture-content-sha",
+  "repository": {
+    "path": "D:/fixture/repository",
+    "baseSha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "headSha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "commitsInRange": 1
+  },
+  "model": {
+    "modelId": "fixture-model",
+    "name": "隔离测试模型",
+    "runId": "fixture-run",
+    "method": "logistic-regression-l2-v1",
+    "featureSchema": "kamei14-git-v2",
+    "modelSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "methodDirectory": [
+    {
+      "method": "occlusion-mean-v1",
+      "name": "遮挡均值基线",
+      "applicableModels": ["logistic-regression"],
+      "unit": "probability",
+      "baseline": "training-partition-mean",
+      "cost": "one replacement prediction per input feature",
+      "costClass": "medium",
+      "deterministic": true,
+      "approximation": null,
+      "limitations": ["不是缺陷结论"]
+    },
+    {
+      "method": "linear-logodds-v1",
+      "name": "逻辑回归 log-odds 分解",
+      "applicableModels": ["logistic-regression"],
+      "unit": "logit",
+      "baseline": "training-partition-mean",
+      "cost": "one pipeline transform and one coefficient product",
+      "costClass": "low",
+      "deterministic": true,
+      "approximation": null,
+      "limitations": ["单位不同不能相加"]
+    }
+  ],
+  "selectedMethods": ["occlusion-mean-v1", "linear-logodds-v1"],
+  "explanationsStatus": "supported",
+  "coverage": {
+    "commitsTotal": 1,
+    "commitsScored": 1,
+    "commitsWithoutChanges": 0,
+    "unparsedHistory": 0,
+    "candidateFiles": 1,
+    "candidates": ["src/app.py"],
+    "candidatesSkipped": []
+  },
+  "commits": [
+    {
+      "commitId": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "epoch": 1767225600,
+      "time": "2026-01-01T00:00:00Z",
+      "subject": "fix: fixture",
+      "authorName": "fixture",
+      "risk": 0.42,
+      "addedLines": 2,
+      "deletedLines": 1,
+      "files": 1,
+      "filePaths": ["src/app.py"],
+      "explanation": {
+        "status": "supported",
+        "method": "occlusion-mean-v1",
+        "unit": "probability",
+        "items": [
+          {"feature": "la", "value": 2, "baseline": 1, "delta": 0.12, "direction": "increases"}
+        ],
+        "summary": "新增行数推高模型分数。",
+        "contributionTotal": null,
+        "baselineSource": "training-partition-mean",
+        "stability": {"status": "stable"},
+        "limitations": ["不是缺陷结论"]
+      },
+      "explanations": [
+        {
+          "status": "supported",
+          "method": "occlusion-mean-v1",
+          "unit": "probability",
+          "items": [
+            {"feature": "la", "value": 2, "baseline": 1, "delta": 0.12, "direction": "increases"}
+          ],
+          "summary": "新增行数推高模型分数。",
+          "contributionTotal": null,
+          "baselineSource": "training-partition-mean",
+          "stability": {"status": "stable"},
+          "limitations": ["不是缺陷结论"]
+        },
+        {
+          "status": "supported",
+          "method": "linear-logodds-v1",
+          "unit": "logit",
+          "items": [
+            {"feature": "la", "value": 2, "baseline": 1, "delta": 0.7, "direction": "increases"}
+          ],
+          "summary": "新增行数推高 log-odds。",
+          "contributionTotal": 0.7,
+          "baselineSource": "training-partition-mean",
+          "stability": {"status": "stable"},
+          "limitations": ["单位不同不能相加"]
+        }
+      ],
+      "lineEvidence": {
+        "status": "not-available",
+        "reason": "本报告未运行可用的行级研究模型",
+        "researchScore": null,
+        "researchScoreLabel": "研究排序分，不是缺陷概率",
+        "contributions": []
+      }
+    }
+  ],
+  "candidates": [
+    {
+      "side": "head",
+      "path": "src/app.py",
+      "line": 3,
+      "ruleId": "py-bare-except",
+      "ruleVersion": "fixture",
+      "message": "裸 except",
+      "evidence": "except:",
+      "evidenceKind": "rule",
+      "lineEvidenceStatus": "rule-only",
+      "researchScore": null,
+      "suggestion": {
+        "title": "指明异常类型",
+        "rationale": "便于保持处理边界清晰",
+        "manualChecks": ["确认调用方是否期望捕获全部异常"]
+      }
+    }
+  ],
+  "limitations": [
+    "提交级预测分数不是缺陷概率。",
+    "不同解释方法、单位和行级研究排序分不求和。"
+  ]
+}

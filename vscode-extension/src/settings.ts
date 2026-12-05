@@ -16,6 +16,9 @@ export interface CheckSettings {
   artifactRoot: string
   riskThreshold: number
   showCandidates: boolean
+  localServiceEnabled: boolean
+  localServiceUrl: string
+  localServiceTimeoutMs: number
 }
 
 export interface ResolvedSettings {
@@ -60,6 +63,12 @@ export function readSettings(folder?: vscode.WorkspaceFolder): CheckSettings {
     artifactRoot: (config.get<string>('artifactRoot', '') ?? '').trim(),
     riskThreshold: Number.isFinite(threshold) ? Math.min(Math.max(threshold, 0), 1) : 0.5,
     showCandidates: config.get<boolean>('showCandidates', true),
+    localServiceEnabled: config.get<boolean>('localServiceEnabled', false),
+    localServiceUrl: (config.get<string>('localServiceUrl', 'http://127.0.0.1:8000') ?? '').trim(),
+    localServiceTimeoutMs: Math.min(
+      Math.max(config.get<number>('localServiceTimeoutMs', 5000), 500),
+      30000,
+    ),
   }
 }
 

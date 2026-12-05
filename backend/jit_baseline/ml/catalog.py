@@ -8,6 +8,9 @@ from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
 
 from .artifacts import (CORE_FILES, SERVICE_FILES, Snapshot, declared_reproducibility,
                         environment, identity, read_json, run_origin, verify_run)
+from .research_evaluation import (LIFECYCLE_LABELS, LIFECYCLE_STATES, canonical_json,
+                                  is_publishable, report_content_sha256, report_summary,
+                                  validate_report)
 from ..catalog_schema import schema_info
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
@@ -617,8 +620,10 @@ class ModelCatalog:
                         encoded({'source': data}), encoded(verification_environment), utc_now()))
             created = db.execute(
                 'INSERT OR IGNORE INTO model_version '
-                '(id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id) VALUES (?,?,?,?,?,?,?)',
-                (model_id, run_id, location_id, 'ready', None, encoded(payload), owner_user_id)).rowcount > 0
+                '(id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id,lifecycle_state) '
+                'VALUES (?,?,?,?,?,?,?,?)',
+                (model_id, run_id, location_id, 'ready', None, encoded(payload), owner_user_id,
+                 'trial')).rowcount > 0
             db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL,payload_json=?,owner_user_id=COALESCE(owner_user_id,?) WHERE id=?",
                        (location_id, encoded(payload), owner_user_id, model_id))
             if created and owner_user_id is None:
@@ -655,7 +660,7 @@ class ModelCatalog:
             with self.store.connection(write=True) as db:
                 db.execute("UPDATE model_version SET state='invalid',error_code=? WHERE id=?", (exc.code, model_id))
             raise
-        return bundle, payload, manifest_sha256, manifest['explanation']
+        return bundle, payload, manifest_sha256, manifest['explanation'], manifest
 
     def register(self, candidate_id, expected_hash, *, channel='local-cli', request_id=None,
                  preferred_model_id=None, owner_user_id=None):
@@ -758,9 +763,13 @@ class ModelCatalog:
                 if owner_user_id is None and snapshot.schema.name in REPOSITORY_SCHEMAS:
                     db.execute('UPDATE model_default SET model_id=? WHERE singleton=1 AND model_id IS NULL',
                                (model_id,))
+                lifecycle_state = db.execute('SELECT lifecycle_state FROM model_version WHERE id=?',
+                                             (model_id,)).fetchone()[0]
                 self._event(db, candidate_id, request_id, channel, 'created' if model is None else 'reused',
                             run_id=run_id, model_id=model_id)
-            return {'created': model is None, 'model': dict(payload, state='ready', **self.policy(model_id))}
+            return {'created': model is None, 'model': dict(
+                payload, state='ready', lifecycleState=lifecycle_state,
+                lifecycleLabel=LIFECYCLE_LABELS[lifecycle_state], **self.policy(model_id))}
         except BaselineError as exc:
             if exc.code != 'STORAGE_UNAVAILABLE':
                 try:
@@ -813,6 +822,8 @@ class ModelCatalog:
             state=row['state'],
             ownerUserId=row['owner_user_id'],
             shared=bool(row['shared']),
+            lifecycleState=row['lifecycle_state'],
+            lifecycleLabel=LIFECYCLE_LABELS[row['lifecycle_state']],
             **self.policy(model_id),
         )
 
@@ -840,7 +851,10 @@ class ModelCatalog:
             raise RequestError(code) from exc
         row = self._row(model_id)
         return snapshot, dict(payload, state='ready', ownerUserId=row['owner_user_id'],
-                              shared=bool(row['shared']), **self.policy(model_id))
+                              shared=bool(row['shared']),
+                              lifecycleState=row['lifecycle_state'],
+                              lifecycleLabel=LIFECYCLE_LABELS[row['lifecycle_state']],
+                              **self.policy(model_id))
 
     def model_directory(self, model_id):
         """Return the verified artifact directory for a registered model."""
@@ -861,12 +875,13 @@ class ModelCatalog:
         """Read-only model details from the verified preferred run location."""
         registered = self.identity(model_id)
         if registered.get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
-            _, _, manifest_hash, explanation = self.load_pr_trial(model_id)
+            _, _, manifest_hash, explanation, _ = self.load_pr_trial(model_id)
             row = self._row(model_id)
             source = json.loads(row['manifest_json'])['manifest']['dataset']
+            evaluation = self.lifecycle(model_id)['evaluation']
             return dict(registered, metrics={}, manifestSha256=manifest_hash, explanation=explanation,
                         artifactKey=row['relative_key'], source=source, split={}, threshold=None,
-                        trainingSeconds=None, metricSet=None)
+                        trainingSeconds=None, metricSet=None, evaluation=evaluation)
         snapshot, payload = self.load_model(model_id)
         summary = snapshot.summary
         manifest = snapshot.manifest
@@ -914,7 +929,10 @@ class ModelCatalog:
         # Verify the actual artifacts before enabling or making a default. Disabling an
         # invalid artifact remains possible; policy never rewrites its historical identity.
         if changes.get('enabled') or changes.get('isDefault'):
-            if self.identity(model_id).get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
+            identity = self.identity(model_id)
+            if changes.get('isDefault') and identity.get('lifecycleState') != 'released':
+                raise RequestError('MODEL_NOT_RELEASED')
+            if identity.get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
                 if changes.get('isDefault'):
                     raise RequestError('INPUT_SCHEMA_MISMATCH')
                 self.load_pr_trial(model_id)
@@ -936,6 +954,10 @@ class ModelCatalog:
                     raise RequestError('MODEL_DISABLED')
                 if row['state'] != 'ready':
                     raise RequestError('MODEL_NOT_READY')
+                lifecycle = db.execute('SELECT lifecycle_state FROM model_version WHERE id=?',
+                                       (model_id,)).fetchone()[0]
+                if lifecycle != 'released':
+                    raise RequestError('MODEL_NOT_RELEASED')
                 db.execute('UPDATE model_default SET model_id=? WHERE singleton=1', (model_id,))
             db.execute('INSERT INTO model_policy VALUES (?,?) ON CONFLICT(model_id) '
                        'DO UPDATE SET enabled=excluded.enabled', (model_id, int(enabled)))
@@ -969,11 +991,218 @@ class ModelCatalog:
             raise RequestError('MODEL_NOT_READY')
         return self.store.set_model_share(model_id, shared, actor)
 
+    # --- 研究模型生命周期与发布评价 ------------------------------------------------
+    @staticmethod
+    def _report_identity(payload):
+        return {
+            'modelId': payload['modelId'],
+            'artifactRunId': payload.get('artifactRunId'),
+            'modelSha256': payload.get('sha256') or payload.get('modelSha256'),
+            'languages': list(payload.get('languages') or []),
+        }
+
+    def lifecycle_state(self, model_id):
+        return self._row(model_id)['lifecycle_state']
+
+    @staticmethod
+    def _decode_report(row):
+        content = row['content_json']
+        if report_content_sha256(content) != row['content_sha256']:
+            raise RequestError('REPORT_INVALID')
+        try:
+            report = json.loads(content)
+        except ValueError as exc:
+            raise RequestError('REPORT_INVALID') from exc
+        if not isinstance(report, dict):
+            raise RequestError('REPORT_INVALID')
+        return report
+
+    def evaluation_reports(self, model_id):
+        """按生成时间倒序列出评价报告摘要；内容哈希不符时明确失败。"""
+        with self.store.connection() as db:
+            return self._report_rows(db, model_id)
+
+    @classmethod
+    def _report_rows(cls, db, model_id):
+        rows = db.execute(
+            'SELECT report_id,content_json,content_sha256,created_by,created_at '
+            'FROM model_evaluation_report WHERE model_id=? ORDER BY created_at DESC, rowid DESC',
+            (model_id,)).fetchall()
+        result = []
+        for row in rows:
+            report = cls._decode_report(row)
+            result.append({**report_summary(report), 'createdBy': row['created_by'],
+                           'createdAt': row['created_at']})
+        return result
+
+    def evaluation_report(self, model_id, report_id):
+        with self.store.connection() as db:
+            row = db.execute(
+                'SELECT report_id,content_json,content_sha256,created_by,created_at '
+                'FROM model_evaluation_report WHERE model_id=? AND report_id=?',
+                (model_id, report_id)).fetchone()
+        if row is None:
+            raise RequestError('REPORT_NOT_FOUND')
+        report = self._decode_report(row)
+        return {**report_summary(report), 'report': report,
+                'createdBy': row['created_by'], 'createdAt': row['created_at']}
+
+    def _store_report(self, db, model_id, report, actor):
+        """Validate and persist one report inside the caller's transaction."""
+        model = self._report_identity(json.loads(
+            db.execute('SELECT payload_json FROM model_version WHERE id=?', (model_id,)).fetchone()[0]))
+        normalized = validate_report(report, model)
+        content = canonical_json(normalized)
+        digest = report_content_sha256(content)
+        existing = db.execute(
+            'SELECT model_id,content_sha256 FROM model_evaluation_report WHERE report_id=?',
+            (normalized['reportId'],)).fetchone()
+        if existing is not None:
+            if existing['model_id'] != model_id or existing['content_sha256'] != digest:
+                raise RequestError('REPORT_INVALID')
+            return normalized, False
+        db.execute(
+            'INSERT INTO model_evaluation_report '
+            '(report_id,model_id,content_json,content_sha256,created_by,created_at) '
+            'VALUES (?,?,?,?,?,?)',
+            (normalized['reportId'], model_id, content, digest, actor, utc_now()))
+        return normalized, True
+
+    def store_evaluation_report(self, model_id, report, actor):
+        with self.store.connection(write=True) as db:
+            row = db.execute('SELECT state,payload_json FROM model_version WHERE id=?',
+                             (model_id,)).fetchone()
+            if row is None:
+                raise RequestError('NOT_FOUND')
+            payload = json.loads(row['payload_json'])
+            if payload.get('featureSchemaVersion') not in PR_TRIAL_SCHEMAS:
+                raise RequestError('MODEL_LIFECYCLE_UNSUPPORTED')
+            normalized, created = self._store_report(db, model_id, report, actor)
+        return {'modelId': model_id, 'created': created,
+                'reportId': normalized['reportId'], 'evaluation': report_summary(normalized)}
+
+    def set_lifecycle(self, model_id, state, actor, *, report=None, report_id=None, reason=None,
+                      override=False):
+        if state not in LIFECYCLE_STATES:
+            raise RequestError('INPUT_INVALID', field='state')
+        if not isinstance(actor, str) or not actor.strip():
+            raise RequestError('INPUT_INVALID', field='actor')
+        if type(override) is not bool:
+            raise RequestError('INPUT_INVALID', field='override')
+        if reason is not None and (not isinstance(reason, str) or not reason.strip()
+                                   or len(reason) > 2000):
+            raise RequestError('INPUT_INVALID', field='reason')
+        if override and (not isinstance(reason, str) or not reason.strip()):
+            raise RequestError('INPUT_INVALID', field='reason')
+        # 发布前实际加载产物，避免用失效或身份不符的模型生成发布状态。
+        if state == 'released' and self.lifecycle_state(model_id) != 'released':
+            self.load_pr_trial(model_id)
+        with self.store.connection(write=True) as db:
+            row = db.execute('SELECT state,payload_json,lifecycle_state FROM model_version WHERE id=?',
+                             (model_id,)).fetchone()
+            if row is None:
+                raise RequestError('NOT_FOUND')
+            payload = json.loads(row['payload_json'])
+            if payload.get('featureSchemaVersion') not in PR_TRIAL_SCHEMAS:
+                raise RequestError('MODEL_LIFECYCLE_UNSUPPORTED')
+            current = row['lifecycle_state']
+            if current == state:
+                reports = self._report_rows(db, model_id)
+                return {'modelId': model_id, 'changed': False, 'fromState': current,
+                        'toState': state, 'lifecycleState': state,
+                        'lifecycleLabel': LIFECYCLE_LABELS[state], 'overridden': False,
+                        'evaluation': reports[0] if reports else
+                        {'available': False, 'reason': '未评估'}}
+            default_id = db.execute('SELECT model_id FROM model_default WHERE singleton=1').fetchone()[0]
+            if state != 'released' and default_id == model_id:
+                raise RequestError('DEFAULT_MODEL_REQUIRED')
+            linked = None
+            overridden = False
+            if state == 'released':
+                if row['state'] != 'ready':
+                    raise RequestError('MODEL_NOT_READY')
+                if report is None and report_id is None:
+                    raise RequestError('REPORT_REQUIRED')
+                if report is not None:
+                    linked, _ = self._store_report(db, model_id, report, actor)
+                else:
+                    stored = db.execute(
+                        'SELECT report_id,content_json,content_sha256 FROM model_evaluation_report '
+                        'WHERE model_id=? AND report_id=?', (model_id, report_id)).fetchone()
+                    if stored is None:
+                        raise RequestError('REPORT_NOT_FOUND')
+                    linked = validate_report(self._decode_report(stored),
+                                             self._report_identity(payload))
+                if not is_publishable(linked):
+                    if not override:
+                        raise RequestError('RELEASE_UNQUALIFIED')
+                    overridden = True
+                report_id = linked['reportId']
+            elif report is not None:
+                linked, _ = self._store_report(db, model_id, report, actor)
+                report_id = linked['reportId']
+            elif report_id is not None:
+                stored = db.execute(
+                    'SELECT report_id,content_json,content_sha256 FROM model_evaluation_report '
+                    'WHERE model_id=? AND report_id=?', (model_id, report_id)).fetchone()
+                if stored is None:
+                    raise RequestError('REPORT_NOT_FOUND')
+                linked = validate_report(self._decode_report(stored),
+                                         self._report_identity(payload))
+            created_at = utc_now()
+            event_id = str(uuid4())
+            event_reason = reason.strip() if reason else None
+            if overridden:
+                event_reason = f'人工发布（未达门槛）：{event_reason}'
+            db.execute(
+                'INSERT INTO model_lifecycle_event '
+                '(id,model_id,from_state,to_state,actor,report_id,reason,created_at) '
+                'VALUES (?,?,?,?,?,?,?,?)',
+                (event_id, model_id, current, state, actor.strip(), report_id,
+                 event_reason, created_at))
+            db.execute('UPDATE model_version SET lifecycle_state=? WHERE id=?', (state, model_id))
+        return {'modelId': model_id, 'changed': True, 'fromState': current, 'toState': state,
+                'lifecycleState': state, 'lifecycleLabel': LIFECYCLE_LABELS[state],
+                'reportId': report_id, 'overridden': overridden,
+                'evaluation': report_summary(linked) if linked else None,
+                'event': {'eventId': event_id, 'fromState': current, 'toState': state,
+                          'actor': actor.strip(), 'reportId': report_id,
+                          'reason': event_reason, 'createdAt': created_at}}
+
+    def lifecycle(self, model_id):
+        row = self._row(model_id)
+        with self.store.connection() as db:
+            reports = self._report_rows(db, model_id)
+            events = db.execute(
+                'SELECT id,from_state,to_state,actor,report_id,reason,created_at '
+                'FROM model_lifecycle_event WHERE model_id=? ORDER BY rowid DESC',
+                (model_id,)).fetchall()
+            released = db.execute(
+                "SELECT report_id FROM model_lifecycle_event WHERE model_id=? AND to_state='released' "
+                'AND report_id IS NOT NULL ORDER BY rowid DESC LIMIT 1', (model_id,)).fetchone()
+        if reports and row['lifecycle_state'] == 'released' and released is not None:
+            evaluation = next((report for report in reports
+                               if report.get('reportId') == released['report_id']), reports[0])
+        else:
+            evaluation = reports[0] if reports else {'available': False, 'reason': '未评估'}
+        return {
+            'modelId': model_id,
+            'state': row['state'],
+            'lifecycleState': row['lifecycle_state'],
+            'lifecycleLabel': LIFECYCLE_LABELS[row['lifecycle_state']],
+            'evaluation': evaluation,
+            'reports': reports,
+            'events': [{'eventId': event['id'], 'fromState': event['from_state'],
+                        'toState': event['to_state'], 'actor': event['actor'],
+                        'reportId': event['report_id'], 'reason': event['reason'],
+                        'createdAt': event['created_at']} for event in events],
+        }
+
     def registered_models(self, state=None):
         """Read the saved verification state, current policy and sharing in one snapshot."""
         with self.store.connection() as db:
             rows = db.execute(
-                'SELECT m.payload_json,m.state,m.error_code,m.owner_user_id,'
+                'SELECT m.payload_json,m.state,m.error_code,m.owner_user_id,m.lifecycle_state,'
                 'COALESCE(p.enabled,1) AS enabled,d.model_id=m.id AS is_default,'
                 's.model_id IS NOT NULL AS shared '
                 'FROM model_version m LEFT JOIN model_policy p ON p.model_id=m.id '
@@ -985,7 +1214,8 @@ class ModelCatalog:
         for row in rows:
             model = dict(json.loads(row['payload_json']), state=row['state'], ownerUserId=row['owner_user_id'],
                          enabled=bool(row['enabled']), isDefault=bool(row['is_default']),
-                         shared=bool(row['shared']))
+                         shared=bool(row['shared']), lifecycleState=row['lifecycle_state'],
+                         lifecycleLabel=LIFECYCLE_LABELS[row['lifecycle_state']])
             if row['state'] == 'invalid':
                 model['error'] = {'code': row['error_code'], 'message': MESSAGES.get(row['error_code'], '运行不可用')}
             models.append(model)
@@ -1020,6 +1250,12 @@ class ModelCatalog:
         with self.store.connection() as db:
             default_id = db.execute('SELECT model_id FROM model_default WHERE singleton=1').fetchone()[0]
             disabled = {row[0] for row in db.execute('SELECT model_id FROM model_policy WHERE enabled=0')}
+            lifecycle = {row[0]: row[1] for row in db.execute(
+                'SELECT id,lifecycle_state FROM model_version')}
         for payload in result:
-            payload.update(enabled=payload['modelId'] not in disabled, isDefault=payload['modelId'] == default_id)
+            state = lifecycle.get(payload['modelId'], 'released')
+            payload.update(enabled=payload['modelId'] not in disabled,
+                           isDefault=payload['modelId'] == default_id,
+                           lifecycleState=state,
+                           lifecycleLabel=LIFECYCLE_LABELS[state])
         return result

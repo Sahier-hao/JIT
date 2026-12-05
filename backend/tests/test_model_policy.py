@@ -252,8 +252,10 @@ def test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default(p
         # 先移除当前版本新增结构，再重建真实 v7 结构。
         for table in ('training_experiment_task', 'training_experiment',
                       'user_session', 'dataset_owner', 'dataset_share', 'model_share',
+                      'model_lifecycle_event', 'model_evaluation_report',
                       'model_package_import_item',
                       'model_package_import',
+                          'user_prediction_explanation', 'explanation_narrative',
                           'user_prediction_record', 'user_prediction_batch',
                       'pr_batch_item', 'pr_batch', 'training_task', 'pr_auto_attempt',
                       'pr_auto_intent', 'project_event', 'pr_list_page', 'pr_cache', 'pr_watch',
@@ -263,6 +265,8 @@ def test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default(p
         db.execute('DROP INDEX repository_sync_source')
         db.execute('DROP INDEX repository_sync_pr_source')
         db.execute('DROP INDEX model_version_owner')
+        db.execute('DROP INDEX model_lifecycle')
+        db.execute('ALTER TABLE model_version DROP COLUMN lifecycle_state')
         db.execute('ALTER TABLE model_version DROP COLUMN owner_user_id')
         db.execute('DROP TABLE user_account')
         for column in ('source_kind', 'source_snapshot_id', 'origin', 'feature_schema_version',

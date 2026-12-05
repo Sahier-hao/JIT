@@ -946,6 +946,63 @@ export type ModelSharing = {
     shared: boolean;
 };
 
+export type ModelLifecycleUpdate = {
+    state: 'trial' | 'candidate' | 'released';
+    report?: {
+        [key: string]: unknown;
+    };
+    reportId?: Hash;
+    reason?: string | null;
+};
+
+export type ModelLifecycle = {
+    modelId: Uuid;
+    state: 'ready' | 'invalid';
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
+    evaluation: {
+        [key: string]: unknown;
+    };
+    reports: Array<{
+        [key: string]: unknown;
+    }>;
+    events: Array<{
+        [key: string]: unknown;
+    }>;
+};
+
+export type ModelEvaluationReportUpload = {
+    report: {
+        [key: string]: unknown;
+    };
+};
+
+export type ModelLifecycleChange = {
+    modelId: Uuid;
+    changed: boolean;
+    fromState: 'trial' | 'candidate' | 'released';
+    toState: 'trial' | 'candidate' | 'released';
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
+    reportId?: string | null;
+    overridden: boolean;
+    evaluation?: {
+        [key: string]: unknown;
+    } | null;
+    event?: {
+        [key: string]: unknown;
+    } | null;
+};
+
+export type ModelEvaluationReportStored = {
+    modelId: Uuid;
+    created: boolean;
+    reportId: Hash;
+    evaluation: {
+        [key: string]: unknown;
+    };
+};
+
 export type ModelChoiceList = {
     models: Array<{
         modelId: Uuid;
@@ -957,6 +1014,9 @@ export type ModelChoiceList = {
         isDefault: boolean;
         repositoryPredictionSupported: boolean;
         prPredictionSupported?: boolean;
+        lifecycleState: 'trial' | 'candidate' | 'released';
+        lifecycleLabel: string;
+        research: boolean;
         mine: boolean;
         shared: boolean;
         usage: ModelUsage;
@@ -2053,6 +2113,8 @@ export type ModelInfo = {
     } | null;
     ownerUserId?: string | null;
     shared?: boolean;
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
     error?: {
         code: GlobalErrorCode;
         message: string;
@@ -2082,6 +2144,14 @@ export type ModelCard = {
     source?: {
         [key: string]: unknown;
     };
+    lifecycleState?: string | null;
+    lifecycleLabel?: string | null;
+    evaluation?: {
+        [key: string]: unknown;
+    };
+    research?: {
+        [key: string]: unknown;
+    } | null;
     partitions?: {
         [key: string]: unknown;
     };
@@ -2179,6 +2249,8 @@ export type ModelDetail = {
         code: GlobalErrorCode;
         message: string;
     };
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
     artifactKey: string;
     metrics: {
         [key: string]: unknown;
@@ -2190,6 +2262,9 @@ export type ModelDetail = {
         [key: string]: unknown;
     };
     source: {
+        [key: string]: unknown;
+    };
+    evaluation?: {
         [key: string]: unknown;
     };
     card: ModelCard;
@@ -2486,7 +2561,7 @@ export type RepositoryExplanation = {
     explanationStatus: 'not-generated' | 'supported' | 'not-supported';
     explanation: Array<RepositoryExplanationItem>;
     explanationMethod: string | null;
-    explanationUnit: 'probability' | 'logit';
+    explanationUnit: 'probability' | 'logit' | 'local-weight' | 'gradient';
     explanationSummary: string | null;
     /**
      * 由已保存贡献项生成的模板化中文摘要；旧解释可缺省。
@@ -2501,7 +2576,32 @@ export type RepositoryExplanation = {
      * 仅可相加的线性分解提供总贡献；遮挡法为 null。
      */
     contributionTotal: number | null;
-    baselineSource: 'zero' | 'mixed' | 'model-dataset-mean' | 'training-partition-mean';
+    /**
+     * 当前记录的模型输出；单位随方法定义。
+     */
+    currentOutput: number | null;
+    /**
+     * 该方法基线对应的模型输出。
+     */
+    baselineOutput: number | null;
+    completeness: {
+        error: number;
+        tolerance: number;
+        steps?: number;
+        outputSpace?: string;
+        additive?: boolean;
+        passed?: boolean;
+    } | null;
+    approximation: {
+        kind?: string;
+        seed?: number;
+        backgroundSamples?: number;
+        numSamples?: number;
+        numFeatures?: number;
+        localScore?: number;
+        steps?: number;
+    } | null;
+    baselineSource: 'zero' | 'mixed' | 'model-dataset-mean' | 'training-partition-mean' | 'training-partition-background' | 'model-tree-path-dependent';
     baselineDatasetVersion: string | null;
     baselineHash?: string | null;
     trainingPartitionSize?: number;
@@ -2547,10 +2647,18 @@ export type ExplanationMethod = {
     method: string;
     name: string;
     applicableModels: Array<string>;
-    unit: 'probability' | 'logit';
-    baseline: 'training-partition-mean';
+    unit: 'probability' | 'logit' | 'local-weight' | 'gradient';
+    baseline: 'training-partition-mean' | 'training-partition-background' | 'model-tree-path-dependent';
     cost: string;
+    costClass: 'low' | 'medium' | 'high';
     deterministic: boolean;
+    approximation: {
+        kind?: string;
+        seed?: number;
+        backgroundSamples?: number;
+        numSamples?: number;
+        steps?: number;
+    } | null;
     limitations: Array<string>;
 };
 
@@ -3253,11 +3361,119 @@ export type UserPredictionExplanationItem = {
     direction: 'increases' | 'decreases';
 };
 
+/**
+ * 旧版或记录摘要解释；兼容字段保持原语义。
+ */
 export type UserPredictionExplanation = {
     status: 'supported' | 'not-supported';
     method: string | null;
+    unit: 'probability' | 'logit' | 'local-weight' | 'gradient';
     items: Array<UserPredictionExplanationItem>;
     summary: string;
+    contributionTotal: number | null;
+};
+
+export type UserPredictionMethodExplanation = {
+    format: 'prediction-explanation-v1';
+    batchId: Uuid;
+    predictionId: Uuid;
+    recordId: string;
+    risk: number;
+    modelId: string;
+    runId: string | null;
+    featureSchemaVersion: string | null;
+    modelSha256: string | null;
+    status: 'supported' | 'not-supported';
+    method: string | null;
+    unit: 'probability' | 'logit' | 'local-weight' | 'gradient';
+    items: Array<UserPredictionExplanationItem>;
+    summary: string | null;
+    featureSummary: string | null;
+    contributionTotal: number | null;
+    currentOutput: number | null;
+    baselineOutput: number | null;
+    baselineSource: string | null;
+    baselineHash: string | null;
+    missingBaselineFeatures: Array<string>;
+    trainingPartitionSize: number;
+    completeness: {
+        [key: string]: unknown;
+    } | null;
+    approximation: {
+        [key: string]: unknown;
+    } | null;
+    stability: {
+        status: 'stable' | 'unstable';
+        rounds: number;
+        topFeatures: Array<Array<string>>;
+        baseOrder: Array<string>;
+        unit?: 'probability' | 'logit' | 'local-weight' | 'gradient';
+    } | null;
+    generatedAt: string;
+    reasonCode: string | null;
+    reason: string | null;
+    limitations: Array<string>;
+};
+
+export type UserPredictionExplanationMethod = {
+    method: string;
+    name: string;
+    unit: 'probability' | 'logit' | 'local-weight' | 'gradient';
+    baseline: string;
+    cost: string;
+    costClass: 'low' | 'medium' | 'high';
+    deterministic: boolean;
+    limitations: Array<string>;
+};
+
+export type UserPredictionExplanationMethods = {
+    batchId: Uuid;
+    predictionId: Uuid;
+    recordId: string;
+    risk: number;
+    modelId: string;
+    runId: string | null;
+    featureSchemaVersion: string | null;
+    defaultMethod: string;
+    modelAvailable: boolean;
+    reasonCode: string | null;
+    modelSha256?: string | null;
+    methods: Array<UserPredictionExplanationMethod>;
+    savedMethods: Array<{
+        method: string;
+        status: 'supported' | 'not-supported';
+        generatedAt: string | null;
+    }>;
+};
+
+export type UserPredictionExplanationList = {
+    batchId: Uuid;
+    predictionId: Uuid;
+    recordId: string;
+    explanations: Array<UserPredictionMethodExplanation>;
+};
+
+export type ExplanationNarrative = {
+    repositoryId?: Uuid;
+    viewSyncId?: Uuid;
+    commitId?: string;
+    batchId?: Uuid;
+    predictionId?: Uuid;
+    enabled?: boolean;
+    format: 'explanation-narrative-v1';
+    provider: string | null;
+    model: string | null;
+    promptVersion: string;
+    fallback: boolean;
+    reasonCode: string | null;
+    reason: string | null;
+    sentences: Array<{
+        text: string;
+        evidenceIds: Array<string>;
+    }>;
+    inputSha256: string;
+    outputSha256: string;
+    createdAt: string;
 };
 
 export type UserPredictionRecord = {
@@ -3274,6 +3490,7 @@ export type UserPredictionRecord = {
         [key: string]: number;
     };
     explanation: UserPredictionExplanation | null;
+    explanations: Array<UserPredictionMethodExplanation>;
 };
 
 export type UserPredictionBatch = {
@@ -3464,6 +3681,27 @@ export type ProjectPrPage = number;
 export type TrainingThresholdEvaluationRequest = TrainingThresholdSelection & {
     taskIds: Array<string>;
 };
+
+export type ListResearchLineModelsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/research/line-models';
+};
+
+export type ListResearchLineModelsResponses = {
+    /**
+     * 行级研究模型及可用状态。
+     */
+    200: {
+        schema: 'line-model-catalog-v1';
+        models: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+};
+
+export type ListResearchLineModelsResponse = ListResearchLineModelsResponses[keyof ListResearchLineModelsResponses];
 
 export type GetMultilanguageCapabilitiesData = {
     body?: never;
@@ -7155,6 +7393,46 @@ export type ListRepositoryExplanationMethodsResponses = {
 
 export type ListRepositoryExplanationMethodsResponse = ListRepositoryExplanationMethodsResponses[keyof ListRepositoryExplanationMethodsResponses];
 
+export type GenerateRepositoryExplanationNarrativeData = {
+    body: {
+        enabled: boolean;
+    };
+    path: {
+        repositoryId: Uuid;
+        commitId: string;
+    };
+    query: {
+        viewSyncId: string;
+    };
+    url: '/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative';
+};
+
+export type GenerateRepositoryExplanationNarrativeErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GenerateRepositoryExplanationNarrativeError = GenerateRepositoryExplanationNarrativeErrors[keyof GenerateRepositoryExplanationNarrativeErrors];
+
+export type GenerateRepositoryExplanationNarrativeResponses = {
+    /**
+     * 辅助叙述或模板回退。
+     */
+    200: ExplanationNarrative;
+};
+
+export type GenerateRepositoryExplanationNarrativeResponse = GenerateRepositoryExplanationNarrativeResponses[keyof GenerateRepositoryExplanationNarrativeResponses];
+
 export type CompareSavedRepositoryAnalysesData = {
     body?: never;
     path: {
@@ -7397,6 +7675,139 @@ export type AdminLogoutResponses = {
 };
 
 export type AdminLogoutResponse = AdminLogoutResponses[keyof AdminLogoutResponses];
+
+export type GetModelLifecycleData = {
+    body?: never;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/lifecycle';
+};
+
+export type GetModelLifecycleErrors = {
+    /**
+     * 管理员会话缺失或过期
+     */
+    401: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 该模型不是研究模型
+     */
+    422: unknown;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetModelLifecycleError = GetModelLifecycleErrors[keyof GetModelLifecycleErrors];
+
+export type GetModelLifecycleResponses = {
+    /**
+     * 生命周期、评价与审计
+     */
+    200: ModelLifecycle;
+};
+
+export type GetModelLifecycleResponse = GetModelLifecycleResponses[keyof GetModelLifecycleResponses];
+
+export type UpdateModelLifecycleData = {
+    body: ModelLifecycleUpdate;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/lifecycle';
+};
+
+export type UpdateModelLifecycleErrors = {
+    /**
+     * 管理员会话缺失或过期
+     */
+    401: unknown;
+    /**
+     * 跨来源写入被拒绝
+     */
+    403: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * REPORT_REQUIRED、RELEASE_UNQUALIFIED 或默认模型回退冲突
+     */
+    409: unknown;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UpdateModelLifecycleError = UpdateModelLifecycleErrors[keyof UpdateModelLifecycleErrors];
+
+export type UpdateModelLifecycleResponses = {
+    /**
+     * 已保存的生命周期变更
+     */
+    200: ModelLifecycleChange;
+};
+
+export type UpdateModelLifecycleResponse = UpdateModelLifecycleResponses[keyof UpdateModelLifecycleResponses];
+
+export type UploadModelEvaluationReportData = {
+    body: ModelEvaluationReportUpload;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/evaluation-reports';
+};
+
+export type UploadModelEvaluationReportErrors = {
+    /**
+     * 管理员会话缺失或过期
+     */
+    401: unknown;
+    /**
+     * 跨来源写入被拒绝
+     */
+    403: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * REPORT_INVALID 或该模型不是研究模型
+     */
+    422: unknown;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UploadModelEvaluationReportError = UploadModelEvaluationReportErrors[keyof UploadModelEvaluationReportErrors];
+
+export type UploadModelEvaluationReportResponses = {
+    /**
+     * 同一报告已存在，复用身份
+     */
+    200: ModelEvaluationReportStored;
+    /**
+     * 新报告已保存
+     */
+    201: ModelEvaluationReportStored;
+};
+
+export type UploadModelEvaluationReportResponse = UploadModelEvaluationReportResponses[keyof UploadModelEvaluationReportResponses];
 
 export type UpdateModelPolicyData = {
     body: ModelPolicyUpdate;
@@ -7688,6 +8099,37 @@ export type ListUserPredictionSplitsResponses = {
 
 export type ListUserPredictionSplitsResponse = ListUserPredictionSplitsResponses[keyof ListUserPredictionSplitsResponses];
 
+export type ListSavedPullRequestSnapshotsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+    };
+    url: '/api/v1/user/pr-snapshots';
+};
+
+export type ListSavedPullRequestSnapshotsErrors = {
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type ListSavedPullRequestSnapshotsError = ListSavedPullRequestSnapshotsErrors[keyof ListSavedPullRequestSnapshotsErrors];
+
+export type ListSavedPullRequestSnapshotsResponses = {
+    /**
+     * 只读 PR 列表，不包含写操作。
+     */
+    200: {
+        pullRequests: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+};
+
+export type ListSavedPullRequestSnapshotsResponse = ListSavedPullRequestSnapshotsResponses[keyof ListSavedPullRequestSnapshotsResponses];
+
 export type ListUserPredictionBatchesData = {
     body?: never;
     path?: never;
@@ -7870,6 +8312,142 @@ export type GetUserPredictionBatchResponses = {
 };
 
 export type GetUserPredictionBatchResponse = GetUserPredictionBatchResponses[keyof GetUserPredictionBatchResponses];
+
+export type ListUserPredictionExplanationMethodsData = {
+    body?: never;
+    path: {
+        batchId: Uuid;
+        predictionId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods';
+};
+
+export type ListUserPredictionExplanationMethodsErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type ListUserPredictionExplanationMethodsError = ListUserPredictionExplanationMethodsErrors[keyof ListUserPredictionExplanationMethodsErrors];
+
+export type ListUserPredictionExplanationMethodsResponses = {
+    /**
+     * 实际适用方法与已保存方法。
+     */
+    200: UserPredictionExplanationMethods;
+};
+
+export type ListUserPredictionExplanationMethodsResponse = ListUserPredictionExplanationMethodsResponses[keyof ListUserPredictionExplanationMethodsResponses];
+
+export type ListUserPredictionExplanationsData = {
+    body?: never;
+    path: {
+        batchId: Uuid;
+        predictionId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations';
+};
+
+export type ListUserPredictionExplanationsErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type ListUserPredictionExplanationsError = ListUserPredictionExplanationsErrors[keyof ListUserPredictionExplanationsErrors];
+
+export type ListUserPredictionExplanationsResponses = {
+    /**
+     * 独立保存的解释列表。
+     */
+    200: UserPredictionExplanationList;
+};
+
+export type ListUserPredictionExplanationsResponse = ListUserPredictionExplanationsResponses[keyof ListUserPredictionExplanationsResponses];
+
+export type GenerateUserPredictionExplanationData = {
+    body?: never;
+    path: {
+        batchId: Uuid;
+        predictionId: Uuid;
+    };
+    query?: {
+        method?: string;
+    };
+    url: '/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation';
+};
+
+export type GenerateUserPredictionExplanationErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GenerateUserPredictionExplanationError = GenerateUserPredictionExplanationErrors[keyof GenerateUserPredictionExplanationErrors];
+
+export type GenerateUserPredictionExplanationResponses = {
+    /**
+     * 已保存解释或可重试的不可用原因。
+     */
+    200: UserPredictionMethodExplanation;
+};
+
+export type GenerateUserPredictionExplanationResponse = GenerateUserPredictionExplanationResponses[keyof GenerateUserPredictionExplanationResponses];
+
+export type GenerateUserPredictionExplanationNarrativeData = {
+    body: {
+        enabled: boolean;
+    };
+    path: {
+        batchId: Uuid;
+        predictionId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative';
+};
+
+export type GenerateUserPredictionExplanationNarrativeErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type GenerateUserPredictionExplanationNarrativeError = GenerateUserPredictionExplanationNarrativeErrors[keyof GenerateUserPredictionExplanationNarrativeErrors];
+
+export type GenerateUserPredictionExplanationNarrativeResponses = {
+    /**
+     * 辅助叙述或模板回退。
+     */
+    200: ExplanationNarrative;
+};
+
+export type GenerateUserPredictionExplanationNarrativeResponse = GenerateUserPredictionExplanationNarrativeResponses[keyof GenerateUserPredictionExplanationNarrativeResponses];
 
 export type GetUserPredictionEvaluationData = {
     body?: never;

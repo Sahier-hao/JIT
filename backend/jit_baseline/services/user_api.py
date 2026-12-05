@@ -761,8 +761,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.get('/api/v1/user/models')
     def user_models(request: Request):
-        from ..ml.catalog import analysis_compatibility
+        from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
         from ..ml.model_usage import describe_usage
+        from ..ml.research_evaluation import LIFECYCLE_LABELS
 
         username = _user(request)
         # 列表读取已保存的校验状态；模型详情或实际使用会重新加载并校验产物。
@@ -772,12 +773,16 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                   if model.get('shared') and model.get('ownerUserId') != username
                   and model.get('state') == 'ready' and model.get('enabled')]
         def view(model, *, owned):
+            lifecycle = model.get('lifecycleState', 'released')
             return {
                 'modelId': model['modelId'], 'name': model['name'], 'method': model['method'],
                 'featureSchemaVersion': model['featureSchemaVersion'], 'state': model['state'],
                 'enabled': model['enabled'], 'parameters': model.get('parameters'),
                 'datasetVersion': model.get('artifactDatasetVersion'),
                 'mine': owned, 'shared': bool(model.get('shared')),
+                'lifecycleState': lifecycle,
+                'lifecycleLabel': LIFECYCLE_LABELS.get(lifecycle, '已发布'),
+                'research': model['featureSchemaVersion'] in PR_TRIAL_SCHEMAS,
                 **analysis_compatibility(model),
                 **describe_usage(model),
             }
@@ -797,6 +802,15 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         elif schema:
             resolve(schema)
         return predictions.models(username, schema)
+
+    @app.get('/api/v1/user/pr-snapshots')
+    def user_pr_snapshots(request: Request, limit: int = 50):
+        _user(request)
+        if sync_service is None:
+            raise BaselineError('NOT_FOUND', '本地 PR 审查服务不可用')
+        from .pr_review import PullRequestReview
+
+        return PullRequestReview(sync_service).latest_snapshots(limit)
 
     @app.get('/api/v1/user/prediction-samples')
     def user_prediction_samples(request: Request, datasetVersion: str, limit: int = 20,
@@ -947,6 +961,82 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             result['model']['modelId'], result['model']['runId'], result['batchId'],
         )
         return result
+
+    @app.get(
+        '/api/v1/user/prediction-batches/{batch_id}/records/'
+        '{prediction_id}/explanation-methods'
+    )
+    def user_prediction_explanation_methods(
+        batch_id: str,
+        prediction_id: str,
+        request: Request,
+    ):
+        result = predictions.explanation_methods(
+            _user(request), batch_id, prediction_id,
+        )
+        request.state.business_ids = (
+            result['modelId'], result.get('runId'), batch_id,
+        )
+        return result
+
+    @app.get(
+        '/api/v1/user/prediction-batches/{batch_id}/records/'
+        '{prediction_id}/explanations'
+    )
+    def user_prediction_explanations(
+        batch_id: str,
+        prediction_id: str,
+        request: Request,
+    ):
+        return predictions.prediction_explanations(
+            _user(request), batch_id, prediction_id,
+        )
+
+    @app.post(
+        '/api/v1/user/prediction-batches/{batch_id}/records/'
+        '{prediction_id}/explanation'
+    )
+    async def user_generate_prediction_explanation(
+        batch_id: str,
+        prediction_id: str,
+        request: Request,
+        method: str | None = None,
+    ):
+        result = await run_in_threadpool(
+            predictions.generate_explanation,
+            _user(request),
+            batch_id,
+            prediction_id,
+            method,
+        )
+        request.state.business_ids = (
+            result['modelId'], result.get('runId'), batch_id,
+        )
+        return result
+
+    @app.post(
+        '/api/v1/user/prediction-batches/{batch_id}/records/'
+        '{prediction_id}/explanations/narrative'
+    )
+    async def user_prediction_explanation_narrative(
+        batch_id: str,
+        prediction_id: str,
+        request: Request,
+    ):
+        payload = await read_object(request)
+        if (
+            set(payload) - {'enabled'}
+            or 'enabled' not in payload
+            or not isinstance(payload['enabled'], bool)
+        ):
+            raise BaselineError('INPUT_INVALID', '叙述请求字段无效')
+        return await run_in_threadpool(
+            predictions.narrate_explanations,
+            _user(request),
+            batch_id,
+            prediction_id,
+            payload.get('enabled', False),
+        )
 
     @app.get('/api/v1/user/prediction-batches/{batch_id}/evaluation')
     def user_prediction_evaluation(batch_id: str, request: Request):

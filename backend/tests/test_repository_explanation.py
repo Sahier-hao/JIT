@@ -81,11 +81,13 @@ def test_method_catalog_and_independent_generation_preserve_each_saved_explanati
     assert methods['modelAvailable'] is True
     assert [item['method'] for item in methods['methods']] == [
         'occlusion-mean-v1',
+        'lime-tabular-v1',
         'linear-logodds-v1',
     ]
     assert methods['methods'][0]['unit'] == 'probability'
-    assert methods['methods'][1]['unit'] == 'logit'
-    assert methods['methods'][1]['applicableModels'] == ['logistic-regression']
+    assert methods['methods'][1]['unit'] == 'local-weight'
+    assert methods['methods'][2]['unit'] == 'logit'
+    assert methods['methods'][2]['applicableModels'] == ['logistic-regression']
     assert methods['savedMethods'] == []
 
     probability = c['client'].post(c['path'], params=c['params']).json()
@@ -192,7 +194,22 @@ def test_method_catalog_excludes_linear_for_a_decision_tree_model(context):
         root + '/explanation-methods',
         params=c['params'],
     ).json()
-    assert [item['method'] for item in methods['methods']] == ['occlusion-mean-v1']
+    assert [item['method'] for item in methods['methods']] == [
+        'occlusion-mean-v1',
+        'lime-tabular-v1',
+        'tree-shap-v1',
+    ]
+    tree_explanation = c['client'].post(
+        c['path'],
+        params={**c['params'], 'method': 'tree-shap-v1'},
+    ).json()
+    assert tree_explanation['explanationStatus'] == 'supported', json.dumps(
+        tree_explanation, ensure_ascii=False,
+    )
+    assert tree_explanation['explanationUnit'] == 'probability'
+    assert tree_explanation['baselineOutput'] + tree_explanation['contributionTotal'] == pytest.approx(
+        tree_explanation['currentOutput'], abs=1e-6,
+    )
     response = c['client'].post(
         c['path'],
         params={**c['params'], 'method': 'linear-logodds-v1'},
@@ -200,7 +217,10 @@ def test_method_catalog_excludes_linear_for_a_decision_tree_model(context):
     assert response.status_code == 422
     assert response.json()['error']['code'] == 'EXPLANATION_METHOD_UNSUPPORTED'
     with c['storage'].connection() as db:
-        assert db.execute('SELECT count(*) FROM repository_explanation').fetchone()[0] == 0
+        rows = db.execute(
+            'SELECT method FROM repository_explanation ORDER BY method',
+        ).fetchall()
+        assert [row[0] for row in rows] == ['tree-shap-v1']
 
 
 # [AI生成]
@@ -351,7 +371,7 @@ def test_explanation_error_is_saved_without_modifying_original_score(context, mo
     c = context
     def fail(*_args, **_kwargs):
         raise RuntimeError('private diagnostic must not reach response')
-    monkeypatch.setattr(attribution, 'explain', fail)
+    monkeypatch.setattr(attribution, 'explain_batch', fail)
     body = c['client'].post(c['path'], params=c['params']).json()
     assert body['explanationStatus'] == 'not-supported'
     assert body['reasonCode'] == 'EXPLANATION_FAILED'
@@ -454,3 +474,75 @@ def test_feature_summary_uses_only_supplied_saved_items_and_reuses_chinese_names
     ], "logit", {"status": "unstable"})
     assert unstable == "相对保存的基线，新增行数推高 log-odds。特征排序不稳定，不作为确定主因。"
     assert explanations.feature_summary([], "probability") is None
+
+
+# [AI生成]
+def test_generation_uses_bounded_batch_inference_and_keeps_saved_contract(context, monkeypatch):
+    from jit_baseline.services import repository_explanation as module
+
+    original = module.predict_risks
+    calls = []
+
+    def counting(model, records, schema=None):
+        calls.append(len(records))
+        return original(model, records, schema)
+
+    monkeypatch.setattr(module, 'predict_risks', counting)
+    body = context['client'].post(context['path'], params=context['params']).json()
+    assert body['explanationStatus'] == 'supported'
+    # 六字段模型：遮挡批量 7 行 + 稳定性批量 28 行，各一次前向。
+    assert calls == [7, 28]
+    assert body['risk'] == context['risk']
+    assert body['explanationMethod'] == 'occlusion-mean-v1'
+    assert body['explanationUnit'] == 'probability'
+
+
+# [AI生成]
+def test_batch_interface_failure_falls_back_to_sequential_inference(context, monkeypatch):
+    from jit_baseline import attribution
+
+    def unavailable(*_args, **_kwargs):
+        raise attribution.BatchInferenceUnavailable('interface does not accept batches')
+
+    monkeypatch.setattr(attribution, 'explain_batch', unavailable)
+    body = context['client'].post(context['path'], params=context['params']).json()
+    assert body['explanationStatus'] == 'supported'
+    assert body['risk'] == context['risk']
+    assert any('逐特征推理' in note for note in body['limitations'])
+    assert body['stability']['rounds'] >= 1
+
+
+# [AI生成]
+def test_invalid_batch_output_is_a_failure_not_a_silent_fallback(context, monkeypatch):
+    from jit_baseline import attribution
+
+    def invalid(*_args, **_kwargs):
+        raise ValueError('batch shape or numeric output invalid')
+
+    monkeypatch.setattr(attribution, 'explain_batch', invalid)
+    body = context['client'].post(context['path'], params=context['params']).json()
+    assert body['explanationStatus'] == 'not-supported'
+    assert body['reasonCode'] == 'EXPLANATION_FAILED'
+    assert body['risk'] == context['risk']
+
+
+# [AI生成]
+def test_model_that_rejects_batches_falls_back_to_single_row_inference(context, monkeypatch):
+    from jit_baseline.errors import BaselineError
+    from jit_baseline.services import repository_explanation as module
+
+    original = module.predict_risks
+    calls = []
+
+    def single_row_model(model, records, schema=None):
+        calls.append(len(records))
+        if len(records) > 1:
+            raise BaselineError('INFERENCE_ERROR', 'fixture only accepts one row')
+        return original(model, records, schema)
+
+    monkeypatch.setattr(module, 'predict_risks', single_row_model)
+    body = context['client'].post(context['path'], params=context['params']).json()
+    assert body['explanationStatus'] == 'supported'
+    assert body['risk'] == context['risk']
+    assert 7 in calls and all(size == 1 for size in calls if size != 7)
+    assert any('逐特征推理' in note for note in body['limitations'])

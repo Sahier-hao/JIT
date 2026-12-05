@@ -67,6 +67,17 @@ function mockBackend() {
       methods: DEFINITIONS.map(method),
     })
     if (url.includes('/capabilities/multilanguage')) return Response.json(CAPABILITIES)
+    if (url.includes('/repository-models')) return Response.json({ models: [{
+      modelId: 'trial-1', name: 'JITLine · 多语言试用', method: 'jitline',
+      featureSchemaVersion: 'jitline-git-multilanguage-v1', state: 'ready',
+      enabled: true, isDefault: false, lifecycleState: 'trial', lifecycleLabel: '试用',
+      research: true, mine: false, shared: true, repositoryPredictionSupported: false,
+      prPredictionSupported: true,
+      usage: { kind: 'admin-preinstalled', label: '管理员预装', trainable: false, reason: null },
+      interface: { input: 'pinned-git-commit',
+        languages: ['c', 'cpp', 'go', 'javascript', 'python', 'typescript'],
+        tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
+    }] })
     return Response.json({})
   })
 }
@@ -120,7 +131,9 @@ it('browses visual algorithm structures and method details', async () => {
   expect(screen.getByText('apache/commons-lang')).toBeVisible()
   expect(screen.getByText('提交说明与提交标签')).toBeVisible()
   expect(screen.getByText('由管理员部署已验证的消息模型包')).toBeVisible()
-  expect(fetch).toHaveBeenCalledTimes(2)
+  expect(await screen.findByText('JITLine · 多语言试用')).toBeVisible()
+  expect(screen.getByText(/六语言 · 试用/)).toBeVisible()
+  expect(fetch).toHaveBeenCalledTimes(3)
 })
 
 it('opens the method named by the address and hands it to training', async () => {

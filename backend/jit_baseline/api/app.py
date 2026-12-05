@@ -681,8 +681,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def repository_models(request: Request):
         # Public selection metadata only: no training evidence, paths or verification reports.
         from ..users import current_admin, current_user
-        from ..ml.catalog import analysis_compatibility
+        from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
         from ..ml.model_usage import describe_usage
+        from ..ml.research_evaluation import LIFECYCLE_LABELS
         viewer = current_user(request)
         admin_view = current_admin(request) is not None
         # 选择列表读取已保存的校验状态；实际分析加载模型时会重新校验产物。
@@ -695,6 +696,10 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return {'models': [dict(modelId=item['modelId'], name=item['name'], method=item['method'],
                                 featureSchemaVersion=item['featureSchemaVersion'], state=item['state'],
                                 enabled=item['enabled'], isDefault=item['isDefault'],
+                                lifecycleState=item.get('lifecycleState', 'released'),
+                                lifecycleLabel=LIFECYCLE_LABELS.get(
+                                    item.get('lifecycleState', 'released'), '已发布'),
+                                research=item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS,
                                 mine=bool(viewer and item.get('ownerUserId') == viewer),
                                 shared=bool(item.get('shared')),
                                 **analysis_compatibility(item), **describe_usage(item))
@@ -1005,6 +1010,41 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                     "status": "not-evaluated",
                     "reason": "尚无匹配的发布资格报告"}
         return {"modelId": model_id, "runId": run_id, "available": True, **entry}
+
+    @app.get('/api/v1/models/{model_id}/lifecycle')
+    def model_lifecycle(model_id: str):
+        return catalog.lifecycle(model_id)
+
+    @app.post('/api/v1/models/{model_id}/lifecycle')
+    async def update_model_lifecycle(model_id: str, request: Request):
+        payload = await read_object(request)
+        allowed = {'state', 'report', 'reportId', 'reason'}
+        if (not isinstance(payload, dict) or set(payload) - allowed or 'state' not in payload
+                or not isinstance(payload['state'], str)
+                or 'reportId' in payload and (not isinstance(payload['reportId'], str)
+                                              or not re.fullmatch('[0-9a-f]{64}', payload['reportId']))
+                or 'report' in payload and not isinstance(payload['report'], dict)
+                or 'reason' in payload and payload['reason'] is not None
+                and not isinstance(payload['reason'], str)):
+            raise RequestError('INPUT_INVALID')
+        result = await run_in_threadpool(
+            catalog.set_lifecycle, model_id, payload['state'], request.state.admin_username,
+            report=payload.get('report'), report_id=payload.get('reportId'),
+            reason=payload.get('reason'))
+        request.state.business_ids = (model_id, None, None)
+        return result
+
+    @app.post('/api/v1/models/{model_id}/evaluation-reports')
+    async def store_model_evaluation_report(model_id: str, request: Request):
+        payload = await read_object(request)
+        if not isinstance(payload, dict) or set(payload) != {'report'} \
+                or not isinstance(payload['report'], dict):
+            raise RequestError('INPUT_INVALID')
+        result = await run_in_threadpool(
+            catalog.store_evaluation_report, model_id, payload['report'],
+            request.state.admin_username)
+        request.state.business_ids = (model_id, None, None)
+        return JSONResponse(result, status_code=201 if result['created'] else 200)
 
     from ..reports.evaluation_evidence import EvaluationEvidence
     evaluation_evidence = EvaluationEvidence(registry_root=registry_root)
@@ -1387,6 +1427,25 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def repository_explanation_methods(repository_id: str, commit_id: str, request: Request, viewSyncId: str):
         authorize_sync_result(viewSyncId, request)
         return explanation_service.methods(repository_id, commit_id, viewSyncId)
+
+    @app.post('/api/v1/repositories/{repository_id}/commits/{commit_id}/explanations/narrative')
+    async def repository_explanation_narrative(repository_id: str, commit_id: str, request: Request,
+                                               viewSyncId: str):
+        authorize_sync_result(viewSyncId, request)
+        payload = await read_object(request)
+        if (
+            set(payload) - {'enabled'}
+            or 'enabled' not in payload
+            or not isinstance(payload['enabled'], bool)
+        ):
+            raise RequestError('INPUT_INVALID')
+        return await run_in_threadpool(
+            explanation_service.narrate,
+            repository_id,
+            commit_id,
+            viewSyncId,
+            payload.get('enabled', False),
+        )
 
     @app.get('/api/v1/repositories/{repository_id}/comparison')
     def compare_repository_analyses(repository_id: str, request: Request, baseSyncId: str, targetSyncId: str,
