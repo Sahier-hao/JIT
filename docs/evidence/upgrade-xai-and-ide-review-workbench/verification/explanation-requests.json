@@ -1,0 +1,52 @@
+[
+  {
+    "method": "GET",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanations?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanation-methods?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanation?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362&method=occlusion-mean-v1",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanation?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362&method=linear-logodds-v1",
+    "status": null
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanation?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362&method=linear-logodds-v1",
+    "status": 200
+  },
+  {
+    "method": "POST",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanation?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362&method=lime-tabular-v1",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanations?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c744bc15e7642679b85c2a7009e62ddb124f7794/explanation-methods?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c40e574688518466391765e3b61be40b63381bd3/explanations?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362",
+    "status": 200
+  },
+  {
+    "method": "GET",
+    "url": "/api/v1/repositories/578cc8eb-b42d-5e3a-86ab-4636f71f186f/commits/c40e574688518466391765e3b61be40b63381bd3/explanation-methods?viewSyncId=a509cf67-0644-459c-a623-a95d1f911362",
+    "status": 200
+  }
+]

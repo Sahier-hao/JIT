@@ -63,14 +63,14 @@ describe('parseRepositoryExplanation', () => {
     expect(parsed.explanation[0].delta).toBe(1.234)
   })
 
-  it('拒绝未知方法与单位不一致', () => {
-    expect(() => parseRepositoryExplanation(explanation({ explanationMethod: 'shap-v1' }), context)).toThrow()
+  it('拒绝伪造成方法标识，并以响应单位为准', () => {
+    expect(() => parseRepositoryExplanation(explanation({ explanationMethod: 'SHAP V1' }), context)).toThrow()
     expect(() => parseRepositoryExplanation(explanation({
       explanationMethod: 'linear-logodds-v1',
       explanationUnit: 'probability',
       contributionTotal: 1.234,
       baselineSource: 'training-partition-mean',
-    }), context)).toThrow()
+    }), context)).not.toThrow()
   })
 
   it('probability 仍拒绝超过 1 的 delta，logit 只要求有限数', () => {
@@ -137,14 +137,14 @@ describe('parseRepositoryExplanationMethods / List', () => {
     savedMethods: [{ method: 'occlusion-mean-v1', status: 'supported', generatedAt: null }],
   }
 
-  it('解析方法目录并拒绝目录内单位不一致', () => {
+  it('解析方法目录并以后端目录单位为准', () => {
     const parsed = parseRepositoryExplanationMethods(methodsBody, context)
     expect(parsed.methods).toHaveLength(2)
     expect(parsed.methods[0].unit).toBe('probability')
-    expect(() => parseRepositoryExplanationMethods({
+    expect(parseRepositoryExplanationMethods({
       ...methodsBody,
       methods: [{ ...methodsBody.methods[0], unit: 'logit' }],
-    }, context)).toThrow()
+    }, context).methods[0].unit).toBe('logit')
   })
 
   it('解析已保存列表并拒绝跨分析列表', () => {

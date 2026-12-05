@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-02T14:18:49.602744+00:00",
+  "generatedAt": "2026-12-04T09:55:15.497621+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "5adebf20ee1ca795a495a71905cf44b56876fc695684f0a5f14d75604af7cfea",
+  "sourceSha256": "3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 114,
-  "businessOperationCount": 110,
+  "operationCount": 122,
+  "businessOperationCount": 118,
   "adminAuthOperationCount": 4,
-  "caseCount": 684,
+  "caseCount": 732,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -8235,12 +8235,14 @@
             "available",
             "enabled",
             "featureSchemaVersion",
+            "interface",
             "isDefault",
             "limitations",
             "method",
             "modelId",
             "name",
-            "reason"
+            "reason",
+            "usage"
           ]
         }
       ],
@@ -8376,12 +8378,14 @@
             "available",
             "enabled",
             "featureSchemaVersion",
+            "interface",
             "isDefault",
             "limitations",
             "method",
             "modelId",
             "name",
-            "reason"
+            "reason",
+            "usage"
           ]
         }
       ],
@@ -8429,12 +8433,14 @@
             "available",
             "enabled",
             "featureSchemaVersion",
+            "interface",
             "isDefault",
             "limitations",
             "method",
             "modelId",
             "name",
-            "reason"
+            "reason",
+            "usage"
           ]
         },
         {
@@ -8486,12 +8492,14 @@
             "available",
             "enabled",
             "featureSchemaVersion",
+            "interface",
             "isDefault",
             "limitations",
             "method",
             "modelId",
             "name",
-            "reason"
+            "reason",
+            "usage"
           ]
         },
         {
@@ -10208,7 +10216,7 @@
         },
         "query": {},
         "json": {
-          "enabled": 0
+          "enabled": "not-a-boolean"
         }
       },
       "expected": {
@@ -10812,7 +10820,7 @@
         },
         "query": {},
         "json": {
-          "shared": 0
+          "shared": "not-a-boolean"
         }
       },
       "expected": {
@@ -11968,6 +11976,286 @@
       "implementationStatus": "ready"
     },
     {
+      "caseId": "exportPRAnalysis-normal",
+      "operationId": "exportPRAnalysis",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}",
+          "syncId": "{{fixture:syncId}}",
+          "kind": "bundle"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportPRAnalysis-missing_required",
+      "operationId": "exportPRAnalysis",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "11111111-1111-4111-8111-111111111111",
+          "syncId": "{{fixture:syncId}}",
+          "kind": "bundle"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportPRAnalysis-invalid_input",
+      "operationId": "exportPRAnalysis",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": [],
+          "syncId": "{{fixture:syncId}}",
+          "kind": "bundle"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportPRAnalysis-boundary",
+      "operationId": "exportPRAnalysis",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}",
+          "syncId": "{{fixture:syncId}}",
+          "kind": "bundle"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportPRAnalysis-business_assertion",
+      "operationId": "exportPRAnalysis",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}",
+          "syncId": "{{fixture:syncId}}",
+          "kind": "bundle"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportPRAnalysis-concurrency_failure",
+      "operationId": "exportPRAnalysis",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}",
+          "syncId": "{{fixture:syncId}}",
+          "kind": "bundle"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
       "caseId": "getPRFileContext-normal",
       "operationId": "getPRFileContext",
       "scenario": "normal",
@@ -12331,32 +12619,6 @@
           "statuses": [
             200
           ]
-        },
-        {
-          "kind": "schema_fields",
-          "fields": [
-            "artifactSha256",
-            "attribution",
-            "caveats",
-            "commitId",
-            "contributionCaveat",
-            "coverage",
-            "explanationMethod",
-            "explanationUnit",
-            "intercept",
-            "language",
-            "lines",
-            "model",
-            "path",
-            "reason",
-            "ref",
-            "repositoryId",
-            "resourceId",
-            "schema",
-            "side",
-            "sourceKind",
-            "status"
-          ]
         }
       ],
       "parallelCalls": 1,
@@ -12543,32 +12805,6 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "artifactSha256",
-            "attribution",
-            "caveats",
-            "commitId",
-            "contributionCaveat",
-            "coverage",
-            "explanationMethod",
-            "explanationUnit",
-            "intercept",
-            "language",
-            "lines",
-            "model",
-            "path",
-            "reason",
-            "ref",
-            "repositoryId",
-            "resourceId",
-            "schema",
-            "side",
-            "sourceKind",
-            "status"
-          ]
-        },
-        {
           "kind": "business_identity",
           "source": "request"
         }
@@ -12611,32 +12847,6 @@
           "expected": 200,
           "statuses": [
             200
-          ]
-        },
-        {
-          "kind": "schema_fields",
-          "fields": [
-            "artifactSha256",
-            "attribution",
-            "caveats",
-            "commitId",
-            "contributionCaveat",
-            "coverage",
-            "explanationMethod",
-            "explanationUnit",
-            "intercept",
-            "language",
-            "lines",
-            "model",
-            "path",
-            "reason",
-            "ref",
-            "repositoryId",
-            "resourceId",
-            "schema",
-            "side",
-            "sourceKind",
-            "status"
           ]
         },
         {
@@ -16199,10 +16409,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16368,10 +16582,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16437,10 +16655,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16510,10 +16732,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16591,10 +16817,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16760,10 +16990,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16829,10 +17063,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -16906,10 +17144,14 @@
         {
           "kind": "schema_fields",
           "fields": [
+            "approximation",
             "baselineDatasetVersion",
+            "baselineOutput",
             "baselineSource",
             "commitId",
+            "completeness",
             "contributionTotal",
+            "currentOutput",
             "datasetVersion",
             "explanation",
             "explanationMethod",
@@ -17608,6 +17850,366 @@
             "repositoryId",
             "runId",
             "viewSyncId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateRepositoryExplanationNarrative-normal",
+      "operationId": "generateRepositoryExplanationNarrative",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateRepositoryExplanationNarrative-missing_required",
+      "operationId": "generateRepositoryExplanationNarrative",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateRepositoryExplanationNarrative-invalid_input",
+      "operationId": "generateRepositoryExplanationNarrative",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": [],
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateRepositoryExplanationNarrative-boundary",
+      "operationId": "generateRepositoryExplanationNarrative",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateRepositoryExplanationNarrative-business_assertion",
+      "operationId": "generateRepositoryExplanationNarrative",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateRepositoryExplanationNarrative-concurrency_failure",
+      "operationId": "generateRepositoryExplanationNarrative",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
           ]
         },
         {
@@ -21337,7 +21939,7 @@
         },
         "query": {},
         "json": {
-          "enabled": 0,
+          "enabled": "not-a-boolean",
           "modelId": "{{fixture:modelId}}",
           "confirmExisting": true
         }
@@ -24368,6 +24970,7 @@
         "status": 404,
         "statuses": [
           404,
+          409,
           422
         ]
       },
@@ -24377,6 +24980,7 @@
           "expected": 404,
           "statuses": [
             404,
+            409,
             422
           ]
         },
@@ -24418,6 +25022,7 @@
         "status": 404,
         "statuses": [
           404,
+          409,
           422
         ]
       },
@@ -24427,6 +25032,7 @@
           "expected": 404,
           "statuses": [
             404,
+            409,
             422
           ]
         },
@@ -26947,7 +27553,7 @@
         },
         "query": {},
         "json": {
-          "enabled": 0,
+          "enabled": "not-a-boolean",
           "branch": "main",
           "intervalSeconds": 3600
         }
@@ -29470,6 +30076,278 @@
         {
           "kind": "business_identity",
           "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listResearchLineModels-normal",
+      "operationId": "listResearchLineModels",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/research/line-models",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "models",
+            "schema"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listResearchLineModels-missing_required",
+      "operationId": "listResearchLineModels",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/research/line-models",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "models",
+            "schema"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listResearchLineModels-invalid_input",
+      "operationId": "listResearchLineModels",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/research/line-models",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "models",
+            "schema"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listResearchLineModels-boundary",
+      "operationId": "listResearchLineModels",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/research/line-models",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "models",
+            "schema"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listResearchLineModels-business_assertion",
+      "operationId": "listResearchLineModels",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/research/line-models",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "models",
+            "schema"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listResearchLineModels-concurrency_failure",
+      "operationId": "listResearchLineModels",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/research/line-models",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "models",
+            "schema"
+          ]
         },
         {
           "kind": "parallel_requests",
@@ -32638,6 +33516,272 @@
       "implementationStatus": "ready"
     },
     {
+      "caseId": "listSavedPullRequestSnapshots-normal",
+      "operationId": "listSavedPullRequestSnapshots",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/pr-snapshots",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "pullRequests"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listSavedPullRequestSnapshots-missing_required",
+      "operationId": "listSavedPullRequestSnapshots",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/pr-snapshots",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "pullRequests"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listSavedPullRequestSnapshots-invalid_input",
+      "operationId": "listSavedPullRequestSnapshots",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/pr-snapshots",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "pullRequests"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listSavedPullRequestSnapshots-boundary",
+      "operationId": "listSavedPullRequestSnapshots",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/pr-snapshots",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "pullRequests"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listSavedPullRequestSnapshots-business_assertion",
+      "operationId": "listSavedPullRequestSnapshots",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/pr-snapshots",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "pullRequests"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listSavedPullRequestSnapshots-concurrency_failure",
+      "operationId": "listSavedPullRequestSnapshots",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/pr-snapshots",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "pullRequests"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
       "caseId": "listUserPredictionBatches-normal",
       "operationId": "listUserPredictionBatches",
       "scenario": "normal",
@@ -34991,6 +36135,1399 @@
         {
           "kind": "content_type",
           "prefix": "text/csv"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanation-normal",
+      "operationId": "generateUserPredictionExplanation",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "approximation",
+            "baselineHash",
+            "baselineOutput",
+            "baselineSource",
+            "batchId",
+            "completeness",
+            "contributionTotal",
+            "currentOutput",
+            "featureSchemaVersion",
+            "featureSummary",
+            "format",
+            "generatedAt",
+            "items",
+            "limitations",
+            "method",
+            "missingBaselineFeatures",
+            "modelId",
+            "modelSha256",
+            "predictionId",
+            "reason",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "stability",
+            "status",
+            "summary",
+            "trainingPartitionSize",
+            "unit"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanation-missing_required",
+      "operationId": "generateUserPredictionExplanation",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "11111111-1111-4111-8111-111111111111",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanation-invalid_input",
+      "operationId": "generateUserPredictionExplanation",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": [],
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanation-boundary",
+      "operationId": "generateUserPredictionExplanation",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "approximation",
+            "baselineHash",
+            "baselineOutput",
+            "baselineSource",
+            "batchId",
+            "completeness",
+            "contributionTotal",
+            "currentOutput",
+            "featureSchemaVersion",
+            "featureSummary",
+            "format",
+            "generatedAt",
+            "items",
+            "limitations",
+            "method",
+            "missingBaselineFeatures",
+            "modelId",
+            "modelSha256",
+            "predictionId",
+            "reason",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "stability",
+            "status",
+            "summary",
+            "trainingPartitionSize",
+            "unit"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanation-business_assertion",
+      "operationId": "generateUserPredictionExplanation",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "approximation",
+            "baselineHash",
+            "baselineOutput",
+            "baselineSource",
+            "batchId",
+            "completeness",
+            "contributionTotal",
+            "currentOutput",
+            "featureSchemaVersion",
+            "featureSummary",
+            "format",
+            "generatedAt",
+            "items",
+            "limitations",
+            "method",
+            "missingBaselineFeatures",
+            "modelId",
+            "modelSha256",
+            "predictionId",
+            "reason",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "stability",
+            "status",
+            "summary",
+            "trainingPartitionSize",
+            "unit"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanation-concurrency_failure",
+      "operationId": "generateUserPredictionExplanation",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "approximation",
+            "baselineHash",
+            "baselineOutput",
+            "baselineSource",
+            "batchId",
+            "completeness",
+            "contributionTotal",
+            "currentOutput",
+            "featureSchemaVersion",
+            "featureSummary",
+            "format",
+            "generatedAt",
+            "items",
+            "limitations",
+            "method",
+            "missingBaselineFeatures",
+            "modelId",
+            "modelSha256",
+            "predictionId",
+            "reason",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "stability",
+            "status",
+            "summary",
+            "trainingPartitionSize",
+            "unit"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanationMethods-normal",
+      "operationId": "listUserPredictionExplanationMethods",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "defaultMethod",
+            "featureSchemaVersion",
+            "methods",
+            "modelAvailable",
+            "modelId",
+            "predictionId",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "savedMethods"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanationMethods-missing_required",
+      "operationId": "listUserPredictionExplanationMethods",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "11111111-1111-4111-8111-111111111111",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanationMethods-invalid_input",
+      "operationId": "listUserPredictionExplanationMethods",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": [],
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanationMethods-boundary",
+      "operationId": "listUserPredictionExplanationMethods",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "defaultMethod",
+            "featureSchemaVersion",
+            "methods",
+            "modelAvailable",
+            "modelId",
+            "predictionId",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "savedMethods"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanationMethods-business_assertion",
+      "operationId": "listUserPredictionExplanationMethods",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "defaultMethod",
+            "featureSchemaVersion",
+            "methods",
+            "modelAvailable",
+            "modelId",
+            "predictionId",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "savedMethods"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanationMethods-concurrency_failure",
+      "operationId": "listUserPredictionExplanationMethods",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanation-methods",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "defaultMethod",
+            "featureSchemaVersion",
+            "methods",
+            "modelAvailable",
+            "modelId",
+            "predictionId",
+            "reasonCode",
+            "recordId",
+            "risk",
+            "runId",
+            "savedMethods"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanations-normal",
+      "operationId": "listUserPredictionExplanations",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "explanations",
+            "predictionId",
+            "recordId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanations-missing_required",
+      "operationId": "listUserPredictionExplanations",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "11111111-1111-4111-8111-111111111111",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanations-invalid_input",
+      "operationId": "listUserPredictionExplanations",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": [],
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanations-boundary",
+      "operationId": "listUserPredictionExplanations",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "explanations",
+            "predictionId",
+            "recordId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanations-business_assertion",
+      "operationId": "listUserPredictionExplanations",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "explanations",
+            "predictionId",
+            "recordId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserPredictionExplanations-concurrency_failure",
+      "operationId": "listUserPredictionExplanations",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "batchId",
+            "explanations",
+            "predictionId",
+            "recordId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanationNarrative-normal",
+      "operationId": "generateUserPredictionExplanationNarrative",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanationNarrative-missing_required",
+      "operationId": "generateUserPredictionExplanationNarrative",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": {}
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanationNarrative-invalid_input",
+      "operationId": "generateUserPredictionExplanationNarrative",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": [],
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanationNarrative-boundary",
+      "operationId": "generateUserPredictionExplanationNarrative",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": "not-a-boolean"
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanationNarrative-business_assertion",
+      "operationId": "generateUserPredictionExplanationNarrative",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "generateUserPredictionExplanationNarrative-concurrency_failure",
+      "operationId": "generateUserPredictionExplanationNarrative",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/user/prediction-batches/{batchId}/records/{predictionId}/explanations/narrative",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "batchId": "{{fixture:batchId}}",
+          "predictionId": "{{fixture:predictionId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "createdAt",
+            "fallback",
+            "format",
+            "inputSha256",
+            "model",
+            "outputSha256",
+            "promptVersion",
+            "provider",
+            "reason",
+            "reasonCode",
+            "sentences"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
         },
         {
           "kind": "parallel_requests",

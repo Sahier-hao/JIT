@@ -22,10 +22,10 @@ def test_generated_catalog_covers_current_openapi_and_four_admin_auth_operations
     catalog = delivery.build_case_skeleton(DOCUMENT)
     operations = delivery.operation_inventory(DOCUMENT)
 
-    assert catalog["operationCount"] == len(operations) == 114
-    assert catalog["businessOperationCount"] == 110
+    assert catalog["operationCount"] == len(operations)
+    assert catalog["businessOperationCount"] == len(operations) - 4
     assert catalog["adminAuthOperationCount"] == 4
-    assert catalog["caseCount"] == len(operations) * 6 == 684
+    assert catalog["caseCount"] == len(operations) * 6
     assert {
         case["operationId"] for case in catalog["cases"] if case["adminAuth"]
     } == delivery.ADMIN_AUTH_OPERATION_IDS
@@ -112,8 +112,9 @@ def test_matrix_requires_current_execution_results_and_concurrency_observations(
         results, DOCUMENT, git_head="a" * 40, source_sha256="b" * 64,
     )
     assert matrix["passed"] is True
-    assert matrix["operationCount"] == 114
-    assert matrix["caseCount"] == 684
+    expected_operations = len(delivery.operation_inventory(DOCUMENT))
+    assert matrix["operationCount"] == expected_operations
+    assert matrix["caseCount"] == expected_operations * 6
 
 
 # [AI生成]

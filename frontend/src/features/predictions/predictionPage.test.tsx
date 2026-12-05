@@ -199,7 +199,7 @@ it('reopens saved results, recalculates threshold labels and hands off to evalua
     datasetVersion: DATASET.version,
   })
   expect(screen.getByRole('link', { name: /导出 CSV/ })).toHaveAttribute('download')
-  await user.click(screen.getByRole('button', { name: '查看归因' }))
+  await user.click(screen.getByRole('button', { name: '查看解释（1）' }))
   expect(await screen.findByText(/影响最大的是 la/)).toBeVisible()
   expect(fetch.mock.calls.every(([url, options]) => options?.method !== 'POST' && !String(url).includes('/single'))).toBe(true)
 })

@@ -81,11 +81,13 @@ def test_method_catalog_and_independent_generation_preserve_each_saved_explanati
     assert methods['modelAvailable'] is True
     assert [item['method'] for item in methods['methods']] == [
         'occlusion-mean-v1',
+        'lime-tabular-v1',
         'linear-logodds-v1',
     ]
     assert methods['methods'][0]['unit'] == 'probability'
-    assert methods['methods'][1]['unit'] == 'logit'
-    assert methods['methods'][1]['applicableModels'] == ['logistic-regression']
+    assert methods['methods'][1]['unit'] == 'local-weight'
+    assert methods['methods'][2]['unit'] == 'logit'
+    assert methods['methods'][2]['applicableModels'] == ['logistic-regression']
     assert methods['savedMethods'] == []
 
     probability = c['client'].post(c['path'], params=c['params']).json()
@@ -192,7 +194,22 @@ def test_method_catalog_excludes_linear_for_a_decision_tree_model(context):
         root + '/explanation-methods',
         params=c['params'],
     ).json()
-    assert [item['method'] for item in methods['methods']] == ['occlusion-mean-v1']
+    assert [item['method'] for item in methods['methods']] == [
+        'occlusion-mean-v1',
+        'lime-tabular-v1',
+        'tree-shap-v1',
+    ]
+    tree_explanation = c['client'].post(
+        c['path'],
+        params={**c['params'], 'method': 'tree-shap-v1'},
+    ).json()
+    assert tree_explanation['explanationStatus'] == 'supported', json.dumps(
+        tree_explanation, ensure_ascii=False,
+    )
+    assert tree_explanation['explanationUnit'] == 'probability'
+    assert tree_explanation['baselineOutput'] + tree_explanation['contributionTotal'] == pytest.approx(
+        tree_explanation['currentOutput'], abs=1e-6,
+    )
     response = c['client'].post(
         c['path'],
         params={**c['params'], 'method': 'linear-logodds-v1'},
@@ -200,7 +217,10 @@ def test_method_catalog_excludes_linear_for_a_decision_tree_model(context):
     assert response.status_code == 422
     assert response.json()['error']['code'] == 'EXPLANATION_METHOD_UNSUPPORTED'
     with c['storage'].connection() as db:
-        assert db.execute('SELECT count(*) FROM repository_explanation').fetchone()[0] == 0
+        rows = db.execute(
+            'SELECT method FROM repository_explanation ORDER BY method',
+        ).fetchall()
+        assert [row[0] for row in rows] == ['tree-shap-v1']
 
 
 # [AI生成]

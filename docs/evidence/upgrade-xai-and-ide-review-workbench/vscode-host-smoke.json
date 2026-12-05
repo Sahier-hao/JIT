@@ -1,0 +1,18 @@
+{
+  "command": "npm run test:host",
+  "executable": "D:\\C\\Microsoft VS Code\\Code.exe",
+  "result": {
+    "commits": 1,
+    "candidates": 1,
+    "modelId": "fixture-model",
+    "identity": "match",
+    "diagnostics": 1,
+    "locatedLine": 4,
+    "unsavedEditBlockedOldLine": true
+  },
+  "notes": [
+    "使用隔离真实 Git 仓库和临时目录外的 v2 报告。",
+    "扩展宿主实际启动并激活 local.jit-commit-analysis。",
+    "未修改源码、未应用修复；编辑器改动后旧行定位被拒绝。"
+  ]
+}
