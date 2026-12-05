@@ -255,6 +255,7 @@ def test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default(p
                       'model_lifecycle_event', 'model_evaluation_report',
                       'model_package_import_item',
                       'model_package_import',
+                          'user_prediction_explanation', 'explanation_narrative',
                           'user_prediction_record', 'user_prediction_batch',
                       'pr_batch_item', 'pr_batch', 'training_task', 'pr_auto_attempt',
                       'pr_auto_intent', 'project_event', 'pr_list_page', 'pr_cache', 'pr_watch',

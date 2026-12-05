@@ -32,7 +32,7 @@
 
 ## 迁移
 
-- 真实目录库从 v47 升级到 v48。
+- 真实目录库从 v47 升级到 v50（main 的 048/049 与本变更的 050）。
 - 迁移前自动生成 `backend/storage/catalog.sqlite3.before-v47-*.sqlite3`。
 - 新增 `model_version.lifecycle_state`、`model_evaluation_report`、`model_lifecycle_event`。
 - 迁移后六个研究模型回填为 `trial`，随后按本任务要求发布；默认模型、启停、共享和历史结果未改写。

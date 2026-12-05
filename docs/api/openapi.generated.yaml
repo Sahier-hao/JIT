@@ -3119,6 +3119,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/repositories/{repository_id}/commits/{commit_id}/explanations/narrative:
+    post:
+      summary: Repository Explanation Narrative
+      operationId: repository_explanation_narrative_api_v1_repositories__repository_id__commits__commit_id__explanations_narrative_post
+      parameters:
+      - name: repository_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Repository Id
+      - name: commit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Commit Id
+      - name: viewSyncId
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Viewsyncid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/repositories/{repository_id}/comparison:
     get:
       summary: Compare Repository Analyses
@@ -3901,6 +3936,30 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/pr-snapshots:
+    get:
+      summary: User Pr Snapshots
+      operationId: user_pr_snapshots_api_v1_user_pr_snapshots_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/user/prediction-samples:
     get:
       summary: User Prediction Samples
@@ -4103,6 +4162,130 @@ paths:
           - type: string
           - type: 'null'
           title: Search
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/prediction-batches/{batch_id}/records/{prediction_id}/explanation-methods:
+    get:
+      summary: User Prediction Explanation Methods
+      operationId: user_prediction_explanation_methods_api_v1_user_prediction_batches__batch_id__records__prediction_id__explanation_methods_get
+      parameters:
+      - name: batch_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Batch Id
+      - name: prediction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Prediction Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/prediction-batches/{batch_id}/records/{prediction_id}/explanations:
+    get:
+      summary: User Prediction Explanations
+      operationId: user_prediction_explanations_api_v1_user_prediction_batches__batch_id__records__prediction_id__explanations_get
+      parameters:
+      - name: batch_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Batch Id
+      - name: prediction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Prediction Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/prediction-batches/{batch_id}/records/{prediction_id}/explanation:
+    post:
+      summary: User Generate Prediction Explanation
+      operationId: user_generate_prediction_explanation_api_v1_user_prediction_batches__batch_id__records__prediction_id__explanation_post
+      parameters:
+      - name: batch_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Batch Id
+      - name: prediction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Prediction Id
+      - name: method
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/prediction-batches/{batch_id}/records/{prediction_id}/explanations/narrative:
+    post:
+      summary: User Prediction Explanation Narrative
+      operationId: user_prediction_explanation_narrative_api_v1_user_prediction_batches__batch_id__records__prediction_id__explanations_narrative_post
+      parameters:
+      - name: batch_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Batch Id
+      - name: prediction_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Prediction Id
       responses:
         '200':
           description: Successful Response
