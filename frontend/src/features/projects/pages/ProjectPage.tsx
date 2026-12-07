@@ -47,6 +47,8 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
   const activeTab = trendMode ? 'analyses' : tab ?? 'overview'
   const branchView = activeTab === 'analyses'
   const detail = useRepository(repositoryId)
+  const lastRepository = useRef(detail.repository)
+  if (detail.repository) lastRepository.current = detail.repository
   // 记录在卡片内滚动查看：一次取最近 100 次，避免在卡片里翻页打断阅读。
   const records = useRepositorySyncs(branchView ? repositoryId : '', 100, 0)
   const refreshRecords = records.retry
@@ -68,10 +70,14 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
   const [analysisSeed, setAnalysisSeed] = useState<{ key: number; form: BranchAnalysisSeed } | null>(null)
   const [openingPR, setOpeningPR] = useState(false)
   const [datasetOpen, setDatasetOpen] = useState(false)
+  const [datasetSyncId, setDatasetSyncId] = useState('')
   const [scopeView, setScopeView] = useState<'holdout' | 'test' | 'all'>('holdout')
   const openPRLock = useRef(false)
   const currentSyncId = detail.repository?.viewContext?.syncId
-  useEffect(() => { setDatasetOpen(false) }, [currentSyncId])
+  function openDataset() {
+    setDatasetSyncId(detail.repository?.viewContext?.syncId ?? '')
+    setDatasetOpen(true)
+  }
   useEffect(() => {
     setScopeView(detail.repository?.viewContext?.scope?.split?.holdout.count ? 'holdout' : 'all')
   }, [currentSyncId, detail.repository?.viewContext?.scope?.split?.holdout.count])
@@ -86,12 +92,12 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
     if (!ACTIVE_STATUSES.includes(latestStatus as typeof ACTIVE_STATUSES[number])) projectsChanged()
   }, [latestStatus, latestId, refreshRecords])
 
-  if (detail.state === 'loading' && !detail.repository) return <ProjectPageSkeleton/>
-  if (detail.state === 'error' || !detail.repository) {
+  if (detail.state === 'loading' && !lastRepository.current) return <ProjectPageSkeleton/>
+  if (detail.state === 'error' || !lastRepository.current) {
     return <EmptyState title="项目读取失败" description={detail.error} tone="alert"><Button onClick={detail.retry} variant="outline" type="button">重新加载</Button><Button onClick={() => navigate({ name: 'repositories' })} variant="outline" type="button">返回项目列表</Button></EmptyState>
   }
 
-  const repository = detail.repository
+  const repository = detail.repository ?? lastRepository.current
   const latest = repository.latestSync?.sourceKind !== 'pr' && repository.latestSync
     ? repository.latestSync
     : records.syncs.find(job => job.sourceKind !== 'pr')
@@ -104,6 +110,7 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
   const latestCompletedId = records.syncs.find(job => job.status === 'completed')?.syncId ?? null
   async function makeCurrent(job: SyncView) {
     if (selectingId !== '') return
+    setDatasetOpen(false)
     if (recordError !== '') setRecordError('')
     setSelectingId(job.syncId)
     try {
@@ -254,7 +261,7 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
           </div> : undefined}
           onOpenCommit={commitId => navigate(analysisRoute(repositoryId, context.syncId, { commitId }))}
           onOpenAll={() => navigate(analysisRoute(repositoryId, context.syncId))}
-          onOpenDataset={() => setDatasetOpen(true)}/> : <div className="rounded-md border border-dashed border-border p-6 text-sm text-foreground-3">
+          onOpenDataset={openDataset}/> : <div className="rounded-md border border-dashed border-border p-6 text-sm text-foreground-3">
           <p>还没有可用的分析结果。{latest?.status === 'failed' ? '最近一次分析失败，修正后重新发起。' : latest && (ACTIVE_STATUSES as readonly string[]).includes(latest.status) ? '分析进行中，完成后这里会出现结果。' : '点击「分析分支提交」，选择要回查的分支。'}</p>
         </div>}
       </div>
@@ -273,7 +280,7 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
         <Button onClick={() => setCancelJob(null)} variant="outline" type="button">返回</Button>
         <Button variant='destructive' onClick={() => { if (cancelJob) void cancelRecord(cancelJob).then(() => setCancelJob(null)) }} disabled={Boolean(cancelBusy)} type="button">{cancelBusy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}确认取消分析</Button>
       </>}</AlertDialogFooter></AlertDialogContent></AlertDialog>
-    {context ? <ProjectDatasetDialog key={context.syncId} repositoryId={repositoryId} syncId={context.syncId}
-      open={datasetOpen} onOpenChange={setDatasetOpen}/> : null}
+    <ProjectDatasetDialog repositoryId={repositoryId} syncId={datasetSyncId}
+      open={datasetOpen && Boolean(datasetSyncId)} onOpenChange={setDatasetOpen}/>
   </section>
 }

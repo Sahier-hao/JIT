@@ -148,8 +148,10 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
     <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 border-t border-border-soft pt-3">
       <h3 className="shrink-0 text-base font-semibold text-foreground">模型与数据来源</h3>
       <p className="min-w-0 flex-1 truncate text-xs text-foreground-3" title={sourceLine}>{sourceLine}</p>
-      {scope ? <Button size="sm" variant="ghost" onClick={() => setSourceOpen(true)} type="button">查看完整口径</Button>
-        : <Button size="sm" variant="ghost" onClick={onOpenDataset} type="button">数据来源</Button>}
+      {scope ? <>
+        <Button size="sm" variant="ghost" onClick={() => setSourceOpen(true)} type="button">查看完整口径</Button>
+        <Button size="sm" variant="ghost" onClick={onOpenDataset} type="button">查看数据集</Button>
+      </> : <Button size="sm" variant="ghost" onClick={onOpenDataset} type="button">数据来源</Button>}
     </div>
 
     <Dialog open={sourceOpen} onOpenChange={setSourceOpen}>

@@ -15,6 +15,7 @@ import { labelMaturityItems } from '@/lib/datasetMaturity'
 import { BenchmarkFieldsDialog } from '@/features/datasets/components/BenchmarkFieldsDialog'
 import { KAMEI_2013_SCHEMA } from '@/features/datasets/components/datasetImportFormats'
 import { DatasetRowsTable } from '@/features/datasets/mydata/DatasetRowsTable'
+import { SzzFlowPanel } from '@/features/datasets/mydata/SzzFlowPanel'
 import {
   EXCLUSION_LABELS, asRow, bytesText, commitText, numeric, numberText,
   datasetTitle, ratioText, usageLabel,
@@ -229,6 +230,8 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         </MetaBlock>
       </div>
     </section>
+
+    <SzzFlowPanel version={dataset.version}/>
 
     <Dialog open={rowsOpen} onOpenChange={setRowsOpen}>
       <DialogContent aria-describedby={undefined} className="max-h-[92dvh] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0"

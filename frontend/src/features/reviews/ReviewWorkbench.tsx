@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Database, Search } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { applyQuery, displayTime, emptyQuery, readSeedQuery, validRisk, type Commit, type Dataset, type Query, toCommit } from '@/lib/domain'
 import { CommitDetail } from '@/features/projects/components/CommitDetail'
 import { CommitEvidenceBadge } from '@/features/projects/components/CommitEvidenceBadge'
+import { ProjectDatasetDialog } from '@/features/projects/components/ProjectDatasetDialog'
 
 import { EmptyState, LoadingNotice } from '@/components/shared/Feedback'
 
@@ -48,7 +49,7 @@ function scoreText(risk: number | null | undefined): string {
   return risk === null || risk === undefined || !Number.isFinite(risk) ? '—' : risk.toFixed(2)
 }
 
-function RepositoryHead({ repository, total }: { repository: RepositoryDetail; total: number }) {
+function RepositoryHead({ repository, total, onOpenDataset }: { repository: RepositoryDetail; total: number; onOpenDataset: () => void }) {
   const { high, medium, low, unknown } = repository.distribution
   const segments = [
     { key: 'high', value: high },
@@ -84,6 +85,7 @@ function RepositoryHead({ repository, total }: { repository: RepositoryDetail; t
           <span className="text-amber-deep">中 {medium}</span>
           <span className="text-teal-deep">低 {low}</span>
         </p>
+        <Button variant="outline" size="sm" onClick={onOpenDataset} type="button"><Database aria-hidden="true" size={14}/>查看数据集</Button>
       </div>
     </header>
   )
@@ -141,6 +143,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
   const [seed] = useState(() => readSeedQuery(window.location.search))
   const [queryState, setQueryState] = useState(() => reviewDrafts.get(stateKey) ?? { draft: seed.query, applied: seed.query, error: '' })
   const [offset, setOffset] = useState(() => reviewDrafts.get(stateKey)?.offset ?? 0)
+  const [datasetOpen, setDatasetOpen] = useState(false)
   const selected = commitId ?? null
   const setSelected = useCallback((id: string | null) => {
     navigate(analysisRoute(repositoryId, viewSyncId, id ? { commitId: id } : {}))
@@ -220,7 +223,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
   return (
     <div className="grid gap-4">
       <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => navigate(repositoryRoute(repositoryId))} aria-label={`返回项目 ${repo.displayName}`} title={`返回项目 ${repo.displayName}`} type="button">{<ChevronLeft aria-hidden="true" focusable="false" strokeWidth={1.5} size={16}/>}返回项目</Button>
-      <RepositoryHead repository={repo} total={repo.commitCount} />
+      <RepositoryHead repository={repo} total={repo.commitCount} onOpenDataset={() => setDatasetOpen(true)} />
       <details className="rounded-sm border border-border-soft">
         <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs text-foreground-3">
           <span className="rounded-sm bg-soft px-1.5 py-0.5 text-foreground-2">仓库分析 · {repo.viewContext?.branch ?? '分支未提供'}</span>
@@ -281,6 +284,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
               </>}
       </section>
 
+      <ProjectDatasetDialog repositoryId={repositoryId} syncId={viewSyncId} open={datasetOpen} onOpenChange={setDatasetOpen}/>
       <Dialog open={selected !== null} onOpenChange={open => { if (!open) closeDetail() }}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${720}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{"提交详情"}</DialogTitle></DialogHeader>{selected && (detailRecords.state === 'loading' || detailRecords.state === 'idle') ? (
         <LoadingNotice label="正在读取提交及修复证据"/>
       ) : selected ? (

@@ -37,5 +37,8 @@ export async function analyzeAndOpen(page: Page) {
   await completedJob(page.request, job.syncId)
   await record.getByRole('button', { name: '更多操作', exact: true }).click()
   await page.getByRole('menuitem', { name: '打开结果', exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/analyses/${job.syncId}/commits`))
+  await expect(page.getByRole('search', { name: '提交筛选' })).toBeVisible({ timeout: 30000 })
+  await expect(page.getByRole('button', { name: '查看数据集', exact: true })).toBeVisible({ timeout: 30000 })
   return { project, syncId: job.syncId as string }
 }

@@ -1362,6 +1362,31 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             repository_id, sync_id, sync_service, registry_root)
         return project_datasets.public_view(resolved)
 
+    @app.get('/api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/szz')
+    def project_analysis_dataset_szz(repository_id: str, sync_id: str, request: Request,
+                                      offset: int = 0, limit: int = 10):
+        authorize_sync_result(sync_id, request)
+        from .. import project_datasets
+        from ..services import szz_flow
+        from ..users import current_user
+        if offset < 0 or limit < 1 or limit > szz_flow.MAX_EVIDENCE_LIMIT:
+            raise RequestError(
+                'INPUT_INVALID',
+                f'offset 不能为负，limit 必须在 1 到 {szz_flow.MAX_EVIDENCE_LIMIT} 之间')
+        resolved = project_datasets.resolve_project_dataset(
+            repository_id, sync_id, sync_service, registry_root)
+        manifest = resolved['manifest']
+        version = manifest['version']
+        registry = dataset_module.load_all(registry_root)
+        username = current_user(request)
+        allowed = set(storage.shared_dataset_versions())
+        if username:
+            allowed |= set(storage.user_datasets(username))
+        allowed |= {key for key in registry if not storage.dataset_owners(key)}
+        comparisons = szz_flow.comparison_runs(manifest, version, registry, allowed)
+        return szz_flow.build_szz_flow(
+            manifest, version, offset=offset, limit=limit, comparisons=comparisons)
+
     @app.get('/api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/export/{format}')
     def project_analysis_dataset_export(repository_id: str, sync_id: str, format: str, request: Request):
         authorize_sync_result(sync_id, request)
