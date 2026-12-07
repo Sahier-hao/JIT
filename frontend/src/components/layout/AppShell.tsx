@@ -1,4 +1,4 @@
-import { type LucideIcon, BookOpenText, ClipboardCheck, CodeXml, Folder, List, Sparkles, TrendingUp, SlidersHorizontal, Gauge } from 'lucide-react'
+import { type LucideIcon, BookOpenText, ClipboardCheck, CodeXml, Folder, FolderGit2, List, Sparkles, TrendingUp, SlidersHorizontal, Gauge } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { WorkspaceNavigation } from '@/components/layout/WorkspaceNavigation'
 import { BrandLogo } from '@/components/shared/BrandLogo'
@@ -42,16 +42,17 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
     : route.name === 'sources' ? '新建项目' : route.name === 'analysis' ? '提交明细'
     : route.name === 'comparison' ? '分析对比' : '项目'
   const projectsActive = projectsNavActive(route)
-  const primaryNav = <nav className="grid gap-2" aria-label="主导航">
-    {NAV.map(group => <div key={group.label} className="grid gap-0.5">
-      <p className="mt-1 px-3 pb-0.5 text-xs font-medium text-foreground-4">{group.label}</p>
+  const primaryNav = <nav className="grid gap-5" aria-label="主导航">
+    {NAV.map((group, index) => <div key={group.label} className="grid gap-0.5">
+      <p className={cn('px-3 pb-2 font-display text-sm font-semibold tracking-[.01em] text-foreground',
+        index === 0 ? 'pt-0' : 'border-t border-border-soft pt-4')}>{group.label}</p>
       {group.items.map(item => {
         const active = item.route.name === 'repositories' ? projectsActive
           : route.name === item.route.name || (item.route.name === 'my-reviews' && route.name === 'pr-work' && !route.repositoryId)
         return <Button variant="ghost" size="sm" asChild key={item.label}
-          className="flex h-9 min-w-0 justify-start gap-2 rounded-sm px-3 text-sm text-foreground-2 aria-[current=page]:bg-sunken aria-[current=page]:font-medium aria-[current=page]:text-foreground">
+          className="flex h-8 min-w-0 justify-start gap-2.5 rounded-md px-2.5 text-[13px] text-foreground-2 hover:bg-hover hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent aria-[current=page]:hover:bg-accent-soft">
           <a {...linkTo(item.route, navigate)} aria-current={active ? 'page' : undefined}>
-            <item.icon aria-hidden="true" size={16} className={cn('opacity-60', active && 'opacity-90')}/>{item.label}
+            <item.icon aria-hidden="true" size={15} strokeWidth={1.75} className={active ? 'text-accent' : 'text-foreground-3'}/>{item.label}
           </a>
         </Button>
       })}
@@ -69,8 +70,8 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
 
         <div className="mt-3">{primaryNav}</div>
 
-        {repositories.length ? <div className="mt-6 hidden min-h-0 flex-1 overflow-y-auto sm:block">
-          <p className="px-3 pb-2 font-mono text-[10px] font-medium uppercase tracking-[.14em] text-foreground-4">最近项目</p>
+        {repositories.length ? <div className="mt-5 hidden min-h-0 flex-1 overflow-y-auto sm:block">
+          <p className="border-t border-border-soft px-3 pb-1.5 pt-3.5 font-display text-sm font-semibold tracking-[.01em] text-foreground">最近项目</p>
           {repositories.map(repo => {
             const active = 'repositoryId' in route && route.repositoryId === repo.repositoryId
             return <Button variant="ghost"
@@ -78,8 +79,8 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
               type="button"
               aria-current={active ? 'page' : undefined}
               onClick={() => navigate(repositoryRoute(repo.repositoryId))}
-              className="flex h-8 w-full items-center justify-start gap-2.5 rounded-sm border-0 bg-transparent px-3 text-left text-sm text-foreground-2 hover:bg-hover hover:text-foreground aria-[current=page]:bg-sunken aria-[current=page]:font-medium aria-[current=page]:text-foreground"
-            ><span className={cn('size-1.5 shrink-0 rounded-full', active ? 'bg-accent' : 'bg-foreground-4')}/><span className="truncate">{repo.displayName}</span></Button>
+              className="flex h-8 w-full items-center justify-start gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-[13px] text-foreground-2 hover:bg-hover hover:text-foreground aria-[current=page]:bg-accent-soft aria-[current=page]:font-medium aria-[current=page]:text-accent aria-[current=page]:hover:bg-accent-soft"
+            ><FolderGit2 aria-hidden="true" size={14} strokeWidth={1.75} className={active ? 'text-accent' : 'text-foreground-3'}/><span className="truncate">{repo.displayName}</span></Button>
           })}
         </div> : null}
       </div>
@@ -100,3 +101,7 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
     </div>
   </div>
 }
+
+
+
+
