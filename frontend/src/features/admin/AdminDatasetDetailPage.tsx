@@ -113,7 +113,7 @@ export function AdminDatasetDetailPage({ selected, versions, onSelect, onShared,
   const excluded = Object.entries(asRow(quality.excluded) ?? {}).filter(([, count]) => (numeric(count) ?? 0) > 0)
   const sourceUrl = typeof source.url === 'string' ? source.url : null
   return <>
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="数据版本概览">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-2" aria-label="数据版本概览">
       <div className="grid gap-4 px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
@@ -223,3 +223,6 @@ export function AdminDatasetDetailPage({ selected, versions, onSelect, onShared,
     {tool === 'compare' ? <AdminDatasetCompareDialog selected={selected} versions={versions} onClose={closeTool} expired={expired}/> : null}
   </>
 }
+
+
+

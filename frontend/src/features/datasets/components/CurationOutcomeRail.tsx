@@ -30,7 +30,7 @@ export function CurationOutcomeRail({ preview, stale, busy, error, canPreview, c
     .sort((left, right) => right[1] - left[1])
 
   return <aside className="grid gap-3 @[960px]:sticky @[960px]:top-4">
-    <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-labelledby="curation-outcome">
+    <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-2" aria-labelledby="curation-outcome">
       <header className="flex items-center justify-between gap-2 border-b border-border-soft px-4 py-3">
         <h2 id="curation-outcome" className="text-sm font-semibold text-foreground">清洗结果</h2>
         {preview
@@ -95,3 +95,6 @@ export function CurationOutcomeRail({ preview, stale, busy, error, canPreview, c
     </section>
   </aside>
 }
+
+
+

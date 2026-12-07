@@ -88,7 +88,7 @@ export function LoginPage({ route, session, navigate, onUser }: {
       </section>
 
       <Tabs value={role} onValueChange={value => { setRole(value === 'admin' ? 'admin' : 'user'); setError('') }}
-        className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-sm sm:p-6" aria-label="登录表单">
+        className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-2 sm:p-6" aria-label="登录表单">
         <TabsList className="grid h-10 w-full grid-cols-2" aria-label="登录身份">
           <TabsTrigger value="user">用户登录</TabsTrigger>
           <TabsTrigger value="admin">管理员登录</TabsTrigger>
@@ -128,3 +128,6 @@ export function LoginPage({ route, session, navigate, onUser }: {
     </main>
   </EntryPage>
 }
+
+
+

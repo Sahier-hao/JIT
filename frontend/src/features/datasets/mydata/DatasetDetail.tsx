@@ -99,7 +99,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
   const [rowsOpen, setRowsOpen] = useState(false)
 
   return <>
-    <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-2">
       <div className="px-4 py-4 sm:px-5 sm:py-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
@@ -139,7 +139,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         : preview && !preview.available ? <div className="flex items-start gap-2 border-t border-rose/20 bg-rose-soft px-5 py-3 text-xs text-rose-deep" role="status"><AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={14}/><div className="min-w-0"><span>{preview.reason?.message ?? '训练准入未通过'}</span>{needsRebuild && /^https?:\/\//.test(sourceUrl) ? <div className="mt-2"><Button size="sm" variant="outline" type="button" onClick={() => actions.onRebuild(sourceUrl, branch || 'HEAD')}>重新构建</Button></div> : null}</div></div> : null}
     </section>
 
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="来源与元数据">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-2" aria-label="来源与元数据">
       <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3.5">
         <FileArchive aria-hidden="true" className="text-accent" size={16} strokeWidth={1.6}/>
         <h2 className="text-sm font-semibold text-foreground">来源与元数据</h2>
@@ -244,3 +244,6 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
     </Dialog>
   </>
 }
+
+
+

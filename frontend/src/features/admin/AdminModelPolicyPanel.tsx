@@ -159,7 +159,7 @@ export function AdminModelPolicyPanel({ model, busy, saving, update, updateShari
   const compatible = supportsRepositoryScoring(model)
   const ready = model.state === 'ready'
 
-  return <article className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-border-soft bg-card p-5 shadow-sm" aria-label="模型设置">
+  return <article className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-border-soft bg-card p-5 shadow-2" aria-label="模型设置">
     <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 className="break-words text-xl font-semibold tracking-tight text-foreground [overflow-wrap:anywhere]">{model.name}</h2>
@@ -238,3 +238,6 @@ export function AdminModelPolicyPanel({ model, busy, saving, update, updateShari
     </AlertDialog>
   </article>
 }
+
+
+

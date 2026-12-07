@@ -20,10 +20,13 @@ export function DatasetFact({ label, children, className }: { label: string; chi
 }
 
 export function DatasetSection({ title, icon: Icon, children, className }: { title: string; icon: LucideIcon; children: ReactNode; className?: string }) {
-  return <section className={cn('min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card p-5 shadow-sm', className)}>
+  return <section className={cn('min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card p-5 shadow-2', className)}>
     <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
       <Icon aria-hidden="true" className="text-accent" size={16} strokeWidth={1.6}/>{title}
     </h2>
     <div className="mt-4">{children}</div>
   </section>
 }
+
+
+

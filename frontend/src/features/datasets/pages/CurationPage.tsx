@@ -29,7 +29,7 @@ function DatasetSummary({ dataset, options, version, onVersion }: {
 }) {
   const includedRows = typeof dataset.quality.includedRows === 'number' ? dataset.quality.includedRows : null
   const positiveLabels = typeof dataset.quality.positiveLabels === 'number' ? dataset.quality.positiveLabels : null
-  return <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
+  return <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-2">
     <div className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
       <div className="min-w-0">
         <h2 className="text-lg font-semibold tracking-tight text-foreground [overflow-wrap:anywhere]">{datasetTitle(dataset)}</h2>
@@ -64,7 +64,7 @@ function DerivedCard({ outcome, trainPreview, navigate, onContinue }: {
 }) {
   const trainable = trainPreview === null ? null : trainPreview.available
   const reason = trainPreview?.reason?.message ?? null
-  return <section className="overflow-hidden rounded-xl border border-teal/25 bg-card shadow-sm">
+  return <section className="overflow-hidden rounded-xl border border-teal/25 bg-card shadow-2">
     <div className="flex flex-wrap items-start gap-4 p-5">
       <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-teal-soft text-teal-deep">
         <CheckCircle2 size={20}/>
@@ -156,7 +156,7 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
           <div className="grid min-w-0 gap-5">
             <CurationSteps dataset={dataset} steps={steps} busy={Boolean(editor.busy)}
               onAdd={editor.addStep} onChange={editor.updateStep} onMove={editor.moveStep} onRemove={editor.removeStep}/>
-            {preview && !stale ? <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-5 shadow-sm" aria-label="逐步结果">
+            {preview && !stale ? <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-5 shadow-2" aria-label="逐步结果">
               <h2 className="text-sm font-semibold text-foreground">清洗预览</h2>
               <CurationPreviewPanel key={preview.recipeSha256} preview={preview} seamless summary={false}/>
             </section> : null}
@@ -168,3 +168,6 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
       </div> : null}
   </section>
 }
+
+
+

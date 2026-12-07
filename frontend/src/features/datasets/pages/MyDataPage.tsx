@@ -305,7 +305,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
     </div> : null}
     <div className="mx-auto grid min-h-0 w-full max-w-[106rem] flex-1 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
       <aside className="min-h-0">
-        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
+        <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border-soft bg-card shadow-2">
           <div className="grid gap-2 border-b border-border-soft p-2">
             <Tabs value={tab} onValueChange={value => changeTab(value as DatasetTab)}>
               <TabsList className="grid w-full grid-cols-3" aria-label="数据视图">
@@ -368,3 +368,6 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
     </AlertDialog>
   </section>
 }
+
+
+

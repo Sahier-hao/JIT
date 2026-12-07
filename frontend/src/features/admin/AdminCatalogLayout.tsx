@@ -26,7 +26,7 @@ export function AdminCatalogLayout({ directoryLabel, listLabel, detailLabel, fil
   detailRef?: Ref<HTMLDivElement>
 }) {
   return <div className="grid min-h-0 min-w-0 flex-1 gap-4 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[310px_minmax(0,1fr)]">
-    <aside aria-label={directoryLabel} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
+    <aside aria-label={directoryLabel} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-border-soft bg-card shadow-2">
       <div className="grid min-w-0 gap-2 border-b border-border-soft bg-sunken/40 p-3">{filters}</div>
       <nav aria-label={listLabel} className="max-h-64 min-h-0 flex-1 overflow-auto overscroll-contain p-2 lg:max-h-none">{list}</nav>
     </aside>
@@ -36,3 +36,6 @@ export function AdminCatalogLayout({ directoryLabel, listLabel, detailLabel, fil
     </div>
   </div>
 }
+
+
+

@@ -80,7 +80,7 @@ export function CurationSteps({ dataset, steps, busy, onAdd, onChange, onMove, o
     </div>
 
     {steps.length ? <div className="grid gap-3">{steps.map((step, index) => <article key={step.key}
-      className="grid gap-3 rounded-xl border border-border-soft bg-card p-4 shadow-sm transition-colors focus-within:border-border-strong hover:border-border-strong">
+      className="grid gap-3 rounded-xl border border-border-soft bg-card p-4 shadow-2 transition-colors focus-within:border-border-strong hover:border-border-strong">
       <header className="flex min-w-0 items-start gap-3">
         <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-[11px] font-semibold tabular-nums text-accent">{index + 1}</span>
         <div className="min-w-0 flex-1">
@@ -111,3 +111,6 @@ export function CurationSteps({ dataset, steps, busy, onAdd, onChange, onMove, o
       </div>}
   </section>
 }
+
+
+

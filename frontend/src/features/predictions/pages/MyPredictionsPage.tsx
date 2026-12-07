@@ -318,7 +318,7 @@ function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate, onLog
     }
   }
 
-  return <section className="mt-3 grid gap-5 rounded-xl border border-border-soft bg-card p-5 shadow-sm">
+  return <section className="mt-3 grid gap-5 rounded-xl border border-border-soft bg-card p-5 shadow-2">
     <div className="grid gap-1.5">
       <span className="text-xs font-medium text-foreground-2">批量来源</span>
       <NativeSelect aria-label="批量来源" value={sourceMode}
@@ -535,7 +535,7 @@ function SinglePredictionSetup({ datasets, initialDatasetVersion, navigate, onLo
     }
   }
 
-  return <section className="mt-3 grid gap-5 rounded-xl border border-border-soft bg-card p-5 shadow-sm">
+  return <section className="mt-3 grid gap-5 rounded-xl border border-border-soft bg-card p-5 shadow-2">
     <label className="grid gap-1.5">
       <span className="text-xs font-medium text-foreground-2">单条来源</span>
       <NativeSelect aria-label="单条来源" value={sourceType}
@@ -756,7 +756,7 @@ function PredictionHistory({ batches, activeBatchId, loading, error, onRefresh, 
   onRefresh: () => void
   onOpen: (batchId: string) => void
 }) {
-  return <aside className="min-w-0 rounded-xl border border-border-soft bg-card shadow-sm">
+  return <aside className="min-w-0 rounded-xl border border-border-soft bg-card shadow-2">
     <div className="flex items-center justify-between border-b border-border-soft px-4 py-3">
       <h2 className="text-sm font-semibold text-foreground">预测记录</h2>
       <Button size="icon" variant="ghost" type="button" onClick={onRefresh} aria-label="刷新预测记录">
@@ -847,7 +847,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired }: {
     ...(detail.splitPreset ? { splitPreset: detail.splitPreset } : {}),
   } : null
   return <>
-    <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-2">
       <div className="grid gap-3 px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
@@ -1190,3 +1190,6 @@ function PredictionExplanationDialog({ batchId, record }: { batchId: string; rec
 function MetricCell({ label, value }: { label: string; value: string }) {
   return <div className="px-4 py-3"><dt className="text-[10px] text-foreground-4">{label}</dt><dd className="mt-1 text-base font-semibold tabular-nums text-foreground">{value}</dd></div>
 }
+
+
+

@@ -103,7 +103,7 @@ export function MyEvaluationPage({ route, navigate, onLoginRequired }: {
       </Button>}
     />
 
-    <section className="rounded-xl border border-border-soft bg-card p-4 shadow-sm">
+    <section className="rounded-xl border border-border-soft bg-card p-4 shadow-2">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <h2 className="text-xl font-semibold [overflow-wrap:anywhere]">{detail.dataset ?? '预测批次'}</h2>
@@ -131,7 +131,7 @@ export function MyEvaluationPage({ route, navigate, onLoginRequired }: {
     {!detail.eligible ? <EmptyState title="该批次不能进入分类评估" description={detail.reason}>
       <Button variant="default" onClick={() => navigate({ name: 'my-predictions', batchId: detail.batchId })}>返回结果查看或导出</Button>
     </EmptyState> : <>
-      <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-sm">
+      <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">阈值工作点</h2>
@@ -150,7 +150,7 @@ export function MyEvaluationPage({ route, navigate, onLoginRequired }: {
         </dl>
       </section>
 
-      <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-sm">
+      <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">精确率 / 召回率 / F1</h2>
@@ -164,7 +164,7 @@ export function MyEvaluationPage({ route, navigate, onLoginRequired }: {
         <EvaluationCurve detail={detail} metric={metric} tick={tick}/>
       </section>
 
-      <section className="grid gap-3 rounded-xl border border-border-soft bg-card p-4 shadow-sm">
+      <section className="grid gap-3 rounded-xl border border-border-soft bg-card p-4 shadow-2">
         <h2 className="text-sm font-semibold">混淆矩阵</h2>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm" aria-label="混淆矩阵">
@@ -236,3 +236,6 @@ function EvaluationCurve({ detail, metric, tick }: {
   }
   return <div className={cn('min-w-0')}><EChartCanvas option={option} height={280} label={`随阈值变化的${METRIC_LABEL[metric]}曲线`}/></div>
 }
+
+
+
