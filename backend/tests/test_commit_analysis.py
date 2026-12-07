@@ -193,3 +193,53 @@ def test_compatible_models_only_lists_enabled_commit_schema_models():
         "method": "logistic-regression-l2-v1",
         "featureSchema": schema.name, "isDefault": False, "runId": "run-good",
     }]
+
+
+def test_line_evidence_keeps_language_model_and_location_source(tmp_path, monkeypatch):
+    repo, base, head = make_repo(tmp_path)
+
+    def fake_line_evidence(*_args, **_kwargs):
+        return {
+            "status": "supported",
+            "language": "python",
+            "coverage": {
+                "supportedLanguages": ["python", "java"],
+                "patchComplete": True,
+            },
+            "locationSource": "fixed-commit-patch",
+            "artifactSha256": "d" * 64,
+            "attribution": {
+                "kind": "log-odds", "label": "行内特征 log-odds 贡献",
+                "unit": "logit", "available": True,
+            },
+            "caveats": ["不是缺陷概率"],
+            "model": {
+                "id": "line-model", "name": "行级研究模型",
+                "version": "line-v1", "languages": ["python", "java"],
+                "artifactSha256": "d" * 64,
+            },
+            "lines": [{
+                "path": "app.py", "line": 3, "text": "except:", "score": 0.73,
+                "contributions": [{
+                    "feature": "text_length", "value": 8, "baseline": 4,
+                    "contribution": 0.5, "unit": "logit",
+                }],
+            }],
+        }
+
+    monkeypatch.setattr(
+        "jit_baseline.services.commit_line_evidence.commit_line_evidence",
+        fake_line_evidence,
+    )
+    report = commit_analysis.analyze(repo, base, head, StubCatalog(), "model-1")
+    line = report["commits"][0]["lineEvidence"]
+    assert line["status"] == "available"
+    assert line["language"] == "python"
+    assert line["supportedLanguages"] == ["python", "java"]
+    assert line["locationSource"] == "fixed-commit-patch"
+    assert line["location"]["commitId"] == head
+    assert line["model"]["version"] == "line-v1"
+    assert line["artifactSha256"] == "d" * 64
+    assert line["attribution"]["unit"] == "logit"
+    assert line["caveats"] == ["不是缺陷概率"]
+    assert line["contributions"][0]["delta"] == 0.5

@@ -30,6 +30,8 @@
 - 真实隔离 E2E 通过：多方法解释、预测显式生成、训练评估、PR/提交行级证据。
 - 干净 worktree：OpenSpec strict、后端可独立交付回归、前端 typecheck、扩展测试和宿主冒烟通过。
 
+2026-12-08 复验记录：`docs/evidence/upgrade-xai-and-ide-review-workbench/verification-2026-12-08.md`。
+
 完整证据与净化后的 HAR/请求记录见：
 `docs/evidence/upgrade-xai-and-ide-review-workbench/`。
 

@@ -1,6 +1,6 @@
 import type {
-  AnalysisCandidate, AnalysisExplanation, AnalysisExplanationItem, AnalysisMethod,
-  CommitAnalysisReport, IdentityResult,
+  AnalysisCandidate, AnalysisExplanation, AnalysisExplanationItem, AnalysisLineEvidence,
+  AnalysisMethod, CommitAnalysisReport, IdentityResult,
 } from './report'
 
 export interface WorkbenchCandidateAction {
@@ -112,6 +112,7 @@ function candidateBlock(candidate: AnalysisCandidate): string {
     </button>
     <span class="badge">${escape(candidate.ruleId)}</span>
     <p>${escape(candidate.message || candidate.evidence || '静态规则命中')}</p>
+    <p class="source">定位来源：静态规则 ${escape(candidate.ruleVersion || candidate.ruleId)} 命中；不是行级模型分数。</p>
     ${candidate.suggestion ? `<div class="suggestion">
       <strong>${escape(candidate.suggestion.title)}</strong>
       <p>${escape(candidate.suggestion.rationale)}</p>
@@ -119,6 +120,28 @@ function candidateBlock(candidate: AnalysisCandidate): string {
       <p class="boundary">建议不会自动写入；不表示已修复或已通过测试。</p>
     </div>` : ''}
   </li>`
+}
+
+function lineMeta(line: AnalysisLineEvidence): string {
+  const model = line.model
+  const modelName = model ? (model.name ?? model.id ?? '未命名行级模型') : '未提供'
+  const version = model?.version ?? '版本未声明'
+  const artifact = model?.artifactSha256 ? model.artifactSha256.slice(0, 12) : '未提供'
+  const supported = line.supportedLanguages.length ? line.supportedLanguages.join('、') : '未声明'
+  const language = line.language ?? '未识别'
+  const source = line.locationSource === 'fixed-commit-patch'
+    ? '固定提交补丁的新增行' : (line.locationSource ?? '未声明')
+  const attribution = line.attribution
+    ? `${line.attribution.label ?? line.attribution.kind ?? '未声明'}${line.attribution.unit ? `（${line.attribution.unit}）` : ''}`
+    : '未声明'
+  return `<dl class="line-meta">
+    <dt>研究排序分</dt><dd>${line.researchScore?.toFixed(6) ?? '—'}（不是缺陷概率）</dd>
+    <dt>支持语言</dt><dd>${escape(supported)}</dd>
+    <dt>当前语言</dt><dd>${escape(language)}</dd>
+    <dt>模型版本</dt><dd>${escape(modelName)} · ${escape(version)} · <code>${escape(artifact)}</code></dd>
+    <dt>定位来源</dt><dd>${escape(source)}</dd>
+    <dt>贡献口径</dt><dd>${escape(attribution)}</dd>
+  </dl>`
 }
 
 function commitBlock(
@@ -150,7 +173,7 @@ function commitBlock(
       <h3>行级研究证据</h3>
       <p class="boundary">研究排序分（若提供）不是缺陷概率，也不与提交级或特征贡献相加。</p>
       ${line.status === 'available'
-        ? `<p>${escape(line.researchScoreLabel)}：${line.researchScore?.toFixed(6) ?? '—'}</p>
+        ? `${lineMeta(line)}
           ${bars(line.contributions, 'logit')}
           <ol class="line-research">${line.lines.map(item => `<li>
             <button type="button" class="link candidate-open" data-path="${escape(item.path)}" data-line="${item.line}">
@@ -158,11 +181,13 @@ function commitBlock(
             </button>
             <code>${item.score.toFixed(6)}</code>
             <p>${escape(item.text)}</p>
-          </li>`).join('')}</ol>`
+          </li>`).join('')}</ol>
+          ${line.caveats.length ? `<ul class="caveats">${line.caveats.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''}`
         : `<p class="unavailable">${escape(line.reason ?? '行级研究证据不可用。')}</p>`}
     </section>
     <section id="rules-${index}" class="layer">
       <h3>规则候选与人工核对</h3>
+      <p class="boundary">规则建议来自静态模板；当前没有独立的修复结果预测模型，建议不表示修复会成功。</p>
       ${report.candidates.length
         ? `<ul>${report.candidates.filter(candidate => commit.filePaths.includes(candidate.path)).map(candidateBlock).join('') || '<li class="muted">该提交路径没有静态候选。</li>'}</ul>`
         : '<p class="unavailable">报告没有规则运行记录。</p>'}
@@ -262,6 +287,9 @@ export function renderWorkbench(
       .track .positive { background: var(--vscode-charts-red); } .track .negative { background: var(--vscode-charts-blue); }
       table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 4px; border-bottom: 1px solid var(--vscode-widget-border); vertical-align: top; }
       dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 8px; } dt { color: var(--vscode-descriptionForeground); } dd { margin: 0; }
+      .line-meta { margin: 8px 0; padding: 8px; border: 1px solid var(--vscode-widget-border); border-radius: 4px; }
+      .source, .caveats { color: var(--vscode-descriptionForeground); font-size: .86rem; }
+      .caveats { padding-left: 18px; }
       .boundary, .unavailable { border-left: 3px solid var(--vscode-notificationsWarningIcon-foreground); padding-left: 8px; color: var(--vscode-descriptionForeground); }
       .candidate-open { color: var(--vscode-textLink-foreground); background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; }
       .suggestion { margin-top: 6px; padding: 7px; background: var(--vscode-textBlockQuote-background); }

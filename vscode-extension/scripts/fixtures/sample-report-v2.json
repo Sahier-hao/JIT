@@ -108,11 +108,38 @@
         }
       ],
       "lineEvidence": {
-        "status": "not-available",
-        "reason": "本报告未运行可用的行级研究模型",
-        "researchScore": null,
+        "status": "available",
+        "reason": null,
+        "researchScore": 0.7312,
         "researchScoreLabel": "研究排序分，不是缺陷概率",
-        "contributions": []
+        "researchScoreKind": "uncalibrated-research-ranking",
+        "language": "python",
+        "supportedLanguages": ["python", "java", "javascript", "typescript", "c", "cpp", "go"],
+        "locationSource": "fixed-commit-patch",
+        "model": {
+          "id": "line-logistic-python-v1",
+          "name": "Python 行级研究模型",
+          "version": "line-review-evidence-v1",
+          "artifactSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        "attribution": {
+          "kind": "log-odds",
+          "label": "行内特征 log-odds 贡献",
+          "unit": "logit",
+          "available": true
+        },
+        "caveats": [
+          "分数来自历史 SZZ 弱标签与正负 1:1 抽样，未做概率校准，不是缺陷概率。",
+          "排序只使用行内文本与结构特征，不使用上下文、提交信息或完整候选集。"
+        ],
+        "contributions": [
+          {"feature": "text_length", "value": 8, "baseline": 4.2, "delta": 0.62, "direction": "increases"},
+          {"feature": "has_except", "value": 1, "baseline": 0.2, "delta": 0.41, "direction": "increases"}
+        ],
+        "lines": [
+          {"path": "src/app.py", "line": 3, "text": "except:", "score": 0.7312, "contributions": []},
+          {"path": "src/app.py", "line": 2, "text": "try:", "score": 0.2841, "contributions": []}
+        ]
       }
     }
   ],
