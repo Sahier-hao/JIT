@@ -10,7 +10,11 @@ const PAGE_SIZE = 50
 const NUMERIC = /^-?\d+(\.\d+)?$/
 
 /** 只读数据明细：表头固定、横向滚动、按页读取，单元格截断并保留完整值。 */
-export function DatasetRowsTable({ version, onLoginRequired }: { version: string; onLoginRequired?: () => void }) {
+export function DatasetRowsTable({ version, onLoginRequired, expanded = false }: {
+  version: string
+  onLoginRequired?: () => void
+  expanded?: boolean
+}) {
   const [offset, setOffset] = useState(0)
   const [page, setPage] = useState<DatasetRowsPage | null>(null)
   const [error, setError] = useState('')
@@ -68,7 +72,7 @@ export function DatasetRowsTable({ version, onLoginRequired }: { version: string
     {error ? <p className="text-xs text-rose" role="alert">{error}
       <Button size="sm" variant="link" type="button" onClick={() => setAttempt(value => value + 1)}>重试</Button>
     </p> : !page ? <p className="flex items-center gap-2 py-8 text-xs text-foreground-3" role="status"><LoaderCircle className="animate-spin" aria-hidden="true" size={14}/>正在读取数据明细…</p>
-      : <div className="max-h-[440px] overflow-auto rounded-lg border border-border-soft">
+      : <div className={cn('overflow-auto rounded-lg border border-border-soft', expanded ? 'max-h-[calc(92dvh-15rem)]' : 'max-h-[440px]')}>
         <table className="w-full min-w-max border-collapse text-left text-xs">
           <caption className="sr-only">{version} 的数据行，共 {page.total} 行</caption>
           <thead className="sticky top-0 z-10 bg-sunken text-foreground-3 shadow-[0_1px_0_var(--line)]">

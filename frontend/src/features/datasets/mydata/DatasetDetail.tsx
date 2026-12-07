@@ -2,12 +2,12 @@ import { CopyIdentifier } from '@/components/shared/CopyIdentifier'
 import { Button } from '@/components/ui/button'
 import {
   AlertTriangle, CheckCircle2, Clock3, Database, ExternalLink, FileArchive,
-  Gauge, GitBranch, ShieldAlert, Trash2,
+  Gauge, GitBranch, ShieldAlert, Table2, Trash2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { useState } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DatasetFact as Fact, DatasetMetric as HeroMetric } from '@/features/datasets/DatasetPresentation'
 import { formatDate, valueLabel } from '@/features/admin/adminContracts'
 import type { UserDataset, UserSplitPreview } from '@/features/account/userClient'
@@ -96,9 +96,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
   const inclusionRatio = ratioText(includedRows, rawRows)
   const inclusionPercent = includedRows != null && rawRows != null && rawRows > 0
     ? Math.max(0, Math.min(100, includedRows / rawRows * 100)) : 0
-  const [tab, setTab] = useState<'rows' | 'metadata'>('rows')
-
-  useEffect(() => { setTab('rows') }, [dataset.version])
+  const [rowsOpen, setRowsOpen] = useState(false)
 
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
@@ -123,6 +121,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={actions.onTrain} disabled={!preview?.available} type="button">用于训练</Button>
             {actions.onHistory ? <Button size="sm" onClick={actions.onHistory} variant="ghost" type="button">查看训练记录</Button> : null}
+            <Button size="sm" onClick={() => setRowsOpen(true)} variant="outline" type="button"><Table2 aria-hidden="true" size={14}/>数据明细</Button>
             <Button size="sm" onClick={actions.onPredict} variant="outline" type="button"><Gauge aria-hidden="true" size={14}/>缺陷预测</Button>
             <Button size="sm" onClick={actions.onExport} variant="outline" type="button">导出</Button>
             {dataset.mine ? <Button size="sm" variant="outline" onClick={actions.onCuration} type="button">清洗数据</Button> : null}
@@ -140,21 +139,11 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         : preview && !preview.available ? <div className="flex items-start gap-2 border-t border-rose/20 bg-rose-soft px-5 py-3 text-xs text-rose-deep" role="status"><AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={14}/><div className="min-w-0"><span>{preview.reason?.message ?? '训练准入未通过'}</span>{needsRebuild && /^https?:\/\//.test(sourceUrl) ? <div className="mt-2"><Button size="sm" variant="outline" type="button" onClick={() => actions.onRebuild(sourceUrl, branch || 'HEAD')}>重新构建</Button></div> : null}</div></div> : null}
     </section>
 
-    <Tabs value={tab} onValueChange={value => setTab(value as 'rows' | 'metadata')}>
-      <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="数据版本内容">
-        <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border-soft px-5 py-2.5">
-          <TabsList aria-label="数据版本视图" className="h-8 bg-sunken">
-            <TabsTrigger value="rows" className="flex-none px-3 text-xs">数据明细</TabsTrigger>
-            <TabsTrigger value="metadata" className="flex-none px-3 text-xs">来源与元数据</TabsTrigger>
-          </TabsList>
-          {tab === 'rows' ? <span className="text-[11px] text-foreground-4">只读 · 按页读取</span> : null}
-        </header>
-
-        <TabsContent value="rows">
-          <div className="p-5"><DatasetRowsTable version={dataset.version}/></div>
-        </TabsContent>
-
-        <TabsContent value="metadata">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="来源与元数据">
+      <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3.5">
+        <FileArchive aria-hidden="true" className="text-accent" size={16} strokeWidth={1.6}/>
+        <h2 className="text-sm font-semibold text-foreground">来源与元数据</h2>
+      </header>
       <div className="divide-y divide-border-soft">
         <MetaBlock title="来源与时间" icon={GitBranch}>
           <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
@@ -239,8 +228,19 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           </dl>
         </MetaBlock>
       </div>
-        </TabsContent>
-      </section>
-    </Tabs>
+    </section>
+
+    <Dialog open={rowsOpen} onOpenChange={setRowsOpen}>
+      <DialogContent aria-describedby={undefined} className="max-h-[92dvh] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0"
+        style={{ width: 'min(96vw, 1240px)', maxWidth: 'none' }}>
+        <DialogHeader className="border-b border-border-soft px-5 py-4 pr-12">
+          <DialogTitle className="text-base">数据明细</DialogTitle>
+          <p className="mt-1 min-w-0 truncate text-xs text-foreground-3" title={dataset.version}>
+            {datasetTitle(dataset)} · <code className="font-mono text-[11px]">{dataset.version}</code>
+          </p>
+        </DialogHeader>
+        <div className="min-h-0 overflow-hidden p-5"><DatasetRowsTable version={dataset.version} expanded/></div>
+      </DialogContent>
+    </Dialog>
   </>
 }
