@@ -133,8 +133,8 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
       }}><RefreshCw aria-hidden="true"/>重试</Button>
     </div> : null}
 
-    <div className="grid min-w-0 items-start gap-4 lg:-mb-14 lg:min-h-[100dvh] lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
-      <div className="min-w-0 lg:sticky lg:top-4 lg:z-10 lg:h-[calc(100dvh-2rem)] lg:self-start">
+    <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
+      <div className="min-w-0 lg:sticky lg:top-20 lg:z-10 lg:h-[calc(100dvh-6rem)] lg:self-start">
       <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border-soft bg-card lg:h-full">
         <div className="border-b border-border-soft p-3">
           <ToggleGroup type="single" value={category} aria-label="算法分类"
@@ -204,7 +204,7 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
           </dl>
         </section>
 
-        <section ref={parametersRef} tabIndex={-1} className="grid scroll-mt-4 gap-2 border-t border-border-soft pt-3 outline-none"
+        <section ref={parametersRef} tabIndex={-1} className="grid scroll-mt-24 gap-2 border-t border-border-soft pt-3 outline-none"
           aria-labelledby="algorithm-parameters">
           <div className="flex items-center justify-between gap-2">
             <h3 id="algorithm-parameters" className="text-xs font-medium text-foreground-2">可配置参数</h3>
