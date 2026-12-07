@@ -26,6 +26,8 @@ const dedicatedSpecs = [
   '**/pr-account-continuation.spec.ts',
   '**/shadcn-workspaces.spec.ts',
   '**/prediction-workflows.spec.ts',
+  '**/ui-acceptance.spec.ts',
+  '**/szz-acceptance.spec.ts',
 ]
 
 export default defineConfig({
@@ -54,6 +56,7 @@ export default defineConfig({
     { name: 'multi-method-explanations', testMatch: 'explanation-methods.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'training-evaluation', testMatch: 'training-model-evaluation.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'predictions', testMatch: 'prediction-workflows.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'issues-acceptance', testMatch: '*-acceptance.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
   ],
   webServer: [
     // 用反斜杠的相对命令（cwd 为 ../backend），避免 Windows cmd 把正斜杠路径当成无法识别的命令。
