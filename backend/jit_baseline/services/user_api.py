@@ -24,6 +24,7 @@ from .dataset_import_jobs import DatasetImportJobs, import_csv, upload_name
 from .pr_review import github_request, github_token
 from .published_dataset_imports import MAX_UPLOAD_BYTES, import_projects
 from .user_predictions import UserPredictionService
+from . import szz_flow
 
 MAX_EXPORT_BYTES = 64 * 1024 * 1024
 # 明细表分页上限与缓存上限：只缓存中小体量 CSV，超大文件按请求流式读取。
@@ -499,6 +500,21 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             'offset': offset,
             'limit': limit,
         }
+
+    @app.get('/api/v1/user/datasets/{version}/szz')
+    def user_dataset_szz(version: str, request: Request, offset: int = 0,
+                         limit: int = szz_flow.DEFAULT_EVIDENCE_LIMIT):
+        username = _user(request)
+        registry = _registry(root)
+        manifest, _ = _visible(storage, version, username, registry)
+        if offset < 0 or limit < 1 or limit > szz_flow.MAX_EVIDENCE_LIMIT:
+            raise BaselineError(
+                'INPUT_INVALID',
+                f'offset 不能为负，limit 必须在 1 到 {szz_flow.MAX_EVIDENCE_LIMIT} 之间')
+        allowed = set(storage.user_datasets(username)) | set(storage.shared_dataset_versions())
+        comparisons = szz_flow.comparison_runs(manifest, version, registry, allowed)
+        return szz_flow.build_szz_flow(
+            manifest, version, offset=offset, limit=limit, comparisons=comparisons)
 
     @app.get('/api/v1/user/datasets/{version}/split-preview')
     def user_split_preview(version: str, request: Request, preset: str | None = None,

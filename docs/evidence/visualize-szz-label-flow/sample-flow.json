@@ -1,0 +1,95 @@
+{
+  "mode": "line",
+  "rule": "szz-line-v1",
+  "labels": {
+    "positive": 1,
+    "unobserved": 1,
+    "immature": 0
+  },
+  "stats": {
+    "fixCommits": 1,
+    "labeledCommits": 1,
+    "evidencePairs": 1,
+    "unresolvedRanges": 0,
+    "outsideWindow": 0,
+    "truncated": false
+  },
+  "steps": [
+    {
+      "id": "revision",
+      "state": "observed",
+      "value": "0ff6a8860be072e6f240b33564ff97d1387450ea"
+    },
+    {
+      "id": "fix",
+      "state": "observed",
+      "value": 1
+    },
+    {
+      "id": "blame",
+      "state": "observed",
+      "value": 1
+    },
+    {
+      "id": "filter",
+      "state": "observed",
+      "value": 0
+    },
+    {
+      "id": "window",
+      "state": "observed",
+      "value": 0
+    },
+    {
+      "id": "label",
+      "state": "observed",
+      "value": 1
+    },
+    {
+      "id": "metadata",
+      "state": "observed",
+      "value": 1
+    }
+  ],
+  "evidence": [
+    {
+      "introducedCommit": "884502aba04e5c07dfbd070418fea661e82eb044",
+      "fixCommit": "0ff6a8860be072e6f240b33564ff97d1387450ea",
+      "path": "app.py",
+      "oldPath": null,
+      "lineRanges": [
+        [
+          2,
+          2
+        ]
+      ],
+      "parentRanges": [
+        [
+          2,
+          2
+        ]
+      ],
+      "fixTime": "2024-01-03T00:00:00Z",
+      "fixSource": "keyword",
+      "issueRefs": []
+    }
+  ],
+  "expected": {
+    "introduced": "884502aba04e5c07dfbd070418fea661e82eb044",
+    "fix": "0ff6a8860be072e6f240b33564ff97d1387450ea"
+  },
+  "gaps": [
+    {
+      "code": "metadata-missing",
+      "label": "issue/PR 元数据不完整",
+      "count": 1,
+      "message": "部分修复提交只按关键词识别，或 issue 查询不可用；这些证据没有 issue 类型确认。"
+    },
+    {
+      "code": "history-bounded",
+      "label": "历史被 revision 截断",
+      "count": null,
+      "message": "请求的观察终点晚于固定 revision，只声明 revision 实际覆盖的历史。"
+    }
+  ]
+}

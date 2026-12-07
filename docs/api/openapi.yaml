@@ -4130,6 +4130,53 @@ paths:
                       additionalProperties: true
                 required: [pullRequests]
         '422': {$ref: '#/components/responses/InputInvalid'}
+  /api/v1/user/datasets/{version}/szz:
+    get:
+      operationId: getUserDatasetSzzFlow
+      summary: 读取数据版本的 SZZ 标签流程与证据
+      description: 只读取已保存的采集元数据与校验过的证据文件，不重新运行 SZZ。访问范围与数据版本详情一致；证据分页最多 50 条。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 50, default: 10}
+      responses:
+        '200':
+          description: SZZ 运行摘要、流程步骤、缺失状态与分页证据。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetSzzFlow'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 数据版本属于其他用户。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/user/prediction-batches:
     get:
       operationId: listUserPredictionBatches
@@ -12088,6 +12135,133 @@ components:
                  labelStatusCounts, labelAvailabilityCounts, thresholdPreview, confusion,
                  precision, recall, f1, limitations]
       additionalProperties: false
+    DatasetSzzFlow:
+      type: object
+      required: [schema, version, available, flow, evidence, signals, gaps, comparisons, windows, stats, labelCounts]
+      properties:
+        schema: {const: dataset-szz-flow-v1}
+        version: {type: string}
+        dataset: {type: [string, 'null']}
+        available: {type: boolean}
+        reason:
+          oneOf:
+          - type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              message: {type: string}
+          - type: 'null'
+        rule: {type: [string, 'null']}
+        mode: {type: [string, 'null'], enum: [full, line, simple, null]}
+        source:
+          type: object
+          properties:
+            publisher: {type: [string, 'null']}
+            url: {type: [string, 'null']}
+            revision: {type: [string, 'null']}
+            branch: {type: [string, 'null']}
+        windows: {type: object, additionalProperties: true}
+        labelCounts: {type: object, additionalProperties: {type: integer}}
+        stats: {type: object, additionalProperties: true}
+        flow:
+          type: object
+          required: [current, methods, steps]
+          properties:
+            current:
+              oneOf:
+              - $ref: '#/components/schemas/DatasetSzzMethod'
+              - type: 'null'
+            methods:
+              type: array
+              items: {$ref: '#/components/schemas/DatasetSzzMethod'}
+            steps:
+              type: array
+              items: {$ref: '#/components/schemas/DatasetSzzStep'}
+        evidence:
+          type: object
+          required: [total, offset, limit, items]
+          properties:
+            total: {type: integer}
+            offset: {type: integer}
+            limit: {type: integer}
+            source: {type: [string, 'null']}
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/DatasetSzzEvidence'}
+        signals:
+          type: object
+          required: [total, items]
+          properties:
+            total: {type: integer}
+            items:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+        gaps:
+          type: array
+          items: {$ref: '#/components/schemas/DatasetSzzGap'}
+        comparisons:
+          type: array
+          items:
+            type: object
+            required: [version, rule, mode, stats, labelCounts]
+            properties:
+              version: {type: string}
+              rule: {type: string}
+              mode: {type: string, enum: [full, line, simple]}
+              revision: {type: [string, 'null']}
+              stats: {type: object, additionalProperties: true}
+              labelCounts: {type: object, additionalProperties: {type: integer}}
+    DatasetSzzMethod:
+      type: object
+      required: [mode, rule, title, summary, steps, differences]
+      properties:
+        mode: {type: string, enum: [full, line, simple]}
+        rule: {type: string}
+        title: {type: string}
+        summary: {type: string}
+        steps: {type: array, items: {type: string}}
+        differences: {type: array, items: {type: string}}
+    DatasetSzzStep:
+      type: object
+      required: [id, title, detail, value, state]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        detail: {type: string}
+        value: {type: [string, integer, 'null']}
+        unit: {type: [string, 'null']}
+        state: {type: string, enum: [observed, empty, truncated, missing]}
+    DatasetSzzEvidence:
+      type: object
+      required: [introducedCommit, fixCommit, path]
+      properties:
+        introducedCommit: {type: [string, 'null']}
+        fixCommit: {type: [string, 'null']}
+        path: {type: [string, 'null']}
+        oldPath: {type: [string, 'null']}
+        lineRanges:
+          oneOf:
+          - type: array
+            items: {type: array, items: {type: integer}}
+          - type: 'null'
+        parentRanges:
+          oneOf:
+          - type: array
+            items: {type: array, items: {type: integer}}
+          - type: 'null'
+        fixTime: {type: [string, 'null']}
+        fixSource: {type: [string, 'null']}
+        issueRefs: {type: array, items: {type: integer}}
+    DatasetSzzGap:
+      type: object
+      required: [code, label, message]
+      properties:
+        code: {type: string}
+        label: {type: string}
+        count: {type: [integer, 'null']}
+        message: {type: string}
   headers:
     ProjectRequestId:
       description: 服务端为本次请求分配的诊断标识；标准错误中的 requestId 与其一致。

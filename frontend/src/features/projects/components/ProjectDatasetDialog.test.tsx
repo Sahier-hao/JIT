@@ -77,7 +77,9 @@ it('uses the server-provided download filename', async () => {
 
 it('shows an actionable error and retries the dataset request', async () => {
   let attempts = 0
-  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const path = new URL(String(input), 'http://localhost').pathname
+    if (path.endsWith('/dataset/szz')) return json({ schema: 'dataset-szz-flow-v1', version: dataset(SYNC_A, 'a', SHA_A).version, available: false, reason: { code: 'no-collection', message: '没有 SZZ 记录' }, flow: { current: null, methods: [], steps: [] }, source: {}, windows: {}, stats: {}, labelCounts: {}, evidence: { total: 0, offset: 0, limit: 10, items: [] }, signals: { total: 0, items: [] }, gaps: [], comparisons: [] })
     attempts += 1
     if (attempts === 1) {
       return json({ error: { code: 'DATASET_UNAVAILABLE', message: '源文件缺失', requestId: 'req-1' } }, 503)

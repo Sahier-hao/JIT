@@ -3666,6 +3666,102 @@ export type UserPredictionEvaluation = {
     limitations: Array<string>;
 };
 
+export type DatasetSzzFlow = {
+    schema: 'dataset-szz-flow-v1';
+    version: string;
+    dataset?: string | null;
+    available: boolean;
+    reason?: {
+        code: string;
+        message: string;
+    } | null;
+    rule?: string | null;
+    mode?: 'full' | 'line' | 'simple' | null;
+    source?: {
+        publisher?: string | null;
+        url?: string | null;
+        revision?: string | null;
+        branch?: string | null;
+    };
+    windows: {
+        [key: string]: unknown;
+    };
+    labelCounts: {
+        [key: string]: number;
+    };
+    stats: {
+        [key: string]: unknown;
+    };
+    flow: {
+        current: DatasetSzzMethod | null;
+        methods: Array<DatasetSzzMethod>;
+        steps: Array<DatasetSzzStep>;
+    };
+    evidence: {
+        total: number;
+        offset: number;
+        limit: number;
+        source?: string | null;
+        items: Array<DatasetSzzEvidence>;
+    };
+    signals: {
+        total: number;
+        items: Array<{
+            [key: string]: unknown;
+        }>;
+    };
+    gaps: Array<DatasetSzzGap>;
+    comparisons: Array<{
+        version: string;
+        rule: string;
+        mode: 'full' | 'line' | 'simple';
+        revision?: string | null;
+        stats: {
+            [key: string]: unknown;
+        };
+        labelCounts: {
+            [key: string]: number;
+        };
+    }>;
+};
+
+export type DatasetSzzMethod = {
+    mode: 'full' | 'line' | 'simple';
+    rule: string;
+    title: string;
+    summary: string;
+    steps: Array<string>;
+    differences: Array<string>;
+};
+
+export type DatasetSzzStep = {
+    id: string;
+    title: string;
+    detail: string;
+    value: string | number | null;
+    unit?: string | null;
+    state: 'observed' | 'empty' | 'truncated' | 'missing';
+};
+
+export type DatasetSzzEvidence = {
+    introducedCommit: string | null;
+    fixCommit: string | null;
+    path: string | null;
+    oldPath?: string | null;
+    lineRanges?: Array<Array<number>> | null;
+    parentRanges?: Array<Array<number>> | null;
+    fixTime?: string | null;
+    fixSource?: string | null;
+    issueRefs?: Array<number>;
+};
+
+export type DatasetSzzGap = {
+    code: string;
+    label: string;
+    count?: number | null;
+    message: string;
+};
+
 export type ProjectRepositoryId = Uuid;
 
 export type ProjectTrendViewId = Uuid;
@@ -8129,6 +8225,52 @@ export type ListSavedPullRequestSnapshotsResponses = {
 };
 
 export type ListSavedPullRequestSnapshotsResponse = ListSavedPullRequestSnapshotsResponses[keyof ListSavedPullRequestSnapshotsResponses];
+
+export type GetUserDatasetSzzFlowData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: {
+        offset?: number;
+        limit?: number;
+    };
+    url: '/api/v1/user/datasets/{version}/szz';
+};
+
+export type GetUserDatasetSzzFlowErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 数据版本属于其他用户。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserDatasetSzzFlowError = GetUserDatasetSzzFlowErrors[keyof GetUserDatasetSzzFlowErrors];
+
+export type GetUserDatasetSzzFlowResponses = {
+    /**
+     * SZZ 运行摘要、流程步骤、缺失状态与分页证据。
+     */
+    200: DatasetSzzFlow;
+};
+
+export type GetUserDatasetSzzFlowResponse = GetUserDatasetSzzFlowResponses[keyof GetUserDatasetSzzFlowResponses];
 
 export type ListUserPredictionBatchesData = {
     body?: never;

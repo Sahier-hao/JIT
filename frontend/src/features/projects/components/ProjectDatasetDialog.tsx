@@ -1,12 +1,13 @@
 import { Button } from '@/components/ui/button'
 import { LoaderCircle } from 'lucide-react'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 
 import { FailureNotice, LoadingNotice } from '@/components/shared/Feedback'
 import { displayTime } from '@/lib/domain'
 import { downloadProjectDataset, fetchProjectDataset, type ProjectDataset } from '@/features/projects/projectDatasetClient'
+import { SzzFlowPanel } from '@/features/datasets/mydata/SzzFlowPanel'
 
 const numberText = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
   ? value.toLocaleString() : '未提供'
@@ -23,13 +24,15 @@ export function ProjectDatasetDialog({ repositoryId, syncId, open, onOpenChange 
   const [downloadBusy, setDownloadBusy] = useState<'' | 'zip' | 'xlsx'>('')
   const [downloadError, setDownloadError] = useState<unknown>(null)
 
+  const requestSeq = useRef(0)
   useEffect(() => {
     if (!open) return
-    const controller = new AbortController()
-    fetchProjectDataset(repositoryId, syncId, controller.signal)
-      .then(value => { if (!controller.signal.aborted) setDataset(value) })
-      .catch(failure => { if (!controller.signal.aborted) setError(failure) })
-    return () => controller.abort()
+    const seq = requestSeq.current + 1
+    requestSeq.current = seq
+    setError(null)
+    fetchProjectDataset(repositoryId, syncId)
+      .then(value => { if (seq === requestSeq.current) setDataset(value) })
+      .catch(failure => { if (seq === requestSeq.current) setError(failure) })
   }, [open, repositoryId, syncId, revision])
 
   async function download(format: 'zip' | 'xlsx') {
@@ -45,7 +48,7 @@ export function ProjectDatasetDialog({ repositoryId, syncId, open, onOpenChange 
     }
   }
 
-  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${720}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{"本次分析的数据集"}</DialogTitle></DialogHeader>{error ? <FailureNotice error={error} onRetry={() => { setDataset(null); setError(null); setRevision(value => value + 1) }}/> : dataset ? <div className="grid gap-4">
+  return <Dialog open={open} onOpenChange={onOpenChange}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-y-auto overflow-x-hidden" style={{width: `min(92vw, ${720}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{"本次分析的数据集"}</DialogTitle></DialogHeader>{error ? <FailureNotice error={error} onRetry={() => { setDataset(null); setError(null); setRevision(value => value + 1) }}/> : dataset ? <div className="grid gap-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0"><h3 className="text-base font-semibold text-foreground">{dataset.datasetId}</h3><p className="mt-0.5 break-all text-xs text-foreground-3">{dataset.version}</p></div>
         <span className="rounded-sm bg-soft px-1.5 py-0.5 text-xs text-foreground-3">{dataset.schema}</span>
@@ -65,6 +68,7 @@ export function ProjectDatasetDialog({ repositoryId, syncId, open, onOpenChange 
         <h3 className="text-sm font-semibold text-foreground">限制</h3>
         <ul className="list-disc pl-5 text-xs leading-body text-foreground-3">{dataset.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>
       </section> : null}
+      <SzzFlowPanel version={dataset.version} repositoryId={repositoryId} syncId={syncId}/>
       <section className="grid gap-2 border-t border-border-soft pt-3" aria-label="下载数据集">
         <h3 className="text-sm font-semibold text-foreground">下载</h3>
         <p className="text-xs leading-body text-foreground-3">CSV 包包含 manifest 和 SHA256SUMS，是完整性核对版本。</p>
