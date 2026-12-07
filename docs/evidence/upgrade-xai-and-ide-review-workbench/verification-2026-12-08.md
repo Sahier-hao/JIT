@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 多方法解释 Web E2E | `PYTHONPATH=... npm run test:e2e:explanations` | 1 passed（2.4m） |
 | 预测显式解释 E2E | `PYTHONPATH=... npm run test:e2e:predictions` | 通过 |
-| 后端解释/预测/报告测试 | `pytest tests/test_commit_analysis.py tests/test_commit_line_evidence.py tests/test_user_predictions.py tests/test_commit_analysis_handoff.py` | 25 passed |
+| 后端解释/预测/报告测试 | `pytest tests/test_commit_analysis.py tests/test_commit_line_evidence.py tests/test_user_predictions.py tests/test_commit_analysis_handoff.py tests/test_szz_flow.py tests/test_user_workspace.py tests/test_dataset_zip_import.py tests/test_openapi.py tests/test_openapi_operation_inventory.py` | 75 passed |
 | 扩展 Node 测试 | `npm test`（vscode-extension） | 34 passed |
 | 扩展宿主冒烟 | `npm run test:host` | 通过；命令注册、v2 报告导入、身份匹配、Problems 与行定位成功 |
 | VSIX | `npm run package` | `jit-commit-analysis-0.5.0.vsix`，28 files，65.05 KB |
