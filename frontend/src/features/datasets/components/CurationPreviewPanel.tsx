@@ -41,7 +41,7 @@ function changeText(before: number | null, after: number | null, digits = 0): st
   return `${format(before)} → ${format(after)}`
 }
 
-export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) {
+export function CurationPreviewPanel({ preview, seamless = false, summary = true }: { preview: CurationPreview; seamless?: boolean; summary?: boolean }) {
   const colors = useChartColors()
   const [selectedStep, setSelectedStep] = useState(preview.steps.at(-1)?.index ?? 0)
   const [selectedFeature, setSelectedFeature] = useState(
@@ -63,6 +63,11 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
   const comparison = currentStep && selectedFeature ? comparisonFor(currentStep, selectedFeature) : null
   const excluded = Object.entries(preview.stats.excluded).filter((entry): entry is [string, number] =>
     typeof entry[1] === 'number' && entry[1] > 0)
+  const beforeRows = preview.beforeStats?.includedRows ?? preview.beforeStats?.rawRows ?? preview.stats.rawRows
+  const beforePositive = preview.beforeStats?.positiveLabels ?? 0
+  const afterRows = preview.stats.includedRows
+  const afterPositive = preview.stats.positiveLabels
+  const samples = (currentStep?.afterStats.sampleExcluded ?? []).slice(0, 8)
 
   const datasetOption: ChartOption = {
     animation: false,
@@ -87,14 +92,16 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
         name: '步骤前',
         data: preview.steps.map(step => step.beforeStats.includedRows),
         itemStyle: { color: colors.categorical[0] },
-        barMaxWidth: 18,
+        barMaxWidth: 26,
+        label: { show: true, position: 'top', color: colors.text, fontSize: 10 },
       },
       {
         type: 'bar',
         name: '步骤后',
         data: preview.steps.map(step => step.afterStats.includedRows),
         itemStyle: { color: colors.categorical[1] },
-        barMaxWidth: 18,
+        barMaxWidth: 26,
+        label: { show: true, position: 'top', color: colors.text, fontSize: 10 },
       },
     ],
   }
@@ -139,7 +146,7 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
   }
 
   return <div className="grid gap-4">
-    <section className="grid gap-3 border-t border-border-soft pt-3" aria-labelledby="curation-result-summary">
+    {summary ? <section className={seamless ? 'grid gap-3' : 'grid gap-3 border-t border-border-soft pt-3'} aria-labelledby="curation-result-summary">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h3 id="curation-result-summary" className="text-sm font-semibold text-foreground">清洗预览</h3>
@@ -156,7 +163,10 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
           {EXCLUSION_LABELS[reason] ?? reason} {numberText(count)}
         </span>)}
       </div> : null}
-    </section>
+      <p className="text-[11px] text-foreground-3">
+        标签分布：正例 {numberText(beforePositive)} → {numberText(afterPositive)}，负例 {numberText(beforeRows - beforePositive)} → {numberText(afterRows - afterPositive)}
+      </p>
+    </section> : null}
 
     <section className="grid gap-2" aria-labelledby="curation-step-chart">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -183,6 +193,33 @@ export function CurationPreviewPanel({ preview }: { preview: CurationPreview }) 
           </tr>)}</tbody>
         </table>
       </div>
+    </section>
+
+    <section className="grid gap-2 border-t border-border-soft pt-3" aria-labelledby="curation-samples">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h3 id="curation-samples" className="text-xs font-medium text-foreground-2">代表性记录</h3>
+        <span className="text-[11px] text-foreground-4">步骤 {currentStep?.index ?? '—'} 排除的记录，最多 8 条</span>
+      </div>
+      {samples.length ? <div className="overflow-x-auto">
+        <table className="w-full min-w-[420px] border-collapse text-left text-[11px]">
+          <thead className="text-foreground-3"><tr className="border-y border-border-soft">
+            <th className="py-1.5 pr-3 font-normal">记录</th><th className="py-1.5 pr-3 font-normal">时间</th>
+            <th className="py-1.5 pr-3 font-normal">标签</th><th className="py-1.5 font-normal">处理原因</th>
+          </tr></thead>
+          <tbody>{samples.map((sample, index) => {
+            const id = typeof sample.id === 'string' ? sample.id : '—'
+            const time = typeof sample.time === 'string' ? sample.time.slice(0, 10) : '—'
+            const label = sample.label === 1 ? '正例' : sample.label === 0 ? '负例' : '未知'
+            const reason = typeof sample.reason === 'string' ? EXCLUSION_LABELS[sample.reason] ?? sample.reason : '—'
+            return <tr key={`${id}:${index}`} className="border-b border-border-soft text-foreground-2">
+              <td className="py-1.5 pr-3 font-mono">{id.slice(0, 12)}</td>
+              <td className="py-1.5 pr-3 tabular-nums">{time}</td>
+              <td className="py-1.5 pr-3">{label}</td>
+              <td className="py-1.5">{reason}</td>
+            </tr>
+          })}</tbody>
+        </table>
+      </div> : <p className="text-xs text-foreground-3">这一步没有保留可展示的排除记录。</p>}
     </section>
 
     <section className="grid gap-2 border-t border-border-soft pt-3" aria-labelledby="curation-feature-chart">

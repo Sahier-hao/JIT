@@ -2,14 +2,19 @@ import { CopyIdentifier } from '@/components/shared/CopyIdentifier'
 import { Button } from '@/components/ui/button'
 import {
   AlertTriangle, CheckCircle2, Clock3, Database, ExternalLink, FileArchive,
-  Gauge, GitBranch, ShieldAlert, Trash2,
+  Gauge, GitBranch, ShieldAlert, Table2, Trash2,
 } from 'lucide-react'
-import { DatasetFact as Fact, DatasetMetric as HeroMetric, DatasetSection as DetailSection } from '@/features/datasets/DatasetPresentation'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useState } from 'react'
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DatasetFact as Fact, DatasetMetric as HeroMetric } from '@/features/datasets/DatasetPresentation'
 import { formatDate, valueLabel } from '@/features/admin/adminContracts'
 import type { UserDataset, UserSplitPreview } from '@/features/account/userClient'
 import { labelMaturityItems } from '@/lib/datasetMaturity'
 import { BenchmarkFieldsDialog } from '@/features/datasets/components/BenchmarkFieldsDialog'
 import { KAMEI_2013_SCHEMA } from '@/features/datasets/components/datasetImportFormats'
+import { DatasetRowsTable } from '@/features/datasets/mydata/DatasetRowsTable'
 import {
   EXCLUSION_LABELS, asRow, bytesText, commitText, numeric, numberText,
   datasetTitle, ratioText, usageLabel,
@@ -25,6 +30,16 @@ const REBUILD_REASON_CODES = new Set([
 export function datasetNeedsRebuild(preview: Pick<UserSplitPreview, 'available' | 'reason'> | null): boolean {
   return preview !== null && !preview.available
     && REBUILD_REASON_CODES.has(preview.reason?.code ?? '')
+}
+
+/** 元数据卡内的一个分区：同一张卡里用分隔线切分，保证只有一条左边缘。 */
+function MetaBlock({ title, icon: Icon, children }: { title: string; icon: LucideIcon; children: ReactNode }) {
+  return <div className="grid gap-4 px-5 py-5">
+    <h3 className="flex items-center gap-2 text-xs font-semibold text-foreground-3">
+      <Icon aria-hidden="true" className="text-foreground-4" size={13} strokeWidth={1.7}/>{title}
+    </h3>
+    {children}
+  </div>
 }
 
 /** 单个数据版本的可读详情：来源、质量、标签、文件谱系与训练准入。 */
@@ -81,6 +96,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
   const inclusionRatio = ratioText(includedRows, rawRows)
   const inclusionPercent = includedRows != null && rawRows != null && rawRows > 0
     ? Math.max(0, Math.min(100, includedRows / rawRows * 100)) : 0
+  const [rowsOpen, setRowsOpen] = useState(false)
 
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
@@ -89,6 +105,9 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           <div className="min-w-0">
             <h2 className="text-2xl [overflow-wrap:anywhere] font-semibold tracking-tight text-foreground">{datasetTitle(dataset)}</h2>
             <CopyIdentifier value={dataset.version} label="数据版本"/>
+            {(sourceUrl || sourceUpload) ? <p className="mt-1 max-w-[44rem] truncate text-xs text-foreground-3" title={sourceUrl || sourceUpload}>
+              <span className="text-foreground-4">来源 </span>{sourceUrl || sourceUpload}
+            </p> : null}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{usageLabel(dataset.usage, dataset)}</span>
               <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{dataset.mine ? '我的数据' : '共享数据'}</span>
@@ -102,6 +121,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           <div className="flex flex-wrap gap-2">
             <Button size="sm" onClick={actions.onTrain} disabled={!preview?.available} type="button">用于训练</Button>
             {actions.onHistory ? <Button size="sm" onClick={actions.onHistory} variant="ghost" type="button">查看训练记录</Button> : null}
+            <Button size="sm" onClick={() => setRowsOpen(true)} variant="outline" type="button"><Table2 aria-hidden="true" size={14}/>数据明细</Button>
             <Button size="sm" onClick={actions.onPredict} variant="outline" type="button"><Gauge aria-hidden="true" size={14}/>缺陷预测</Button>
             <Button size="sm" onClick={actions.onExport} variant="outline" type="button">导出</Button>
             {dataset.mine ? <Button size="sm" variant="outline" onClick={actions.onCuration} type="button">清洗数据</Button> : null}
@@ -119,10 +139,14 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         : preview && !preview.available ? <div className="flex items-start gap-2 border-t border-rose/20 bg-rose-soft px-5 py-3 text-xs text-rose-deep" role="status"><AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={14}/><div className="min-w-0"><span>{preview.reason?.message ?? '训练准入未通过'}</span>{needsRebuild && /^https?:\/\//.test(sourceUrl) ? <div className="mt-2"><Button size="sm" variant="outline" type="button" onClick={() => actions.onRebuild(sourceUrl, branch || 'HEAD')}>重新构建</Button></div> : null}</div></div> : null}
     </section>
 
-    <div className="grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:items-start">
-      <div className="grid min-w-0 gap-4">
-        <DetailSection title="来源与时间" icon={GitBranch}>
-          <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="来源与元数据">
+      <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3.5">
+        <FileArchive aria-hidden="true" className="text-accent" size={16} strokeWidth={1.6}/>
+        <h2 className="text-sm font-semibold text-foreground">来源与元数据</h2>
+      </header>
+      <div className="divide-y divide-border-soft">
+        <MetaBlock title="来源与时间" icon={GitBranch}>
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Fact label="来源" className="sm:col-span-2">{usageLabel(dataset.usage, dataset)}{sourceUrl ? <span className="text-foreground-3"> · </span> : null}
               {sourceUrl ? (/^https?:\/\//.test(sourceUrl)
                 ? <a className="inline-flex max-w-full items-center gap-1 align-bottom text-accent hover:underline" href={sourceUrl} target="_blank" rel="noreferrer"><span className="truncate">{sourceUrl}</span><ExternalLink aria-hidden="true" className="shrink-0" size={12}/></a>
@@ -139,10 +163,10 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
               ? <Fact label="登记时间">{formatDate(dataset.timestamps.registeredAt)}</Fact> : null}
             {dataset.timestamps.ownedAt ? <Fact label="归属登记">{formatDate(dataset.timestamps.ownedAt)}</Fact> : null}
           </dl>
-        </DetailSection>
+        </MetaBlock>
 
-        <DetailSection title="数据质量" icon={Database}>
-          <div className="grid gap-4">
+        <MetaBlock title="数据质量" icon={Database}>
+          <div className="grid max-w-[52rem] gap-4">
             <div>
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-xs font-medium text-foreground-3">纳入率</span>
@@ -172,12 +196,10 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
               </div> : <p className="mt-2 text-xs text-foreground-3">未发现缺失字段</p>}
             </div>
           </div>
-        </DetailSection>
-      </div>
+        </MetaBlock>
 
-      <div className="grid min-w-0 gap-4">
-        <DetailSection title="标签与限制" icon={ShieldAlert}>
-          <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+        <MetaBlock title="标签与限制" icon={ShieldAlert}>
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Fact label="标签规则" className="sm:col-span-2">{dataset.labelRule ?? '未声明'}</Fact>
             {observedThrough ? <Fact label="观察截止">{observedThrough}</Fact> : null}
             {maturityDays != null ? <Fact label="成熟期">{maturityDays} 天</Fact> : null}
@@ -192,10 +214,10 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
               {dataset.limitations.map(item => <li key={item} className="flex gap-2"><span className="mt-1.5 size-1 shrink-0 rounded-full bg-foreground-4" aria-hidden="true"/><span>{item}</span></li>)}
             </ul> : <p className="mt-2 text-xs text-foreground-3">未提供限制说明。</p>}
           </div>
-        </DetailSection>
+        </MetaBlock>
 
-        <DetailSection title="文件与谱系" icon={FileArchive}>
-          <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
+        <MetaBlock title="文件与谱系" icon={FileArchive}>
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Fact label="CSV 文件" className="sm:col-span-2"><span className="break-all font-mono text-[11px]">{valueLabel(dataset.file.name)}</span></Fact>
             <Fact label="文件大小">{bytesText(dataset.file.bytes)}</Fact>
             <Fact label="CSV SHA-256" className="sm:col-span-2"><code className="break-all font-mono text-[11px]">{valueLabel(dataset.file.sha256)}</code></Fact>
@@ -204,8 +226,21 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
             {curationSource ? <Fact label="派生自" className="sm:col-span-2"><code className="break-all font-mono text-[11px]">{curationSource}</code></Fact> : null}
             {recipeHash ? <Fact label="清洗配方" className="sm:col-span-2"><code className="break-all font-mono text-[11px]">{recipeHash}</code></Fact> : null}
           </dl>
-        </DetailSection>
+        </MetaBlock>
       </div>
-    </div>
+    </section>
+
+    <Dialog open={rowsOpen} onOpenChange={setRowsOpen}>
+      <DialogContent aria-describedby={undefined} className="max-h-[92dvh] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0"
+        style={{ width: 'min(96vw, 1240px)', maxWidth: 'none' }}>
+        <DialogHeader className="border-b border-border-soft px-5 py-4 pr-12">
+          <DialogTitle className="text-base">数据明细</DialogTitle>
+          <p className="mt-1 min-w-0 truncate text-xs text-foreground-3" title={dataset.version}>
+            {datasetTitle(dataset)} · <code className="font-mono text-[11px]">{dataset.version}</code>
+          </p>
+        </DialogHeader>
+        <div className="min-h-0 overflow-hidden p-5"><DatasetRowsTable version={dataset.version} expanded/></div>
+      </DialogContent>
+    </Dialog>
   </>
 }

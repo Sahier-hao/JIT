@@ -15,7 +15,6 @@ import type { Route } from '@/app/navigation'
 import { DatasetImportDialog } from '@/features/datasets/components/DatasetImportDialog'
 import { DatasetImportStatusDialog } from '@/features/datasets/components/DatasetImportStatusDialog'
 import { datasetImportJobsKey, useDatasetImportJobs, type DatasetImportTask } from '@/features/datasets/datasetImportClient'
-import { DatasetCurationDialog } from '@/features/datasets/components/DatasetCurationDialog'
 import { RepositoryDatasetBuildDialog } from '@/features/datasets/components/RepositoryDatasetBuildDialog'
 import { useRepository } from '@/features/projects/repositoryWorkspace'
 import {
@@ -64,7 +63,6 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   const [buildOpen, setBuildOpen] = useState(false)
   const [buildSeed, setBuildSeed] = useState<{ repositoryUrl: string; branch: string } | null>(null)
   const projectSeed = useRepository(buildOpen && buildProjectId && !initialTaskId ? buildProjectId : '')
-  const [curationOpen, setCurationOpen] = useState(false)
   const completedTasks = useRef(new Set<string>())
   const tabInitialized = useRef(false)
   const viewingDatasets = tab !== 'builds' || Boolean(initialDatasetVersion && !initialTab)
@@ -305,7 +303,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       <p role="alert">{taskError}</p>
       <Button onClick={() => { setTaskError(''); setTaskRevision(value => value + 1) }} variant="outline" size="sm" type="button">重新读取任务</Button>
     </div> : null}
-    <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
+    <div className="mx-auto grid min-h-0 w-full max-w-[106rem] flex-1 gap-4 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
       <aside className="min-h-0">
         <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
           <div className="grid gap-2 border-b border-border-soft p-2">
@@ -340,13 +338,13 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
           </div>
         </div>
       </aside>
-      <div className="grid min-h-0 min-w-0 auto-rows-max content-start gap-4 overflow-x-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable]" data-scroll-region="dataset-detail" tabIndex={0} role="region" aria-label={tab === 'builds' ? '构建任务' : '数据详情'}>
+      <div className="mx-auto grid min-h-0 min-w-0 w-full max-w-[76rem] auto-rows-max content-start gap-4 overflow-x-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable]" data-scroll-region="dataset-detail" tabIndex={0} role="region" aria-label={tab === 'builds' ? '构建任务' : '数据详情'}>
         {tab === 'builds' ? <EmptyState title="构建任务" description="选择任务查看进度、重试或打开已生成的数据。"/> : current ? <DatasetDetail dataset={current} preview={preview} previewError={previewError} busy={busy} actions={{
           onTrain: () => navigate({ name: 'my-training', datasetVersion: current.version }),
           onHistory: () => navigate({ name: 'my-training', historyDatasetVersion: current.version }),
           onPredict: () => navigate({ name: 'my-predictions', datasetVersion: current.version }),
           onExport: () => exportDataset(current.version),
-          onCuration: () => setCurationOpen(true),
+          onCuration: () => navigate({ name: 'my-data-clean', version: current?.version }),
           onDelete: () => setConfirmDelete(true),
           onRebuild: (repositoryUrl, branch) => { setBuildSeed({ repositoryUrl, branch }); setBuildOpen(true) },
         }}/> : initialDatasetVersion && datasets ? <EmptyState title="这个数据版本当前不可用" description={<code className="font-mono text-xs">{initialDatasetVersion}</code>}>
@@ -362,12 +360,6 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       onChooseFile={() => { navigate({ name: 'my-data' }, true); setImportOpen(true) }}
       onViewVersion={openImportedVersion}/> : null}
     {buildDialog}
-    <DatasetCurationDialog key={`${current?.version ?? 'none'}:${curationOpen ? 'open' : 'closed'}`} open={curationOpen} onOpenChange={setCurationOpen} dataset={current} onDerived={version => {
-      setPreferred({ version })
-      setTab('mine')
-      setReload(value => value + 1)
-      setNotice('已生成清洗版本')
-    }} onLoginRequired={onLoginRequired}/>
     <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
       <AlertDialogContent className="max-h-[90vh] overflow-auto" style={{ width: 'min(92vw, 460px)', maxWidth: 'none' }}>
         <AlertDialogHeader><AlertDialogTitle>删除这个数据版本？</AlertDialogTitle><AlertDialogDescription>会删除该版本的登记、提交特征和文件，无法恢复；被模型或分析引用的版本会被拒绝。</AlertDialogDescription></AlertDialogHeader>
