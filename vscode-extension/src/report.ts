@@ -68,6 +68,22 @@ export interface AnalysisLineEvidence {
   reason: string | null
   researchScore: number | null
   researchScoreLabel: string
+  language: string | null
+  supportedLanguages: string[]
+  locationSource: string | null
+  model: {
+    id: string | null
+    name: string | null
+    version: string | null
+    artifactSha256: string | null
+  } | null
+  attribution: {
+    kind: string | null
+    label: string | null
+    unit: string | null
+    available: boolean
+  } | null
+  caveats: string[]
   contributions: AnalysisExplanationItem[]
   lines: {
     path: string
@@ -153,6 +169,46 @@ function explanationItem(item: unknown, field = 'explanation'): AnalysisExplanat
     baseline: number(entry.baseline, `${field}.baseline`),
     delta: number(entry.delta, `${field}.delta`),
     direction: entry.direction,
+  }
+}
+
+function optionalString(value: unknown, field: string): string | null {
+  if (value == null) return null
+  return text(value, field)
+}
+
+function stringList(value: unknown, field: string): string[] {
+  if (value == null) return []
+  if (!Array.isArray(value)) fail(`${field} 必须是字符串列表`)
+  return value.map((item, index) => text(item, `${field}[${index}]`))
+}
+
+function lineModel(value: unknown): AnalysisLineEvidence['model'] {
+  if (value == null) return null
+  const raw = object(value, 'lineEvidence.model')
+  const artifactSha256 = raw.artifactSha256 == null ? null : text(raw.artifactSha256, 'lineEvidence.model.artifactSha256')
+  if (artifactSha256 !== null && !/^[a-f0-9]{64}$/.test(artifactSha256)) {
+    fail('lineEvidence.model.artifactSha256 格式无效')
+  }
+  return {
+    id: optionalString(raw.id, 'lineEvidence.model.id'),
+    name: optionalString(raw.name, 'lineEvidence.model.name'),
+    version: optionalString(raw.version, 'lineEvidence.model.version'),
+    artifactSha256,
+  }
+}
+
+function lineAttribution(value: unknown): AnalysisLineEvidence['attribution'] {
+  if (value == null) return null
+  const raw = object(value, 'lineEvidence.attribution')
+  if (raw.available != null && typeof raw.available !== 'boolean') {
+    fail('lineEvidence.attribution.available 无效')
+  }
+  return {
+    kind: optionalString(raw.kind, 'lineEvidence.attribution.kind'),
+    label: optionalString(raw.label, 'lineEvidence.attribution.label'),
+    unit: optionalString(raw.unit, 'lineEvidence.attribution.unit'),
+    available: raw.available === true,
   }
 }
 
@@ -278,6 +334,12 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
           reason: line && typeof line.reason === 'string' ? line.reason : null,
           researchScore: line?.researchScore == null ? null : number(line.researchScore, 'researchScore'),
           researchScoreLabel: '研究排序分，不是缺陷概率',
+          language: line == null ? null : optionalString(line.language, 'lineEvidence.language'),
+          supportedLanguages: line == null ? [] : stringList(line.supportedLanguages, 'lineEvidence.supportedLanguages'),
+          locationSource: line == null ? null : optionalString(line.locationSource, 'lineEvidence.locationSource'),
+          model: line == null ? null : lineModel(line.model),
+          attribution: line == null ? null : lineAttribution(line.attribution),
+          caveats: line == null ? [] : stringList(line.caveats, 'lineEvidence.caveats'),
           contributions: line?.contributions == null
             ? [] : list(line.contributions).map(entry => explanationItem(entry, 'lineEvidence.contributions')),
           lines: line?.lines == null ? [] : list(line.lines).map(entry => {
@@ -383,7 +445,8 @@ function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
         explanations: entry ? [entry] : [],
         lineEvidence: {
           status: 'not-available', reason: null, researchScore: null,
-          researchScoreLabel: '研究排序分，不是缺陷概率', contributions: [], lines: [],
+          researchScoreLabel: '研究排序分，不是缺陷概率', language: null, supportedLanguages: [],
+          locationSource: null, model: null, attribution: null, caveats: [], contributions: [], lines: [],
         },
       }
     }),
