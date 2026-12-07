@@ -1,7 +1,7 @@
 # szz-flow-visualization Specification
 
 ## Purpose
-TBD - created by archiving change visualize-szz-label-flow. Update Purpose after archive.
+让数据版本详情和分析数据集对话框只读还原 SZZ 标签流程：识别修复提交、排除噪声、回溯引入行、记录观察窗与证据，并把未解析、截断和元数据缺失如实呈现给用户。
 
 ## Requirements
 
