@@ -240,15 +240,12 @@ class RepositoryExplanationService:
                         # 批量入口的推理失败按接口不可用处理，交由逐特征路径决定最终结果。
                         raise attribution.BatchInferenceUnavailable(str(exc)) from exc
 
-                partition_ids = attribution.training_partition_ids(
-                    self.catalog.model_directory(context['modelId']),
+                info = self.catalog.feature_baseline(
+                    context['modelId'], names,
+                    dataset_version=model['artifactDatasetVersion'],
                 )
-                baseline = attribution.feature_baseline(
-                    self.storage,
-                    model['artifactDatasetVersion'],
-                    names,
-                    partition_ids,
-                )
+                partition_ids = info['trainingIds'] or None
+                baseline = info['means']
                 missing = [name for name in names if name not in baseline]
                 background = None
                 if method_id in (explanations.LIME_METHOD, explanations.TREE_SHAP_METHOD):

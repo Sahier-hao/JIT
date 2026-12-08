@@ -13,7 +13,11 @@ import torch
 from sklearn.base import BaseEstimator, ClassifierMixin
 from torch import nn
 
+from .native_threads import limit_native_threads
 from ..errors import BaselineError
+
+# torch 导入后才可限制其线程池；重复调用只扩展已加载库，不再进入请求路径。
+limit_native_threads()
 
 SUPPORTED_ARCHITECTURES = ("mlp", "tabular-resnet", "ft-transformer", "wide-deep")
 

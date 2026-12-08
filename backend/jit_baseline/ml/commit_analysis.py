@@ -250,12 +250,10 @@ def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
     store = getattr(catalog, "store", None)
     note = None
     try:
-        directory = catalog.model_directory(model_id)
-        partition_ids = attribution.training_partition_ids(directory)
+        info = catalog.feature_baseline(model_id, names, dataset_version=dataset_version)
+        partition_ids = info['trainingIds'] or None
         if store is not None and dataset_version:
-            baseline = attribution.feature_baseline(
-                store, dataset_version, names, partition_ids,
-            )
+            baseline = info['means']
             rows = []
             for commit_id in list(dict.fromkeys(partition_ids or []))[:64]:
                 saved = store.commit(dataset_version, commit_id)

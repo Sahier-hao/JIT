@@ -1,0 +1,23 @@
+$ backend/.venv/Scripts/python.exe -m pytest -q --basetemp=D:/tmp/pytest-jit
+7 failed, 1313 passed, 4 warnings in 1165.21s (0:19:25)
+
+FAILED tests/test_api_route_coverage.py::test_every_v1_route_uses_the_shared_error_envelope
+FAILED tests/test_model_policy.py::test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default
+FAILED tests/test_multi_method_explanations.py::test_tree_shap_contribution_total_plus_baseline_equals_model_probability[estimator0]
+FAILED tests/test_multi_method_explanations.py::test_tree_shap_contribution_total_plus_baseline_equals_model_probability[estimator1]
+FAILED tests/test_multi_method_explanations.py::test_tree_shap_contribution_total_plus_baseline_equals_model_probability[estimator2]
+FAILED tests/test_multi_method_explanations.py::test_tree_shap_rejects_non_tree_models_without_silent_fallback
+FAILED tests/test_repository_explanation.py::test_method_catalog_excludes_linear_for_a_decision_tree_model
+
+分类：
+- 5 项 TreeSHAP：本机未安装 shap，修复前即无法运行。
+- 1 项 test_api_route_coverage：既有 SZZ 路由 /api/v1/repositories/{id}/analyses/{sync}/dataset/szz 未纳入 managed_path，与本次改动无关。
+- 1 项 test_model_policy：首版迁移 051 的 CREATE INDEX 未加 IF NOT EXISTS，模拟 v7 升级时重复建索引；已改为 IF NOT EXISTS 并复跑。
+
+修复后复跑：
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_model_policy.py::test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default tests/test_catalog_storage.py -q --basetemp=D:/tmp/pytest-jit
+22 passed in 32.63s
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_baseline_cache.py tests/test_inference_performance.py tests/test_commit_analysis.py tests/test_user_predictions.py tests/test_artifacts.py -q --basetemp=D:/tmp/pytest-jit
+81 passed in 54.71s

@@ -1,6 +1,8 @@
 """Register delivered runs without retraining or rewriting their artifacts."""
 import json
 import os
+import threading
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
@@ -8,6 +10,7 @@ from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
 
 from .artifacts import (CORE_FILES, SERVICE_FILES, Snapshot, declared_reproducibility,
                         environment, identity, read_json, run_origin, verify_run)
+from .baseline_cache import FeatureBaselineCache
 from .research_evaluation import (LIFECYCLE_LABELS, LIFECYCLE_STATES, canonical_json,
                                   is_publishable, report_content_sha256, report_summary,
                                   validate_report)
@@ -52,9 +55,13 @@ class ModelCatalog:
     def __init__(self, store=None, root=None):
         self.store = store if store is not None else CatalogStorage()
         self.root = Path(root if root is not None else BACKEND / 'artifacts').resolve()
-        # Cache only parsed artifacts. Every use still verifies the service-file
-        # hashes on both sides of this lookup and reads current policy separately.
-        self._snapshot_cache = lru_cache(maxsize=16)(lambda directory, _manifest_sha: Snapshot.load(directory))
+        # Cache only parsed artifacts. Service-file hashes are verified again when
+        # any file's size or modification time changes, so a replaced artifact is
+        # still rejected without re-reading every file on each prediction.
+        self._snapshot_cache = lru_cache(maxsize=32)(lambda directory, _manifest_sha: Snapshot.load(directory))
+        self._verified_locations = OrderedDict()
+        self._verified_guard = threading.Lock()
+        self.baselines = FeatureBaselineCache(self.store)
 
     def _directory(self, key):
         parts = PurePosixPath(key).parts
@@ -779,24 +786,66 @@ class ModelCatalog:
                     pass
             raise
 
+    def _location_fingerprint(self, directory, names):
+        """Stat manifest and checked files; any write changes the fingerprint."""
+        fingerprint = []
+        for name in ('manifest.json', *names):
+            try:
+                stat = self._file(directory, name).stat()
+            except OSError as exc:
+                raise RequestError('ARTIFACT_UNAVAILABLE') from exc
+            fingerprint.append((name, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size))
+        return tuple(fingerprint)
+
     def _check_location(self, directory, saved, *, full=False):
+        names = (*CORE_FILES, 'summary.json') if full else SERVICE_FILES
+        fingerprint = self._location_fingerprint(directory, names)
+        key = (str(directory), saved['sha256'], full)
+        with self._verified_guard:
+            cached = self._verified_locations.get(key)
+            if cached == fingerprint:
+                self._verified_locations.move_to_end(key)
+                return
         if self._manifest_hash(directory) != saved['sha256']:
             raise RequestError('INTEGRITY_ERROR')
-        for name in (*CORE_FILES, 'summary.json') if full else SERVICE_FILES:
+        for name in names:
             try:
                 digest = sha256(self._file(directory, name).read_bytes())
             except OSError as exc:
                 raise RequestError('ARTIFACT_UNAVAILABLE') from exc
             if digest != saved['manifest']['files'][name]:
                 raise RequestError('INTEGRITY_ERROR')
+        with self._verified_guard:
+            self._verified_locations[key] = fingerprint
+            self._verified_locations.move_to_end(key)
+            while len(self._verified_locations) > 32:
+                self._verified_locations.popitem(last=False)
+
+    def feature_baseline(self, model_id, names, *, dataset_version=None):
+        """训练分区基线（缓存）：键含产物哈希、数据集版本与成员哈希。"""
+        row = self._row(model_id)
+        payload = json.loads(row['payload_json'])
+        directory = self._nested_directory(row['relative_key'])
+        version = payload.get('artifactDatasetVersion') or dataset_version
+        artifact_sha = payload.get('sha256') or payload.get('modelSha256')
+        return self.baselines.get(
+            model_id=model_id,
+            artifact_sha256=artifact_sha,
+            directory=directory,
+            dataset_version=version,
+            names=names,
+        )
 
     def _row(self, model_id):
         with self.store.connection() as db:
             row = db.execute('SELECT m.*,l.relative_key,l.manifest_json,'
-                             's.model_id IS NOT NULL AS shared '
+                             's.model_id IS NOT NULL AS shared,'
+                             'COALESCE(p.enabled,1) AS enabled,d.model_id=m.id AS is_default '
                              'FROM model_version m '
                              'JOIN run_location l ON l.id=m.preferred_location_id '
-                             'LEFT JOIN model_share s ON s.model_id=m.id WHERE m.id=?', (model_id,)).fetchone()
+                             'LEFT JOIN model_share s ON s.model_id=m.id '
+                             'LEFT JOIN model_policy p ON p.model_id=m.id '
+                             'CROSS JOIN model_default d WHERE m.id=?', (model_id,)).fetchone()
         if row is None:
             raise RequestError('NOT_FOUND')
         return dict(row)
@@ -824,7 +873,8 @@ class ModelCatalog:
             shared=bool(row['shared']),
             lifecycleState=row['lifecycle_state'],
             lifecycleLabel=LIFECYCLE_LABELS[row['lifecycle_state']],
-            **self.policy(model_id),
+            enabled=bool(row['enabled']),
+            isDefault=bool(row['is_default']),
         )
 
     def load_model(self, model_id):
@@ -854,7 +904,8 @@ class ModelCatalog:
                               shared=bool(row['shared']),
                               lifecycleState=row['lifecycle_state'],
                               lifecycleLabel=LIFECYCLE_LABELS[row['lifecycle_state']],
-                              **self.policy(model_id))
+                              enabled=bool(row['enabled']),
+                              isDefault=bool(row['is_default']))
 
     def model_directory(self, model_id):
         """Return the verified artifact directory for a registered model."""

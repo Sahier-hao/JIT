@@ -72,10 +72,10 @@ class PredictionService:
 
     def _explain(self, snapshot, model, vector, names):
         """计算特征归因；失败或基线不可用时降级为未支持，不改变风险（PEX-05）。"""
-        partition_ids = attribution.training_partition_ids(
-            self.catalog.model_directory(model['modelId']))
-        baseline = attribution.feature_baseline(self.catalog.store, model.get('artifactDatasetVersion'),
-                                                names, partition_ids)
+        baseline = self.catalog.feature_baseline(
+            model['modelId'], names,
+            dataset_version=model.get('artifactDatasetVersion'),
+        )['means']
         try:
             result = attribution.explain(
                 lambda values: predict_risks(snapshot.model, [{'features': values}], snapshot.schema),
