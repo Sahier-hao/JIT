@@ -32,8 +32,14 @@ function reportV2() {
           items: [{ feature: 'la', value: 4, baseline: 2, delta: 2.3, direction: 'increases' }],
           contributionTotal: 2.3, baselineSource: 'training-partition-mean', stability: 'unstable', limitations: [] },
       ],
-      lineEvidence: { status: 'not-available', reason: '没有行模型', researchScore: null,
-        researchScoreLabel: '研究排序分，不是缺陷概率', contributions: [] },
+      lineEvidence: { status: 'available', reason: null, researchScore: 0.73,
+        researchScoreLabel: '研究排序分，不是缺陷概率',
+        language: 'python', supportedLanguages: ['python', 'java'], locationSource: 'fixed-commit-patch',
+        model: { id: 'line-model', name: '行级研究模型', version: 'line-v1', artifactSha256: 'd'.repeat(64) },
+        attribution: { kind: 'log-odds', label: '行内特征 log-odds 贡献', unit: 'logit', available: true },
+        caveats: ['不是缺陷概率'],
+        contributions: [{ feature: 'text_length', value: 8, baseline: 4, delta: 0.5, direction: 'increases' }],
+        lines: [{ path: 'src/app.py', line: 3, text: 'except:', score: 0.73, contributions: [] }] },
     }],
     candidates: [{
       side: 'head', path: 'src/app.py', line: 3, ruleId: 'py-bare-except', ruleVersion: '1',
@@ -48,7 +54,11 @@ test('report v2 parses multiple methods without requiring the old single explana
   const parsed = parseReport(reportV2())
   assert.equal(parsed.format, 'jit-commit-analysis-v2')
   assert.deepEqual(parsed.commits[0].explanations.map(item => item.unit), ['probability', 'logit'])
-  assert.equal(parsed.commits[0].lineEvidence.status, 'not-available')
+  assert.equal(parsed.commits[0].lineEvidence.status, 'available')
+  assert.equal(parsed.commits[0].lineEvidence.language, 'python')
+  assert.deepEqual(parsed.commits[0].lineEvidence.supportedLanguages, ['python', 'java'])
+  assert.equal(parsed.commits[0].lineEvidence.model.version, 'line-v1')
+  assert.equal(parsed.commits[0].lineEvidence.locationSource, 'fixed-commit-patch')
   assert.equal(parsed.methodDirectory.length, 2)
 })
 
@@ -68,7 +78,11 @@ test('report v2 rejects wrong units and incomplete line evidence', () => {
   assert.throws(() => parseReport(badUnit), /单位/)
   const badLine = reportV2()
   badLine.commits[0].lineEvidence.status = 'available'
+  badLine.commits[0].lineEvidence.researchScore = null
   assert.throws(() => parseReport(badLine), /行级研究证据/)
+  const badLanguages = reportV2()
+  badLanguages.commits[0].lineEvidence.supportedLanguages = 'python'
+  assert.throws(() => parseReport(badLanguages), /supportedLanguages/)
 })
 
 test('workbench escapes report text, adds CSP nonce and keeps methods side by side', () => {
@@ -82,6 +96,12 @@ test('workbench escapes report text, adds CSP nonce and keeps methods side by si
   assert.match(html, /概率变化/)
   assert.match(html, /log-odds/)
   assert.match(html, /不自动选取/)
+  assert.match(html, /支持语言/)
+  assert.match(html, /python、java/)
+  assert.match(html, /模型版本/)
+  assert.match(html, /固定提交补丁新增行|固定提交补丁的新增行/)
+  assert.match(html, /不是缺陷概率/)
+  assert.match(html, /当前没有独立的修复结果预测模型/)
 })
 
 test('local service accepts only explicit loopback HTTP ports', () => {

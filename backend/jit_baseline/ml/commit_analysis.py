@@ -205,13 +205,26 @@ def _single_commit_line_evidence(repo, record):
         }
     ranked = sorted(result["lines"], key=lambda item: item["score"], reverse=True)
     lead = ranked[0]
+    coverage = result.get("coverage") or {}
     return {
         "status": "available",
         "reason": None,
         "researchScore": lead["score"],
         "researchScoreLabel": "研究排序分，不是缺陷概率",
         "researchScoreKind": "uncalibrated-research-ranking",
-        "languageCoverage": result.get("coverage"),
+        "language": result.get("language"),
+        "languageCoverage": coverage,
+        "supportedLanguages": coverage.get("supportedLanguages") or [],
+        "locationSource": "fixed-commit-patch",
+        "location": {
+            "kind": "fixed-commit-patch",
+            "commitId": record["id"],
+            "path": path,
+            "side": "head",
+        },
+        "attribution": result.get("attribution"),
+        "artifactSha256": result.get("artifactSha256"),
+        "caveats": list(result.get("caveats") or []),
         "model": result.get("model"),
         "contributions": [
             {

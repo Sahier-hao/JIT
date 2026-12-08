@@ -37,7 +37,7 @@ export async function fetchProjectDataset(repositoryId: string, syncId: string, 
   const file = record(raw.file)
   const source = record(raw.source)
   const range = record(raw.timeRange)
-  return {
+  const parsed = {
     syncId: text(raw.syncId),
     datasetId: text(raw.datasetId),
     version: text(raw.version),
@@ -57,6 +57,7 @@ export async function fetchProjectDataset(repositoryId: string, syncId: string, 
     labelRule: textOrNull(raw.labelRule),
     limitations: Array.isArray(raw.limitations) ? raw.limitations.map(item => text(item)) : [],
   }
+  return parsed
 }
 
 export async function downloadProjectDataset(

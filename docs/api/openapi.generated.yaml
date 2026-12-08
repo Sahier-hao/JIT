@@ -2775,6 +2775,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/szz:
+    get:
+      summary: Project Analysis Dataset Szz
+      operationId: project_analysis_dataset_szz_api_v1_repositories__repository_id__analyses__sync_id__dataset_szz_get
+      parameters:
+      - name: repository_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Repository Id
+      - name: sync_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Sync Id
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Offset
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 10
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/export/{format}:
     get:
       summary: Project Analysis Dataset Export
@@ -3550,6 +3593,80 @@ paths:
         schema:
           type: string
           title: Version
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/datasets/{version}/rows:
+    get:
+      summary: User Dataset Rows
+      operationId: user_dataset_rows_api_v1_user_datasets__version__rows_get
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Version
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Offset
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/datasets/{version}/szz:
+    get:
+      summary: User Dataset Szz
+      operationId: user_dataset_szz_api_v1_user_datasets__version__szz_get
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Version
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Offset
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 10
+          title: Limit
       responses:
         '200':
           description: Successful Response
