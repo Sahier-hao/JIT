@@ -4025,6 +4025,213 @@ paths:
                 $ref: '#/components/schemas/SharedError'
         '422':
           $ref: '#/components/responses/InputInvalid'
+  /api/v1/user/review-works:
+    get:
+      operationId: listUserReviewWorks
+      summary: 读取当前账户保存在服务端的个人审查工作单
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      responses:
+        '200':
+          description: 当前账户的工作单、服务端修订号和保存时间。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [works]
+                properties:
+                  works:
+                    type: array
+                    items:
+                      type: object
+                      required: [key, revision, savedAt, work]
+                      properties:
+                        key: {type: string}
+                        revision: {type: integer, minimum: 1}
+                        savedAt: {type: string, format: date-time}
+                        work: {type: object, additionalProperties: true}
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+    put:
+      operationId: saveUserReviewWork
+      summary: 以乐观修订号保存当前账户的个人审查工作单
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, work]
+              properties:
+                key: {type: string, maxLength: 300}
+                expectedRevision: {type: integer, minimum: 0, nullable: true}
+                force: {type: boolean, default: false}
+                work: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: 已保存的工作单、新的服务端修订号和保存时间。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [key, revision, savedAt, work]
+                properties:
+                  key: {type: string}
+                  revision: {type: integer, minimum: 1}
+                  savedAt: {type: string, format: date-time}
+                  work: {type: object, additionalProperties: true}
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: 服务端已有较新修订；未覆盖任何内容。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '413':
+          description: 工作单超过 2 MiB 上限。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+  /api/v1/user/review-works/import:
+    post:
+      operationId: importUserReviewWorks
+      summary: 显式导入本机工作单到当前账户，不覆盖已存在工作单
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [works]
+              properties:
+                works:
+                  type: array
+                  maxItems: 50
+                  items:
+                    type: object
+                    required: [key, work]
+                    properties:
+                      key: {type: string}
+                      work: {type: object, additionalProperties: true}
+      responses:
+        '200':
+          description: 新建与因已存在而跳过的工作单标识。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [created, skipped]
+                properties:
+                  created:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: {type: string}
+                        revision: {type: integer}
+                        savedAt: {type: string, format: date-time}
+                  skipped:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: {type: string}
+                        revision: {type: integer}
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+  /api/v1/user/reminder-reads:
+    get:
+      operationId: listUserReminderReads
+      summary: 读取当前账户已标记的站内提醒
+      tags: [站内提醒]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      responses:
+        '200':
+          description: 当前账户已读提醒标识。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [eventIds]
+                properties:
+                  eventIds:
+                    type: array
+                    items: {type: string}
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+    put:
+      operationId: markUserReminderReads
+      summary: 把当前账户的站内提醒标为已读
+      tags: [站内提醒]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [eventIds]
+              properties:
+                eventIds:
+                  type: array
+                  maxItems: 1000
+                  items: {type: string, maxLength: 300}
+      responses:
+        '200':
+          description: 更新后的已读提醒标识。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [eventIds]
+                properties:
+                  eventIds:
+                    type: array
+                    items: {type: string}
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
   /api/v1/user/prediction-samples:
     get:
       operationId: listUserPredictionSamples

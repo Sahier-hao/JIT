@@ -24,6 +24,7 @@ from .dataset_import_jobs import DatasetImportJobs, import_csv, upload_name
 from .pr_review import github_request, github_token
 from .published_dataset_imports import MAX_UPLOAD_BYTES, import_projects
 from .user_predictions import UserPredictionService
+from .review_works import ReviewWorkService
 from . import szz_flow
 
 MAX_EXPORT_BYTES = 64 * 1024 * 1024
@@ -223,6 +224,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                         sync_service=None):
     root = Path(dataset_root) if dataset_root is not None else None
     predictions = UserPredictionService(storage, catalog)
+    review_works = ReviewWorkService(storage)
     imports = DatasetImportJobs(storage, root)
     app.state.dataset_imports = imports
 
@@ -1068,4 +1070,56 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         return Response(
             blob, media_type='text/csv; charset=utf-8',
             headers={'Content-Disposition': f'attachment; filename="{filename}"'},
+        )
+
+    @app.get('/api/v1/user/review-works')
+    def user_review_works(request: Request):
+        return review_works.list(_user(request))
+
+    @app.put('/api/v1/user/review-works')
+    async def save_user_review_work(request: Request):
+        username = _user(request)
+        payload = await read_object(request, max_bytes=2 * 1024 * 1024)
+        allowed = {'key', 'expectedRevision', 'work', 'force'}
+        if (not isinstance(payload, dict) or set(payload) - allowed
+                or not isinstance(payload.get('key'), str)
+                or not isinstance(payload.get('work'), dict)
+                or 'expectedRevision' in payload and payload['expectedRevision'] is not None
+                and (isinstance(payload['expectedRevision'], bool)
+                     or not isinstance(payload['expectedRevision'], int)
+                     or payload['expectedRevision'] < 0)
+                or 'force' in payload and type(payload['force']) is not bool):
+            raise BaselineError('INPUT_INVALID', '工作单保存请求字段无效')
+        result = await run_in_threadpool(
+            review_works.save,
+            username,
+            payload['key'],
+            payload.get('expectedRevision'),
+            payload['work'],
+            force=payload.get('force', False),
+        )
+        return result
+
+    @app.post('/api/v1/user/review-works/import')
+    async def import_user_review_works(request: Request):
+        username = _user(request)
+        payload = await read_object(request, max_bytes=2 * 1024 * 1024)
+        if not isinstance(payload, dict) or set(payload) != {'works'}:
+            raise BaselineError('INPUT_INVALID', '工作单导入请求字段无效')
+        return await run_in_threadpool(
+            review_works.import_works, username, payload['works'],
+        )
+
+    @app.get('/api/v1/user/reminder-reads')
+    def user_reminder_reads(request: Request):
+        return review_works.reminder_reads(_user(request))
+
+    @app.put('/api/v1/user/reminder-reads')
+    async def mark_user_reminder_reads(request: Request):
+        username = _user(request)
+        payload = await read_object(request)
+        if not isinstance(payload, dict) or set(payload) != {'eventIds'}:
+            raise BaselineError('INPUT_INVALID', '提醒已读请求字段无效')
+        return await run_in_threadpool(
+            review_works.mark_reminders, username, payload['eventIds'],
         )

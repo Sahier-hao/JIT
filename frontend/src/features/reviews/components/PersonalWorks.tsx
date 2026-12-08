@@ -8,6 +8,8 @@ import { FailureNotice } from '@/components/shared/Feedback'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { adoptVersion, hasLegacyWorks, legacyImportReceipt, legacyWorksHash, markLegacyImported, mergeBackup, parseBackupInfo, readLegacyWorks, readWorks, remoteStateLabels as remoteLabel, saveWork, type PRWork } from '@/features/reviews/prReview'
 import { refreshPR, verifyBackupSources } from '@/features/reviews/prReviewClient'
+import { importReviewWorks } from '@/features/reviews/reviewSync'
+import { ReviewSyncNotice } from '@/features/reviews/components/ReviewSyncNotice'
 import { canWriteReview, useReviewAccount } from '@/features/reviews/reviewAccount'
 import type { Route } from '@/app/navigation'
 
@@ -141,10 +143,11 @@ export function PersonalWorks({ navigate }: { navigate: (route: Route) => void }
     if (info) void restoreBackup(info).catch(setError)
   }
 
-  function importLegacy() {    if (!account || !legacy) return
+  async function importLegacy() {    if (!account || !legacy) return
+    const entries = legacy.entries
     let imported = 0
     const failures: string[] = []
-    for (const { work: source } of legacy.entries) {
+    for (const { work: source } of entries) {
       try {
         const current = readWorks(account).find(work => work.key === source.key)
         const merged = current ? mergeBackup(current, { ...source, revision: 0 }, {}).work
@@ -155,13 +158,20 @@ export function PersonalWorks({ navigate }: { navigate: (route: Route) => void }
         failures.push(`${source.owner}/${source.name}#${source.number}：${message(failure)}`)
       }
     }
+    let remoteNote = ''
+    try {
+      const remote = await importReviewWorks(account, entries.map(item => item.work))
+      remoteNote = `；服务端新建 ${remote.created.length}、已存在 ${remote.skipped.length}`
+    } catch (failure) {
+      remoteNote = `；服务端导入失败：${message(failure)}，本地副本已保留`
+    }
     if (failures.length) {
       setLegacyError(`部分工作单未导入：${failures.join('；')}`)
-      setLegacyResult(`已导入 ${imported} 个工作单到 ${account}；原旧数据未删除`)
+      setLegacyResult(`已导入 ${imported} 个工作单到 ${account}${remoteNote}；原旧数据未删除`)
     } else {
       markLegacyImported(account, legacy.hash)
       setLegacy(null)
-      setLegacyResult(`已导入 ${imported} 个工作单到 ${account}；原旧数据保留在浏览器中`)
+      setLegacyResult(`已导入 ${imported} 个工作单到 ${account}${remoteNote}；原旧数据保留在浏览器中`)
     }
     refreshPersonal()
   }
@@ -172,6 +182,7 @@ export function PersonalWorks({ navigate }: { navigate: (route: Route) => void }
       <Button variant='outline' size="sm" onClick={() => void checkAll()} disabled={Boolean(busy)} type="button">{busy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : <RefreshCw aria-hidden="true" focusable="false" strokeWidth={1.5} size={14}/>}{busy ? '正在读取远端…' : '刷新我的工作'}</Button>
       {legacyAvailable ? <Button variant="ghost" size="sm" onClick={previewLegacy} type="button">{<Upload aria-hidden="true" focusable="false" strokeWidth={1.5} size={14}/>}导入本机旧工作单</Button> : null}
     </>}/>
+    <ReviewSyncNotice account={account}/>
     {legacy ? <section className="grid gap-2 rounded-sm border border-amber/30 bg-amber-soft p-3 text-xs text-amber-deep" aria-label="旧工作单导入">
       <h2 className="text-sm font-semibold">导入本机旧工作单到 {account}</h2>
       <p className="leading-body">{legacy.entries.length} 个旧工作单；原数据不会删除，也不会自动归给其他账户。</p>
