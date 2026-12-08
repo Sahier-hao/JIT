@@ -1,0 +1,586 @@
+{
+  "kind": "burst-concurrency",
+  "startedAt": "2026-12-08T14:09:17Z",
+  "sameFileImports": {
+    "requests": 8,
+    "statuses": [
+      202
+    ],
+    "distinctTaskIds": 1,
+    "terminalStatuses": [
+      "completed"
+    ],
+    "versions": [
+      "perf-burst-import-2013-11-11_2014-02-28"
+    ],
+    "reusedTasks": 7,
+    "acceptedMs": [
+      195.09,
+      212.1,
+      220.84,
+      222.67,
+      227.99,
+      233.57,
+      236.87,
+      242.11
+    ],
+    "terminalMs": [
+      836.15,
+      839.34,
+      844.68,
+      849.94,
+      851.31,
+      856.31,
+      856.7,
+      859.99
+    ],
+    "errors": [],
+    "rows": [
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 195.09,
+        "terminalStatus": "completed",
+        "terminalMs": 836.15,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 236.87,
+        "terminalStatus": "completed",
+        "terminalMs": 839.34,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 242.11,
+        "terminalStatus": "completed",
+        "terminalMs": 844.68,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 220.84,
+        "terminalStatus": "completed",
+        "terminalMs": 849.94,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 233.57,
+        "terminalStatus": "completed",
+        "terminalMs": 851.31,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 222.67,
+        "terminalStatus": "completed",
+        "terminalMs": 856.31,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 227.99,
+        "terminalStatus": "completed",
+        "terminalMs": 856.7,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      },
+      {
+        "status": 202,
+        "taskId": "eecfbb1197af4bf4b76c94269f6e29cb",
+        "acceptedMs": 212.1,
+        "terminalStatus": "completed",
+        "terminalMs": 859.99,
+        "versions": [
+          "perf-burst-import-2013-11-11_2014-02-28"
+        ],
+        "error": null,
+        "terminalError": null
+      }
+    ]
+  },
+  "sameAccountPredictions": {
+    "requests": 20,
+    "statuses": [
+      201
+    ],
+    "distinctBatchIds": 20,
+    "duplicateBatchIds": 0,
+    "modelIds": [
+      "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+    ],
+    "recordCounts": [
+      1
+    ],
+    "errors": [],
+    "reopenChecks": [
+      {
+        "batchId": "f4889bb5-6089-40fe-afb5-8dc4078bb827",
+        "status": 200,
+        "records": 1,
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+      },
+      {
+        "batchId": "796168f5-43c8-4c2e-8315-afe1d78f03cd",
+        "status": 200,
+        "records": 1,
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+      },
+      {
+        "batchId": "dc8619d3-86d7-4f6b-a232-ac48950fe6ce",
+        "status": 200,
+        "records": 1,
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+      },
+      {
+        "batchId": "1687ca01-bf42-4aa6-8664-c8d012c5540c",
+        "status": 200,
+        "records": 1,
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+      },
+      {
+        "batchId": "60324bc5-255c-46de-81b6-5ea34a1740d3",
+        "status": 200,
+        "records": 1,
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+      }
+    ],
+    "rows": [
+      {
+        "status": 201,
+        "elapsedMs": 588.05,
+        "batchId": "c12aea85-8d5f-4986-b5b3-b45cf7ad2915",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 1797.84,
+        "batchId": "c64c2ce8-af04-4556-9308-5382697022f7",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 2846.64,
+        "batchId": "1687ca01-bf42-4aa6-8664-c8d012c5540c",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 3848.48,
+        "batchId": "219ccef8-809a-401f-9cf3-d0bf53fe632c",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 3909.83,
+        "batchId": "74c44b11-4543-490b-aab5-dc2fcfac16bf",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4621.3,
+        "batchId": "90ce669f-52b2-41e2-b76f-ec80f7679438",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4670.72,
+        "batchId": "6e78dad3-d677-4810-bf07-ec7015bbfa92",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4682.54,
+        "batchId": "572ac85a-ef93-426f-b080-217954948850",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4786.17,
+        "batchId": "36e76f16-8d8f-4c37-9e54-25d9b4d50dc5",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4830.42,
+        "batchId": "dc8619d3-86d7-4f6b-a232-ac48950fe6ce",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4994.84,
+        "batchId": "0d0baac2-1666-4708-80cc-13e7906597ed",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5116.27,
+        "batchId": "796168f5-43c8-4c2e-8315-afe1d78f03cd",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5449.72,
+        "batchId": "e888cf7f-ea5e-4f5e-869b-815d9031560d",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5464.46,
+        "batchId": "4ccf4739-d42d-461f-b151-5aa0727e2c52",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5555.55,
+        "batchId": "dc20b6fa-b157-4b26-ae6f-1a4d36289921",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5791.06,
+        "batchId": "0fb6853a-4608-4d46-942f-dcfa2c349119",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5855.45,
+        "batchId": "60324bc5-255c-46de-81b6-5ea34a1740d3",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5878.42,
+        "batchId": "e80967b5-8fba-41a4-aa18-ffe3cb264a8e",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5894.6,
+        "batchId": "f4889bb5-6089-40fe-afb5-8dc4078bb827",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5917.08,
+        "batchId": "84763700-ed75-484b-9603-ec1f4cfe482b",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null
+      }
+    ]
+  },
+  "multiAccountPredictions": {
+    "requests": 20,
+    "accounts": 4,
+    "statuses": [
+      201
+    ],
+    "modelIds": [
+      "5b608a1c-c1dc-4b7e-b86e-27994892eef7"
+    ],
+    "recordCounts": [
+      1
+    ],
+    "distinctBatchIds": 20,
+    "ownerChecks": [
+      {
+        "batchId": "c9c12a7d-febf-4fc0-a728-8e66bd5ae4c4",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "09be39d2-4b10-42b8-8522-72fa1a5fa523",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "971b45e3-8774-41d9-b973-a7fd513ec498",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "98fa6b9a-a338-44e5-b143-a1da3c6fd60a",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "4e06b2aa-4b65-41e9-aa3f-79169ecfd77b",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "e5cd184b-46ad-424a-85e8-b7b7384e2385",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "7bbaeb38-6753-45e8-88e2-c3d2ec388d95",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      },
+      {
+        "batchId": "80ac3e9e-6df5-42d3-a4d6-6a4d059e826a",
+        "ownerStatus": 200,
+        "otherStatus": 404
+      }
+    ],
+    "crossAccountLeaks": [],
+    "errors": [],
+    "rows": [
+      {
+        "status": 201,
+        "elapsedMs": 716.23,
+        "batchId": "c9c12a7d-febf-4fc0-a728-8e66bd5ae4c4",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-3"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4612.47,
+        "batchId": "09be39d2-4b10-42b8-8522-72fa1a5fa523",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-1"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4626.99,
+        "batchId": "971b45e3-8774-41d9-b973-a7fd513ec498",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-4"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4700.36,
+        "batchId": "98fa6b9a-a338-44e5-b143-a1da3c6fd60a",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-4"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4799.17,
+        "batchId": "4e06b2aa-4b65-41e9-aa3f-79169ecfd77b",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-2"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4880.36,
+        "batchId": "e5cd184b-46ad-424a-85e8-b7b7384e2385",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-4"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4879.44,
+        "batchId": "7bbaeb38-6753-45e8-88e2-c3d2ec388d95",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-2"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4887.58,
+        "batchId": "80ac3e9e-6df5-42d3-a4d6-6a4d059e826a",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-1"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 4935.19,
+        "batchId": "f45cc15f-0b9e-462f-9526-8b6dff92615a",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-2"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5074.9,
+        "batchId": "60328df9-ac9f-4267-a948-dfa7d3f9bd4e",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-1"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5209.11,
+        "batchId": "bcf6a839-268f-4e6a-a7f9-aa02648aaa40",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-4"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5210.52,
+        "batchId": "10211d5d-ee2d-4d95-9828-4f6bc9463471",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-4"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5258.01,
+        "batchId": "5bd61280-85e1-4142-96f6-910ea32f241d",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-3"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5524.48,
+        "batchId": "84e61d13-386d-466e-abf7-6c24136b230e",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-2"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5582.56,
+        "batchId": "f76b72c8-2bda-48c9-9436-e3314b4b5897",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-1"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5615.46,
+        "batchId": "6baf27b4-309f-4b47-9d7b-585a454b202b",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-3"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5654.49,
+        "batchId": "e2386547-bfc5-474e-8789-e14426cb8c9f",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-3"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5666.08,
+        "batchId": "aa9c79ed-0c66-41e8-90a2-7346f8ed0302",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-2"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5699.73,
+        "batchId": "e0f18f39-8582-4615-894e-4e1180ed7ad1",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-3"
+      },
+      {
+        "status": 201,
+        "elapsedMs": 5756.91,
+        "batchId": "5e29f316-6a35-44ba-9a3b-871ea37adbec",
+        "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+        "records": 1,
+        "error": null,
+        "username": "perf-user-1"
+      }
+    ]
+  }
+}

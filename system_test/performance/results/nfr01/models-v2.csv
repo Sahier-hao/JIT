@@ -1,0 +1,9 @@
+modelId,name,method,schema,samples,failures,coldStartMs,meanMs,p50Ms,p95Ms,p99Ms,maxMs,thresholdMs,meetsThreshold
+31984905-224c-42d9-8efd-f7ea675d7ce6,深度 · MLP · kamei14-git-v2,mlp-v1,kamei14-git-v2,20,0,11717.47,4709.71,4647.02,5290.38,5352.31,5352.31,2000,False
+7fb1252c-ab1f-42ed-a501-98690a0a1a04,决策树 · kamei14-git-v2,decision-tree-v1,kamei14-git-v2,20,0,5420.58,4526.72,4498.73,5063.64,5159.28,5159.28,2000,False
+72a0b0a5-68ad-488b-a397-9307e9c9e97e,梯度提升树 · kamei14-git-v2,gradient-boosting-v1,kamei14-git-v2,20,0,3579.74,4039.17,3835.7,4699.97,5290.81,5290.81,2000,False
+086d8f50-d2ea-4e40-997e-96a0f8ddf56b,深度 · FT-Transformer · kamei14-git-v2,ft-transformer-v1,kamei14-git-v2,20,0,4206.25,4431.57,4249.16,5318.16,5802.42,5802.42,2000,False
+a93c71c1-cc31-40af-acb6-0cc15528dd59,深度 · Wide&Deep · kamei14-git-v2,wide-deep-v1,kamei14-git-v2,20,0,4673.58,4318.89,4262.72,5625.23,5652.79,5652.79,2000,False
+3a28d18e-986a-4749-99ab-bb7d0c765617,深度 · 表格 ResNet · kamei14-git-v2,tabular-resnet-v1,kamei14-git-v2,20,0,4792.89,4497.86,4402.24,5085.17,5498.71,5498.71,2000,False
+cbc89403-33a8-4643-90ab-40f9938e2dcd,逻辑回归 · kamei14-git-v2,logistic-regression-l2-v1,kamei14-git-v2,20,0,3995.33,3719.65,3823.79,4747.86,5032.31,5032.31,2000,False
+c6016ed4-5b27-445f-9b41-a6e675916c14,随机森林 · kamei14-git-v2,random-forest-v1,kamei14-git-v2,20,0,5084.72,3641.23,3747.66,4651.95,5706.38,5706.38,2000,False

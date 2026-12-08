@@ -1,0 +1,79 @@
+{
+  "kind": "explanation-profile",
+  "measuredAt": "2026-12-08T14:48:28Z",
+  "samplesPerModel": 30,
+  "models": [
+    {
+      "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+      "name": "逻辑回归 · 六字段",
+      "method": "logistic-regression-l2-v1",
+      "schema": "openstack-six-v1",
+      "samples": 30,
+      "inference": {
+        "samples": 30,
+        "meanMs": 8.6,
+        "p50Ms": 3.43,
+        "p95Ms": 8.16,
+        "maxMs": 132.81
+      },
+      "explanation": {
+        "samples": 30,
+        "meanMs": 20.25,
+        "p50Ms": 18.44,
+        "p95Ms": 33.34,
+        "maxMs": 36.28
+      },
+      "saveWithExplanation": {
+        "samples": 30,
+        "meanMs": 107.49,
+        "p50Ms": 101.01,
+        "p95Ms": 144.26,
+        "maxMs": 183.99
+      },
+      "saveWithoutExplanation": {
+        "samples": 30,
+        "meanMs": 66.4,
+        "p50Ms": 61.98,
+        "p95Ms": 93.18,
+        "maxMs": 102.95
+      },
+      "explanationOverheadMeanMs": 41.09
+    },
+    {
+      "modelId": "b14cdb11-143d-4207-b582-e356a5380f54",
+      "name": "深度 · FT-Transformer · openstack-six-v1",
+      "method": "ft-transformer-v1",
+      "schema": "openstack-six-v1",
+      "samples": 30,
+      "inference": {
+        "samples": 30,
+        "meanMs": 3.73,
+        "p50Ms": 2.73,
+        "p95Ms": 8.31,
+        "maxMs": 13.49
+      },
+      "explanation": {
+        "samples": 30,
+        "meanMs": 22.46,
+        "p50Ms": 17.73,
+        "p95Ms": 41.12,
+        "maxMs": 47.2
+      },
+      "saveWithExplanation": {
+        "samples": 30,
+        "meanMs": 97.29,
+        "p50Ms": 92.05,
+        "p95Ms": 132.58,
+        "maxMs": 146.65
+      },
+      "saveWithoutExplanation": {
+        "samples": 30,
+        "meanMs": 53.15,
+        "p50Ms": 51.16,
+        "p95Ms": 69.93,
+        "maxMs": 95.89
+      },
+      "explanationOverheadMeanMs": 44.14
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "kind": "dataset-import-load",
+  "measuredAt": "2026-12-08T14:10:33Z",
+  "fixture": "D:\\tmp\\jit-perf-env\\fixtures\\openstack-test-1853.csv",
+  "rowsPerImport": 1853,
+  "rounds": 2,
+  "accounts": 6,
+  "requests": 12,
+  "roundWallMs": [
+    3543.05,
+    3466.27
+  ],
+  "acceptanceMs": {
+    "mean": 107.33,
+    "p95": 164.5,
+    "max": 164.5
+  },
+  "terminalMs": {
+    "mean": 1377.22,
+    "p95": 2254.98,
+    "max": 2254.98
+  },
+  "statuses": [
+    202,
+    429
+  ],
+  "terminalStatuses": [
+    "completed"
+  ],
+  "rowsWritten": [
+    1853
+  ],
+  "errors": [
+    {
+      "username": "perf-user-4",
+      "dataset": "perf-import-run1-perf-user-4",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 161.22,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-3",
+      "dataset": "perf-import-run1-perf-user-3",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 156.95,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-3",
+      "dataset": "perf-import-run2-perf-user-3",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 118.67,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-2",
+      "dataset": "perf-import-run2-perf-user-2",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 124.33,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    }
+  ],
+  "detail": [
+    {
+      "username": "perf-user-4",
+      "dataset": "perf-import-run1-perf-user-4",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 161.22,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-3",
+      "dataset": "perf-import-run1-perf-user-3",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 156.95,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-2",
+      "dataset": "perf-import-run1-perf-user-2",
+      "status": 202,
+      "taskId": "2039ed2016ca4916b76f227f310da802",
+      "acceptedMs": 48.71,
+      "terminalStatus": "completed",
+      "terminalMs": 673.22,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-6",
+      "dataset": "perf-import-run1-perf-user-6",
+      "status": 202,
+      "taskId": "22043b1dce5a4c60906d569aa2c26f6a",
+      "acceptedMs": 83.77,
+      "terminalStatus": "completed",
+      "terminalMs": 1307.4,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-5",
+      "dataset": "perf-import-run1-perf-user-5",
+      "status": 202,
+      "taskId": "7883c30416d64391a9f754eda25cfd0e",
+      "acceptedMs": 109.84,
+      "terminalStatus": "completed",
+      "terminalMs": 1867.28,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-1",
+      "dataset": "perf-import-run1-perf-user-1",
+      "status": 202,
+      "taskId": "c9e710225f3a46c7a564a3be4780b4b3",
+      "acceptedMs": 164.5,
+      "terminalStatus": "completed",
+      "terminalMs": 2254.98,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-3",
+      "dataset": "perf-import-run2-perf-user-3",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 118.67,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-2",
+      "dataset": "perf-import-run2-perf-user-2",
+      "status": 429,
+      "taskId": null,
+      "acceptedMs": 124.33,
+      "terminalStatus": null,
+      "terminalMs": null,
+      "rows": null,
+      "error": "QUOTA_EXCEEDED",
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-6",
+      "dataset": "perf-import-run2-perf-user-6",
+      "status": 202,
+      "taskId": "3b276a42965042a9a5f61dc1a6d1ed72",
+      "acceptedMs": 35.77,
+      "terminalStatus": "completed",
+      "terminalMs": 608.2,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-4",
+      "dataset": "perf-import-run2-perf-user-4",
+      "status": 202,
+      "taskId": "b808832a83084eba9c8a8e26330aa758",
+      "acceptedMs": 54.44,
+      "terminalStatus": "completed",
+      "terminalMs": 962.46,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-5",
+      "dataset": "perf-import-run2-perf-user-5",
+      "status": 202,
+      "taskId": "5aeb688bb9734410b94ca7bf4d2ed33f",
+      "acceptedMs": 97.72,
+      "terminalStatus": "completed",
+      "terminalMs": 1412.97,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    },
+    {
+      "username": "perf-user-1",
+      "dataset": "perf-import-run2-perf-user-1",
+      "status": 202,
+      "taskId": "60e6eb9873574d1a8e169381bca301bb",
+      "acceptedMs": 132.08,
+      "terminalStatus": "completed",
+      "terminalMs": 1931.27,
+      "rows": 1853,
+      "error": null,
+      "terminalError": null
+    }
+  ]
+}

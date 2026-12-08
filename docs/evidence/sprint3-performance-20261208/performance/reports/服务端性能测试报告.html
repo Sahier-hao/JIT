@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>服务端性能测试报告</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 32px; color: #111827; }
+table { border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+th, td { border: 1px solid #d1d5db; padding: 6px 10px; text-align: right; }
+th { background: #f3f4f6; }
+td:first-child, th:first-child { text-align: left; }
+img { max-width: 100%; border: 1px solid #e5e7eb; margin: 8px 0; }
+code { background: #f3f4f6; padding: 1px 4px; }
+</style></head><body><h1>服务端性能测试报告</h1><h2>环境</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>platform</th>
+      <th>python</th>
+      <th>cpuCount</th>
+      <th>ramGiB</th>
+      <th>fixtureSha256</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Windows-11-10.0.26300-SP0</td>
+      <td>3.14.2</td>
+      <td>16</td>
+      <td>15.7</td>
+      <td>168daf1faf21f7c154c5fb110e79bce978c395aae18831bf56af0f87f9c6acc4</td>
+    </tr>
+  </tbody>
+</table>
+<h2>负载测试（10 并发）</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>phase</th>
+      <th>endpoint</th>
+      <th>samples</th>
+      <th>errors</th>
+      <th>errorRate</th>
+      <th>meanMs</th>
+      <th>p50Ms</th>
+      <th>p95Ms</th>
+      <th>p99Ms</th>
+      <th>maxMs</th>
+      <th>throughputRps</th>
+      <th>processCpuAverage</th>
+      <th>processRssMaxMb</th>
+      <th>hostCpuAverage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>warmup-2m</td>
+      <td>/api/v1/user/prediction-batches</td>
+      <td>67</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>61.13</td>
+      <td>53.75</td>
+      <td>105.92</td>
+      <td>122.76</td>
+      <td>122.76</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>warmup-2m</td>
+      <td>/api/v1/user/prediction-batches/single</td>
+      <td>579</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>602.76</td>
+      <td>373.87</td>
+      <td>1988.67</td>
+      <td>2583.10</td>
+      <td>2788.38</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>warmup-2m</td>
+      <td>/api/v1/user/prediction-batches/{batchId}</td>
+      <td>165</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>132.36</td>
+      <td>95.09</td>
+      <td>375.35</td>
+      <td>632.77</td>
+      <td>682.07</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>warmup-2m</td>
+      <td>ALL</td>
+      <td>811</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>462.31</td>
+      <td>284.58</td>
+      <td>1796.54</td>
+      <td>2492.92</td>
+      <td>2788.38</td>
+      <td>6.775203</td>
+      <td>NaN</td>
+      <td>0.0</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>load-10m</td>
+      <td>/api/v1/user/prediction-batches</td>
+      <td>472</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>50.28</td>
+      <td>44.44</td>
+      <td>101.97</td>
+      <td>132.31</td>
+      <td>427.67</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>load-10m</td>
+      <td>/api/v1/user/prediction-batches/single</td>
+      <td>3417</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>290.97</td>
+      <td>232.91</td>
+      <td>690.57</td>
+      <td>1400.08</td>
+      <td>2148.16</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>load-10m</td>
+      <td>/api/v1/user/prediction-batches/{batchId}</td>
+      <td>961</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>72.60</td>
+      <td>57.71</td>
+      <td>184.07</td>
+      <td>341.49</td>
+      <td>763.65</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>load-10m</td>
+      <td>ALL</td>
+      <td>4850</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>224.28</td>
+      <td>170.04</td>
+      <td>586.46</td>
+      <td>1149.58</td>
+      <td>2148.16</td>
+      <td>8.093569</td>
+      <td>98.06</td>
+      <td>229.0</td>
+      <td>55.49</td>
+    </tr>
+  </tbody>
+</table>
+<h2>负载资源</h2><img src="charts/load-load-10-resources.png" alt="load resources">
+<h2>压力测试阶梯</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>label</th>
+      <th>users</th>
+      <th>samples</th>
+      <th>errors</th>
+      <th>errorRate</th>
+      <th>throughputRps</th>
+      <th>singleMeanMs</th>
+      <th>singleP50Ms</th>
+      <th>singleP95Ms</th>
+      <th>singleP99Ms</th>
+      <th>processCpuAverage</th>
+      <th>processRssMaxMb</th>
+      <th>hostCpuAverage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>stress-005</td>
+      <td>5</td>
+      <td>550</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>4.607</td>
+      <td>90.91</td>
+      <td>72.63</td>
+      <td>180.48</td>
+      <td>212.58</td>
+      <td>24.37</td>
+      <td>182.9</td>
+      <td>47.73</td>
+    </tr>
+    <tr>
+      <td>stress-010</td>
+      <td>10</td>
+      <td>994</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>8.342</td>
+      <td>261.61</td>
+      <td>221.57</td>
+      <td>582.28</td>
+      <td>894.59</td>
+      <td>94.42</td>
+      <td>187.3</td>
+      <td>53.80</td>
+    </tr>
+    <tr>
+      <td>stress-015</td>
+      <td>15</td>
+      <td>737</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>6.163</td>
+      <td>1833.74</td>
+      <td>1857.69</td>
+      <td>3829.68</td>
+      <td>4083.17</td>
+      <td>273.14</td>
+      <td>221.2</td>
+      <td>66.50</td>
+    </tr>
+    <tr>
+      <td>stress-020</td>
+      <td>20</td>
+      <td>488</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>4.086</td>
+      <td>5283.80</td>
+      <td>5376.75</td>
+      <td>6513.51</td>
+      <td>6709.76</td>
+      <td>291.61</td>
+      <td>251.5</td>
+      <td>49.56</td>
+    </tr>
+    <tr>
+      <td>stress-025</td>
+      <td>25</td>
+      <td>571</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>4.780</td>
+      <td>5671.49</td>
+      <td>5089.31</td>
+      <td>7884.70</td>
+      <td>8468.98</td>
+      <td>317.71</td>
+      <td>256.2</td>
+      <td>54.44</td>
+    </tr>
+  </tbody>
+</table>
+<h2>压力曲线</h2><img src="charts/stress-curve.png" alt="stress curve">
+<h2>压力资源</h2><img src="charts/stress-resources.png" alt="stress resources">
+<h2>撤压恢复</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>label</th>
+      <th>users</th>
+      <th>samples</th>
+      <th>errors</th>
+      <th>errorRate</th>
+      <th>throughputRps</th>
+      <th>singleMeanMs</th>
+      <th>singleP50Ms</th>
+      <th>singleP95Ms</th>
+      <th>singleP99Ms</th>
+      <th>processCpuAverage</th>
+      <th>processRssMaxMb</th>
+      <th>hostCpuAverage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>stress-recovery</td>
+      <td>5</td>
+      <td>523</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>4.387</td>
+      <td>200.27</td>
+      <td>163.96</td>
+      <td>354.13</td>
+      <td>784.05</td>
+      <td>52.91</td>
+      <td>255.0</td>
+      <td>40.86</td>
+    </tr>
+  </tbody>
+</table>
+<h2>瞬时并发</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>scenario</th>
+      <th>requests</th>
+      <th>statuses</th>
+      <th>distinctTasksOrBatches</th>
+      <th>reusedTasks</th>
+      <th>terminalStatuses</th>
+      <th>recordCounts</th>
+      <th>errors</th>
+      <th>crossAccountLeaks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>sameFileImports</td>
+      <td>8</td>
+      <td>[202]</td>
+      <td>1</td>
+      <td>7.0</td>
+      <td>[completed]</td>
+      <td>None</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>sameAccountPredictions</td>
+      <td>20</td>
+      <td>[201]</td>
+      <td>20</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>[1]</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>multiAccountPredictions</td>
+      <td>20</td>
+      <td>[201]</td>
+      <td>20</td>
+      <td>NaN</td>
+      <td>None</td>
+      <td>[1]</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+<h2>异步导入</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>requests</th>
+      <th>roundWallMs</th>
+      <th>acceptanceMs</th>
+      <th>terminalMs</th>
+      <th>statuses</th>
+      <th>terminalStatuses</th>
+      <th>rowsWritten</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>8</td>
+      <td>[2643.29, 3494.55]</td>
+      <td>{'mean': 139.55, 'p95': 219.44, 'max': 219.44}</td>
+      <td>{'mean': 1105.63, 'p95': 1839.56, 'max': 1839.56}</td>
+      <td>[202]</td>
+      <td>[completed]</td>
+      <td>[1853]</td>
+    </tr>
+  </tbody>
+</table>
+<h2>NFR-01 单模型预测</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>modelId</th>
+      <th>name</th>
+      <th>method</th>
+      <th>schema</th>
+      <th>samples</th>
+      <th>failures</th>
+      <th>coldStartMs</th>
+      <th>meanMs</th>
+      <th>p50Ms</th>
+      <th>p95Ms</th>
+      <th>p99Ms</th>
+      <th>maxMs</th>
+      <th>thresholdMs</th>
+      <th>meetsThreshold</th>
+      <th>failureSamples</th>
+      <th>protocol</th>
+      <th>protocolNote</th>
+      <th>runId</th>
+      <th>artifactRunId</th>
+      <th>artifactDatasetVersion</th>
+      <th>featureSchema</th>
+      <th>jsonPredictionSupported</th>
+      <th>sampleSource</th>
+      <th>sampleSha256</th>
+      <th>sampleRecords</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>7fb1252c-ab1f-42ed-a501-98690a0a1a04</td>
+      <td>决策树 · kamei14-git-v2</td>
+      <td>decision-tree-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>5420.58</td>
+      <td>4526.72</td>
+      <td>4498.73</td>
+      <td>5063.64</td>
+      <td>5159.28</td>
+      <td>5159.28</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>cad41de4-32cd-49fe-b412-35d5b053a074</td>
+      <td>ea0f1435431f42e8484b4e3f5bf24d19af6bfc637ee2ec0ba0203bb67dd19a1b</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-decision-tree-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>086d8f50-d2ea-4e40-997e-96a0f8ddf56b</td>
+      <td>深度 · FT-Transformer · kamei14-git-v2</td>
+      <td>ft-transformer-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>4206.25</td>
+      <td>4431.57</td>
+      <td>4249.16</td>
+      <td>5318.16</td>
+      <td>5802.42</td>
+      <td>5802.42</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>d3a5c1c8-6770-4b9d-8929-6d42cecd01d7</td>
+      <td>a3a5b52dffde3a63072c75fcc4769fd84397928cd138c7935dc2f1b1967cb6d1</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-ft-transformer-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>72a0b0a5-68ad-488b-a397-9307e9c9e97e</td>
+      <td>梯度提升树 · kamei14-git-v2</td>
+      <td>gradient-boosting-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>3579.74</td>
+      <td>4039.17</td>
+      <td>3835.70</td>
+      <td>4699.97</td>
+      <td>5290.81</td>
+      <td>5290.81</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>09490e3c-0973-4459-ae7e-1de299beedf8</td>
+      <td>d119cd2e16612d25038ebb0798463b5d1d3a65a28f34481a03d427da6eea64ed</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-gradient-boosting-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>cbc89403-33a8-4643-90ab-40f9938e2dcd</td>
+      <td>逻辑回归 · kamei14-git-v2</td>
+      <td>logistic-regression-l2-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>3995.33</td>
+      <td>3719.65</td>
+      <td>3823.79</td>
+      <td>4747.86</td>
+      <td>5032.31</td>
+      <td>5032.31</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>6b1115d3-5646-44f4-a268-6bc2104e2f9d</td>
+      <td>45f418b71d0b1a77cde3addca9c335d0a64810aab9acc16990d483ffe38395e1</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-logistic-regression-l2-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>31984905-224c-42d9-8efd-f7ea675d7ce6</td>
+      <td>深度 · MLP · kamei14-git-v2</td>
+      <td>mlp-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>11717.47</td>
+      <td>4709.71</td>
+      <td>4647.02</td>
+      <td>5290.38</td>
+      <td>5352.31</td>
+      <td>5352.31</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>a5adbdf0-8786-4002-a584-a772022e2706</td>
+      <td>9d63a121af57cb2a9f811a66c57e18e30cac1e0fbdf8e5a63ffda5cce8c48dd9</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-mlp-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>c6016ed4-5b27-445f-9b41-a6e675916c14</td>
+      <td>随机森林 · kamei14-git-v2</td>
+      <td>random-forest-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>5084.72</td>
+      <td>3641.23</td>
+      <td>3747.66</td>
+      <td>4651.95</td>
+      <td>5706.38</td>
+      <td>5706.38</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>c6e9e1aa-30b9-4c4e-a502-4e1c888eccad</td>
+      <td>f475f3e5923f1d9f82116f33839fec16f3c7f35c9d901880bdfb806b29be0ca4</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-random-forest-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>3a28d18e-986a-4749-99ab-bb7d0c765617</td>
+      <td>深度 · 表格 ResNet · kamei14-git-v2</td>
+      <td>tabular-resnet-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>4792.89</td>
+      <td>4497.86</td>
+      <td>4402.24</td>
+      <td>5085.17</td>
+      <td>5498.71</td>
+      <td>5498.71</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>c3227475-8488-4542-b4c9-ba6164e0ffde</td>
+      <td>91ce294b2a2ea8a22be29c95659e0096bf181699d64cb0484b4a88e7693b205d</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-tabular-resnet-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>a93c71c1-cc31-40af-acb6-0cc15528dd59</td>
+      <td>深度 · Wide&amp;Deep · kamei14-git-v2</td>
+      <td>wide-deep-v1</td>
+      <td>kamei14-git-v2</td>
+      <td>20</td>
+      <td>0</td>
+      <td>4673.58</td>
+      <td>4318.89</td>
+      <td>4262.72</td>
+      <td>5625.23</td>
+      <td>5652.79</td>
+      <td>5652.79</td>
+      <td>2000</td>
+      <td>False</td>
+      <td>[]</td>
+      <td>reduced</td>
+      <td>20 samples; 200/模型预计 &gt;2h，受基线查询缺陷阻塞</td>
+      <td>214cc073-3d08-41a5-ad35-11e83ce9b61e</td>
+      <td>8dc3768c37d82a45c16ab2806242f961cb66623a15492e7bd826b5089a2210f0</td>
+      <td>jit-current-v2-pooled-2022-01-01_2024-12-25</td>
+      <td>{'featureSchemaVersion': 'kamei14-git-v2', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'entropy', 'inModel': True, 'name': 'entropy', 'reason': None, 'sourceColumn': 'entropy', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'lt', 'inModel': True, 'name': 'lt', 'reason': None, 'sourceColumn': 'lt', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': '采集规则 fix := 提交消息命中修复关键词', 'inModel': True, 'name': 'fix', 'reason': '采集规则 fix := 提交消息命中修复关键词', 'sourceColumn': 'fix', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'boolean', 'unit': '发布者原生单位'}, {'description': 'ndev', 'inModel': True, 'name': 'ndev', 'reason': None, 'sourceColumn': 'ndev', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'age', 'inModel': True, 'name': 'age', 'reason': None, 'sourceColumn': 'age', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'nuc', 'inModel': True, 'name': 'nuc', 'reason': None, 'sourceColumn': 'nuc', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'exp', 'inModel': True, 'name': 'exp', 'reason': None, 'sourceColumn': 'exp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'rexp', 'inModel': True, 'name': 'rexp', 'reason': None, 'sourceColumn': 'rexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'sexp', 'inModel': True, 'name': 'sexp', 'reason': None, 'sourceColumn': 'sexp', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'entropy', 'la', 'ld', 'lt', 'fix', 'ndev', 'age', 'nuc', 'exp', 'rexp', 'sexp'], 'jsonPredictionSupported': False, 'limitations': [], 'schemaSha256': '27ecc423a0d26b7c719300eae57a86fb5fe61c0670d0a490b964c3c165f5121f', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'raw', 'log1p', 'raw', 'log1p', 'log1p', 'log1p', 'log1p']}</td>
+      <td>False</td>
+      <td>jit-current-v2-pooled-wide-deep-v1/test-input.json</td>
+      <td>177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac</td>
+      <td>1358</td>
+    </tr>
+    <tr>
+      <td>0dbe0a1a-2dec-48bd-81c1-81efb8c74701</td>
+      <td>决策树 · openstack-six-v1</td>
+      <td>decision-tree-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>220.32</td>
+      <td>102.30</td>
+      <td>102.13</td>
+      <td>143.74</td>
+      <td>157.97</td>
+      <td>178.92</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>0bbaae06-8978-4ab0-b30b-15c6517c1c08</td>
+      <td>1f1b88004aba163b72d435d658a87f6a75983f07a1495d4f18f2cbe3422429a5</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>decision-tree-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>b14cdb11-143d-4207-b582-e356a5380f54</td>
+      <td>深度 · FT-Transformer · openstack-six-v1</td>
+      <td>ft-transformer-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>4719.44</td>
+      <td>121.52</td>
+      <td>119.04</td>
+      <td>167.80</td>
+      <td>188.02</td>
+      <td>420.38</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>661c3bf1-c2a8-4be0-a171-a82d8a5c1ac2</td>
+      <td>b088f8691af44eb2e00df3deaad7bb8b18a87f7045b0fb8fa51cf322a5043ed5</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>ft-transformer-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>73d58f06-9639-4d2f-a083-c60d171f89cb</td>
+      <td>高斯朴素贝叶斯 · openstack-six-v1</td>
+      <td>gaussian-naive-bayes-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>243.52</td>
+      <td>103.03</td>
+      <td>97.96</td>
+      <td>150.89</td>
+      <td>171.95</td>
+      <td>379.12</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>db2255e8-fa0a-451a-a478-9ab78ba739db</td>
+      <td>ce0be0dae2b3a4a4addb84fea48e624bce1493876c5f6423f13dbb375dc8e311</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>gaussian-naive-bayes-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>e2dcdc89-b2f7-4f5e-aee7-47e5d84d63e6</td>
+      <td>梯度提升树 · openstack-six-v1</td>
+      <td>gradient-boosting-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>283.97</td>
+      <td>109.36</td>
+      <td>104.87</td>
+      <td>149.36</td>
+      <td>159.63</td>
+      <td>244.70</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>dff52563-3d46-48b5-a9f1-1c1196f03a30</td>
+      <td>1f4becb109f9935a2fb61195eec053c873160380b4cb5c9d0691f7ae68b4c6b4</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>gradient-boosting-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>5b608a1c-c1dc-4b7e-b86e-27994892eef7</td>
+      <td>逻辑回归 · 六字段</td>
+      <td>logistic-regression-l2-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>198.10</td>
+      <td>105.60</td>
+      <td>100.24</td>
+      <td>149.63</td>
+      <td>176.99</td>
+      <td>453.51</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>242aa7fa-0436-40b9-8caf-fc30950739cd</td>
+      <td>2afd691e06462a8815e6a5b75e785977897063b074ec5f04346dc39d1aa30967</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>baseline/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>9518d63a-07c7-45d0-8c47-4d2457b34607</td>
+      <td>深度 · MLP · openstack-six-v1</td>
+      <td>mlp-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>183.17</td>
+      <td>115.53</td>
+      <td>116.83</td>
+      <td>154.66</td>
+      <td>167.60</td>
+      <td>340.81</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>e62b9220-653e-48a9-b55a-502764c0bac3</td>
+      <td>8424e86fa9fe03b414b3c0d71b5409d3eb9889299223278f81c2ca141dd1145f</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>mlp-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>a94cbd17-5257-4507-b6fd-92ba9689a4e9</td>
+      <td>随机森林 · openstack-six-v1</td>
+      <td>random-forest-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>352.68</td>
+      <td>235.06</td>
+      <td>231.17</td>
+      <td>321.26</td>
+      <td>347.87</td>
+      <td>378.04</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>ffc83922-9395-40a0-bb73-865ebe740498</td>
+      <td>e550127f580a6160035b4fa203b12e1e8113066fd46fec67b11a72d0d05af60d</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>random-forest-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>4d7bfd4f-6626-4322-8805-586c7e163ccd</td>
+      <td>深度 · 表格 ResNet · openstack-six-v1</td>
+      <td>tabular-resnet-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>245.99</td>
+      <td>110.95</td>
+      <td>105.69</td>
+      <td>159.50</td>
+      <td>184.15</td>
+      <td>275.88</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>af83cdb8-f1ae-4763-ac96-50c96f314860</td>
+      <td>552262abd377fd9d7fc3b73a41568fa1c33b820c183edeb6e02c2011585e938a</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>tabular-resnet-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+    <tr>
+      <td>648db232-2270-4dac-8f79-9813d3d848f3</td>
+      <td>深度 · Wide&amp;Deep · openstack-six-v1</td>
+      <td>wide-deep-v1</td>
+      <td>openstack-six-v1</td>
+      <td>200</td>
+      <td>0</td>
+      <td>194.53</td>
+      <td>107.81</td>
+      <td>103.90</td>
+      <td>155.67</td>
+      <td>190.92</td>
+      <td>204.76</td>
+      <td>2000</td>
+      <td>True</td>
+      <td>[]</td>
+      <td>full</td>
+      <td>200 samples</td>
+      <td>73040fd5-4022-4693-8012-5794b744c5bc</td>
+      <td>a316189b925d20ac584d53ceec097ba8c79ad187db5919cbf87bfa89c32e0e5c</td>
+      <td>openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c</td>
+      <td>{'featureSchemaVersion': 'openstack-six-v1', 'fields': [{'description': 'ns', 'inModel': True, 'name': 'ns', 'reason': None, 'sourceColumn': 'ns', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nd', 'inModel': True, 'name': 'nd', 'reason': None, 'sourceColumn': 'nd', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'nf', 'inModel': True, 'name': 'nf', 'reason': None, 'sourceColumn': 'nf', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ent', 'inModel': True, 'name': 'ent', 'reason': None, 'sourceColumn': 'ent', 'sourceStatus': 'verified', 'transform': 'raw', 'type': 'number', 'unit': '发布者原生单位'}, {'description': 'la', 'inModel': True, 'name': 'la', 'reason': None, 'sourceColumn': 'la', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}, {'description': 'ld', 'inModel': True, 'name': 'ld', 'reason': None, 'sourceColumn': 'ld', 'sourceStatus': 'verified', 'transform': 'log1p', 'type': 'integer', 'unit': '发布者原生单位'}], 'inModel': ['ns', 'nd', 'nf', 'ent', 'la', 'ld'], 'jsonPredictionSupported': True, 'limitations': [], 'schemaSha256': '259ee768907e64c70f5e3c649805a000f8b20bc4597ac4b09fb08439653792b9', 'state': 'ready', 'transforms': ['log1p', 'log1p', 'log1p', 'raw', 'log1p', 'log1p']}</td>
+      <td>True</td>
+      <td>wide-deep-v1/test-input.json</td>
+      <td>c51fc524943b7d550d06d8ebeb7ead60f83582ecea648e643d06795bfe849e8e</td>
+      <td>1853</td>
+    </tr>
+  </tbody>
+</table>
+<h2>NFR-01 模型 P95</h2><img src="charts/nfr01-models-p95.png" alt="model p95">
+<h2>NFR-01 1,853 条列表</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>scene</th>
+      <th>elapsedMs</th>
+      <th>records</th>
+      <th>complete</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>single-client</td>
+      <td>248.03</td>
+      <td>1853</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>four-loopback-clients</td>
+      <td>835.57</td>
+      <td>1853</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>legacy-review-batch</td>
+      <td>8.83</td>
+      <td>0</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table>
+<h2>解释耗时拆分</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>inferenceP95Ms</th>
+      <th>explanationP95Ms</th>
+      <th>saveWithExplanationP95Ms</th>
+      <th>saveWithoutExplanationP95Ms</th>
+      <th>overheadMeanMs</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>逻辑回归 · 六字段</td>
+      <td>8.16</td>
+      <td>33.34</td>
+      <td>144.26</td>
+      <td>93.18</td>
+      <td>41.09</td>
+    </tr>
+    <tr>
+      <td>深度 · FT-Transformer · openstack-six-v1</td>
+      <td>8.31</td>
+      <td>41.12</td>
+      <td>132.58</td>
+      <td>69.93</td>
+      <td>44.14</td>
+    </tr>
+  </tbody>
+</table></body></html>
