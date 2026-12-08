@@ -1,0 +1,140 @@
+{
+  "kind": "nfr01-history-list",
+  "measuredAt": "2026-12-08T14:40:50Z",
+  "datasetVersion": "perf-history-1853-u1-2013-11-11_2014-02-28",
+  "batchId": "aea361fe-7c31-486e-b7d5-c6bd91f8af4a",
+  "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+  "records": 1853,
+  "contract": {
+    "pageLimit": 500,
+    "uiPageSize": 50,
+    "listReadyDefinition": "all records fetched, batch/model identity stable, unique count equals 1,853"
+  },
+  "singleClient": {
+    "elapsedMs": 248.03,
+    "pages": 4,
+    "pageTimingsMs": [
+      53.41,
+      60.19,
+      47.2,
+      80.98
+    ],
+    "statuses": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "records": 1853,
+    "uniqueRecords": 1853,
+    "expectedRecords": 1853,
+    "complete": true
+  },
+  "localhostFourClients": {
+    "clients": 4,
+    "wallMs": 1874.55,
+    "perClientMs": [
+      794.86,
+      795.63,
+      803.28,
+      835.57
+    ],
+    "maxMs": 835.57,
+    "meanMs": 807.34,
+    "p95Ms": 835.57,
+    "allComplete": true,
+    "detail": [
+      {
+        "elapsedMs": 795.63,
+        "pages": 4,
+        "pageTimingsMs": [
+          62.59,
+          263.88,
+          248.87,
+          214.09
+        ],
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "records": 1853,
+        "uniqueRecords": 1853,
+        "expectedRecords": 1853,
+        "complete": true
+      },
+      {
+        "elapsedMs": 794.86,
+        "pages": 4,
+        "pageTimingsMs": [
+          226.47,
+          129.49,
+          275.65,
+          154.63
+        ],
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "records": 1853,
+        "uniqueRecords": 1853,
+        "expectedRecords": 1853,
+        "complete": true
+      },
+      {
+        "elapsedMs": 803.28,
+        "pages": 4,
+        "pageTimingsMs": [
+          222.87,
+          173.27,
+          248.55,
+          149.3
+        ],
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "records": 1853,
+        "uniqueRecords": 1853,
+        "expectedRecords": 1853,
+        "complete": true
+      },
+      {
+        "elapsedMs": 835.57,
+        "pages": 4,
+        "pageTimingsMs": [
+          309.55,
+          204.85,
+          196.47,
+          113.37
+        ],
+        "statuses": [
+          200,
+          200,
+          200,
+          200
+        ],
+        "records": 1853,
+        "uniqueRecords": 1853,
+        "expectedRecords": 1853,
+        "complete": true
+      }
+    ],
+    "network": "loopback 127.0.0.1, no throttling; pre-run only"
+  },
+  "legacyReviewBatch": {
+    "status": 401,
+    "elapsedMs": 8.83,
+    "records": 0,
+    "note": "admin-only compatibility endpoint; not measured without an admin session"
+  },
+  "thresholdMs": 3000,
+  "singleClientMeets": true,
+  "preRunFourClientsMeet": true,
+  "lanStatus": "pending: no four physical LAN clients available in this run"
+}

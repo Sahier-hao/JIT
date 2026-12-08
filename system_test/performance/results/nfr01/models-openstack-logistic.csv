@@ -1,0 +1,2 @@
+modelId,name,method,schema,samples,failures,coldStartMs,meanMs,p50Ms,p95Ms,p99Ms,maxMs,thresholdMs,meetsThreshold
+5b608a1c-c1dc-4b7e-b86e-27994892eef7,逻辑回归 · 六字段,logistic-regression-l2-v1,openstack-six-v1,200,0,198.1,105.6,100.24,149.63,176.99,453.51,2000,True

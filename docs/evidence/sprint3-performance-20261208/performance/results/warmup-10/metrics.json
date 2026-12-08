@@ -1,0 +1,91 @@
+{
+  "kind": "locust-phase",
+  "label": "warmup-10",
+  "users": 10,
+  "spawnRate": 5.0,
+  "duration": "2m",
+  "startedAt": "2026-12-08T13:35:41+00:00",
+  "exitCode": 0,
+  "command": [
+    "D:\\tmp\\jit-perf-env\\venv\\Scripts\\python.exe",
+    "-m",
+    "locust",
+    "-f",
+    "D:\\code\\jit-defect-prediction\\system_test\\performance\\scripts\\locustfile.py",
+    "--headless",
+    "-u",
+    "10",
+    "-r",
+    "5.0",
+    "-t",
+    "2m",
+    "--host",
+    "http://127.0.0.1:18080",
+    "--csv",
+    "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\warmup-10\\locust",
+    "--html",
+    "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\warmup-10\\locust-report.html"
+  ],
+  "perEndpoint": {
+    "/api/v1/user/prediction-batches": {
+      "samples": 67,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 61.13,
+      "p50Ms": 53.75,
+      "p95Ms": 105.92,
+      "p99Ms": 122.76,
+      "maxMs": 122.76
+    },
+    "/api/v1/user/prediction-batches/single": {
+      "samples": 579,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 602.76,
+      "p50Ms": 373.87,
+      "p95Ms": 1988.67,
+      "p99Ms": 2583.1,
+      "maxMs": 2788.38
+    },
+    "/api/v1/user/prediction-batches/{batchId}": {
+      "samples": 165,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 132.36,
+      "p50Ms": 95.09,
+      "p95Ms": 375.35,
+      "p99Ms": 632.77,
+      "maxMs": 682.07
+    }
+  },
+  "locust": {
+    "statsCsv": "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\warmup-10\\locust_stats.csv",
+    "aggregate": {
+      "Type": "",
+      "Name": "Aggregated",
+      "Request Count": "811",
+      "Failure Count": "0",
+      "Median Response Time": "280",
+      "Average Response Time": "462.31201972867535",
+      "Min Response Time": "15.019600003142841",
+      "Max Response Time": "2788.375799995265",
+      "Average Content Size": "14004.09124537608",
+      "Requests/s": "6.775202712641285",
+      "Failures/s": "0.0",
+      "50%": "280",
+      "66%": "400",
+      "75%": "490",
+      "80%": "580",
+      "90%": "1300",
+      "95%": "1800",
+      "98%": "2100",
+      "99%": "2500",
+      "99.9%": "2788",
+      "99.99%": "2788",
+      "100%": "2788"
+    }
+  },
+  "resourceSummary": {},
+  "rawRequests": "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\warmup-10\\requests.jsonl",
+  "resources": "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\warmup-10\\resources.csv"
+}

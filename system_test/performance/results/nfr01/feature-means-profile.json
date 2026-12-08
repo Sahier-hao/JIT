@@ -1,0 +1,17 @@
+{
+  "version": "jit-current-v2-pooled-2022-01-01_2024-12-25",
+  "trainIds": 6327,
+  "fields": 14,
+  "currentChunked": {
+    "label": "current 500-ID chunks",
+    "elapsedMs": 2175.95
+  },
+  "singleQuery": {
+    "label": "single aggregate query",
+    "elapsedMs": 191.52
+  },
+  "indexedChunked": {
+    "label": "chunked after covering index",
+    "elapsedMs": 786.54
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "kind": "locust-phase",
+  "label": "stress-015",
+  "users": 15,
+  "spawnRate": 15.0,
+  "duration": "2m",
+  "startedAt": "2026-12-08T14:00:41+00:00",
+  "exitCode": 0,
+  "command": [
+    "D:\\tmp\\jit-perf-env\\venv\\Scripts\\python.exe",
+    "-m",
+    "locust",
+    "-f",
+    "D:\\code\\jit-defect-prediction\\system_test\\performance\\scripts\\locustfile.py",
+    "--headless",
+    "-u",
+    "15",
+    "-r",
+    "15.0",
+    "-t",
+    "2m",
+    "--host",
+    "http://127.0.0.1:18080",
+    "--csv",
+    "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\stress-015\\locust",
+    "--html",
+    "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\stress-015\\locust-report.html"
+  ],
+  "perEndpoint": {
+    "/api/v1/user/prediction-batches": {
+      "samples": 66,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 65.44,
+      "p50Ms": 62.19,
+      "p95Ms": 134.66,
+      "p99Ms": 174.32,
+      "maxMs": 174.32
+    },
+    "/api/v1/user/prediction-batches/single": {
+      "samples": 528,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 1833.74,
+      "p50Ms": 1857.69,
+      "p95Ms": 3829.68,
+      "p99Ms": 4083.17,
+      "maxMs": 4232.88
+    },
+    "/api/v1/user/prediction-batches/{batchId}": {
+      "samples": 143,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 447.01,
+      "p50Ms": 433.2,
+      "p95Ms": 934.92,
+      "p99Ms": 982.48,
+      "maxMs": 1037.96
+    }
+  },
+  "locust": {
+    "statsCsv": "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\stress-015\\locust_stats.csv",
+    "aggregate": {
+      "Type": "",
+      "Name": "Aggregated",
+      "Request Count": "737",
+      "Failure Count": "0",
+      "Median Response Time": "930",
+      "Average Response Time": "1406.3200918589193",
+      "Min Response Time": "18.800899997586384",
+      "Max Response Time": "4232.876199996099",
+      "Average Content Size": "14391.781546811397",
+      "Requests/s": "6.16267985981675",
+      "Failures/s": "0.0",
+      "50%": "930",
+      "66%": "1900",
+      "75%": "2400",
+      "80%": "2600",
+      "90%": "3200",
+      "95%": "3700",
+      "98%": "4000",
+      "99%": "4100",
+      "99.9%": "4200",
+      "99.99%": "4200",
+      "100%": "4200"
+    }
+  },
+  "resourceSummary": {
+    "samples": 120,
+    "processCpuPercent": {
+      "min": 0.0,
+      "average": 273.14,
+      "max": 410.7
+    },
+    "processRssBytes": {
+      "min": 189206528,
+      "average": 216581530,
+      "max": 231960576
+    },
+    "hostCpuPercent": {
+      "average": 66.5,
+      "max": 92.1
+    }
+  },
+  "rawRequests": "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\stress-015\\requests.jsonl",
+  "resources": "D:\\code\\jit-defect-prediction\\system_test\\performance\\results\\stress-015\\resources.csv"
+}

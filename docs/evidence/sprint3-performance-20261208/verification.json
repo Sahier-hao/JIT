@@ -1,0 +1,36 @@
+{
+  "change": "sprint3-performance-20261208",
+  "cases": {
+    "S-PERF-LOAD-02": [
+      "performance/results/load-10/metrics.json",
+      "performance/results/load-10/locust-report.html"
+    ],
+    "S-PERF-STRESS-01": [
+      "performance/results/stress/summary.json"
+    ],
+    "S-PERF-CONC-01/02/03": [
+      "performance/results/burst/report.json"
+    ],
+    "S-PERF-LOAD-06": [
+      "performance/results/import-load/report.json"
+    ],
+    "NFR01-M-01..17": [
+      "performance/results/nfr01/models.json",
+      "performance/reports/charts/nfr01-models-p95.png"
+    ],
+    "NFR01-H-01": [
+      "performance/results/nfr01/history.json"
+    ],
+    "NFR01-E-01": [
+      "performance/results/nfr01/explanation.json"
+    ],
+    "F-PERF-LH-01/02/03": [
+      "performance/results/frontend/summary.json",
+      "performance/results/frontend/lighthouse-*-mobile.html",
+      "performance/results/frontend/lighthouse-*-desktop.html"
+    ],
+    "F-PERF-INT-01/02": [
+      "performance/results/frontend/interactions.json"
+    ]
+  }
+}

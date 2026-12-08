@@ -1,0 +1,32 @@
+{
+  "kind": "nfr01-models",
+  "measuredAt": "2026-12-08T14:32:46Z",
+  "samplesPerModel": 200,
+  "percentileMethod": "nearest-rank",
+  "thresholdMs": 2000,
+  "models": [
+    {
+      "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+      "name": "逻辑回归 · 六字段",
+      "method": "logistic-regression-l2-v1",
+      "schema": "openstack-six-v1",
+      "samples": 200,
+      "failures": 0,
+      "coldStartMs": 198.1,
+      "meanMs": 105.6,
+      "p50Ms": 100.24,
+      "p95Ms": 149.63,
+      "p99Ms": 176.99,
+      "maxMs": 453.51,
+      "thresholdMs": 2000,
+      "meetsThreshold": true,
+      "failureSamples": []
+    }
+  ],
+  "summary": {
+    "models": 1,
+    "passed": 1,
+    "failed": 0,
+    "totalRequests": 200
+  }
+}
