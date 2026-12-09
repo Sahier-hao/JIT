@@ -328,4 +328,59 @@ test('项目 GitHub Check 发布开启、关闭与冲突', async ({ page, reques
   await import('node:fs').then(fs => fs.writeFileSync(
     '../docs/evidence/publish-pr-analysis-check/check-api.json',
     JSON.stringify(exchanges.filter(item => item.method === 'PUT'), null, 2)))
+test('上下文文档帮助先弹窗再选择跳转', async ({ page, request }) => {
+  const stamp = Date.now()
+  const { repositoryId } = await context(request)
+  await register(page, `docs-${stamp}`, 'docs-help-test')
+  await page.goto(`/#/projects/${repositoryId}`)
+  await page.getByRole('link', { name: '分支分析' }).click()
+  const help = page.getByRole('button', { name: /怎么看分数/ })
+  await expect(help).toBeVisible({ timeout: 30_000 })
+  await help.click()
+  const dialog = page.getByRole('dialog', { name: '怎么看分数' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('link', { name: /提交级风险分是什么/ }))
+    .toHaveAttribute('href', '#/docs/reading-results?section=commit-score')
+  await expect(dialog.getByRole('link', { name: /全部文档/ })).toHaveAttribute('href', '#/docs')
+  await page.screenshot({ path: '../docs/evidence/improve-doc-help-and-prediction-preview/docs-help-dialog.png', fullPage: true })
+})
+
+test('缺陷预测批量设置展示数据表预览', async ({ page }) => {
+  const stamp = Date.now()
+  await register(page, `preview-${stamp}`, 'prediction-preview-test')
+  await page.route('**/api/v1/user/**', async route => {
+    const url = new URL(route.request().url())
+    if (url.pathname === '/api/v1/user/datasets') return route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ datasets: [{
+        version: 'demo-v1', dataset: 'demo', schema: 'kamei14-git-v2',
+        timeRange: {}, quality: { includedRows: 2, positiveLabels: 1 }, file: {}, source: {},
+        fieldNames: ['ns', 'la', 'label'], featureFields: ['ns', 'la'], limitations: [],
+        mine: true, shared: false, usage: 'import', timestamps: { registeredAt: null, importedAt: null, ownedAt: null, builtAt: null },
+      }], limit: 12 }),
+    })
+    if (url.pathname === '/api/v1/user/prediction-models') return route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({ models: [{
+        modelId: '11111111-1111-4111-8111-111111111111', name: '逻辑回归', method: 'logistic-regression-l2-v1',
+        runId: 'run-demo', featureSchemaVersion: 'kamei14-git-v2', artifactDatasetVersion: 'demo-v1',
+        featureNames: ['ns', 'la'], isDefault: true, mine: true, shared: false,
+      }], maxRecords: 20000 }),
+    })
+    if (url.pathname === '/api/v1/user/datasets/demo-v1/rows') return route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify({
+        version: 'demo-v1', columns: ['commitId', 'ns', 'la', 'label'],
+        rows: [['a'.repeat(40), '7', '12', '1'], ['b'.repeat(40), '3', '2', '0']],
+        total: 2, offset: 0, limit: 50,
+      }),
+    })
+    if (url.pathname === '/api/v1/user/prediction-batches') return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ batches: [], total: 0, limit: 20, offset: 0 }),
+    })
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' })
+  })
+  await page.goto('/#/my-predictions')
+  const preview = page.getByRole('region', { name: '数据版本预览' })
+  await expect(preview).toBeVisible({ timeout: 20_000 })
+  await expect(preview.getByText('2 行 · 4 列')).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/improve-doc-help-and-prediction-preview/prediction-dataset-preview.png', fullPage: true })
 })

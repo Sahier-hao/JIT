@@ -38,6 +38,7 @@ import {
   type PredictionSplitOptions,
 } from '@/features/predictions/predictionClient'
 import { featureLabel } from '@/features/predictions/featureLabels'
+import { DatasetRowsTable } from '@/features/datasets/mydata/DatasetRowsTable'
 import { thresholdMetrics } from '@/features/predictions/thresholdMetrics'
 
 const PAGE_SIZE = 50
@@ -347,6 +348,10 @@ function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate, onLog
         <span>{countText(Number(selectedDataset.quality.includedRows))} 条</span>
         <span>正例 {countText(Number(selectedDataset.quality.positiveLabels))}</span>
       </div> : null}
+      {datasetVersion ? <section className="grid gap-2 rounded-lg border border-border-soft p-3" aria-label="数据版本预览">
+        <h3 className="text-xs font-medium text-foreground-2">数据版本预览</h3>
+        <DatasetRowsTable version={datasetVersion} onLoginRequired={onLoginRequired}/>
+      </section> : null}
       <SelectedModel model={selectedModel}/>
       {models && models.length === 0 ? <NoCompatibleModels datasetVersion={datasetVersion} navigate={navigate}/> : null}
       <label className="grid gap-1.5">

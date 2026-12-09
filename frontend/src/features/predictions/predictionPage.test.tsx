@@ -97,6 +97,11 @@ function installPageFetch(overrides: (url: string, options?: RequestInit) => Res
       datasetVersion: DATASET.version, dataset: DATASET.dataset, schema: DATASET.schema,
       total: 1, limit: 10, offset: 0, search: null, samples: [SAMPLE],
     })
+    if (url.includes(`/api/v1/user/datasets/${DATASET.version}/rows?`)) return Response.json({
+      version: DATASET.version, columns: ['commitId', 'ns', 'label'],
+      rows: [['a'.repeat(40), '7', '1'], ['b'.repeat(40), '3', '0']],
+      total: 2, offset: 0, limit: 50,
+    })
     if (url.includes('/api/v1/user/prediction-splits?')) return Response.json(SPLITS)
     if (url.includes(`/api/v1/user/prediction-batches/${BATCH.batchId}?`)) return Response.json(DETAIL)
     if (url.endsWith('/api/v1/user/prediction-batches') && options?.method === 'POST') return Response.json(BATCH)
@@ -117,6 +122,8 @@ it('creates a fixed dataset/model batch prediction and opens its result', async 
   const user = userEvent.setup()
   const submit = await screen.findByRole('button', { name: '开始批量预测' })
   await waitFor(() => expect(submit).toBeEnabled())
+  const preview = await screen.findByRole('region', { name: '数据版本预览' })
+  expect(await within(preview).findByText('2 行 · 3 列')).toBeVisible()
   await user.click(submit)
   await waitFor(() => expect(navigate).toHaveBeenCalledWith({ name: 'my-predictions', batchId: BATCH.batchId }))
   const post = fetch.mock.calls.find(([url, options]) => String(url).endsWith('/api/v1/user/prediction-batches') && options?.method === 'POST')
