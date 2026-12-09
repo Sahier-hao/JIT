@@ -1269,8 +1269,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         payload = await read_object(request)
         if 'autoUpdate' in payload and not isinstance(payload['autoUpdate'], bool):
             raise RequestError('INPUT_INVALID', field='autoUpdate')
+        from ..users import current_user
         result, created = await run_in_threadpool(sync_service.create_repository,
-                                                  payload)
+                                                  payload, owner_user_id=current_user(request))
         if created and payload.get('autoUpdate', True):
             await run_in_threadpool(updates.enroll, result['repositoryId'])
         result = sync_service.project_projection(result, analysis_visibility(request))
@@ -1283,6 +1284,22 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     @app.patch('/api/v1/repositories/{repository_id}/updates')
     async def configure_repository_updates(repository_id: str, request: Request):
         return await run_in_threadpool(updates.configure, repository_id, await read_object(request))
+
+    @app.get('/api/v1/repositories/{repository_id}/check-publication')
+    def repository_check_publication(repository_id: str, request: Request):
+        from ..users import current_user
+        return pr_updates.publisher.get(repository_id, current_user(request))
+
+    @app.put('/api/v1/repositories/{repository_id}/check-publication')
+    async def configure_repository_check_publication(repository_id: str, request: Request):
+        from ..users import current_user
+        payload = await read_object(request)
+        if (not isinstance(payload, dict) or set(payload) != {'enabled', 'confirmPublic'}
+                or type(payload['enabled']) is not bool or type(payload['confirmPublic']) is not bool):
+            raise RequestError('INPUT_INVALID')
+        return await run_in_threadpool(
+            pr_updates.publisher.configure, repository_id, current_user(request),
+            payload['enabled'], payload['confirmPublic'])
 
     @app.post('/api/v1/repositories/{repository_id}/refresh')
     def refresh_repository(repository_id: str):

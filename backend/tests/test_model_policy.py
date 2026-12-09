@@ -268,6 +268,11 @@ def test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default(p
         db.execute('DROP INDEX model_lifecycle')
         db.execute('ALTER TABLE model_version DROP COLUMN lifecycle_state')
         db.execute('ALTER TABLE model_version DROP COLUMN owner_user_id')
+        db.execute('DROP TABLE IF EXISTS check_publication')
+        db.execute('DROP TABLE IF EXISTS github_installation')
+        db.execute('DROP INDEX IF EXISTS repository_owner')
+        for column in ('owner_user_id', 'publish_check', 'publish_enabled_by', 'publish_enabled_at'):
+            db.execute(f'ALTER TABLE repository DROP COLUMN {column}')
         db.execute('DROP TABLE user_account')
         for column in ('source_kind', 'source_snapshot_id', 'origin', 'feature_schema_version',
                        'distribution_rule', 'feature_source_json', 'algorithm',

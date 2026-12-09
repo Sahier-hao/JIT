@@ -3040,6 +3040,104 @@ paths:
           $ref: '#/components/responses/RepositoryUnknown'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/check-publication:
+    parameters:
+    - $ref: '#/components/parameters/ProjectRepositoryId'
+    get:
+      operationId: getProjectCheckPublication
+      summary: 读取项目 GitHub Check 发布设置与最近结果
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      responses:
+        '200':
+          description: 发布开关、管理权限、GitHub 安装与最近一次发布状态。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [repositoryId, enabled, canManage, checkName]
+                properties:
+                  repositoryId: {type: string}
+                  enabled: {type: boolean}
+                  canManage: {type: boolean}
+                  reason: {type: string, nullable: true}
+                  githubLogin: {type: string, nullable: true}
+                  installation:
+                    type: object
+                    nullable: true
+                    additionalProperties: true
+                  lastPublication:
+                    type: object
+                    nullable: true
+                    additionalProperties: true
+                  checkName: {type: string}
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    put:
+      operationId: configureProjectCheckPublication
+      summary: 项目所有者开启或关闭 GitHub Check 发布
+      description: 仅项目所有者且关联 GitHub 账户、对公开仓库有 admin 或 write 权限时可开启；开启须 confirmPublic=true。关闭只停止后续发布，已发布 Check 保留。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled, confirmPublic]
+              properties:
+                enabled: {type: boolean}
+                confirmPublic: {type: boolean}
+      responses:
+        '200':
+          description: 更新后的发布设置。
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [repositoryId, enabled, canManage, checkName]
+                properties:
+                  repositoryId: {type: string}
+                  enabled: {type: boolean}
+                  canManage: {type: boolean}
+                  reason: {type: string, nullable: true}
+                  githubLogin: {type: string, nullable: true}
+                  installation:
+                    type: object
+                    nullable: true
+                    additionalProperties: true
+                  lastPublication:
+                    type: object
+                    nullable: true
+                    additionalProperties: true
+                  checkName: {type: string}
+        '403':
+          description: 不是项目所有者或没有仓库写权限。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 未确认公开提示或该仓库已有其他发布项目。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          description: GitHub App 未配置或暂不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
   /api/v1/repositories/{repositoryId}/updates:
     parameters:
     - name: repositoryId
@@ -9330,6 +9428,12 @@ components:
           items:
             type: string
           minItems: 0
+        ownerUserId:
+          type:
+          - string
+          - 'null'
+        publishCheck:
+          type: boolean
         createdAt:
           type: string
         updatedAt:

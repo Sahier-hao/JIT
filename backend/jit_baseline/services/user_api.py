@@ -232,7 +232,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
     def user_profile(request: Request):
         username = _user(request)
         with storage.connection() as db:
-            row = db.execute('SELECT username,display_name,created_at FROM user_account WHERE username=?',
+            row = db.execute('SELECT username,display_name,created_at,github_login FROM user_account WHERE username=?',
                              (username,)).fetchone()
             datasets = db.execute('SELECT COUNT(*) FROM dataset_owner WHERE username=?',
                                   (username,)).fetchone()[0]
@@ -244,17 +244,19 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             raise BaselineError('NOT_FOUND', '用户账户不存在')
         return {'username': row[0], 'displayName': row[1], 'createdAt': row[2],
                 'datasetCount': datasets, 'modelCount': models, 'experimentCount': experiments,
-                'github': {'connected': bool(github_token()), 'login': None}}
+                'github': {'connected': bool(row[3]), 'login': row[3]}}
 
     @app.post('/api/v1/user/github/link')
     async def link_user_github(request: Request):
-        _user(request)
+        username = _user(request)
         if not github_token():
             raise BaselineError('GITHUB_CONNECTION_REQUIRED', '请先在本机完成 GitHub 登录')
         profile = await run_in_threadpool(github_request, '/user')
         login = profile.get('login') if isinstance(profile, dict) else None
         if not isinstance(login, str) or not login:
             raise BaselineError('PR_SOURCE_UNAVAILABLE', '无法读取 GitHub 账户')
+        with storage.connection(write=True) as db:
+            db.execute('UPDATE user_account SET github_login=? WHERE username=?', (login, username))
         return {'connected': True, 'login': login}
 
     @app.patch('/api/v1/user/profile')

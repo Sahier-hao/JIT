@@ -1,0 +1,61 @@
+[
+  {
+    "method": "PUT",
+    "body": {
+      "enabled": true,
+      "confirmPublic": true
+    },
+    "status": 200,
+    "response": {
+      "repositoryId": "672ebdd5-51ab-51a0-af51-ed3abfafeacd",
+      "enabled": true,
+      "canManage": true,
+      "reason": null,
+      "githubLogin": "octocat",
+      "installation": {
+        "installationId": "7",
+        "accountLogin": "octocat",
+        "accountType": "User"
+      },
+      "lastPublication": null,
+      "checkName": "JIT 风险估计（未校准）"
+    }
+  },
+  {
+    "method": "PUT",
+    "body": {
+      "enabled": false,
+      "confirmPublic": false
+    },
+    "status": 200,
+    "response": {
+      "repositoryId": "672ebdd5-51ab-51a0-af51-ed3abfafeacd",
+      "enabled": false,
+      "canManage": true,
+      "reason": null,
+      "githubLogin": "octocat",
+      "installation": {
+        "installationId": "7",
+        "accountLogin": "octocat",
+        "accountType": "User"
+      },
+      "lastPublication": null,
+      "checkName": "JIT 风险估计（未校准）"
+    }
+  },
+  {
+    "method": "PUT",
+    "body": {
+      "enabled": true,
+      "confirmPublic": true
+    },
+    "status": 409,
+    "response": {
+      "error": {
+        "code": "CHECK_PUBLICATION_CONFLICT",
+        "message": "该仓库已有其他项目开启 GitHub Check 发布",
+        "requestId": "test"
+      }
+    }
+  }
+]

@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 from ..errors import BaselineError
 from .. import collect
 
+from .check_publication import CheckPublicationService
 from .pr_review import github_source
 from .sync import DISTRIBUTION_RULE, PROGRESS, distribution_of
 
@@ -42,6 +43,7 @@ class PullRequestUpdates:
         self.stop = threading.Event()
         self.lock = threading.RLock()
         self.thread = None
+        self.publisher = CheckPublicationService(self.storage)
 
     def _now(self):
         value = self.clock()
@@ -792,6 +794,7 @@ class PullRequestUpdates:
                 return 0
             self._recover_leases()
             self._observe()
+            self.publisher.publish_due()
             with self.storage.connection() as db:
                 # 已有检查尚未结束时不再领取，避免执行器队列把项目租约耗尽。
                 if db.execute("SELECT 1 FROM pr_watch WHERE status='checking'").fetchone():
@@ -1049,6 +1052,10 @@ class PullRequestUpdates:
                     facts = dict(highScoreCount=counts['high'], scoredCount=scored, totalCommits=source.get('totalCommits'),
                         coverageComplete=bool(source.get('commitsComplete') and scored == source.get('totalCommits')),
                         filesComplete=bool(source.get('filesComplete')), distributionRule=DISTRIBUTION_RULE)
+                    try:
+                        model_identity = self.service.catalog.identity(row['model_id'])
+                    except BaselineError:
+                        model_identity = None
                 else:
                     status = 'failed'
             with self.storage.connection(write=True) as db:
@@ -1074,6 +1081,14 @@ class PullRequestUpdates:
                     self._event(db, row['repository_id'], 'pr-analysis-ready', 'ready:' + row['attempt_sync_id'],
                         'PR 分析已就绪' if is_current else 'PR 历史分析已就绪', message, number=row['number'],
                         snapshot_id=row['snapshot_id'], sync_id=row['attempt_sync_id'], model_id=row['model_id'], payload=facts)
+                    if is_current and model_identity is not None:
+                        self.publisher.enqueue(
+                            db, repository_id=row['repository_id'], number=row['number'],
+                            head_sha=(source or {}).get('headSha') or '',
+                            snapshot_id=row['snapshot_id'], model_id=row['model_id'],
+                            model_sha256=model_identity.get('sha256') or '',
+                            model_name=model_identity.get('name'), method=model_identity.get('method'),
+                            facts=facts)
                     if is_latest:
                         db.execute("UPDATE pr_auto_intent SET status='completed',retry_at=NULL,error_code=NULL,updated_at=? WHERE id=?", (self._now(), row['id']))
                 elif is_latest and row['status'] != 'superseded':
