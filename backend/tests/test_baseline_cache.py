@@ -112,3 +112,57 @@ def test_missing_dataset_version_returns_no_baseline(tmp_path):
     assert result['means'] == {}
     assert result['trainingPartitionSize'] == 1
     assert storage.calls == []
+
+
+def test_dataset_version_rebuild_with_new_manifest_does_not_hit_old_baseline(tmp_path):
+    from jit_baseline.catalog_storage import CatalogStorage
+
+    store = CatalogStorage(tmp_path / 'catalog.sqlite3')
+    store.initialize()
+    directory = _artifact(tmp_path, ['c1'])
+    cache = FeatureBaselineCache(store)
+
+    def rebuild(manifest_sha, value):
+        with store.connection(write=True) as db:
+            for table in ('feature_record', 'commit_record', 'dataset_record'):
+                db.execute(f'DELETE FROM {table} WHERE dataset_version=?', ('v1',))
+            db.execute(
+                'INSERT INTO dataset_record(dataset_version,dataset_name,manifest_json,'
+                'manifest_sha256,source_sha256,row_count,created_at) '
+                "VALUES ('v1','fixture','{}',?,'source',1,'now')",
+                (manifest_sha,),
+            )
+            db.execute(
+                "INSERT INTO commit_record(dataset_version,commit_id,author_time,label,label_rule) "
+                "VALUES ('v1','c1','2026-01-01T00:00:00Z',0,'rule')",
+            )
+            db.execute(
+                "INSERT INTO feature_record VALUES ('v1','c1','ns',?)",
+                (json.dumps(value),),
+            )
+
+    def baseline():
+        return cache.get(
+            model_id='m1', artifact_sha256='a' * 64, directory=directory,
+            dataset_version='v1', names=('ns',),
+            dataset_manifest_sha256=store.dataset('v1')['manifestSha256'],
+        )
+
+    rebuild('manifest-one', 1)
+    assert baseline()['means'] == {'ns': 1.0}
+    rebuild('manifest-two', 9)
+    second = baseline()
+    assert second['means'] == {'ns': 9.0}
+    assert second['datasetManifestSha256'] == 'manifest-two'
+
+
+def test_locks_are_evicted_with_entries(tmp_path):
+    storage = FakeStorage({'c1': {'ns': 1.0}})
+    directory = _artifact(tmp_path, ['c1'])
+    cache = FeatureBaselineCache(storage, max_entries=1)
+    common = dict(model_id='m1', artifact_sha256='a' * 64, directory=directory,
+                  dataset_version='v1', names=('ns',))
+    cache.get(**common, dataset_manifest_sha256='manifest-one')
+    cache.get(**common, dataset_manifest_sha256='manifest-two')
+    assert len(cache._entries) == 1
+    assert len(cache._locks) == 1

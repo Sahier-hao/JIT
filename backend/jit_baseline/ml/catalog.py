@@ -822,18 +822,21 @@ class ModelCatalog:
                 self._verified_locations.popitem(last=False)
 
     def feature_baseline(self, model_id, names, *, dataset_version=None):
-        """训练分区基线（缓存）：键含产物哈希、数据集版本与成员哈希。"""
+        """训练分区基线（缓存）：键含产物、版本、数据集清单与成员哈希。"""
         row = self._row(model_id)
         payload = json.loads(row['payload_json'])
         directory = self._nested_directory(row['relative_key'])
         version = payload.get('artifactDatasetVersion') or dataset_version
         artifact_sha = payload.get('sha256') or payload.get('modelSha256')
+        registered = self.store.dataset(version) if version else None
+        manifest_sha = registered.get('manifestSha256') if registered else None
         return self.baselines.get(
             model_id=model_id,
             artifact_sha256=artifact_sha,
             directory=directory,
             dataset_version=version,
             names=names,
+            dataset_manifest_sha256=manifest_sha,
         )
 
     def _row(self, model_id):

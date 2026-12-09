@@ -1,23 +1,30 @@
 $ backend/.venv/Scripts/python.exe -m pytest -q --basetemp=D:/tmp/pytest-jit
-7 failed, 1313 passed, 4 warnings in 1165.21s (0:19:25)
+1 failed, 1321 passed, 4 warnings in 1123.04s (0:18:43)
 
 FAILED tests/test_api_route_coverage.py::test_every_v1_route_uses_the_shared_error_envelope
-FAILED tests/test_model_policy.py::test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default
-FAILED tests/test_multi_method_explanations.py::test_tree_shap_contribution_total_plus_baseline_equals_model_probability[estimator0]
-FAILED tests/test_multi_method_explanations.py::test_tree_shap_contribution_total_plus_baseline_equals_model_probability[estimator1]
-FAILED tests/test_multi_method_explanations.py::test_tree_shap_contribution_total_plus_baseline_equals_model_probability[estimator2]
-FAILED tests/test_multi_method_explanations.py::test_tree_shap_rejects_non_tree_models_without_silent_fallback
-FAILED tests/test_repository_explanation.py::test_method_catalog_excludes_linear_for_a_decision_tree_model
 
-分类：
-- 5 项 TreeSHAP：本机未安装 shap，修复前即无法运行。
-- 1 项 test_api_route_coverage：既有 SZZ 路由 /api/v1/repositories/{id}/analyses/{sync}/dataset/szz 未纳入 managed_path，与本次改动无关。
-- 1 项 test_model_policy：首版迁移 051 的 CREATE INDEX 未加 IF NOT EXISTS，模拟 v7 升级时重复建索引；已改为 IF NOT EXISTS 并复跑。
+既有失败确认：在干净 origin/main（b39adf9）的独立 worktree 上运行同一用例：
 
-修复后复跑：
+$ python -m pytest tests/test_api_route_coverage.py::test_every_v1_route_uses_the_shared_error_envelope -q
+1 failed in 12.04s
+AssertionError: 路由未纳入统一错误处理：/api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/szz
 
-$ backend/.venv/Scripts/python.exe -m pytest tests/test_model_policy.py::test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default tests/test_catalog_storage.py -q --basetemp=D:/tmp/pytest-jit
-22 passed in 32.63s
+该路由在 #141 之前已存在于 main，失败不是本 PR 引入。
 
-$ backend/.venv/Scripts/python.exe -m pytest tests/test_baseline_cache.py tests/test_inference_performance.py tests/test_commit_analysis.py tests/test_user_predictions.py tests/test_artifacts.py -q --basetemp=D:/tmp/pytest-jit
-81 passed in 54.71s
+TreeSHAP 依赖：CI key 作业安装 shap==0.54.1；本机安装同版本后复跑：
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_multi_method_explanations.py -q
+8 passed
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_repository_explanation.py::test_method_catalog_excludes_linear_for_a_decision_tree_model -q
+1 passed
+
+基线缓存新增测试：
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_baseline_cache.py -q
+6 passed
+
+CI #141 key 作业：analyze 通过，full 跳过，key 失败在 integration delivery 审计而非 pytest。
+在干净 main worktree 上 `integration_delivery.py validate-cases --require-ready` 同样失败，
+缺少 getModelLifecycle、uploadModelEvaluationReport、getUserDatasetSzzFlow、updateModelLifecycle
+场景（main 上已合并的接口），因此是既有审计缺口，不是本 PR 引入。

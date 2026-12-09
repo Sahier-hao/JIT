@@ -67,6 +67,10 @@ catalog-init --database <PERF_ROOT>/catalog.before-v51.sqlite3 \
 
 输出与索引、计数核对见 `migration.txt`：版本 51，新增 `feature_record_partition` 与 `feature_record_commit`；迁移前后模型 17、预测批次 14,187、特征行 478,768 不变。
 
+## 缓存键与失效
+
+基线缓存键包含模型、产物哈希、数据集版本、数据集清单 `manifestSha256` 和训练成员哈希；数据集删除后用同名版本重建、清单哈希变化时不会命中旧基线。缓存条目淘汰时同步移除对应锁，锁数量不随已淘汰键增长。`test_dataset_version_rebuild_with_new_manifest_does_not_hit_old_baseline` 与 `test_locks_are_evicted_with_entries` 覆盖这两种情况。
+
 ## 复跑命令
 
 ```bash
@@ -83,10 +87,9 @@ run_load.py --label after-load-20 --users 20 --spawn-rate 20 --duration 2m \
 
 ## 测试与未解决项
 
-- 新增基线缓存 4 项、特征读取与产物校验 2 项、迁移索引 1 项，共 7 项测试通过。
-- 全量后端测试：`7 failed, 1313 passed, 4 warnings in 1165.21s`。失败分类见 `pytest-full.txt`：
-  - 5 项为 TreeSHAP 测试，本机未安装 `shap`，修复前即无法运行；
-  - 1 项为既有 SZZ 路由未纳入统一错误路径（`/api/v1/repositories/{id}/analyses/{sync}/dataset/szz`），与本次改动无关；
-  - 1 项为首版迁移 051 未使用 `IF NOT EXISTS` 导致模拟 v7 升级重复建索引；已修正并复跑 `test_model_policy` 与 `test_catalog_storage`（22 passed）。
+- 新增基线缓存 6 项（含数据集清单失效与锁淘汰）、特征读取与产物校验 2 项、迁移索引 1 项，均通过。
+- TreeSHAP：CI key 作业安装 `shap==0.54.1`；本机安装同版本后复跑 `test_multi_method_explanations.py` 8 passed，仓库 TreeSHAP 用例 1 passed。
+- 全量后端测试：`1 failed, 1321 passed, 4 warnings in 1123.04s`。唯一失败为既有 SZZ 路由未纳入统一错误路径（`/api/v1/repositories/{id}/analyses/{sync}/dataset/szz`）；在干净 `origin/main`（b39adf9）的独立 worktree 上复现同一失败，确认不是本 PR 引入。
+- CI #141 key 作业：`analyze` 通过、`full` 跳过；`key` 失败在 integration delivery 审计而非 pytest。干净 main worktree 上 `integration_delivery.py validate-cases --require-ready` 同样失败（缺少 `getModelLifecycle`、`uploadModelEvaluationReport`、`getUserDatasetSzzFlow`、`updateModelLifecycle` 场景），属既有审计缺口。
 - 受影响测试复跑：`test_baseline_cache`、`test_inference_performance`、`test_commit_analysis`、`test_user_predictions`、`test_artifacts` 共 81 passed。
 - 未通过跳过或伪造结果掩盖上述既有失败。

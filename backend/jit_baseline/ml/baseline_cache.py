@@ -74,7 +74,8 @@ class FeatureBaselineCache:
                 self._partitions.popitem(last=False)
         return value
 
-    def get(self, *, model_id, artifact_sha256, directory, dataset_version, names):
+    def get(self, *, model_id, artifact_sha256, directory, dataset_version,
+            names, dataset_manifest_sha256=None):
         """Return means, member identity and training ids for one model baseline."""
         names = tuple(names)
         ids, member = self._training_ids(directory, artifact_sha256)
@@ -84,10 +85,12 @@ class FeatureBaselineCache:
                 'memberSha256': member,
                 'artifactSha256': artifact_sha256,
                 'datasetVersion': dataset_version,
+                'datasetManifestSha256': dataset_manifest_sha256,
                 'trainingPartitionSize': len(ids),
                 'trainingIds': ids,
             }
-        key = (str(model_id), artifact_sha256, str(dataset_version), member, names)
+        key = (str(model_id), artifact_sha256, str(dataset_version),
+               dataset_manifest_sha256 or '', member, names)
         lock = self._lock_for(key)
         with lock:
             with self._guard:
@@ -104,6 +107,7 @@ class FeatureBaselineCache:
                 'memberSha256': member,
                 'artifactSha256': artifact_sha256,
                 'datasetVersion': dataset_version,
+                'datasetManifestSha256': dataset_manifest_sha256,
                 'trainingPartitionSize': len(ids),
                 'trainingIds': ids,
             }
@@ -111,5 +115,7 @@ class FeatureBaselineCache:
                 self._entries[key] = entry
                 self._entries.move_to_end(key)
                 while len(self._entries) > self.max_entries:
-                    self._entries.popitem(last=False)
+                    evicted, _ = self._entries.popitem(last=False)
+                    if evicted != key:
+                        self._locks.pop(evicted, None)
             return {**entry, 'means': dict(entry['means'])}
