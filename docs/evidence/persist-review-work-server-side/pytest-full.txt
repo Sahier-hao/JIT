@@ -1,0 +1,14 @@
+$ backend/.venv/Scripts/python.exe -m pytest -q --basetemp=D:/tmp/pytest-jit
+1 failed, 1329 passed, 4 warnings in 1089.98s (0:18:09)
+
+FAILED tests/test_api_route_coverage.py::test_every_v1_route_uses_the_shared_error_envelope
+
+既有失败：同一用例在干净 origin/main（b39adf9）独立 worktree 上同样失败，
+路由 /api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/szz
+未纳入 managed_path；该路由在 #142 之前已存在。仅此 1 项失败，其余全部通过。
+
+针对性测试：
+$ python -m pytest tests/test_review_works.py tests/test_catalog_storage.py \
+    tests/test_model_policy.py::test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default \
+    tests/test_openapi.py tests/test_openapi_operation_inventory.py -q
+54 passed

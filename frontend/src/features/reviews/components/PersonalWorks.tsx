@@ -191,6 +191,7 @@ export function PersonalWorks({ navigate }: { navigate: (route: Route) => void }
       <Button variant='default' size="sm" onClick={importLegacy} type="button">确认导入</Button>{' '}
       <Button variant="ghost" size="sm" onClick={() => setLegacy(null)} type="button">取消</Button>
     </section> : null}
+    {legacyError && !legacy ? <p role="alert" className="rounded-lg bg-rose-soft px-3 py-2 text-xs text-rose-deep">{legacyError}。原数据未修改。</p> : null}
     {legacyResult ? <p role="status">{legacyResult}</p> : null}
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border-soft bg-border-soft sm:grid-cols-3 lg:grid-cols-6" aria-label="审查队列概览">
       {groups.map((group, index) => <div key={group} className="grid gap-0.5 bg-card px-3 py-2.5">
