@@ -1,0 +1,98 @@
+{
+  "kind": "score-equivalence",
+  "models": 9,
+  "compared": 9,
+  "maxAbsDiff": 0.0,
+  "results": [
+    {
+      "modelId": "31984905-224c-42d9-8efd-f7ea675d7ce6",
+      "name": "深度 · MLP · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.060305409133434296,
+      "newRisk": 0.060305409133434296,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:23:32.736529Z",
+      "newBatchId": "8f1f47ba-a1db-4e2f-80f4-d5d9208fa3d3"
+    },
+    {
+      "modelId": "7fb1252c-ab1f-42ed-a501-98690a0a1a04",
+      "name": "决策树 · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.1899717514124294,
+      "newRisk": 0.1899717514124294,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:26:10.764561Z",
+      "newBatchId": "5218962a-83b7-44d8-8d66-bec202b2a3dd"
+    },
+    {
+      "modelId": "72a0b0a5-68ad-488b-a397-9307e9c9e97e",
+      "name": "梯度提升树 · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.12625497938631663,
+      "newRisk": 0.12625497938631663,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:26:15.471937Z",
+      "newBatchId": "efbe8252-82e8-494e-be01-5fd32d87d1b2"
+    },
+    {
+      "modelId": "086d8f50-d2ea-4e40-997e-96a0f8ddf56b",
+      "name": "深度 · FT-Transformer · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.08161361515522003,
+      "newRisk": 0.08161361515522003,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:40:13.359513Z",
+      "newBatchId": "091fbef4-e62a-4b66-8d51-3e1879d332ec"
+    },
+    {
+      "modelId": "a93c71c1-cc31-40af-acb6-0cc15528dd59",
+      "name": "深度 · Wide&Deep · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.05112200975418091,
+      "newRisk": 0.05112200975418091,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:41:46.692164Z",
+      "newBatchId": "bea8e7dc-553a-4c7e-8273-ebbaa7f30370"
+    },
+    {
+      "modelId": "3a28d18e-986a-4749-99ab-bb7d0c765617",
+      "name": "深度 · 表格 ResNet · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.02350759692490101,
+      "newRisk": 0.02350759692490101,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:43:17.899609Z",
+      "newBatchId": "a1471c56-77ab-4d8c-84ab-e6b4fa38e2a5"
+    },
+    {
+      "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+      "name": "逻辑回归 · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.07288932760236334,
+      "newRisk": 0.07288932760236334,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T13:04:48.064842Z",
+      "newBatchId": "255c0824-7edf-4615-8324-9455cde7e5cd"
+    },
+    {
+      "modelId": "c6016ed4-5b27-445f-9b41-a6e675916c14",
+      "name": "随机森林 · kamei14-git-v2",
+      "schema": "kamei14-git-v2",
+      "oldRisk": 0.16429532328210614,
+      "newRisk": 0.16429532328210614,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T14:46:11.389369Z",
+      "newBatchId": "3556430e-9b80-4147-aa84-4c3eaf1dbfd1"
+    },
+    {
+      "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+      "name": "逻辑回归 · 六字段",
+      "schema": "openstack-six-v1",
+      "oldRisk": 0.6501994606678376,
+      "newRisk": 0.6501994606678376,
+      "absDiff": 0.0,
+      "oldCreatedAt": "2026-12-08T13:09:28.151530Z",
+      "newBatchId": "9429f4b3-d88b-4908-99bf-704b9a875918"
+    }
+  ]
+}

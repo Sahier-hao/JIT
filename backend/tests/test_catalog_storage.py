@@ -63,6 +63,18 @@ def test_migration_failure_is_atomic(tmp_path):
         assert db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall() == []
 
 
+def test_feature_record_partition_index_is_created(tmp_path):
+    from jit_baseline.catalog_storage import CatalogStorage
+    store = CatalogStorage(tmp_path / 'catalog.sqlite3')
+    store.initialize()
+    with store.connection() as db:
+        row = db.execute(
+            "SELECT sql FROM sqlite_master WHERE type='index' AND name='feature_record_partition'"
+        ).fetchone()
+        assert row is not None
+        assert 'dataset_version, field, commit_id' in ' '.join(row[0].split())
+
+
 def test_busy_timeout_is_classified_and_rolls_back(tmp_path):
     from jit_baseline.catalog_storage import CatalogStorage
     store = CatalogStorage(tmp_path / 'locked.sqlite3', timeout=0.02)

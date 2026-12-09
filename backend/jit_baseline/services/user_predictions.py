@@ -563,16 +563,10 @@ class UserPredictionService:
                 "SCORE_MISMATCH",
                 "原模型重算与保存分数不一致，未生成预测解释",
             )
-        partition_ids = attribution.training_partition_ids(
-            self.catalog.model_directory(model_id),
-        )
-        version = model.get("artifactDatasetVersion")
-        baseline = attribution.feature_baseline(
-            self.storage,
-            version,
-            names,
-            partition_ids,
-        )
+        info = self.catalog.feature_baseline(model_id, names)
+        partition_ids = info["trainingIds"] or None
+        version = info["datasetVersion"]
+        baseline = info["means"]
         background = None
         if method_id in (explanations.LIME_METHOD, explanations.TREE_SHAP_METHOD):
             background = self._training_background(version, partition_ids, names)
@@ -1004,13 +998,11 @@ class UserPredictionService:
         limitations = []
         baseline, note = {}, None
         try:
-            directory = self.catalog.model_directory(model_id)
-            partition_ids = attribution.training_partition_ids(directory)
-            baseline_version = model.get("artifactDatasetVersion") or dataset_version
-            if baseline_version:
-                baseline = attribution.feature_baseline(
-                    self.storage, baseline_version, names, partition_ids,
-                )
+            info = self.catalog.feature_baseline(
+                model_id, names, dataset_version=dataset_version,
+            )
+            partition_ids = info["trainingIds"] or None
+            baseline = info["means"]
             if not baseline:
                 note = "训练分区基线不可用，缺失字段按零基线计算。"
                 limitations.append(note)

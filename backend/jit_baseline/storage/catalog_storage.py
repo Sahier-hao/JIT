@@ -61,7 +61,8 @@ MIGRATIONS = ((1, Path(__file__).parent / 'migrations/001_catalog.sql'),
               (47, Path(__file__).parent / 'migrations/047_dataset_build_text.sql'),
               (48, Path(__file__).parent / 'migrations/048_user_prediction_explanations.sql'),
               (49, Path(__file__).parent / 'migrations/049_explanation_narrative.sql'),
-              (50, Path(__file__).parent / 'migrations/050_model_lifecycle.sql'))
+              (50, Path(__file__).parent / 'migrations/050_model_lifecycle.sql'),
+              (51, Path(__file__).parent / 'migrations/051_feature_record_partition_index.sql'))
 VERSION = MIGRATIONS[-1][0]
 LABEL_RULE = 'bugcount > 0; blank = 0'
 
@@ -260,10 +261,17 @@ class CatalogStorage:
         collected = {commit_id: {} for commit_id in commit_ids}
         if not commit_ids:
             return collected
-        for row in db.execute('SELECT commit_id, field, value_json FROM feature_record WHERE dataset_version=?',
-                              (version,)).fetchall():
-            if row['commit_id'] in collected:
-                collected[row['commit_id']][row['field']] = json.loads(row['value_json'])
+        ids = tuple(dict.fromkeys(commit_ids))
+        for start in range(0, len(ids), 500):
+            chunk = ids[start:start + 500]
+            placeholders = ','.join('?' for _ in chunk)
+            rows = db.execute(
+                f'SELECT commit_id, field, value_json FROM feature_record '
+                f'WHERE dataset_version=? AND commit_id IN ({placeholders})',
+                (version, *chunk)).fetchall()
+            for row in rows:
+                if row['commit_id'] in collected:
+                    collected[row['commit_id']][row['field']] = json.loads(row['value_json'])
         return collected
 
     @staticmethod

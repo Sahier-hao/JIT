@@ -1,0 +1,29 @@
+$ cp <PERF_ROOT>/catalog.sqlite3 <PERF_ROOT>/catalog.before-v51.sqlite3
+$ catalog-init --database <PERF_ROOT>/catalog.before-v51.sqlite3 --artifact-root <PERF_ROOT>/artifacts \
+    --skip-bundled-models --skip-current-schema-models
+{
+  "kind": "catalog-initialized",
+  "version": 51,
+  "currentSchemaPackage": { "status": "skipped", "reason": "disabled-by-option", "skipped": true },
+  "bundledPackage": { "status": "skipped", "reason": "disabled-by-option", "skipped": true }
+}
+
+$ sqlite3 <PERF_ROOT>/catalog.before-v51.sqlite3 \
+    "select version from schema_migration;
+     select name from sqlite_master where type='index' and tbl_name='feature_record';
+     select count(*) from model_version;
+     select count(*) from user_prediction_batch;
+     select count(*) from feature_record;"
+version|51
+sqlite_autoindex_feature_record_1
+feature_field
+feature_record_partition
+feature_record_commit
+17
+14187
+478768
+
+迁移前副本的同三项计数：model_version=17，user_prediction_batch=14187，feature_record=478768。
+新索引：
+  feature_record_partition ON feature_record(dataset_version, field, commit_id)
+  feature_record_commit    ON feature_record(dataset_version, commit_id, field)

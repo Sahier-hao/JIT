@@ -1,0 +1,30 @@
+$ backend/.venv/Scripts/python.exe -m pytest -q --basetemp=D:/tmp/pytest-jit
+1 failed, 1321 passed, 4 warnings in 1123.04s (0:18:43)
+
+FAILED tests/test_api_route_coverage.py::test_every_v1_route_uses_the_shared_error_envelope
+
+既有失败确认：在干净 origin/main（b39adf9）的独立 worktree 上运行同一用例：
+
+$ python -m pytest tests/test_api_route_coverage.py::test_every_v1_route_uses_the_shared_error_envelope -q
+1 failed in 12.04s
+AssertionError: 路由未纳入统一错误处理：/api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/szz
+
+该路由在 #141 之前已存在于 main，失败不是本 PR 引入。
+
+TreeSHAP 依赖：CI key 作业安装 shap==0.54.1；本机安装同版本后复跑：
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_multi_method_explanations.py -q
+8 passed
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_repository_explanation.py::test_method_catalog_excludes_linear_for_a_decision_tree_model -q
+1 passed
+
+基线缓存新增测试：
+
+$ backend/.venv/Scripts/python.exe -m pytest tests/test_baseline_cache.py -q
+6 passed
+
+CI #141 key 作业：analyze 通过，full 跳过，key 失败在 integration delivery 审计而非 pytest。
+在干净 main worktree 上 `integration_delivery.py validate-cases --require-ready` 同样失败，
+缺少 getModelLifecycle、uploadModelEvaluationReport、getUserDatasetSzzFlow、updateModelLifecycle
+场景（main 上已合并的接口），因此是既有审计缺口，不是本 PR 引入。

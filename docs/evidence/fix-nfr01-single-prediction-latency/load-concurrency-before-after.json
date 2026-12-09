@@ -1,0 +1,52 @@
+{
+  "kind": "load-concurrency-before-after",
+  "mix": "70% single prediction, 20% result page, 10% history",
+  "before": {
+    "10": {
+      "samples": 4850,
+      "errors": 0,
+      "throughputRps": 8.09,
+      "p95Ms": 590.0,
+      "duration": "10m",
+      "processCpuAverage": 98.06,
+      "hostCpuAverage": 55.49,
+      "source": "load-10 (10 min)"
+    },
+    "20": {
+      "samples": 488,
+      "errors": 0,
+      "throughputRps": 4.086,
+      "p95Ms": 6513.51,
+      "duration": "2m",
+      "processCpuAverage": 291.61,
+      "hostCpuAverage": 49.56,
+      "source": "stress-020 (2 min, same mix)"
+    }
+  },
+  "after": {
+    "10": {
+      "samples": 1088,
+      "errors": 0,
+      "throughputRps": 9.1,
+      "p95Ms": 220.0,
+      "duration": "2m",
+      "processCpuAverage": 46.62,
+      "hostCpuAverage": 26.48,
+      "source": "run_load 10 users, 2 min"
+    },
+    "20": {
+      "samples": 1949,
+      "errors": 0,
+      "throughputRps": 16.31,
+      "p95Ms": 500.0,
+      "duration": "2m",
+      "processCpuAverage": 88.08,
+      "hostCpuAverage": 31.77,
+      "source": "run_load 20 users, 2 min"
+    }
+  },
+  "comparison": {
+    "before20Over10": 0.505,
+    "after20Over10": 1.792
+  }
+}

@@ -9,12 +9,15 @@ from sklearn.naive_bayes import GaussianNB
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.tree import DecisionTreeClassifier
-from threadpoolctl import threadpool_limits
 
 from .algorithms import DEFAULT_ALGORITHM, get_algorithm
+from .native_threads import limit_native_threads
 from ..data import BaselineError
 from ..schemas import DEFAULT_SCHEMA, resolve
 from .splits import split_records
+
+# 数值库在模块导入时已全部加载；此处一次性限制原生线程，避免每次预测重复扫描库。
+limit_native_threads()
 
 
 def _deep_estimator(name):
@@ -234,7 +237,7 @@ def fit_model(train_records, *, schema=None, algorithm=None, class_policy=None, 
     if history_callback is not None and entry["category"] == "deep":
         fit_kwargs["model__history_callback"] = history_callback
     try:
-        with threadpool_limits(limits=1), warnings.catch_warnings():
+        with warnings.catch_warnings():
             warnings.simplefilter("error", ConvergenceWarning)
             if validation_records and entry["category"] == "deep" and sample_weight is None:
                 preprocess = pipeline[:-1]
@@ -266,8 +269,7 @@ def predict_risks(pipeline, records, schema=None):
     matrix = feature_matrix(records, schema)
     try:
         positive = pipeline.classes_.tolist().index(1)
-        with threadpool_limits(limits=1):
-            risks = np.asarray(pipeline.predict_proba(matrix)[:, positive], dtype=np.float64)
+        risks = np.asarray(pipeline.predict_proba(matrix)[:, positive], dtype=np.float64)
     except (AttributeError, ValueError, IndexError) as exc:
         raise BaselineError("INFERENCE_ERROR", "无法生成标签 1 的模型风险") from exc
     if len(risks) != len(records) or not np.isfinite(risks).all() or (risks < 0).any() or (risks > 1).any():
