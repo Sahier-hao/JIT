@@ -1,0 +1,18 @@
+{
+  "passed": false,
+  "problems": [
+    "操作总数与当前 OpenAPI 不一致",
+    "案例总数必须等于操作数乘六",
+    "importUserReviewWorks 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "getProjectCheckPublication 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "listUserReviewWorks 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "getUserDatasetSzzFlow 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "configureProjectCheckPublication 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "markUserReminderReads 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "getModelLifecycle 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "uploadModelEvaluationReport 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "listUserReminderReads 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "saveUserReviewWork 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal",
+    "updateModelLifecycle 缺少场景：boundary, business_assertion, concurrency_failure, invalid_input, missing_required, normal"
+  ]
+}
