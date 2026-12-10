@@ -163,3 +163,118 @@ test('从项目 PR 标记跳到源码并保留跨版本草稿证据', async ({ p
   await expect(page.getByRole('button', { name: '外观偏好' })).toBeInViewport({ ratio: 1 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
+
+test('同账号跨浏览器同步、断网恢复与账户隔离', async ({ page, request, browser }) => {
+  const WEB = `http://127.0.0.1:${process.env.JIT_REGRESSION_WEB_PORT ?? '18861'}`
+  const stamp = Date.now()
+  const userA = `sync-a-${stamp}`, userB = `sync-b-${stamp}`
+  const password = 'pw-sync-test'
+  const { repositoryId } = await context(request)
+  await register(page, userA, password)
+  await openPreview(page, repositoryId)
+  await enterWork(page)
+  await seedNote(page, '跨设备笔记')
+  await expect.poll(async () => {
+    const body = await page.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: unknown[] }
+    return body.works.length
+  }, { timeout: 20_000 }).toBeGreaterThan(0)
+  const serverWorks = await page.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: { key: string }[] }
+  const workKey = serverWorks.works[0].key
+  await expect.poll(async () => {
+    const body = await page.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: { key: string; work: { rounds: Record<string, { scratch: string }> } }[] }
+    const item = body.works.find(value => value.key === workKey)
+    return item ? item.work.rounds[Object.keys(item.work.rounds)[0]].scratch : null
+  }).toBe('跨设备笔记')
+
+  const second = await browser.newContext({ baseURL: WEB })
+  const secondPage = await second.newPage()
+  expect((await second.request.post('/api/user/login', { data: { username: userA, password } })).ok()).toBeTruthy()
+  await secondPage.goto('/#/reviews')
+  await expect.poll(async () => secondPage.evaluate(() =>
+    Object.entries(localStorage).some(([key, value]) =>
+      key.startsWith('jit:pr-review:works:v2:') && value.includes('跨设备笔记'))), { timeout: 20_000 }).toBe(true)
+  await openPreview(secondPage, repositoryId)
+  await enterWork(secondPage)
+  await expectNote(secondPage, '跨设备笔记')
+  await secondPage.screenshot({ path: '../docs/evidence/persist-review-work-server-side/cross-browser-sync.png', fullPage: true })
+
+  await page.reload()
+  await enterWork(page)
+  await page.context().setOffline(true)
+  await openNote(page).then(field => field.fill('离线笔记'))
+  await expect(page.getByRole('region', { name: '工作单同步' })).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/offline-sync.png', fullPage: true })
+  await page.context().setOffline(false)
+  await expect.poll(async () => {
+    const body = await page.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: { key: string; work: { rounds: Record<string, { scratch: string }> } }[] }
+    const item = body.works.find(value => value.key === workKey)
+    return item ? item.work.rounds[Object.keys(item.work.rounds)[0]].scratch : null
+  }, { timeout: 20_000 }).toBe('离线笔记')
+
+  await secondPage.reload()
+  await enterWork(secondPage)
+  await openNote(secondPage).then(field => field.fill('第二浏览器更新'))
+  await expect.poll(async () => {
+    const body = await secondPage.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: { key: string; work: { rounds: Record<string, { scratch: string }> } }[] }
+    const item = body.works.find(value => value.key === workKey)
+    return item ? item.work.rounds[Object.keys(item.work.rounds)[0]].scratch : null
+  }, { timeout: 20_000 }).toBe('第二浏览器更新')
+
+  await openNote(page).then(field => field.fill('第一浏览器更新'))
+  await expect(page.getByRole('button', { name: '保留本机并覆盖服务端' })).toBeVisible()
+  await expect(page.getByText('第一浏览器更新')).toBeVisible()
+  await expect(page.getByText('第二浏览器更新')).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/conflict-choice.png', fullPage: true })
+  await page.getByRole('button', { name: '保留本机并覆盖服务端' }).click()
+  await expect.poll(async () => {
+    const body = await page.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: { key: string; work: { rounds: Record<string, { scratch: string }> } }[] }
+    const item = body.works.find(value => value.key === workKey)
+    return item ? item.work.rounds[Object.keys(item.work.rounds)[0]].scratch : null
+  }, { timeout: 20_000 }).toBe('第一浏览器更新')
+  const other = await browser.newContext({ baseURL: WEB })
+  const otherPage = await other.newPage()
+  expect((await other.request.post('/api/user/register', { data: { username: userB, password } })).ok()).toBeTruthy()
+  await otherPage.goto('/#/reviews')
+  await expect(otherPage.getByText('跨设备笔记')).toHaveCount(0)
+  await second.close(); await other.close()
+})
+
+test('旧本地工作单显式导入与拒绝', async ({ page, request }) => {
+  const stamp = Date.now()
+  const user = `legacy-${stamp}`
+  const password = 'legacy-import-test'
+  const { repositoryId } = await context(request)
+  await register(page, user, password)
+  await openPreview(page, repositoryId)
+  await enterWork(page)
+  await seedNote(page, '旧工作单笔记')
+  await page.evaluate(() => {
+    const accountKey = Object.keys(localStorage).find(key => key.startsWith('jit:pr-review:works:v2:'))
+    if (!accountKey) throw new Error('没有当前账户工作单')
+    localStorage.setItem('jit:pr-review:works:v1', localStorage.getItem(accountKey)!)
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('jit:pr-review:works:v2:') || key.startsWith('jit:pr-review:outbox:v1:')
+          || key.startsWith('jit:pr-review:server-revision:v1:')
+          || key.startsWith('jit:pr-review:legacy-import:v1:')
+          || key.startsWith('jit:pr-review:recovery:v1:')) localStorage.removeItem(key)
+    }
+  })
+  await page.goto('/#/reviews')
+  await page.getByRole('button', { name: '导入本机旧工作单' }).click()
+  await expect(page.getByRole('region', { name: '旧工作单导入' })).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/import-prompt.png', fullPage: true })
+  await page.getByRole('button', { name: '确认导入' }).click()
+  await expect(page.getByText(/已导入/)).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/import-complete.png', fullPage: true })
+
+  await page.evaluate(() => {
+    localStorage.setItem('jit:pr-review:works:v1', '{"bad":true}')
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('jit:pr-review:legacy-import:v1:')) localStorage.removeItem(key)
+    }
+  })
+  await page.reload()
+  await page.getByRole('button', { name: '导入本机旧工作单' }).click()
+  await expect(page.getByRole('alert')).toContainText(/格式无效/)
+  await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/import-rejected.png', fullPage: true })
+})

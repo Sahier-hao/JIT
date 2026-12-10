@@ -1,0 +1,17 @@
+$ backend/.venv/Scripts/python.exe temp/review_work_transcript.py
+# 临时数据库、两个账户；以下为实际响应（截断超长 JSON 字段）
+
+register reviewer-a: 201
+save A revision 1: 200 {"key": "owner/repository#1", "revision": 1, "savedAt": "2026-12-08T18:48:22.579374Z", "work": {"key": "owner/repository#1", "owner": "owner", "name": "repository", "number": 1, "latestSnapshotId": "s1", "viewedSnapshotId": "s1", "remoteState": "open", "checkedAt": "2026-12-09T00:00:00Z", "checkError": "", "interest": "active", "revision": 0, "savedAt": "2026-12-08T18:48:22.579374Z", "rounds": {"s1": {"source": {"snapshotId": "s1"}, "progress": {}, "questions": [], "currentFile": "", "scratch": 
+save A revision 2: 200 {"key": "owner/repository#1", "revision": 2, "savedAt": "2026-12-08T18:48:22.602560Z", "work": {"key": "owner/repository#1", "owner": "owner", "name": "repository", "number": 1, "latestSnapshotId": "s1", "viewedSnapshotId": "s1", "remoteState": "open", "checkedAt": "2026-12-09T00:00:00Z", "checkError": "", "interest": "active", "revision": 0, "savedAt": "2026-12-08T18:48:22.602560Z", "rounds": {"s1": {"source": {"snapshotId": "s1"}, "progress": {}, "questions": [], "currentFile": "", "scratch": 
+stale save: 409 {"error": {"code": "REVIEW_WORK_CONFLICT", "message": "工作单已被其他页面更新，请刷新后选择保留哪一份", "requestId": "ce1d147b-03ea-459d-9c6f-7a3abfe75933"}}
+list A: 200 {"works": [{"key": "owner/repository#1", "revision": 2, "savedAt": "2026-12-08T18:48:22.602560Z", "work": {"checkError": "", "checkedAt": "2026-12-09T00:00:00Z", "interest": "active", "key": "owner/repository#1", "latestSnapshotId": "s1", "name": "repository", "number": 1, "owner": "owner", "remoteState": "open", "revision": 0, "rounds": {"s1": {"conclusion": null, "currentFile": "", "progress": {}, "questions": [], "scratch": "A 的第二版", "source": {"snapshotId": "s1"}}}, "savedAt": "2026-12-08T18
+register reviewer-b: 201
+list B: 200 {"works": []}
+import into B: 200 {"created": [{"key": "owner/repository#1", "revision": 1, "savedAt": "2026-12-08T18:48:23.093518Z"}], "skipped": []}
+list B after import: 200 {"works": [{"key": "owner/repository#1", "revision": 1, "savedAt": "2026-12-08T18:48:23.093518Z", "work": {"checkError": "", "checkedAt": "2026-12-09T00:00:00Z", "interest": "active", "key": "owner/repository#1", "latestSnapshotId": "s1", "name": "repository", "number": 1, "owner": "owner", "remoteState": "open", "revision": 0, "rounds": {"s1": {"conclusion": null, "currentFile": "", "progress": {}, "questions": [], "scratch": "B 导入", "source": {"snapshotId": "s1"}}}, "savedAt": "2026-12-08T18:4
+mark reminder read B: 200 {"eventIds": ["event-1"]}
+read reminders B: 200 {"eventIds": ["event-1"]}
+login A: 200 {"authenticated": true, "username": "reviewer-a"}
+list A after B: 200 {"works": [{"key": "owner/repository#1", "revision": 2, "savedAt": "2026-12-08T18:48:22.602560Z", "work": {"checkError": "", "checkedAt": "2026-12-09T00:00:00Z", "interest": "active", "key": "owner/repository#1", "latestSnapshotId": "s1", "name": "repository", "number": 1, "owner": "owner", "remoteState": "open", "revision": 0, "rounds": {"s1": {"conclusion": null, "currentFile": "", "progress": {}, "questions": [], "scratch": "A 的第二版", "source": {"snapshotId": "s1"}}}, "savedAt": "2026-12-08T18
+read reminders A: 200 {"eventIds": []}

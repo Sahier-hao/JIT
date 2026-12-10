@@ -48,7 +48,7 @@ export default defineConfig({
       timeout: 240_000,
     },
     {
-      command: 'node node_modules/vite/bin/vite.js --config vite.config.ts .',
+      command: `node node_modules/vite/bin/vite.js --config vite.config.ts${process.env.JIT_VITE_BYPASS_LOCK === '1' ? ' --bypass-lock' : ''} .`,
       cwd: '.',
       env: {
         JIT_API_PROXY_TARGET: apiOrigin,

@@ -4461,6 +4461,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/review-works:
+    get:
+      summary: User Review Works
+      operationId: user_review_works_api_v1_user_review_works_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    put:
+      summary: Save User Review Work
+      operationId: save_user_review_work_api_v1_user_review_works_put
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/user/review-works/import:
+    post:
+      summary: Import User Review Works
+      operationId: import_user_review_works_api_v1_user_review_works_import_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/user/reminder-reads:
+    get:
+      summary: User Reminder Reads
+      operationId: user_reminder_reads_api_v1_user_reminder_reads_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    put:
+      summary: Mark User Reminder Reads
+      operationId: mark_user_reminder_reads_api_v1_user_reminder_reads_put
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
   /api/v1/research/line-models:
     get:
       summary: Line Model Catalog

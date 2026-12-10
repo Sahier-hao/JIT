@@ -11,6 +11,8 @@ import { useEffect, useState } from 'react'
 import { EmptyState, FailureNotice, LoadingNotice } from '@/components/shared/Feedback'
 import { displayTime } from '@/lib/domain'
 import { projectEvents, type EventPage, type ProjectEvent } from '@/features/projects/projectActivityClient'
+import { useReviewAccount } from '@/features/reviews/reviewAccount'
+import { markServerReminderReads, readServerReminderReads } from '@/features/reviews/reviewSync'
 import { analysisRoute, linkTo, repositoryRoute, type Route } from '@/app/navigation'
 
 export const EVENT_READ_KEY = 'jit:project-events:read:v1'
@@ -75,8 +77,9 @@ function grouped(events: ProjectEvent[]): { key: string; events: ProjectEvent[] 
   return groups
 }
 
-function readEventIds(): Set<string> {
-  const raw = JSON.parse(localStorage.getItem(EVENT_READ_KEY) ?? '[]')
+function readEventIds(account: string | null): Set<string> {
+  if (!account) return new Set()
+  const raw = JSON.parse(localStorage.getItem(`${EVENT_READ_KEY}:${encodeURIComponent(account)}`) ?? '[]')
   if (!Array.isArray(raw) || !raw.every(value => typeof value === 'string')) throw new Error('提醒已读记录不可读，原数据未修改')
   return new Set(raw)
 }
@@ -88,27 +91,35 @@ export function eventRoute(event: ProjectEvent): Route {
 }
 
 function useEventReadState() {
+  const account = useReviewAccount().account
   const [read, setRead] = useState<Set<string> | null>(null)
   const [readError, setReadError] = useState('')
   useEffect(() => {
+    let cancelled = false
     function sync() {
-      try { setRead(readEventIds()); setReadError('') }
+      try { setRead(readEventIds(account)); setReadError('') }
       catch (error) { setReadError(error instanceof Error ? error.message : '已读状态读取失败') }
     }
     sync()
+    if (account) readServerReminderReads().then(ids => {
+      if (cancelled || !ids.length) return
+      setRead(current => new Set([...(current ?? []), ...ids]))
+    }).catch(() => { /* 本地已读状态仍可用，下次打开重试 */ })
     window.addEventListener('storage', sync)
     window.addEventListener(READ_EVENT, sync)
     return () => {
+      cancelled = true
       window.removeEventListener('storage', sync)
       window.removeEventListener(READ_EVENT, sync)
     }
-  }, [])
+  }, [account])
 
   function mark(ids: string[]) {
     try {
-      const next = readEventIds()
+      const next = readEventIds(account)
       for (const id of ids) next.add(id)
-      localStorage.setItem(EVENT_READ_KEY, JSON.stringify([...next]))
+      if (account) localStorage.setItem(`${EVENT_READ_KEY}:${encodeURIComponent(account)}`, JSON.stringify([...next]))
+      if (account) void markServerReminderReads(ids).catch(() => { /* 本地记录保留，下次打开重试 */ })
       window.dispatchEvent(new Event(READ_EVENT))
     } catch (error) {
       setReadError(error instanceof Error ? error.message : '已读状态未保存')

@@ -23,11 +23,11 @@ def reject_constant(_):
     raise RequestError('INPUT_INVALID')
 
 
-async def read_object(request):
+async def read_object(request, max_bytes=MAX_JSON_BYTES):
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
-        if len(body) > MAX_JSON_BYTES:
+        if len(body) > max_bytes:
             raise RequestError('INPUT_LIMIT_EXCEEDED')
     try:
         result = json.loads(body, object_pairs_hook=object_pairs, parse_constant=reject_constant)

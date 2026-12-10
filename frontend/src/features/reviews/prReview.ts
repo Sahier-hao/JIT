@@ -196,6 +196,15 @@ function readKey(key: string): PRWork[] {
 export function readWorks(account: string): PRWork[] {
   return readKey(accountWorkKey(account))
 }
+export function parseWork(raw: unknown): PRWork { return validWork(raw) }
+export function replaceLocalWork(account: string, work: PRWork): PRWork {
+  const key = accountWorkKey(account)
+  const works = readKey(key)
+  const next = { ...work }
+  localStorage.setItem(key, JSON.stringify(Object.fromEntries([...works.filter(item => item.key !== next.key), next].map(item => [item.key, item]))))
+  window.dispatchEvent(new CustomEvent('jit:pr-work-changed', { detail: { account, workKey: next.key, source: 'server' } }))
+  return next
+}
 export function saveWork(account: string, work: PRWork): PRWork {
   const key = accountWorkKey(account)
   const works = readKey(key), old = works.find(item => item.key === work.key)
@@ -203,7 +212,7 @@ export function saveWork(account: string, work: PRWork): PRWork {
   const next = { ...work, revision: work.revision + 1, savedAt: new Date().toISOString() }
   localStorage.setItem(key, JSON.stringify(Object.fromEntries([...works.filter(item => item.key !== work.key), next].map(item => [item.key, item]))))
   clearRecovery(account, work.key)
-  window.dispatchEvent(new CustomEvent('jit:pr-work-changed', { detail: { account } }))
+  window.dispatchEvent(new CustomEvent('jit:pr-work-changed', { detail: { account, workKey: work.key } }))
   return next
 }
 

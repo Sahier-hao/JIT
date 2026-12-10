@@ -25,6 +25,7 @@ import { Markdown } from '@/components/shared/Markdown'
 import { useSnapshotAnalyses } from '@/features/projects/useSnapshotAnalyses'
 import { ProgressBar } from '@/features/projects/components/JobProgress'
 import { PullRequestPreview } from '@/features/reviews/components/PullRequestPreview'
+import { ReviewSyncNotice } from '@/features/reviews/components/ReviewSyncNotice'
 import { ReviewCommitTable } from '@/features/reviews/components/ReviewCommitTable'
 import { DeliveryForm, FeedbackCases, QuestionEditor, WorkBackup } from '@/features/reviews/components/WorkPanels'
 import { displayTime } from '@/lib/domain'
@@ -58,6 +59,17 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   saveErrorRef.current = Boolean(initial.error)
   const current = useRef(work)
   const [saveError, setSaveError] = useState(initial.error)
+  useEffect(() => {
+    const changed = (event: Event) => {
+      const detail = (event as CustomEvent<{ account?: string; workKey?: string; source?: string }>).detail
+      if (!detail || detail.source !== 'server' || detail.account !== accountRef.current
+          || detail.workKey !== workKey(owner, repositoryName, number) || saveErrorRef.current) return
+      const next = readWorks(accountRef.current).find(item => item.key === detail.workKey)
+      if (next) { current.current = next; setWork(next) }
+    }
+    window.addEventListener('jit:pr-work-changed', changed)
+    return () => window.removeEventListener('jit:pr-work-changed', changed)
+  }, [owner, repositoryName, number])
   const [source, setSource] = useState<PRSnapshot | null>(null)
   const [remoteState, setRemoteState] = useState<PRSnapshot['remoteState'] | null>(null)
   const [remoteCheckedAt, setRemoteCheckedAt] = useState<string | null>(null)
@@ -329,6 +341,8 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
       {stale ? <Alert variant="default"><AlertTitle>{"代码基准或目标版本已有变化，当前仍阅读原版本；旧意见不会自动解决。"}</AlertTitle><div className="col-start-2 flex flex-wrap gap-2">{<Button size="sm" variant='default' onClick={() => switchVersion(work.latestSnapshotId)} type="button">开始复核新版本</Button>}</div></Alert> : null}
       {round.historyNotice ? <Alert variant="default"><AlertTitle>{round.historyNotice}</AlertTitle></Alert> : null}
     </div> : null}
+
+    <ReviewSyncNotice account={account}/>
 
     <PRModelClues key={`model:${version}`} analysis={analysis}/>
 
