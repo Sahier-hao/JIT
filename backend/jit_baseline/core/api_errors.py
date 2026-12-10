@@ -37,6 +37,10 @@ MESSAGES = {
     'PR_RATE_LIMITED': 'GitHub 匿名额度已用尽，请配置 GITHUB_TOKEN 后重启服务，或稍后重试；已读取过的 PR 仍可打开',
     'PR_PRIVATE_REPOSITORY': '这是私有仓库，需要先在个人中心关联有权限的 GitHub 账户',
     'GITHUB_CONNECTION_REQUIRED': '未检测到 GitHub 授权，请先在本机完成 GitHub 登录',
+    'GITHUB_APP_UNAVAILABLE': 'GitHub App 尚未配置或暂不可用，不能发布 Check',
+    'CHECK_PUBLICATION_FORBIDDEN': '只有项目所有者且具备仓库写权限的 GitHub 账户可以管理 Check 发布',
+    'CHECK_PUBLICATION_CONFIRM_REQUIRED': '请确认模型名称和分数将公开显示在 GitHub',
+    'CHECK_PUBLICATION_CONFLICT': '该仓库已有其他项目开启 GitHub Check 发布',
     'PR_VERSION_CHANGED': '读取期间 PR 版本发生变化，请重新检查；旧版本保持不变',
     'PR_SOURCE_TOO_LARGE': 'PR 响应或文件列表过大，未取得完整来源，请重试或在 GitHub 核对',
     'PR_CONTENT_UNAVAILABLE': '该文件是二进制、过大或非 UTF-8 文本，无法完整显示；不能计入已阅读范围',
@@ -120,6 +124,8 @@ STATUS = {'NOT_FOUND': 404, 'TREND_SOURCE_CONFLICT': 409, 'TREND_SOURCE_UNAVAILA
           'DATASET_IN_USE': 409, 'DATASET_OWNED': 409, 'DATASET_NOT_TRAINABLE': 409,
           'PR_SOURCE_UNAVAILABLE': 502, 'PR_RATE_LIMITED': 429,
           'PR_PRIVATE_REPOSITORY': 409, 'GITHUB_CONNECTION_REQUIRED': 409,
+          'GITHUB_APP_UNAVAILABLE': 503, 'CHECK_PUBLICATION_FORBIDDEN': 403,
+          'CHECK_PUBLICATION_CONFIRM_REQUIRED': 409, 'CHECK_PUBLICATION_CONFLICT': 409,
           'PR_VERSION_CHANGED': 409,
           'PR_SOURCE_TOO_LARGE': 413, 'PR_CONTENT_UNAVAILABLE': 422,
           'DATASET_INTEGRITY_ERROR': 503, 'DATASET_EXPORT_LIMIT_EXCEEDED': 413,
@@ -166,7 +172,7 @@ def managed_path(path):
     if path == '/api/v1/capabilities/multilanguage':
         return True
     if path == '/api/v1/project-events' or re.fullmatch(
-            r'/api/v1/repositories/[^/]+/(?:overview|events|pull-requests(?:/(?:refresh|analyze|count|\d+/analyze))?|pull-request-batches(?:/(?:latest|[^/]+(?:/(?:retry|cancel))?))?|pr-tracking(?:/check)?|trend-groups|trend-views(?:/[^/]+(?:/commits)?)?|dataset-builds(?:/[^/]+(?:/(?:cancel|retry))?)?)', path):
+            r'/api/v1/repositories/[^/]+/(?:overview|events|pull-requests(?:/(?:refresh|analyze|count|\d+/analyze))?|pull-request-batches(?:/(?:latest|[^/]+(?:/(?:retry|cancel))?))?|pr-tracking(?:/check)?|check-publication|trend-groups|trend-views(?:/[^/]+(?:/commits)?)?|dataset-builds(?:/[^/]+(?:/(?:cancel|retry))?)?)', path):
         return True
     if path == '/api/v1/review-sources' or re.fullmatch(r'/api/v1/pr-snapshots/[^/]+(?:/context|/analyses(?:/[^/]+/export/[^/]+)?|/candidates|/line-evidence)?|/api/v1/pr-sources/[^/]+/[^/]+/[^/]+/refresh', path):
         return True

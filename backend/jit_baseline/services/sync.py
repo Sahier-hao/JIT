@@ -98,7 +98,8 @@ def check_control(row):
 REPOSITORY_COLUMNS = ("id", "url", "display_name", "default_branch", "latest_sync_id",
                       "latest_sync_at", "view_sync_id", "head_commit", "commit_count",
                       "high_count", "medium_count", "low_count", "unknown_count",
-                      "distribution_rule", "created_at", "updated_at")
+                      "distribution_rule", "created_at", "updated_at", "owner_user_id",
+                      "publish_check", "publish_enabled_by", "publish_enabled_at")
 
 
 def normalize_repository_url(url):
@@ -178,6 +179,7 @@ def _repository_view(row):
             "distribution": {"high": row["high_count"], "medium": row["medium_count"],
                              "low": row["low_count"], "unknown": row["unknown_count"]},
             "distributionRule": row["distribution_rule"],
+            "ownerUserId": row["owner_user_id"], "publishCheck": bool(row["publish_check"]),
             "createdAt": row["created_at"], "updatedAt": row["updated_at"]}
 
 
@@ -476,11 +478,14 @@ class SyncStorage:
                 "filePaths": json.loads(row["file_paths_json"]) if row["file_paths_json"] else []}
 
     def repository_create(self, row):
+        defaults = {"owner_user_id": None, "publish_check": 0,
+                    "publish_enabled_by": None, "publish_enabled_at": None}
+        values = {**defaults, **row}
         columns = ", ".join(REPOSITORY_COLUMNS)
         placeholders = ", ".join("?" for _ in REPOSITORY_COLUMNS)
         with self.storage.connection(write=True) as db:
             db.execute(f"INSERT INTO repository ({columns}) VALUES ({placeholders})",
-                       tuple(row.get(name) for name in REPOSITORY_COLUMNS))
+                       tuple(values.get(name) for name in REPOSITORY_COLUMNS))
 
     def repository_by_url(self, url):
         with self.storage.connection() as db:
@@ -1100,7 +1105,7 @@ class SyncService:
         items = [self.project_projection(item, can_view) for item in items]
         return {"repositories": items, "total": total, "limit": limit, "offset": offset}
 
-    def create_repository(self, payload):
+    def create_repository(self, payload, owner_user_id=None):
         """只登记项目：校验地址并建仓库，不产生分析作业（重复地址返回已有项目）。"""
         if not isinstance(payload, dict):
             raise BaselineError("INPUT_INVALID", "请求体必须是 JSON 对象")
@@ -1121,7 +1126,8 @@ class SyncService:
                 "latest_sync_id": None, "latest_sync_at": None, "view_sync_id": None,
                 "head_commit": None, "commit_count": 0, "high_count": 0, "medium_count": 0,
                 "low_count": 0, "unknown_count": 0, "distribution_rule": None,
-                "created_at": now, "updated_at": now})
+                "created_at": now, "updated_at": now, "owner_user_id": owner_user_id,
+                "publish_check": 0, "publish_enabled_by": None, "publish_enabled_at": None})
         return self.sync.repository_get(repository_id), True
 
     def rename_repository(self, repository_id, payload):

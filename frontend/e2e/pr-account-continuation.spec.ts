@@ -278,3 +278,54 @@ test('旧本地工作单显式导入与拒绝', async ({ page, request }) => {
   await expect(page.getByRole('alert')).toContainText(/格式无效/)
   await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/import-rejected.png', fullPage: true })
 })
+
+test('项目 GitHub Check 发布开启、关闭与冲突', async ({ page, request }) => {
+  const stamp = Date.now()
+  const user = `check-${stamp}`
+  const password = 'check-publication-test'
+  const { repositoryId } = await context(request)
+  let enabled = false
+  let conflict = false
+  const exchanges: Array<{ method: string; body: unknown; status: number; response: unknown }> = []
+  await page.route('**/api/v1/repositories/*/check-publication', async route => {
+    const method = route.request().method()
+    const body = method === 'PUT' ? route.request().postDataJSON() : null
+    if (method === 'PUT') {
+      if (conflict) {
+        const payload = { error: { code: 'CHECK_PUBLICATION_CONFLICT', message: '该仓库已有其他项目开启 GitHub Check 发布', requestId: 'test' } }
+        exchanges.push({ method, body, status: 409, response: payload })
+        return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify(payload) })
+      }
+      enabled = Boolean(body?.enabled)
+    }
+    const payload = {
+      repositoryId, enabled, canManage: true, reason: null, githubLogin: 'octocat',
+      installation: { installationId: '7', accountLogin: 'octocat', accountType: 'User' },
+      lastPublication: null, checkName: 'JIT 风险估计（未校准）',
+    }
+    exchanges.push({ method, body, status: 200, response: payload })
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(payload) })
+  })
+  await register(page, user, password)
+  await page.goto(`/#/projects/${repositoryId}/prs`)
+  await page.getByRole('button', { name: 'PR 自动打分设置' }).click()
+  const panel = page.getByRole('region', { name: 'GitHub Check 发布' })
+  await expect(panel.getByText('未开启')).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/publish-pr-analysis-check/check-disabled.png', fullPage: true })
+  await panel.getByRole('button', { name: '开启 Check 发布' }).click()
+  await expect(page.getByText('模型名称和分数将公开显示在 GitHub')).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/publish-pr-analysis-check/check-confirm.png', fullPage: true })
+  await page.getByRole('button', { name: '确认开启' }).click()
+  await expect(panel.getByText('已开启')).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/publish-pr-analysis-check/check-enabled.png', fullPage: true })
+  await panel.getByRole('button', { name: '关闭 Check 发布' }).click()
+  await expect(panel.getByText('未开启')).toBeVisible()
+  conflict = true
+  await panel.getByRole('button', { name: '开启 Check 发布' }).click()
+  await page.getByRole('button', { name: '确认开启' }).click()
+  await expect(panel.getByText('该仓库已有其他项目开启 GitHub Check 发布')).toBeVisible()
+  await page.screenshot({ path: '../docs/evidence/publish-pr-analysis-check/check-conflict.png', fullPage: true })
+  await import('node:fs').then(fs => fs.writeFileSync(
+    '../docs/evidence/publish-pr-analysis-check/check-api.json',
+    JSON.stringify(exchanges.filter(item => item.method === 'PUT'), null, 2)))
+})

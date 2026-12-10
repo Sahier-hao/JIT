@@ -1,0 +1,26 @@
+# 迁移 053：项目所有权与 GitHub Check 发布
+
+旧库副本来自阶段 3 迁移后的版本 52；以下为实际执行与查询结果（路径以占位符表示）。
+
+```bash
+$ cp <OLD_DB> <MIGRATE_DB>                       # 旧库副本，version=52
+$ catalog-init --database <MIGRATE_DB> \
+    --artifact-root <PERF_ROOT>/artifacts --skip-bundled-models --skip-current-schema-models
+{
+  "kind": "catalog-initialized",
+  "version": 53,
+  "currentSchemaPackage": { "status": "skipped", "reason": "disabled-by-option", "skipped": true },
+  "bundledPackage": { "status": "skipped", "reason": "disabled-by-option", "skipped": true }
+}
+
+$ catalog-init ...                               # 重复执行
+exit 0，version 仍为 53
+
+迁移前：version=52，model_version=17，user_prediction_batch=19802。
+迁移后：version=53，model_version=17，user_prediction_batch=19802。
+repository 新列：owner_user_id、publish_check、publish_enabled_by、publish_enabled_at
+user_account 新列：github_login
+新表：github_installation、check_publication
+索引：repository_owner、check_publication_due
+
+重复执行未重建表、未改写既有数据，退出码 0。

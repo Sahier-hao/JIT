@@ -165,6 +165,47 @@ export function parseTracking(raw: unknown, id: string): PRTracking {
 export async function getTracking(id: string, signal?: AbortSignal) { return parseTracking(await apiRequest({ path: `${root(id)}/pr-tracking`, method: 'GET', signal }), id) }
 export async function updateTracking(id: string, body: { enabled: boolean; modelId?: string; intervalSeconds?: number; confirmExisting?: boolean }) { return parseTracking(await apiRequest({ path: `${root(id)}/pr-tracking`, method: 'PATCH', body }), id) }
 export async function checkTracking(id: string) { return parseTracking(await apiRequest({ path: `${root(id)}/pr-tracking/check`, method: 'POST' }), id) }
+export interface CheckPublication {
+  repositoryId: string
+  enabled: boolean
+  canManage: boolean
+  reason: string | null
+  githubLogin: string | null
+  installation: { installationId: string; accountLogin: string; accountType: string } | null
+  lastPublication: { status: string; errorCode: string | null; errorMessage: string | null; attempts: number; updatedAt: string } | null
+  checkName: string
+}
+function parseCheckPublication(raw: unknown, id: string): CheckPublication {
+  const b = identity(raw, id)
+  const installation = b.installation == null ? null : record(b.installation)
+  const publication = b.lastPublication == null ? null : record(b.lastPublication)
+  return {
+    repositoryId: id,
+    enabled: flag(b.enabled),
+    canManage: flag(b.canManage),
+    reason: textOrNull(b.reason),
+    githubLogin: textOrNull(b.githubLogin),
+    installation: installation ? {
+      installationId: text(installation.installationId),
+      accountLogin: text(installation.accountLogin),
+      accountType: text(installation.accountType),
+    } : null,
+    lastPublication: publication ? {
+      status: text(publication.status),
+      errorCode: textOrNull(publication.errorCode),
+      errorMessage: textOrNull(publication.errorMessage),
+      attempts: count(publication.attempts),
+      updatedAt: text(publication.updatedAt),
+    } : null,
+    checkName: text(b.checkName),
+  }
+}
+export async function getCheckPublication(id: string, signal?: AbortSignal) {
+  return parseCheckPublication(await apiRequest({ path: `${root(id)}/check-publication`, method: 'GET', signal }), id)
+}
+export async function updateCheckPublication(id: string, enabled: boolean, confirmPublic: boolean) {
+  return parseCheckPublication(await apiRequest({ path: `${root(id)}/check-publication`, method: 'PUT', body: { enabled, confirmPublic } }), id)
+}
 export interface ProjectEvent { eventId: string; repositoryId: string; kind: string; createdAt: string; number: number | null; snapshotId: string | null; syncId: string | null; modelId: string | null; title: string; message: string; owner: string | null; name: string | null }
 export interface EventPage { events: ProjectEvent[]; total: number; limit: number; offset: number }
 export async function projectEvents(id?: string, offset = 0, signal?: AbortSignal): Promise<EventPage> {

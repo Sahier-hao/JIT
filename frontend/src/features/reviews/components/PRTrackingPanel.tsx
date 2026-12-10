@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useEffect, useRef, useState } from 'react'
 
 import { FailureNotice, LoadingNotice } from '@/components/shared/Feedback'
+import { CheckPublicationPanel } from '@/features/reviews/components/CheckPublicationPanel'
 import { displayTime } from '@/lib/domain'
 import { checkTracking, getTracking, projectPRs, updateTracking, type PRTracking, type ProjectPRPage } from '@/features/projects/projectActivityClient'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
@@ -105,5 +106,6 @@ export function PRTrackingPanel({ repositoryId, onTracking }: { repositoryId: st
         <Button disabled={busy} onClick={() => setConfirm(false)} variant="outline" type="button">取消设置</Button>
       </div>
     </AlertDialogContent></AlertDialog> : null}
+    <CheckPublicationPanel repositoryId={repositoryId}/>
   </div>
 }
