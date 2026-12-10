@@ -506,7 +506,8 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 "explanationStatus", "enabled", "created", "reused",
                 "deleted", "skipped", "shared", "taskId", "experimentId",
                 "batchId", "snapshotId", "analysisStatus", "viewId",
-                "registered", "failed", "items",
+                "registered", "failed", "items", "lifecycleState", "eventIds",
+                "revision",
                 "dataset", "version", "quality", "repositoryId", "viewSyncId",
             )
             passed = (
@@ -1384,6 +1385,175 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
     app.state.sync._executor = _DeferredExecutor()
     app.state.dataset_builds._executor.shutdown(wait=True)
     app.state.dataset_builds._executor = _DeferredExecutor()
+
+    # 生命周期与发布评价只对 PR 研究模型开放。集成测试不携带真实训练产物，
+    # 因此登记一行结构完整的 PR 试跑模型夹具；API 行为（状态机、报告校验）
+    # 仍由真实服务代码验证，夹具只替代模型包文件。
+    research_model_id = str(uuid4())
+    research_run_id = str(uuid4())
+    research_artifact_run = sha256(b"integration-research-run")
+    research_dataset_id = str(uuid4())
+    research_dataset_version = "jitline:integration:fixture"
+    research_schema = {
+        "version": "jitline-git-java-v1",
+        "jsonPredictionSupported": False,
+        "input": "pinned-git-commit",
+    }
+    research_payload = {
+        "modelId": research_model_id,
+        "runId": research_run_id,
+        "datasetVersion": research_dataset_id,
+        "artifactRunId": research_artifact_run,
+        "artifactDatasetVersion": research_dataset_version,
+        "artifactModelId": "jitline-java-trial-v1",
+        "method": "jitline-java-trial-v1",
+        "name": "JITLine · Java 试用（集成夹具）",
+        "sha256": sha256(b"integration-research-model"),
+        "featureSchemaVersion": "jitline-git-java-v1",
+        "featureSchema": research_schema,
+        "jsonPredictionSupported": False,
+        "ownerUserId": None,
+        "origin": "local",
+        "trainingEnvironment": {},
+        "verificationEnvironment": {},
+        "reproducibility": {"status": "trial"},
+        "languages": ["java"],
+        "tasks": ["commit-score", "line-ranking"],
+        "releaseState": "trial",
+        "explanationKind": "lime-token-contribution",
+        "limitations": ["集成测试夹具，不代表真实训练产物。"],
+    }
+    research_location_id = str(uuid4())
+    with storage.connection(write=True) as db:
+        db.execute(
+            "INSERT INTO dataset_version VALUES (?,?,?)",
+            (research_dataset_id, research_dataset_version, "{}"),
+        )
+        db.execute(
+            "INSERT INTO experiment_run VALUES (?,?,?,?,?)",
+            (
+                research_run_id,
+                research_artifact_run,
+                research_dataset_id,
+                "{}",
+                json.dumps(research_schema),
+            ),
+        )
+        db.execute(
+            "INSERT INTO run_location VALUES (?,?,?,?,?,?,?)",
+            (
+                research_location_id,
+                research_run_id,
+                "integration-research-model",
+                json.dumps({
+                    "manifest": {"dataset": {}, "format": "jitline"},
+                    "sha256": research_artifact_run,
+                }),
+                "{}",
+                "{}",
+                delivery._now(),
+            ),
+        )
+        db.execute(
+            "INSERT INTO model_version "
+            "(id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id,lifecycle_state) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (
+                research_model_id,
+                research_run_id,
+                research_location_id,
+                "ready",
+                None,
+                json.dumps(research_payload, ensure_ascii=False),
+                None,
+                "trial",
+            ),
+        )
+    fixtures["researchModelId"] = research_model_id
+    fixtures["researchReport"] = {
+        "kind": "research-model-evaluation-report",
+        "reportVersion": 1,
+        "model": {
+            "modelId": research_model_id,
+            "artifactRunId": research_artifact_run,
+            "modelSha256": research_payload["sha256"],
+        },
+        "protocol": {
+            "name": "integration-evaluation",
+            "version": "1",
+            "description": "集成测试评价协议",
+        },
+        "sample": {
+            "repositories": [{
+                "name": "example/integration",
+                "url": "https://github.com/example/integration",
+                "revision": "main",
+            }],
+            "commitCount": 100,
+            "positiveCount": 10,
+            "lineCount": None,
+        },
+        "languages": ["java"],
+        "commitMetrics": {
+            "averagePrecision": 0.5,
+            "rocAuc": 0.7,
+            "recall20Loc": 0.4,
+            "popt": 0.3,
+        },
+        "metricReasons": {},
+        "lineMetrics": {
+            "available": False,
+            "reason": "集成测试不评价行级指标",
+        },
+        "latency": {
+            "p50Ms": None,
+            "p95Ms": None,
+            "reason": "集成测试未测量延迟",
+        },
+        "sampleThresholds": {
+            "minCommits": 10,
+            "minPositiveCommits": 1,
+            "met": True,
+            "reasons": [],
+        },
+        "conclusion": {
+            "status": "unqualified",
+            "summary": "集成测试样本，仅用于接口交付验证",
+            "reasons": [],
+        },
+        "approvedBy": "integration-maintainer",
+        "generatedAt": "2026-01-01T00:00:00Z",
+    }
+
+    # 审查工作单与提醒已读按账户保存；案例使用 reader 账户的真实归属。
+    review_key = "example/integration#1"
+    fixtures["reviewWorkKey"] = review_key
+    fixtures["reviewWork"] = {
+        "key": review_key,
+        "owner": "example",
+        "name": "integration",
+        "number": 1,
+        "interest": "active",
+        "revision": 0,
+        "latestSnapshotId": "snapshot-integration",
+        "viewedSnapshotId": "snapshot-integration",
+        "rounds": {
+            "snapshot-integration": {
+                "source": {"snapshotId": "snapshot-integration"},
+                "questions": [],
+                "progress": {},
+            },
+        },
+    }
+    with storage.connection(write=True) as db:
+        db.execute(
+            "UPDATE repository SET owner_user_id=? WHERE id=?",
+            (fixtures["userUsername"], fixtures["repositoryId"]),
+        )
+        db.execute(
+            "UPDATE user_account SET github_login=? WHERE username=?",
+            ("integration-reader-gh", fixtures["userUsername"]),
+        )
 
 
 def _run_cases(

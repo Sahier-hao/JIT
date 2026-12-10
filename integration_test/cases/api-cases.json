@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-04T09:55:15.497621+00:00",
+  "generatedAt": "2026-12-10T07:52:26.377393+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e",
+  "sourceSha256": "74c830aa1626f6f45e51d11a3337afe67535d04fe02779574cf648c67f7f2928",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 122,
-  "businessOperationCount": 118,
+  "operationCount": 133,
+  "businessOperationCount": 129,
   "adminAuthOperationCount": 4,
-  "caseCount": 732,
+  "caseCount": 798,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -9408,6 +9408,8 @@
             "featureSchemaVersion",
             "isDefault",
             "jsonPredictionSupported",
+            "lifecycleLabel",
+            "lifecycleState",
             "limitations",
             "method",
             "metricSet",
@@ -9568,6 +9570,8 @@
             "featureSchemaVersion",
             "isDefault",
             "jsonPredictionSupported",
+            "lifecycleLabel",
+            "lifecycleState",
             "limitations",
             "method",
             "metricSet",
@@ -9640,6 +9644,8 @@
             "featureSchemaVersion",
             "isDefault",
             "jsonPredictionSupported",
+            "lifecycleLabel",
+            "lifecycleState",
             "limitations",
             "method",
             "metricSet",
@@ -9716,6 +9722,8 @@
             "featureSchemaVersion",
             "isDefault",
             "jsonPredictionSupported",
+            "lifecycleLabel",
+            "lifecycleState",
             "limitations",
             "method",
             "metricSet",
@@ -10029,6 +10037,961 @@
             "available",
             "modelId",
             "runId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "uploadModelEvaluationReport-normal",
+      "operationId": "uploadModelEvaluationReport",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/evaluation-reports",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "report": "{{fixture:researchReport}}"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "created",
+            "evaluation",
+            "modelId",
+            "reportId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "uploadModelEvaluationReport-missing_required",
+      "operationId": "uploadModelEvaluationReport",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/evaluation-reports",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {}
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "uploadModelEvaluationReport-invalid_input",
+      "operationId": "uploadModelEvaluationReport",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/evaluation-reports",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": []
+        },
+        "query": {},
+        "json": {
+          "report": "{{fixture:researchReport}}"
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "uploadModelEvaluationReport-boundary",
+      "operationId": "uploadModelEvaluationReport",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/evaluation-reports",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "report": ""
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "uploadModelEvaluationReport-business_assertion",
+      "operationId": "uploadModelEvaluationReport",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/evaluation-reports",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "report": "{{fixture:researchReport}}"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "created",
+            "evaluation",
+            "modelId",
+            "reportId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "uploadModelEvaluationReport-concurrency_failure",
+      "operationId": "uploadModelEvaluationReport",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/evaluation-reports",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "report": "{{fixture:researchReport}}"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "created",
+            "evaluation",
+            "modelId",
+            "reportId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getModelLifecycle-normal",
+      "operationId": "getModelLifecycle",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "evaluation",
+            "events",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "reports",
+            "state"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getModelLifecycle-missing_required",
+      "operationId": "getModelLifecycle",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getModelLifecycle-invalid_input",
+      "operationId": "getModelLifecycle",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getModelLifecycle-boundary",
+      "operationId": "getModelLifecycle",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "evaluation",
+            "events",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "reports",
+            "state"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getModelLifecycle-business_assertion",
+      "operationId": "getModelLifecycle",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "evaluation",
+            "events",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "reports",
+            "state"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getModelLifecycle-concurrency_failure",
+      "operationId": "getModelLifecycle",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "evaluation",
+            "events",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "reports",
+            "state"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "updateModelLifecycle-normal",
+      "operationId": "updateModelLifecycle",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "state": "trial"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "changed",
+            "fromState",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "overridden",
+            "toState"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "updateModelLifecycle-missing_required",
+      "operationId": "updateModelLifecycle",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {}
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "updateModelLifecycle-invalid_input",
+      "operationId": "updateModelLifecycle",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": []
+        },
+        "query": {},
+        "json": {
+          "state": "trial"
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "updateModelLifecycle-boundary",
+      "operationId": "updateModelLifecycle",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "state": ""
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "updateModelLifecycle-business_assertion",
+      "operationId": "updateModelLifecycle",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "state": "trial"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "changed",
+            "fromState",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "overridden",
+            "toState"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "updateModelLifecycle-concurrency_failure",
+      "operationId": "updateModelLifecycle",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/lifecycle",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:researchModelId}}"
+        },
+        "query": {},
+        "json": {
+          "state": "trial"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "changed",
+            "fromState",
+            "lifecycleLabel",
+            "lifecycleState",
+            "modelId",
+            "overridden",
+            "toState"
           ]
         },
         {
@@ -15688,6 +16651,625 @@
             "updatedAt",
             "url",
             "viewSyncId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectCheckPublication-normal",
+      "operationId": "getProjectCheckPublication",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectCheckPublication-missing_required",
+      "operationId": "getProjectCheckPublication",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectCheckPublication-invalid_input",
+      "operationId": "getProjectCheckPublication",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectCheckPublication-boundary",
+      "operationId": "getProjectCheckPublication",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectCheckPublication-business_assertion",
+      "operationId": "getProjectCheckPublication",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectCheckPublication-concurrency_failure",
+      "operationId": "getProjectCheckPublication",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "configureProjectCheckPublication-normal",
+      "operationId": "configureProjectCheckPublication",
+      "scenario": "normal",
+      "method": "PUT",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false,
+          "confirmPublic": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "configureProjectCheckPublication-missing_required",
+      "operationId": "configureProjectCheckPublication",
+      "scenario": "missing_required",
+      "method": "PUT",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": {
+          "confirmPublic": false
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "configureProjectCheckPublication-invalid_input",
+      "operationId": "configureProjectCheckPublication",
+      "scenario": "invalid_input",
+      "method": "PUT",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": []
+        },
+        "query": {},
+        "json": {
+          "enabled": false,
+          "confirmPublic": false
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "configureProjectCheckPublication-boundary",
+      "operationId": "configureProjectCheckPublication",
+      "scenario": "boundary",
+      "method": "PUT",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": "not-a-boolean",
+          "confirmPublic": false
+        }
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "configureProjectCheckPublication-business_assertion",
+      "operationId": "configureProjectCheckPublication",
+      "scenario": "business_assertion",
+      "method": "PUT",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false,
+          "confirmPublic": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "configureProjectCheckPublication-concurrency_failure",
+      "operationId": "configureProjectCheckPublication",
+      "scenario": "concurrency_failure",
+      "method": "PUT",
+      "path": "/api/v1/repositories/{repositoryId}/check-publication",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}"
+        },
+        "query": {},
+        "json": {
+          "enabled": false,
+          "confirmPublic": false
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "canManage",
+            "checkName",
+            "enabled",
+            "repositoryId"
           ]
         },
         {
@@ -33516,6 +35098,334 @@
       "implementationStatus": "ready"
     },
     {
+      "caseId": "getUserDatasetSzzFlow-normal",
+      "operationId": "getUserDatasetSzzFlow",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/szz",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetSzzFlow-missing_required",
+      "operationId": "getUserDatasetSzzFlow",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/szz",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetSzzFlow-invalid_input",
+      "operationId": "getUserDatasetSzzFlow",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/szz",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetSzzFlow-boundary",
+      "operationId": "getUserDatasetSzzFlow",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/szz",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetSzzFlow-business_assertion",
+      "operationId": "getUserDatasetSzzFlow",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/szz",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetSzzFlow-concurrency_failure",
+      "operationId": "getUserDatasetSzzFlow",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/szz",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
       "caseId": "listSavedPullRequestSnapshots-normal",
       "operationId": "listSavedPullRequestSnapshots",
       "scenario": "normal",
@@ -38393,6 +40303,1411 @@
             "modelId",
             "modelSplit",
             "presets"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReminderReads-normal",
+      "operationId": "listUserReminderReads",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReminderReads-missing_required",
+      "operationId": "listUserReminderReads",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReminderReads-invalid_input",
+      "operationId": "listUserReminderReads",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReminderReads-boundary",
+      "operationId": "listUserReminderReads",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReminderReads-business_assertion",
+      "operationId": "listUserReminderReads",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReminderReads-concurrency_failure",
+      "operationId": "listUserReminderReads",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "markUserReminderReads-normal",
+      "operationId": "markUserReminderReads",
+      "scenario": "normal",
+      "method": "PUT",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "eventIds": []
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "markUserReminderReads-missing_required",
+      "operationId": "markUserReminderReads",
+      "scenario": "missing_required",
+      "method": "PUT",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {}
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "markUserReminderReads-invalid_input",
+      "operationId": "markUserReminderReads",
+      "scenario": "invalid_input",
+      "method": "PUT",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "eventIds": {
+            "invalid": true
+          }
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "markUserReminderReads-boundary",
+      "operationId": "markUserReminderReads",
+      "scenario": "boundary",
+      "method": "PUT",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "eventIds": ""
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "markUserReminderReads-business_assertion",
+      "operationId": "markUserReminderReads",
+      "scenario": "business_assertion",
+      "method": "PUT",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "eventIds": []
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "markUserReminderReads-concurrency_failure",
+      "operationId": "markUserReminderReads",
+      "scenario": "concurrency_failure",
+      "method": "PUT",
+      "path": "/api/v1/user/reminder-reads",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "eventIds": []
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "eventIds"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReviewWorks-normal",
+      "operationId": "listUserReviewWorks",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "works"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReviewWorks-missing_required",
+      "operationId": "listUserReviewWorks",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReviewWorks-invalid_input",
+      "operationId": "listUserReviewWorks",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReviewWorks-boundary",
+      "operationId": "listUserReviewWorks",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "works"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReviewWorks-business_assertion",
+      "operationId": "listUserReviewWorks",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "works"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserReviewWorks-concurrency_failure",
+      "operationId": "listUserReviewWorks",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "works"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserReviewWork-normal",
+      "operationId": "saveUserReviewWork",
+      "scenario": "normal",
+      "method": "PUT",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "key": "{{fixture:reviewWorkKey}}",
+          "work": "{{fixture:reviewWork}}",
+          "force": true
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "key",
+            "revision",
+            "savedAt",
+            "work"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserReviewWork-missing_required",
+      "operationId": "saveUserReviewWork",
+      "scenario": "missing_required",
+      "method": "PUT",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "work": "{{fixture:reviewWork}}",
+          "force": true
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserReviewWork-invalid_input",
+      "operationId": "saveUserReviewWork",
+      "scenario": "invalid_input",
+      "method": "PUT",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "key": {
+            "invalid": true
+          },
+          "work": "{{fixture:reviewWork}}",
+          "force": true
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserReviewWork-boundary",
+      "operationId": "saveUserReviewWork",
+      "scenario": "boundary",
+      "method": "PUT",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "key": "",
+          "work": "{{fixture:reviewWork}}",
+          "force": true
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserReviewWork-business_assertion",
+      "operationId": "saveUserReviewWork",
+      "scenario": "business_assertion",
+      "method": "PUT",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "key": "{{fixture:reviewWorkKey}}",
+          "work": "{{fixture:reviewWork}}",
+          "force": true
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "key",
+            "revision",
+            "savedAt",
+            "work"
+          ]
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserReviewWork-concurrency_failure",
+      "operationId": "saveUserReviewWork",
+      "scenario": "concurrency_failure",
+      "method": "PUT",
+      "path": "/api/v1/user/review-works",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "key": "{{fixture:reviewWorkKey}}",
+          "work": "{{fixture:reviewWork}}",
+          "force": true
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "key",
+            "revision",
+            "savedAt",
+            "work"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "importUserReviewWorks-normal",
+      "operationId": "importUserReviewWorks",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/user/review-works/import",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "works": [
+            {
+              "key": "{{fixture:reviewWorkKey}}",
+              "work": "{{fixture:reviewWork}}"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "created",
+            "skipped"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "importUserReviewWorks-missing_required",
+      "operationId": "importUserReviewWorks",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/user/review-works/import",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {}
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "importUserReviewWorks-invalid_input",
+      "operationId": "importUserReviewWorks",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/user/review-works/import",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "works": {
+            "invalid": true
+          }
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "importUserReviewWorks-boundary",
+      "operationId": "importUserReviewWorks",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/user/review-works/import",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "works": ""
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "importUserReviewWorks-business_assertion",
+      "operationId": "importUserReviewWorks",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/user/review-works/import",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "works": [
+            {
+              "key": "{{fixture:reviewWorkKey}}",
+              "work": "{{fixture:reviewWork}}"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "created",
+            "skipped"
+          ]
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "importUserReviewWorks-concurrency_failure",
+      "operationId": "importUserReviewWorks",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/user/review-works/import",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "works": [
+            {
+              "key": "{{fixture:reviewWorkKey}}",
+              "work": "{{fixture:reviewWork}}"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "created",
+            "skipped"
           ]
         },
         {
