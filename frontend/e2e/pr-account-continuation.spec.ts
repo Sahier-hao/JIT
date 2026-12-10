@@ -328,6 +328,7 @@ test('项目 GitHub Check 发布开启、关闭与冲突', async ({ page, reques
   await import('node:fs').then(fs => fs.writeFileSync(
     '../docs/evidence/publish-pr-analysis-check/check-api.json',
     JSON.stringify(exchanges.filter(item => item.method === 'PUT'), null, 2)))
+})
 test('上下文文档帮助先弹窗再选择跳转', async ({ page, request }) => {
   const stamp = Date.now()
   const { repositoryId } = await context(request)
