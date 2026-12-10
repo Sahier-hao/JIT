@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@/lib/test-utils'
+import { render, screen, waitFor, within } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { AnalysisResultCard } from '@/features/projects/components/AnalysisResultCard'
@@ -33,15 +33,17 @@ it('charts the score distribution, keeps the top commits and the source in one c
   expect(screen.getByRole('list', { name: '分档数量' })).toHaveTextContent('0.25 及以上 2 条')
   expect(screen.getByRole('list', { name: '分档数量' })).toHaveTextContent('0.10 – 0.25 1 条')
   expect(screen.getByRole('list', { name: '分档数量' })).toHaveTextContent('0.10 以下 1 条')
-  const first = screen.getAllByRole('button', { name: /分/ })[0]
+  const first = screen.getAllByRole('button', { name: /高分提交/ })[0]
   expect(first).toHaveTextContent('高分提交')
   expect(card).toHaveTextContent('现成模型')
   expect(card).not.toHaveTextContent('ECharts')
-  const help = screen.getByRole('link', { name: /怎么看分数/ })
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: /怎么看分数/ }))
+  const dialog = await screen.findByRole('dialog', { name: '怎么看分数' })
+  const help = within(dialog).getByRole('link', { name: /提交级风险分是什么/ })
   expect(help).toHaveAttribute('href', '#/docs/reading-results?section=commit-score')
   expect(help).toHaveAttribute('target', '_blank')
-
-  const user = userEvent.setup()
+  await user.keyboard('{Escape}')
   const openDataset = vi.fn()
   render(<AnalysisResultCard syncId="22222222-2222-4222-8222-222222222222" scope={null} activeView="all" distribution={{ high: 1, medium: 0, low: 0, unknown: 0 }}
     onOpenCommit={vi.fn()} onOpenAll={vi.fn()} onOpenDataset={openDataset}/>)
