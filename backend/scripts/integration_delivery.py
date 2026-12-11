@@ -494,6 +494,23 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 and not isinstance(value, bool)
                 and value >= 0
             )
+        elif kind == "field_equals":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            expected_value = _resolve_fixture(
+                assertion.get("value"), _case_fixtures(case, fixtures),
+            )
+            passed = value == expected_value
+        elif kind == "list_min_length":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            passed = (
+                isinstance(value, list)
+                and len(value) >= assertion.get("minimum", 0)
+            )
+        elif kind == "error_code":
+            expected_code = _resolve_fixture(
+                assertion.get("value"), _case_fixtures(case, fixtures),
+            )
+            passed = actual.get("errorCode") == expected_code
         elif kind == "content_type":
             passed = (
                 isinstance(actual.get("contentType"), str)
@@ -643,6 +660,26 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         dataset_source = BACKEND / dataset_source
     store.import_dataset(None, manifest_path, storage)
     storage.set_dataset_share(openstack_version, True, "integration-maintainer")
+
+    # 质量报告案例需要可区分归属的同一 schema 版本：本人、显式共享与跨账户。
+    quality_versions = {
+        "userQualityOwnVersion": "kamei14-git-v1-cc-switch-2026-10-28_2026-10-28",
+        "userQualitySharedVersion": "kamei14-git-v1-cc-switch-2026-08-01_2026-10-30",
+        "userQualityForeignVersion": "kamei14-git-v1-cc-switch-2026-10-29_2026-10-29",
+    }
+    for key, version in quality_versions.items():
+        if version not in registered:
+            raise RuntimeError(f"quality fixture dataset is missing: {key}={version}")
+    shared_manifest = registered[quality_versions["userQualitySharedVersion"]]
+    shared_manifest_path = Path(shared_manifest["manifestPath"])
+    if not shared_manifest_path.is_absolute():
+        shared_manifest_path = BACKEND / shared_manifest_path
+    store.import_dataset(None, shared_manifest_path, storage)
+    storage.set_dataset_share(
+        quality_versions["userQualitySharedVersion"],
+        True,
+        "integration-maintainer",
+    )
     training_version, training = next(
         (version, manifest)
         for version, manifest in registered.items()
@@ -803,6 +840,10 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         "candidateManifestSha256": candidate["manifestSha256"],
         "modelFeatures": model_features,
         "viewId": trend["viewId"],
+        **quality_versions,
+        "userQualityMissingVersion": "11111111-1111-4111-8111-111111111111",
+        "adminQualityVersion": quality_versions["userQualityOwnVersion"],
+        "adminQualityCompareVersion": quality_versions["userQualitySharedVersion"],
         **active_sync_ids,
         "taskId": "",
         "experimentId": "",
@@ -891,6 +932,25 @@ def _seed_authenticated_fixtures(client, app, fixtures: dict) -> None:
     evidence = client.get("/api/admin/evaluation-evidence")
     if evidence.status_code == 200 and evidence.json().get("evidence"):
         fixtures["evidenceId"] = evidence.json()["evidence"][0]["evidenceId"]
+
+    # 跨账户质量报告必须面对真实存在的其他账户；归属行同时受外键约束。
+    outsider = {
+        "username": "integration-outsider",
+        "password": fixtures["userPassword"],
+    }
+    registered = client.post("/api/user/register", json=outsider)
+    if registered.status_code not in (200, 201):
+        raise RuntimeError(
+            f"outsider fixture registration failed: "
+            f"{registered.status_code} {registered.text}"
+        )
+    storage = app.state.storage
+    storage.add_dataset_owner(
+        fixtures["userQualityOwnVersion"], fixtures["userUsername"],
+    )
+    storage.add_dataset_owner(
+        fixtures["userQualityForeignVersion"], outsider["username"],
+    )
 
 
 def _write_report_fixtures(root: Path) -> tuple[Path, Path]:
@@ -1010,8 +1070,8 @@ class _FakeGitHub:
 
 
 def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
-    from jit_baseline.data import parse_source, sha256
     from jit_baseline import datasets as dataset_module
+    from jit_baseline.data import parse_source, sha256
     from jit_baseline.ml.artifacts import Snapshot
     from jit_baseline.ml.model import predict_risks
     from jit_baseline.ml.training import validation_threshold_preview
@@ -1565,6 +1625,7 @@ def _run_cases(
 ) -> dict:
     logging.getLogger("jit.catalog").setLevel(logging.WARNING)
     from fastapi.testclient import TestClient
+
     from jit_baseline.api import create_app
 
     git_head = _git_head()

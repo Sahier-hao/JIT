@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-10T07:52:26.377393+00:00",
+  "generatedAt": "2026-12-11T17:39:26.059617+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "74c830aa1626f6f45e51d11a3337afe67535d04fe02779574cf648c67f7f2928",
+  "sourceSha256": "bcb75f04c14cf7fee0b543e443092dd8f9ebd769f03d47a22342433c986717bb",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 133,
-  "businessOperationCount": 129,
+  "operationCount": 135,
+  "businessOperationCount": 131,
   "adminAuthOperationCount": 4,
-  "caseCount": 798,
+  "caseCount": 810,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -890,6 +890,414 @@
         {
           "kind": "business_identity",
           "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getAdminDatasetQualityReport-normal",
+      "operationId": "getAdminDatasetQualityReport",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "role": "admin",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "dataset_version": "{{fixture:adminQualityVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "checks",
+            "datasetVersion",
+            "dimensions",
+            "generatedAt",
+            "limitations",
+            "manifestSha256",
+            "reportId",
+            "schemaName",
+            "source"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "reportId",
+          "value": "dataset-quality-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schemaName",
+          "value": "kamei14-git-v1"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "dimensions",
+          "minimum": 3
+        },
+        {
+          "kind": "list_min_length",
+          "path": "checks",
+          "minimum": 6
+        },
+        {
+          "kind": "field_equals",
+          "path": "datasetVersion",
+          "value": "{{fixture:adminQualityVersion}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getAdminDatasetQualityReport-missing_required",
+      "operationId": "getAdminDatasetQualityReport",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "role": "admin",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "dataset_version": "{{fixture:adminQualityVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getAdminDatasetQualityReport-invalid_input",
+      "operationId": "getAdminDatasetQualityReport",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "role": "admin",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "dataset_version": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getAdminDatasetQualityReport-boundary",
+      "operationId": "getAdminDatasetQualityReport",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "role": "admin",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "dataset_version": "{{fixture:adminQualityVersion}}"
+        },
+        "query": {
+          "compareTo": "{{fixture:adminQualityVersion}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getAdminDatasetQualityReport-business_assertion",
+      "operationId": "getAdminDatasetQualityReport",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "role": "admin",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "dataset_version": "{{fixture:adminQualityVersion}}"
+        },
+        "query": {
+          "compareTo": "{{fixture:adminQualityCompareVersion}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "checks",
+            "datasetVersion",
+            "dimensions",
+            "generatedAt",
+            "limitations",
+            "manifestSha256",
+            "reportId",
+            "schemaName",
+            "source"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "field_equals",
+          "path": "reportId",
+          "value": "dataset-quality-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schemaName",
+          "value": "kamei14-git-v1"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "dimensions",
+          "minimum": 3
+        },
+        {
+          "kind": "list_min_length",
+          "path": "checks",
+          "minimum": 6
+        },
+        {
+          "kind": "field_equals",
+          "path": "datasetVersion",
+          "value": "{{fixture:adminQualityVersion}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "comparison.available",
+          "value": true
+        },
+        {
+          "kind": "field_equals",
+          "path": "comparison.sourceVersion",
+          "value": "{{fixture:adminQualityCompareVersion}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getAdminDatasetQualityReport-concurrency_failure",
+      "operationId": "getAdminDatasetQualityReport",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "role": "admin",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "dataset_version": "{{fixture:adminQualityVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "checks",
+            "datasetVersion",
+            "dimensions",
+            "generatedAt",
+            "limitations",
+            "manifestSha256",
+            "reportId",
+            "schemaName",
+            "source"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "field_equals",
+          "path": "reportId",
+          "value": "dataset-quality-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schemaName",
+          "value": "kamei14-git-v1"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "dimensions",
+          "minimum": 3
+        },
+        {
+          "kind": "list_min_length",
+          "path": "checks",
+          "minimum": 6
+        },
+        {
+          "kind": "field_equals",
+          "path": "datasetVersion",
+          "value": "{{fixture:adminQualityVersion}}"
         },
         {
           "kind": "parallel_requests",
@@ -35098,6 +35506,408 @@
       "implementationStatus": "ready"
     },
     {
+      "caseId": "getUserDatasetQualityReport-normal",
+      "operationId": "getUserDatasetQualityReport",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:userQualityOwnVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "checks",
+            "datasetVersion",
+            "dimensions",
+            "generatedAt",
+            "limitations",
+            "manifestSha256",
+            "reportId",
+            "schemaName",
+            "source"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "reportId",
+          "value": "dataset-quality-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schemaName",
+          "value": "kamei14-git-v1"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "dimensions",
+          "minimum": 3
+        },
+        {
+          "kind": "list_min_length",
+          "path": "checks",
+          "minimum": 6
+        },
+        {
+          "kind": "field_equals",
+          "path": "datasetVersion",
+          "value": "{{fixture:userQualityOwnVersion}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetQualityReport-missing_required",
+      "operationId": "getUserDatasetQualityReport",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:userQualityOwnVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetQualityReport-invalid_input",
+      "operationId": "getUserDatasetQualityReport",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:userQualityMissingVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetQualityReport-boundary",
+      "operationId": "getUserDatasetQualityReport",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:userQualitySharedVersion}}"
+        },
+        "query": {
+          "compareTo": "{{fixture:userQualityOwnVersion}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "checks",
+            "datasetVersion",
+            "dimensions",
+            "generatedAt",
+            "limitations",
+            "manifestSha256",
+            "reportId",
+            "schemaName",
+            "source"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "reportId",
+          "value": "dataset-quality-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schemaName",
+          "value": "kamei14-git-v1"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "dimensions",
+          "minimum": 3
+        },
+        {
+          "kind": "list_min_length",
+          "path": "checks",
+          "minimum": 6
+        },
+        {
+          "kind": "field_equals",
+          "path": "datasetVersion",
+          "value": "{{fixture:userQualitySharedVersion}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "comparison.available",
+          "value": true
+        },
+        {
+          "kind": "field_equals",
+          "path": "comparison.sourceVersion",
+          "value": "{{fixture:userQualityOwnVersion}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetQualityReport-business_assertion",
+      "operationId": "getUserDatasetQualityReport",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:userQualityForeignVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 403,
+        "statuses": [
+          403
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 403,
+          "statuses": [
+            403
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "DATASET_FORBIDDEN"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetQualityReport-concurrency_failure",
+      "operationId": "getUserDatasetQualityReport",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:userQualityOwnVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "checks",
+            "datasetVersion",
+            "dimensions",
+            "generatedAt",
+            "limitations",
+            "manifestSha256",
+            "reportId",
+            "schemaName",
+            "source"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "field_equals",
+          "path": "reportId",
+          "value": "dataset-quality-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schemaName",
+          "value": "kamei14-git-v1"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "dimensions",
+          "minimum": 3
+        },
+        {
+          "kind": "list_min_length",
+          "path": "checks",
+          "minimum": 6
+        },
+        {
+          "kind": "field_equals",
+          "path": "datasetVersion",
+          "value": "{{fixture:userQualityOwnVersion}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
       "caseId": "getUserDatasetSzzFlow-normal",
       "operationId": "getUserDatasetSzzFlow",
       "scenario": "normal",
@@ -35136,6 +35946,7 @@
           "fields": [
             "available",
             "comparisons",
+            "defectTypes",
             "evidence",
             "flow",
             "gaps",
@@ -35283,6 +36094,7 @@
           "fields": [
             "available",
             "comparisons",
+            "defectTypes",
             "evidence",
             "flow",
             "gaps",
@@ -35338,6 +36150,7 @@
           "fields": [
             "available",
             "comparisons",
+            "defectTypes",
             "evidence",
             "flow",
             "gaps",
@@ -35397,6 +36210,7 @@
           "fields": [
             "available",
             "comparisons",
+            "defectTypes",
             "evidence",
             "flow",
             "gaps",
