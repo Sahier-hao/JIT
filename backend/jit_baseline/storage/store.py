@@ -32,12 +32,23 @@ def register(csv_path, schema=None, dataset=None, version=None, root=None, cohor
                              cohort=cohort, provenance=provenance, extra=extra)
 
 
+def _text_identity(manifest):
+    text = manifest.get("text") or {}
+    return (text.get("sha256"), text.get("rule")) if text.get("sha256") else None
+
+
+def _matches_publication(manifest, *, digest, size, identity, text_identity):
+    declared = manifest.get("file") or {}
+    return (declared.get("sha256") == digest and declared.get("bytes") == size
+            and (identity is None or (manifest.get("labeling") or {}).get("identity") == identity)
+            and (text_identity is None or _text_identity(manifest) == text_identity))
+
+
 def publish_unique(room, dataset, version, blob, *, after=None, identity=None, **kwargs):
     """把 CSV 以不可覆盖方式发布到数据集目录，再登记描述文件。
 
-    目标已存在且字节相同即复用；字节相同但观察准入语义不同（`identity`）时改用带
-    语义哈希的新版本，不把旧版本当成同一份数据。仍冲突则失败。命令行和服务端同步共用
-    这条路径，避免先替换旧文件再登记。
+    已有版本需要匹配 CSV、观察准入身份和本次请求的文本旁车。若文本有差异，
+    使用独立版本保存本次快照，保留旧版本及其已有引用。
     """
     digest = hashlib.sha256(blob).hexdigest()
     names = [version]
@@ -45,6 +56,12 @@ def publish_unique(room, dataset, version, blob, *, after=None, identity=None, *
         names.append(f"{version}-{identity[:8]}")
     if f"{version}-{digest[:8]}" not in names:
         names.append(f"{version}-{digest[:8]}")
+    text_identity = _text_identity(kwargs.get("extra") or {})
+    if text_identity is not None:
+        variant_key = sha256(repr((digest, identity, text_identity)).encode("utf-8"))[:8]
+        if f"{version}-{variant_key}" not in names:
+            names.append(f"{version}-{variant_key}")
+    expected = dict(digest=digest, size=len(blob), identity=identity, text_identity=text_identity)
     last = None
     for name in names:
         path = Path(room) / f"{name}.csv"
@@ -53,12 +70,8 @@ def publish_unique(room, dataset, version, blob, *, after=None, identity=None, *
             path.parent.mkdir(parents=True, exist_ok=True)
             if manifest_path.exists():
                 existing = datasets.load_manifest(manifest_path)
-                declared = existing.get("file") or {}
-                if declared.get("sha256") != digest or declared.get("bytes") != len(blob):
-                    last = f"同名描述文件描述了不同内容：{name}"
-                    continue
-                if identity is not None and (existing.get("labeling") or {}).get("identity") != identity:
-                    last = f"同名描述文件的观察准入身份不同：{name}"
+                if not _matches_publication(existing, **expected):
+                    last = f"同名描述文件的采集身份不同：{name}"
                     continue
             if not path.exists():
                 temporary = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
@@ -78,12 +91,11 @@ def publish_unique(room, dataset, version, blob, *, after=None, identity=None, *
             except BaselineError as exc:
                 if exc.code != "DATASET_EXISTS" or not manifest_path.exists():
                     raise
-                if identity is not None:
-                    existing = datasets.load_manifest(manifest_path)
-                    if (existing.get("labeling") or {}).get("identity") != identity:
-                        last = f"描述文件观察准入身份不同：{name}"
-                        continue
-                # 描述文件已确认描述本次 CSV 内容，按幂等复用处理。
+                existing = datasets.load_manifest(manifest_path)
+                if not _matches_publication(existing, **expected):
+                    last = f"同名描述文件的采集身份不同：{name}"
+                    continue
+                # CSV、观察与文本均一致，可幂等复用。
                 entry = {"dataset": dataset, "version": name,
                          "path": datasets.manifest_relative(manifest_path),
                          "csvPath": datasets.manifest_relative(path),
@@ -106,7 +118,9 @@ def publish_unique(room, dataset, version, blob, *, after=None, identity=None, *
             last = exc
         except OSError as exc:
             raise BaselineError("DATASET_UNAVAILABLE", "采集结果写入失败，请检查存储权限") from exc
-    raise last
+    if isinstance(last, BaselineError):
+        raise last
+    raise BaselineError("DATASET_EXISTS", last or "采集版本已存在")
 
 
 def dataset_references(storage, version):
