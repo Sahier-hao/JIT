@@ -15,7 +15,8 @@ from ..multilang_languages import SUPPORTED_LANGUAGES, header_language_hint, lan
 def manifest_text(manifest):
     """Read and verify the text sidecar declared by a registered dataset manifest."""
     value = manifest.get("text")
-    if not isinstance(value, dict) or not value.get("path"):
+    if (not isinstance(value, dict) or not isinstance(value.get("path"), str)
+            or not value["path"]):
         raise BaselineError("INPUT_SCHEMA_MISMATCH", "该数据版本没有提交说明与代码文本旁车")
     path = Path(value["path"])
     path = path if path.is_absolute() else BACKEND / path
@@ -24,16 +25,25 @@ def manifest_text(manifest):
     except OSError as exc:
         raise BaselineError("DATASET_UNAVAILABLE", "文本旁车不可用，请重新构建数据版本") from exc
     digest = hashlib.sha256(blob).hexdigest()
-    if digest != value.get("sha256") or len(blob) != value.get("bytes"):
-        raise BaselineError("DATASET_INVALID", "文本旁车的摘要或大小与数据描述不一致")
+    if digest != value.get("sha256"):
+        raise BaselineError("DATASET_INVALID", "文本旁车的 SHA-256 与数据描述不一致")
+    declared_bytes = value.get("bytes")
+    if type(declared_bytes) is not int or len(blob) != declared_bytes:
+        raise BaselineError("DATASET_INVALID", "文本旁车的字节数与数据描述不一致")
+    try:
+        lines = blob.decode("utf-8").splitlines()
+    except UnicodeDecodeError as exc:
+        raise BaselineError("DATASET_INVALID", "文本旁车不是有效的 UTF-8") from exc
     entries = {}
-    for number, raw in enumerate(blob.decode("utf-8").splitlines(), 1):
+    for number, raw in enumerate(lines, 1):
         if not raw.strip():
             continue
         try:
             row = json.loads(raw)
         except ValueError as exc:
             raise BaselineError("DATASET_INVALID", f"文本旁车第 {number} 行不是 JSON") from exc
+        if not isinstance(row, dict):
+            raise BaselineError("DATASET_INVALID", f"文本旁车第 {number} 行必须是 JSON 对象")
         identity = row.get("commit_id")
         if not isinstance(identity, str) or len(identity) != 40:
             raise BaselineError("DATASET_INVALID", f"文本旁车第 {number} 行提交标识无效")

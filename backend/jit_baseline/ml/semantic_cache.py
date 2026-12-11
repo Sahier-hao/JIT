@@ -12,6 +12,8 @@ from . import semantic
 
 CACHE_VERSION = "codebert-embedding-cache-v1"
 CACHE_DIR = Path("embeddings") / "codebert"
+# 编码分批大小：嵌入元数据与训练证据按此值记录，避免声明与实际编码不一致。
+ENCODER_BATCH = 16
 
 
 def _digest(value):
@@ -36,7 +38,8 @@ def _matches(meta, key, ids, encoder_identity, text_sha256):
 
 
 def load_or_build(text_path, entries, ids, *, artifact_root, encoder_dir, dataset_identity,
-                  rule, encoder_identity=None, progress=None, threads=4):
+                  rule, encoder_identity=None, progress=None, threads=4,
+                  batch_size=ENCODER_BATCH):
     """返回 (目录, 元数据, 是否命中缓存)；损坏时按同一身份重建。"""
     text_path = Path(text_path)
     text_sha256 = hashlib.sha256(text_path.read_bytes()).hexdigest()
@@ -63,7 +66,7 @@ def load_or_build(text_path, entries, ids, *, artifact_root, encoder_dir, datase
     staging.mkdir(parents=True)
     try:
         embeddings, encoded = semantic.encode_entries(
-            entries, local_encoder=encoder, progress=progress)
+            entries, local_encoder=encoder, progress=progress, batch_size=batch_size)
         if encoded["dim"] != identity["dim"]:
             raise BaselineError("MODEL_INVALID", "编码维度与登记的编码器维度不一致")
         written = semantic.write_embeddings(

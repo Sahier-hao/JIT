@@ -22,8 +22,9 @@ def _fake_run(tmp_path, monkeypatch):
     import test_semantic_user_training as base
 
     from jit_baseline.ml import semantic_cache
-    from jit_baseline.research import semantic_training
+    from jit_baseline.research import semantic_package, semantic_training
 
+    monkeypatch.setattr(semantic_package, "verify_material", lambda _: {"available": True})
     encoder = types.SimpleNamespace(identity=dict(base.IDENTITY), tokenizer=None,
                                     encoder=None, dim=768)
     monkeypatch.setattr(semantic, "load_local_encoder", lambda *a, **k: encoder)

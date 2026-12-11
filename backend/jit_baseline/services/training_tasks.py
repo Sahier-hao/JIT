@@ -490,6 +490,27 @@ class TrainingTaskService:
         digest = sha256(path.read_bytes())
         return manifest, path, digest
 
+    def _research_admission(self, dataset_version, method, split_preset, maturity_policy,
+                            dataset=None):
+        """计划研究任务前的统一准入：文本旁车、编码器与请求的切分/成熟策略。"""
+        if not is_research_method(method):
+            return
+        from ..research.methods import is_semantic_method
+        from ..research.user_training import require_text_dataset
+
+        if dataset is None:
+            dataset, _, _ = self._dataset(dataset_version)
+        require_text_dataset(dataset)
+        if not is_semantic_method(method):
+            return
+        from ..research import semantic_training
+
+        reason = semantic_training.availability(
+            dataset, dataset_root=self.dataset_root, dataset_version=dataset_version,
+            split_preset=split_preset, maturity_policy=maturity_policy)
+        if reason:
+            raise BaselineError("INPUT_SCHEMA_MISMATCH", reason)
+
     @staticmethod
     def _overrides(method, params):
         """只保留与冻结声明不同、且受契约声明的参数键。"""
@@ -569,20 +590,7 @@ class TrainingTaskService:
         with self._lock:
             if self._closing.is_set():
                 raise BaselineError("TASK_SERVICE_STOPPING", "训练服务正在停止，请稍后重试")
-            if is_research_method(method):
-                from ..research.methods import is_semantic_method
-                from ..research.user_training import require_text_dataset
-
-                dataset, _, _ = self._dataset(dataset_version)
-                require_text_dataset(dataset)
-                if is_semantic_method(method):
-                    from ..research import semantic_training
-
-                    reason = semantic_training.availability(
-                        dataset, dataset_root=self.dataset_root,
-                        dataset_version=dataset_version)
-                    if reason:
-                        raise BaselineError("INPUT_SCHEMA_MISMATCH", reason)
+            self._research_admission(dataset_version, method, split_preset, maturity_policy)
             return self._enqueue(
                 dataset_version=dataset_version,
                 method=method,
@@ -612,6 +620,9 @@ class TrainingTaskService:
             existing = self.tasks.find_retry_child(source["taskId"])
             if existing is not None:
                 return existing, False
+            self._research_admission(source["datasetVersion"], source["method"],
+                                     source.get("splitPreset") or "temporal-70-15-15",
+                                     source.get("maturityPolicy") or "mature-only")
             return self._enqueue(
                 dataset_version=source["datasetVersion"],
                 method=source["method"],
@@ -763,20 +774,13 @@ class TrainingTaskService:
                 raise BaselineError("TASK_SERVICE_STOPPING", "训练服务正在停止，请稍后重试")
             research = [item["method"] for item in items if is_research_method(item["method"])]
             if research:
-                from ..research.methods import is_semantic_method
                 from ..research.user_training import require_text_dataset
 
                 dataset, _, _ = self._dataset(dataset_version)
                 require_text_dataset(dataset)
-                semantic = [item for item in research if is_semantic_method(item)]
-                if semantic:
-                    from ..research import semantic_training
-
-                    reason = semantic_training.availability(
-                        dataset, dataset_root=self.dataset_root,
-                        dataset_version=dataset_version)
-                    if reason:
-                        raise BaselineError("INPUT_SCHEMA_MISMATCH", reason)
+                for method in research:
+                    self._research_admission(dataset_version, method, split_preset,
+                                             maturity_policy, dataset=dataset)
             manifest_path, digest, split_policy = self._prepare_dataset(
                 dataset_version, split_preset, maturity_policy)
             signature = self._experiment_signature(dataset_version, digest, metric_set,

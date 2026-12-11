@@ -19,7 +19,9 @@ from ..config import BACKEND
 from ..data import BaselineError
 from ..metrics import evaluate
 from ..ml import semantic, semantic_cache
+from ..ml.label_maturity import resolve_policy
 from ..ml.model import ExpertStandardScaler, Log1pColumns
+from ..ml.split_preview import dataset_split_preview
 from ..reports.evaluation_matrix import load_dataset
 from ..schemas import get_schema, resolve
 from ..splits import split_records
@@ -34,7 +36,7 @@ from .methods import (
 from .text_dataset import commit_text, manifest_text
 
 SEED = 2026
-ENCODER_BATCH = 8
+ENCODER_BATCH = semantic_cache.ENCODER_BATCH
 EXPERT_SCHEMA = "kamei14-git-v2"
 SEMANTIC_ONLY_SCHEMA = "code-semantic-codebert-v1"
 PARTITIONS = ("train", "validation", "test")
@@ -42,7 +44,8 @@ PARTITIONS = ("train", "validation", "test")
 
 def _text_path(manifest):
     value = manifest.get("text")
-    if not isinstance(value, dict) or not value.get("path"):
+    if (not isinstance(value, dict) or not isinstance(value.get("path"), str)
+            or not value["path"]):
         raise BaselineError("INPUT_SCHEMA_MISMATCH", "该数据版本没有提交说明与代码文本旁车")
     path = Path(value["path"])
     return path if path.is_absolute() else BACKEND / path
@@ -52,35 +55,67 @@ def encoder_directory():
     """只接受已登记且哈希通过的本地 CodeBERT 材料。"""
     result = verify_material("codebert-base")
     if not result["available"]:
+        names = sorted({Path(value).name for value in result.get("missing") or []})
         raise BaselineError("MODEL_MATERIAL_MISSING",
-                            "本机缺少已校验的 CodeBERT 权重："
-                            + "、".join(result.get("missing") or []))
+                            "本机缺少已校验的 CodeBERT 权重：" + "、".join(names or ["未知文件"]))
     return material_path("codebert-base")
 
 
-def availability(manifest, *, dataset_root=None, dataset_version=None):
-    """语义方法的具体不可用原因；返回 None 表示可训练。"""
+def _training_inputs(manifest, maturity_policy=None):
     if not isinstance(manifest, dict):
-        return "需要选择一个已登记的 kamei14-git-v2 数据版本"
+        raise BaselineError("INPUT_SCHEMA_MISMATCH", "需要选择一个已登记的 kamei14-git-v2 数据版本")
     if manifest.get("schemaName") != EXPERT_SCHEMA:
-        return f"该研究方法只支持 {EXPERT_SCHEMA} 数据"
-    if not manifest.get("text"):
-        return "该研究方法需要提交说明与代码文本旁车；请在构建数据时选择采集文本"
-    try:
-        encoder_directory()
-    except BaselineError as exc:
-        return str(exc)
+        raise BaselineError("INPUT_SCHEMA_MISMATCH", f"该研究方法只支持 {EXPERT_SCHEMA} 数据")
+    if resolve_policy(maturity_policy) != "mature-only":
+        raise BaselineError("INPUT_SCHEMA_MISMATCH", "语义方法只使用成熟标签，请将策略设为 mature-only")
+    entries, text_meta = manifest_text(manifest)
+    if text_meta.get("rule") != SEMANTIC_TRUNCATION_RULE:
+        raise BaselineError(
+            "INPUT_SCHEMA_MISMATCH",
+            f"文本旁车的截断规则是 {text_meta.get('rule') or '未声明'}，"
+            f"语义训练只接受 {SEMANTIC_TRUNCATION_RULE}")
+    encoder_dir = encoder_directory()
     from importlib.util import find_spec
     missing = [name for name in ("sklearn", "torch", "transformers", "scipy")
                if find_spec(name) is None]
     if missing:
-        return "缺少依赖：" + "、".join(missing)
-    if dataset_root is not None and dataset_version is not None:
-        from ..ml.split_preview import dataset_split_preview
-        preview = dataset_split_preview(dataset_root, dataset_version, "temporal-70-15-15",
-                                        "mature-only")
-        if not preview["available"]:
-            return (preview.get("reason") or {}).get("message") or "切分预览不可用"
+        raise BaselineError("MODEL_MATERIAL_MISSING", "缺少依赖：" + "、".join(missing))
+    return entries, text_meta, encoder_dir
+
+
+def _check_member_text(records, entries):
+    absent, empty = [], []
+    for record in records:
+        entry = entries.get(record["id"])
+        if entry is None:
+            absent.append(record["id"])
+        elif not entry["diff"].strip():
+            empty.append(record["id"])
+    if absent or empty:
+        parts = []
+        if absent:
+            parts.append(f"{len(absent)} 条可训练提交在文本旁车中没有记录")
+        if empty:
+            parts.append(f"{len(empty)} 条可训练提交没有有界 diff")
+        raise BaselineError(
+            "INPUT_SCHEMA_MISMATCH",
+            "；".join(parts) + "，语义训练需要完整文本。"
+            f"首个缺失：{(absent or empty)[0][:12]}")
+
+
+def availability(manifest, *, dataset_root=None, dataset_version=None,
+                 split_preset=None, maturity_policy=None):
+    """语义方法的具体不可用原因，返回 None 表示可训练。"""
+    try:
+        entries, _, _ = _training_inputs(manifest, maturity_policy)
+        if dataset_version is not None:
+            preview = dataset_split_preview(
+                dataset_root, dataset_version, split_preset, "mature-only", manifest=manifest,
+                check_members=lambda records: _check_member_text(records, entries))
+            if not preview["available"]:
+                return preview["reason"]["message"]
+    except BaselineError as exc:
+        return str(exc)
     return None
 
 
@@ -122,6 +157,15 @@ def _mean_experts(train, names):
             for index, name in enumerate(names)}
 
 
+def _repository_source(manifest):
+    """只保留可共享的来源地址；本地文件 URI 不写入模型声明。"""
+    url = manifest.get("url")
+    if not isinstance(url, str) or "://" not in url:
+        return None
+    scheme = url.split("://", 1)[0].lower()
+    return url if scheme in ("http", "https", "upload") else None
+
+
 def _source_rows(manifest, train, test, text_meta, dataset_sha, vectors):
     languages = sorted({language for record in train for language in
                         commit_text(_entry_for(record, vectors))["languages"]})
@@ -134,7 +178,7 @@ def _source_rows(manifest, train, test, text_meta, dataset_sha, vectors):
         if not train_rows:
             continue
         sources[language] = {
-            "repository": manifest.get("url"),
+            "repository": _repository_source(manifest),
             "revision": ((manifest.get("collection") or {}).get("repository") or {}).get("head"),
             "datasetVersion": manifest.get("version"),
             "manifestSha256": dataset_sha,
@@ -190,24 +234,11 @@ def run(dataset_manifest, method, *, artifact_root, output_key,
     manifest_path = Path(dataset_manifest)
     dataset = load_dataset(manifest_path)
     manifest = dataset["manifest"]
-    reason = availability(manifest)
-    if reason:
-        raise BaselineError("INPUT_SCHEMA_MISMATCH", reason)
-    entries, text_meta = manifest_text(manifest)
+    entries, text_meta, encoder_dir = _training_inputs(manifest)
     text_path = _text_path(manifest)
     records = dataset["records"]
-    missing = []
-    for record in records:
-        entry = entries.get(record["id"])
-        if entry is None or not entry["diff"].strip():
-            missing.append(record["id"])
-    if missing:
-        raise BaselineError(
-            "INPUT_SCHEMA_MISMATCH",
-            f"{len(missing)} 条可训练提交缺少代码文本，语义训练不能补零或跳过；"
-            f"首个缺失：{missing[0][:12]}")
+    _check_member_text(records, entries)
     ids = [record["id"] for record in records]
-    encoder_dir = encoder_directory()
     encoder = semantic.load_local_encoder(encoder_dir, threads=4)
     identity = encoder.identity
     dataset_identity = {
@@ -259,13 +290,28 @@ def run(dataset_manifest, method, *, artifact_root, output_key,
         if progress_callback is not None:
             progress_callback({"phase": "training", "scheme": key,
                                "elapsedSeconds": round(time.perf_counter() - started, 3)})
-        result, pipeline = _scheme_result(split, kind, label)
+        try:
+            result, pipeline = _scheme_result(split, kind, label)
+        except BaselineError as exc:
+            schemes[key] = {"schema": schema_name, "label": label["name"], "failed": True,
+                            "error": {"code": exc.code, "message": str(exc)}}
+            if key == "fused":
+                raise
+            continue
+        except Exception as exc:
+            schemes[key] = {"schema": schema_name, "label": label["name"], "failed": True,
+                            "error": {"code": "TRAINING_FAILED",
+                                      "message": str(exc) or type(exc).__name__}}
+            if key == "fused":
+                raise
+            continue
         schemes[key] = result
         if key == "fused":
             fused_pipeline = pipeline
     if fused_pipeline is None:
         raise BaselineError("MODEL_INVALID", "融合方案没有生成模型")
-    test_members = {scheme["testMemberSha256"] for scheme in schemes.values()}
+    test_members = {scheme["testMemberSha256"] for scheme in schemes.values()
+                    if not scheme.get("failed")}
     if len(test_members) != 1:
         raise BaselineError("SPLIT_INVALID", "三方案的测试成员不一致")
 
@@ -360,7 +406,7 @@ def run(dataset_manifest, method, *, artifact_root, output_key,
                       "cacheStatus": "hit" if cache_hit else "built"},
         "trainingPerformance": {"seconds": round(time.perf_counter() - started, 3),
                                 "encodingSeconds": encoding_seconds,
-                                "schemes": {key: value["trainingSeconds"]
+                                "schemes": {key: value.get("trainingSeconds")
                                             for key, value in schemes.items()}},
         "trainingSeconds": round(time.perf_counter() - started, 3),
         "parameters": manifest_json["dataset"]["modelParameters"],

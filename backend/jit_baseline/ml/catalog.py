@@ -382,10 +382,11 @@ class ModelCatalog:
         )
         artifact_invalid = len(invalid_models) - dependency_unavailable
         disabled_models = [model for model in ready_models if not model.get('enabled')]
+        repository_schemas = (*SCORING_SCHEMAS, *SEMANTIC_SERVING_SCHEMAS)
         incompatible_models = [model for model in ready_models
-                               if model.get('featureSchemaVersion') not in REPOSITORY_SCHEMAS]
+                               if model.get('featureSchemaVersion') not in repository_schemas]
         selectable = [model for model in ready_models if model.get('enabled')
-                      and model.get('featureSchemaVersion') in REPOSITORY_SCHEMAS]
+                      and model.get('featureSchemaVersion') in repository_schemas]
         user_selectable = [model for model in selectable
                            if model.get('shared') or model.get('ownerUserId')]
         with self.store.connection() as db:
@@ -600,6 +601,8 @@ class ModelCatalog:
         for name in (semantic_package.MANIFEST, *semantic_package.FILES):
             self._file(directory, name)
         _, _, manifest, _ = semantic_package.load(directory, manifest_hash)
+        # 只有受信 CodeBERT 身份且本机材料可用的包才登记为 ready；旧其他研究包不受影响。
+        semantic_package.verify_registration(manifest)
         limitations = [
             '由当前账户在自建文本数据上训练；指标只对该数据与固定时间切分成立。',
             '使用本机已校验的固定 CodeBERT 编码器；不下载或替换编码器。',
