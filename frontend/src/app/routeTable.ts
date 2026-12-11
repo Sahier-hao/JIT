@@ -95,7 +95,8 @@ export const ROUTES: RouteObject[] = [
   { path: '/my-data', handle: build((_params, query) => myDataRoute(query)) },
   { path: '/my-data/clean', handle: build((_params, query) => {
     const version = text(query.get('version'))
-    return { name: 'my-data-clean', ...(version ? { version } : {}) }
+    const recipe = text(query.get('recipe'))
+    return { name: 'my-data-clean', ...(version ? { version } : {}), ...(recipe ? { recipe } : {}) }
   }) },
   { path: '/my-training', handle: build((_params, query) => {
     const datasetVersion = text(query.get('datasetVersion'))

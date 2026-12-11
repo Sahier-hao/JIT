@@ -1,9 +1,9 @@
 """Integration-test case catalog and evidence validation."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
-import copy
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -32,6 +32,13 @@ ADMIN_AUTH_OPERATION_IDS = {
 AUTH_ONLY_MISSING_OPERATION_IDS = {
     "configureProjectPRTracking",
     "configureRepositoryUpdates",
+    # 质量报告读取先检查相应会话，再检查数据版本。
+    "getAdminDatasetQualityReport",
+    "getUserDatasetQualityReport",
+}
+QUALITY_REPORT_OPERATION_IDS = {
+    "getAdminDatasetQualityReport",
+    "getUserDatasetQualityReport",
 }
 FORBIDDEN_ASSERTION_KINDS = {
     "response-not-empty",
@@ -275,7 +282,46 @@ def _first_required(properties: dict, required: list[str]) -> str | None:
     return required[0] if required else (next(iter(properties), None))
 
 
+def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
+    """质量报告六场景需要真实的账户、共享与版本夹具，逐个场景显式给出请求。"""
+    operation_id = entry["operationId"]
+    if operation_id == "getUserDatasetQualityReport":
+        versions = {
+            "normal": "{{fixture:userQualityOwnVersion}}",
+            "missing_required": "{{fixture:userQualityOwnVersion}}",
+            "invalid_input": "{{fixture:userQualityMissingVersion}}",
+            "boundary": "{{fixture:userQualitySharedVersion}}",
+            "business_assertion": "{{fixture:userQualityForeignVersion}}",
+            "concurrency_failure": "{{fixture:userQualityOwnVersion}}",
+        }
+        query = (
+            {"compareTo": "{{fixture:userQualityOwnVersion}}"}
+            if scenario == "boundary" else {}
+        )
+        return {"pathParams": {"version": versions[scenario]}, "query": query, "json": None}
+    if operation_id == "getAdminDatasetQualityReport":
+        version = (
+            [] if scenario == "invalid_input"
+            else "{{fixture:adminQualityVersion}}"
+        )
+        if scenario == "boundary":
+            query = {"compareTo": "{{fixture:adminQualityVersion}}"}
+        elif scenario == "business_assertion":
+            query = {"compareTo": "{{fixture:adminQualityCompareVersion}}"}
+        else:
+            query = {}
+        return {
+            "pathParams": {"dataset_version": version},
+            "query": query,
+            "json": None,
+        }
+    return None
+
+
 def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
+    exact = _scenario_request_override(entry, scenario)
+    if exact is not None:
+        return exact
     override = _operation_request_override(entry, "normal")
     request = override if override is not None else _request_template(document, entry)
     if scenario in {"normal", "business_assertion", "concurrency_failure"}:
@@ -660,12 +706,51 @@ def _risk_domain(path: str) -> str:
     return "repository-read"
 
 
+def _quality_report_assertions(
+    entry: dict,
+    status: int,
+    request: dict | None,
+) -> list[dict]:
+    """质量报告是只读聚合结果：断言报告身份、维度与检查项，以及来源对比。"""
+    if 200 <= status < 300:
+        assertions = [
+            {"kind": "field_equals", "path": "reportId", "value": "dataset-quality-v1"},
+            {"kind": "field_equals", "path": "schemaName", "value": "kamei14-git-v1"},
+            {"kind": "list_min_length", "path": "dimensions", "minimum": 3},
+            {"kind": "list_min_length", "path": "checks", "minimum": 6},
+        ]
+        path_params = (request or {}).get("pathParams") or {}
+        version = next(iter(path_params.values()), None)
+        if isinstance(version, str) and version:
+            assertions.append({
+                "kind": "field_equals", "path": "datasetVersion", "value": version,
+            })
+        compare_to = ((request or {}).get("query") or {}).get("compareTo")
+        if compare_to is not None:
+            assertions.extend([
+                {"kind": "field_equals", "path": "comparison.available", "value": True},
+                {"kind": "field_equals", "path": "comparison.sourceVersion", "value": compare_to},
+            ])
+        return assertions
+    error_codes = {
+        ("getUserDatasetQualityReport", 401): "AUTH_REQUIRED",
+        ("getUserDatasetQualityReport", 403): "DATASET_FORBIDDEN",
+        ("getUserDatasetQualityReport", 404): "NOT_FOUND",
+        ("getAdminDatasetQualityReport", 401): "AUTH_REQUIRED",
+        ("getAdminDatasetQualityReport", 404): "NOT_FOUND",
+        ("getAdminDatasetQualityReport", 422): "INPUT_INVALID",
+    }
+    code = error_codes.get((entry["operationId"], status))
+    return [{"kind": "error_code", "value": code}] if code else []
+
+
 def _assertions_for(
     document: dict,
     entry: dict,
     scenario: str,
     status: int,
     statuses: list[int],
+    request: dict | None = None,
 ) -> list[dict]:
     operation = entry["operation"]
     assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
@@ -678,6 +763,7 @@ def _assertions_for(
         if (
             scenario in {"business_assertion", "concurrency_failure"}
             and "{" in entry["path"]
+            and 200 <= status < 300
             and entry["operationId"] not in {
                 "countRepositoryPullRequests",
                 "exportUserPredictionBatch",
@@ -685,6 +771,8 @@ def _assertions_for(
             }
         ):
             assertions.append({"kind": "business_identity", "source": "request"})
+    if entry["operationId"] in QUALITY_REPORT_OPERATION_IDS:
+        assertions.extend(_quality_report_assertions(entry, status, request))
     if (
         entry["operationId"] == "exportUserPredictionBatch"
         and scenario in {"business_assertion", "concurrency_failure"}
@@ -809,6 +897,30 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 and scenario == "concurrency_failure"
             ):
                 statuses = _response_statuses(operation, [200, 202])
+            if entry["operationId"] == "getUserDatasetQualityReport":
+                # 本人/显式共享版本可读；跨账户版本按权限拒绝；未知版本不存在。
+                quality_statuses = {
+                    "missing_required": [401],
+                    "invalid_input": [404],
+                    "boundary": [200],
+                    "business_assertion": [403],
+                }
+                if scenario in quality_statuses:
+                    statuses = _response_statuses(
+                        operation, quality_statuses[scenario],
+                    )
+            if entry["operationId"] == "getAdminDatasetQualityReport":
+                # 管理认证、未知版本、compareTo 自比对与同规范来源对比。
+                quality_statuses = {
+                    "missing_required": [401],
+                    "invalid_input": [404],
+                    "boundary": [422],
+                    "business_assertion": [200],
+                }
+                if scenario in quality_statuses:
+                    statuses = _response_statuses(
+                        operation, quality_statuses[scenario],
+                    )
             status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"
             cases.append({
@@ -823,7 +935,9 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 "normalHasInput": normal_has_input,
                 "request": request,
                 "expected": {"status": status, "statuses": statuses},
-                "assertions": _assertions_for(document, entry, scenario, status, statuses),
+                "assertions": _assertions_for(
+                    document, entry, scenario, status, statuses, request,
+                ),
                 "parallelCalls": 2 if scenario == "concurrency_failure" else 1,
                 "faultInjection": scenario == "concurrency_failure",
                 "implementationStatus": "ready",

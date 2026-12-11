@@ -1966,6 +1966,37 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/admin/datasets/{dataset_version}/quality-report:
+    get:
+      summary: Dataset Quality Report
+      operationId: dataset_quality_report_api_admin_datasets__dataset_version__quality_report_get
+      parameters:
+      - name: dataset_version
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Dataset Version
+      - name: compareTo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Compareto
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/models/{model_id}/policy:
     patch:
       summary: Model Policy
@@ -3660,6 +3691,37 @@ paths:
         schema:
           type: string
           title: Version
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/user/datasets/{version}/quality-report:
+    get:
+      summary: User Dataset Quality
+      operationId: user_dataset_quality_api_v1_user_datasets__version__quality_report_get
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Version
+      - name: compareTo
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Compareto
       responses:
         '200':
           description: Successful Response

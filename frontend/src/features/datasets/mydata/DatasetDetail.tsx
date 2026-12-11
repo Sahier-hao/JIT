@@ -15,7 +15,9 @@ import { labelMaturityItems } from '@/lib/datasetMaturity'
 import { BenchmarkFieldsDialog } from '@/features/datasets/components/BenchmarkFieldsDialog'
 import { KAMEI_2013_SCHEMA } from '@/features/datasets/components/datasetImportFormats'
 import { DatasetRowsTable } from '@/features/datasets/mydata/DatasetRowsTable'
+import { DatasetQualityPanel } from '@/features/datasets/mydata/DatasetQualityPanel'
 import { SzzFlowPanel } from '@/features/datasets/mydata/SzzFlowPanel'
+import type { CurationRule } from '@/features/datasets/curationContract'
 import {
   EXCLUSION_LABELS, asRow, bytesText, commitText, numeric, numberText,
   datasetTitle, ratioText, usageLabel,
@@ -55,6 +57,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
     onPredict: () => void
     onExport: () => void
     onCuration: () => void
+    onCleanWithRecipe: (rules: CurationRule[]) => void
     onDelete: () => void
     onRebuild: (repositoryUrl: string, branch: string) => void
   }
@@ -230,6 +233,9 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         </MetaBlock>
       </div>
     </section>
+
+    <DatasetQualityPanel version={dataset.version} sourceVersion={curationSource || null}
+      onClean={actions.onCleanWithRecipe}/>
 
     <SzzFlowPanel version={dataset.version}/>
 

@@ -99,6 +99,21 @@ export function CurationRuleEditor({ rule, dataset, onChange }: {
       </FieldShell>
     </div>
   }
+  if (rule.id === 'min-value' || rule.id === 'max-value') {
+    return <div className="grid gap-3 sm:max-w-[24rem] sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <FieldShell label="特征">
+        <Select value={rule.field ?? ''} onValueChange={field => onChange({ ...rule, field })}>
+          <SelectTrigger aria-label="数值边界特征"><SelectValue/></SelectTrigger>
+          <SelectContent>{dataset.featureFields.map(field => <SelectItem key={field} value={field}>{field}</SelectItem>)}</SelectContent>
+        </Select>
+      </FieldShell>
+      <FieldShell label={rule.id === 'min-value' ? '下限' : '上限'}>
+        <Input aria-label={rule.id === 'min-value' ? '数值下限' : '数值上限'} type="number"
+          value={rule.value ?? ''}
+          onChange={event => onChange({ ...rule, value: event.target.value === '' ? undefined : Number(event.target.value) })}/>
+      </FieldShell>
+    </div>
+  }
   return <div className="grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
     <FieldShell label="特征">
       <Select value={rule.field ?? ''} onValueChange={field => onChange({ ...rule, field })}>

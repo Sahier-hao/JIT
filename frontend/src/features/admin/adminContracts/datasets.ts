@@ -1,5 +1,6 @@
 import { apiRequest } from '@/lib/apiClient'
 import { record, recordList, text, textList, textOrNull } from '@/lib/apiContract'
+import { parseQualityReport, type QualityReport } from '@/features/datasets/qualityContract'
 import { type Row, ADMIN_READ_TIMEOUT_MS } from './common'
 
 export interface AdminDatasetVersion {
@@ -66,6 +67,16 @@ export async function setAdminDatasetSharing(version: string, shared: boolean): 
     body: { shared },
   }))
   return { version: text(value.version), shared: value.shared === true }
+}
+
+export async function fetchAdminDatasetQuality(version: string, compareTo?: string, signal?: AbortSignal): Promise<QualityReport> {
+  const query = compareTo ? `?compareTo=${encodeURIComponent(compareTo)}` : ''
+  return parseQualityReport(await apiRequest({
+    path: `/api/admin/datasets/${encodeURIComponent(version)}/quality-report${query}`,
+    method: 'GET',
+    signal,
+    timeoutMs: ADMIN_READ_TIMEOUT_MS,
+  }))
 }
 
 export interface PrunableDatasetVersion {

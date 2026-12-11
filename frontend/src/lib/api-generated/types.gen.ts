@@ -3684,6 +3684,77 @@ export type UserPredictionEvaluation = {
     limitations: Array<string>;
 };
 
+export type DatasetQualityReport = {
+    reportId: 'dataset-quality-v1';
+    datasetVersion: string;
+    manifestSha256: string;
+    generatedAt: string;
+    schemaName: string;
+    source: {
+        kind: 'publisher' | 'repository' | 'curated' | 'import' | 'registered';
+        schemaName: string;
+        rawRows: number;
+        includedRows: number;
+        evaluatedRows: number;
+        parseErrors?: number;
+        evidenceSource?: string | null;
+        curationSourceVersion?: string | null;
+        [key: string]: unknown;
+    };
+    dimensions: Array<{
+        id: 'completeness' | 'consistency' | 'accuracy';
+        title: string;
+        status: 'pass' | 'attention' | 'problem' | 'not_recorded';
+        summary: {
+            [key: string]: number;
+        };
+        checks: Array<DatasetQualityCheck>;
+        [key: string]: unknown;
+    }>;
+    checks: Array<DatasetQualityCheck>;
+    limitations: Array<string>;
+    comparison?: {
+        available: boolean;
+        sourceVersion: string | null;
+        sourceManifestSha256: string | null;
+        reason: string | null;
+        checks: Array<{
+            [key: string]: unknown;
+        }>;
+        dimensions: Array<{
+            [key: string]: unknown;
+        }>;
+        [key: string]: unknown;
+    } | null;
+};
+
+export type DatasetQualityCheck = {
+    id: string;
+    dimension: 'completeness' | 'consistency' | 'accuracy';
+    title: string;
+    description: string;
+    hits: number | null;
+    total: number | null;
+    ratio: number | null;
+    status: 'pass' | 'attention' | 'problem' | 'not_recorded';
+    thresholds: {
+        passAt: number;
+        attentionAt: number;
+    } | null;
+    examples: Array<{
+        commitId: string;
+        detail: string;
+    }>;
+    references: Array<{
+        [key: string]: unknown;
+    }>;
+    cleaningRules: Array<{
+        [key: string]: unknown;
+    }> | null;
+    note: string | null;
+    [key: string]: unknown;
+};
+
 export type DatasetSzzFlow = {
     schema: 'dataset-szz-flow-v1';
     version: string;
@@ -5477,6 +5548,50 @@ export type PreviewDatasetSplitResponses = {
 };
 
 export type PreviewDatasetSplitResponse = PreviewDatasetSplitResponses[keyof PreviewDatasetSplitResponses];
+
+export type GetAdminDatasetQualityReportData = {
+    body?: never;
+    path: {
+        dataset_version: string;
+    };
+    query?: {
+        /**
+         * 对比的数据集版本；与当前版本字段规范不同时返回不可比原因。
+         */
+        compareTo?: string | null;
+    };
+    url: '/api/admin/datasets/{dataset_version}/quality-report';
+};
+
+export type GetAdminDatasetQualityReportErrors = {
+    /**
+     * 需要管理员会话。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetAdminDatasetQualityReportError = GetAdminDatasetQualityReportErrors[keyof GetAdminDatasetQualityReportErrors];
+
+export type GetAdminDatasetQualityReportResponses = {
+    /**
+     * 质量报告、检查项、未记录原因与可选来源对比。
+     */
+    200: DatasetQualityReport;
+};
+
+export type GetAdminDatasetQualityReportResponse = GetAdminDatasetQualityReportResponses[keyof GetAdminDatasetQualityReportResponses];
 
 export type ImportDatasetData = {
     body: DatasetImportForm;
@@ -8652,6 +8767,54 @@ export type GetUserDatasetSzzFlowResponses = {
 };
 
 export type GetUserDatasetSzzFlowResponse = GetUserDatasetSzzFlowResponses[keyof GetUserDatasetSzzFlowResponses];
+
+export type GetUserDatasetQualityReportData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: {
+        /**
+         * 对比的数据集版本；必须对当前账户可见。
+         */
+        compareTo?: string | null;
+    };
+    url: '/api/v1/user/datasets/{version}/quality-report';
+};
+
+export type GetUserDatasetQualityReportErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 数据版本属于其他用户。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserDatasetQualityReportError = GetUserDatasetQualityReportErrors[keyof GetUserDatasetQualityReportErrors];
+
+export type GetUserDatasetQualityReportResponses = {
+    /**
+     * 质量报告、检查项、未记录原因与可选来源对比。
+     */
+    200: DatasetQualityReport;
+};
+
+export type GetUserDatasetQualityReportResponse = GetUserDatasetQualityReportResponses[keyof GetUserDatasetQualityReportResponses];
 
 export type ListUserPredictionBatchesData = {
     body?: never;

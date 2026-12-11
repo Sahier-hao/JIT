@@ -56,6 +56,22 @@
 - **本项目参考**：用后续修复提交和 `git blame` 回溯引入提交的行级标签思路；`szz-full-v1` 优先 issue/PR 关联，关键词兜底，并保存修复提交、引入提交、路径和行号区间。
 - **当前边界**：这是本项目实现，不是论文算法的逐项复现；重命名、跨文件传播和部分改写仍可能漏标；缺少 token 或离线时退化为关键词识别并记录。
 
+### Shepperd et al. (2013) {#shepperd-2013}
+
+**Data Quality: Some Comments on the NASA Software Defect Datasets.** Martin J. Shepperd, Qinbao Song, Zhongbin Sun, Carolyn Mair. *IEEE Transactions on Software Engineering* 39(9):1208–1215, 2013. [DOI 10.1109/TSE.2013.11](https://doi.org/10.1109/TSE.2013.11)
+
+- **本项目参考**：数据质量报告的完整性、一致性与数值校验口径；报告把逐字段缺失、重复提交、标签冲突、时间越界和数值违规分别计数，并保留示例提交与阈值。
+- **当前边界**：本项目没有复现论文对 NASA 数据集的比较，也不据此给出数据集“可用/不可用”的结论；报告只列事实与风险状态，不推断真实错标率。
+
+### Herbold et al. (2022) {#herbold-2022}
+
+**Problems with SZZ and features: An empirical study of the state of practice of defect prediction data collection.** Steffen Herbold, Alexander Trautsch, Fabian Trautsch, Benjamin Ledel. *Empirical Software Engineering* 27(2):42, 2022. [DOI 10.1007/s10664-021-10092-4](https://doi.org/10.1007/s10664-021-10092-4)
+
+**A fine-grained data set and analysis of tangling in bug fixing commits.** Steffen Herbold, Alexander Trautsch, Benjamin Ledel. *Empirical Software Engineering* 27(6):125, 2022. [DOI 10.1007/s10664-021-10083-5](https://doi.org/10.1007/s10664-021-10083-5)
+
+- **本项目参考**：数据质量报告把修复识别来源（issue 关联与仅关键词）、单修复回溯出多个引入提交、超大引入提交（`la+ld` 的 P99 或固定阈值）列为标签可信度风险；这些信号来自已保存的 SZZ 证据与采集统计。
+- **当前边界**：本项目没有复现论文的人工验证或纠缠分类器；风险比例不等于真实错标率，也不改写现有二元标签、模型输入或历史结果。
+
 ### Catolino et al. (2019) {#catolino-2019}
 
 **Not all bugs are the same: Understanding, characterizing, and classifying bug types.** Gemma Catolino, Fabio Palomba, Damian A. Tamburri, Alexander Serebrenik. *Journal of Systems and Software* 152:165–181, 2019. [DOI 10.1016/j.jss.2019.03.002](https://doi.org/10.1016/j.jss.2019.03.002)
@@ -117,5 +133,5 @@
 
 - 论文列出只说明思想来源，不说明本项目已复现或已登记模型。
 - 作者复现状态、数据版本和当前阻塞见[多语言能力与证据](#/docs/multilanguage-capabilities?section=method-capabilities)；七语言固定输入和指标见[七语言当前证据](#/docs/multilanguage-capabilities?section=language-evidence)。
-- 标签状态和观察期见[缺陷标签与评估指标](#/docs/labels-and-metrics?section=label-states)；模型可用性和选择规则见[从数据到训练、预测与评估](#/docs/data-training-evaluation?section=models)。
+- 标签状态和观察期见[缺陷标签与评估指标](#/docs/labels-and-metrics?section=label-states)；数据质量检查与清洗路径见[数据质量评价](#/docs/data-quality?section=status)；模型可用性和选择规则见[从数据到训练、预测与评估](#/docs/data-training-evaluation?section=models)。
 - 产品中可选模型只来自已登记、已启用、兼容且 ready 的模型；论文方法本身不会自动进入选择器。

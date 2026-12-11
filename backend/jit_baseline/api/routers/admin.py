@@ -15,7 +15,7 @@ from ...catalog_input import read_object
 from ...core.api_errors import RequestError
 from ...core.config import BACKEND
 from ...errors import BaselineError
-from ...ml import curation
+from ...ml import curation, dataset_quality
 from ...ml.split_preview import dataset_split_preview, request_ratios
 from ...storage import store
 from ..schemas.common import SharingResponse, SharingUpdate
@@ -136,5 +136,10 @@ def install_admin_routes(app, *, storage, registry_root, dataset_root, dataset_m
             registry_root, dataset_version, preset, maturityPolicy,
             ratios=request_ratios(train, validation, test),
         )
+
+    @router.get('/datasets/{dataset_version}/quality-report')
+    def dataset_quality_report(dataset_version: str, compareTo: str | None = None):
+        return dataset_quality.report_for_version(
+            dataset_version, root=registry_root, compare_to=compareTo)
 
     app.include_router(router)

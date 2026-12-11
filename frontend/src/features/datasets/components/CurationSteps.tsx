@@ -16,6 +16,8 @@ const OPERATION_ICONS: Record<CurationOperationId, typeof SlidersHorizontal> = {
   'keep-date': CalendarDays,
   'drop-missing': CopyX,
   'drop-duplicates': CopyX,
+  'min-value': ArrowDown,
+  'max-value': ArrowUp,
 }
 
 function IconButton({ label, disabled, onClick, className, children }: {

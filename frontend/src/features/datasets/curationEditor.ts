@@ -5,9 +5,11 @@ import {
   type UserCurationPreview, type UserDataset,
 } from '@/features/account/userClient'
 import type { CurationRule } from '@/features/datasets/curationContract'
+import { decodeCurationRecipe, type CurationRecipe } from '@/features/datasets/qualityContract'
 
 export type CurationOperationId =
   | 'quantile-range' | 'keep-range' | 'keep-date' | 'drop-missing' | 'drop-duplicates'
+  | 'min-value' | 'max-value'
 
 export type CurationRuleInput = CurationRule & { id: CurationOperationId }
 
@@ -31,9 +33,13 @@ export const CURATION_OPERATIONS: { id: CurationOperationId; label: string; summ
 ]
 
 const OPERATION_LABELS = Object.fromEntries(CURATION_OPERATIONS.map(item => [item.id, item.label]))
+const EXTRA_OPERATION_LABELS: Record<string, string> = {
+  'min-value': '数值下限',
+  'max-value': '数值上限',
+}
 
 export function operationLabel(id: CurationOperationId): string {
-  return OPERATION_LABELS[id] ?? id
+  return OPERATION_LABELS[id] ?? EXTRA_OPERATION_LABELS[id] ?? id
 }
 
 export function fieldDefault(dataset: UserDataset | null, fallback?: string): string {
@@ -70,7 +76,10 @@ export function isRuleValid(rule: CurationRuleInput): boolean {
       && Number.isFinite(rule.lower) && Number.isFinite(rule.upper)
       && rule.lower >= 0 && rule.lower < rule.upper && rule.upper <= 1
   }
-  return rule.min != null || rule.max != null
+  if (rule.id === 'min-value' || rule.id === 'max-value') {
+    return Boolean(rule.field) && rule.value != null && Number.isFinite(rule.value)
+  }
+  return Boolean(rule.field) && (rule.min != null || rule.max != null)
 }
 
 export function recipeRule(rule: CurationRuleInput): CurationRule {
@@ -84,6 +93,9 @@ export function recipeRule(rule: CurationRuleInput): CurationRule {
   if (rule.id === 'quantile-range') return {
     id: rule.id, field: rule.field ?? '', lower: rule.lower ?? 0.05, upper: rule.upper ?? 0.95,
   }
+  if (rule.id === 'min-value' || rule.id === 'max-value') return {
+    id: rule.id, field: rule.field ?? '', value: rule.value ?? 0,
+  }
   return {
     id: rule.id,
     field: rule.field ?? '',
@@ -94,6 +106,59 @@ export function recipeRule(rule: CurationRuleInput): CurationRule {
 
 export function recipeOf(steps: CurationStepDraft[]): { version: number; rules: CurationRule[] } {
   return { version: 2, rules: steps.map(step => recipeRule(step.rule)) }
+}
+
+function dateText(value: unknown): string | undefined {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(value) ? value : undefined
+}
+
+function prefilledRule(dataset: UserDataset, rule: CurationRule): CurationRuleInput | null {
+  const fields = new Set(dataset.featureFields)
+  const field = typeof rule.field === 'string' && fields.has(rule.field) ? rule.field : ''
+  const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
+  if (rule.id === 'drop-duplicates') return { id: 'drop-duplicates' }
+  if (rule.id === 'drop-missing') {
+    const selected = (rule.fields ?? []).filter(name => fields.has(name))
+    return selected.length ? { id: 'drop-missing', fields: selected } : null
+  }
+  if (rule.id === 'keep-date') {
+    const start = dateText(rule.start)
+    const end = dateText(rule.end)
+    if (!start && !end) return null
+    if (start && end && start > end) return null
+    return { id: 'keep-date', ...(start ? { start } : {}), ...(end ? { end } : {}) }
+  }
+  if (!field) return null
+  if (rule.id === 'quantile-range') {
+    if (!finite(rule.lower) || !finite(rule.upper)) return null
+    if (!(rule.lower >= 0 && rule.lower < rule.upper && rule.upper <= 1)) return null
+    return { id: 'quantile-range', field, lower: rule.lower, upper: rule.upper }
+  }
+  if (rule.id === 'min-value' || rule.id === 'max-value') {
+    if (!finite(rule.value)) return null
+    return { id: rule.id, field, value: rule.value }
+  }
+  if (rule.id === 'keep-range') {
+    const min = finite(rule.min) ? rule.min : undefined
+    const max = finite(rule.max) ? rule.max : undefined
+    if (min == null && max == null) return null
+    if (min != null && max != null && min > max) return null
+    return { id: 'keep-range', field, ...(min != null ? { min } : {}), ...(max != null ? { max } : {}) }
+  }
+  return null
+}
+
+/** 把质量报告配方转换为当前数据版本可执行的步骤；非法或越界规则被丢弃。 */
+export function prefilledSteps(dataset: UserDataset | null, recipe: CurationRecipe | null): CurationStepDraft[] {
+  if (!dataset || !recipe) return []
+  const steps: CurationStepDraft[] = []
+  for (const rule of recipe.rules) {
+    const normalized = prefilledRule(dataset, rule)
+    if (normalized && isRuleValid(normalized)) {
+      steps.push({ key: `prefill-${steps.length}-${normalized.id}`, rule: normalized })
+    }
+  }
+  return steps
 }
 
 /** 一句话说明这条规则在看什么，用于步骤标题与结果回读。 */
@@ -108,6 +173,8 @@ export function ruleSummary(rule: CurationRuleInput): string {
     if (rule.lower == null || rule.upper == null) return rule.field ?? ''
     return `${rule.field ?? ''} ${Math.round(rule.lower * 100)}%–${Math.round(rule.upper * 100)}%`
   }
+  if (rule.id === 'min-value') return `${rule.field ?? ''} ≥ ${rule.value ?? ''}`
+  if (rule.id === 'max-value') return `${rule.field ?? ''} ≤ ${rule.value ?? ''}`
   const parts = [
     rule.min == null ? null : `≥ ${rule.min}`,
     rule.max == null ? null : `≤ ${rule.max}`,
@@ -115,9 +182,10 @@ export function ruleSummary(rule: CurationRuleInput): string {
   return `${rule.field ?? ''} ${parts.join(' ')}`.trim()
 }
 
-export function useCurationEditor({ datasets, initialVersion, onLoginRequired }: {
+export function useCurationEditor({ datasets, initialVersion, initialRecipe, onLoginRequired }: {
   datasets: UserDataset[]
   initialVersion?: string
+  initialRecipe?: string
   onLoginRequired: () => void
 }) {
   const [version, setVersion] = useState(initialVersion ?? datasets[0]?.version ?? '')
@@ -128,10 +196,23 @@ export function useCurationEditor({ datasets, initialVersion, onLoginRequired }:
   const [outcome, setOutcome] = useState<CurationOutcome | null>(null)
   const [busy, setBusy] = useState<'preview' | 'derive' | ''>('')
   const [error, setError] = useState('')
+  const [prefilledCount, setPrefilledCount] = useState(0)
   const sequence = useRef(0)
+  const initialRecipeValue = useRef<CurationRecipe | null>(decodeCurationRecipe(initialRecipe))
+  const recipeApplied = useRef(false)
 
   useEffect(() => {
-    setSteps(initialSteps(dataset))
+    if (!dataset) return
+    const applyRecipe = !recipeApplied.current
+      && (!initialVersion || dataset.version === initialVersion)
+    const seeded = applyRecipe ? prefilledSteps(dataset, initialRecipeValue.current) : []
+    setSteps(seeded.length ? seeded : initialSteps(dataset))
+    if (applyRecipe) {
+      recipeApplied.current = true
+      setPrefilledCount(seeded.length)
+    } else {
+      setPrefilledCount(0)
+    }
     setPreview(null)
     setPreviewRecipe('')
     setError('')
@@ -174,6 +255,7 @@ export function useCurationEditor({ datasets, initialVersion, onLoginRequired }:
     setPreview(null)
     setPreviewRecipe('')
     setError('')
+    setPrefilledCount(0)
   }
 
   function openVersion(next: string) {
@@ -214,6 +296,7 @@ export function useCurationEditor({ datasets, initialVersion, onLoginRequired }:
 
   return {
     version: dataset?.version ?? version, dataset, steps, preview, stale, busy, error, outcome, recipe,
+    prefilledCount,
     ready, canPreview: Boolean(dataset) && ready && !busy,
     canDerive: Boolean(dataset) && preview !== null && !stale && !busy,
     setVersion: openVersion,

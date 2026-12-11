@@ -20,6 +20,7 @@ const CANONICAL: Route[] = [
   { name: 'my-data', view: 'builds', buildProjectId: 'repo-a', taskId: 'build-1' },
   { name: 'admin', view: 'evaluation' },
   { name: 'my-data', datasetVersion: 'shared data+1' },
+  { name: 'my-data-clean', version: 'data-1', recipe: 'abc_-123' },
   { name: 'my-training', historyDatasetVersion: 'shared data+1' },
   { name: 'my-training', experimentId: 'experiment-1', historyDatasetVersion: 'shared data+1' },
   { name: 'my-training', datasetVersion: 'data-1' },

@@ -1,7 +1,7 @@
 {
   "format": "integration-test-human-review-v1",
-  "reviewer": "徐卓航",
-  "reviewedAt": "2026-12-11",
+  "reviewer": "徐卓航（原 133 个操作），荀浩（新增 2 个操作）",
+  "reviewedAt": "2026-12-12",
   "status": "completed",
   "finalConclusion": "accepted",
   "coreAssertionsReviewed": true,
@@ -28341,6 +28341,627 @@
           "notes": null
         }
       }
+    },
+    {
+      "operationId": "getAdminDatasetQualityReport",
+      "method": "GET",
+      "path": "/api/admin/datasets/{dataset_version}/quality-report",
+      "scenarios": {
+        "normal": {
+          "caseId": "getAdminDatasetQualityReport-normal",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "checks",
+                "datasetVersion",
+                "dimensions",
+                "generatedAt",
+                "limitations",
+                "manifestSha256",
+                "reportId",
+                "schemaName",
+                "source"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "reportId",
+              "value": "dataset-quality-v1"
+            },
+            {
+              "kind": "field_equals",
+              "path": "schemaName",
+              "value": "kamei14-git-v1"
+            },
+            {
+              "kind": "list_min_length",
+              "path": "dimensions",
+              "minimum": 3
+            },
+            {
+              "kind": "list_min_length",
+              "path": "checks",
+              "minimum": 6
+            },
+            {
+              "kind": "field_equals",
+              "path": "datasetVersion",
+              "value": "{{fixture:adminQualityVersion}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "missing_required": {
+          "caseId": "getAdminDatasetQualityReport-missing_required",
+          "expected": {
+            "status": 401,
+            "statuses": [
+              401
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 401,
+              "statuses": [
+                401
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "AUTH_REQUIRED"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "invalid_input": {
+          "caseId": "getAdminDatasetQualityReport-invalid_input",
+          "expected": {
+            "status": 404,
+            "statuses": [
+              404
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 404,
+              "statuses": [
+                404
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "NOT_FOUND"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "boundary": {
+          "caseId": "getAdminDatasetQualityReport-boundary",
+          "expected": {
+            "status": 422,
+            "statuses": [
+              422
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 422,
+              "statuses": [
+                422
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "INPUT_INVALID"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "business_assertion": {
+          "caseId": "getAdminDatasetQualityReport-business_assertion",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "checks",
+                "datasetVersion",
+                "dimensions",
+                "generatedAt",
+                "limitations",
+                "manifestSha256",
+                "reportId",
+                "schemaName",
+                "source"
+              ]
+            },
+            {
+              "kind": "business_identity",
+              "source": "request"
+            },
+            {
+              "kind": "field_equals",
+              "path": "reportId",
+              "value": "dataset-quality-v1"
+            },
+            {
+              "kind": "field_equals",
+              "path": "schemaName",
+              "value": "kamei14-git-v1"
+            },
+            {
+              "kind": "list_min_length",
+              "path": "dimensions",
+              "minimum": 3
+            },
+            {
+              "kind": "list_min_length",
+              "path": "checks",
+              "minimum": 6
+            },
+            {
+              "kind": "field_equals",
+              "path": "datasetVersion",
+              "value": "{{fixture:adminQualityVersion}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "comparison.available",
+              "value": true
+            },
+            {
+              "kind": "field_equals",
+              "path": "comparison.sourceVersion",
+              "value": "{{fixture:adminQualityCompareVersion}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "concurrency_failure": {
+          "caseId": "getAdminDatasetQualityReport-concurrency_failure",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "checks",
+                "datasetVersion",
+                "dimensions",
+                "generatedAt",
+                "limitations",
+                "manifestSha256",
+                "reportId",
+                "schemaName",
+                "source"
+              ]
+            },
+            {
+              "kind": "business_identity",
+              "source": "request"
+            },
+            {
+              "kind": "field_equals",
+              "path": "reportId",
+              "value": "dataset-quality-v1"
+            },
+            {
+              "kind": "field_equals",
+              "path": "schemaName",
+              "value": "kamei14-git-v1"
+            },
+            {
+              "kind": "list_min_length",
+              "path": "dimensions",
+              "minimum": 3
+            },
+            {
+              "kind": "list_min_length",
+              "path": "checks",
+              "minimum": 6
+            },
+            {
+              "kind": "field_equals",
+              "path": "datasetVersion",
+              "value": "{{fixture:adminQualityVersion}}"
+            },
+            {
+              "kind": "parallel_requests",
+              "minimum": 2
+            },
+            {
+              "kind": "no_side_effect",
+              "forReadOnly": true
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        }
+      },
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-12"
+    },
+    {
+      "operationId": "getUserDatasetQualityReport",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/quality-report",
+      "scenarios": {
+        "normal": {
+          "caseId": "getUserDatasetQualityReport-normal",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "checks",
+                "datasetVersion",
+                "dimensions",
+                "generatedAt",
+                "limitations",
+                "manifestSha256",
+                "reportId",
+                "schemaName",
+                "source"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "reportId",
+              "value": "dataset-quality-v1"
+            },
+            {
+              "kind": "field_equals",
+              "path": "schemaName",
+              "value": "kamei14-git-v1"
+            },
+            {
+              "kind": "list_min_length",
+              "path": "dimensions",
+              "minimum": 3
+            },
+            {
+              "kind": "list_min_length",
+              "path": "checks",
+              "minimum": 6
+            },
+            {
+              "kind": "field_equals",
+              "path": "datasetVersion",
+              "value": "{{fixture:userQualityOwnVersion}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "missing_required": {
+          "caseId": "getUserDatasetQualityReport-missing_required",
+          "expected": {
+            "status": 401,
+            "statuses": [
+              401
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 401,
+              "statuses": [
+                401
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "AUTH_REQUIRED"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "invalid_input": {
+          "caseId": "getUserDatasetQualityReport-invalid_input",
+          "expected": {
+            "status": 404,
+            "statuses": [
+              404
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 404,
+              "statuses": [
+                404
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "NOT_FOUND"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "boundary": {
+          "caseId": "getUserDatasetQualityReport-boundary",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "checks",
+                "datasetVersion",
+                "dimensions",
+                "generatedAt",
+                "limitations",
+                "manifestSha256",
+                "reportId",
+                "schemaName",
+                "source"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "reportId",
+              "value": "dataset-quality-v1"
+            },
+            {
+              "kind": "field_equals",
+              "path": "schemaName",
+              "value": "kamei14-git-v1"
+            },
+            {
+              "kind": "list_min_length",
+              "path": "dimensions",
+              "minimum": 3
+            },
+            {
+              "kind": "list_min_length",
+              "path": "checks",
+              "minimum": 6
+            },
+            {
+              "kind": "field_equals",
+              "path": "datasetVersion",
+              "value": "{{fixture:userQualitySharedVersion}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "comparison.available",
+              "value": true
+            },
+            {
+              "kind": "field_equals",
+              "path": "comparison.sourceVersion",
+              "value": "{{fixture:userQualityOwnVersion}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "business_assertion": {
+          "caseId": "getUserDatasetQualityReport-business_assertion",
+          "expected": {
+            "status": 403,
+            "statuses": [
+              403
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 403,
+              "statuses": [
+                403
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "DATASET_FORBIDDEN"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "concurrency_failure": {
+          "caseId": "getUserDatasetQualityReport-concurrency_failure",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "checks",
+                "datasetVersion",
+                "dimensions",
+                "generatedAt",
+                "limitations",
+                "manifestSha256",
+                "reportId",
+                "schemaName",
+                "source"
+              ]
+            },
+            {
+              "kind": "business_identity",
+              "source": "request"
+            },
+            {
+              "kind": "field_equals",
+              "path": "reportId",
+              "value": "dataset-quality-v1"
+            },
+            {
+              "kind": "field_equals",
+              "path": "schemaName",
+              "value": "kamei14-git-v1"
+            },
+            {
+              "kind": "list_min_length",
+              "path": "dimensions",
+              "minimum": 3
+            },
+            {
+              "kind": "list_min_length",
+              "path": "checks",
+              "minimum": 6
+            },
+            {
+              "kind": "field_equals",
+              "path": "datasetVersion",
+              "value": "{{fixture:userQualityOwnVersion}}"
+            },
+            {
+              "kind": "parallel_requests",
+              "minimum": 2
+            },
+            {
+              "kind": "no_side_effect",
+              "forReadOnly": true
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        }
+      },
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-12"
+    }
+  ],
+  "reviewHistory": [
+    {
+      "reviewer": "徐卓航",
+      "reviewedAt": "2026-12-11",
+      "operationCount": 133
+    },
+    {
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-12",
+      "operationIds": [
+        "getAdminDatasetQualityReport",
+        "getUserDatasetQualityReport"
+      ]
     }
   ]
 }

@@ -95,7 +95,7 @@ function Workspace() {
     initialDatasetVersion={route.datasetVersion} initialTab={route.view === 'builds' ? 'builds' : undefined} initialTaskId={route.view !== 'imports' ? route.taskId : undefined}
     importHistory={route.view === 'imports'} importTaskId={route.view === 'imports' ? route.taskId : undefined} buildProjectId={route.buildProjectId}/>
   else if (route.name === 'my-training') content = <MyTrainingPage key={`${account}:${route.experimentId ?? 'list'}:${route.datasetVersion ?? ''}:${route.method ?? ''}:${route.schema ?? ''}`} account={account} experimentId={route.experimentId} initialDatasetVersion={route.datasetVersion} initialMethod={route.method} initialSchema={route.schema} historyDatasetVersion={route.historyDatasetVersion} navigate={navigate} onLoginRequired={requestLogin}/>
-  else if (route.name === 'my-data-clean') content = <CurationPage version={route.version} navigate={navigate} onLoginRequired={requestLogin}/>
+  else if (route.name === 'my-data-clean') content = <CurationPage key={`${route.version ?? ''}:${route.recipe ?? ''}`} version={route.version} recipe={route.recipe} navigate={navigate} onLoginRequired={requestLogin}/>
   else if (route.name === 'algorithms') content = <AlgorithmLibraryPage method={route.method} navigate={navigate} onLoginRequired={requestLogin}/>
   else if (route.name === 'ide-plugin') content = <VSCodePluginPage/>
   else if (route.name === 'my-models') content = <MyModelsPage navigate={navigate} onLoginRequired={requestLogin}/>
