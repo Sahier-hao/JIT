@@ -422,9 +422,7 @@ class SyncStorage:
                  analysis_branch=None, feature_schema_version=None, feature_source_json=None,
                  split_policy_json=None, model_evidence=None):
         """原子发布结果，只有分支分析能推进项目当前结果。"""
-        scored_risks = [row['risk'] for row in rows if row.get('risk') is not None]
-        counts, now = distribution_of(scored_risks), utc_now()
-        counts["unknown"] += sum(1 for row in rows if row.get('risk') is None)
+        counts, now = distribution_of(row.get('risk') for row in rows), utc_now()
         with self.storage.connection(write=True) as db:
             source = db.execute('SELECT * FROM repository_sync WHERE id=?', (sync_id,)).fetchone()
             check_control(source)
@@ -577,15 +575,22 @@ class SyncStorage:
             total = db.execute("SELECT COUNT(*) FROM repository").fetchone()[0]
         return [_repository_view(row) for row in rows], total
 
+    def commit_distribution(self, sync_id):
+        """汇总作业的已评分与未评分提交。"""
+        with self.storage.connection() as db:
+            rows = db.execute(
+                "SELECT risk FROM repository_commit WHERE sync_id=? UNION ALL "
+                "SELECT NULL AS risk FROM repository_commit_unscored WHERE sync_id=?",
+                (sync_id, sync_id),
+            )
+            return distribution_of(row["risk"] for row in rows)
+
     def repository_refresh(self, repository_id, sync_id):
         """把一次成功作业的提交汇总成仓库当前视图（D1 的 `view_sync_id` 指向它）。"""
-        with self.storage.connection() as db:
-            rows = db.execute("SELECT commit_id, risk, epoch FROM repository_commit WHERE sync_id=?",
-                              (sync_id,)).fetchall()
-        counts = distribution_of([row["risk"] for row in rows])
+        counts = self.commit_distribution(sync_id)
         head = (self.get(sync_id) or {}).get('headCommit')
         self.repository_update(repository_id, view_sync_id=sync_id, head_commit=head,
-                               commit_count=len(rows), high_count=counts["high"],
+                               commit_count=sum(counts.values()), high_count=counts["high"],
                                medium_count=counts["medium"], low_count=counts["low"],
                                unknown_count=counts["unknown"],
                                distribution_rule=DISTRIBUTION_RULE)
@@ -640,8 +645,10 @@ class SyncStorage:
                 marks = ", ".join("?" for _ in sync_ids)
                 commits = db.execute(f"DELETE FROM repository_commit WHERE sync_id IN ({marks})",
                                      sync_ids).rowcount
-                db.execute(f"DELETE FROM repository_commit_unscored WHERE sync_id IN ({marks})",
-                           sync_ids)
+                commits += db.execute(
+                    f"DELETE FROM repository_commit_unscored WHERE sync_id IN ({marks})",
+                    sync_ids,
+                ).rowcount
             syncs = db.execute("DELETE FROM repository_sync WHERE repository_id=?",
                                (repository_id,)).rowcount
             batch_ids = [row[0] for row in db.execute(
@@ -657,7 +664,9 @@ class SyncStorage:
         with self.storage.connection(write=True) as db:
             commits = db.execute("DELETE FROM repository_commit WHERE sync_id=?",
                                  (sync_id,)).rowcount
-            db.execute("DELETE FROM repository_commit_unscored WHERE sync_id=?", (sync_id,))
+            commits += db.execute(
+                "DELETE FROM repository_commit_unscored WHERE sync_id=?", (sync_id,),
+            ).rowcount
             db.execute("DELETE FROM repository_sync WHERE id=?", (sync_id,))
         return commits
 
@@ -1126,7 +1135,10 @@ class SyncService:
         labels = self._lineage(item)[1]
         observation = self._label_observation(item.get("datasetVersion")) if rows else {}
         for row in rows:
-            row["partition"] = partition_for(scope, row["commitId"], row.get("epoch"), labels)
+            row["partition"] = partition_for(
+                scope, row["commitId"], row.get("epoch"), labels,
+                unscored=row.get("scoreStatus") == "unscored",
+            )
             row["labelStatus"] = _commit_label_status(row, observation)
         return {"syncId": sync_id, "status": item["status"], "total": total, "limit": limit,
                 "offset": offset, "search": text or None, "start": start, "end": end,
@@ -1139,7 +1151,10 @@ class SyncService:
             raise BaselineError("NOT_FOUND", "该同步作业里没有这个提交")
         scope = self.analysis_scope(sync_id)
         labels = self._lineage(item)[1]
-        record["partition"] = partition_for(scope, record["commitId"], record.get("epoch"), labels)
+        record["partition"] = partition_for(
+            scope, record["commitId"], record.get("epoch"), labels,
+            unscored=record.get("scoreStatus") == "unscored",
+        )
         self._add_commit_evidence(record, item.get("datasetVersion"))
         return record
 
@@ -1280,16 +1295,9 @@ class SyncService:
         if source is None:
             return dict(repo, viewSyncId=None, headCommit=None, commitCount=0,
                         distribution=distribution_of([]), distributionRule=None)
-        with self.sync.storage.connection() as db:
-            risks = [row[0] for row in db.execute('SELECT risk FROM repository_commit WHERE sync_id=?',
-                                                  (source['syncId'],))]
-            unscored = db.execute(
-                'SELECT COUNT(*) FROM repository_commit_unscored WHERE sync_id=?',
-                (source['syncId'],)).fetchone()[0]
-        distribution = distribution_of(risks)
-        distribution['unknown'] += unscored
+        distribution = self.sync.commit_distribution(source['syncId'])
         return dict(repo, viewSyncId=source['syncId'], headCommit=source.get('headCommit'),
-                    commitCount=len(risks) + unscored, distribution=distribution,
+                    commitCount=sum(distribution.values()), distribution=distribution,
                     distributionRule=DISTRIBUTION_RULE)
 
     def project_projection(self, repo, can_view):
@@ -1369,7 +1377,10 @@ class SyncService:
         scope = (repo.get('viewContext') or {}).get('scope')
         return dict(record, repositoryId=repo['repositoryId'], viewSyncId=repo['viewSyncId'],
                     originalCommitUrl=original_commit_url(repo['url'], record['commitId']),
-                    partition=partition_for(scope, record['commitId'], record.get('epoch'), labels),
+                    partition=partition_for(
+                        scope, record['commitId'], record.get('epoch'), labels,
+                        unscored=record.get('scoreStatus') == 'unscored',
+                    ),
                     explanationStatus='not-supported', explanationReason='仓库分析未提供逐条模型归因')
 
     def repository_commit(self, repository_id, commit_id, *, view_sync_id=None, can_view=None):
@@ -1567,12 +1578,13 @@ class SyncService:
                        label=0, labelNote='not-observed', subject=commit['subject'],
                        authorName=commit['author'])
             if score is None:
-                row['scoreReason'] = '缺少代码文本'
+                row['scoreReason'] = commit.get('scoreReason') or '缺少代码文本'
             rows.append(row)
             evidence = dict(commitId=commit['id'], risk=score)
             if score is None:
-                evidence.update(scoreStatus='unscored', scoreReason='缺少代码文本')
+                evidence.update(scoreStatus='unscored', scoreReason=row['scoreReason'])
             output.append(evidence)
+        unscored_reasons = {row['scoreReason'] for row in rows if row['risk'] is None}
         evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
                     'baseSha': source['baseSha'], 'headSha': source['headSha'],
                     'syncId': sync_id,
@@ -1587,7 +1599,7 @@ class SyncService:
                     'truncation': dict(manifest.get('truncation') or {}),
                     'commits': output,
                     'unscoredCount': len(commits) - len(available),
-                    'unscoredReason': '缺少代码文本' if len(available) < len(commits) else None}
+                    'unscoredReason': '、'.join(sorted(unscored_reasons)) or None}
         self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
                            dataset_version=None, run_id=payload['runId'], model_id=model_id,
                            feature_schema_version=SEMANTIC_PR_SCHEMA,
@@ -1684,6 +1696,8 @@ class SyncService:
         records = collected['rawRecords']
         if not records:
             raise BaselineError('DATASET_INVALID', '采集结果没有可分析的提交')
+        source = collected['collection']['repository']
+        self.sync.update(sync_id, head_commit=source['head'])
         self._step(sync_id, 'registering', started)
         manifest_path, version, _trainable, _admission = self._persist(sync_id, item, collected)
         self._step(sync_id, 'scoring', started)
@@ -1740,8 +1754,8 @@ class SyncService:
         self.sync.update(sync_id, model_strategy=GENERIC, run_id=payload.get('runId'),
                          model_id=model_id, dataset_version=version)
         self.sync.complete(sync_id, item.get('repositoryId'), rows,
-                           head_commit=collected['collection']['repository']['head'],
-                           analysis_branch=collected['collection']['repository'].get('resolvedBranch'),
+                           head_commit=source['head'],
+                           analysis_branch=source.get('resolvedBranch'),
                            dataset_version=version, run_id=payload.get('runId'),
                            model_id=model_id, feature_schema_version=SEMANTIC_PR_SCHEMA,
                            feature_source_json=audit)

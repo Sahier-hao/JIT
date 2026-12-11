@@ -210,11 +210,11 @@ def stability_batch(predict_batch, features, baseline, names, rounds=3):
 
 
 def semantic_block_contributions(predict, experts, semantic, expert_baseline,
-                                 semantic_baseline, names, top_k=TOP_K):
+                                 semantic_baseline, names):
     """专家字段遮挡 + 语义块整体替换训练均值；返回与遮挡法同形的贡献项。
 
     `predict(experts, semantic)` 返回单个风险。语义项先算，专家项在语义块为均值时
-    逐项遮挡；各项贡献之和等于完整输入相对「专家均值 + 语义均值」的风险差。
+    逐项遮挡。另计算完整输入相对「专家均值 + 语义均值」的分数差。
     """
     expert_values = [float(value) for value in experts]
     semantic_values = [float(value) for value in semantic]
@@ -245,13 +245,9 @@ def semantic_block_contributions(predict, experts, semantic, expert_baseline,
                       'delta': round(delta, 6),
                       'direction': 'increases' if delta > 0 else 'decreases',
                       'kind': 'expert'})
-    semantic_items = [item for item in items if item.get('kind') == 'semantic-block']
-    expert_items = sorted((item for item in items if item.get('kind') != 'semantic-block'),
-                          key=lambda item: abs(item['delta']), reverse=True)
-    items = [*semantic_items, *expert_items[:max(0, top_k - len(semantic_items))]]
     items.sort(key=lambda item: abs(item['delta']), reverse=True)
     return {
-        'items': items[:top_k],
+        'items': items,
         'currentOutput': round(full, 6),
         'baselineOutput': round(base, 6),
         'contributionTotal': round(full - base, 6),

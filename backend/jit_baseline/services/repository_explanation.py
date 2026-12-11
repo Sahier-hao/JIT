@@ -291,7 +291,7 @@ class RepositoryExplanationService:
                     contributionTotal=explained['contributionTotal'],
                     currentOutput=explained['currentOutput'],
                     baselineOutput=explained['baselineOutput'],
-                    approximation='expert-occlusion-with-semantic-block',
+                    approximation={'kind': 'expert-occlusion-with-semantic-block'},
                     featureSchemaVersion=manifest['featureSchema'],
                     modelSha256=payload.get('sha256'),
                     baselineSource='training-partition-mean',

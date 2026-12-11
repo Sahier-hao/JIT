@@ -269,3 +269,163 @@ def test_only_semantic_trial_models_are_accepted_for_branch_analysis():
             "commitLimit": 100, "strategy": "generic-model", "modelId": "pr-only-model",
         })
     assert error.value.code == "INPUT_SCHEMA_MISMATCH"
+
+
+def test_semantic_explanation_is_saved_with_public_contract(tmp_path, monkeypatch):
+    import json
+
+    from jit_baseline.ml.catalog import SEMANTIC_PR_SCHEMA
+    from jit_baseline.research import semantic_package, semantic_training
+    from jit_baseline.services.repository_explanation import RepositoryExplanationService
+
+    storage = CatalogStorage(tmp_path / "catalog.sqlite3")
+    storage.initialize()
+    with storage.connection(write=True) as db:
+        db.execute("INSERT INTO repository_sync(id,repository_url,branch,requested_strategy,"
+                   "status,stage,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?)",
+                   ("s1", "https://github.com/x/y", "main", "generic-model", "completed",
+                    "completed", "2026-01-01", "2026-01-01"))
+    names = tuple(resolve("kamei14-git-v2").in_model_names())
+    values = {name: 2.0 for name in names}
+    SyncStorage(storage).write_commits("s1", [
+        {"id": "c1", "epoch": 1, "risk": 0.8, "addedLines": 1, "deletedLines": 0,
+         "files": 1, "features": values, "label": 0},
+    ])
+    baseline = {"expert": {name: 1.0 for name in names}, "semantic": [0.0]}
+    (tmp_path / semantic_package.BASELINE).write_text(json.dumps(baseline), encoding="utf-8")
+    manifest = {"expertSchema": "kamei14-git-v2", "featureSchema": "kamei14-semantic-codebert-v1"}
+    catalog = types.SimpleNamespace(
+        identity=lambda _: {"featureSchemaVersion": SEMANTIC_PR_SCHEMA},
+        load_pr_trial=lambda _: (None, {"sha256": "test"}, None, None, manifest),
+        model_directory=lambda _: tmp_path,
+    )
+    sync = types.SimpleNamespace(
+        sync=types.SimpleNamespace(storage=storage),
+        get=lambda _: {"modelId": "semantic", "runId": "run-1", "datasetVersion": "v1"},
+        repository_commit=lambda *args, **kwargs: {"risk": 0.8, "features": values},
+    )
+    explanation = RepositoryExplanationService(sync, catalog)
+    monkeypatch.setattr(explanation, "_semantic_text",
+                        lambda _: {"subject": "变更", "diff": "@@ -1 +1 @@\n-old\n+new"})
+    monkeypatch.setattr(semantic_training, "encoder_directory", lambda: tmp_path)
+    monkeypatch.setattr(semantic_package, "verify_local_encoder", lambda *_: object())
+    monkeypatch.setattr(semantic_package, "embed_texts", lambda *_: [[1.0]])
+
+    def predict_many(_pipeline, rows, _names):
+        return [(sum(row["features"]) + 4 * row["semantic"][0]) / 40 for row in rows]
+
+    monkeypatch.setattr(semantic_package, "predict_many", predict_many)
+    response = explanation._generate_semantic("repo", "c1", "s1", None)
+    assert response["explanationStatus"] == "supported"
+    assert response["approximation"] == {"kind": "expert-occlusion-with-semantic-block"}
+    assert len(response["explanation"]) == 15
+    assert sum(item.get("kind") == "semantic-block" for item in response["explanation"]) == 1
+    saved = explanation.get("repo", "c1", "s1")
+    assert saved["approximation"] == response["approximation"]
+    assert saved["explanation"] == response["explanation"]
+
+
+def test_semantic_explanation_distinguishes_local_effects_from_baseline_difference():
+    names = tuple(f"f{index}" for index in range(8))
+    experts, semantic_vector = [2.0] * len(names), [1.0]
+    baselines = {name: 1.0 for name in names}
+
+    def predict(features, vector):
+        return (sum(features) + sum(vector)) ** 2 / 500.0
+
+    result = attribution.semantic_block_contributions(
+        predict, experts, semantic_vector, baselines, [0.0], names,
+    )
+    assert {item["feature"] for item in result["items"]} == {*names, "code-semantic"}
+    assert result["contributionTotal"] == round(predict(experts, [1.0]) - predict([1.0] * 8, [0.0]), 6)
+    assert sum(item["delta"] for item in result["items"]) != result["contributionTotal"]
+
+
+def test_real_git_rename_encodes_the_same_text_as_training(tmp_path):
+    from test_end_to_end import _commit, _make_repo
+
+    from jit_baseline import collect
+
+    repo = _make_repo(tmp_path / "repo")
+    before = repo / "Old.java"
+    content = "class Demo {\n" + "".join(f"    int value{i} = {i};\n" for i in range(14)) + "}\n"
+    _commit(repo, "加入源文件", {"Old.java": content}, "2024-01-01T00:00:00+00:00")
+    before.rename(repo / "New.java")
+    revision = _commit(repo, "重命名源文件", {}, "2024-01-02T00:00:00+00:00")
+    row, = read_semantic_commits(repo, {
+        "headSha": revision, "commitsComplete": True, "commits": [{"sha": revision}],
+    })
+    entry, = collect.text_entries(repo, revision, [{"id": revision, "subject": "重命名源文件"}])
+    assert row["textAvailable"]
+    assert row["text"] == f"{entry['subject']}\n{entry['diff']}"
+    assert "diff --git a/Old.java b/Old.java" in entry["diff"]
+    assert "diff --git a/New.java b/New.java" in entry["diff"]
+
+
+@pytest.mark.parametrize("entrypoint", ["pr", "branch"])
+def test_all_unscored_analysis_finishes_with_encoder_unavailable(monkeypatch, entrypoint):
+    from contextlib import nullcontext
+
+    from jit_baseline.research import semantic_training
+    from jit_baseline.services.sync import SyncService
+
+    name = "codebert-semantic-user-v1"
+    model = {"modelId": "semantic1", "method": name, "name": "语义模型",
+             "sha256": "a" * 64, "releaseState": "trial", "runId": "run-1"}
+    package = {"format": name, "expertSchema": "kamei14-git-v2"}
+    features = dict(la=1, ld=0, nf=1)
+    calls = []
+    updates = []
+
+    def complete(sync_id, repository_id, rows, **evidence):
+        calls.append((sync_id, repository_id, rows, evidence))
+
+    def no_encoder():
+        pytest.fail("全部提交缺文本时不应加载编码器")
+
+    monkeypatch.setattr(semantic_training, "encoder_directory", no_encoder)
+    monkeypatch.setattr("jit_baseline.services.pr_git_input.fixed_repository",
+                        lambda *_: nullcontext(Path("fixed")))
+    monkeypatch.setattr("jit_baseline.services.pr_git_input.read_semantic_commits",
+                        lambda *_: [{"id": "c1", "epoch": 1, "features": features,
+                                     "files": [], "subject": "更新资源", "author": "fixture",
+                                     "textAvailable": False}])
+    storage = types.SimpleNamespace(complete=complete, update=lambda *_, **change: updates.append(change))
+    catalog = types.SimpleNamespace(load_pr_trial=lambda _: (None, model, "sha", None, package),
+                                    identity=lambda _: {"lifecycleState": "trial"})
+    branch_source = {"rawRecords": [{"id": "c1", "epoch": 1, "metrics": features, "label": 0}],
+                     "collection": {"repository": {"head": "b" * 40}}}
+    service = types.SimpleNamespace(
+        sync=storage, catalog=catalog, _step=lambda *_, **__: None,
+        collect=lambda *_, **__: branch_source, allow_local=False,
+        _persist=lambda *_: (None, "dataset1", [], {}),
+    )
+    item = {"syncId": "sync1", "resolvedModelId": model["modelId"], "repositoryId": "repo1",
+            "repositoryUrl": "https://github.com/apache/commons-cli.git", "branch": "master",
+            "since": "2024-01-01", "until": "2024-01-02", "commitLimit": 10}
+    if entrypoint == "pr":
+        source = {"snapshotId": "pinned", "baseSha": "a" * 40, "headSha": "b" * 40}
+        SyncService._run_pr_semantic(service, item, 0, source)
+    else:
+        SyncService._run_semantic_branch(service, item, 0)
+        assert any(change.get("head_commit") == "b" * 40 for change in updates)
+    _, _, rows, evidence = calls[0]
+    assert len(rows) == 1 and rows[0]["risk"] is None
+    assert rows[0]["scoreReason"] == "缺少代码文本"
+    if entrypoint == "pr":
+        assert evidence["model_evidence"]["unscoredCount"] == 1
+
+
+def test_pr_merges_remain_visible_but_are_not_encoded(monkeypatch):
+    module = "jit_baseline.services.pr_git_input"
+    monkeypatch.setattr(f"{module}.read_pr_features",
+                        lambda *_, **__: [{"id": "a" * 40, "subject": "合并分支",
+                                           "parents": ["b" * 40, "c" * 40]}])
+
+    def no_patch(*_args):
+        pytest.fail("合并提交不参与语义评分")
+
+    monkeypatch.setattr(f"{module}._bounded_commit_text", no_patch)
+    row, = read_semantic_commits(Path("."), {})
+    assert row["textAvailable"] is False
+    assert row["scoreReason"] == "合并提交未进入语义评分范围"

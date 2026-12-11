@@ -333,6 +333,10 @@ def read_semantic_commits(repo, snapshot):
     rows = read_pr_features(repo, snapshot, schema=collect.SCHEMA_NAME)
     for row in rows:
         subject = row.get("subject") or ""
+        if len(row.get("parents") or ()) > 1:
+            yield dict(row, subject=subject, text="", textAvailable=False,
+                       truncated=False, skippedFiles=[], scoreReason="合并提交未进入语义评分范围")
+            continue
         diff, truncated, skipped = _bounded_commit_text(repo, row)
         text = f"{subject}\n{diff}"
         yield dict(row, subject=subject, text=text, textAvailable=bool(diff.strip()),
