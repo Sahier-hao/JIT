@@ -22,6 +22,7 @@ import {
 } from '@/features/datasets/datasetBuildClient'
 import { BuildTaskList, DatasetRowList } from '@/features/datasets/mydata/DatasetLists'
 import { DatasetDetail } from '@/features/datasets/mydata/DatasetDetail'
+import { encodeCurationRecipe } from '@/features/datasets/qualityContract'
 import {
   BUILD_ACTIVE, DEFAULT_PRESET, matchesQuery, type DatasetTab,
 } from '@/features/datasets/mydata/format'
@@ -345,6 +346,11 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
           onPredict: () => navigate({ name: 'my-predictions', datasetVersion: current.version }),
           onExport: () => exportDataset(current.version),
           onCuration: () => navigate({ name: 'my-data-clean', version: current?.version }),
+          onCleanWithRecipe: rules => navigate({
+            name: 'my-data-clean',
+            version: current.version,
+            recipe: encodeCurationRecipe({ version: 2, rules }),
+          }),
           onDelete: () => setConfirmDelete(true),
           onRebuild: (repositoryUrl, branch) => { setBuildSeed({ repositoryUrl, branch }); setBuildOpen(true) },
         }}/> : initialDatasetVersion && datasets ? <EmptyState title="这个数据版本当前不可用" description={<code className="font-mono text-xs">{initialDatasetVersion}</code>}>

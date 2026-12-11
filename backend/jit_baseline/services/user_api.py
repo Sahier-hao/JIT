@@ -16,16 +16,17 @@ from .. import curation, datasets, store
 from ..catalog_input import read_object
 from ..config import BACKEND, USER_DATASET_LIMIT
 from ..data import BaselineError, sha256
+from ..ml import dataset_quality
 from ..schemas import KAMEI_2013_SCHEMA, resolve
 from ..split_preview import dataset_split_preview, request_ratios
 from ..store import dataset_references
 from ..users import current_user
+from . import szz_flow
 from .dataset_import_jobs import DatasetImportJobs, import_csv, upload_name
 from .pr_review import github_request, github_token
 from .published_dataset_imports import MAX_UPLOAD_BYTES, import_projects
-from .user_predictions import UserPredictionService
 from .review_works import ReviewWorkService
-from . import szz_flow
+from .user_predictions import UserPredictionService
 
 MAX_EXPORT_BYTES = 64 * 1024 * 1024
 # 明细表分页上限与缓存上限：只缓存中小体量 CSV，超大文件按请求流式读取。
@@ -491,6 +492,16 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         registry = _registry(root)
         manifest, owners = _visible(storage, version, username, registry)
         return _view(storage, manifest, version, owners, username)
+
+    @app.get('/api/v1/user/datasets/{version}/quality-report')
+    def user_dataset_quality(version: str, request: Request, compareTo: str | None = None):
+        username = _user(request)
+        registry = _registry(root)
+        for requested_version in (version,) if compareTo is None else (version, compareTo):
+            _, owners = _visible(storage, requested_version, username, registry)
+            if not owners and not storage.dataset_shared(requested_version):
+                raise BaselineError('DATASET_FORBIDDEN', '该数据版本未开放共享')
+        return dataset_quality.report_for_version(version, root=root, compare_to=compareTo)
 
     @app.get('/api/v1/user/datasets/{version}/rows')
     def user_dataset_rows(version: str, request: Request, offset: int = 0, limit: int = 50):

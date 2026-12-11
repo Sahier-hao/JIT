@@ -8,11 +8,11 @@ import json
 import os
 import shutil
 import subprocess
+from datetime import datetime, timezone
 
 import pytest
 
-from jit_baseline import datasets
-from jit_baseline import errors
+from jit_baseline import datasets, errors
 from jit_baseline.collect import cohort, collect, collect_repository
 from jit_baseline.data import parse_source
 
@@ -77,10 +77,24 @@ def test_collect_computes_declared_metrics(tmp_path):
     assert modified["nuc"] == 1 and modified["ndev"] == 1 and modified["exp"] == 1
 
 
+def test_collect_records_earliest_root_commit(tmp_path):
+    repo = _make_repo(tmp_path / "repo")
+    first = _commit(repo, "add module", {"pkg/a.py": LINES}, "2024-01-01T00:00:00+00:00")
+    _commit(repo, "add helper", {"pkg/b.py": "helper\n"}, "2024-01-02T00:00:00+00:00")
+
+    collected = collect(repo, since="2024-01-01", until="2024-01-05")
+    repository = collected["collection"]["repository"]
+
+    assert repository["firstCommitSha"] == first
+    assert repository["firstCommitEpoch"] == int(
+        datetime(2024, 1, 1, tzinfo=timezone.utc).timestamp())
+    assert repository["firstCommitTime"] == "2024-01-01T00:00:00Z"
+
+
 def test_collect_v3_uses_decay_rexp_without_changing_v2(tmp_path):
     repo = _make_repo(tmp_path / "repo")
-    first = _commit(repo, "add module", {"pkg/a.py": "value = 1\n"},
-                    "2024-01-01T00:00:00+00:00")
+    _commit(repo, "add module", {"pkg/a.py": "value = 1\n"},
+            "2024-01-01T00:00:00+00:00")
     second = _commit(repo, "fix: adjust", {"pkg/a.py": "value = 2\n"},
                      "2025-01-01T00:00:00+00:00")
 

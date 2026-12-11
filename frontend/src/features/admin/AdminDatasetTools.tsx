@@ -13,10 +13,10 @@ import { CurationPreviewPanel } from '@/features/datasets/components/CurationPre
 import { DatasetFact } from '@/features/datasets/DatasetPresentation'
 import { asRow, numberText } from '@/features/datasets/mydata/format'
 
-const DEFAULT_RECIPE = JSON.stringify({
+const DEFAULT_RECIPE_VALUE = {
   version: 2,
   rules: [{ id: 'quantile-range', field: 'la', lower: 0.05, upper: 0.95 }],
-}, null, 2)
+}
 
 function DatasetToolDialog({ title, description, busy, onClose, children }: {
   title: string
@@ -41,13 +41,14 @@ function showFailure(failure: unknown, fallback: string, expired: () => void, se
   else setError(failure instanceof Error ? failure.message : fallback)
 }
 
-export function AdminDatasetCurationDialog({ version, onClose, onDerived, expired }: {
+export function AdminDatasetCurationDialog({ version, initialRecipe, onClose, onDerived, expired }: {
   version: string
+  initialRecipe?: unknown
   onClose: () => void
   onDerived: (id: string) => void
   expired: () => void
 }) {
-  const [recipe, setRecipe] = useState(DEFAULT_RECIPE)
+  const [recipe, setRecipe] = useState(() => JSON.stringify(initialRecipe ?? DEFAULT_RECIPE_VALUE, null, 2))
   const [preview, setPreview] = useState<CurationPreview | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
