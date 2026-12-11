@@ -1,4 +1,4 @@
-import { render, screen } from '@/lib/test-utils'
+import { render, screen, within } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PRModelClues } from '@/features/reviews/components/PRModelClues'
@@ -16,9 +16,12 @@ it('keeps legacy HEAD scores readable while disclosing their binding limits', as
   const user = userEvent.setup()
   render(<Clues snapshotId="v1"/>)
   expect(await screen.findByText(/最高 0\.700/)).toBeVisible()
-  const help = screen.getByRole('link', { name: /怎么看代码线索/ })
+  await user.click(screen.getByRole('button', { name: /怎么看代码线索/ }))
+  const helpDialog = await screen.findByRole('dialog', { name: '怎么看代码线索' })
+  const help = within(helpDialog).getByRole('link', { name: /代码线索先看哪一层/ })
   expect(help).toHaveAttribute('href', '#/docs/reading-results?section=code-clues')
   expect(help).toHaveAttribute('target', '_blank')
+  await user.keyboard('{Escape}')
   expect(screen.queryByRole('button', { name: '打开分析' })).not.toBeInTheDocument()
   await user.click(screen.getByText('旧版 HEAD 绑定'))
   expect(screen.getByText(/不能据此认定具有新版任务的独占基准版本/)).toBeVisible()

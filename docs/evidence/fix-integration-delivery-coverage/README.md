@@ -34,14 +34,12 @@ python backend/scripts/integration_delivery.py report --results integration_test
 | `validate-cases --require-ready` | `passed: true`，0 问题（`validate-after.txt`） |
 | `validate-provenance` | `passed: true`，0 问题（`validate-provenance.txt`） |
 | `run-cases` 全量 | 798 通过、0 失败（`run-cases-summary.json`、`case-results.jsonl`） |
-| `report` | `machineChecksPassed: true`、`machineProblems: 0`、`humanReviewComplete: false`、`humanReviewProblems: 11`（`report.json`） |
+| `report` | `passed: true`、`machineChecksPassed: true`、`machineProblems: 0`、`humanReviewComplete: true`、`humanReviewProblems: 0`（[report.json](report.json)） |
 | `pytest tests/test_integration_delivery.py` | 7 passed（`pytest.txt`） |
 
 ## 人工复核状态
 
-11 个新增操作尚未由真人复核签署：`uploadModelEvaluationReport`、`getModelLifecycle`、`updateModelLifecycle`、`getProjectCheckPublication`、`configureProjectCheckPublication`、`getUserDatasetSzzFlow`、`listUserReminderReads`、`markUserReminderReads`、`listUserReviewWorks`、`saveUserReviewWork`、`importUserReviewWorks`。
-
-按 ITD-07，报告保持 `humanReviewComplete=false`、`passed=false`；本变更不修改、不覆盖 `review-template.json` 中既有 122 个操作的签署记录，也不代替审核人签署。
+人工复核已由徐卓航于 2026-12-11 完成：133 个操作的六场景全部给出 `accepted` 结论并确认核心业务断言已复核。`review-template.json` 中既有的 122 个操作签署内容保持不变，11 个新增操作按本次复核补齐。
 
 ## 文件
 
@@ -50,5 +48,7 @@ python backend/scripts/integration_delivery.py report --results integration_test
 - `validate-provenance.txt`：来源清单校验通过
 - `case-results.jsonl`：798 个案例的实际执行结果
 - `run-cases-summary.json`：通过/失败汇总
-- `report.json`：交付报告（机器检查 0 问题，人工复核待签 11 项）
+- `report.json`：交付报告（机器检查 0 问题，人工复核已完成）
+- `report.md`：交付报告的可读版本
+- `junit.xml`：案例结果的 JUnit 表示
 - `pytest.txt`：集成交付单元测试输出

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@/lib/test-utils'
+import { render, screen, waitFor, within } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { AlgorithmLibraryPage } from '@/features/training/pages/AlgorithmLibraryPage'
@@ -106,16 +106,19 @@ function method([id, name, category, kind]: typeof DEFINITIONS[number], index: n
 
 it('browses visual algorithm structures and method details', async () => {
   const fetch = mockBackend()
+  const user = userEvent.setup()
   render(<AlgorithmLibraryPage onLoginRequired={vi.fn()}/>)
 
   expect(await screen.findByRole('heading', { name: '算法库', level: 1 })).toBeVisible()
   expect(await screen.findByText('9 个方法')).toBeVisible()
-  expect(screen.getByRole('link', { name: '论文与来源' }))
+  await user.click(screen.getByRole('button', { name: '论文与来源' }))
+  const refsDialog = await screen.findByRole('dialog', { name: '论文与来源' })
+  expect(within(refsDialog).getByRole('link', { name: /提交级方法论文与来源/ }))
     .toHaveAttribute('href', '#/docs/references?section=commit-level-methods')
+  await user.keyboard('{Escape}')
   expect(screen.getByRole('img', { name: /逻辑回归 · L2 算法结构图/ })).toBeVisible()
   expect(screen.getByText('正则强度倒数 C')).toBeVisible()
 
-  const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: /决策树 · CART/ }))
   expect(screen.getByRole('img', { name: /决策树 · CART 算法结构图/ })).toBeVisible()
 

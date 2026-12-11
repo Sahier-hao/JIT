@@ -7,5 +7,5 @@
 - [x] 5. 在隔离环境执行全部 798 个案例，确认 798 通过、0 失败。
 - [x] 6. 运行 `validate-cases --require-ready`、`validate-provenance`、交付报告与集成交付单元测试。
 - [x] 7. 同步 `integration_test/` 脚本副本并更新 README 操作与案例计数。
-- [ ] 8. 由真人复核 11 个新增操作的六场景与核心断言，签署 `review-template.json`；机器检查不代替签署。
-- [ ] 9. 归档本 Change 并同步 `integration-test-delivery` 主规格。
+- [x] 8. 由真人复核 11 个新增操作的六场景与核心断言，签署 `review-template.json`（徐卓航，2026-12-11）。
+- [x] 9. 归档本 Change 并同步 `integration-test-delivery` 主规格。
