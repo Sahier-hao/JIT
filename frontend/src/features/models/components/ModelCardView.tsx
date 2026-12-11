@@ -175,6 +175,32 @@ function ResearchPartition({ label, metrics, available, reason }: {
   </article>
 }
 
+const SCHEME_LABELS: Record<string, string> = {
+  'expert-only': '仅专家',
+  'semantic-only': '仅语义',
+  fused: '语义 + 专家',
+}
+
+function SchemeView({ schemes }: { schemes: Record<string, unknown> }) {
+  const rows = ['expert-only', 'semantic-only', 'fused']
+    .filter(key => schemes[key] && typeof schemes[key] === 'object')
+  if (!rows.length) return null
+  return <div className="overflow-x-auto rounded-sm border border-border-soft">
+    <Table className="w-full border-collapse text-xs [&_th]:border-b [&_th]:border-border-soft [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground-3 [&_td]:border-b [&_td]:border-border-soft [&_td]:px-2 [&_td]:py-1.5 [&_td]:tabular-nums">
+      <TableHeader><TableRow><TableHead>方案</TableHead><TableHead>AP</TableHead><TableHead>ROC-AUC</TableHead><TableHead>Popt</TableHead><TableHead>Recall@20%LOC</TableHead></TableRow></TableHeader>
+      <TableBody>{rows.map(key => {
+        const value = record(schemes[key])
+        return <TableRow key={key}><TableHead>{SCHEME_LABELS[key]}</TableHead>
+          <TableCell>{metricOrDash(record(value.metrics), 'averagePrecision')}</TableCell>
+          <TableCell>{metricOrDash(record(value.metrics), 'rocAuc')}</TableCell>
+          <TableCell>{metricOrDash(record(value.metrics), 'popt')}</TableCell>
+          <TableCell>{metricOrDash(record(value.metrics), 'recall20Loc', 'percent')}</TableCell>
+        </TableRow>
+      })}</TableBody>
+    </Table>
+  </div>
+}
+
 function ResearchView({ research }: { research: ModelCardResearch }) {
   const partitions = research.metricsByPartition
   const scale = research.dataScale ?? {}
@@ -185,7 +211,13 @@ function ResearchView({ research }: { research: ModelCardResearch }) {
       <div><dt>数据版本</dt><dd><code>{research.datasetVersion ?? research.datasetVersionReason ?? '未记录'}</code></dd></div>
       <div><dt>时间切分</dt><dd>{research.split ?? '未记录'}</dd></div>
       <div><dt>样本</dt><dd>训练 {valueText(scale.trainRows, '—')} 条 · 测试 {valueText(scale.testRows, '—')} 条 · 语言 {modelLanguageText(Array.isArray(scale.languages) ? scale.languages.map(item => String(item)) : []) || '未记录'}</dd></div>
+      {research.encoder ? <div><dt>编码器</dt><dd>{valueText(record(research.encoder).model)} · {valueText(record(research.encoder).revision).slice(0, 12)}</dd></div> : null}
+      {research.encoder ? <div><dt>权重哈希</dt><dd className="font-mono text-xs">{valueText(record(research.encoder).weightsSha256).slice(0, 16)}</dd></div> : null}
+      {research.truncation ? <div><dt>截断规则</dt><dd>{valueText(record(research.truncation).rule)} · 每文件 {valueText(record(research.truncation).maxLinesPerFile)} 行 · 每提交 {valueText(record(research.truncation).maxBytesPerCommit)} 字节</dd></div> : null}
+      {research.timing && typeof record(research.timing).encodingSeconds === 'number'
+        ? <div><dt>编码耗时</dt><dd>{valueText(record(research.timing).encodingSeconds)} 秒 · {valueText(record(research.embedding ?? {}).cacheStatus, '未记录缓存')}</dd></div> : null}
     </dl>
+    {research.schemes ? <SchemeView schemes={research.schemes}/> : null}
     {research.reason ? <p className="text-xs text-foreground-3">{research.reason}</p> : null}
     <div className="grid gap-2 sm:grid-cols-3">
       {(['train', 'validation', 'test'] as const).map(name => <ResearchPartition key={name}

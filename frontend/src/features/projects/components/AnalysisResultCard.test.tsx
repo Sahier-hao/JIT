@@ -76,3 +76,18 @@ it('keeps the chart colours distinct for the three bands', async () => {
   const colours = new Set(series.data.map(row => row.itemStyle.color))
   expect(colours.size).toBe(3)
 })
+
+it('keeps an unscored commit explicit instead of showing a zero score', async () => {
+  const scored = commit('a', 0.42, '有分数提交')
+  const unscored = {
+    ...commit('b', 0, '未评分提交'), risk: null, scoreStatus: 'unscored',
+    scoreReason: '缺少代码文本',
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => page([scored, unscored], 2))
+  render(<AnalysisResultCard syncId={SYNC} scope={null} activeView="all"
+    distribution={{ high: 1, medium: 0, low: 0, unknown: 1 }}
+    onOpenCommit={vi.fn()} onOpenAll={vi.fn()} onOpenDataset={vi.fn()}/>)
+
+  expect(await screen.findByText('未评分：缺少代码文本')).toBeVisible()
+  expect(screen.getByRole('list', { name: '分档数量' })).toHaveTextContent('未评分 1 条')
+})

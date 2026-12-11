@@ -161,6 +161,31 @@ function WideDeepDiagram({ visual }: { visual: Visual }) {
   </div>
 }
 
+function SemanticFusionDiagram({ visual }: { visual: Visual }) {
+  return <div className="grid justify-items-center gap-3">
+    <div className="grid w-full max-w-[640px] gap-2 sm:grid-cols-2">
+      <div className="grid gap-2 rounded-md border border-border-soft bg-sunken p-2">
+        <Node>{visual.stages[0] ?? '文本截断'}</Node>
+        <DownArrow/>
+        <Node strong>{visual.stages[1] ?? 'CodeBERT 编码'}</Node>
+        <span className="text-center text-[10px] text-foreground-4">768 维 mean-pooling</span>
+      </div>
+      <div className="grid gap-2 rounded-md border border-border-soft bg-sunken p-2">
+        <Node>{visual.input}</Node>
+        <DownArrow/>
+        <Node strong>{visual.stages[2] ?? '专家字段变换'}</Node>
+        <span className="text-center text-[10px] text-foreground-4">14 项 Git v2 字段</span>
+      </div>
+    </div>
+    <DownArrow/>
+    <Node>{'拼接：专家 14 维 | 语义 768 维'}</Node>
+    <DownArrow/>
+    <Node strong>{visual.stages[3] ?? '分类器'}</Node>
+    <DownArrow/>
+    <Node>{visual.output}</Node>
+  </div>
+}
+
 export function AlgorithmDiagram({ methodName, visual }: { methodName: string; visual: Visual | null }) {
   if (!visual) {
     return <div className="grid min-h-44 place-items-center rounded-lg border border-dashed border-border-soft bg-sunken px-4 text-center text-xs text-foreground-3" role="img" aria-label={`${methodName} 暂无结构图`}>
@@ -177,6 +202,7 @@ export function AlgorithmDiagram({ methodName, visual }: { methodName: string; v
   else if (visual.kind === 'resnet') diagram = <ResNetDiagram visual={visual}/>
   else if (visual.kind === 'transformer') diagram = <TransformerDiagram visual={visual}/>
   else if (visual.kind === 'wide-deep') diagram = <WideDeepDiagram visual={visual}/>
+  else if (visual.kind === 'semantic-fusion') diagram = <SemanticFusionDiagram visual={visual}/>
   else diagram = <Pipeline visual={visual}/>
   return <div className="grid min-w-0 gap-3 rounded-lg border border-border-soft bg-sunken/60 p-4" role="img" aria-label={label}>
     {diagram}

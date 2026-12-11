@@ -715,13 +715,15 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     def _register_research_task(task, username, request):
         from ..author_repro import jitline_package, pr_text_package
+        from ..research import semantic_package
 
         key = task.get('artifactKey')
         if not isinstance(key, str) or not key:
             raise BaselineError('ARTIFACT_UNAVAILABLE', '训练任务没有可登记的模型产物')
         directory = Path(catalog.root) / key
         manifest = next((directory / name for name in (
-            jitline_package.MANIFEST, pr_text_package.MANIFEST) if (directory / name).is_file()), None)
+            jitline_package.MANIFEST, pr_text_package.MANIFEST,
+            semantic_package.MANIFEST) if (directory / name).is_file()), None)
         if manifest is None:
             raise BaselineError('ARTIFACT_UNAVAILABLE', '训练产物缺少模型清单')
         result = catalog.register_user_research(key, sha256(manifest.read_bytes()),

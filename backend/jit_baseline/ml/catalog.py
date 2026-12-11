@@ -36,8 +36,10 @@ JITLINE_SCHEMA = 'jitline-git-java-v1'
 JITLINE_MULTILANGUAGE_SCHEMA = 'jitline-git-multilanguage-v1'
 JITLINE_SCHEMAS = (JITLINE_SCHEMA, JITLINE_MULTILANGUAGE_SCHEMA)
 DEEPJIT_TRIAL_SCHEMAS = ('deepjit-message-java-v1', 'deepjit-message-multilanguage-v1')
+SEMANTIC_PR_SCHEMA = 'codebert-semantic-pr-v1'
 PR_TRIAL_SCHEMAS = (*JITLINE_SCHEMAS, *DEEPJIT_TRIAL_SCHEMAS, 'jitfine-git-java-v1', 'jitfine-git-multilanguage-v1',
-                    'jitsmart-git-java-v1', 'jitsmart-git-multilanguage-v1')
+                    'jitsmart-git-java-v1', 'jitsmart-git-multilanguage-v1', SEMANTIC_PR_SCHEMA)
+SEMANTIC_SERVING_SCHEMAS = (SEMANTIC_PR_SCHEMA,)
 EXPERIMENT_REPORT_NAMES = ('multi-project-report.json',)
 METRIC_KEYS = ('averagePrecision', 'rocAuc', 'recall20Loc', 'popt', 'f1', 'ifa')
 
@@ -46,7 +48,7 @@ def analysis_compatibility(model):
     ready = model['enabled'] and model['state'] == 'ready'
     schema = model['featureSchemaVersion']
     return {
-        'repositoryPredictionSupported': ready and schema in SCORING_SCHEMAS,
+        'repositoryPredictionSupported': ready and schema in (*SCORING_SCHEMAS, *SEMANTIC_SERVING_SCHEMAS),
         'prPredictionSupported': ready and schema in (*SCORING_SCHEMAS, *PR_TRIAL_SCHEMAS),
     }
 
@@ -576,6 +578,7 @@ class ModelCatalog:
     def register_user_research(self, key, manifest_hash, *, owner_user_id):
         """Register a user's own research package; ownership is part of the model identity."""
         from ..author_repro import jitline_package, pr_text_package
+        from ..research import semantic_package
 
         directory = self._nested_directory(key)
         if (directory / jitline_package.MANIFEST).is_file():
@@ -584,14 +587,36 @@ class ModelCatalog:
         if (directory / pr_text_package.MANIFEST).is_file():
             return self.register_pr_trial(key, manifest_hash, owner_user_id=owner_user_id,
                                           channel='training-task')
+        if (directory / semantic_package.MANIFEST).is_file():
+            return self.register_semantic(key, manifest_hash, owner_user_id=owner_user_id,
+                                          channel='training-task')
         raise RequestError('ARTIFACT_INVALID')
+
+    def register_semantic(self, key, manifest_hash, *, owner_user_id=None, channel='local-cli'):
+        """登记用户语义融合包；编码器身份与三方案指标随清单保存。"""
+        from ..research import semantic_package
+
+        directory = self._nested_directory(key)
+        for name in (semantic_package.MANIFEST, *semantic_package.FILES):
+            self._file(directory, name)
+        _, _, manifest, _ = semantic_package.load(directory, manifest_hash)
+        limitations = [
+            '由当前账户在自建文本数据上训练；指标只对该数据与固定时间切分成立。',
+            '使用本机已校验的固定 CodeBERT 编码器；不下载或替换编码器。',
+            '语义解释为 768 维整体块贡献，不是词元级归因；缺少代码文本的提交不评分。',
+        ]
+        return self._register_pr_trial(
+            key, manifest_hash, manifest, 'CodeBERT 语义 + 专家 · 我的训练',
+            semantic_package.WEIGHTS, ['commit-score'], limitations,
+            owner_user_id=owner_user_id, channel=channel)
 
     def _register_pr_trial(self, key, manifest_hash, manifest, name, weight_file, tasks, limitations,
                            *, owner_user_id=None, channel='local-cli'):
         method, input_schema = manifest['format'], manifest['inputSchema']
         owner_key = owner_user_id or 'shared'
         identity_key = f'{method}:{manifest_hash}:{owner_key}'
-        artifact_run = identity({'method': method, 'manifestSha256': manifest_hash})
+        artifact_run = identity({'method': method, 'manifestSha256': manifest_hash,
+                                 **({'owner': owner_user_id} if owner_user_id else {})})
         model_id = str(uuid5(NAMESPACE_URL, identity_key))
         location_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:{key}'))
         run_id = str(uuid5(NAMESPACE_URL, f'{identity_key}:run'))
@@ -599,8 +624,15 @@ class ModelCatalog:
         dataset_kind = 'jitline' if input_schema in JITLINE_SCHEMAS else method
         dataset_version = f"{dataset_kind}:{data['variant']}:{identity(data)}"
         dataset_id = str(uuid5(NAMESPACE_URL, dataset_version))
-        schema = {'version': input_schema, 'jsonPredictionSupported': False,
-                  'input': 'commit-message' if tasks == ['commit-score'] else 'pinned-git-commit'}
+        if input_schema == SEMANTIC_PR_SCHEMA:
+            schema = {'version': input_schema, 'jsonPredictionSupported': False,
+                      'input': 'code-text-and-commit-features',
+                      'encoder': dict(manifest.get('encoder') or {}),
+                      'truncation': dict(manifest.get('truncation') or {}),
+                      'featureSchema': manifest.get('featureSchema')}
+        else:
+            schema = {'version': input_schema, 'jsonPredictionSupported': False,
+                      'input': 'commit-message' if tasks == ['commit-score'] else 'pinned-git-commit'}
         verification_environment = environment()
         payload = {'modelId': model_id, 'runId': run_id, 'datasetVersion': dataset_id,
                    'artifactRunId': artifact_run, 'artifactDatasetVersion': dataset_version,
@@ -657,6 +689,12 @@ class ModelCatalog:
                     self._file(directory, name)
                 bundle = jitline_package.load(directory, manifest_sha256)
                 manifest = bundle[-1]
+            elif schema == SEMANTIC_PR_SCHEMA:
+                from ..research import semantic_package
+
+                for name in (semantic_package.MANIFEST, *semantic_package.FILES):
+                    self._file(directory, name)
+                bundle, _, manifest, _ = semantic_package.load(directory, manifest_sha256)
             else:
                 from ..author_repro import pr_text_package
 

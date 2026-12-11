@@ -27,8 +27,8 @@ export interface ExplanationContext {
 
 export interface FeatureEffect {
   feature: string
-  value: number
-  baseline: number
+  value: number | null
+  baseline: number | null
   delta: number
   direction: 'increases' | 'decreases'
 }
@@ -258,10 +258,16 @@ function parseStability(value: unknown): ExplanationStability {
 function parseFeatureEffect(item: Record<string, unknown>, unit: ExplanationUnit): FeatureEffect {
   const feature = text(item.feature)
   const direction = text(item.direction)
-  const value = finiteNumber(item.value)
-  const baseline = finiteNumber(item.baseline)
+  const value = item.value == null ? null : finiteNumber(item.value)
+  const baseline = item.baseline == null ? null : finiteNumber(item.baseline)
   const delta = finiteNumber(item.delta)
-  if (value < 0 || baseline < 0) contractFailed('解释特征值无效')
+  if (feature === 'code-semantic') {
+    if (value !== null || baseline !== null) contractFailed('语义块整体贡献不应拆分数值')
+  } else if (value === null || baseline === null) {
+    contractFailed('解释特征值缺失')
+  } else if (value < 0 || baseline < 0) {
+    contractFailed('解释特征值无效')
+  }
   if (delta === 0) contractFailed('解释贡献不能为零')
   const expected = delta > 0 ? 'increases' : 'decreases'
   if (direction !== expected) contractFailed('解释方向与贡献符号不一致')

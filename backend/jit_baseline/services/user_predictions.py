@@ -206,9 +206,14 @@ class UserPredictionService:
         self.catalog = catalog
 
     def models(self, username, schema_name=None):
+        from ..ml.catalog import PR_TRIAL_SCHEMAS
+
         result = []
         for model in self.catalog.registered_models(state="ready"):
             if not model.get("enabled"):
+                continue
+            if model.get("featureSchemaVersion") in PR_TRIAL_SCHEMAS:
+                # PR/语义研究模型需要代码文本或固定 patch，不能走数值单条预测。
                 continue
             if not (model.get("shared") or model.get("ownerUserId") == username):
                 continue

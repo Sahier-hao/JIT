@@ -49,6 +49,51 @@ function remainingFitTime(history: TrainingTask['trainingHistory']) {
   return seconds < 60 ? `约 ${seconds} 秒` : `约 ${Math.ceil(seconds / 60)} 分钟`
 }
 
+const SCHEME_LABELS: Record<string, string> = {
+  'expert-only': '仅专家',
+  'semantic-only': '仅语义',
+  fused: '语义 + 专家',
+}
+
+function secondsText(value: unknown) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
+  return value < 60 ? `${value.toFixed(1)} 秒` : `${Math.round(value / 60)} 分钟`
+}
+
+function schemeMetric(metrics: unknown, key: string) {
+  if (!metrics || typeof metrics !== 'object') return '—'
+  const entry = (metrics as Record<string, unknown>)[key]
+  const value = entry && typeof entry === 'object' ? (entry as Record<string, unknown>).value : entry
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(4) : '—'
+}
+
+function SchemeResults({ schemes }: { schemes: Record<string, unknown> }) {
+  const rows = ['expert-only', 'semantic-only', 'fused']
+    .filter(key => schemes[key] && typeof schemes[key] === 'object')
+    .map(key => ({ key, value: schemes[key] as Record<string, unknown> }))
+  if (!rows.length) return null
+  return <section className="grid gap-2 border-t border-border-soft pt-3">
+    <h3 className="text-xs font-medium text-foreground-2">三方案并列（测试分区）</h3>
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-xs [&_th]:border-b [&_th]:border-border-soft [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground-3 [&_td]:border-b [&_td]:border-border-soft [&_td]:px-2 [&_td]:py-1.5 [&_td]:tabular-nums">
+        <thead><tr><th scope="col">方案</th><th scope="col">AP</th><th scope="col">ROC-AUC</th><th scope="col">Popt</th><th scope="col">Recall@20%LOC</th><th scope="col">训练耗时</th></tr></thead>
+        <tbody>{rows.map(({ key, value }) => {
+          const metrics = value.metrics
+          return <tr key={key}>
+            <th scope="row">{SCHEME_LABELS[key] ?? key}</th>
+            <td>{schemeMetric(metrics, 'averagePrecision')}</td>
+            <td>{schemeMetric(metrics, 'rocAuc')}</td>
+            <td>{schemeMetric(metrics, 'popt')}</td>
+            <td>{schemeMetric(metrics, 'recall20Loc')}</td>
+            <td>{secondsText(value.trainingSeconds)}</td>
+          </tr>
+        })}</tbody>
+      </table>
+    </div>
+    <p className="text-xs text-foreground-3">三方案使用同一时间切分与测试成员；结果并列，不自动择优。</p>
+  </section>
+}
+
 export function TrainingExperimentMonitor({ experiment, busy, onAction, onRegister, onEvaluate, onOpenDataset, onOpenAlgorithm }: {
   experiment: TrainingExperiment
   busy: string
@@ -116,6 +161,15 @@ export function TrainingExperimentMonitor({ experiment, busy, onAction, onRegist
           {busy === selected.taskId ? <><LoaderCircle className="motion-safe:animate-spin" aria-hidden="true"/>正在重试…</> : '重试'}
         </Button>
       </section> : null}
+      {selected?.status === 'running' && selected.progress?.phase === 'encoding' && selected.progress.total > 0
+        ? <div className="grid gap-2 border-t border-border-soft pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-foreground-3">
+            <span>编码代码文本 <strong className="ml-1 text-lg font-semibold tabular-nums text-foreground">{selected.progress.done} / {selected.progress.total}</strong></span>
+            <span>已用 {secondsText(selected.progress.elapsedSeconds)}</span>
+          </div>
+          <Progress value={selected.progress.total > 0 ? Math.min(100, selected.progress.done / selected.progress.total * 100) : 0} aria-label="编码进度"/>
+          <p className="text-xs text-foreground-3">{selected.progress.etaSeconds == null ? '正在估计剩余时间' : `预计剩余 ${secondsText(selected.progress.etaSeconds)}`}</p>
+        </div> : null}
       {selected && history && last ? <div className="grid gap-2 border-t border-border-soft pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-foreground-3">
           <span>已完成轮次 <strong className="ml-1 text-lg font-semibold tabular-nums text-foreground">{last.epoch} / {history.epochs}</strong></span>
@@ -125,6 +179,7 @@ export function TrainingExperimentMonitor({ experiment, busy, onAction, onRegist
         <Progress value={history.epochs > 0 ? Math.min(100, last.epoch / history.epochs * 100) : 0} aria-label="训练轮次进度"/>
         {eta ? <p className="text-xs text-foreground-3">预计拟合剩余时间 {eta}</p> : null}
       </div> : null}
+      {selected?.schemes ? <SchemeResults schemes={selected.schemes}/> : null}
       {selected ? hasLoss && history ? <div className="min-w-0 rounded-lg border border-border-soft pt-3">
         <h3 className="px-4 pb-1 text-xs font-medium text-foreground-2">损失曲线</h3>
         <TrainingLossChart history={history} method={method ?? selected.method} height={253} stopped={!active}/>
@@ -173,6 +228,8 @@ export function TrainingExperimentMonitor({ experiment, busy, onAction, onRegist
           {onOpenDataset ? <Button variant="link" size="sm" className="mt-1 h-auto p-0 text-xs" onClick={onOpenDataset} type="button">打开训练数据</Button> : null}
         </div>
         <div><dt>时间切分</dt><dd className="text-sm">{split}</dd></div>
+        {selected?.encoder ? <div><dt>编码器</dt><dd className="text-xs [overflow-wrap:anywhere]">{String(selected.encoder.model ?? '—')}</dd>
+          <dd className="mt-0.5 font-mono text-[10px] text-foreground-4">{String(selected.encoder.revision ?? '').slice(0, 12)}</dd></div> : null}
       </dl>
     </aside>
 

@@ -6662,10 +6662,14 @@ components:
                 description: 历史关联尚未冻结的来源或模型上下文限制；不能把旧HEAD结果宣称为具备新任务的完整绑定证明。
               coverageComplete:
                 type: boolean
-                description: 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分；不消除bindingLimitations中的历史证明限制。
+                description: 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分或明确标记未评分；不消除bindingLimitations中的历史证明限制。
               scoredCommits:
                 type: integer
                 minimum: 0
+              unscoredCommits:
+                type: integer
+                minimum: 0
+                description: 缺少可用代码文本等明确原因而未评分的提交数；这些提交不使用零分或纯专家分。
               totalCommits:
                 type: integer
                 minimum: 0
@@ -6678,9 +6682,16 @@ components:
                     commitId:
                       type: string
                     risk:
-                      type: number
+                      type: [number, 'null']
                       minimum: 0
                       maximum: 1
+                      description: 已评分提交的模型分数；未评分提交为null，不以零分代替。
+                    scoreStatus:
+                      type: string
+                      enum: [scored, unscored]
+                    scoreReason:
+                      type: [string, 'null']
+                      description: 未评分原因，例如“缺少代码文本”。
                     files:
                       type: array
                       items:
@@ -6728,6 +6739,7 @@ components:
             - bindingLimitations
             - coverageComplete
             - scoredCommits
+            - unscoredCommits
             - totalCommits
             - scores
             - fileRisks

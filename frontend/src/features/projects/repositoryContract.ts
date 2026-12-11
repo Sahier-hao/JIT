@@ -100,7 +100,9 @@ export interface SyncPage {
 export interface SyncCommit {
   commitId: string
   epoch: number
-  risk: number
+  risk: number | null
+  scoreStatus?: 'scored' | 'unscored'
+  scoreReason?: string | null
   addedLines: number
   deletedLines: number
   files: number
@@ -310,7 +312,9 @@ export function parseSyncCommit(value: unknown): SyncCommit {
   return {
     commitId: text(raw.commitId),
     epoch: count(raw.epoch),
-    risk: riskNumber(raw.risk),
+    risk: raw.risk == null ? null : riskNumber(raw.risk),
+    scoreStatus: raw.scoreStatus === 'unscored' ? 'unscored' : undefined,
+    scoreReason: textOrNull(raw.scoreReason),
     addedLines: count(raw.addedLines),
     deletedLines: count(raw.deletedLines),
     files: count(raw.files),

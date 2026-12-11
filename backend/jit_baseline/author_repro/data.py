@@ -11,13 +11,14 @@ import pandas as pd
 
 from ..config import BACKEND
 from ..errors import BaselineError
-from .catalog import backend_path, digest, material_entry, verify_material
+from .catalog import material_entry, material_root, verify_material
 
 JIT_DEFECT4J_SPLITS = ("train", "valid", "test")
 
 
 def material_path(material_id: str) -> Path:
-    return backend_path(material_entry(material_id)["path"])
+    """材料路径按材料根解析；默认 backend，不被其他作者材料路径影响。"""
+    return material_root() / material_entry(material_id)["path"]
 
 
 def _safe_extract(archive: Path, target: Path) -> None:
@@ -36,8 +37,8 @@ def prepare_jit_defect4j(*, force=False) -> Path:
     if not verification["available"]:
         raise BaselineError("AUTHOR_MATERIAL_MISSING", "缺少已校验的 JIT-Fine data.zip")
     material = material_entry("jit-fine-jit-defect4j")
-    archive = backend_path(material["path"])
-    target = backend_path(material["extractTo"])
+    archive = material_root() / material["path"]
+    target = material_root() / material["extractTo"]
     marker = target / ".ready.json"
     if force or not marker.is_file():
         _safe_extract(archive, target)
@@ -54,7 +55,7 @@ def prepare_jit_defect4j(*, force=False) -> Path:
 
 
 def deepjit_files(root: Path | None = None) -> dict:
-    root = Path(root) if root is not None else backend_path(
+    root = Path(root) if root is not None else (material_root() /
         material_entry("deepjit-openstack-test")["path"]).parent
     paths = {
         "train": root / "openstack_train.pkl",

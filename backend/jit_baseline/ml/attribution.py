@@ -52,8 +52,8 @@ def feature_baseline(storage, dataset_version, names, commit_ids=None):
     return {name: means[name] for name in names if name in means}
 
 
-def _risk(predict_fn, vector):
-    value = predict_fn(list(vector))
+def _risk(predict_fn, *vectors):
+    value = predict_fn(*[list(vector) for vector in vectors])
     if isinstance(value, (list, tuple)):
         value = value[0]
     if not isinstance(value, (int, float)) or isinstance(value, bool):
@@ -207,3 +207,55 @@ def stability_batch(predict_batch, features, baseline, names, rounds=3):
         orders.append([item['feature'] for item in items[:3]])
         offset += block
     return _stability_payload(base_items, orders, rounds)
+
+
+def semantic_block_contributions(predict, experts, semantic, expert_baseline,
+                                 semantic_baseline, names, top_k=TOP_K):
+    """专家字段遮挡 + 语义块整体替换训练均值；返回与遮挡法同形的贡献项。
+
+    `predict(experts, semantic)` 返回单个风险。语义项先算，专家项在语义块为均值时
+    逐项遮挡；各项贡献之和等于完整输入相对「专家均值 + 语义均值」的风险差。
+    """
+    expert_values = [float(value) for value in experts]
+    semantic_values = [float(value) for value in semantic]
+    semantic_mean = [float(value) for value in semantic_baseline]
+    if len(expert_values) != len(names) or not semantic_values or not semantic_mean:
+        raise ValueError('语义解释的输入维度无效')
+    if len(semantic_values) != len(semantic_mean):
+        raise ValueError('语义向量与训练均值维度不一致')
+    full = _risk(predict, expert_values, semantic_values)
+    semantic_removed = _risk(predict, expert_values, semantic_mean)
+    items = []
+    semantic_delta = full - semantic_removed
+    if abs(semantic_delta) > _ZERO:
+        items.append({'feature': 'code-semantic', 'value': None, 'baseline': None,
+                      'delta': round(semantic_delta, 6),
+                      'direction': 'increases' if semantic_delta > 0 else 'decreases',
+                      'kind': 'semantic-block'})
+    expert_baseline_vector = [float(expert_baseline.get(name, 0.0)) for name in names]
+    base = _risk(predict, expert_baseline_vector, semantic_mean)
+    for index, name in enumerate(names):
+        occluded = list(expert_values)
+        occluded[index] = expert_baseline_vector[index]
+        delta = semantic_removed - _risk(predict, occluded, semantic_mean)
+        if abs(delta) <= _ZERO:
+            continue
+        items.append({'feature': name, 'value': expert_values[index],
+                      'baseline': expert_baseline_vector[index],
+                      'delta': round(delta, 6),
+                      'direction': 'increases' if delta > 0 else 'decreases',
+                      'kind': 'expert'})
+    semantic_items = [item for item in items if item.get('kind') == 'semantic-block']
+    expert_items = sorted((item for item in items if item.get('kind') != 'semantic-block'),
+                          key=lambda item: abs(item['delta']), reverse=True)
+    items = [*semantic_items, *expert_items[:max(0, top_k - len(semantic_items))]]
+    items.sort(key=lambda item: abs(item['delta']), reverse=True)
+    return {
+        'items': items[:top_k],
+        'currentOutput': round(full, 6),
+        'baselineOutput': round(base, 6),
+        'contributionTotal': round(full - base, 6),
+        'baselineSource': 'training-partition-mean',
+        'summary': ('代码语义按 768 维整体替换训练均值；专家字段在语义块为均值时逐项遮挡。'
+                    '贡献描述模型敏感度，不是因果解释或词元归因。'),
+    }

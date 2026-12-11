@@ -23,6 +23,7 @@ const FEATURE_LABELS: Record<string, string> = {
   ns: '子系统数', nd: '目录数', nf: '文件数', ent: '改动分散度', entropy: '改动分散度',
   la: '新增行数', ld: '删除行数', lt: '变更前规模', fix: '修复标记', ndev: '参与开发者数',
   age: '变更间隔', nuc: '历史变更数', exp: '作者经验', rexp: '作者近期经验', sexp: '子系统经验',
+  'code-semantic': '代码语义',
 }
 
 const SAVED_METHOD_LABELS: Record<string, string> = {
@@ -31,9 +32,11 @@ const SAVED_METHOD_LABELS: Record<string, string> = {
   'lime-tabular-v1': 'LIME 局部代理',
   'tree-shap-v1': 'TreeSHAP 概率贡献',
   'integrated-gradients-v1': 'Integrated Gradients',
+  'semantic-block-v1': '专家遮挡 + 语义块聚合',
 }
 
 function featureLabel(feature: string): string {
+  if (feature === 'code-semantic') return '代码语义（768 维整体）'
   return `${FEATURE_LABELS[feature] ?? feature}（${feature}）`
 }
 
@@ -102,8 +105,8 @@ function ExplanationTable({ result }: { result: Explanation }) {
           {result.explanation.map((item) => (
             <TableRow key={item.feature}>
               <TableHead scope="row">{featureLabel(item.feature)}</TableHead>
-              <TableCell className="tabular-nums">{item.value.toLocaleString(undefined, { maximumFractionDigits: 3 })}</TableCell>
-              <TableCell className="tabular-nums">{item.baseline.toLocaleString(undefined, { maximumFractionDigits: 3 })}</TableCell>
+              <TableCell className="tabular-nums">{item.value == null ? '768 维整体' : item.value.toLocaleString(undefined, { maximumFractionDigits: 3 })}</TableCell>
+              <TableCell className="tabular-nums">{item.baseline == null ? '训练均值' : item.baseline.toLocaleString(undefined, { maximumFractionDigits: 3 })}</TableCell>
               <TableCell className="tabular-nums"><b>{item.delta > 0 ? '+' : ''}{item.delta.toFixed(3)}</b></TableCell>
               <TableCell>{item.direction === 'increases' ? '推高分数' : '拉低分数'}</TableCell>
             </TableRow>

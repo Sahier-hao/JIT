@@ -39,7 +39,8 @@ def test_training_method_catalog_exposes_schema_and_dependency_status(settings):
         assert {
             item['guide']['visual']['kind'] for item in methods.values()
         } == {'linear', 'tree', 'forest', 'probabilistic', 'boosting',
-              'mlp', 'resnet', 'transformer', 'wide-deep'}
+              'mlp', 'resnet', 'transformer', 'wide-deep',
+              'jitline', 'deepjit', 'semantic-fusion'}
         assert methods['decision-tree-v1']['params'][0]['label']
         assert client.get('/api/v1/training-methods?schema=missing', headers=HEADERS).status_code == 422
 

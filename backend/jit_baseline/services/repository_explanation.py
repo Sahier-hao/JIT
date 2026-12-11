@@ -5,7 +5,11 @@ import threading
 
 from ..api_errors import RequestError
 from ..errors import BaselineError
+from pathlib import Path
+
+from ..config import BACKEND
 from ..ml import attribution, explanations
+from ..schemas import resolve
 from ..ml.explanation_input import ExplanationInput
 from ..ml.explanation_narrative import ExplanationNarrativeService
 from ..ml.model import predict_risks
@@ -145,8 +149,12 @@ class RepositoryExplanationService:
         )
 
     def get(self, repository_id, commit_id, view_sync_id, method=None):
-        declaration = self._resolve_method(method)
         _, context = self._context(repository_id, commit_id, view_sync_id)
+        if self._semantic_model(context) is not None:
+            method = method or explanations.SEMANTIC_BLOCK_METHOD
+            if method != explanations.SEMANTIC_BLOCK_METHOD:
+                raise _MethodRejected('EXPLANATION_METHOD_UNSUPPORTED', field='method')
+        declaration = self._resolve_method(method)
         return self._saved(context, declaration['method']) or self._empty(context, declaration)
 
     def list_saved(self, repository_id, commit_id, view_sync_id):
@@ -168,9 +176,142 @@ class RepositoryExplanationService:
             },
         )
 
+    def _semantic_model(self, context):
+        from ..ml.catalog import SEMANTIC_PR_SCHEMA
+
+        try:
+            identity = self.catalog.identity(context['modelId'])
+        except BaselineError:
+            return None
+        return identity if identity.get('featureSchemaVersion') == SEMANTIC_PR_SCHEMA else None
+
+    def _semantic_text(self, context):
+        from ..datasets import load_all, load_manifest
+        from ..research.text_dataset import manifest_text
+
+        registered = load_all(self.sync.dataset_root).get(context['datasetVersion'])
+        if registered is None:
+            return None
+        path = Path(registered['manifestPath'])
+        path = path if path.is_absolute() else BACKEND / path
+        entries, _ = manifest_text(load_manifest(path))
+        return entries.get(context['commitId'])
+
+    def _semantic_methods(self, context):
+        semantic = self._semantic_model(context)
+        if semantic is None:
+            return None
+        scored = context.get('risk') is not None
+        return dict(
+            defaultMethod=explanations.SEMANTIC_BLOCK_METHOD,
+            modelAvailable=scored,
+            reasonCode=None if scored else 'UNSCORED_COMMIT',
+            methods=[explanations.method(explanations.SEMANTIC_BLOCK_METHOD)] if scored else [],
+        )
+
+    def _generate_semantic(self, repository_id, commit_id, view_sync_id, method):
+        from ..research import semantic_package, semantic_training
+
+        try:
+            model_id = self.sync.get(view_sync_id)['modelId']
+        except (TypeError, BaselineError):
+            return None
+        if self._semantic_model({'modelId': model_id}) is None:
+            return None
+        method_id = method or explanations.SEMANTIC_BLOCK_METHOD
+        if method_id != explanations.SEMANTIC_BLOCK_METHOD:
+            raise _MethodRejected('EXPLANATION_METHOD_UNSUPPORTED', field='method')
+        declaration = explanations.method(method_id)
+        with self._lock:
+            record, context = self._context(repository_id, commit_id, view_sync_id)
+            saved = self._saved(context, method_id)
+            if saved and saved['explanationStatus'] == 'supported':
+                return saved
+            result = self._empty(context, declaration)
+            if context['risk'] is None:
+                result.update(explanationStatus='not-supported',
+                              explanationReason='该提交未评分（缺少代码文本），不能生成解释。',
+                              reasonCode='UNSCORED_COMMIT')
+                return result
+            try:
+                entry = self._semantic_text(context)
+                subject = str((entry or {}).get('subject') or '').strip()
+                diff = str((entry or {}).get('diff') or '')
+                if not (subject or diff):
+                    raise BaselineError('TEXT_UNAVAILABLE', '该提交没有可用于编码的代码文本')
+                pipeline, payload, _sha, _explanation, manifest = self.catalog.load_pr_trial(
+                    context['modelId'])
+                encoder = semantic_package.verify_local_encoder(
+                    manifest, semantic_training.encoder_directory())
+                vector = semantic_package.embed_texts(
+                    [semantic_package.build_text(subject, diff)], encoder)[0]
+                names = tuple(resolve(manifest['expertSchema']).in_model_names())
+                features = record['features']
+                values = [float(features[name]) for name in names]
+                baseline = json.loads(
+                    (self.catalog.model_directory(context['modelId'])
+                     / semantic_package.BASELINE).read_text(encoding='utf-8'))
+                expert_baseline = {name: float(value) for name, value in
+                                   (baseline.get('expert') or {}).items()}
+                semantic_baseline = [float(value) for value in baseline.get('semantic') or []]
+
+                def predict(expert_vector, semantic_vector):
+                    return semantic_package.predict_many(
+                        pipeline,
+                        [{'features': expert_vector, 'semantic': semantic_vector}],
+                        names)[0]
+
+                current = predict(values, vector)
+                if not math.isclose(current, context['risk'], rel_tol=1e-7, abs_tol=1e-8):
+                    raise BaselineError('SCORE_MISMATCH',
+                                        '原模型重算与保存分数不一致，保留旧分数且未生成解释')
+                explained = attribution.semantic_block_contributions(
+                    predict, values, vector, expert_baseline, semantic_baseline, names)
+                items = [item for item in explained['items'] if item['delta'] != 0]
+                result.update(
+                    explanationStatus='supported',
+                    explanation=items,
+                    explanationMethod=method_id,
+                    explanationUnit='probability',
+                    explanationSummary=explained['summary'],
+                    featureSummary=explanations.feature_summary(items, 'probability'),
+                    contributionTotal=explained['contributionTotal'],
+                    currentOutput=explained['currentOutput'],
+                    baselineOutput=explained['baselineOutput'],
+                    approximation='expert-occlusion-with-semantic-block',
+                    featureSchemaVersion=manifest['featureSchema'],
+                    modelSha256=payload.get('sha256'),
+                    baselineSource='training-partition-mean',
+                    baselineDatasetVersion=payload.get('artifactDatasetVersion'),
+                    missingBaselineFeatures=[],
+                    limitations=[LIMITATION, *declaration['limitations'],
+                                 '代码语义以 768 维整体替换训练均值，不提供词元级归因。'],
+                )
+            except BaselineError as exc:
+                result.update(explanationStatus='not-supported',
+                              explanationReason=str(exc), reasonCode=exc.code)
+            except Exception:
+                result.update(explanationStatus='not-supported',
+                              explanationReason='本次语义归因计算失败，原分数和已保存的分析保持不变。',
+                              reasonCode='EXPLANATION_FAILED')
+            result['generatedAt'] = utc_now()
+            with self.storage.connection(write=True) as db:
+                if not db.execute(
+                        'SELECT 1 FROM repository_commit WHERE sync_id=? AND commit_id=?',
+                        (view_sync_id, commit_id)).fetchone():
+                    raise RequestError('NOT_FOUND')
+                db.execute(
+                    'INSERT INTO repository_explanation(sync_id,commit_id,method,payload_json) '
+                    'VALUES (?,?,?,?) ON CONFLICT(sync_id,commit_id,method) '
+                    'DO UPDATE SET payload_json=excluded.payload_json',
+                    (view_sync_id, commit_id, method_id,
+                     json.dumps(result, ensure_ascii=False, allow_nan=False)))
+            return result
+
     def methods(self, repository_id, commit_id, view_sync_id):
         _, context = self._context(repository_id, commit_id, view_sync_id)
         saved = self._saved_methods(context)
+        semantic = self._semantic_methods(context)
         result = dict(
             self._context_view(context),
             defaultMethod=explanations.DEFAULT_METHOD,
@@ -186,6 +327,9 @@ class RepositoryExplanationService:
                 for item in saved
             ],
         )
+        if semantic is not None:
+            result.update(semantic)
+            return result
         try:
             snapshot, model = self._load_model(context)
             result.update(
@@ -200,6 +344,9 @@ class RepositoryExplanationService:
         return result
 
     def generate(self, repository_id, commit_id, view_sync_id, method=None):
+        semantic = self._generate_semantic(repository_id, commit_id, view_sync_id, method)
+        if semantic is not None:
+            return semantic
         declaration = self._resolve_method(method)
         method_id = declaration['method']
         # Serialize bounded single-record work; duplicate requests share the first successful fact.

@@ -853,14 +853,26 @@ export type PrAnalyses = {
          */
         hasModelEvidence?: boolean;
         /**
-         * 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分；不消除bindingLimitations中的历史证明限制。
+         * 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分或明确标记未评分；不消除bindingLimitations中的历史证明限制。
          */
         coverageComplete: boolean;
         scoredCommits: number;
+        /**
+         * 缺少可用代码文本等明确原因而未评分的提交数；这些提交不使用零分或纯专家分。
+         */
+        unscoredCommits: number;
         totalCommits: number;
         scores: Array<{
             commitId: string;
-            risk: number;
+            /**
+             * 已评分提交的模型分数；未评分提交为null，不以零分代替。
+             */
+            risk: number | null;
+            scoreStatus?: 'scored' | 'unscored';
+            /**
+             * 未评分原因，例如“缺少代码文本”。
+             */
+            scoreReason?: string | null;
             files: Array<string>;
             addedLines: number;
             deletedLines: number;

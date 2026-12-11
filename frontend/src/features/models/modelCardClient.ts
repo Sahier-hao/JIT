@@ -81,6 +81,11 @@ export interface ModelCardResearch {
   metricsByPartition: Record<'train' | 'validation' | 'test', ModelCardResearchPartition>
   dataScale: ModelMetricMap | null
   reason: string | null
+  schemes?: Record<string, unknown> | null
+  encoder?: Record<string, unknown> | null
+  truncation?: Record<string, unknown> | null
+  timing?: Record<string, unknown> | null
+  embedding?: Record<string, unknown> | null
 }
 
 export interface ModelCard {
@@ -191,6 +196,11 @@ function parseResearch(raw: unknown): ModelCardResearch | null {
     },
     dataScale: value.dataScale == null ? null : record(value.dataScale),
     reason: textOrNull(value.reason),
+    schemes: value.schemes == null ? null : record(value.schemes),
+    encoder: value.encoder == null ? null : record(value.encoder),
+    truncation: value.truncation == null ? null : record(value.truncation),
+    timing: value.timing == null ? null : record(value.timing),
+    embedding: value.embedding == null ? null : record(value.embedding),
   }
 }
 

@@ -73,7 +73,7 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
 
   const rows = useMemo(() => !commits ? [] : activeView === 'all' ? commits : commits.filter(commit => commit.partition === activeView),
     [commits, activeView])
-  const top = useMemo(() => [...rows].sort((a, b) => b.risk - a.risk).slice(0, 3), [rows])
+  const top = useMemo(() => [...rows].sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1)).slice(0, 3), [rows])
   const complete = commits !== null && commits.length >= total
   const scored = distribution.high + distribution.medium + distribution.low
   const partition = activeView === 'holdout' ? scope?.split?.holdout : activeView === 'test' ? scope?.split?.test : null
@@ -138,7 +138,7 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
                 <span className="block truncate text-sm font-medium" title={commit.subject ?? undefined}>{commit.subject ?? '未提供标题'}</span>
                 <span className="block text-xs text-foreground-3"><code>{commit.commitId.slice(0, 7)}</code>{commit.partition && commit.partition !== 'scored' ? ` · ${PARTITION_LABELS[commit.partition]}` : ''}</span>
               </span>
-              <span className="text-right text-sm tabular-nums sm:text-left"><span className="mr-1 text-xs text-foreground-3">分数</span>{commit.risk.toFixed(2)}</span>
+              <span className="text-right text-sm tabular-nums sm:text-left"><span className="mr-1 text-xs text-foreground-3">分数</span>{commit.risk != null ? commit.risk.toFixed(2) : `未评分：${commit.scoreReason ?? '缺少代码文本'}`}</span>
               <span className="justify-self-start"><CommitEvidenceBadge status={commit.labelStatus}/></span>
             </Button>
           </li>)}
