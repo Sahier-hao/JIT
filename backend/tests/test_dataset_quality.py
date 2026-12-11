@@ -365,3 +365,29 @@ def test_user_and_admin_quality_permissions(tmp_path):
         response = admin.get(f"/api/admin/datasets/{version}/quality-report")
         assert response.status_code == 200, response.text
         assert response.json()["datasetVersion"] == version
+
+
+def test_incomplete_fix_membership_cannot_report_mismatches(tmp_path):
+    root = tmp_path / "datasets"
+    csv_path = tmp_path / "capped.csv"
+    missing_fix = "a" * 40
+    csv_path.write_bytes(_csv_text([
+        {"id": missing_fix, "date": _epoch(5), "label": 0, "metrics": dict(BASE, fix=1)},
+    ]))
+    retained = [{"fixCommit": f"{index:040x}"} for index in range(1, 501)]
+    _write_manifest(
+        root, "capped", "capped-2024-01-01_2024-01-10", csv_path, start_epoch=_epoch(1), end_epoch=_epoch(10),
+        extra={"collection": {
+            "kind": "git-repository",
+            "szz": {"fixCommits": 501, "fixSignals": {"issue": 1, "keyword": 500}},
+            "fixSignals": retained,
+        }},
+    )
+
+    report = dataset_quality.report_for_version("capped-2024-01-01_2024-01-10", root=root)
+
+    mismatch = _check(report, "consistency.fix_field_mismatch")
+    assert mismatch["status"] == "not_recorded"
+    assert mismatch["hits"] is None
+    assert mismatch["examples"] == []
+    assert _check(report, "accuracy.fix_source_keyword")["hits"] == 500

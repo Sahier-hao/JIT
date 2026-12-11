@@ -140,3 +140,12 @@ Tests       774 passed (774)
 - 本变更不新增数据库迁移，目录库版本不变。
 - 新增清单字段为可选事实；旧清单继续通过校验并显示「未记录」。
 - 报告缓存只在服务进程内，重启后按需重算；不写数据目录。
+
+## 8. 修复名单截断回归
+
+目录摘要记录 501 个修复提交，明细只保留 500 个。修复前，未出现在截断名单中的提交被计为一致性问题。修复后，该项显示「未记录」，并说明修复明细不完整。修复识别来源仍使用摘要中的完整计数。
+
+```text
+python -X utf8 -m pytest -p no:cacheprovider tests/test_dataset_quality.py tests/test_collect.py -q --basetemp=<temp-dir>
+41 passed in 40.79s
+```

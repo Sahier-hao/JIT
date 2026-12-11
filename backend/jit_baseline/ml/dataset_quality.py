@@ -379,7 +379,12 @@ def _evidence_info(manifest, registry, included_ids):
     for signal in collection.get("fixSignals") or []:
         if isinstance(signal, dict) and signal.get("fixCommit"):
             fix_commits.add(signal["fixCommit"])
+    expected_fix_count = szz.get("fixCommits")
+    incomplete_fix_set = szz.get("truncated") is True or (
+        type(expected_fix_count) is int and len(fix_commits) < expected_fix_count
+    )
     return {"pairs": pairs, "fix_commits": fix_commits, "fix_signals": signals or {},
+            "fix_set_reason": "SZZ 修复明细不完整，无法比较" if incomplete_fix_set else None,
             "source": evidence_source, "reason": None, "note": note}
 
 

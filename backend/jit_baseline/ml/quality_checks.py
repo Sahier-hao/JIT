@@ -443,10 +443,12 @@ def _fix_mismatch_check(ctx):
     fix_commits = evidence.get("fix_commits") or set()
     values = {row["id"]: _metric(row, "fix") for row in _included(ctx)
               if row.get("id") and _metric(row, "fix") is not None}
-    if not fix_commits:
+    fix_set_reason = evidence.get("fix_set_reason")
+    if fix_set_reason or not fix_commits:
         return _not_recorded("consistency.fix_field_mismatch", "consistency", "fix 与 SZZ 修复集合",
                              "fix 字段与 SZZ 修复集合不一致的纳入行。",
-                             "SZZ 修复集合为空，无法比较", references=[HERBOLD_SZZ, SZZ_2005],
+                             fix_set_reason or "SZZ 修复集合为空，无法比较",
+                             references=[HERBOLD_SZZ, SZZ_2005],
                              thresholds={"passAt": 0.15, "attentionAt": 0.35})
     false_positive = sorted(ident for ident, value in values.items()
                             if int(value) == 1 and ident not in fix_commits)
