@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from ..errors import BaselineError
+from . import defect_types as defect_type_rules
 
 SZZ_SIMPLE_RULE = "szz-simple-v1"
 SZZ_LINE_RULE = "szz-line-v1"
@@ -81,6 +82,10 @@ class FixInfo:
     refs: list[int] = field(default_factory=list)
     snapshots: list[dict] = field(default_factory=list)
     reason: str | None = None
+    defect_types: list[str] = field(default_factory=list)
+    defect_type_primary: str | None = None
+    defect_type_confidence: str | None = None
+    defect_type_issue_metadata: str | None = None
 
 
 @dataclass
@@ -102,6 +107,7 @@ class LineSzzResult:
     fix_signals: dict = field(default_factory=lambda: {"issue": 0, "issueRef": 0, "keyword": 0})
     issue_lookup: dict = field(default_factory=lambda: {"attempted": 0, "succeeded": 0, "failed": 0, "unavailable": 0})
     fix_signal_evidence: list[dict] = field(default_factory=list)
+    defect_types: list[dict] = field(default_factory=list)
     budget_seconds: int = 0
 
     def mark_truncated(self, reason):
@@ -127,6 +133,8 @@ class LineSzzResult:
             "budgetHits": dict(self.budget_hits),
             "fixSignals": dict(self.fix_signals),
             "issueLookup": dict(self.issue_lookup),
+            "defectTypeRule": defect_type_rules.RULE,
+            "defectTypes": defect_type_rules.summary(self.defect_types),
         }
 
 
@@ -504,6 +512,10 @@ def commit_evidence(repo, commit, *, result: LineSzzResult, mode="line", info=No
         if info is not None:
             entry["fixSource"] = info.source
             entry["issueRefs"] = info.refs
+            if info.defect_type_primary is not None:
+                entry["defectTypes"] = list(info.defect_types)
+                entry["defectTypePrimary"] = info.defect_type_primary
+                entry["defectTypeConfidence"] = info.defect_type_confidence
         evidence.append(entry)
     if not evidence and filtered_files and ranges_done == 0:
         result.skipped_docs_only += 1
@@ -590,6 +602,37 @@ def label_repository(repo, entries, window_ids, start=None, end=None, mode="line
         result.mark_truncated("fix-commits")
         fix_commits = fix_commits[:MAX_FIX_COMMITS]
     result.fix_commits = len(fix_commits)
+    if fix_commits and mode != "full":
+        # 行级兼容模式不查询 issue；补齐修复提交正文后再做类型分类。
+        bodies = commit_bodies(repo, [commit["id"] for commit, _info in fix_commits])
+    for commit, info in fix_commits:
+        body = bodies.get(commit["id"]) or commit_message(repo, commit["id"])
+        if info.snapshots:
+            issue_metadata = "snapshot"
+        elif mode != "full":
+            issue_metadata = "not-queried"
+        elif resolver is None:
+            issue_metadata = "unavailable"
+        elif info.refs:
+            issue_metadata = "missing"
+        else:
+            issue_metadata = "not-referenced"
+        record = defect_type_rules.classify_fix(
+            commit["id"], subject=commit.get("subject") or "", body=body,
+            snapshots=info.snapshots, issue_refs=info.refs,
+            issue_metadata=issue_metadata, fix_time=_iso(commit.get("time")))
+        info.defect_types = list(record["types"])
+        info.defect_type_primary = record["primary"]
+        info.defect_type_confidence = record["confidence"]
+        info.defect_type_issue_metadata = record["issueMetadata"]
+        result.defect_types.append(record)
+    by_fix = {record["fixCommit"]: record for record in result.defect_types}
+    for entry in result.fix_signal_evidence:
+        record = by_fix.get(entry.get("fixCommit"))
+        if record is not None:
+            entry["defectTypes"] = list(record["types"])
+            entry["defectTypePrimary"] = record["primary"]
+            entry["defectTypeConfidence"] = record["confidence"]
     deadline = time.monotonic() + budget
     for commit, info in fix_commits:
         if time.monotonic() > deadline:

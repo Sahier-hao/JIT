@@ -70,7 +70,9 @@ def _features_by_commit(manifest):
         raise BaselineError("DATASET_INVALID", f"CSV 不存在：{path}")
     with path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)
-        fields = [name for name in (reader.fieldnames or []) if name not in ("commit_id", "author_date", "bugcount")]
+        # defect_type/defect_types 是标签派生列，不是提交特征。
+        excluded = {"commit_id", "author_date", "bugcount", "defect_type", "defect_types"}
+        fields = [name for name in (reader.fieldnames or []) if name not in excluded]
         features = {}
         for row in reader:
             commit_id = row.get("commit_id")
@@ -183,7 +185,6 @@ def _added_ranges(diff_text):
 
 
 def _negative_candidates(manifest, repo, features, content_cache, summary, *, limit=5000, seed=42):
-    version = manifest.get("version") or (manifest.get("dataset") or "")
     csv_path = _csv_path(manifest)
     with csv_path.open(encoding="utf-8", newline="") as handle:
         reader = csv.DictReader(handle)

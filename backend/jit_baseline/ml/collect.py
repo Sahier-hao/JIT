@@ -24,13 +24,13 @@ from ipaddress import ip_address
 from pathlib import Path
 from urllib.parse import urlparse
 
-from . import admission
-
 from ..errors import BaselineError
 from ..multilang_languages import language_summary
 from ..schemas import resolve
-from .szz import (SZZ_FULL_LIMITATIONS, SZZ_FULL_RULE, SZZ_LINE_LIMITATIONS, SZZ_LINE_RULE,
-                   build_resolver, label_repository as label_repository_lines)
+from . import admission
+from . import defect_types as defect_type_rules
+from .szz import SZZ_FULL_LIMITATIONS, SZZ_FULL_RULE, SZZ_LINE_LIMITATIONS, SZZ_LINE_RULE, build_resolver, commit_bodies
+from .szz import label_repository as label_repository_lines
 
 SCHEMA_NAME = "kamei14-git-v2"
 REXP_DECAY_SCHEMA = "kamei14-git-v3"
@@ -542,6 +542,7 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     negative_file_ages = 0
     negative_author_ages = 0
     fix_commits = 0
+    simple_fix_commits = []
     for commit in entries:
         parent = commit["parents"][0] if commit["parents"] else None
         state = take(parent) if parent is not None else _History()
@@ -557,6 +558,7 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
         if (szz == "simple" and in_observation and commit["files"]
                 and re.search(SZZ_PATTERN, commit["subject"] or "")):
             fix_commits += 1
+            simple_fix_commits.append(commit)
             for item in commit["files"]:
                 previous = state.file_last.get(item["path"])
                 if previous is None:
@@ -609,6 +611,36 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                    "skippedFiles": line_result.skipped_files,
                    "skippedExcluded": line_result.skipped_excluded,
                    "skippedWhitespace": line_result.skipped_whitespace}
+    defect_records = list(line_result.defect_types) if line_result is not None else []
+    if szz == "simple" and simple_fix_commits:
+        bodies = commit_bodies(repo, [commit["id"] for commit in simple_fix_commits])
+        by_fix = {}
+        for commit in simple_fix_commits:
+            record = defect_type_rules.classify_fix(
+                commit["id"], subject=commit.get("subject") or "",
+                body=bodies.get(commit["id"]) or "",
+                issue_metadata="not-queried",
+                fix_time=commit["time"].isoformat(timespec="seconds").replace("+00:00", "Z"))
+            defect_records.append(record)
+            by_fix[commit["id"]] = record
+        for item in evidence:
+            record = by_fix.get(item.get("fixCommit"))
+            if record is not None:
+                item["defectTypes"] = list(record["types"])
+                item["defectTypePrimary"] = record["primary"]
+                item["defectTypeConfidence"] = record["confidence"]
+    defect_summary = dict(defect_type_rules.summary(defect_records), available=True, source="szz")
+    types_by_commit = {}
+    for item in evidence:
+        primary = item.get("defectTypePrimary")
+        if primary is None:
+            continue
+        values = types_by_commit.setdefault(item["introducedCommit"], set())
+        values.update(item.get("defectTypes") or [])
+        if not item.get("defectTypes"):
+            values.add(primary)
+    types_by_commit = {commit: defect_type_rules.csv_types(values)
+                       for commit, values in types_by_commit.items()}
     truncated = bool(line_result.truncated) if line_result is not None else False
     coverage = {
         "complete": history_status == "complete" and not truncated,
@@ -664,7 +696,7 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
         "statusRule": admission.STATUS_RULE,
         "counts": admission.count_summary(status_entries),
     }
-    blob = _csv_bytes(records, names)
+    blob = _csv_bytes(records, names, defect_types=types_by_commit)
     label_kind = ("szz-full" if line_result is not None and szz == "full" else
                   "szz-line" if line_result is not None else "simplified-szz")
     limitations = (list((LIMITATIONS[0], *SZZ_FULL_LIMITATIONS, LIMITATIONS[2]))
@@ -674,7 +706,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     szz_info = (line_result.stats() if line_result is not None else
                 {"rule": SZZ_RULE, "pattern": SZZ_PATTERN, "fixCommits": fix_commits,
                  "labeledCommits": len(labels), "unresolved": dict(skipped),
-                 "truncated": truncated})
+                 "truncated": truncated, "defectTypeRule": defect_type_rules.RULE,
+                 "defectTypes": defect_summary})
     language_counts = {}
     file_language_counts = {}
     files_by_language = {}
@@ -704,6 +737,7 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                   "limitations": limitations},
         "labelEvidence": evidence,
         "fixSignals": (line_result.fix_signal_evidence[:500] if line_result is not None else []),
+        "defectTypes": defect_summary,
         "szz": szz_info,
         "featureSchema": {
             "name": schema,
@@ -738,19 +772,22 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     return {"records": records, "csv": blob, "collection": collection, "excluded": excluded,
             "skipped": skipped, "fixCommits": fix_commits, "labeled": len(labels), "text": text,
             "labelEvidence": evidence, "status": status_entries,
-            "observation": observation}
+            "observation": observation, "defectTypes": defect_records}
 
 
 
-def _csv_bytes(records, names):
+def _csv_bytes(records, names, defect_types=None):
+    """CSV 只增加标签派生的 `defect_types` 列；它不是任何 schema 的入模字段。"""
+    defect_types = defect_types or {}
     stream = io.StringIO()
     writer = csv.writer(stream, lineterminator="\n")
-    writer.writerow(["commit_id", "author_date", "bugcount"] + list(names))
+    writer.writerow(["commit_id", "author_date", "bugcount"] + list(names) + ["defect_types"])
     for record in records:
         cells = [record["id"], record["epoch"], record["label"]]
         for name in names:
             value = record["metrics"][name]
             cells.append(repr(value) if isinstance(value, float) else value)
+        cells.append(defect_types.get(record["id"], ""))
         writer.writerow(cells)
     return stream.getvalue().encode("utf-8")
 
@@ -1168,6 +1205,16 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
                              "sha256": hashlib.sha256(evidence_bytes).hexdigest(),
                              "records": len(evidence),
                              "rule": collected["observation"]["labelRule"]}
+        defect_meta = None
+        defect_records = collected.get("defectTypes") or []
+        if defect_records and path is not None:
+            defect_path = path.with_name(path.stem + ".defect-types.jsonl")
+            defect_bytes = _jsonl_bytes(defect_records)
+            _write_sidecar(defect_path, defect_bytes)
+            defect_meta = {"path": _relative_backend(defect_path),
+                           "sha256": hashlib.sha256(defect_bytes).hexdigest(),
+                           "records": len(defect_records),
+                           "rule": defect_type_rules.RULE}
         status_meta, labeling = _status_sidecar(path, collected)
         result = {"kind": "repository-collected", "repository": str(repo),
                   "records": len(collected["records"]), "fixCommits": collected["fixCommits"],
@@ -1181,6 +1228,7 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
             result["blob"] = blob
             result["rawRecords"] = collected["records"]
             result["status"] = collected["status"]
+            result["defectTypes"] = defect_records
             if text_payload is not None:
                 result["textPayload"] = text_payload
             result["statusEntries"] = collected["status"]
@@ -1199,7 +1247,8 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
                        "labeling": labeling,
                        **({"text": text_meta} if text_meta else {}),
                        **({"labelStatusFile": status_meta} if status_meta else {}),
-                       **({"labelEvidenceFile": evidence_meta} if evidence_meta else {})},
+                       **({"labelEvidenceFile": evidence_meta} if evidence_meta else {}),
+                       **({"defectTypesFile": defect_meta} if defect_meta else {})},
                 provenance={"publisher": "collected",
                             "revision": collected["collection"]["repository"]["head"],
                             "url": str(repo),

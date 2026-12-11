@@ -36,6 +36,9 @@ export interface SzzEvidence {
   fixTime: string | null
   fixSource: string | null
   issueRefs: number[]
+  defectTypes: string[]
+  defectTypePrimary: string | null
+  defectTypeConfidence: string | null
 }
 
 export interface SzzSignal {
@@ -45,6 +48,47 @@ export interface SzzSignal {
   issues: { number: number | null; title: string | null; state: string | null; labels: string[]; kind: string | null; url: string | null }[]
   fixTime: string | null
   metadataStatus: 'snapshot' | 'missing'
+  defectTypes: string[]
+  defectTypePrimary: string | null
+  defectTypeConfidence: string | null
+}
+
+export interface SzzDefectSignal {
+  type: string | null
+  source: string | null
+  word: string | null
+  match: string | null
+  issue: number | null
+  issueKind: string | null
+}
+
+export interface SzzDefectItem {
+  fixCommit: string | null
+  subject: string | null
+  primary: string
+  types: string[]
+  confidence: string
+  signals: SzzDefectSignal[]
+  issueRefs: number[]
+  issueMetadata: string | null
+  fixTime: string | null
+  rule: string
+}
+
+export interface SzzDefectTypes {
+  rule: string
+  available: boolean
+  reason: { code: string; message: string } | null
+  source: string | null
+  taxonomy: { key: string; label: string; english: string }[]
+  counts: Record<string, number>
+  classified: number
+  unclassified: number
+  total: number
+  confidence: Record<string, number>
+  sources: Record<string, number>
+  issueMetadata: Record<string, number>
+  items: { total: number; offset: number; limit: number; type: string | null; items: SzzDefectItem[] }
 }
 
 export interface SzzGap {
@@ -84,6 +128,7 @@ export interface SzzFlow {
   }
   labelCounts: Record<string, number>
   stats: Record<string, unknown>
+  defectTypes: SzzDefectTypes
   flow: {
     current: SzzMethod | null
     methods: SzzMethod[]
@@ -130,6 +175,9 @@ function evidenceValue(raw: unknown): SzzEvidence {
     lineRanges: ranges(value.lineRanges), parentRanges: ranges(value.parentRanges),
     fixTime: optionalText(value.fixTime), fixSource: optionalText(value.fixSource),
     issueRefs: Array.isArray(value.issueRefs) ? value.issueRefs.map(item => finiteNumber(item)) : [],
+    defectTypes: optionalStringList(value.defectTypes),
+    defectTypePrimary: optionalText(value.defectTypePrimary),
+    defectTypeConfidence: optionalText(value.defectTypeConfidence),
   }
 }
 function signalValue(raw: unknown): SzzSignal {
@@ -144,6 +192,63 @@ function signalValue(raw: unknown): SzzSignal {
     })),
     fixTime: optionalText(value.fixTime),
     metadataStatus: value.metadataStatus === 'snapshot' ? 'snapshot' : 'missing',
+    defectTypes: optionalStringList(value.defectTypes),
+    defectTypePrimary: optionalText(value.defectTypePrimary),
+    defectTypeConfidence: optionalText(value.defectTypeConfidence),
+  }
+}
+function defectSignalValue(raw: unknown): SzzDefectSignal {
+  const value = record(raw)
+  return {
+    type: optionalText(value.type), source: optionalText(value.source),
+    word: optionalText(value.word), match: optionalText(value.match),
+    issue: optionalNumber(value.issue), issueKind: optionalText(value.issueKind),
+  }
+}
+function defectItemValue(raw: unknown): SzzDefectItem {
+  const value = record(raw)
+  return {
+    fixCommit: optionalText(value.fixCommit), subject: optionalText(value.subject),
+    primary: text(value.primary), types: optionalStringList(value.types),
+    confidence: text(value.confidence),
+    signals: recordList(value.signals ?? []).map(defectSignalValue),
+    issueRefs: Array.isArray(value.issueRefs) ? value.issueRefs.map(item => finiteNumber(item)) : [],
+    issueMetadata: optionalText(value.issueMetadata), fixTime: optionalText(value.fixTime),
+    rule: text(value.rule),
+  }
+}
+function defectTypesValue(raw: unknown): SzzDefectTypes {
+  if (raw == null) {
+    return {
+      rule: '', available: false,
+      reason: { code: 'defect-types-not-recorded', message: '这个版本没有缺陷类型记录。' },
+      source: null, taxonomy: [], counts: {}, classified: 0, unclassified: 0, total: 0,
+      confidence: {}, sources: {}, issueMetadata: {},
+      items: { total: 0, offset: 0, limit: 20, type: null, items: [] },
+    }
+  }
+  const value = record(raw)
+  const items = record(value.items)
+  return {
+    rule: text(value.rule), available: value.available === true,
+    reason: value.reason == null ? null : {
+      code: text(record(value.reason).code), message: text(record(value.reason).message),
+    },
+    source: optionalText(value.source),
+    taxonomy: recordList(value.taxonomy ?? []).map(item => ({
+      key: text(item.key), label: text(item.label), english: text(item.english),
+    })),
+    counts: Object.fromEntries(Object.entries(record(value.counts ?? {})).map(([key, item]) => [key, finiteNumber(item)])),
+    classified: finiteNumber(value.classified), unclassified: finiteNumber(value.unclassified),
+    total: finiteNumber(value.total),
+    confidence: Object.fromEntries(Object.entries(record(value.confidence ?? {})).map(([key, item]) => [key, finiteNumber(item)])),
+    sources: Object.fromEntries(Object.entries(record(value.sources ?? {})).map(([key, item]) => [key, finiteNumber(item)])),
+    issueMetadata: Object.fromEntries(Object.entries(record(value.issueMetadata ?? {})).map(([key, item]) => [key, finiteNumber(item)])),
+    items: {
+      total: finiteNumber(items.total), offset: finiteNumber(items.offset),
+      limit: finiteNumber(items.limit), type: optionalText(items.type),
+      items: recordList(items.items ?? []).map(defectItemValue),
+    },
   }
 }
 function gapValue(raw: unknown): SzzGap {
@@ -201,6 +306,7 @@ export function parseSzzFlow(raw: unknown): SzzFlow {
     },
     labelCounts: Object.fromEntries(Object.entries(record(value.labelCounts ?? {})).map(([key, item]) => [key, finiteNumber(item)])),
     stats: record(value.stats ?? {}),
+    defectTypes: defectTypesValue(value.defectTypes),
     flow: {
       current: flow.current == null ? null : methodValue(flow.current),
       methods: recordList(flow.methods ?? []).map(methodValue),
@@ -229,16 +335,22 @@ export function parseSzzFlow(raw: unknown): SzzFlow {
   }
 }
 
-export async function fetchDatasetSzz(version: string, offset = 0, limit = 10, signal?: AbortSignal) {
-  const query = new URLSearchParams({ offset: String(offset), limit: String(limit) })
+export async function fetchDatasetSzz(version: string, offset = 0, limit = 10, signal?: AbortSignal,
+                                      defectType: string | null = null, typeOffset = 0, typeLimit = 20) {
+  const query = new URLSearchParams({ offset: String(offset), limit: String(limit),
+    typeOffset: String(typeOffset), typeLimit: String(typeLimit) })
+  if (defectType) query.set('type', defectType)
   return parseSzzFlow(await apiRequest({
     path: `/api/v1/user/datasets/${encodeURIComponent(version)}/szz?${query}`,
     method: 'GET', signal,
   }))
 }
 
-export async function fetchProjectDatasetSzz(repositoryId: string, syncId: string, offset = 0, limit = 10, signal?: AbortSignal) {
-  const query = new URLSearchParams({ offset: String(offset), limit: String(limit) })
+export async function fetchProjectDatasetSzz(repositoryId: string, syncId: string, offset = 0, limit = 10, signal?: AbortSignal,
+                                             defectType: string | null = null, typeOffset = 0, typeLimit = 20) {
+  const query = new URLSearchParams({ offset: String(offset), limit: String(limit),
+    typeOffset: String(typeOffset), typeLimit: String(typeLimit) })
+  if (defectType) query.set('type', defectType)
   return parseSzzFlow(await apiRequest({
     path: `/api/v1/repositories/${encodeURIComponent(repositoryId)}/analyses/${encodeURIComponent(syncId)}/dataset/szz?${query}`,
     method: 'GET', signal,

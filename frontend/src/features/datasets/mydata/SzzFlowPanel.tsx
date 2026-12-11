@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { FailureNotice, LoadingNotice } from '@/components/shared/Feedback'
 import {
-  fetchDatasetSzz, fetchProjectDatasetSzz, rangeText, type SzzEvidence, type SzzFlow,
-  type SzzFlowStep, type SzzMethod, type SzzSignal,
+  fetchDatasetSzz, fetchProjectDatasetSzz, rangeText, type SzzDefectItem, type SzzDefectTypes,
+  type SzzEvidence, type SzzFlow, type SzzFlowStep, type SzzMethod, type SzzSignal,
 } from '@/features/datasets/szzFlowClient'
 
 const METHOD_TONE = 'bg-accent-soft text-accent'
@@ -18,6 +18,14 @@ const SOURCE_LABELS: Record<string, string> = {
   issue: 'issue 类型确认',
   issueRef: 'issue/PR 引用',
   keyword: '关键词',
+}
+const TYPE_SIGNAL_LABELS: Record<string, string> = {
+  'issue-label': 'issue 标签',
+  'issue-title': 'issue 标题',
+  'commit-message': '提交说明',
+}
+const CONFIDENCE_LABELS: Record<string, string> = {
+  high: '高', medium: '中', low: '低', none: '无',
 }
 
 function stamp(value: string | null | undefined): string {
@@ -80,13 +88,17 @@ function MethodCard({ method, current }: { method: SzzMethod; current: boolean }
   </article>
 }
 
-function EvidenceRow({ item }: { item: SzzEvidence }) {
+function EvidenceRow({ item, taxonomy }: { item: SzzEvidence; taxonomy: { key: string; label: string }[] }) {
+  const type = item.defectTypePrimary
+    ? taxonomy.find(entry => entry.key === item.defectTypePrimary)?.label ?? item.defectTypePrimary
+    : null
   return <tr className="border-t border-border-soft align-top">
     <td className="px-3 py-2"><code className="font-mono text-[11px]" title={item.introducedCommit ?? undefined}>{short(item.introducedCommit)}</code></td>
     <td className="px-3 py-2"><code className="font-mono text-[11px]" title={item.fixCommit ?? undefined}>{short(item.fixCommit)}</code></td>
     <td className="px-3 py-2 text-xs [overflow-wrap:anywhere]">{item.path ?? '—'}{item.oldPath ? <span className="block text-[11px] text-foreground-4">旧路径 {item.oldPath}</span> : null}</td>
     <td className="px-3 py-2 text-xs tabular-nums">{rangeText(item.lineRanges)}</td>
     <td className="px-3 py-2 text-xs tabular-nums text-foreground-3">{rangeText(item.parentRanges)}</td>
+    <td className="px-3 py-2 text-xs">{type ?? '未记录'}{type ? <span className="block text-[11px] text-foreground-4">置信 {CONFIDENCE_LABELS[item.defectTypeConfidence ?? ''] ?? item.defectTypeConfidence ?? '未记录'}</span> : null}</td>
     <td className="px-3 py-2 text-xs">{SOURCE_LABELS[item.fixSource ?? ''] ?? item.fixSource ?? '未记录'}{item.issueRefs.length ? <span className="block text-[11px] text-foreground-4">#{item.issueRefs.join('、#')}</span> : null}</td>
   </tr>
 }
@@ -104,6 +116,77 @@ function SignalRow({ item }: { item: SzzSignal }) {
   </li>
 }
 
+function typeLabel(data: SzzDefectTypes, key: string | null): string {
+  return data.taxonomy.find(item => item.key === key)?.label ?? key ?? '未分类'
+}
+
+function DefectItemCard({ item, data }: { item: SzzDefectItem; data: SzzDefectTypes }) {
+  const signals = item.signals.slice(0, 6)
+  return <li className="grid gap-1.5 rounded-lg border border-border-soft bg-card px-3 py-2.5">
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <code className="font-mono text-[11px]" title={item.fixCommit ?? undefined}>{short(item.fixCommit)}</code>
+      <span className="text-xs text-foreground-2">{typeLabel(data, item.primary)} · 置信 {CONFIDENCE_LABELS[item.confidence] ?? item.confidence}</span>
+    </div>
+    <p className="text-xs leading-5 text-foreground [overflow-wrap:anywhere]">{item.subject ?? '未记录标题'}</p>
+    {item.types.length > 1 ? <p className="text-[11px] text-foreground-4">全部命中：{item.types.map(key => typeLabel(data, key)).join('、')}</p> : null}
+    {signals.length ? <ul className="grid gap-0.5 text-[11px] leading-5 text-foreground-3">
+      {signals.map((signal, index) => <li key={`${signal.type}-${signal.word}-${index}`}>
+        {TYPE_SIGNAL_LABELS[signal.source ?? ''] ?? signal.source ?? '未记录'}
+        {signal.word ? ` · ${signal.word}` : ''}
+        {signal.issue != null ? ` · #${signal.issue}` : ''}
+      </li>)}
+      {item.signals.length > signals.length ? <li className="text-foreground-4">另有 {item.signals.length - signals.length} 条命中</li> : null}
+    </ul> : <p className="text-[11px] text-foreground-4">{item.primary === 'unclassified' ? '没有命中任何类型关键词' : '未记录命中词'}</p>}
+  </li>
+}
+
+function DefectTypeSection({ data, selected, onSelect, onPage }: {
+  data: SzzDefectTypes
+  selected: string | null
+  onSelect: (key: string | null) => void
+  onPage: (offset: number) => void
+}) {
+  if (!data.available) return <div className="grid gap-2 rounded-lg border border-border-soft bg-card p-3">
+    <h3 className="text-xs font-medium text-foreground-2">缺陷类型</h3>
+    <p className="text-xs leading-5 text-foreground-3">{data.reason?.message ?? '这个版本没有缺陷类型记录。'}</p>
+  </div>
+  const pages = Math.max(1, Math.ceil(data.items.total / data.items.limit))
+  return <section className="grid gap-3" aria-label="缺陷类型分布">
+    <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 className="text-xs font-medium text-foreground-2">缺陷类型</h3>
+      <span className="text-[11px] text-foreground-4">
+        {data.rule} · {data.source === 'csv' ? '记录' : '修复提交'} {data.total} · 已分类 {data.classified} · 未分类 {data.unclassified}
+        {data.source === 'csv' ? ' · 来自 CSV 列' : ''}
+      </span>
+    </div>
+    <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
+      <button type="button" onClick={() => onSelect(null)}
+        className={`rounded-lg border px-2.5 py-2 text-left text-xs ${selected === null ? 'border-accent/40 bg-accent-soft/40 text-accent' : 'border-border-soft bg-card text-foreground-2'}`}>
+        <span className="block text-[11px] text-foreground-4">全部类型</span>
+        <strong className="font-semibold tabular-nums">{data.total}</strong>
+      </button>
+      {data.taxonomy.map(item => <button type="button" key={item.key} onClick={() => onSelect(item.key)}
+        className={`rounded-lg border px-2.5 py-2 text-left text-xs ${selected === item.key ? 'border-accent/40 bg-accent-soft/40 text-accent' : 'border-border-soft bg-card text-foreground-2'}`}>
+        <span className="block text-[11px] text-foreground-4">{item.label}</span>
+        <strong className="font-semibold tabular-nums">{data.counts[item.key] ?? 0}</strong>
+      </button>)}
+    </div>
+    {data.source !== 'csv' ? <>
+      <ul className="grid gap-2" aria-label="修复提交类型记录">
+        {data.items.items.map(item => <DefectItemCard key={item.fixCommit ?? `${item.subject}-${item.fixTime}`} item={item} data={data}/>)}
+      </ul>
+      {!data.items.items.length ? <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-foreground-3">这个类型没有已保存的修复提交记录。</p> : null}
+      {data.items.total > data.items.limit ? <nav className="flex flex-wrap items-center justify-between gap-2 text-xs text-foreground-3" aria-label="缺陷类型分页">
+        <span>第 {data.items.offset / data.items.limit + 1} / {pages} 页</span>
+        <div className="flex gap-2">
+          <Button type="button" size="sm" variant="outline" disabled={data.items.offset === 0} onClick={() => onPage(Math.max(0, data.items.offset - data.items.limit))}><ChevronLeft aria-hidden="true"/>上一页</Button>
+          <Button type="button" size="sm" variant="outline" disabled={data.items.offset + data.items.limit >= data.items.total} onClick={() => onPage(data.items.offset + data.items.limit)}>下一页<ChevronRight aria-hidden="true"/></Button>
+        </div>
+      </nav> : null}
+    </> : null}
+  </section>
+}
+
 export function SzzFlowPanel({ version, repositoryId, syncId }: {
   version: string
   repositoryId?: string
@@ -113,22 +196,25 @@ export function SzzFlowPanel({ version, repositoryId, syncId }: {
   const [error, setError] = useState<unknown>(null)
   const [revision, setRevision] = useState(0)
   const [offset, setOffset] = useState(0)
+  const [defectType, setDefectType] = useState<string | null>(null)
+  const [typeOffset, setTypeOffset] = useState(0)
   const [loading, setLoading] = useState(true)
   const limit = 10
-  useEffect(() => { setOffset(0) }, [version])
+  const typeLimit = 20
+  useEffect(() => { setOffset(0); setDefectType(null); setTypeOffset(0) }, [version])
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
     setError(null)
     const request = repositoryId && syncId
-      ? fetchProjectDatasetSzz(repositoryId, syncId, offset, limit, controller.signal)
-      : fetchDatasetSzz(version, offset, limit, controller.signal)
+      ? fetchProjectDatasetSzz(repositoryId, syncId, offset, limit, controller.signal, defectType, typeOffset, typeLimit)
+      : fetchDatasetSzz(version, offset, limit, controller.signal, defectType, typeOffset, typeLimit)
     request
       .then(value => { if (!controller.signal.aborted) setFlow(value) })
       .catch(failure => { if (!controller.signal.aborted) setError(failure) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [version, repositoryId, syncId, offset, limit, revision])
+  }, [version, repositoryId, syncId, offset, limit, typeLimit, defectType, typeOffset, revision])
   if (error) return <section className="grid gap-3 rounded-xl border border-border-soft bg-card p-4 shadow-sm" aria-label="SZZ 标签流程">
     <h2 className="text-sm font-semibold text-foreground">SZZ 标签流程</h2>
     <FailureNotice error={error} onRetry={() => setRevision(value => value + 1)}/>
@@ -197,9 +283,10 @@ export function SzzFlowPanel({ version, repositoryId, syncId }: {
             <thead className="bg-sunken text-[11px] text-foreground-3"><tr>
               <th className="px-3 py-2 font-medium">引入提交</th><th className="px-3 py-2 font-medium">修复提交</th>
               <th className="px-3 py-2 font-medium">文件</th><th className="px-3 py-2 font-medium">引入行区间</th>
-              <th className="px-3 py-2 font-medium">修复侧行区间</th><th className="px-3 py-2 font-medium">修复来源</th>
+              <th className="px-3 py-2 font-medium">修复侧行区间</th><th className="px-3 py-2 font-medium">缺陷类型</th>
+              <th className="px-3 py-2 font-medium">修复来源</th>
             </tr></thead>
-            <tbody>{flow.evidence.items.map((item, index) => <EvidenceRow key={`${item.fixCommit}-${item.path}-${index}`} item={item}/>)}</tbody>
+            <tbody>{flow.evidence.items.map((item, index) => <EvidenceRow key={`${item.fixCommit}-${item.path}-${index}`} item={item} taxonomy={flow.defectTypes.taxonomy}/>)}</tbody>
           </table>
         </div> : <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-foreground-3">这次运行没有可展示的引入提交证据；不会用推断补齐。</p>}
         {flow.evidence.total > limit ? <nav className="flex flex-wrap items-center justify-between gap-2 text-xs text-foreground-3" aria-label="SZZ 证据分页">
@@ -216,6 +303,12 @@ export function SzzFlowPanel({ version, repositoryId, syncId }: {
         <ul className="mt-1">{flow.signals.items.map((item, index) => <SignalRow key={`${item.fixCommit}-${index}`} item={item}/>)}</ul>
       </details> : null}
     </> : null}
+
+    <div className="border-t border-border-soft pt-3">
+      <DefectTypeSection data={flow.defectTypes} selected={defectType}
+        onSelect={key => { setDefectType(key); setTypeOffset(0) }}
+        onPage={setTypeOffset}/>
+    </div>
 
     <div className="grid gap-2 border-t border-border-soft pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -106,6 +106,7 @@ export interface SyncCommit {
   files: number
   label: 0 | 1
   labelNote: string | null
+  defectType?: string | null
   labelStatus?: CommitLabelStatus
   observedThrough?: string | null
   labelEvidence?: CommitLabelEvidence[]
@@ -129,6 +130,9 @@ export interface CommitLabelEvidence {
   diffAnchor: string | null
   lineRanges: Array<[number, number]> | null
   parentRanges: Array<[number, number]> | null
+  defectTypes?: string[]
+  defectTypePrimary?: string | null
+  defectTypeConfidence?: string | null
 }
 
 export const COMMIT_PARTITIONS = ['train', 'validation', 'test', 'holdout', 'excluded', 'notIncluded', 'unassigned', 'scored', 'unknown'] as const
@@ -172,6 +176,9 @@ export function parseCommitLabelEvidence(value: unknown): CommitLabelEvidence {
     diffAnchor: anchor && /^diff-[a-f0-9]{32}$/.test(anchor) ? anchor : null,
     lineRanges: lineRanges(item.lineRanges),
     parentRanges: lineRanges(item.parentRanges),
+    defectTypes: Array.isArray(item.defectTypes) ? item.defectTypes.map(value => text(value)) : [],
+    defectTypePrimary: textOrNull(item.defectTypePrimary),
+    defectTypeConfidence: textOrNull(item.defectTypeConfidence),
   }
 }
 
@@ -309,6 +316,7 @@ export function parseSyncCommit(value: unknown): SyncCommit {
     files: count(raw.files),
     label,
     labelNote: textOrNull(raw.labelNote),
+    defectType: textOrNull(raw.defectType),
     labelStatus: raw.labelStatus == null ? (label === 1 ? 'positive' : 'unknown') : oneOf(raw.labelStatus, COMMIT_LABEL_STATUSES),
     observedThrough: textOrNull(raw.observedThrough),
     labelEvidence: raw.labelEvidence == null ? [] : recordList(raw.labelEvidence).map(parseCommitLabelEvidence),

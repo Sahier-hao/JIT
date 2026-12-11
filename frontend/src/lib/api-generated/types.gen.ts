@@ -1665,6 +1665,9 @@ export type RepositoryLabelEvidence = {
     diffAnchor?: string | null;
     lineRanges?: Array<unknown> | null;
     parentRanges?: Array<unknown> | null;
+    defectTypes?: Array<string>;
+    defectTypePrimary?: string | null;
+    defectTypeConfidence?: string | null;
 };
 
 /**
@@ -1918,6 +1921,8 @@ export type Repository = {
     modelId: string | null;
     datasetVersion: string | null;
     limitations: Array<string>;
+    ownerUserId?: string | null;
+    publishCheck?: boolean;
     createdAt: string;
     updatedAt: string;
 };
@@ -1943,6 +1948,7 @@ export type RepositoryCommit = {
     features: CollectedFeatures;
     label: 0 | 1;
     labelNote: string | null;
+    defectType?: string | null;
     labelStatus?: 'positive' | 'unobserved' | 'immature' | 'unknown';
     /**
      * 这次分析记录的观察截止时间，仅在详情返回。
@@ -3692,6 +3698,7 @@ export type DatasetSzzFlow = {
     stats: {
         [key: string]: unknown;
     };
+    defectTypes: DatasetSzzDefectTypes;
     flow: {
         current: DatasetSzzMethod | null;
         methods: Array<DatasetSzzMethod>;
@@ -3753,6 +3760,68 @@ export type DatasetSzzEvidence = {
     fixTime?: string | null;
     fixSource?: string | null;
     issueRefs?: Array<number>;
+    defectTypes?: Array<string>;
+    defectTypePrimary?: string | null;
+    defectTypeConfidence?: string | null;
+};
+
+export type DatasetSzzDefectTypes = {
+    rule: string;
+    available: boolean;
+    reason?: {
+        code: string;
+        message: string;
+    } | null;
+    source?: string | null;
+    taxonomy: Array<{
+        key: string;
+        label: string;
+        english: string;
+    }>;
+    counts: {
+        [key: string]: number;
+    };
+    classified: number;
+    unclassified: number;
+    total: number;
+    confidence?: {
+        [key: string]: number;
+    };
+    sources?: {
+        [key: string]: number;
+    };
+    issueMetadata?: {
+        [key: string]: number;
+    };
+    items: {
+        total: number;
+        offset: number;
+        limit: number;
+        type?: string | null;
+        items: Array<DatasetSzzDefectItem>;
+    };
+};
+
+export type DatasetSzzDefectItem = {
+    fixCommit: string | null;
+    subject?: string | null;
+    primary: string;
+    types: Array<string>;
+    confidence: string;
+    signals: Array<DatasetSzzDefectSignal>;
+    issueRefs?: Array<number>;
+    issueMetadata?: string | null;
+    fixTime?: string | null;
+    rule: string;
+};
+
+export type DatasetSzzDefectSignal = {
+    type?: string | null;
+    source?: string | null;
+    word?: string | null;
+    match?: string | null;
+    issue?: number | null;
+    issueKind?: string | null;
 };
 
 export type DatasetSzzGap = {
@@ -6990,6 +7059,109 @@ export type RepositoryOverviewResponses = {
 
 export type RepositoryOverviewResponse = RepositoryOverviewResponses[keyof RepositoryOverviewResponses];
 
+export type GetProjectCheckPublicationData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/repositories/{repositoryId}/check-publication';
+};
+
+export type GetProjectCheckPublicationErrors = {
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetProjectCheckPublicationError = GetProjectCheckPublicationErrors[keyof GetProjectCheckPublicationErrors];
+
+export type GetProjectCheckPublicationResponses = {
+    /**
+     * 发布开关、管理权限、GitHub 安装与最近一次发布状态。
+     */
+    200: {
+        repositoryId: string;
+        enabled: boolean;
+        canManage: boolean;
+        reason?: string;
+        githubLogin?: string;
+        installation?: {
+            [key: string]: unknown;
+        };
+        lastPublication?: {
+            [key: string]: unknown;
+        };
+        checkName: string;
+    };
+};
+
+export type GetProjectCheckPublicationResponse = GetProjectCheckPublicationResponses[keyof GetProjectCheckPublicationResponses];
+
+export type ConfigureProjectCheckPublicationData = {
+    body: {
+        enabled: boolean;
+        confirmPublic: boolean;
+    };
+    path: {
+        repositoryId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/repositories/{repositoryId}/check-publication';
+};
+
+export type ConfigureProjectCheckPublicationErrors = {
+    /**
+     * 不是项目所有者或没有仓库写权限。
+     */
+    403: SharedError;
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * 未确认公开提示或该仓库已有其他发布项目。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * GitHub App 未配置或暂不可用。
+     */
+    503: SharedError;
+};
+
+export type ConfigureProjectCheckPublicationError = ConfigureProjectCheckPublicationErrors[keyof ConfigureProjectCheckPublicationErrors];
+
+export type ConfigureProjectCheckPublicationResponses = {
+    /**
+     * 更新后的发布设置。
+     */
+    200: {
+        repositoryId: string;
+        enabled: boolean;
+        canManage: boolean;
+        reason?: string;
+        githubLogin?: string;
+        installation?: {
+            [key: string]: unknown;
+        };
+        lastPublication?: {
+            [key: string]: unknown;
+        };
+        checkName: string;
+    };
+};
+
+export type ConfigureProjectCheckPublicationResponse = ConfigureProjectCheckPublicationResponses[keyof ConfigureProjectCheckPublicationResponses];
+
 export type GetRepositoryUpdatesData = {
     body?: never;
     path: {
@@ -8117,6 +8289,197 @@ export type ListUserPredictionModelsResponses = {
 
 export type ListUserPredictionModelsResponse = ListUserPredictionModelsResponses[keyof ListUserPredictionModelsResponses];
 
+export type ListUserReviewWorksData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/review-works';
+};
+
+export type ListUserReviewWorksErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+};
+
+export type ListUserReviewWorksError = ListUserReviewWorksErrors[keyof ListUserReviewWorksErrors];
+
+export type ListUserReviewWorksResponses = {
+    /**
+     * 当前账户的工作单、服务端修订号和保存时间。
+     */
+    200: {
+        works: Array<{
+            key: string;
+            revision: number;
+            savedAt: string;
+            work: {
+                [key: string]: unknown;
+            };
+        }>;
+    };
+};
+
+export type ListUserReviewWorksResponse = ListUserReviewWorksResponses[keyof ListUserReviewWorksResponses];
+
+export type SaveUserReviewWorkData = {
+    body: {
+        key: string;
+        expectedRevision?: number;
+        force?: boolean;
+        work: {
+            [key: string]: unknown;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/review-works';
+};
+
+export type SaveUserReviewWorkErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 服务端已有较新修订；未覆盖任何内容。
+     */
+    409: SharedError;
+    /**
+     * 工作单超过 2 MiB 上限。
+     */
+    413: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type SaveUserReviewWorkError = SaveUserReviewWorkErrors[keyof SaveUserReviewWorkErrors];
+
+export type SaveUserReviewWorkResponses = {
+    /**
+     * 已保存的工作单、新的服务端修订号和保存时间。
+     */
+    200: {
+        key: string;
+        revision: number;
+        savedAt: string;
+        work: {
+            [key: string]: unknown;
+        };
+    };
+};
+
+export type SaveUserReviewWorkResponse = SaveUserReviewWorkResponses[keyof SaveUserReviewWorkResponses];
+
+export type ImportUserReviewWorksData = {
+    body: {
+        works: Array<{
+            key: string;
+            work: {
+                [key: string]: unknown;
+            };
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/review-works/import';
+};
+
+export type ImportUserReviewWorksErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type ImportUserReviewWorksError = ImportUserReviewWorksErrors[keyof ImportUserReviewWorksErrors];
+
+export type ImportUserReviewWorksResponses = {
+    /**
+     * 新建与因已存在而跳过的工作单标识。
+     */
+    200: {
+        created: Array<{
+            key?: string;
+            revision?: number;
+            savedAt?: string;
+        }>;
+        skipped: Array<{
+            key?: string;
+            revision?: number;
+        }>;
+    };
+};
+
+export type ImportUserReviewWorksResponse = ImportUserReviewWorksResponses[keyof ImportUserReviewWorksResponses];
+
+export type ListUserReminderReadsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/reminder-reads';
+};
+
+export type ListUserReminderReadsErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+};
+
+export type ListUserReminderReadsError = ListUserReminderReadsErrors[keyof ListUserReminderReadsErrors];
+
+export type ListUserReminderReadsResponses = {
+    /**
+     * 当前账户已读提醒标识。
+     */
+    200: {
+        eventIds: Array<string>;
+    };
+};
+
+export type ListUserReminderReadsResponse = ListUserReminderReadsResponses[keyof ListUserReminderReadsResponses];
+
+export type MarkUserReminderReadsData = {
+    body: {
+        eventIds: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/reminder-reads';
+};
+
+export type MarkUserReminderReadsErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type MarkUserReminderReadsError = MarkUserReminderReadsErrors[keyof MarkUserReminderReadsErrors];
+
+export type MarkUserReminderReadsResponses = {
+    /**
+     * 更新后的已读提醒标识。
+     */
+    200: {
+        eventIds: Array<string>;
+    };
+};
+
+export type MarkUserReminderReadsResponse = MarkUserReminderReadsResponses[keyof MarkUserReminderReadsResponses];
+
 export type ListUserPredictionSamplesData = {
     body?: never;
     path?: never;
@@ -8234,6 +8597,12 @@ export type GetUserDatasetSzzFlowData = {
     query?: {
         offset?: number;
         limit?: number;
+        /**
+         * 按固定缺陷类型键过滤修复提交下钻。
+         */
+        type?: string | null;
+        typeOffset?: number;
+        typeLimit?: number;
     };
     url: '/api/v1/user/datasets/{version}/szz';
 };

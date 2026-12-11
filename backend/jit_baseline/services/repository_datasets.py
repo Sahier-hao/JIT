@@ -3,10 +3,10 @@ import hashlib
 from pathlib import Path
 
 from .. import admission, collect, store
-
 from ..config import BACKEND
 from ..data import BaselineError, parse_source
 from ..datasets import DATASETS, manifest_relative
+from ..ml import defect_types as defect_type_rules
 
 
 def persist_collected_dataset(storage, dataset_root, *, repository_url, since, until,
@@ -16,7 +16,6 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
     写入原始 CSV、逐提交标签状态旁车与观察声明；返回可进入成熟训练的成员，
     调用方不能把评分覆盖数当作训练样本数。
     """
-    records = collected["rawRecords"]
     schema = collect.SCHEMA_NAME
     dataset = f"{schema}-{collect.dataset_name(repository_url)}"
     cohort = collect.cohort(since, until)
@@ -38,10 +37,12 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
     if status_entries is None or observation is None:
         # 没有观察事实的采集结果只能登记为历史协议版本：可审计、可评分，
         # 但不能进入新训练或完整可信评价。
+        legacy_defect_meta = _persist_defect_types(room, dataset, collected)
         registered = store.publish_unique(
             room, dataset, version, collected["blob"], schema=schema, cohort=cohort,
             root=root,
-            extra={"collection": collected["collection"], "usage": usage, source_key: source_id},
+            extra={"collection": collected["collection"], "usage": usage, source_key: source_id,
+                   **({"defectTypesFile": legacy_defect_meta} if legacy_defect_meta else {})},
             provenance={"publisher": "collected",
                         "revision": (collected["collection"].get("repository") or {}).get("head")
                         or "0" * 40,
@@ -102,6 +103,8 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
                          path=manifest_relative(text_path), sha256=text_digest,
                          bytes=len(text_bytes))
 
+    defect_meta = _persist_defect_types(room, dataset, collected)
+
     def import_after(entry, csv):
         return store.import_dataset(csv, _absolute(entry["path"]), storage)
 
@@ -115,6 +118,7 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
             "usage": usage,
             source_key: source_id,
             **({"text": text_meta} if text_meta else {}),
+            **({"defectTypesFile": defect_meta} if defect_meta else {}),
         },
         provenance={
             "publisher": "collected",
@@ -140,6 +144,25 @@ def persist_collected_dataset(storage, dataset_root, *, repository_url, since, u
 def dataset_manifest_path(value):
     path = Path(value)
     return path if path.is_absolute() else BACKEND / path
+
+
+def _persist_defect_types(room, dataset, collected):
+    """Write the defect-type sidecar beside the dataset; return its manifest entry."""
+    records = collected.get("defectTypes") or []
+    if not records:
+        return None
+    payload = collect._jsonl_bytes(records)
+    digest = hashlib.sha256(payload).hexdigest()
+    target = room / f"{dataset}-defect-types-{digest[:16]}.jsonl"
+    if target.exists():
+        if target.read_bytes() != payload:
+            raise BaselineError("DATASET_EXISTS", "缺陷类型旁车已存在且内容不同，不覆盖")
+    else:
+        temporary = target.with_name(target.name + ".tmp")
+        temporary.write_bytes(payload)
+        temporary.replace(target)
+    return {"path": manifest_relative(target), "sha256": digest,
+            "records": len(records), "rule": defect_type_rules.RULE}
 
 
 def public_manifest_path(path):

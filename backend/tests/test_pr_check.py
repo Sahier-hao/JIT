@@ -46,7 +46,7 @@ def _fixture(tmp_path):
             ('demo-v1', 'fixture', '{}', 'fixture', 'fixture', 1, utc_now()),
         )
         db.execute(
-            "INSERT INTO commit_record VALUES (?,?,?,?,?)",
+            "INSERT INTO commit_record(dataset_version,commit_id,author_time,label,label_rule) VALUES (?,?,?,?,?)",
             ('demo-v1', 'c' * 40, utc_now(), 0, 'fixture'),
         )
         db.execute(

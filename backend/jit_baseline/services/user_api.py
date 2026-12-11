@@ -174,6 +174,7 @@ def _view(storage, manifest, version, owners, username):
         'labelRule': store._label_rule(manifest),
         'labelMaturity': store._label_maturity(manifest),
         'labelObservations': store._observations(manifest),
+        'defectTypes': manifest.get('defectTypes'),
         'limitations': store._limitations(manifest) or list(manifest.get('limitations') or []),
         'curation': manifest.get('curation'),
         'integrity': _manifest_integrity(storage, manifest, version),
@@ -197,6 +198,9 @@ def _portable_manifest(manifest, version):
     status = portable.get('labelStatusFile')
     if isinstance(status, dict) and status.get('path'):
         status['path'] = Path(status['path']).name
+    defect = portable.get('defectTypesFile')
+    if isinstance(defect, dict) and defect.get('path'):
+        defect['path'] = Path(defect['path']).name
     labeling = portable.get('labeling') or {}
     nested = labeling.get('statusFile')
     if isinstance(nested, dict) and nested.get('path'):
@@ -432,7 +436,8 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                 'DATASET_IN_USE',
                 f'该版本仍被{("、".join(references))}引用，不能删除')
         declared = []
-        for entry in (manifest.get('file'), manifest.get('text'), manifest.get('labelEvidenceFile')):
+        for entry in (manifest.get('file'), manifest.get('text'), manifest.get('labelEvidenceFile'),
+                      manifest.get('defectTypesFile')):
             if isinstance(entry, dict) and entry.get('path'):
                 declared.append(entry['path'])
         decisions = ((manifest.get('curation') or {}).get('decisionsFile') or {}).get('path')
@@ -507,7 +512,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.get('/api/v1/user/datasets/{version}/szz')
     def user_dataset_szz(version: str, request: Request, offset: int = 0,
-                         limit: int = szz_flow.DEFAULT_EVIDENCE_LIMIT):
+                         limit: int = szz_flow.DEFAULT_EVIDENCE_LIMIT,
+                         type: str | None = None, typeOffset: int = 0,
+                         typeLimit: int = szz_flow.DEFAULT_DEFECT_TYPE_LIMIT):
         username = _user(request)
         registry = _registry(root)
         manifest, _ = _visible(storage, version, username, registry)
@@ -518,7 +525,8 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         allowed = set(storage.user_datasets(username)) | set(storage.shared_dataset_versions())
         comparisons = szz_flow.comparison_runs(manifest, version, registry, allowed)
         return szz_flow.build_szz_flow(
-            manifest, version, offset=offset, limit=limit, comparisons=comparisons)
+            manifest, version, offset=offset, limit=limit, comparisons=comparisons,
+            defect_type=type, defect_offset=typeOffset, defect_limit=typeLimit)
 
     @app.get('/api/v1/user/datasets/{version}/split-preview')
     def user_split_preview(version: str, request: Request, preset: str | None = None,
@@ -557,6 +565,17 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             if sha256(status_blob) != status_entry.get('sha256'):
                 raise BaselineError('DATASET_INTEGRITY_ERROR', '逐提交标签状态文件校验值不匹配')
             status_name = status_path.name
+        defect_entry = manifest.get('defectTypesFile')
+        defect_blob, defect_name = None, None
+        if isinstance(defect_entry, dict) and defect_entry.get('path'):
+            defect_path = _csv_path({'file': {'path': defect_entry['path']}})
+            try:
+                defect_blob = defect_path.read_bytes()
+            except OSError as exc:
+                raise BaselineError('DATASET_UNAVAILABLE', '缺陷类型旁车文件不可用') from exc
+            if sha256(defect_blob) != defect_entry.get('sha256'):
+                raise BaselineError('DATASET_INTEGRITY_ERROR', '缺陷类型旁车校验值不匹配')
+            defect_name = defect_path.name
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, 'w', zipfile.ZIP_DEFLATED) as archive:
             archive.writestr(Path(csv_path).name, blob)
@@ -566,6 +585,9 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
             if status_blob is not None and status_name is not None:
                 archive.writestr(status_name, status_blob)
                 hashes.append(f'{sha256(status_blob)}  {status_name}')
+            if defect_blob is not None and defect_name is not None:
+                archive.writestr(defect_name, defect_blob)
+                hashes.append(f'{sha256(defect_blob)}  {defect_name}')
             archive.writestr('SHA256SUMS', '\n'.join(hashes) + '\n')
         if buffer.tell() > MAX_EXPORT_BYTES:
             raise BaselineError('DATASET_EXPORT_LIMIT_EXCEEDED', '数据集导出总大小超过上限')

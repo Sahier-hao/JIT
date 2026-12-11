@@ -9,6 +9,7 @@ import { CommitEvidenceBadge } from '@/features/projects/components/CommitEviden
 import { CommitLineEvidence } from '@/features/projects/components/CommitLineEvidence'
 import { HistoricRepairEvidence } from '@/features/projects/components/HistoricRepairEvidence'
 import { Risk } from '@/components/shared/Risk'
+import { defectTypeLabel } from '@/lib/defectTypes'
 
 import { EmptyState } from '@/components/shared/Feedback'
 
@@ -43,6 +44,14 @@ export function CommitDetail({ data, id, record: supplied, onClose }: DetailProp
       {data.mode === 'repository' ? <div className="grid justify-items-start gap-1">
         <span className="text-xs text-foreground-3">缺陷引入证据</span>
         <CommitEvidenceBadge status={record.labelStatus}/>
+        {record.labelStatus === 'positive' ? <span className="text-xs text-foreground-3">
+          {(() => {
+            const types = [...new Set((record.labelEvidence ?? [])
+              .map(item => item.defectTypePrimary)
+              .filter((item): item is string => Boolean(item)))]
+            return types.length ? `类型 ${types.map(defectTypeLabel).join('、')}` : '类型 无类型信息'
+          })()}
+        </span> : null}
         {record.observedThrough ? <span className="text-xs text-foreground-3">观察到 {displayTime(record.observedThrough).slice(0, 10)}</span> : null}
       </div> : null}
     </div>

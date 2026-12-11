@@ -93,7 +93,7 @@ def _seed(store, version='demo-v1'):
                    (version, 'demo', '{}', 'manifest-sha', 'source-sha', 3, '2026-01-01T00:00:00Z'))
         for index, values in enumerate([{'ns': 1, 'nd': 2}, {'ns': 3, 'nd': 4}, {'ns': 5}]):
             commit_id = f'{index:040x}'
-            db.execute('INSERT INTO commit_record VALUES (?,?,?,?,?)',
+            db.execute('INSERT INTO commit_record(dataset_version,commit_id,author_time,label,label_rule) VALUES (?,?,?,?,?)',
                        (version, commit_id, '2026-01-01T00:00:00Z', 0, 'rule'))
             for field, value in values.items():
                 db.execute('INSERT INTO feature_record VALUES (?,?,?,?)',
