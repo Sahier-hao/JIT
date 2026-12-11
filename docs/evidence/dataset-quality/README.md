@@ -115,7 +115,7 @@ python -m ruff check jit_baseline/ml/dataset_quality.py jit_baseline/ml/quality_
 ### 后端
 
 ```text
-1360 passed, 1 skipped, 4 warnings in 1130.33s (0:18:50)
+1360 passed, 1 skipped, 4 warnings in 1370.03s (0:22:50)
 ```
 
 跳过项为 `tests/test_catalog_api.py:531` 的既有条件：仓库内真实数据集尚未导入。修改后的 `test_dataset_quality.py` 与 `test_collect.py` 单独复跑分别为 `5 passed` 与 `35 passed`；此前受环境数据缺失影响的模块复跑为 `147 passed`。

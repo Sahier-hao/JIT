@@ -1,5 +1,9 @@
 # dataset-quality Specification
 
+## Purpose
+
+为每个已登记数据版本提供只读的三维质量报告，把完整性、一致性与标签可信度风险变成可核对的检查项，并连接到现有清洗预览与派生版本对比。
+
 ## ADDED Requirements
 
 ### Requirement: QUAL-01 报告身份、按需计算与缓存
