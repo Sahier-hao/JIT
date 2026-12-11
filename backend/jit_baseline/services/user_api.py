@@ -497,9 +497,10 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
     def user_dataset_quality(version: str, request: Request, compareTo: str | None = None):
         username = _user(request)
         registry = _registry(root)
-        _visible(storage, version, username, registry)
-        if compareTo is not None:
-            _visible(storage, compareTo, username, registry)
+        for requested_version in (version,) if compareTo is None else (version, compareTo):
+            _, owners = _visible(storage, requested_version, username, registry)
+            if not owners and not storage.dataset_shared(requested_version):
+                raise BaselineError('DATASET_FORBIDDEN', '该数据版本未开放共享')
         return dataset_quality.report_for_version(version, root=root, compare_to=compareTo)
 
     @app.get('/api/v1/user/datasets/{version}/rows')

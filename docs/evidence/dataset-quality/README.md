@@ -149,3 +149,12 @@ Tests       774 passed (774)
 python -X utf8 -m pytest -p no:cacheprovider tests/test_dataset_quality.py tests/test_collect.py -q --basetemp=<temp-dir>
 41 passed in 40.79s
 ```
+
+## 9. 用户质量报告的共享权限回归
+
+使用一次性目录库测试新接口。无所有者的版本只有显式开放后才可读，撤销共享后立即拒绝。对比参数也必须逐个校验版本。所有者读取成功，其他账户和未登录请求分别返回 403 和 401，管理员仍可读。
+
+```text
+python -X utf8 -m pytest -p no:cacheprovider tests/test_dataset_quality.py tests/test_collect.py -q --basetemp=<temp-dir>
+41 passed in 47.34s
+```

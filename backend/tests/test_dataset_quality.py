@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from admin_support import AdminTestClient
 from fastapi.testclient import TestClient
 
-from jit_baseline import collect, curation, datasets
+from jit_baseline import collect, curation, datasets, store
 from jit_baseline.api import create_app
 from jit_baseline.catalog_storage import CatalogStorage
 from jit_baseline.data import KAMEI_2013_COHORT, sha256
@@ -348,7 +348,20 @@ def test_user_and_admin_quality_permissions(tmp_path):
     with TestClient(app) as owner:
         assert owner.post("/api/user/register",
                           json={"username": "owner", "password": "secret-pass-1"}).status_code == 201
+        manifest_path = root / "perm" / f"{version}.json"
+        store.import_dataset(csv_path, manifest_path, storage)
+        assert owner.get(url).status_code == 403
+        storage.set_dataset_share(version, True, "admin")
+        assert owner.get(url).status_code == 200
+        storage.set_dataset_share(version, False, "admin")
+        assert owner.get(url).status_code == 403
+
         storage.add_dataset_owner(version, "owner")
+        comparison = datasets.register(
+            csv_path, schema="kamei14-git-v2", dataset="unshared",
+            root=root, cohort=collect.cohort("2024-01-01", "2024-01-05"),
+        )
+        assert owner.get(url, params={"compareTo": comparison["version"]}).status_code == 403
         response = owner.get(url)
         assert response.status_code == 200, response.text
         assert response.json()["reportId"] == "dataset-quality-v1"
