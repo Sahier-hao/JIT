@@ -2,17 +2,16 @@
 import json
 import math
 import threading
-
-from ..api_errors import RequestError
-from ..errors import BaselineError
 from pathlib import Path
 
+from ..api_errors import RequestError
 from ..config import BACKEND
+from ..errors import BaselineError
 from ..ml import attribution, explanations
-from ..schemas import resolve
 from ..ml.explanation_input import ExplanationInput
 from ..ml.explanation_narrative import ExplanationNarrativeService
 from ..ml.model import predict_risks
+from ..schemas import resolve
 from ..storage.catalog_storage import utc_now
 
 LIMITATION = '归因描述原模型的单特征敏感度，不是缺陷结论、因果解释或代码定位；原分数未经概率校准。'
@@ -186,6 +185,20 @@ class RepositoryExplanationService:
         return identity if identity.get('featureSchemaVersion') == SEMANTIC_PR_SCHEMA else None
 
     def _semantic_text(self, context):
+        if context['datasetVersion'] is None:
+            from .pr_git_input import fixed_repository, read_semantic_commits
+
+            source = self.sync.get(context['viewSyncId'])
+            if source is None or source.get('sourceKind') != 'pr':
+                return None
+            snapshot = self.sync._pinned_pr_source(source)
+            with fixed_repository(snapshot) as repo:
+                for commit in read_semantic_commits(repo, snapshot):
+                    if commit['id'] == context['commitId'] and commit['textAvailable']:
+                        subject, _, diff = commit['text'].partition('\n')
+                        return {'subject': subject, 'diff': diff}
+            return None
+
         from ..datasets import load_all, load_manifest
         from ..research.text_dataset import manifest_text
 
@@ -235,9 +248,9 @@ class RepositoryExplanationService:
                 return result
             try:
                 entry = self._semantic_text(context)
-                subject = str((entry or {}).get('subject') or '').strip()
-                diff = str((entry or {}).get('diff') or '')
-                if not (subject or diff):
+                subject = (entry or {}).get('subject') or ''
+                diff = (entry or {}).get('diff') or ''
+                if not diff.strip():
                     raise BaselineError('TEXT_UNAVAILABLE', '该提交没有可用于编码的代码文本')
                 pipeline, payload, _sha, _explanation, manifest = self.catalog.load_pr_trial(
                     context['modelId'])

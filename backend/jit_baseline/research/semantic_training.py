@@ -24,8 +24,13 @@ from ..reports.evaluation_matrix import load_dataset
 from ..schemas import get_schema, resolve
 from ..splits import split_records
 from . import semantic_package as package
-from .methods import (SEMANTIC_METHODS, SEMANTIC_OFFLINE_SCHEMA, SEMANTIC_PR_SCHEMA,
-                      SEMANTIC_TRUNCATION_RULE, semantic_classifier)
+from .methods import (
+    SEMANTIC_METHODS,
+    SEMANTIC_OFFLINE_SCHEMA,
+    SEMANTIC_PR_SCHEMA,
+    SEMANTIC_TRUNCATION_RULE,
+    semantic_classifier,
+)
 from .text_dataset import commit_text, manifest_text
 
 SEED = 2026
@@ -194,8 +199,7 @@ def run(dataset_manifest, method, *, artifact_root, output_key,
     missing = []
     for record in records:
         entry = entries.get(record["id"])
-        if entry is None or not (str(entry.get("subject") or "").strip()
-                                 or str(entry.get("diff") or "").strip()):
+        if entry is None or not entry["diff"].strip():
             missing.append(record["id"])
     if missing:
         raise BaselineError(

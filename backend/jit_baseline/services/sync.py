@@ -15,37 +15,39 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .. import artifacts, collect, store
+from .. import artifacts, collect, model_lineage, store
 from ..admission import maturity_status
-
-from .. import model_lineage
-
-from .analysis_scope import build_scope, partition_for
-from .analysis_access import job_is_visible, sync_filter
-from ..api_errors import RequestError
-from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
+from ..api_errors import RequestError
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
-from ..ml.catalog import (DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA,
-                          JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS, SCORING_SCHEMAS,
-                          SEMANTIC_PR_SCHEMA)
-from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
 from ..datasets import DATASETS, manifest_relative
 from ..errors import BaselineError
+from ..label_maturity import apply_label_maturity, resolve_policy, status_counts
+from ..ml.catalog import (
+    DEEPJIT_TRIAL_SCHEMAS,
+    JITLINE_MULTILANGUAGE_SCHEMA,
+    JITLINE_SCHEMAS,
+    PR_TRIAL_SCHEMAS,
+    SCORING_SCHEMAS,
+    SEMANTIC_PR_SCHEMA,
+)
 from ..model import predict_risks, temporal_split
+from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..schemas import resolve
 from ..splits import resolve_preset, split_records
 from ..task_process import OwnedProcess
 from ..training import TrainingExecutor
-from ..label_maturity import apply_label_maturity, resolve_policy, status_counts
+from .analysis_access import job_is_visible, sync_filter
+from .analysis_scope import build_scope, partition_for
+from .repository_datasets import persist_collected_dataset
 
 logger = logging.getLogger(__name__)
 
@@ -1026,6 +1028,9 @@ class SyncService:
             if authorize is not None:
                 authorize(model_id)
             schema_version = self._pr_model_schema(model_id)
+            if (_pr_source is None and schema_version in PR_TRIAL_SCHEMAS
+                    and schema_version != SEMANTIC_PR_SCHEMA):
+                raise BaselineError('INPUT_SCHEMA_MISMATCH', '该研究模型只支持 PR 分析')
         resolved_model_id = model_id
         if not model_id and data['requestedStrategy'] != 'force-train':
             resolved_model_id = self.catalog.default_model_id()
@@ -1528,8 +1533,8 @@ class SyncService:
                            feature_schema_version=schema.name, feature_source_json=json.dumps(audit))
 
     def _run_pr_semantic(self, item, started, source):
-        from .pr_git_input import fixed_repository, read_semantic_commits
         from ..research import semantic_package, semantic_training
+        from .pr_git_input import fixed_repository, read_semantic_commits
 
         sync_id, model_id = item['syncId'], item['resolvedModelId']
         self._step(sync_id, 'collecting', started)
@@ -1539,10 +1544,13 @@ class SyncService:
             raise BaselineError('INPUT_SCHEMA_MISMATCH', '固定 PR 没有可分析的提交')
         self._step(sync_id, 'scoring', started)
         pipeline, payload, manifest_sha256, explanation, manifest = self.catalog.load_pr_trial(model_id)
-        encoder = semantic_package.verify_local_encoder(
-            manifest, semantic_training.encoder_directory())
         available = [commit for commit in commits if commit['textAvailable']]
-        vectors = semantic_package.embed_texts([commit['text'] for commit in available], encoder)
+        vectors = []
+        if available:
+            encoder = semantic_package.verify_local_encoder(
+                manifest, semantic_training.encoder_directory())
+            vectors = semantic_package.embed_texts(
+                [commit['text'] for commit in available], encoder)
         names = tuple(resolve(manifest['expertSchema']).in_model_names())
         inputs = [{'features': [commit['features'][name] for name in names], 'semantic': vector}
                   for commit, vector in zip(available, vectors, strict=True)]
@@ -1621,7 +1629,8 @@ class SyncService:
             supported = '、'.join(LANGUAGE_LABELS[language] for language in languages)
             raise BaselineError('INPUT_SCHEMA_MISMATCH', f'这个 PR 没有可分析的改动（模型支持 {supported}），请选择兼容模型')
         if schema in JITLINE_SCHEMAS:
-            from ..author_repro import jitline, jitline_package as runtime
+            from ..author_repro import jitline
+            from ..author_repro import jitline_package as runtime
 
             if schema != JITLINE_MULTILANGUAGE_SCHEMA:
                 for commit in ready:
@@ -1679,8 +1688,6 @@ class SyncService:
         manifest_path, version, _trainable, _admission = self._persist(sync_id, item, collected)
         self._step(sync_id, 'scoring', started)
         pipeline, payload, _manifest_sha, _explanation, manifest = self.catalog.load_pr_trial(model_id)
-        encoder = semantic_package.verify_local_encoder(
-            manifest, semantic_training.encoder_directory())
         entries = {}
         payload_bytes = collected.get('textPayload')
         if payload_bytes:
@@ -1693,12 +1700,16 @@ class SyncService:
         texts, available = [], []
         for record in records:
             entry = entries.get(record['id']) or {}
-            subject = str(entry.get('subject') or '').strip()
-            diff = str(entry.get('diff') or '')
-            if subject or diff:
+            subject = entry.get('subject') or ''
+            diff = entry.get('diff') or ''
+            if diff.strip():
                 texts.append(semantic_package.build_text(subject, diff))
                 available.append(record['id'])
-        vectors = semantic_package.embed_texts(texts, encoder) if texts else []
+        vectors = []
+        if texts:
+            encoder = semantic_package.verify_local_encoder(
+                manifest, semantic_training.encoder_directory())
+            vectors = semantic_package.embed_texts(texts, encoder)
         by_id = dict(zip(available, vectors, strict=True))
         scored_inputs = [{'features': [record['metrics'][name] for name in names],
                           'semantic': by_id[record['id']]}

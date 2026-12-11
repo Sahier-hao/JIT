@@ -96,8 +96,13 @@ def verify_local_encoder(manifest, encoder_dir, *, threads=4):
 
 
 def embed_texts(texts, encoder, *, batch_size=8):
-    """对固定文本批量编码；返回列表与耗时。"""
-    entries = [{"subject": "", "diff": text} for text in texts]
+    """将固定文本拆回标题与 diff，复用训练侧的输入格式。"""
+    if not texts:
+        return []
+    entries = []
+    for text in texts:
+        subject, _, diff = text.partition("\n")
+        entries.append({"subject": subject, "diff": diff})
     embeddings, meta = semantic.encode_entries(
         entries, local_encoder=encoder, batch_size=batch_size)
     if meta["dim"] != encoder.identity["dim"]:
