@@ -72,3 +72,31 @@ it('browses model groups and keeps purpose, lifecycle and evaluation available',
   await userEvent.click(screen.getByRole('button', { name: '去 PR 使用' }))
   expect(navigate).toHaveBeenCalledWith({ name: 'repositories' })
 })
+
+it('offers branch and PR entries for a research model that supports both', async () => {
+  const model = {
+    modelId: 'semantic-model', name: '语义融合模型', method: 'codebert-semantic-lr-user-train-v1',
+    featureSchemaVersion: 'codebert-semantic-pr-v1', state: 'ready', enabled: true,
+    mine: true, shared: false, repositoryPredictionSupported: true, prPredictionSupported: true,
+    research: true, lifecycleState: 'trial', lifecycleLabel: '试用',
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
+    interface: { input: 'code-text-and-commit-features', languages: ['java'], tasks: ['commit-score'], explanationKind: 'expert-occlusion-semantic-block' },
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const url = String(input)
+    if (url.endsWith('/api/v1/user/models')) return response({ models: [model] })
+    if (url.includes('/api/v1/model-cards/semantic-model')) return response({
+      ...model, available: true, input: model.interface.input, languages: model.interface.languages,
+      tasks: model.interface.tasks, explanationKind: model.interface.explanationKind, limitations: [],
+      evaluation: { available: false, reason: '未评估' },
+      compatibility: { repositoryPredictionSupported: true, prPredictionSupported: true },
+    })
+    return response({})
+  })
+  const navigate = vi.fn()
+  render(<MyModelsPage navigate={navigate} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByText('研究模型可用于项目分支分析和 PR 审查；分数不是缺陷概率。')).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: '去项目分析' }))
+  expect(navigate).toHaveBeenCalledWith({ name: 'repositories' })
+  expect(screen.getByRole('button', { name: '去 PR 使用' })).toBeVisible()
+})

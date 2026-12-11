@@ -46,10 +46,10 @@ export interface TrainingTask {
   } | null
   progress: {
     phase: string
-    done: number
-    total: number
-    elapsedSeconds: number
-    etaSeconds: number | null
+    done?: number
+    total?: number
+    elapsedSeconds?: number
+    etaSeconds?: number | null
     scheme?: string | null
   } | null
   schemes: Row | null
@@ -89,14 +89,18 @@ function trainingHistory(raw: unknown): TrainingTask['trainingHistory'] {
   }
 }
 
+function optionalCount(value: unknown): number | undefined {
+  return value == null ? undefined : finiteNumber(value)
+}
+
 function trainingProgress(raw: unknown): TrainingTask['progress'] {
   if (raw == null) return null
   const value = record(raw)
   return {
     phase: text(value.phase),
-    done: finiteNumber(value.done),
-    total: finiteNumber(value.total),
-    elapsedSeconds: finiteNumber(value.elapsedSeconds),
+    done: optionalCount(value.done),
+    total: optionalCount(value.total),
+    elapsedSeconds: value.elapsedSeconds == null ? undefined : finiteNumber(value.elapsedSeconds),
     etaSeconds: value.etaSeconds == null ? null : finiteNumber(value.etaSeconds),
     scheme: textOrNull(value.scheme),
   }

@@ -170,3 +170,19 @@ it('shows encoding progress, remaining time and the three semantic schemes', asy
   expect(screen.getByText('仅专家')).toBeVisible()
   expect(screen.getByText('语义 + 专家')).toBeVisible()
 })
+
+it('accepts training-phase progress without encoding counters', async () => {
+  const running = {
+    ...task('t1', 'codebert-semantic-lr-user-train-v1'),
+    status: 'running',
+    stage: 'training',
+    progress: { phase: 'training', scheme: 'fused', elapsedSeconds: 90 },
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
+    ...facts, experimentId: 'exp-1', status: 'running', statusCounts: { running: 1 },
+    tasks: [running],
+  }))
+  render(<MyTrainingPage experimentId="exp-1" navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByText('正在拟合模型')).toBeVisible()
+  expect(screen.queryByText(/编码代码文本/)).not.toBeInTheDocument()
+})

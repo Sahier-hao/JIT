@@ -14,6 +14,9 @@ import { useReviewAccount } from '@/features/reviews/reviewAccount'
 export interface BranchAnalysisSeed {
   branch?: string
   modelId?: string | null
+  since?: string
+  until?: string
+  commitLimit?: string
 }
 
 interface AnalysisFormProps {
@@ -86,6 +89,7 @@ export function AnalysisForm({ repositoryUrl, defaultBranch, onStarted, onCancel
     try {
       const job = await createRepositorySync({
         repositoryUrl, branch, strategy: 'generic-model', modelId: selected.modelId,
+        since: initial?.since, until: initial?.until, commitLimit: initial?.commitLimit,
       })
       projectsChanged()
       onStarted(job)

@@ -71,6 +71,7 @@ export interface SyncView {
   repositoryId: string | null
   repositoryUrl: string
   branch: string
+  headCommit?: string | null
   since: string | null
   until: string | null
   commitLimit: number
@@ -257,6 +258,7 @@ export function parseSync(value: unknown): SyncView {
     requestedModelId: raw.requestedModelId == null ? null : text(raw.requestedModelId),
     resolvedModelId: raw.resolvedModelId == null ? null : text(raw.resolvedModelId),
     branch,
+    headCommit: textOrNull(raw.headCommit),
     since: textOrNull(raw.since),
     until: textOrNull(raw.until),
     commitLimit: count(raw.commitLimit),
@@ -313,7 +315,7 @@ export function parseSyncCommit(value: unknown): SyncCommit {
     commitId: text(raw.commitId),
     epoch: count(raw.epoch),
     risk: raw.risk == null ? null : riskNumber(raw.risk),
-    scoreStatus: raw.scoreStatus === 'unscored' ? 'unscored' : undefined,
+    scoreStatus: raw.scoreStatus === 'scored' || raw.scoreStatus === 'unscored' ? raw.scoreStatus : undefined,
     scoreReason: textOrNull(raw.scoreReason),
     addedLines: count(raw.addedLines),
     deletedLines: count(raw.deletedLines),

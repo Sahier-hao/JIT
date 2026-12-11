@@ -122,7 +122,10 @@ function ModelDetail({ model, openCard, navigate }: {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={openCard} type="button">查看完整详情</Button>
-          {research && model.enabled && model.state === 'ready' ? <Button size="sm" onClick={() => navigate({ name: 'repositories' })} type="button">去 PR 使用</Button> : null}
+          {research && model.enabled && model.state === 'ready' ? <>
+            {model.repositoryPredictionSupported ? <Button size="sm" onClick={() => navigate({ name: 'repositories' })} type="button">去项目分析</Button> : null}
+            {model.prPredictionSupported ? <Button size="sm" variant={model.repositoryPredictionSupported ? 'outline' : 'default'} onClick={() => navigate({ name: 'repositories' })} type="button">去 PR 使用</Button> : null}
+          </> : null}
           {canRetrain ? <Button size="sm" variant="outline" onClick={() => navigate({ name: 'my-training', schema: 'kamei14-git-v2' })} type="button">用 v2 口径重训</Button> : null}
         </div>
       </div>
@@ -151,7 +154,9 @@ function ModelDetail({ model, openCard, navigate }: {
     </dl>
 
     {research ? <p className="rounded-lg bg-sunken px-3 py-2 text-xs leading-5 text-foreground-3">
-      研究模型在项目 PR 审查中选择使用；行级排序分不是缺陷概率。
+      {model.repositoryPredictionSupported
+        ? '研究模型可用于项目分支分析和 PR 审查；分数不是缺陷概率。'
+        : '研究模型在项目 PR 审查中选择使用；行级排序分不是缺陷概率。'}
     </p> : null}
 
     {model.mine && model.datasetVersion ? <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 border-t border-border-soft pt-3">

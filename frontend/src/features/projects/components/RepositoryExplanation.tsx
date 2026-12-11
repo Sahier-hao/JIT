@@ -35,16 +35,29 @@ const SAVED_METHOD_LABELS: Record<string, string> = {
   'semantic-block-v1': '专家遮挡 + 语义块聚合',
 }
 
-function featureLabel(feature: string): string {
-  if (feature === 'code-semantic') return '代码语义（768 维整体）'
+function featureLabel(feature: string, kind?: FeatureEffect['kind']): string {
+  if (kind === 'semantic-block' || feature === 'code-semantic') return '代码语义（768 维整体）'
   return `${FEATURE_LABELS[feature] ?? feature}（${feature}）`
 }
 
 function unitLabel(unit: ExplanationUnit): string {
-  if (unit === 'probability') return '概率变化'
+  if (unit === 'probability') return '分数变化'
   if (unit === 'logit') return 'log-odds 变化'
   if (unit === 'local-weight') return '局部代理权重'
   return '梯度贡献'
+}
+
+function contributionTotalLabel(unit: ExplanationUnit): string {
+  if (unit === 'logit') return '相对基线的 log-odds 变化'
+  if (unit === 'local-weight') return '局部代理权重合计'
+  if (unit === 'gradient') return '积分路径上的梯度贡献'
+  return '相对基线的分数变化'
+}
+
+function contributionTotalText(unit: ExplanationUnit, value: number): string {
+  const signed = `${value > 0 ? '+' : ''}${value.toFixed(3)}`
+  if (unit === 'probability') return `当前分数相对基线变化：${signed}（分数变化）`
+  return `贡献合计：${signed}（${contributionTotalLabel(unit)}）`
 }
 
 function baselineText(source: Explanation['baselineSource']): string {
@@ -66,7 +79,7 @@ function ContributionBars({ items, unit }: { items: FeatureEffect[]; unit: Expla
         const width = Math.max(4, Math.round((Math.abs(item.delta) / max) * 100))
         return (
           <li key={item.feature} className="grid grid-cols-[minmax(88px,124px)_minmax(0,1fr)_64px] items-center gap-2 text-xs">
-            <span className="truncate text-foreground-2" title={item.feature}>{featureLabel(item.feature)}</span>
+            <span className="truncate text-foreground-2" title={item.feature}>{featureLabel(item.feature, item.kind)}</span>
             <span className="relative h-2 overflow-hidden rounded-sm bg-strong" aria-hidden="true">
               <i className="absolute inset-y-0 left-1/2 w-px bg-border-soft" />
               <i
@@ -104,7 +117,7 @@ function ExplanationTable({ result }: { result: Explanation }) {
         <TableBody>
           {result.explanation.map((item) => (
             <TableRow key={item.feature}>
-              <TableHead scope="row">{featureLabel(item.feature)}</TableHead>
+              <TableHead scope="row">{featureLabel(item.feature, item.kind)}</TableHead>
               <TableCell className="tabular-nums">{item.value == null ? '768 维整体' : item.value.toLocaleString(undefined, { maximumFractionDigits: 3 })}</TableCell>
               <TableCell className="tabular-nums">{item.baseline == null ? '训练均值' : item.baseline.toLocaleString(undefined, { maximumFractionDigits: 3 })}</TableCell>
               <TableCell className="tabular-nums"><b>{item.delta > 0 ? '+' : ''}{item.delta.toFixed(3)}</b></TableCell>
@@ -168,7 +181,7 @@ function Comparison({ explanations, methods }: { explanations: Explanation[]; me
       <p className="text-xs text-foreground-3">不同方法单位不同，不求和、不共享排名、不自动选择“最佳解释”。</p>
       {conflicts.length ? (
         <p className="rounded-sm bg-amber-soft px-2.5 py-2 text-xs text-amber-deep" role="status">
-          方向冲突：{conflicts.map(featureLabel).join('、')}。这表示方法之间存在差异，不表示某一种方法更可靠。
+          方向冲突：{conflicts.map(feature => featureLabel(feature)).join('、')}。这表示方法之间存在差异，不表示某一种方法更可靠。
         </p>
       ) : <p className="text-xs text-foreground-4">共同特征的方向一致；仍需分别核对单位、基线和稳定性。</p>}
       <Table>
@@ -189,7 +202,7 @@ function Comparison({ explanations, methods }: { explanations: Explanation[]; me
               <TableRow key={item.explanationMethod}>
                 <TableHead scope="row">{meta?.name ?? SAVED_METHOD_LABELS[item.explanationMethod ?? ''] ?? item.explanationMethod}</TableHead>
                 <TableCell>{unitLabel(item.explanationUnit)}</TableCell>
-                <TableCell>{item.explanation.slice(0, 3).map((feature) => featureLabel(feature.feature)).join('、')}</TableCell>
+                <TableCell>{item.explanation.slice(0, 3).map((feature) => featureLabel(feature.feature, feature.kind)).join('、')}</TableCell>
                 <TableCell>{item.explanation[0]?.direction === 'increases' ? '推高分数' : item.explanation[0] ? '拉低分数' : '—'}</TableCell>
                 <TableCell>{item.stability ? (item.stability.status === 'unstable' ? '不稳定' : '稳定') : '未记录'}</TableCell>
               </TableRow>
@@ -365,7 +378,7 @@ export function RepositoryExplanation({ context, heading = true }: { context: Ex
                 <summary className="cursor-pointer px-2.5 py-2 text-xs font-medium text-foreground-2">完整依据（{selectedSaved.explanation.length} 项）</summary>
                 <div className="grid gap-2 border-t border-border-soft p-2.5">
                   <ExplanationTable result={selectedSaved} />
-                  {selectedSaved.contributionTotal != null ? <p className="text-xs text-foreground-2">贡献合计：{selectedSaved.contributionTotal > 0 ? '+' : ''}{selectedSaved.contributionTotal.toFixed(3)}（log-odds）</p> : null}
+                  {selectedSaved.contributionTotal != null ? <p className="text-xs text-foreground-2">{contributionTotalText(selectedSaved.explanationUnit, selectedSaved.contributionTotal)}</p> : null}
                   <p className="text-xs leading-5 text-foreground-3">{baselineText(selectedSaved.baselineSource)}</p>
                   {selectedSaved.stability?.status === 'unstable' ? <p className="text-xs text-amber-deep">合法扰动下主要贡献特征排序不稳定，不把首位特征表述为确定的主因。</p> : null}
                   <MethodMetadata result={selectedSaved} meta={selectedMeta} context={context} />

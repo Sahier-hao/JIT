@@ -161,13 +161,13 @@ export function TrainingExperimentMonitor({ experiment, busy, onAction, onRegist
           {busy === selected.taskId ? <><LoaderCircle className="motion-safe:animate-spin" aria-hidden="true"/>正在重试…</> : '重试'}
         </Button>
       </section> : null}
-      {selected?.status === 'running' && selected.progress?.phase === 'encoding' && selected.progress.total > 0
+      {selected?.status === 'running' && selected.progress?.phase === 'encoding' && (selected.progress.total ?? 0) > 0
         ? <div className="grid gap-2 border-t border-border-soft pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-foreground-3">
-            <span>编码代码文本 <strong className="ml-1 text-lg font-semibold tabular-nums text-foreground">{selected.progress.done} / {selected.progress.total}</strong></span>
+            <span>编码代码文本 <strong className="ml-1 text-lg font-semibold tabular-nums text-foreground">{selected.progress.done ?? 0} / {selected.progress.total ?? 0}</strong></span>
             <span>已用 {secondsText(selected.progress.elapsedSeconds)}</span>
           </div>
-          <Progress value={selected.progress.total > 0 ? Math.min(100, selected.progress.done / selected.progress.total * 100) : 0} aria-label="编码进度"/>
+          <Progress value={Math.min(100, (selected.progress.done ?? 0) / (selected.progress.total ?? 1) * 100)} aria-label="编码进度"/>
           <p className="text-xs text-foreground-3">{selected.progress.etaSeconds == null ? '正在估计剩余时间' : `预计剩余 ${secondsText(selected.progress.etaSeconds)}`}</p>
         </div> : null}
       {selected && history && last ? <div className="grid gap-2 border-t border-border-soft pt-4">

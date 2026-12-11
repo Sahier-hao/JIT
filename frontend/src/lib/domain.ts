@@ -8,6 +8,8 @@ export interface Commit {
   explanation?: string[]; partition?: string | null
   labelStatus?: CommitLabelStatus; observedThrough?: string | null; labelEvidence?: CommitLabelEvidence[]
   filePaths?: string[]
+  /** 语义分析的未评分状态与原因；缺省表示旧响应或已评分。 */
+  scoreStatus?: 'scored' | 'unscored'; scoreReason?: string | null
 }
 /** 仓库来源的上下文：同步作业身份与它实际采用的打分模型，供界面如实标注来源（RCL-08/09）。 */
 export interface RepositoryMeta {
@@ -136,6 +138,8 @@ export function toCommit(commit: SyncCommit): Commit {
     observedThrough: commit.observedThrough,
     labelEvidence: commit.labelEvidence,
     filePaths: commit.filePaths,
+    scoreStatus: commit.scoreStatus,
+    scoreReason: commit.scoreReason,
   }
 }
 

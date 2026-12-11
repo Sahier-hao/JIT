@@ -323,6 +323,17 @@ describe('Sprint2 前端纯函数三场景', () => {
     })
   })
 
+  // 未评分状态与原因必须穿过列表到详情的统一映射，不能退化成“暂无预测”。
+  it('toCommit 保留未评分状态与原因', () => {
+    expect(toCommit({
+      ...COMMIT, risk: null, scoreStatus: 'unscored', scoreReason: '缺少代码文本',
+    } as never)).toMatchObject({
+      risk: null,
+      scoreStatus: 'unscored',
+      scoreReason: '缺少代码文本',
+    })
+  })
+
   // epoch 0 是合法时间，应转换成 1970-01-01 而不是被当成缺失。
   it('toCommit 边界把 epoch 0 转成可比较时间 [AI生成]', () => {
     expect(toCommit({ ...COMMIT, epoch: 0 } as never).time).toBe('1970-01-01T00:00:00.000Z')

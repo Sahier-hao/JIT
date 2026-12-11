@@ -254,10 +254,15 @@ function record(value: unknown): Row {
 export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => void }) {
   if (card.trial) {
     const { trial } = card
+    const supportsPr = trial.prPredictionSupported
+    const supportsRepository = card.repositoryPredictionSupported === true
+    const availability = supportsRepository && supportsPr
+      ? '可用于分支和 PR'
+      : supportsPr ? '仅用于 PR 分析' : card.reason ?? '不可用'
     return <div className="grid gap-3">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="text-lg font-semibold text-foreground">{card.name}</h2>
-        <span className="text-xs text-foreground-3">{trial.prPredictionSupported ? '仅用于 PR 分析' : card.reason ?? '不可用'}</span>
+        <span className="text-xs text-foreground-3">{availability}</span>
       </header>
       <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[92px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
         <div><dt>生命周期</dt><dd>{card.lifecycleLabel ?? '已发布'}{card.lifecycleState ? `（${card.lifecycleState}）` : ''}</dd></div>
@@ -268,7 +273,10 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
         <div><dt>输出</dt><dd>{trial.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') || '未声明'}</dd></div>
         <div><dt>解释口径</dt><dd>{trial.explanationKind ? MODEL_EXPLANATION_LABELS[trial.explanationKind] ?? trial.explanationKind : '未声明'}</dd></div>
         <div><dt>评价状态</dt><dd>{card.evaluation.available ? EVALUATION_STATUS[card.evaluation.status ?? ''] ?? card.evaluation.status : '未评估'}</dd></div>
-        <div><dt>使用位置</dt><dd>PR 审查 → 选模型或换模型</dd></div>
+        {supportsRepository && supportsPr ? <>
+          <div><dt>分支分析</dt><dd>项目分析 → 选模型或换模型</dd></div>
+          <div><dt>PR 审查</dt><dd>PR 审查 → 选模型或换模型</dd></div>
+        </> : <div><dt>使用位置</dt><dd>{supportsPr ? 'PR 审查 → 选模型或换模型' : '项目分析 → 选模型或换模型'}</dd></div>}
         <div><dt>运行 ID</dt><dd>{card.runId ?? '未记录'}</dd></div>
       </dl>
       <EvaluationView evaluation={card.evaluation}/>

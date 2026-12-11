@@ -402,6 +402,38 @@ it('restores the bound fallback model on retry even if the administrator default
 
 
 
+it('retries a semantic branch analysis with the original commit, window and model', async () => {
+  sessionStorage.clear()
+  const head = 'b'.repeat(40)
+  const window = { since: '2024-01-01T00:00:00+00:00', until: '2024-03-02T00:00:00+00:00', commitLimit: 65 }
+  let posted: unknown = null
+  const fetch = mockApi({ onPost: value => { posted = value } })
+  const original = fetch.getMockImplementation()!
+  fetch.mockImplementation(async (input, init) => {
+    const path = new URL(String(input), 'http://localhost').pathname
+    if (path.endsWith('/syncs')) return response({
+      repositoryId: REPO, syncs: [job({
+        ...window, headCommit: head, featureSchemaVersion: 'codebert-semantic-pr-v1',
+        status: 'failed', stage: 'scoring', requestedStrategy: 'generic-model',
+        resolvedModelId: 'semantic-model', error: { code: 'MODEL_MATERIAL_MISSING', message: '材料缺失' },
+      })], total: 1, limit: 10, offset: 0,
+    })
+    if (path.endsWith('/repository-models')) return response({ models: [
+      { modelId: 'semantic-model', name: '语义模型', method: 'lr', state: 'ready', repositoryPredictionSupported: true, enabled: true, isDefault: false },
+    ] })
+    return original(input, init)
+  })
+  render(<ProjectPage repositoryId={REPO} tab="analyses" navigate={vi.fn()}/>)
+  const user = userEvent.setup()
+  await openActions(user, SYNC)
+  await user.click(await screen.findByRole('menuitem', { name: '用这些参数重试' }))
+  await waitFor(() => expect(screen.getByRole('button', { name: '开始分析' })).toBeEnabled())
+  await user.click(screen.getByRole('button', { name: '开始分析' }))
+  await waitFor(() => expect(posted).toMatchObject({
+    ...window, until: '2024-03-01', branch: head, modelId: 'semantic-model',
+  }))
+})
+
 it('switches project subviews without dropping project identity', async () => {
   mockApi(); const navigate = vi.fn(), user = userEvent.setup()
   render(<ProjectPage repositoryId={REPO} tab="analyses" navigate={navigate}/>)

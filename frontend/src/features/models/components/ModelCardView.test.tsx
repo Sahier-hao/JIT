@@ -152,7 +152,25 @@ it('shows a preinstalled trial with its declared language coverage', () => {
   expect(screen.getByText('LIME 词元贡献')).toBeVisible()
   expect(screen.getByText('试用（trial）')).toBeVisible()
   expect(screen.getAllByText('未评估').length).toBeGreaterThan(0)
+  expect(screen.getByText('仅用于 PR 分析')).toBeVisible()
   expect(screen.getByText('PR 审查 → 选模型或换模型')).toBeVisible()
+})
+
+it('shows both branch and PR entry points when the runtime declares both', () => {
+  render(<ModelCardView card={card({
+    lifecycleState: 'trial', lifecycleLabel: '试用',
+    repositoryPredictionSupported: true,
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
+    modelInterface: { input: 'code-text-and-commit-features', languages: ['java'], tasks: ['commit-score'], explanationKind: 'expert-occlusion-semantic-block' },
+    trial: { input: 'code-text-and-commit-features', languages: ['java'], tasks: ['commit-score'], explanationKind: 'expert-occlusion-semantic-block', prPredictionSupported: true },
+    partitions: [],
+  })}/>)
+  expect(screen.getByText('可用于分支和 PR')).toBeVisible()
+  expect(screen.getByText('分支分析')).toBeVisible()
+  expect(screen.getByText('项目分析 → 选模型或换模型')).toBeVisible()
+  expect(screen.getByText('PR 审查')).toBeVisible()
+  expect(screen.getByText('PR 审查 → 选模型或换模型')).toBeVisible()
+  expect(screen.queryByText('仅用于 PR 分析')).not.toBeInTheDocument()
 })
 
 it('shows the candidate lifecycle without claiming a release', () => {

@@ -116,6 +116,54 @@ describe('parseRepositoryExplanation', () => {
     expect(parsed).not.toHaveProperty('performance')
     expect(parsed).not.toHaveProperty('inferenceMode')
   })
+
+  it('解析语义块整体贡献：value/baseline 可空并保留 kind', () => {
+    const parsed = parseRepositoryExplanation(explanation({
+      explanationMethod: 'semantic-block-v1',
+      explanationUnit: 'probability',
+      contributionTotal: 0.18,
+      baselineSource: 'training-partition-mean',
+      approximation: { kind: 'expert-occlusion-with-semantic-block' },
+      explanation: [
+        { feature: 'code-semantic', value: null, baseline: null, delta: 0.12, direction: 'increases', kind: 'semantic-block' },
+        { feature: 'la', value: 30, baseline: 12, delta: 0.06, direction: 'increases', kind: 'expert' },
+      ],
+    }), context)
+    expect(parsed.explanation[0]).toMatchObject({
+      feature: 'code-semantic', value: null, baseline: null, kind: 'semantic-block',
+    })
+    expect(parsed.explanation[1]).toMatchObject({ feature: 'la', value: 30, baseline: 12, kind: 'expert' })
+    expect(parsed.contributionTotal).toBe(0.18)
+  })
+
+  it('拒绝拆分语义块数值或未知 kind，同时允许旧解释没有 kind', () => {
+    expect(() => parseRepositoryExplanation(explanation({
+      explanation: [{ feature: 'code-semantic', value: 1, baseline: 0, delta: 0.12, direction: 'increases' }],
+    }), context)).toThrow()
+    expect(() => parseRepositoryExplanation(explanation({
+      explanation: [{ feature: 'la', value: 30, baseline: 0, delta: 0.12, direction: 'increases', kind: 'unknown' }],
+    }), context)).toThrow()
+    expect(parseRepositoryExplanation(explanation(), context).explanation[0].kind).toBeUndefined()
+  })
+
+  it('接受语义解释返回全部专家字段与语义块（最多 15 项）', () => {
+    const items = [
+      { feature: 'code-semantic', value: null, baseline: null, delta: 0.12, direction: 'increases', kind: 'semantic-block' },
+      ...Array.from({ length: 14 }, (_, index) => ({
+        feature: `f${index}`, value: 1, baseline: 0,
+        delta: 0.05 - index * 0.001, direction: 'increases', kind: 'expert',
+      })),
+    ]
+    const parsed = parseRepositoryExplanation(explanation({
+      explanationMethod: 'semantic-block-v1',
+      contributionTotal: 0.2,
+      baselineSource: 'training-partition-mean',
+      approximation: { kind: 'expert-occlusion-with-semantic-block' },
+      explanation: items,
+    }), context)
+    expect(parsed.explanation).toHaveLength(15)
+    expect(parsed.explanation.at(-1)?.feature).toBe('f13')
+  })
 })
 
 describe('parseRepositoryExplanationMethods / List', () => {
