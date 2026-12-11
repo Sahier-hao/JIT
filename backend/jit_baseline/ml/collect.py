@@ -452,6 +452,24 @@ def _revision_info(repo, ref):
     return identity, epoch
 
 
+def _first_commit_info(repo, revision):
+    """固定 revision 上最早的根提交事实；缺失时返回空，不推断。"""
+    result = _run(repo, ["rev-list", "--max-parents=0", "--timestamp", revision], check=False)
+    best = None
+    if result.returncode == 0:
+        for line in result.stdout.splitlines():
+            parts = line.split()
+            if len(parts) != 2 or not parts[0].isdigit() or not re.fullmatch(r"[0-9a-f]{40,64}", parts[1]):
+                continue
+            epoch = int(parts[0])
+            if best is None or epoch < best[0]:
+                best = (epoch, parts[1])
+    if best is None:
+        return {}
+    return {"firstCommitSha": best[1], "firstCommitEpoch": best[0],
+            "firstCommitTime": _iso_epoch(best[0])}
+
+
 def _history_status(repo, entries):
     """仓库历史完整性：浅克隆或第一条提交仍有父提交时不能声明完整历史。"""
     result = _run(repo, ["rev-parse", "--is-shallow-repository"], check=False)
@@ -498,6 +516,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     pinned, revision_epoch = _revision_info(repo, revision or branch)
     entries, unparsed = _entries(repo, pinned)
     history_status = _history_status(repo, entries)
+    # 浅克隆的根提交只是历史边界，不是仓库首提交；缺失时报告显示「未记录」。
+    first_commit = _first_commit_info(repo, pinned) if history_status == "complete" else {}
     non_merge = [commit for commit in entries if len(commit["parents"]) <= 1]
     excluded = {"merges": sum(1 for commit in entries
                               if len(commit["parents"]) > 1 and _inside(commit["epoch"], start, end)),
@@ -726,7 +746,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
         "kind": "git-repository",
         "repository": {"path": str(repo), "head": pinned, "branch": branch,
                        "resolvedBranch": _run(repo, ['rev-parse', '--abbrev-ref', branch]).stdout.strip(),
-                       "revision": pinned, "revisionEpoch": revision_epoch},
+                       "revision": pinned, "revisionEpoch": revision_epoch,
+                       **first_commit},
         "window": {"since": since, "until": until, "startEpoch": start, "endEpoch": end},
         "observation": observation,
         "gitVersion": git_version(),

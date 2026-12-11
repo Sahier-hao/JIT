@@ -1451,6 +1451,45 @@ paths:
           $ref: '#/components/responses/StorageUnavailable'
       security:
       - AdminSession: []
+  /api/admin/datasets/{dataset_version}/quality-report:
+    get:
+      operationId: getAdminDatasetQualityReport
+      summary: 读取数据质量报告
+      description: 复用用户端 `dataset-quality-v1` 报告；只读，按清单 SHA-256 缓存，不修改数据。`compareTo` 只比较已登记版本。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      x-access-policy: admin
+      parameters:
+      - name: dataset_version
+        in: path
+        required: true
+        schema: {type: string}
+      - name: compareTo
+        in: query
+        required: false
+        schema: {type: [string, 'null']}
+        description: 对比的数据集版本；与当前版本字段规范不同时返回不可比原因。
+      responses:
+        '200':
+          description: 质量报告、检查项、未记录原因与可选来源对比。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetQualityReport'
+        '401':
+          description: 需要管理员会话。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+      security:
+      - AdminSession: []
   /api/v1/datasets/import:
     post:
       operationId: importDataset
@@ -4477,6 +4516,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DatasetSzzFlow'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 数据版本属于其他用户。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}/quality-report:
+    get:
+      operationId: getUserDatasetQualityReport
+      summary: 读取数据版本质量报告
+      description: 按需生成 `dataset-quality-v1` 只读报告，按清单 SHA-256 缓存。检查覆盖完整性、一致性与准确性风险；不重新运行 SZZ、不训练、不推断真实错标率。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema: {type: string}
+      - name: compareTo
+        in: query
+        required: false
+        schema: {type: [string, 'null']}
+        description: 对比的数据集版本；必须对当前账户可见。
+      responses:
+        '200':
+          description: 质量报告、检查项、未记录原因与可选来源对比。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetQualityReport'
         '401':
           description: 需要用户登录。
           content:
@@ -12464,6 +12547,91 @@ components:
                  labelStatusCounts, labelAvailabilityCounts, thresholdPreview, confusion,
                  precision, recall, f1, limitations]
       additionalProperties: false
+    DatasetQualityReport:
+      type: object
+      required: [reportId, datasetVersion, manifestSha256, generatedAt, schemaName, source, dimensions, checks, limitations]
+      properties:
+        reportId: {const: dataset-quality-v1}
+        datasetVersion: {type: string}
+        manifestSha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        generatedAt: {type: string}
+        schemaName: {type: string}
+        source:
+          type: object
+          additionalProperties: true
+          required: [kind, schemaName, rawRows, includedRows, evaluatedRows]
+          properties:
+            kind: {type: string, enum: [publisher, repository, curated, import, registered]}
+            schemaName: {type: string}
+            rawRows: {type: integer}
+            includedRows: {type: integer}
+            evaluatedRows: {type: integer}
+            parseErrors: {type: integer}
+            evidenceSource: {type: [string, 'null']}
+            curationSourceVersion: {type: [string, 'null']}
+        dimensions:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+            required: [id, title, status, summary, checks]
+            properties:
+              id: {type: string, enum: [completeness, consistency, accuracy]}
+              title: {type: string}
+              status: {type: string, enum: [pass, attention, problem, not_recorded]}
+              summary: {type: object, additionalProperties: {type: integer}}
+              checks: {type: array, items: {$ref: '#/components/schemas/DatasetQualityCheck'}}
+        checks: {type: array, items: {$ref: '#/components/schemas/DatasetQualityCheck'}}
+        limitations: {type: array, items: {type: string}}
+        comparison:
+          oneOf:
+          - type: object
+            additionalProperties: true
+            required: [available, sourceVersion, sourceManifestSha256, reason, checks, dimensions]
+            properties:
+              available: {type: boolean}
+              sourceVersion: {type: [string, 'null']}
+              sourceManifestSha256: {type: [string, 'null']}
+              reason: {type: [string, 'null']}
+              checks: {type: array, items: {type: object, additionalProperties: true}}
+              dimensions: {type: array, items: {type: object, additionalProperties: true}}
+          - type: 'null'
+    DatasetQualityCheck:
+      type: object
+      additionalProperties: true
+      required: [id, dimension, title, description, hits, total, ratio, status, thresholds, examples, references, cleaningRules, note]
+      properties:
+        id: {type: string}
+        dimension: {type: string, enum: [completeness, consistency, accuracy]}
+        title: {type: string}
+        description: {type: string}
+        hits: {type: [integer, 'null']}
+        total: {type: [integer, 'null']}
+        ratio: {type: [number, 'null']}
+        status: {type: string, enum: [pass, attention, problem, not_recorded]}
+        thresholds:
+          oneOf:
+          - type: object
+            required: [passAt, attentionAt]
+            properties:
+              passAt: {type: number}
+              attentionAt: {type: number}
+          - type: 'null'
+        examples:
+          type: array
+          items:
+            type: object
+            required: [commitId, detail]
+            properties:
+              commitId: {type: string}
+              detail: {type: string}
+        references: {type: array, items: {type: object, additionalProperties: true}}
+        cleaningRules:
+          oneOf:
+          - type: array
+            items: {type: object, additionalProperties: true}
+          - type: 'null'
+        note: {type: [string, 'null']}
     DatasetSzzFlow:
       type: object
       required: [schema, version, available, flow, evidence, signals, gaps, comparisons, windows, stats, labelCounts, defectTypes]

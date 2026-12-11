@@ -2,6 +2,7 @@ import firstPrReview from '../../../content/docs/articles/first-pr-review.md?raw
 import branchRiskTrends from '../../../content/docs/articles/branch-risk-trends.md?raw'
 import prReviewUpdates from '../../../content/docs/articles/pr-review-updates.md?raw'
 import dataTrainingEvaluation from '../../../content/docs/articles/data-training-evaluation.md?raw'
+import dataQuality from '../../../content/docs/articles/data-quality.md?raw'
 import vscodeCommitCheck from '../../../content/docs/articles/vscode-commit-check.md?raw'
 import whatIsJit from '../../../content/docs/articles/what-is-jit.md?raw'
 import readingResults from '../../../content/docs/articles/reading-results.md?raw'
@@ -68,11 +69,19 @@ export const DOC_ARTICLES: DocArticle[] = [
     body: dataTrainingEvaluation,
   },
   {
+    slug: 'data-quality',
+    title: '数据质量评价',
+    summary: '理解完整性、一致性、准确性三个维度、报告状态，以及从问题进入清洗的路径。',
+    group: 'guides',
+    order: 5,
+    body: dataQuality,
+  },
+  {
     slug: 'vscode-commit-check',
     title: '在 VS Code 中检查提交',
     summary: '安装扩展、选择真实兼容模型，读取提交分数和代码候选。',
     group: 'guides',
-    order: 5,
+    order: 6,
     body: vscodeCommitCheck,
   },
   {

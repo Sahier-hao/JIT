@@ -13,6 +13,8 @@ import { AdminDatasetCompareDialog, AdminDatasetCurationDialog } from '@/feature
 import { AdminDatasetTrainingDialog } from '@/features/admin/AdminDatasetTrainingDialog'
 import { exportCuration } from '@/features/datasets/curationClient'
 import { DatasetFact, DatasetMetric, DatasetSection } from '@/features/datasets/DatasetPresentation'
+import type { CurationRule } from '@/features/datasets/curationContract'
+import { DatasetQualityPanel } from '@/features/datasets/mydata/DatasetQualityPanel'
 import { previewDatasetSplit, type SplitPreview } from '@/features/datasets/splitClient'
 import { asRow, bytesText, EXCLUSION_LABELS, numberText, numeric, ratioText, usageLabel } from '@/features/datasets/mydata/format'
 
@@ -51,7 +53,13 @@ export function AdminDatasetDetailPage({ selected, versions, onSelect, onShared,
   const [trainingPreview, setTrainingPreview] = useState<SplitPreview | null>(null)
   const [trainingError, setTrainingError] = useState('')
   const [trainingBusy, setTrainingBusy] = useState(false)
+  const [pendingRecipe, setPendingRecipe] = useState<{ version: number; rules: CurationRule[] } | null>(null)
   const closeTool = () => setTool(null)
+
+  function openCuration(rules?: CurationRule[]) {
+    setPendingRecipe(rules?.length ? { version: 2, rules } : null)
+    setTool('curation')
+  }
 
   async function checkTraining(): Promise<SplitPreview | null> {
     if (trainingPreview) return trainingPreview
@@ -126,7 +134,7 @@ export function AdminDatasetDetailPage({ selected, versions, onSelect, onShared,
             <DropdownMenu>
               <DropdownMenuTrigger asChild><Button size="sm" type="button" variant="ghost">更多操作 <ChevronDown aria-hidden="true" size={14}/></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onSelect={() => setTool('curation')}>清洗与派生</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => openCuration()}>清洗与派生</DropdownMenuItem>
                 <DropdownMenuItem disabled={versions.length < 2} onSelect={() => setTool('compare')}>对比版本</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -218,8 +226,12 @@ export function AdminDatasetDetailPage({ selected, versions, onSelect, onShared,
       ['引用', selected.references.length ? selected.references.map(item => REFERENCE_LABELS[item] ?? item).join('、') : '无'],
     ]}/>
 
+    <DatasetQualityPanel version={selected.version} scope="admin" onUnauthorized={expired}
+      onClean={rules => openCuration(rules)}/>
+
     {tool === 'training' ? <AdminDatasetTrainingDialog selected={selected} onClose={closeTool} navigate={navigate} expired={expired}/> : null}
-    {tool === 'curation' ? <AdminDatasetCurationDialog version={selected.version} onClose={closeTool} onDerived={onDerived} expired={expired}/> : null}
+    {tool === 'curation' ? <AdminDatasetCurationDialog key={selected.version + JSON.stringify(pendingRecipe)}
+      version={selected.version} initialRecipe={pendingRecipe} onClose={closeTool} onDerived={onDerived} expired={expired}/> : null}
     {tool === 'compare' ? <AdminDatasetCompareDialog selected={selected} versions={versions} onClose={closeTool} expired={expired}/> : null}
   </>
 }

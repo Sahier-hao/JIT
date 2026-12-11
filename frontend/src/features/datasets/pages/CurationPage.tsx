@@ -90,8 +90,9 @@ function DerivedCard({ outcome, trainPreview, navigate, onContinue }: {
 }
 
 /** 独立的数据清洗页：选版本、配规则、看逐步效果，生成不可变新版本后再交给训练或预测。 */
-export function CurationPage({ version, navigate, onLoginRequired }: {
+export function CurationPage({ version, recipe, navigate, onLoginRequired }: {
   version?: string
+  recipe?: string
   navigate: (route: Route) => void
   onLoginRequired: () => void
 }) {
@@ -99,7 +100,9 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [derivedTrain, setDerivedTrain] = useState<UserSplitPreview | null>(null)
-  const editor = useCurationEditor({ datasets: datasets ?? [], initialVersion: version, onLoginRequired })
+  const editor = useCurationEditor({
+    datasets: datasets ?? [], initialVersion: version, initialRecipe: recipe, onLoginRequired,
+  })
 
   useEffect(() => {
     const controller = new AbortController()
@@ -154,6 +157,9 @@ export function CurationPage({ version, navigate, onLoginRequired }: {
         <DatasetSummary dataset={dataset} options={datasets} version={editor.version} onVersion={editor.setVersion}/>
         <div className="grid gap-5 @[960px]:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] @[960px]:items-start">
           <div className="grid min-w-0 gap-5">
+            {editor.prefilledCount > 0 ? <p className="rounded-lg bg-accent-soft/50 px-3 py-2 text-xs text-foreground-2" role="status">
+              已从质量评价预填 {editor.prefilledCount} 条清洗规则，先预览再生成。
+            </p> : null}
             <CurationSteps dataset={dataset} steps={steps} busy={Boolean(editor.busy)}
               onAdd={editor.addStep} onChange={editor.updateStep} onMove={editor.moveStep} onRemove={editor.removeStep}/>
             {preview && !stale ? <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-5 shadow-sm" aria-label="逐步结果">

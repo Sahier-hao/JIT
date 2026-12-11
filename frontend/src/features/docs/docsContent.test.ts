@@ -4,9 +4,9 @@ import { expect, it } from 'vitest'
 import { DOC_ARTICLES, DOC_GROUPS, articleBySlug, articlesInGroup } from '@/features/docs/catalog'
 import { parseDocsArticle, searchDocs } from '@/features/docs/docsContent'
 
-it('publishes eleven unique articles across all four navigation groups', () => {
-  expect(DOC_ARTICLES).toHaveLength(11)
-  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(11)
+it('publishes twelve unique articles across all four navigation groups', () => {
+  expect(DOC_ARTICLES).toHaveLength(12)
+  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(12)
   expect(DOC_GROUPS).toHaveLength(4)
   for (const group of DOC_GROUPS) expect(articlesInGroup(group.id).length).toBeGreaterThan(0)
   expect(articleBySlug('first-pr-review')?.group).toBe('quick-start')

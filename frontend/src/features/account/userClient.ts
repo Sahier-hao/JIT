@@ -11,6 +11,10 @@ import {
   parseCurationPreview,
   type CurationPreview,
 } from '@/features/datasets/curationContract'
+import {
+  parseQualityReport,
+  type QualityReport,
+} from '@/features/datasets/qualityContract'
 
 export type {
   CurationFeatureComparison as UserCurationFeatureComparison,
@@ -250,6 +254,15 @@ export async function previewCuration(version: string, recipe: unknown) {
 export async function deriveCuration(version: string, recipe: unknown): Promise<UserCurationDerived> {
   const value = record(await apiRequest({ path: `/api/v1/user/datasets/${encodeURIComponent(version)}/curation/derive`, method: 'POST', body: { recipe } }))
   return { version: text(record(value.dataset).version), preview: parseCurationPreview(value.preview) }
+}
+
+export async function userDatasetQualityReport(version: string, compareTo?: string, signal?: AbortSignal): Promise<QualityReport> {
+  const query = compareTo ? `?compareTo=${encodeURIComponent(compareTo)}` : ''
+  return parseQualityReport(await apiRequest({
+    path: `/api/v1/user/datasets/${encodeURIComponent(version)}/quality-report${query}`,
+    method: 'GET',
+    signal,
+  }))
 }
 
 export async function createUserExperiment(options: {
