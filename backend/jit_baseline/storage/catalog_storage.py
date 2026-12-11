@@ -64,7 +64,8 @@ MIGRATIONS = ((1, Path(__file__).parent / 'migrations/001_catalog.sql'),
               (50, Path(__file__).parent / 'migrations/050_model_lifecycle.sql'),
               (51, Path(__file__).parent / 'migrations/051_feature_record_partition_index.sql'),
               (52, Path(__file__).parent / 'migrations/052_review_work.sql'),
-              (53, Path(__file__).parent / 'migrations/053_check_publication.sql'))
+              (53, Path(__file__).parent / 'migrations/053_check_publication.sql'),
+              (54, Path(__file__).parent / 'migrations/054_defect_types.sql'))
 VERSION = MIGRATIONS[-1][0]
 LABEL_RULE = 'bugcount > 0; blank = 0'
 
@@ -220,8 +221,10 @@ class CatalogStorage:
                         manifest.get('sourceSyncId')))
             # 按主键顺序写入，避免大批量导入时随机修改索引页。
             records_by_id = sorted(records, key=lambda record: record['id'])
-            db.executemany('INSERT INTO commit_record VALUES (?,?,?,?,?)',
-                           ((version, record['id'], record['time'], record['label'], label_binarization)
+            db.executemany('INSERT INTO commit_record(dataset_version,commit_id,author_time,label,'
+                           'label_rule,defect_type) VALUES (?,?,?,?,?,?)',
+                           ((version, record['id'], record['time'], record['label'], label_binarization,
+                             record.get('defectType'))
                             for record in records_by_id))
             batch_size = 2000 if progress else max(len(records_by_id), 1)
             for start in range(0, len(records_by_id), batch_size):
@@ -239,11 +242,16 @@ class CatalogStorage:
                         and item.get('fixCommit') and item.get('path')]
             db.executemany('INSERT OR IGNORE INTO commit_label_evidence '
                            '(dataset_version, commit_id, fix_commit_id, path, fix_time, rule_version, '
-                           'line_ranges_json, parent_ranges_json) VALUES (?,?,?,?,?,?,?,?)',
+                           'line_ranges_json, parent_ranges_json, defect_types_json, defect_type_primary, '
+                           'defect_type_confidence) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
                            [(version, item['introducedCommit'], item['fixCommit'], item['path'],
                              item['fixTime'], label_version or LABEL_RULE,
                              json.dumps(item['lineRanges']) if item.get('lineRanges') else None,
-                             json.dumps(item['parentRanges']) if item.get('parentRanges') else None)
+                             json.dumps(item['parentRanges']) if item.get('parentRanges') else None,
+                             json.dumps(item.get('defectTypes') or [], ensure_ascii=False)
+                             if item.get('defectTypePrimary') is not None else None,
+                             item.get('defectTypePrimary'),
+                             item.get('defectTypeConfidence'))
                             for item in evidence])
             db.execute('INSERT INTO import_run VALUES (?,?,?,?,?,?,?)',
                        (uuid.uuid4().hex, version, 'success', len(records), None, started, utc_now()))
@@ -302,6 +310,7 @@ class CatalogStorage:
         return {'commitId': row['commit_id'], 'datasetVersion': row['dataset_version'],
                 'authorTime': row['author_time'], 'label': row['label'],
                 'labelRule': row['label_rule'],
+                'defectType': row['defect_type'] if 'defect_type' in row.keys() else None,
                 'labelOrigin': (meta or {}).get('label_origin'),
                 'labelRuleVersion': (meta or {}).get('label_rule_version'),
                 'binarizationRule': (meta or {}).get('label_binarization_rule'),
@@ -311,7 +320,8 @@ class CatalogStorage:
     @staticmethod
     def _evidence(db, version, commit_id):
         rows = db.execute('SELECT fix_commit_id, path, fix_time, rule_version, '
-                          'line_ranges_json, parent_ranges_json FROM commit_label_evidence '
+                          'line_ranges_json, parent_ranges_json, defect_types_json, '
+                          'defect_type_primary, defect_type_confidence FROM commit_label_evidence '
                           'WHERE dataset_version=? AND commit_id=? ORDER BY fix_time, fix_commit_id, path',
                           (version, commit_id)).fetchall()
         return [{'fixCommit': row['fix_commit_id'], 'path': row['path'],
@@ -320,7 +330,11 @@ class CatalogStorage:
                      row['path'].encode('utf-8'), usedforsecurity=False,
                  ).hexdigest(),
                  'lineRanges': json.loads(row['line_ranges_json']) if row['line_ranges_json'] else None,
-                 'parentRanges': json.loads(row['parent_ranges_json']) if row['parent_ranges_json'] else None}
+                 'parentRanges': json.loads(row['parent_ranges_json']) if row['parent_ranges_json'] else None,
+                 'defectTypes': (json.loads(row['defect_types_json'])
+                                 if row['defect_types_json'] else []),
+                 'defectTypePrimary': row['defect_type_primary'],
+                 'defectTypeConfidence': row['defect_type_confidence']}
                 for row in rows]
 
     @staticmethod

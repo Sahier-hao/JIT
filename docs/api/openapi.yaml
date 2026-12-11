@@ -4457,6 +4457,19 @@ paths:
         in: query
         required: false
         schema: {type: integer, minimum: 1, maximum: 50, default: 10}
+      - name: type
+        in: query
+        required: false
+        schema: {type: [string, 'null']}
+        description: 按固定缺陷类型键过滤修复提交下钻。
+      - name: typeOffset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: typeLimit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 50, default: 20}
       responses:
         '200':
           description: SZZ 运行摘要、流程步骤、缺失状态与分页证据。
@@ -8764,6 +8777,9 @@ components:
           pattern: '^diff-[a-f0-9]{32}$'
         lineRanges: {type: [array, 'null'], items: {}}
         parentRanges: {type: [array, 'null'], items: {}}
+        defectTypes: {type: array, items: {type: string}}
+        defectTypePrimary: {type: [string, 'null']}
+        defectTypeConfidence: {type: [string, 'null']}
       required: [fixCommit, path, fixTime, ruleVersion]
       additionalProperties: false
     RepositorySyncCommit:
@@ -9520,6 +9536,8 @@ components:
           type:
           - string
           - 'null'
+        defectType:
+          type: [string, 'null']
         labelStatus:
           type: string
           enum: [positive, unobserved, immature, unknown]
@@ -12448,7 +12466,7 @@ components:
       additionalProperties: false
     DatasetSzzFlow:
       type: object
-      required: [schema, version, available, flow, evidence, signals, gaps, comparisons, windows, stats, labelCounts]
+      required: [schema, version, available, flow, evidence, signals, gaps, comparisons, windows, stats, labelCounts, defectTypes]
       properties:
         schema: {const: dataset-szz-flow-v1}
         version: {type: string}
@@ -12474,6 +12492,7 @@ components:
         windows: {type: object, additionalProperties: true}
         labelCounts: {type: object, additionalProperties: {type: integer}}
         stats: {type: object, additionalProperties: true}
+        defectTypes: {$ref: '#/components/schemas/DatasetSzzDefectTypes'}
         flow:
           type: object
           required: [current, methods, steps]
@@ -12565,6 +12584,76 @@ components:
         fixTime: {type: [string, 'null']}
         fixSource: {type: [string, 'null']}
         issueRefs: {type: array, items: {type: integer}}
+        defectTypes: {type: array, items: {type: string}}
+        defectTypePrimary: {type: [string, 'null']}
+        defectTypeConfidence: {type: [string, 'null']}
+    DatasetSzzDefectTypes:
+      type: object
+      required: [rule, available, taxonomy, counts, classified, unclassified, total, items]
+      properties:
+        rule: {type: string}
+        available: {type: boolean}
+        reason:
+          oneOf:
+          - type: object
+            required: [code, message]
+            properties:
+              code: {type: string}
+              message: {type: string}
+          - type: 'null'
+        source: {type: [string, 'null']}
+        taxonomy:
+          type: array
+          items:
+            type: object
+            required: [key, label, english]
+            properties:
+              key: {type: string}
+              label: {type: string}
+              english: {type: string}
+        counts: {type: object, additionalProperties: {type: integer}}
+        classified: {type: integer}
+        unclassified: {type: integer}
+        total: {type: integer}
+        confidence: {type: object, additionalProperties: {type: integer}}
+        sources: {type: object, additionalProperties: {type: integer}}
+        issueMetadata: {type: object, additionalProperties: {type: integer}}
+        items:
+          type: object
+          required: [total, offset, limit, items]
+          properties:
+            total: {type: integer}
+            offset: {type: integer}
+            limit: {type: integer}
+            type: {type: [string, 'null']}
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/DatasetSzzDefectItem'}
+    DatasetSzzDefectItem:
+      type: object
+      required: [fixCommit, primary, types, confidence, signals, rule]
+      properties:
+        fixCommit: {type: [string, 'null']}
+        subject: {type: [string, 'null']}
+        primary: {type: string}
+        types: {type: array, items: {type: string}}
+        confidence: {type: string}
+        signals:
+          type: array
+          items: {$ref: '#/components/schemas/DatasetSzzDefectSignal'}
+        issueRefs: {type: array, items: {type: integer}}
+        issueMetadata: {type: [string, 'null']}
+        fixTime: {type: [string, 'null']}
+        rule: {type: string}
+    DatasetSzzDefectSignal:
+      type: object
+      properties:
+        type: {type: [string, 'null']}
+        source: {type: [string, 'null']}
+        word: {type: [string, 'null']}
+        match: {type: [string, 'null']}
+        issue: {type: [integer, 'null']}
+        issueKind: {type: [string, 'null']}
     DatasetSzzGap:
       type: object
       required: [code, label, message]

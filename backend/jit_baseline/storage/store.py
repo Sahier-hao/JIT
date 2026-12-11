@@ -165,7 +165,7 @@ def delete_dataset_version(storage, manifest):
         path = Path(declared)
         files.append(path if path.is_absolute() else BACKEND / path)
     for entry in (manifest.get('file'), manifest.get('text'), manifest.get('labelEvidenceFile'),
-                  manifest.get('labelStatusFile')):
+                  manifest.get('labelStatusFile'), manifest.get('defectTypesFile')):
         if isinstance(entry, dict) and entry.get('path'):
             path = Path(entry['path'])
             files.append(path if path.is_absolute() else BACKEND / path)

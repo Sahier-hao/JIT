@@ -20,6 +20,25 @@ function flow(overrides: Record<string, unknown> = {}) {
     },
     labelCounts: { positive: 2, unobserved: 3, immature: 1 },
     stats: { fixCommits: 3, evidencePairs: 2, unresolvedRanges: 1, outsideWindow: 4, truncated: false },
+    defectTypes: {
+      rule: 'defect-type-rules-v1', available: true, reason: null, source: 'szz',
+      taxonomy: [
+        { key: 'security', label: '安全', english: 'Security' },
+        { key: 'performance', label: '性能', english: 'Performance' },
+        { key: 'unclassified', label: '未分类', english: 'Unclassified' },
+      ],
+      counts: { security: 0, performance: 2, unclassified: 1 }, classified: 2, unclassified: 1, total: 3,
+      confidence: { high: 1, medium: 1, low: 1, none: 0 }, sources: {}, issueMetadata: {},
+      items: {
+        total: 2, offset: 0, limit: 20, type: null,
+        items: [{
+          fixCommit: 'b'.repeat(40), subject: 'fix: slow query', primary: 'performance',
+          types: ['performance', 'database'], confidence: 'high', issueMetadata: 'snapshot',
+          fixTime: '2024-01-03T00:00:00Z', rule: 'defect-type-rules-v1', issueRefs: [12],
+          signals: [{ type: 'performance', source: 'issue-label', word: 'performance', match: 'performance', issue: 12, issueKind: 'issue' }],
+        }],
+      },
+    },
     flow: {
       current: {
         mode: 'full', rule: 'szz-full-v1', title: '完整 SZZ', summary: '完整流程说明。',
@@ -79,6 +98,47 @@ it('renders the SZZ steps, gaps, evidence, metadata and real run comparisons', a
   expect(screen.getByText('同来源、同 revision、同样本窗的运行')).toBeVisible()
   expect(screen.getByText('line-v1')).toBeVisible()
   expect(fetch.mock.calls[0][0]).toContain('/api/v1/user/datasets/demo-v1/szz?offset=0&limit=10')
+  expect(screen.getAllByText('缺陷类型').length).toBeGreaterThanOrEqual(1)
+  expect(screen.getAllByText('性能').length).toBeGreaterThanOrEqual(1)
+  expect(screen.getByText('issue 标签 · performance · #12')).toBeVisible()
+})
+
+it('filters fix commits by defect type', async () => {
+  const calls: string[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    calls.push(String(input))
+    return response(flow())
+  })
+  render(<SzzFlowPanel version="demo-v1"/>)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: /性能/ }))
+  await waitFor(() => expect(calls.some(url => url.includes('type=performance'))).toBe(true))
+})
+
+it('shows no type information for a legacy flow payload', async () => {
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(response(flow({ defectTypes: undefined })))
+  render(<SzzFlowPanel version="legacy-v1"/>)
+  expect(await screen.findByText('这个版本没有缺陷类型记录。')).toBeVisible()
+})
+
+it('shows CSV-provided type counts even when the SZZ flow is unavailable', async () => {
+  const base = flow()
+  vi.spyOn(globalThis, 'fetch').mockResolvedValue(response(flow({
+    available: false, rule: null, mode: null,
+    reason: { code: 'no-collection', message: '这个版本来自 CSV 导入或旧数据，没有 Git 采集与 SZZ 流程记录。' },
+    flow: { current: null, methods: base.flow.methods, steps: [] },
+    evidence: { total: 0, offset: 0, limit: 10, source: null, items: [] },
+    gaps: [], comparisons: [],
+    defectTypes: {
+      ...base.defectTypes, source: 'csv', total: 1, classified: 1, unclassified: 0,
+      counts: { ...base.defectTypes.counts, performance: 1 },
+      reason: { code: 'csv-defect-types', message: '类型来自导入 CSV 的 defect_type 列，没有修复提交下钻。' },
+      items: { total: 0, offset: 0, limit: 20, type: null, items: [] },
+    },
+  })))
+  render(<SzzFlowPanel version="imported-v1"/>)
+  expect(await screen.findByText(/记录 1/)).toBeVisible()
+  expect(screen.queryByText('修复提交 1')).not.toBeInTheDocument()
 })
 
 it('pages evidence without changing the selected version', async () => {

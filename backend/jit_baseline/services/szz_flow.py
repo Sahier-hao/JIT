@@ -11,6 +11,8 @@ from pathlib import Path
 
 from ..config import BACKEND
 from ..data import sha256
+from ..errors import BaselineError
+from ..ml import defect_types as defect_type_rules
 
 SZZ_FULL = "szz-full-v1"
 SZZ_LINE = "szz-line-v1"
@@ -19,6 +21,8 @@ SZZ_RULES = {SZZ_FULL: "full", SZZ_LINE: "line", SZZ_SIMPLE: "simple"}
 MAX_EVIDENCE_LIMIT = 50
 DEFAULT_EVIDENCE_LIMIT = 10
 MAX_SIGNALS = 12
+MAX_DEFECT_TYPE_LIMIT = 50
+DEFAULT_DEFECT_TYPE_LIMIT = 20
 
 METHODS = [
     {
@@ -161,6 +165,115 @@ def _read_evidence(manifest):
     return [], None, gaps
 
 
+def _read_defect_types(manifest):
+    """Read the hash-protected defect-type sidecar; return records, source, gaps."""
+    gaps = []
+    collection = _dict(manifest.get("collection"))
+    entry = manifest.get("defectTypesFile") or collection.get("defectTypesFile")
+    if isinstance(entry, dict) and entry.get("path"):
+        path = Path(entry["path"])
+        path = path if path.is_absolute() else BACKEND / path
+        try:
+            blob = path.read_bytes()
+        except OSError:
+            gaps.append({
+                "code": "defect-types-file-missing",
+                "label": "缺陷类型旁车不可读",
+                "count": None,
+                "message": "数据版本声明了缺陷类型旁车，但当前文件不可读；没有用推断补齐。",
+            })
+            return [], None, gaps
+        expected = entry.get("sha256")
+        if isinstance(expected, str) and sha256(blob) != expected:
+            gaps.append({
+                "code": "defect-types-integrity",
+                "label": "缺陷类型旁车校验不匹配",
+                "count": None,
+                "message": "缺陷类型旁车的校验值与清单不一致，未展示其中的类型。",
+            })
+            return [], None, gaps
+        records = []
+        try:
+            text = blob.decode("utf-8-sig")
+            if text.lstrip().startswith("["):
+                parsed = json.loads(text)
+                records = [item for item in parsed if isinstance(item, dict)]
+            else:
+                for line in text.splitlines():
+                    if line.strip():
+                        parsed = json.loads(line)
+                        if isinstance(parsed, dict):
+                            records.append(parsed)
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            gaps.append({
+                "code": "defect-types-invalid",
+                "label": "缺陷类型旁车格式不可读",
+                "count": None,
+                "message": "缺陷类型旁车不是可解析的 JSONL；没有展示部分类型。",
+            })
+            return [], None, gaps
+        return records, "file", gaps
+    inline = collection.get("defectTypes")
+    if isinstance(inline, dict) and isinstance(inline.get("items"), list):
+        return [item for item in inline["items"] if isinstance(item, dict)], "manifest", gaps
+    return [], None, gaps
+
+
+def _defect_type_summary(manifest, records):
+    collection = _dict(manifest.get("collection"))
+    declared = _dict(manifest.get("defectTypes")) or _dict(collection.get("defectTypes"))
+    if records:
+        summary = defect_type_rules.summary(records)
+    elif declared.get("available") is True or declared.get("rule") == defect_type_rules.RULE:
+        summary = {
+            "rule": defect_type_rules.RULE,
+            "counts": dict(declared.get("counts") or {}),
+            "classified": _int(declared.get("classified")),
+            "unclassified": _int(declared.get("unclassified")),
+            "total": _int(declared.get("total")),
+            "confidence": dict(declared.get("confidence") or {}),
+            "sources": dict(declared.get("sources") or {}),
+            "issueMetadata": dict(declared.get("issueMetadata") or {}),
+        }
+    else:
+        return None
+    summary["counts"] = {key: _int(summary["counts"].get(key))
+                         for key in defect_type_rules.KEYS}
+    summary["confidence"] = {key: _int(summary["confidence"].get(key))
+                             for key in defect_type_rules.CONFIDENCES}
+    summary["sources"] = {key: _int(summary["sources"].get(key))
+                          for key in defect_type_rules.SIGNAL_CONFIDENCE}
+    return summary
+
+
+def _defect_item(record):
+    signals = []
+    for item in _list(record.get("signals")):
+        if not isinstance(item, dict):
+            continue
+        signals.append({
+            "type": _text(item.get("type")),
+            "source": _text(item.get("source")),
+            "word": _text(item.get("word")),
+            "match": _text(item.get("match")),
+            "issue": item.get("issue") if isinstance(item.get("issue"), int) else None,
+            "issueKind": _text(item.get("issueKind")),
+        })
+    types = [item for item in _list(record.get("types")) if isinstance(item, str)]
+    return {
+        "fixCommit": _text(record.get("fixCommit")),
+        "subject": _text(record.get("subject")),
+        "primary": _text(record.get("primary")) or defect_type_rules.UNCLASSIFIED,
+        "types": types,
+        "confidence": _text(record.get("confidence")) or defect_type_rules.CONFIDENCE_NONE,
+        "signals": signals,
+        "issueRefs": [value for value in _list(record.get("issueRefs")) if isinstance(value, int)],
+        "issueMetadata": _text(record.get("issueMetadata")),
+        "fixTime": _text(record.get("fixTime")),
+        "rule": _text(record.get("rule")) or defect_type_rules.RULE,
+    }
+
+
 def _windows(manifest):
     labeling = _dict(manifest.get("labeling"))
     collection = _dict(manifest.get("collection"))
@@ -212,6 +325,9 @@ def _evidence_item(item):
         "fixTime": _text(item.get("fixTime")),
         "fixSource": _text(item.get("fixSource")),
         "issueRefs": [value for value in _list(item.get("issueRefs")) if isinstance(value, int)],
+        "defectTypes": [value for value in _list(item.get("defectTypes")) if isinstance(value, str)],
+        "defectTypePrimary": _text(item.get("defectTypePrimary")),
+        "defectTypeConfidence": _text(item.get("defectTypeConfidence")),
     }
 
 
@@ -231,6 +347,9 @@ def _signal_item(item):
         } for issue in issues if isinstance(issue, dict)],
         "fixTime": _text(item.get("fixTime")),
         "metadataStatus": "snapshot" if issues else "missing",
+        "defectTypes": [value for value in _list(item.get("defectTypes")) if isinstance(value, str)],
+        "defectTypePrimary": _text(item.get("defectTypePrimary")),
+        "defectTypeConfidence": _text(item.get("defectTypeConfidence")),
     }
 
 
@@ -300,7 +419,6 @@ def _gaps(manifest, stats, evidence, label_counts, windows, extra):
 
 def _current_steps(mode, stats, label_counts, windows, evidence_total, signals_total):
     truncated = stats.get("truncated") is True
-    unresolved = _int(stats.get("unresolvedRanges"))
     outside = _int(stats.get("outsideWindow"))
     fix_commits = _int(stats.get("fixCommits"))
     evidence_pairs = _int(stats.get("evidencePairs"))
@@ -362,7 +480,65 @@ def _reason(manifest, mode, extra_gaps):
     return None
 
 
-def build_szz_flow(manifest, version, *, offset=0, limit=DEFAULT_EVIDENCE_LIMIT, comparisons=None):
+def _defect_type_block(manifest, records, source, gaps, type_filter, offset, limit):
+    if type_filter is not None and type_filter not in defect_type_rules.KEYS:
+        raise BaselineError("INPUT_INVALID", f"未登记的缺陷类型：{type_filter}")
+    offset = max(0, _int(offset))
+    limit = min(MAX_DEFECT_TYPE_LIMIT, max(1, _int(limit, DEFAULT_DEFECT_TYPE_LIMIT)))
+    collection = _dict(manifest.get("collection"))
+    declared = _dict(manifest.get("defectTypes")) or _dict(collection.get("defectTypes"))
+    summary = _defect_type_summary(manifest, records)
+    failed = [gap for gap in gaps if gap.get("code", "").startswith("defect-types-")]
+    available = summary is not None and not failed
+    reason = None
+    if failed:
+        reason = {"code": failed[0]["code"], "message": failed[0]["message"]}
+    elif summary is None:
+        reason = {
+            "code": "defect-types-not-recorded",
+            "message": "这个版本没有缺陷类型记录；旧数据、CSV 导入或 Kamei 2013 ZIP 不补造类型。",
+        }
+    elif not records and declared.get("source") == "csv":
+        reason = {
+            "code": "csv-defect-types",
+            "message": "类型来自导入 CSV 的 defect_type 列，没有修复提交下钻。",
+        }
+    filtered = records
+    if type_filter is not None:
+        filtered = [record for record in records
+                    if record.get("primary") == type_filter
+                    or type_filter in (record.get("types") or [])]
+    type_total = len(filtered)
+    page = [_defect_item(record) for record in filtered[offset:offset + limit]]
+    source_name = (declared.get("source") if summary is not None else None) or (
+        "szz" if source == "file" else source)
+    return {
+        "rule": defect_type_rules.RULE,
+        "available": available,
+        "reason": reason,
+        "source": source_name,
+        "taxonomy": [dict(item) for item in defect_type_rules.TAXONOMY],
+        "counts": (summary or {}).get("counts") or {key: 0 for key in defect_type_rules.KEYS},
+        "classified": (summary or {}).get("classified", 0),
+        "unclassified": (summary or {}).get("unclassified", 0),
+        "total": (summary or {}).get("total", 0),
+        "confidence": (summary or {}).get("confidence")
+        or {key: 0 for key in defect_type_rules.CONFIDENCES},
+        "sources": (summary or {}).get("sources")
+        or {key: 0 for key in defect_type_rules.SIGNAL_CONFIDENCE},
+        "issueMetadata": (summary or {}).get("issueMetadata") or {},
+        "items": {
+            "total": type_total,
+            "offset": offset,
+            "limit": limit,
+            "type": type_filter,
+            "items": page,
+        },
+    }
+
+
+def build_szz_flow(manifest, version, *, offset=0, limit=DEFAULT_EVIDENCE_LIMIT, comparisons=None,
+                   defect_type=None, defect_offset=0, defect_limit=DEFAULT_DEFECT_TYPE_LIMIT):
     """Project one manifest without re-running SZZ or exposing local paths."""
     collection = _dict(manifest.get("collection"))
     declared = _dict(manifest.get("label"))
@@ -373,6 +549,8 @@ def build_szz_flow(manifest, version, *, offset=0, limit=DEFAULT_EVIDENCE_LIMIT,
     label_counts = _label_counts(manifest)
     windows = _windows(manifest)
     evidence, evidence_source, gaps = _read_evidence(manifest)
+    defect_records, defect_source, defect_gaps = _read_defect_types(manifest)
+    gaps = list(gaps) + list(defect_gaps)
     reason = _reason(manifest, mode, gaps)
     total = len(evidence)
     offset = max(0, _int(offset))
@@ -400,6 +578,9 @@ def build_szz_flow(manifest, version, *, offset=0, limit=DEFAULT_EVIDENCE_LIMIT,
         "windows": windows,
         "labelCounts": label_counts,
         "stats": stats,
+        "defectTypes": _defect_type_block(
+            manifest, defect_records, defect_source, defect_gaps, defect_type,
+            defect_offset, defect_limit),
         "flow": {
             "current": current,
             "methods": methods,

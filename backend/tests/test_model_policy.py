@@ -294,6 +294,7 @@ def test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default(p
         for column in ('started_at', 'deadline_at', 'cancel_requested_at'):
             db.execute(f'ALTER TABLE repository_sync DROP COLUMN {column}')
         db.execute('ALTER TABLE repository_commit DROP COLUMN file_paths_json')
+        db.execute('ALTER TABLE commit_record DROP COLUMN defect_type')
         db.execute('DROP TABLE commit_label_evidence')
         db.execute('DROP TABLE pr_candidate')
         db.execute('DROP TABLE pr_candidate_run')

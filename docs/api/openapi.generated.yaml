@@ -2851,6 +2851,28 @@ paths:
           type: integer
           default: 10
           title: Limit
+      - name: type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Type
+      - name: typeOffset
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Typeoffset
+      - name: typeLimit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Typelimit
       responses:
         '200':
           description: Successful Response
@@ -3712,6 +3734,28 @@ paths:
           type: integer
           default: 10
           title: Limit
+      - name: type
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Type
+      - name: typeOffset
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 0
+          title: Typeoffset
+      - name: typeLimit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          title: Typelimit
       responses:
         '200':
           description: Successful Response

@@ -306,7 +306,7 @@ def test_pr_analysis_exposes_saved_repair_evidence_without_changing_scores(bound
             ('fixture-data', 'fixture', '{}', 'fixture', 'fixture', 1, '2026-11-01T00:00:00Z'),
         )
         db.execute(
-            'INSERT INTO commit_record VALUES (?,?,?,?,?)',
+            'INSERT INTO commit_record(dataset_version,commit_id,author_time,label,label_rule) VALUES (?,?,?,?,?)',
             ('fixture-data', source['headSha'], '2026-11-01T00:00:00Z', 0, 'fixture'),
         )
         db.execute(

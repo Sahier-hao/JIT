@@ -1,4 +1,5 @@
 import type { CommitLabelEvidence } from '@/features/projects/repositoryContract'
+import { defectTypeConfidenceLabel, defectTypeLabel } from '@/lib/defectTypes'
 
 function repositoryBase(value: string | null | undefined): string | null {
   if (!value) return null
@@ -52,6 +53,9 @@ export function HistoricRepairEvidence({ evidence, repositoryUrl, limit = 8, sna
           {fixRanges ? <span className="ml-2 text-foreground-2">{fixRanges}</span> : null}
           {introducedRanges ? <span className="ml-2 text-foreground-3">{introducedRanges}</span> : null}
           {item.fixTime ? <time className="ml-2 text-foreground-3" dateTime={item.fixTime}>{item.fixTime.slice(0, 10)}</time> : null}
+          {item.defectTypePrimary
+            ? <span className="ml-2 text-foreground-3">类型 {defectTypeLabel(item.defectTypePrimary)} · 置信 {defectTypeConfidenceLabel(item.defectTypeConfidence)}</span>
+            : <span className="ml-2 text-foreground-4">无类型信息</span>}
         </li>
       })}
       {evidence.length > limit ? <li className="text-xs text-foreground-3">显示前 {limit} 项，共 {evidence.length} 项。</li> : null}

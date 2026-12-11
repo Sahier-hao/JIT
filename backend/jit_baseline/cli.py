@@ -354,6 +354,12 @@ def main():
     sample.add_argument("--repo", default=None, help="可选：本地仓库路径，用于补全提交标题")
     sample.add_argument("--limit", type=int, default=100)
     sample.add_argument("--output", type=Path, required=True, help="复核表 CSV 输出路径")
+    type_sample = commands.add_parser(
+        "defect-type-sample",
+        help="按缺陷类型分层导出修复提交抽样，manualType 留空供人工标注")
+    type_sample.add_argument("manifest", type=Path)
+    type_sample.add_argument("--limit", type=int, default=60)
+    type_sample.add_argument("--output", type=Path, required=True, help="抽样 CSV 输出路径")
     line_dataset = commands.add_parser("line-dataset")
     line_dataset.add_argument("manifest", type=Path)
     line_dataset.add_argument("--repo", default=None, help="本地仓库或缓存裸克隆；缺省读取数据集描述中的路径")
@@ -541,6 +547,21 @@ def main():
             rows = szz_module.sample_evidence(manifest, repo=args.repo, limit=args.limit)
             target = szz_module.write_sample_csv(rows, args.output)
             result = {'kind': 'szz-sample', 'rows': len(rows), 'output': str(target)}
+        elif args.command == 'defect-type-sample':
+            import json as json_module
+            from .services import szz_flow
+            from .ml import defect_types as defect_type_rules
+            manifest = json_module.loads(Path(args.manifest).read_text(encoding='utf-8'))
+            records, _source, gaps = szz_flow._read_defect_types(manifest)
+            if not records:
+                detail = "；".join(gap.get("message") or gap.get("code", "") for gap in gaps)
+                raise BaselineError(
+                    "DATASET_INVALID",
+                    f"没有可用的缺陷类型记录，无法抽样{('：' + detail) if detail else ''}")
+            rows = defect_type_rules.sample_rows(records, args.limit)
+            target = defect_type_rules.write_sample_csv(rows, args.output)
+            result = {'kind': 'defect-type-sample', 'rows': len(rows), 'output': str(target),
+                      'rule': defect_type_rules.RULE}
         elif args.command == 'line-candidates':
             import json as json_module
             from . import line_candidates as candidates_module

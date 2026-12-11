@@ -217,7 +217,7 @@ def _seed_commits(store, version='demo-v1', count=3):
                    (version, 'demo', '{}', 'manifest-sha', 'source-sha', count, '2026-01-01T00:00:00Z'))
         for index in range(count):
             commit_id = f'{index:040x}'
-            db.execute('INSERT INTO commit_record VALUES (?,?,?,?,?)',
+            db.execute('INSERT INTO commit_record(dataset_version,commit_id,author_time,label,label_rule) VALUES (?,?,?,?,?)',
                        (version, commit_id, f'2026-01-0{index + 1}T00:00:00Z', index % 2, 'bugcount > 0'))
             db.execute('INSERT INTO feature_record VALUES (?,?,?,?)', (version, commit_id, 'nf', '1'))
 

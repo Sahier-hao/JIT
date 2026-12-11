@@ -1381,7 +1381,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     @app.get('/api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/szz')
     def project_analysis_dataset_szz(repository_id: str, sync_id: str, request: Request,
-                                      offset: int = 0, limit: int = 10):
+                                      offset: int = 0, limit: int = 10,
+                                      type: str | None = None, typeOffset: int = 0,
+                                      typeLimit: int = 20):
         authorize_sync_result(sync_id, request)
         from .. import project_datasets
         from ..services import szz_flow
@@ -1402,7 +1404,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         allowed |= {key for key in registry if not storage.dataset_owners(key)}
         comparisons = szz_flow.comparison_runs(manifest, version, registry, allowed)
         return szz_flow.build_szz_flow(
-            manifest, version, offset=offset, limit=limit, comparisons=comparisons)
+            manifest, version, offset=offset, limit=limit, comparisons=comparisons,
+            defect_type=type, defect_offset=typeOffset, defect_limit=typeLimit)
 
     @app.get('/api/v1/repositories/{repository_id}/analyses/{sync_id}/dataset/export/{format}')
     def project_analysis_dataset_export(repository_id: str, sync_id: str, format: str, request: Request):

@@ -11,12 +11,12 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-from . import admission
-
 from ..config import BACKEND, BASE_URL, COHORT, REVISION, SOURCES
 from ..data import KAMEI_2013_COHORT, parse_source, sha256
 from ..errors import BaselineError
 from ..schemas import DEFAULT_SCHEMA, KAMEI_2013_SCHEMA, resolve
+from . import admission
+from . import defect_types as defect_type_rules
 
 MANIFEST_SCHEMA = 1
 DATASETS = BACKEND / "data" / "datasets"
@@ -109,6 +109,8 @@ def describe_source(blob, csv_path, *, schema=None, dataset=None, version=None, 
         "samples": [{"id": record["id"], "time": record["time"]}
                     for record in records[:3] + records[-2:]],
     }
+    if "defectType" in quality:
+        manifest["defectTypes"] = defect_type_rules.csv_summary(quality)
     for key, value in (extra or {}).items():
         if key in REQUIRED:
             raise BaselineError("DATASET_INVALID", f"附加证据不能覆盖必需字段：{key}")
@@ -172,6 +174,16 @@ def validate_manifest(manifest):
         declared = manifest.get("labelStatusFile")
         if declared is not None and declared.get("sha256") != status_file.get("sha256"):
             raise BaselineError("DATASET_INVALID", "逐提交状态文件记录与观察声明不一致")
+    defect_file = manifest.get("defectTypesFile")
+    if defect_file is not None:
+        if not isinstance(defect_file, dict) or not isinstance(defect_file.get("path"), str):
+            raise BaselineError("DATASET_INVALID", "缺陷类型旁车声明无效")
+        if not HEX64.fullmatch(str(defect_file.get("sha256") or "")):
+            raise BaselineError("DATASET_INVALID", "缺陷类型旁车校验值无效")
+        if not isinstance(defect_file.get("records"), int) or defect_file["records"] < 0:
+            raise BaselineError("DATASET_INVALID", "缺陷类型旁车记录数无效")
+        if defect_file.get("rule") != defect_type_rules.RULE:
+            raise BaselineError("DATASET_INVALID", "缺陷类型规则版本无效")
     return manifest
 
 

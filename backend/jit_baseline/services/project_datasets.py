@@ -70,7 +70,7 @@ def _limitations(manifest):
 
 def _declared_files(manifest):
     result = []
-    for key in ("file", "text", "labelEvidenceFile", "labelStatusFile"):
+    for key in ("file", "text", "labelEvidenceFile", "labelStatusFile", "defectTypesFile"):
         entry = manifest.get(key)
         if isinstance(entry, dict) and entry.get("path"):
             result.append((key, entry))
@@ -213,7 +213,7 @@ def export_zip(resolved):
                 archive.writestr(name, item["bytes"])
                 hashes.append(f"{item['sha256']}  {name}")
             portable = json.loads(resolved["manifestBytes"])
-            for key in ("file", "text", "labelEvidenceFile", "labelStatusFile"):
+            for key in ("file", "text", "labelEvidenceFile", "labelStatusFile", "defectTypesFile"):
                 entry = portable.get(key)
                 if isinstance(entry, dict) and entry.get("path"):
                     entry["path"] = renamed.get(key, Path(entry["path"]).name)

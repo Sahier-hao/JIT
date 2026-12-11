@@ -11,7 +11,8 @@ from pathlib import Path
 from .config import BASE_URL, COHORT, SOURCES
 from .errors import BaselineError
 from .label_maturity import STATUSES
-from .schemas import BLANK_ERROR, BLANK_EXCLUDE, BLANK_ZERO, DEFAULT_SCHEMA, KAMEI_2013_SCHEMA, resolve
+from .ml import defect_types as defect_type_rules
+from .schemas import BLANK_EXCLUDE, BLANK_ZERO, DEFAULT_SCHEMA, KAMEI_2013_SCHEMA, resolve
 
 __all__ = ["BaselineError", "fetch_sources", "parse_source", "sha256", "verified_bytes"]
 
@@ -122,6 +123,7 @@ def parse_source(blob, schema=None, cohort=None):
         if present_status_columns and present_status_columns != status_columns:
             raise BaselineError("DATA_INVALID", "标签成熟字段必须同时提供")
         has_label_status = present_status_columns == status_columns
+        has_defect_type = "defect_type" in reader.fieldnames
         seen, records = set(), []
         quality = {"rawRows": 0, "includedRows": 0, "positiveLabels": 0, "blankLabels": 0,
                    "featureMissing": {field.name: 0 for field in in_model},
@@ -129,6 +131,9 @@ def parse_source(blob, schema=None, cohort=None):
                        ["outsideWindow", "noAddedLines", "tooMuchChurn", "tooManyFiles", "missingRequiredField"], 0)}
         if has_label_status:
             quality["labelStatusCounts"] = {name: 0 for name in STATUSES}
+        if has_defect_type:
+            quality["defectType"] = {"provided": 0, "missing": 0,
+                                     "counts": {key: 0 for key in defect_type_rules.KEYS}}
         for line, raw in enumerate(reader, start=2):
             quality["rawRows"] += 1
             if None in raw or any(raw.get(key) is None for key in required):
@@ -147,6 +152,17 @@ def parse_source(blob, schema=None, cohort=None):
                 time = datetime.fromtimestamp(epoch, timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
             except (OverflowError, OSError, ValueError) as exc:
                 raise BaselineError("DATA_INVALID", f"第 {line} 行：提交时间无效") from exc
+            defect_type = None
+            if has_defect_type:
+                try:
+                    defect_type = defect_type_rules.normalize_type(raw.get("defect_type"))
+                except BaselineError as exc:
+                    raise BaselineError("DATA_INVALID", f"第 {line} 行：{exc}") from exc
+                if defect_type is None:
+                    quality["defectType"]["missing"] += 1
+                else:
+                    quality["defectType"]["provided"] += 1
+                    quality["defectType"]["counts"][defect_type] += 1
             # 必需数值即使对将被排除的行也先校验；排除规则不会隐藏坏数据。
             metrics, missing = {}, []
             for field in in_model:
@@ -191,6 +207,8 @@ def parse_source(blob, schema=None, cohort=None):
             record = {"id": identity, "time": time, "epoch": epoch, "sourceRow": line,
                       "metrics": metrics, "features": [metrics[field.name] for field in in_model],
                       "label": label, "labelStatus": "unrecorded"}
+            if defect_type is not None:
+                record["defectType"] = defect_type
             if published:
                 record["costScale"] = published_cost_scale(metrics)
             if has_label_status:
