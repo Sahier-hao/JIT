@@ -561,6 +561,37 @@ def _operation_request_override(entry: dict, scenario: str) -> dict | None:
             "query": {},
             "json": {"versions": ["integration-prunable-v1"]},
         }
+    if operation_id == "saveUserReviewWork":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {
+                "key": "{{fixture:reviewWorkKey}}",
+                "work": "{{fixture:reviewWork}}",
+                "force": True,
+            },
+        }
+    if operation_id == "importUserReviewWorks":
+        return {
+            "pathParams": {},
+            "query": {},
+            "json": {"works": [{
+                "key": "{{fixture:reviewWorkKey}}",
+                "work": "{{fixture:reviewWork}}",
+            }]},
+        }
+    if operation_id == "uploadModelEvaluationReport":
+        return {
+            "pathParams": {"modelId": "{{fixture:researchModelId}}"},
+            "query": {},
+            "json": {"report": "{{fixture:researchReport}}"},
+        }
+    if operation_id == "updateModelLifecycle":
+        return {
+            "pathParams": {"modelId": "{{fixture:researchModelId}}"},
+            "query": {},
+            "json": {"state": "trial"},
+        }
     return None
 
 
