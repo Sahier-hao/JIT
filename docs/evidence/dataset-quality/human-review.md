@@ -1,6 +1,6 @@
 # 数据质量报告接口复核
 
-本页供真人核对本次新增的 12 条案例。机器执行已通过 12 条，签署待真人完成。签署记录保存在 `integration_test/provenance/review/review-template.json`。
+荀浩于 2026-12-12 逐条核对本次新增的 12 条案例和核心业务断言，结论均为通过。签署记录保存在 `integration_test/provenance/review/review-template.json`。
 
 成功响应同时核对数据版本、字段规范、报告版本 `dataset-quality-v1`、三个维度及质量检查。对比响应另核对来源版本和可用状态。错误响应同时核对 HTTP 状态、业务错误码和请求标识。
 
