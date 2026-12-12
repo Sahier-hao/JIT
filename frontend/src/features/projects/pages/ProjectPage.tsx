@@ -159,7 +159,19 @@ export function ProjectPage({ repositoryId, tab, viewId, navigate }: { repositor
     if (job.sourceKind === 'pr') return
     const usedExistingModel = job.requestedStrategy === 'generic-model' || job.modelStrategy === 'generic-model'
     const modelId = job.requestedModelId ?? job.modelId ?? (usedExistingModel ? job.resolvedModelId : null) ?? null
-    setAnalysisSeed(previous => ({ key: (previous?.key ?? 0) + 1, form: { branch: job.branch, modelId } }))
+    const semantic = job.featureSchemaVersion === 'codebert-semantic-pr-v1'
+    const head = semantic && job.headCommit && /^[a-f0-9]{40}$/i.test(job.headCommit) ? job.headCommit : null
+    // 作业保存排他的 UTC 终点，创建接口接收包含在窗口内的最后一天。
+    const end = job.until ? Date.parse(job.until) : NaN
+    const parameters = semantic ? {
+      since: job.since ?? undefined,
+      until: Number.isFinite(end) ? new Date(end - 1).toISOString().slice(0, 10) : undefined,
+      commitLimit: String(job.commitLimit),
+    } : {}
+    setAnalysisSeed(previous => ({
+      key: (previous?.key ?? 0) + 1,
+      form: { branch: head ?? job.branch, modelId, ...parameters },
+    }))
   }
   async function openPRRecord(job: SyncView) {
     if (!job.sourceSnapshotId || openPRLock.current) return

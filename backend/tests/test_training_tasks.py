@@ -621,6 +621,48 @@ def test_retry_keeps_parameters_and_split(tmp_path, storage):
         service.close()
 
 
+def test_retry_rechecks_research_admission_with_frozen_preset(tmp_path, storage):
+    service = TrainingTaskService(
+        storage, artifact_root=tmp_path / "artifacts", timeout=10,
+        runner=lambda *args, **kwargs: {})
+    try:
+        now = utc_now()
+        task_id = str(uuid4())
+        service.tasks.create({
+            "id": task_id,
+            "dataset_version": "demo-v1",
+            "dataset_manifest": "data/datasets/demo-v1.json",
+            "manifest_sha256": "b" * 64,
+            "algorithm": "codebert-semantic-lr-user-train-v1",
+            "metric_set": "metric-set-v2",
+            "status": "failed",
+            "stage": "failed",
+            "created_by": "admin",
+            "artifact_key": "training-task-x",
+            "created_at": now,
+            "updated_at": now,
+            "split_preset": "temporal-80-10-10",
+            "maturity_policy": "include-immature",
+            "error_code": "MODEL_INVALID",
+            "error_message": "训练失败",
+        })
+        calls = []
+
+        def reject(*args):
+            calls.append(args)
+            raise BaselineError("INPUT_SCHEMA_MISMATCH", "语义方法只使用成熟标签")
+
+        service._research_admission = reject
+        with pytest.raises(BaselineError) as info:
+            service.retry(task_id, created_by="admin")
+        assert info.value.code == "INPUT_SCHEMA_MISMATCH"
+        assert calls == [("demo-v1", "codebert-semantic-lr-user-train-v1",
+                          "temporal-80-10-10", "include-immature")]
+        assert service.tasks.find_retry_child(task_id) is None
+    finally:
+        service.close()
+
+
 def test_experiment_groups_same_identity_tasks_and_reuses_active(service):
     release = threading.Event()
     service._executor.submit(release.wait)

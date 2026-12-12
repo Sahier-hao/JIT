@@ -3,15 +3,16 @@ import shutil
 from datetime import datetime
 from uuid import uuid4
 
+from test_artifacts import real_run  # noqa: F401
+
 from jit_baseline import model_lineage
-from jit_baseline.analysis_scope import build_scope, partition_for, _included
+from jit_baseline.analysis_scope import _included, build_scope, partition_for
 from jit_baseline.artifacts import read_json, write_json
 from jit_baseline.catalog import ModelCatalog
 from jit_baseline.catalog_storage import CatalogStorage, utc_now
 from jit_baseline.collect import SCHEMA_NAME
 from jit_baseline.data import sha256
 from jit_baseline.sync import SyncService
-from test_artifacts import real_run  # noqa: F401
 
 
 def _scope(status="verified", excluded=(), cutoff=400):
@@ -151,6 +152,7 @@ def test_build_scope_partitions_are_frozen_members_and_counts_conserve(tmp_path,
 
 def test_corrupt_split_membership_degrades_to_unknown(tmp_path, real_run):  # noqa: F811
     import shutil
+
     from jit_baseline.artifacts import identity
     root = tmp_path / "artifacts"
     shutil.copytree(real_run, root / "baseline")
@@ -201,6 +203,7 @@ def test_dataset_version_mismatch_is_unknown_not_guessed(tmp_path, real_run):  #
 def test_legacy_run_without_policy_uses_member_counts_not_guesses(tmp_path, real_run):  # noqa: F811
     """迁移 030 之前的运行没有策略摘要：成员仍由清单哈希保护，按分区计数核对。"""
     import shutil
+
     from jit_baseline.artifacts import identity
     root = tmp_path / "artifacts"
     shutil.copytree(real_run, root / "baseline")
@@ -240,6 +243,7 @@ def test_legacy_run_without_policy_uses_member_counts_not_guesses(tmp_path, real
 
 def test_legacy_member_count_mismatch_is_unknown(tmp_path, real_run):  # noqa: F811
     import shutil
+
     from jit_baseline.artifacts import identity
     root = tmp_path / "artifacts"
     shutil.copytree(real_run, root / "baseline")
@@ -269,3 +273,21 @@ def test_legacy_member_count_mismatch_is_unknown(tmp_path, real_run):  # noqa: F
     scope = build_scope(sync, sync.get(sync_id))
     assert scope["partitionCoverage"]["status"] == model_lineage.UNKNOWN
     assert "计数" in scope["partitionCoverage"]["reason"]
+
+
+def test_scope_and_project_refresh_include_unscored_commits(tmp_path, real_run):  # noqa: F811
+    storage, catalog, model = _catalog_run(tmp_path, real_run)
+    rows = [_row("a" * 40, "2024-01-01T00:00:00Z", risk=0.4),
+            _row("b" * 40, "2024-01-02T00:00:00Z", risk=None)]
+    sync, sync_id = _complete_sync(tmp_path, storage, catalog, model, rows)
+    sync.sync.update(sync_id, model_strategy="generic-model")
+    item = sync.get(sync_id)
+    scope = build_scope(sync, item)
+    sync.sync.repository_refresh(item["repositoryId"], sync_id)
+    repository = sync.sync.repository_get(item["repositoryId"])
+    assert scope["distributions"]["all"] == {"high": 1, "medium": 0, "low": 0, "unknown": 1}
+    assert scope["distributions"]["scored"]["unknown"] == 0
+    assert scope["distributions"]["unknown"]["unknown"] == 1
+    assert repository["commitCount"] == 2
+    assert repository["distribution"]["unknown"] == 1
+    assert sync.commits(sync_id)["commits"][1]["partition"] == "unknown"

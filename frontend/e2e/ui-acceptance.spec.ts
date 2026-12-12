@@ -122,4 +122,8 @@ test('algorithm library keeps sticky list below the header and stays usable at p
   await expect(page.getByRole('heading', { name: '随机森林 · 200 棵 CART', level: 2 })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/algorithms-narrow-${info.project.name}.png` })
+  await page.goto('/#/algorithms/codebert-semantic-lr-user-train-v1')
+  await expect(page.getByRole('heading', { name: 'CodeBERT 语义 + 专家特征（逻辑回归）', level: 2 })).toBeVisible()
+  await expect(page.getByText('768 维 mean-pooling')).toBeVisible()
+  await expect(page.getByText('14 项 Git v2 字段')).toBeVisible()
 })

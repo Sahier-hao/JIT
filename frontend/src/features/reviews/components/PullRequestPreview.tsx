@@ -83,9 +83,10 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
     if (right == null) return -1
     return right - left
   })
-  const scoredCommitCount = source.commits.filter(commit => commitRisks[commit.sha] != null).length
+  const scoredCommitCount = source.commits.filter(commit => commitRisks[commit.sha]?.risk != null).length
   const explanationRepository = analysis.primary?.sync.repositoryId ?? repositoryId ?? null
   const explanationRisk = selectedCommit ? commitRisks[selectedCommit]?.risk : undefined
+  const hasSemanticExplanation = analysis.primary?.sync.featureSchemaVersion === 'codebert-semantic-pr-v1'
   const selectedEvidence = selectedCommit ? commitRisks[selectedCommit]?.labelEvidence ?? [] : []
   function openCommit(sha: string) {
     setSelectedCommit(sha)
@@ -139,7 +140,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
           : <div className="min-w-0 overflow-x-auto"><Table><TableHeader><TableRow><TableHead>提交 / 改动</TableHead><TableHead>模型分数</TableHead><TableHead className="text-right tabular-nums">变更行</TableHead><TableHead className="text-right tabular-nums">文件</TableHead></TableRow></TableHeader><TableBody>{commitRows.map(commit => {
                 const info = commitRisks[commit.sha]
                 const lines = info ? (info.addedLines ?? 0) + (info.deletedLines ?? 0) : null
-                return <TableRow key={commit.sha} tabIndex={0} className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => openCommit(commit.sha)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCommit(commit.sha) } }}><TableCell><div className="flex min-w-0 flex-wrap items-baseline gap-2"><span className="truncate text-sm font-medium text-foreground">{commit.message.split('\n')[0]}</span><code className="font-mono text-xs text-foreground-3">{commit.sha.slice(0, 12)}</code></div></TableCell><TableCell><span className={cn('tabular-nums', info ? 'text-foreground' : 'text-foreground-4')}>{info ? info.risk.toFixed(2) : '未评分'}</span></TableCell><TableCell className="text-right tabular-nums">{lines == null ? '—' : lines.toLocaleString()}</TableCell><TableCell className="text-right tabular-nums">{info?.fileCount ?? '—'}</TableCell></TableRow>
+                return <TableRow key={commit.sha} tabIndex={0} className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => openCommit(commit.sha)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCommit(commit.sha) } }}><TableCell><div className="flex min-w-0 flex-wrap items-baseline gap-2"><span className="truncate text-sm font-medium text-foreground">{commit.message.split('\n')[0]}</span><code className="font-mono text-xs text-foreground-3">{commit.sha.slice(0, 12)}</code></div></TableCell><TableCell><span className={cn('tabular-nums', info?.risk != null ? 'text-foreground' : 'text-foreground-4')}>{info?.risk != null ? info.risk.toFixed(2) : info?.scoreStatus === 'unscored' ? `未评分：${info.scoreReason ?? '缺少代码文本'}` : '未评分'}</span></TableCell><TableCell className="text-right tabular-nums">{lines == null ? '—' : lines.toLocaleString()}</TableCell><TableCell className="text-right tabular-nums">{info?.fileCount ?? '—'}</TableCell></TableRow>
               })}</TableBody></Table></div>}
         {commitRows.length ? <p className="text-xs text-foreground-4">选择一条提交，查看它触及的文件与代码。</p> : null}
       </section>
@@ -149,7 +150,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
         {selectedCommit ? <><code className="font-mono text-xs text-foreground-3">{selectedCommit.slice(0, 12)}</code>{commitRisks[selectedCommit]?.files.length
           ? <Button size="sm" variant="ghost" title="退出这次提交的范围，看整个 PR" onClick={() => setSelectedCommit('')} type="button">全部 {source.files.length} 个文件</Button>
           : <span className="text-xs text-foreground-3" title="这条提交没有文件映射，文件栏展示整个 PR">全部 {source.files.length} 个文件</span>}</> : <span className="text-xs text-foreground-3">全部 {source.files.length} 个文件</span>}
-        {selectedCommit && explanationRisk != null && explanationRepository && !analysis.primary?.hasModelEvidence ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
+        {selectedCommit && explanationRisk != null && explanationRepository && (!analysis.primary?.hasModelEvidence || hasSemanticExplanation) ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
       </div>
       {selectedEvidence.length ? <details className="rounded-sm border border-border-soft bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs text-foreground-2 [&::-webkit-details-marker]:hidden">

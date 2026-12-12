@@ -608,20 +608,33 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             except BaselineError:
                 manifest = None
         research_available = bool(manifest and manifest.get('text')) and name == 'kamei14-git-v2'
+        from ..research.methods import is_semantic_method
+        from ..research import semantic_training
         methods = method_catalog(name)
-        for method, entry in (RESEARCH_METHODS.items() if datasetVersion else ()):
+        for method, entry in RESEARCH_METHODS.items():
             missing = [dependency for dependency in entry['requires']
                        if importlib.util.find_spec(dependency) is None]
+            if is_semantic_method(method):
+                reason = semantic_training.availability(
+                    manifest, dataset_root=registry_root, dataset_version=datasetVersion)
+                if reason is None and missing:
+                    reason = '缺少依赖：' + '、'.join(missing)
+                available = reason is None
+                supported = name == 'kamei14-git-v2'
+            else:
+                available = not missing and research_available
+                supported = name == 'kamei14-git-v2'
+                reason = (('缺少依赖：' + '、'.join(missing)) if missing
+                          else (None if research_available
+                                else '该研究方法需要包含提交说明与代码文本的 kamei14-git-v2 数据版本'))
             methods.append({
                 'method': method, 'name': entry['name'], 'label': entry['label'],
                 'category': entry['category'], 'requires': list(entry['requires']),
                 'detail': entry['detail'], 'preprocess': list(entry['preprocess']),
                 'explanation': dict(entry['explanation']), 'guide': dict(GUIDES[method]),
-                'available': not missing and research_available,
-                'supportedSchema': research_available,
-                'reason': ('缺少依赖：' + '、'.join(missing)) if missing
-                          else (None if research_available
-                                else '该研究方法需要包含提交说明与代码文本的 kamei14-git-v2 数据版本'),
+                'available': available,
+                'supportedSchema': supported,
+                'reason': reason,
                 'params': [],
             })
         for item in methods:
@@ -641,8 +654,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         if view not in (None, 'registered', 'diagnostics'):
             raise RequestError('INPUT_INVALID', field='view')
         if view == 'registered':
+            from ..ml.catalog import SEMANTIC_PR_SCHEMA
             from ..sync import SCORING_SCHEMAS
-            return {'models': [dict(model, repositorySchemaCompatible=model['featureSchemaVersion'] in SCORING_SCHEMAS)
+            return {'models': [dict(model, repositorySchemaCompatible=model['featureSchemaVersion'] in (*SCORING_SCHEMAS, SEMANTIC_PR_SCHEMA))
                                for model in catalog.registered_models(state)]}
         from ..algorithms import ALGORITHMS
         registered_models = catalog.models()

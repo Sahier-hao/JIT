@@ -1,10 +1,12 @@
 """预训练代码语义编码与嵌入表（CSF-02）。
 
-编码只发生在离线构建阶段：文本 sidecar → 嵌入表 + 元数据；训练只读嵌入表。
+训练与离线评估读取嵌入表；服务按同一固定本地权重现场编码固定文本。
 """
 import hashlib
 import json
 import os
+import statistics
+import time
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +20,60 @@ DEFAULT_MAX_LENGTH = 256
 EMBEDDING_FILE = "embeddings.npy"
 IDS_FILE = "ids.json"
 META_FILE = "meta.json"
+
+
+class LocalEncoder:
+    """固定 revision 的本地编码器；加载后只读，不访问网络。"""
+
+    def __init__(self, tokenizer, encoder, identity):
+        self.tokenizer = tokenizer
+        self.encoder = encoder
+        self.identity = identity
+
+    @property
+    def dim(self):
+        return int(self.identity["dim"])
+
+
+def load_local_encoder(encoder_dir, *, expected_model=DEFAULT_MODEL,
+                       expected_revision=None, expected_dim=768, threads=1):
+    """从本地目录加载 Roberta 编码器；类型、revision 或维度不符即拒绝。"""
+    directory = Path(encoder_dir)
+    if expected_revision is None:
+        from ..core.schemas import get_schema
+        expected_revision = get_schema("kamei14-semantic-codebert-v1").semantic["revision"]
+    try:
+        import torch
+        from transformers import RobertaModel, RobertaTokenizer
+    except Exception as exc:
+        raise BaselineError("MODEL_DEPENDENCY_UNAVAILABLE",
+                            "语义方法需要可用的 transformers 与 torch 环境") from exc
+    try:
+        tokenizer = RobertaTokenizer.from_pretrained(str(directory), local_files_only=True)
+        encoder = RobertaModel.from_pretrained(
+            str(directory), local_files_only=True, attn_implementation="eager")
+    except Exception as exc:
+        raise BaselineError("MODEL_INVALID", f"无法从本地材料加载 CodeBERT：{exc}") from exc
+    if type(tokenizer).__name__ != "RobertaTokenizer" or type(encoder).__name__ != "RobertaModel":
+        raise BaselineError("MODEL_INVALID", "本地材料的编码器类型不是 Roberta 文本编码器")
+    hidden = int(getattr(encoder.config, "hidden_size", 0))
+    if hidden != expected_dim:
+        raise BaselineError("MODEL_INVALID", f"本地编码器维度为 {hidden}，与声明 {expected_dim} 不一致")
+    weights = directory / "pytorch_model.bin"
+    if not weights.is_file():
+        raise BaselineError("MODEL_INVALID", "本地材料缺少 pytorch_model.bin")
+    identity = {"model": expected_model, "revision": expected_revision, "dim": hidden,
+                "pooling": DEFAULT_POOLING, "maxLength": DEFAULT_MAX_LENGTH,
+                "weightsSha256": hashlib.sha256(weights.read_bytes()).hexdigest()}
+    encoder.eval()
+    torch.set_num_threads(max(1, int(threads)))
+    return LocalEncoder(tokenizer, encoder, identity)
+
+
+def encoder_matches(identity, expected):
+    """本地编码器身份与登记身份逐项相等才可复用。"""
+    keys = ("model", "revision", "dim", "pooling", "maxLength", "weightsSha256")
+    return all(identity.get(key) == expected.get(key) for key in keys)
 
 
 def _read_text(path):
@@ -44,31 +100,59 @@ def _resolve_revision(model_id, revision):
         raise BaselineError("MODEL_INVALID", f"无法解析编码器 revision：{exc}") from exc
 
 
+def _estimate_remaining(durations, total, done, batch_size):
+    recent = [value for value in durations[-5:] if value > 0]
+    if not recent or done >= total:
+        return 0.0
+    per_item = statistics.median(recent) / max(1, batch_size)
+    return round(max(0.0, per_item * (total - done)), 1)
+
+
 def encode_entries(entries, *, model_id=DEFAULT_MODEL, revision=None, pooling=DEFAULT_POOLING,
-                   max_length=DEFAULT_MAX_LENGTH, batch_size=16, hf_home=None, hf_endpoint=None):
-    """用固定 revision 的预训练模型编码文本；返回 (embeddings, meta 片段)。"""
-    if hf_home:
+                   max_length=DEFAULT_MAX_LENGTH, batch_size=16, hf_home=None, hf_endpoint=None,
+                   local_encoder=None, progress=None):
+    """用固定 revision 的预训练模型编码文本；返回 (embeddings, meta 片段)。
+
+    给出 `local_encoder` 时只使用本地已校验权重，不解析远端 revision、不联网。
+    `progress(done, total, elapsedSeconds, etaSeconds)` 在每批后回调，用于训练进度。
+    """
+    if local_encoder is None and hf_home:
         os.environ["HF_HOME"] = str(hf_home)
-    if hf_endpoint:
+    if local_encoder is None and hf_endpoint:
         os.environ["HF_ENDPOINT"] = hf_endpoint
-    resolved_revision = _resolve_revision(model_id, revision)
-    try:
+    resolved_revision = revision
+    if local_encoder is None:
+        resolved_revision = _resolve_revision(model_id, revision)
+        try:
+            import torch
+            from transformers import AutoModel, AutoTokenizer
+            tokenizer = AutoTokenizer.from_pretrained(model_id, revision=resolved_revision)
+            model = AutoModel.from_pretrained(model_id, revision=resolved_revision)
+        except BaselineError:
+            raise
+        except Exception as exc:
+            raise BaselineError("MODEL_INVALID", f"无法加载预训练编码器：{exc}") from exc
+        model.eval()
+        torch.set_num_threads(1)
+    else:
         import torch
-        from transformers import AutoModel, AutoTokenizer
-        tokenizer = AutoTokenizer.from_pretrained(model_id, revision=resolved_revision)
-        model = AutoModel.from_pretrained(model_id, revision=resolved_revision)
-    except BaselineError:
-        raise
-    except Exception as exc:
-        raise BaselineError("MODEL_INVALID", f"无法加载预训练编码器：{exc}") from exc
-    model.eval()
-    torch.set_num_threads(1)
+        tokenizer, model = local_encoder.tokenizer, local_encoder.encoder
+        resolved_revision = local_encoder.identity["revision"]
+        model_id = local_encoder.identity["model"]
+        max_length = local_encoder.identity.get("maxLength", max_length)
+        pooling = local_encoder.identity.get("pooling", pooling)
     texts = [f"{entry.get('subject') or ''}\n{entry.get('diff') or ''}" for entry in entries]
-    vectors = []
+    # 按文本长度分批，减少 padding 浪费；结果按原顺序重组。
+    order = sorted(range(len(texts)), key=lambda index: len(texts[index]))
+    vectors = [None] * len(texts)
+    started = time.perf_counter()
+    durations = []
     try:
         with torch.no_grad():
-            for start in range(0, len(texts), batch_size):
-                batch = tokenizer(texts[start:start + batch_size], padding=True, truncation=True,
+            for start in range(0, len(order), batch_size):
+                batch_started = time.perf_counter()
+                chosen = order[start:start + batch_size]
+                batch = tokenizer([texts[index] for index in chosen], padding=True, truncation=True,
                                   max_length=max_length, return_tensors="pt")
                 hidden = model(**batch).last_hidden_state
                 if pooling == "cls":
@@ -78,7 +162,14 @@ def encode_entries(entries, *, model_id=DEFAULT_MODEL, revision=None, pooling=DE
                     pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1)
                 else:
                     raise BaselineError("MODEL_INVALID", f"不支持的池化方式：{pooling}")
-                vectors.append(pooled.cpu().numpy())
+                values = pooled.cpu().numpy()
+                for position, index in enumerate(chosen):
+                    vectors[index] = values[position]
+                durations.append(time.perf_counter() - batch_started)
+                if progress is not None:
+                    done = min(start + batch_size, len(order))
+                    progress(done, len(order), round(time.perf_counter() - started, 3),
+                             _estimate_remaining(durations, len(order), done, batch_size))
     except BaselineError:
         raise
     except Exception as exc:
@@ -89,6 +180,24 @@ def encode_entries(entries, *, model_id=DEFAULT_MODEL, revision=None, pooling=DE
                         "maxLength": max_length, "count": len(entries)}
 
 
+def write_embeddings(text_path, embeddings, meta, output_dir):
+    """把向量与元数据写入目录；哈希与格式与 build_embeddings 完全一致。"""
+    text_path = Path(text_path)
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    embeddings_path = output / EMBEDDING_FILE
+    np.save(embeddings_path, embeddings)
+    ids = meta["ids"]
+    (output / IDS_FILE).write_text(json.dumps(ids, ensure_ascii=False, indent=2) + "\n",
+                                   encoding="utf-8")
+    meta = {key: value for key, value in meta.items() if key != "ids"}
+    meta = dict(meta, textSha256=hashlib.sha256(text_path.read_bytes()).hexdigest(),
+                embeddingsSha256=hashlib.sha256(embeddings_path.read_bytes()).hexdigest())
+    (output / META_FILE).write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+                                    encoding="utf-8")
+    return meta
+
+
 def build_embeddings(text_path, output_dir, **kwargs):
     """读取文本 sidecar 并写出 embeddings.npy / ids.json / meta.json。"""
     text_path = Path(text_path)
@@ -97,17 +206,8 @@ def build_embeddings(text_path, output_dir, **kwargs):
     ids = [entry["commit_id"] for entry in entries]
     if len(set(ids)) != len(ids):
         raise BaselineError("DATA_INVALID", "文本 sidecar 含重复 commit_id")
-    output = Path(output_dir)
-    output.mkdir(parents=True, exist_ok=True)
-    embeddings_path = output / EMBEDDING_FILE
-    np.save(embeddings_path, embeddings)
-    (output / IDS_FILE).write_text(json.dumps(ids, ensure_ascii=False, indent=2) + "\n",
-                                   encoding="utf-8")
-    meta = dict(meta, textSha256=hashlib.sha256(text_path.read_bytes()).hexdigest(),
-                embeddingsSha256=hashlib.sha256(embeddings_path.read_bytes()).hexdigest())
-    (output / META_FILE).write_text(json.dumps(meta, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
-                                    encoding="utf-8")
-    return meta
+    return write_embeddings(text_path, embeddings, dict(meta, ids=ids), output_dir)
+
 
 
 def load_embeddings(directory):

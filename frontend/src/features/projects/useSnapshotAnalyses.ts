@@ -11,7 +11,9 @@ import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 export type BindingKind = 'snapshot-model-v1' | 'legacy-head-v1'
 export interface CommitRisk {
-  risk: number
+  risk: number | null
+  scoreStatus?: 'scored' | 'unscored'
+  scoreReason?: string | null
   files: string[]
   addedLines?: number
   deletedLines?: number
@@ -27,6 +29,7 @@ export interface SnapshotAnalysis {
   bindingLimitations: string[]
   coverageComplete?: boolean
   scoredCommits?: number
+  unscoredCommits?: number
   totalCommits?: number
   hasModelEvidence?: boolean
 }
@@ -63,12 +66,15 @@ export function parseSnapshotAnalyses(raw: unknown, snapshotId: string): Snapsho
       bindingLimitations: item.bindingLimitations === undefined ? [] : textList(item.bindingLimitations),
       coverageComplete: item.coverageComplete === undefined ? undefined : flag(item.coverageComplete),
       scoredCommits: item.scoredCommits === undefined ? undefined : finiteNumber(item.scoredCommits),
+      unscoredCommits: item.unscoredCommits === undefined ? undefined : finiteNumber(item.unscoredCommits),
       totalCommits: item.totalCommits === undefined ? undefined : finiteNumber(item.totalCommits),
       hasModelEvidence: item.hasModelEvidence === undefined ? undefined : flag(item.hasModelEvidence),
       fileRisks: item.fileRisks === undefined ? [] : recordList(item.fileRisks).map(file => ({ path: text(file.path), risk: riskNumber(file.risk) })),
       scores: recordList(item.scores).map(score => ({
         commitId: text(score.commitId),
-        risk: riskNumber(score.risk),
+        risk: score.risk == null ? null : riskNumber(score.risk),
+        scoreStatus: score.scoreStatus === 'unscored' ? 'unscored' as const : undefined,
+        scoreReason: score.scoreReason == null ? null : text(score.scoreReason),
         files: score.files === undefined ? [] : textList(score.files),
         addedLines: score.addedLines === undefined ? undefined : finiteNumber(score.addedLines),
         deletedLines: score.deletedLines === undefined ? undefined : finiteNumber(score.deletedLines),
@@ -98,8 +104,11 @@ export function useSnapshotAnalyses(snapshotId: string, fallbackTotalCommits = 0
   const analyses = analysesQuery.data ?? []
   // 只取一条已完成且来源有效的分析；没有就如实说明，不把未分析当作低风险。
   const primary = analyses.find(item => item.contextValid && item.sync.status === 'completed' && item.scores.length) ?? null
-  const topRisk = primary ? Math.max(...primary.scores.map(score => score.risk)) : null
-  const coverage = primary ? `${primary.scoredCommits ?? primary.scores.length}/${primary.totalCommits ?? fallbackTotalCommits}` : null
+  const scoredRisks = primary
+    ? primary.scores.map(score => score.risk).filter((risk): risk is number => risk != null)
+    : []
+  const topRisk = scoredRisks.length ? Math.max(...scoredRisks) : null
+  const coverage = primary ? `${primary.scoredCommits ?? primary.scores.filter(score => score.risk != null).length}/${primary.totalCommits ?? fallbackTotalCommits}` : null
   const fileRisks = useMemo(() => Object.fromEntries((primary?.fileRisks ?? []).map(item => [item.path, item.risk])), [primary])
   const commitRisks = useMemo(() => Object.fromEntries((primary?.scores ?? []).map(score => {
     const { commitId, ...risk } = score

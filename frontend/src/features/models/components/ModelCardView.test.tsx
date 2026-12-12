@@ -152,7 +152,25 @@ it('shows a preinstalled trial with its declared language coverage', () => {
   expect(screen.getByText('LIME 词元贡献')).toBeVisible()
   expect(screen.getByText('试用（trial）')).toBeVisible()
   expect(screen.getAllByText('未评估').length).toBeGreaterThan(0)
+  expect(screen.getByText('仅用于 PR 分析')).toBeVisible()
   expect(screen.getByText('PR 审查 → 选模型或换模型')).toBeVisible()
+})
+
+it('shows both branch and PR entry points when the runtime declares both', () => {
+  render(<ModelCardView card={card({
+    lifecycleState: 'trial', lifecycleLabel: '试用',
+    repositoryPredictionSupported: true,
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
+    modelInterface: { input: 'code-text-and-commit-features', languages: ['java'], tasks: ['commit-score'], explanationKind: 'expert-occlusion-semantic-block' },
+    trial: { input: 'code-text-and-commit-features', languages: ['java'], tasks: ['commit-score'], explanationKind: 'expert-occlusion-semantic-block', prPredictionSupported: true },
+    partitions: [],
+  })}/>)
+  expect(screen.getByText('可用于分支和 PR')).toBeVisible()
+  expect(screen.getByText('分支分析')).toBeVisible()
+  expect(screen.getByText('项目分析 → 选模型或换模型')).toBeVisible()
+  expect(screen.getByText('PR 审查')).toBeVisible()
+  expect(screen.getByText('PR 审查 → 选模型或换模型')).toBeVisible()
+  expect(screen.queryByText('仅用于 PR 分析')).not.toBeInTheDocument()
 })
 
 it('shows the candidate lifecycle without claiming a release', () => {
@@ -227,4 +245,35 @@ it('shows user research training metrics and explicit missing partitions', () =>
   expect(screen.getByText('temporal-70-15-15')).toBeVisible()
   expect(screen.getByText('验证分区没有正例')).toBeVisible()
   expect(screen.getByText('账户自训研究包')).toBeVisible()
+})
+
+it('shows the semantic encoder and three-scheme evidence on a trial card', () => {
+  const metric = (value: number) => ({ value, reason: null })
+  const scheme = (ap: number) => ({ metrics: {
+    averagePrecision: metric(ap), rocAuc: metric(0.8), popt: metric(0.6), recall20Loc: metric(0.3),
+  } })
+  render(<ModelCardView card={card({
+    method: 'codebert-semantic-user-v1', featureSchemaVersion: 'codebert-semantic-pr-v1',
+    trial: { input: 'code-text-and-commit-features', languages: ['java'], tasks: ['commit-score'], explanationKind: 'expert-occlusion-semantic-block', prPredictionSupported: true },
+    research: {
+      available: true, datasetVersion: 'data-v1', datasetVersions: ['data-v1'], datasetVersionReason: null,
+      split: 'temporal-70-15-15', metrics: metric(0.4),
+      metricsByPartition: {
+        train: { label: '训练', available: true, metrics: metric(0.5), reason: null },
+        validation: { label: '验证', available: true, metrics: metric(0.4), reason: null },
+        test: { label: '测试', available: true, metrics: metric(0.4), reason: null },
+      },
+      dataScale: { trainRows: 725, testRows: 156, languages: ['java'] }, reason: null,
+      encoder: { model: 'microsoft/codebert-base', revision: '3b0952feddeffad0063f274080e3c23d75e7eb39', weightsSha256: '28b61fd8fa069f6bc966f4cb9572a4026ab2a784fca8fb224020d91b744e32d6' },
+      truncation: { rule: 'diff-bound-v1', maxLinesPerFile: 80, maxBytesPerCommit: 8192 },
+      timing: { encodingSeconds: 120 }, embedding: { cacheStatus: 'built' },
+      schemes: { 'expert-only': scheme(0.2), 'semantic-only': scheme(0.1), fused: scheme(0.4) },
+    },
+  })}/>)
+  expect(screen.getByText('代码文本 + 提交特征')).toBeVisible()
+  expect(screen.getByText('编码器')).toBeVisible()
+  expect(screen.getByText(/microsoft\/codebert-base/)).toBeVisible()
+  expect(screen.getByText('截断规则')).toBeVisible()
+  expect(screen.getByText('仅语义')).toBeVisible()
+  expect(screen.getByText('语义 + 专家')).toBeVisible()
 })

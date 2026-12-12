@@ -55,6 +55,7 @@ function RepositoryHead({ repository, total, onOpenDataset }: { repository: Repo
     { key: 'high', value: high },
     { key: 'medium', value: medium },
     { key: 'low', value: low },
+    { key: 'unknown', value: unknown },
   ].filter(segment => segment.value > 0)
   return (
     <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border-soft pb-4">
@@ -65,14 +66,14 @@ function RepositoryHead({ repository, total, onOpenDataset }: { repository: Repo
           <span className="mx-1.5 text-foreground-4" aria-hidden="true">·</span>
           {repository.viewContext?.branch ?? '未提供'} 分支
           <span className="mx-1.5 text-foreground-4" aria-hidden="true">·</span>
-          {total.toLocaleString()} 个已分析提交
+          {total.toLocaleString()} 个提交{unknown ? ` · ${unknown} 个未评分` : ''}
         </p>
       </div>
       <div className="grid w-56 gap-1.5">
         <div
           className="flex h-2 overflow-hidden rounded-full bg-strong"
           role="img"
-          aria-label={`风险分布：高 ${high}，中 ${medium}，低 ${low}${unknown ? `，未知 ${unknown}` : ''}`}
+          aria-label={`风险分布：高 ${high}，中 ${medium}，低 ${low}${unknown ? `，未评分 ${unknown}` : ''}`}
         >
           {segments.length === 0
             ? <i className="h-full flex-1 bg-foreground-4" />
@@ -85,6 +86,7 @@ function RepositoryHead({ repository, total, onOpenDataset }: { repository: Repo
           <span className="text-amber-deep">中 {medium}</span>
           <span className="text-teal-deep">低 {low}</span>
         </p>
+        {unknown ? <p className="text-[11px] text-foreground-4">未评分 {unknown}</p> : null}
         <Button variant="outline" size="sm" onClick={onOpenDataset} type="button"><Database aria-hidden="true" size={14}/>查看数据集</Button>
       </div>
     </header>
@@ -116,8 +118,8 @@ function ReviewTable({ commits, onOpen }: { commits: Commit[]; onOpen: (id: stri
                       <time dateTime={commit.time}>{displayTime(commit.time).slice(0, 16)}</time>
                     </span>
                   </div>
-                </div></TableCell><TableCell><div className="flex items-center gap-2">
-                  <b className="tabular-nums text-foreground">{scoreText(safeRisk(commit.risk))}</b>
+                </div></TableCell><TableCell title={commit.scoreStatus === 'unscored' ? commit.scoreReason ?? '缺少代码文本' : undefined}><div className="flex items-center gap-2">
+                  <b className="tabular-nums text-foreground">{commit.risk == null && commit.scoreStatus === 'unscored' ? '未评分' : scoreText(safeRisk(commit.risk))}</b>
                   <span className="h-1 w-16 overflow-hidden rounded-full bg-strong" aria-hidden="true">
                     <i className={cn('block h-full rounded-full', TONE_FILL[tone])} style={{ width: `${Math.round((safeRisk(commit.risk) ?? 0) * 100)}%` }} />
                   </span>
@@ -164,7 +166,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
       syncId: viewSyncId,
       repositoryUrl: repository.repository.url,
       branch: repository.repository.viewContext?.branch ?? '未提供',
-      datasetVersion: repository.repository.datasetVersion ?? '',
+      datasetVersion: repository.repository.datasetVersion,
       requestedStrategy: 'auto',
       modelStrategy: repository.repository.modelStrategy ?? null,
       degradeReason: repository.repository.degradeReason ?? null,

@@ -9,7 +9,6 @@ from ..ml.model_usage import describe_usage
 from ..ml.research_evaluation import LIFECYCLE_LABELS
 from ..model_diagnostics import PARTITION_LABELS, DiagnosticReportService
 from ..release_reports import ReleaseReportService
-from ..schemas import resolve
 
 
 def _partition_summary(summary):
@@ -328,11 +327,14 @@ class ModelCardService:
             test_reason = test.get('reason') if isinstance(test, dict) else None
             if not isinstance(test_reason, str) or not test_reason:
                 test_reason = '训练产物未记录测试或验证指标'
-        train_rows = sum(source.get('trainRows') or 0 for source in sources.values()
-                         if isinstance(source, dict))
-        test_rows = sum(source.get('testRows') or 0 for source in sources.values()
-                        if isinstance(source, dict))
-        return {
+        scale = dataset.get('dataScale') if isinstance(dataset.get('dataScale'), dict) else {}
+        train_rows = scale.get('trainRows') or sum(
+            source.get('trainRows') or 0 for source in sources.values()
+            if isinstance(source, dict))
+        test_rows = scale.get('testRows') or sum(
+            source.get('testRows') or 0 for source in sources.values()
+            if isinstance(source, dict))
+        result = {
             'available': True,
             'datasetVersion': versions[0] if len(versions) == 1 else None,
             'datasetVersions': versions,
@@ -342,6 +344,13 @@ class ModelCardService:
             'metrics': test if test_available else None,
             'metricsByPartition': partitions,
             'dataScale': {'trainRows': train_rows, 'testRows': test_rows,
-                          'languages': list(sources)},
+                          'languages': list(scale.get('languages') or sources)},
             'reason': test_reason,
         }
+        if manifest.get('schemes'):
+            result['schemes'] = manifest['schemes']
+            result['encoder'] = manifest.get('encoder')
+            result['truncation'] = manifest.get('truncation')
+            result['timing'] = manifest.get('timing')
+            result['embedding'] = (manifest.get('dataset') or {}).get('embedding')
+        return result

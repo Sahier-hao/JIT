@@ -203,3 +203,24 @@ def test_junction_and_individual_file_escape_rejected(catalog, tmp_path):
     hidden = catalog.root / 'external/.cache'
     shutil.copytree(outside, hidden)
     assert 'external/.cache' not in {c['displayName'] for c in catalog.candidates()}
+
+
+def test_readiness_counts_semantic_pr_model_as_repository_selectable(tmp_path, monkeypatch):
+    from jit_baseline.catalog import ModelCatalog
+    from jit_baseline.catalog_storage import CatalogStorage
+
+    store = CatalogStorage(tmp_path / 'catalog.sqlite3')
+    store.initialize()
+    catalog = ModelCatalog(store, tmp_path / 'artifacts')
+    model = {'modelId': 'm1', 'featureSchemaVersion': 'codebert-semantic-pr-v1',
+             'state': 'ready', 'enabled': True, 'shared': True, 'ownerUserId': None,
+             'isDefault': False}
+    monkeypatch.setattr(catalog, 'models', lambda state=None: [model])
+    monkeypatch.setattr(catalog, 'experiment_runs', lambda **kwargs: {
+        'runs': [], 'reports': [], 'total': 0,
+        'limit': kwargs.get('limit', 50), 'offset': kwargs.get('offset', 0)})
+    view = catalog.readiness()
+    assert view['repositorySelectableModels'] == 1
+    assert view['userSelectableModels'] == 1
+    assert view['incompatibleModels'] == 0
+    assert view['invalidModels'] == 0

@@ -6,7 +6,7 @@ PR 试用包使用登记时声明的输入、语言、任务和解释口径；�
 """
 from .algorithms import ALGORITHMS
 from .catalog import PR_TRIAL_SCHEMAS, SEMANTIC_SCHEMAS, TRAINING_SCHEMAS
-from ..research.methods import USER_PACKAGE_FORMATS
+from ..research.methods import SEMANTIC_PACKAGE, USER_PACKAGE_FORMATS
 
 USAGE_LABELS = {
     'trainable': '可训练',
@@ -30,6 +30,12 @@ def describe_usage(model):
     method = model.get('method')
     if schema in PR_TRIAL_SCHEMAS:
         declared = model.get('featureSchema') or {}
+        if method == SEMANTIC_PACKAGE:
+            return _projection(
+                'trainable', True,
+                '该语义模型由账户在自建文本数据上训练；可在「我的训练」中重新训练。缺少代码文本的提交不评分。',
+                declared.get('input'), list(model.get('languages') or []),
+                list(model.get('tasks') or []), model.get('explanationKind'))
         if method in USER_PACKAGE_FORMATS:
             return _projection(
                 'trainable', True,

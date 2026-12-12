@@ -414,9 +414,14 @@ class PullRequestReview:
             scores, file_risks = [], {}
             if valid:
                 with self.storage.connection() as db:
-                    rows = db.execute('SELECT commit_id, risk, added_lines, deleted_lines, '
-                                      'files AS file_count, file_paths_json FROM repository_commit WHERE sync_id=?',
-                                      (identity,)).fetchall()
+                    rows = db.execute(
+                        'SELECT commit_id, risk, NULL AS score_reason, \'scored\' AS score_status, '
+                        'added_lines, deleted_lines, files AS file_count, file_paths_json '
+                        'FROM repository_commit WHERE sync_id=? UNION ALL '
+                        'SELECT commit_id, NULL AS risk, score_reason, \'unscored\' AS score_status, '
+                        'added_lines, deleted_lines, files AS file_count, file_paths_json '
+                        'FROM repository_commit_unscored WHERE sync_id=?',
+                        (identity, identity)).fetchall()
                 by_commit = {row['commit_id']: row for row in rows}
                 snapshot_paths = {}
                 for file in source.get('files', []):
@@ -440,9 +445,14 @@ class PullRequestReview:
                     score = dict(commitId=item['sha'], risk=risk, files=files,
                                  addedLines=row['added_lines'], deletedLines=row['deleted_lines'],
                                  fileCount=row['file_count'])
+                    if risk is None:
+                        score['scoreStatus'] = 'unscored'
+                        score['scoreReason'] = row['score_reason']
                     if evidence:
                         score['labelEvidence'] = evidence
                     scores.append(score)
+                    if risk is None:
+                        continue
                     for path in files:
                         known = file_risks.get(path)
                         if known is None or risk > known:
@@ -453,7 +463,9 @@ class PullRequestReview:
                                 bindingKind='legacy-head-v1' if legacy else 'snapshot-model-v1', bindingLimitations=limitations,
                                 hasModelEvidence=bool(valid and association['has_model_evidence']),
                                 coverageComplete=bool(valid and source['commitsComplete'] and len(scores) == source['totalCommits']),
-                                scoredCommits=len(scores), totalCommits=source['totalCommits']))
+                                scoredCommits=sum(1 for score in scores if score['risk'] is not None),
+                                unscoredCommits=sum(1 for score in scores if score['risk'] is None),
+                                totalCommits=source['totalCommits']))
         return dict(snapshotId=snapshot_id, analyses=records)
 
     def candidates(self, snapshot_id, paths=None, side='head'):

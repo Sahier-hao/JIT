@@ -18,6 +18,7 @@ it('opens fixed views via GET only, leaves new sources unapplied, and renders nu
   await screen.findByRole('table', { name: /趋势等价数据表/ })
   expect(screen.getByText('有新的分支分析来源，当前视图保持不变。')).toBeVisible()
   expect(screen.getAllByText('未知').length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/未评分/).length).toBeGreaterThan(0)
   expect(screen.getAllByText(/已评分样本不足 20/).length).toBeGreaterThan(0)
   expect(screen.getAllByRole('group', { name: /方向键/ })).toHaveLength(2)
   await waitFor(() => expect(document.querySelectorAll('.ui-chart svg')).toHaveLength(2))

@@ -29,6 +29,8 @@ const METHOD_NAMES: Record<string, string> = {
   'wide-deep-v1': '宽深双塔',
   'tabular-resnet-v1': '表格 ResNet',
   'ft-transformer-v1': 'FT-Transformer',
+  'codebert-semantic-lr-user-train-v1': 'CodeBERT 语义 + 专家（逻辑回归）',
+  'codebert-semantic-mlp-user-train-v1': 'CodeBERT 语义 + 专家（MLP）',
 }
 
 export function trainingMethodName(method: string, fallback = method) {

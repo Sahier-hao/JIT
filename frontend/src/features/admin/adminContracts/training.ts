@@ -44,6 +44,16 @@ export interface TrainingTask {
     method?: string | null
     entries: { epoch: number; trainLoss: number | null; trainEvalLoss?: number | null; validationLoss?: number | null; seconds: number }[]
   } | null
+  progress: {
+    phase: string
+    done?: number
+    total?: number
+    elapsedSeconds?: number
+    etaSeconds?: number | null
+    scheme?: string | null
+  } | null
+  schemes: Row | null
+  encoder: Row | null
   classPolicy: Row | null
   classPolicySummary: Row | null
   createdAt: string
@@ -76,6 +86,23 @@ function trainingHistory(raw: unknown): TrainingTask['trainingHistory'] {
   return {
     unit: text(value.unit), epochs: finiteNumber(value.epochs),
     complete: value.complete === true, method: textOrNull(value.method), entries,
+  }
+}
+
+function optionalCount(value: unknown): number | undefined {
+  return value == null ? undefined : finiteNumber(value)
+}
+
+function trainingProgress(raw: unknown): TrainingTask['progress'] {
+  if (raw == null) return null
+  const value = record(raw)
+  return {
+    phase: text(value.phase),
+    done: optionalCount(value.done),
+    total: optionalCount(value.total),
+    elapsedSeconds: value.elapsedSeconds == null ? undefined : finiteNumber(value.elapsedSeconds),
+    etaSeconds: value.etaSeconds == null ? null : finiteNumber(value.etaSeconds),
+    scheme: textOrNull(value.scheme),
   }
 }
 
@@ -122,6 +149,9 @@ export function trainingTask(raw: unknown): TrainingTask {
     ownerUserId: textOrNull(value.ownerUserId),
     parameters: value.parameters == null ? null : record(value.parameters),
     trainingHistory: trainingHistory(value.trainingHistory),
+    progress: trainingProgress(value.progress),
+    schemes: value.schemes == null ? null : record(value.schemes),
+    encoder: value.encoder == null ? null : record(value.encoder),
     classPolicy: value.classPolicy == null ? null : record(value.classPolicy),
     classPolicySummary: value.classPolicySummary == null ? null : record(value.classPolicySummary),
     createdAt: text(value.createdAt),

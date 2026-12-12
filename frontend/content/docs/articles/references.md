@@ -92,8 +92,8 @@
 
 **CodeBERT: A Pre-Trained Model for Programming and Natural Languages.** Zhangyin Feng, Daya Guo, Duyu Tang, Nan Duan, Xiaocheng Feng, Ming Gong, Linjun Shou, Bing Qin, Ting Liu, Daxin Jiang, Ming Zhou. *Findings of EMNLP 2020*, pp. 1536–1547. [DOI 10.18653/v1/2020.findings-emnlp.139](https://doi.org/10.18653/v1/2020.findings-emnlp.139) · [arXiv 2002.08155](https://arxiv.org/abs/2002.08155)
 
-- **本项目参考**：固定 revision 的 `microsoft/codebert-base` 作为 JIT-Fine、JIT-Smart 和语义实验的代码编码器。
-- **当前边界**：只使用冻结权重和固定哈希，不声称微调或复现论文下游性能；语义实验为离线回顾性评估，不接入当前仓库分析。
+- **本项目参考**：固定 revision 的 `microsoft/codebert-base` 作为 JIT-Fine、JIT-Smart 和用户语义融合方法的代码编码器；编码只读本机已校验权重，不下载或替换。
+- **当前边界**：只使用冻结权重和固定哈希，不声称微调或复现论文下游性能。语义融合方法可在含文本旁车与成熟标签的 Git v2 数据上训练，训练时并列仅专家、仅语义和语义 + 专家三方案；登记后用于 PR 与含文本分支分析，缺少代码文本的提交显示未评分，不写零分或回退纯专家分。
 
 ### Hassan (2009) {#hassan-2009}
 

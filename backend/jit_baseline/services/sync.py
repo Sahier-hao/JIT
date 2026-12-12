@@ -15,36 +15,39 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from .. import artifacts, collect, store
+from .. import artifacts, collect, model_lineage, store
 from ..admission import maturity_status
-
-from .. import model_lineage
-
-from .analysis_scope import build_scope, partition_for
-from .analysis_access import job_is_visible, sync_filter
-from ..api_errors import RequestError
-from .repository_datasets import persist_collected_dataset
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
+from ..api_errors import RequestError
 from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
-from ..ml.catalog import (DEEPJIT_TRIAL_SCHEMAS, JITLINE_MULTILANGUAGE_SCHEMA,
-                          JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS, SCORING_SCHEMAS)
-from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import parse_source
 from ..datasets import DATASETS, manifest_relative
 from ..errors import BaselineError
+from ..label_maturity import apply_label_maturity, resolve_policy, status_counts
+from ..ml.catalog import (
+    DEEPJIT_TRIAL_SCHEMAS,
+    JITLINE_MULTILANGUAGE_SCHEMA,
+    JITLINE_SCHEMAS,
+    PR_TRIAL_SCHEMAS,
+    SCORING_SCHEMAS,
+    SEMANTIC_PR_SCHEMA,
+)
 from ..model import predict_risks, temporal_split
+from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..schemas import resolve
 from ..splits import resolve_preset, split_records
 from ..task_process import OwnedProcess
 from ..training import TrainingExecutor
-from ..label_maturity import apply_label_maturity, resolve_policy, status_counts
+from .analysis_access import job_is_visible, sync_filter
+from .analysis_scope import build_scope, partition_for
+from .repository_datasets import persist_collected_dataset
 
 logger = logging.getLogger(__name__)
 
@@ -389,21 +392,37 @@ class SyncStorage:
         else:
             db = connection
             db.execute("DELETE FROM repository_commit WHERE sync_id=?", (sync_id,))
-            db.executemany(
-                "INSERT INTO repository_commit (sync_id, commit_id, epoch, risk, added_lines, "
-                "deleted_lines, files, features_json, file_paths_json, label, label_note, subject, author_name) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                [(sync_id, row["id"], int(row["epoch"]), float(row["risk"]), int(row["addedLines"]),
-                  int(row["deletedLines"]), int(row["files"]),
-                  json.dumps(row["features"], ensure_ascii=False, sort_keys=True),
-                  json.dumps(row.get("filePaths") or [], ensure_ascii=False),
-                  int(row["label"]), row.get("labelNote"), row.get("subject"), row.get("authorName")) for row in rows])
+            db.execute("DELETE FROM repository_commit_unscored WHERE sync_id=?", (sync_id,))
+            scored = [row for row in rows if row.get("risk") is not None]
+            unscored = [row for row in rows if row.get("risk") is None]
+            if scored:
+                db.executemany(
+                    "INSERT INTO repository_commit (sync_id, commit_id, epoch, risk, added_lines, "
+                    "deleted_lines, files, features_json, file_paths_json, label, label_note, subject, author_name) "
+                    "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [(sync_id, row["id"], int(row["epoch"]), float(row["risk"]), int(row["addedLines"]),
+                      int(row["deletedLines"]), int(row["files"]),
+                      json.dumps(row["features"], ensure_ascii=False, sort_keys=True),
+                      json.dumps(row.get("filePaths") or [], ensure_ascii=False),
+                      int(row["label"]), row.get("labelNote"), row.get("subject"),
+                      row.get("authorName")) for row in scored])
+            if unscored:
+                db.executemany(
+                    "INSERT INTO repository_commit_unscored (sync_id, commit_id, epoch, score_reason, "
+                    "added_lines, deleted_lines, files, features_json, file_paths_json, label, "
+                    "label_note, subject, author_name) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    [(sync_id, row["id"], int(row["epoch"]), row.get("scoreReason") or "缺少代码文本",
+                      int(row["addedLines"]), int(row["deletedLines"]), int(row["files"]),
+                      json.dumps(row["features"], ensure_ascii=False, sort_keys=True),
+                      json.dumps(row.get("filePaths") or [], ensure_ascii=False),
+                      int(row["label"]), row.get("labelNote"), row.get("subject"),
+                      row.get("authorName")) for row in unscored])
 
     def complete(self, sync_id, repository_id, rows, *, head_commit, dataset_version, run_id, model_id,
                  analysis_branch=None, feature_schema_version=None, feature_source_json=None,
                  split_policy_json=None, model_evidence=None):
         """原子发布结果，只有分支分析能推进项目当前结果。"""
-        counts, now = distribution_of([row['risk'] for row in rows]), utc_now()
+        counts, now = distribution_of(row.get('risk') for row in rows), utc_now()
         with self.storage.connection(write=True) as db:
             source = db.execute('SELECT * FROM repository_sync WHERE id=?', (sync_id,)).fetchone()
             check_control(source)
@@ -426,9 +445,12 @@ class SyncStorage:
                            "medium_count=?,low_count=?,unknown_count=?,distribution_rule=?,updated_at=? WHERE id=?",
                            (sync_id, head_commit, len(rows), counts['high'], counts['medium'], counts['low'],
                             counts['unknown'], DISTRIBUTION_RULE, now, repository_id))
+            scored_count = sum(1 for row in rows if row.get('risk') is not None)
+            message = f'{source["branch"]} · {scored_count} 个提交已评分'
+            if scored_count != len(rows):
+                message += f'，{len(rows) - scored_count} 个未评分'
             self._write_analysis_event(
-                db, source, 'analysis-completed', '分析完成',
-                f'{source["branch"]} · {len(rows)} 个提交已评分', model_id, now)
+                db, source, 'analysis-completed', '分析完成', message, model_id, now)
 
     def commits(self, sync_id, limit=100, offset=0, *, search=None, start=None, end=None,
                 sort="risk"):
@@ -449,33 +471,63 @@ class SyncStorage:
         where = " AND ".join(clauses)
         order = ("epoch DESC, commit_id ASC" if sort == "time"
                  else "risk DESC, epoch DESC, commit_id ASC")
+        columns = ("commit_id,epoch,risk,added_lines,deleted_lines,files,features_json,label,"
+                   "label_note,subject,author_name")
         with self.storage.connection() as db:
             rows = db.execute(
-                "SELECT commit_id,epoch,risk,added_lines,deleted_lines,files,features_json,label,"
-                "label_note,subject,author_name "
-                f"FROM repository_commit WHERE {where} ORDER BY {order} LIMIT ? OFFSET ?",
-                (*params, limit, offset)).fetchall()
-            total = db.execute(f"SELECT COUNT(*) FROM repository_commit WHERE {where}",
-                               params).fetchone()[0]
-        return [{"commitId": row["commit_id"], "epoch": row["epoch"], "risk": row["risk"],
-                 "addedLines": row["added_lines"], "deletedLines": row["deleted_lines"],
-                 "files": row["files"], "features": json.loads(row["features_json"]),
-                 "label": row["label"], "labelNote": row["label_note"],
-                 "subject": row["subject"], "authorName": row["author_name"]}
-                for row in rows], total
+                f"SELECT {columns}, NULL AS score_reason, 'scored' AS score_status "
+                f"FROM repository_commit WHERE {where} "
+                "UNION ALL "
+                f"SELECT commit_id,epoch,NULL AS risk,added_lines,deleted_lines,files,"
+                f"features_json,label,label_note,subject,author_name,score_reason,"
+                f"'unscored' AS score_status FROM repository_commit_unscored WHERE {where} "
+                f"ORDER BY {order} LIMIT ? OFFSET ?",
+                (*params, *params, limit, offset)).fetchall()
+            scored_total = db.execute(
+                f"SELECT COUNT(*) FROM repository_commit WHERE {where}", params).fetchone()[0]
+            unscored_total = db.execute(
+                f"SELECT COUNT(*) FROM repository_commit_unscored WHERE {where}",
+                params).fetchone()[0]
+            total = scored_total + unscored_total
+        items = []
+        for row in rows:
+            item = {"commitId": row["commit_id"], "epoch": row["epoch"], "risk": row["risk"],
+                    "addedLines": row["added_lines"], "deletedLines": row["deleted_lines"],
+                    "files": row["files"], "features": json.loads(row["features_json"]),
+                    "label": row["label"], "labelNote": row["label_note"],
+                    "subject": row["subject"], "authorName": row["author_name"]}
+            if row["score_status"] == "unscored":
+                item["scoreStatus"] = "unscored"
+                item["scoreReason"] = row["score_reason"]
+            items.append(item)
+        return items, total
 
     def commit(self, sync_id, commit_id):
         with self.storage.connection() as db:
             row = db.execute("SELECT * FROM repository_commit WHERE sync_id=? AND commit_id=?",
                              (sync_id, commit_id)).fetchone()
+            if row is not None:
+                return {"commitId": row["commit_id"], "epoch": row["epoch"],
+                        "risk": row["risk"], "addedLines": row["added_lines"],
+                        "deletedLines": row["deleted_lines"], "files": row["files"],
+                        "label": row["label"], "labelNote": row["label_note"],
+                        "subject": row["subject"], "authorName": row["author_name"],
+                        "features": json.loads(row["features_json"]),
+                        "filePaths": (json.loads(row["file_paths_json"])
+                                      if row["file_paths_json"] else [])}
+            row = db.execute(
+                "SELECT * FROM repository_commit_unscored WHERE sync_id=? AND commit_id=?",
+                (sync_id, commit_id)).fetchone()
         if row is None:
             return None
-        return {"commitId": row["commit_id"], "epoch": row["epoch"], "risk": row["risk"],
+        return {"commitId": row["commit_id"], "epoch": row["epoch"], "risk": None,
+                "scoreStatus": "unscored", "scoreReason": row["score_reason"],
                 "addedLines": row["added_lines"], "deletedLines": row["deleted_lines"],
                 "files": row["files"], "label": row["label"], "labelNote": row["label_note"],
                 "subject": row["subject"], "authorName": row["author_name"],
                 "features": json.loads(row["features_json"]),
-                "filePaths": json.loads(row["file_paths_json"]) if row["file_paths_json"] else []}
+                "filePaths": (json.loads(row["file_paths_json"])
+                              if row["file_paths_json"] else [])}
 
     def repository_create(self, row):
         defaults = {"owner_user_id": None, "publish_check": 0,
@@ -523,15 +575,22 @@ class SyncStorage:
             total = db.execute("SELECT COUNT(*) FROM repository").fetchone()[0]
         return [_repository_view(row) for row in rows], total
 
+    def commit_distribution(self, sync_id):
+        """汇总作业的已评分与未评分提交。"""
+        with self.storage.connection() as db:
+            rows = db.execute(
+                "SELECT risk FROM repository_commit WHERE sync_id=? UNION ALL "
+                "SELECT NULL AS risk FROM repository_commit_unscored WHERE sync_id=?",
+                (sync_id, sync_id),
+            )
+            return distribution_of(row["risk"] for row in rows)
+
     def repository_refresh(self, repository_id, sync_id):
         """把一次成功作业的提交汇总成仓库当前视图（D1 的 `view_sync_id` 指向它）。"""
-        with self.storage.connection() as db:
-            rows = db.execute("SELECT commit_id, risk, epoch FROM repository_commit WHERE sync_id=?",
-                              (sync_id,)).fetchall()
-        counts = distribution_of([row["risk"] for row in rows])
+        counts = self.commit_distribution(sync_id)
         head = (self.get(sync_id) or {}).get('headCommit')
         self.repository_update(repository_id, view_sync_id=sync_id, head_commit=head,
-                               commit_count=len(rows), high_count=counts["high"],
+                               commit_count=sum(counts.values()), high_count=counts["high"],
                                medium_count=counts["medium"], low_count=counts["low"],
                                unknown_count=counts["unknown"],
                                distribution_rule=DISTRIBUTION_RULE)
@@ -586,6 +645,10 @@ class SyncStorage:
                 marks = ", ".join("?" for _ in sync_ids)
                 commits = db.execute(f"DELETE FROM repository_commit WHERE sync_id IN ({marks})",
                                      sync_ids).rowcount
+                commits += db.execute(
+                    f"DELETE FROM repository_commit_unscored WHERE sync_id IN ({marks})",
+                    sync_ids,
+                ).rowcount
             syncs = db.execute("DELETE FROM repository_sync WHERE repository_id=?",
                                (repository_id,)).rowcount
             batch_ids = [row[0] for row in db.execute(
@@ -601,6 +664,9 @@ class SyncStorage:
         with self.storage.connection(write=True) as db:
             commits = db.execute("DELETE FROM repository_commit WHERE sync_id=?",
                                  (sync_id,)).rowcount
+            commits += db.execute(
+                "DELETE FROM repository_commit_unscored WHERE sync_id=?", (sync_id,),
+            ).rowcount
             db.execute("DELETE FROM repository_sync WHERE id=?", (sync_id,))
         return commits
 
@@ -970,8 +1036,10 @@ class SyncService:
                 raise BaselineError('INPUT_INVALID', '指定模型时请选择现成模型策略')
             if authorize is not None:
                 authorize(model_id)
-            schema_version = self._pr_model_schema(model_id) if _pr_source is not None else (
-                self._generic_model(model_id)[1].get('featureSchemaVersion'))
+            schema_version = self._pr_model_schema(model_id)
+            if (_pr_source is None and schema_version in PR_TRIAL_SCHEMAS
+                    and schema_version != SEMANTIC_PR_SCHEMA):
+                raise BaselineError('INPUT_SCHEMA_MISMATCH', '该研究模型只支持 PR 分析')
         resolved_model_id = model_id
         if not model_id and data['requestedStrategy'] != 'force-train':
             resolved_model_id = self.catalog.default_model_id()
@@ -1067,7 +1135,10 @@ class SyncService:
         labels = self._lineage(item)[1]
         observation = self._label_observation(item.get("datasetVersion")) if rows else {}
         for row in rows:
-            row["partition"] = partition_for(scope, row["commitId"], row.get("epoch"), labels)
+            row["partition"] = partition_for(
+                scope, row["commitId"], row.get("epoch"), labels,
+                unscored=row.get("scoreStatus") == "unscored",
+            )
             row["labelStatus"] = _commit_label_status(row, observation)
         return {"syncId": sync_id, "status": item["status"], "total": total, "limit": limit,
                 "offset": offset, "search": text or None, "start": start, "end": end,
@@ -1080,7 +1151,10 @@ class SyncService:
             raise BaselineError("NOT_FOUND", "该同步作业里没有这个提交")
         scope = self.analysis_scope(sync_id)
         labels = self._lineage(item)[1]
-        record["partition"] = partition_for(scope, record["commitId"], record.get("epoch"), labels)
+        record["partition"] = partition_for(
+            scope, record["commitId"], record.get("epoch"), labels,
+            unscored=record.get("scoreStatus") == "unscored",
+        )
         self._add_commit_evidence(record, item.get("datasetVersion"))
         return record
 
@@ -1221,11 +1295,10 @@ class SyncService:
         if source is None:
             return dict(repo, viewSyncId=None, headCommit=None, commitCount=0,
                         distribution=distribution_of([]), distributionRule=None)
-        with self.sync.storage.connection() as db:
-            risks = [row[0] for row in db.execute('SELECT risk FROM repository_commit WHERE sync_id=?',
-                                                  (source['syncId'],))]
+        distribution = self.sync.commit_distribution(source['syncId'])
         return dict(repo, viewSyncId=source['syncId'], headCommit=source.get('headCommit'),
-                    commitCount=len(risks), distribution=distribution_of(risks), distributionRule=DISTRIBUTION_RULE)
+                    commitCount=sum(distribution.values()), distribution=distribution,
+                    distributionRule=DISTRIBUTION_RULE)
 
     def project_projection(self, repo, can_view):
         repository_id = repo['repositoryId']
@@ -1304,7 +1377,10 @@ class SyncService:
         scope = (repo.get('viewContext') or {}).get('scope')
         return dict(record, repositoryId=repo['repositoryId'], viewSyncId=repo['viewSyncId'],
                     originalCommitUrl=original_commit_url(repo['url'], record['commitId']),
-                    partition=partition_for(scope, record['commitId'], record.get('epoch'), labels),
+                    partition=partition_for(
+                        scope, record['commitId'], record.get('epoch'), labels,
+                        unscored=record.get('scoreStatus') == 'unscored',
+                    ),
                     explanationStatus='not-supported', explanationReason='仓库分析未提供逐条模型归因')
 
     def repository_commit(self, repository_id, commit_id, *, view_sync_id=None, can_view=None):
@@ -1467,12 +1543,76 @@ class SyncService:
                            dataset_version=None, run_id=payload['runId'], model_id=model_id,
                            feature_schema_version=schema.name, feature_source_json=json.dumps(audit))
 
+    def _run_pr_semantic(self, item, started, source):
+        from ..research import semantic_package, semantic_training
+        from .pr_git_input import fixed_repository, read_semantic_commits
+
+        sync_id, model_id = item['syncId'], item['resolvedModelId']
+        self._step(sync_id, 'collecting', started)
+        with fixed_repository(source) as repository:
+            commits = list(read_semantic_commits(repository, source))
+        if not commits:
+            raise BaselineError('INPUT_SCHEMA_MISMATCH', '固定 PR 没有可分析的提交')
+        self._step(sync_id, 'scoring', started)
+        pipeline, payload, manifest_sha256, explanation, manifest = self.catalog.load_pr_trial(model_id)
+        available = [commit for commit in commits if commit['textAvailable']]
+        vectors = []
+        if available:
+            encoder = semantic_package.verify_local_encoder(
+                manifest, semantic_training.encoder_directory())
+            vectors = semantic_package.embed_texts(
+                [commit['text'] for commit in available], encoder)
+        names = tuple(resolve(manifest['expertSchema']).in_model_names())
+        inputs = [{'features': [commit['features'][name] for name in names], 'semantic': vector}
+                  for commit, vector in zip(available, vectors, strict=True)]
+        scores = (semantic_package.predict_many(pipeline, inputs, names) if inputs else [])
+        by_id = {commit['id']: score for commit, score in zip(available, scores, strict=True)}
+        rows, output = [], []
+        for commit in commits:
+            features = commit['features']
+            score = by_id.get(commit['id'])
+            row = dict(id=commit['id'], epoch=commit['epoch'], risk=score,
+                       addedLines=features['la'], deletedLines=features['ld'],
+                       files=features['nf'], features=features,
+                       filePaths=[file['path'] for file in commit['files']],
+                       label=0, labelNote='not-observed', subject=commit['subject'],
+                       authorName=commit['author'])
+            if score is None:
+                row['scoreReason'] = commit.get('scoreReason') or '缺少代码文本'
+            rows.append(row)
+            evidence = dict(commitId=commit['id'], risk=score)
+            if score is None:
+                evidence.update(scoreStatus='unscored', scoreReason=row['scoreReason'])
+            output.append(evidence)
+        unscored_reasons = {row['scoreReason'] for row in rows if row['risk'] is None}
+        evidence = {'schema': 'pr-model-evidence-v1', 'snapshotId': source['snapshotId'],
+                    'baseSha': source['baseSha'], 'headSha': source['headSha'],
+                    'syncId': sync_id,
+                    'model': {key: payload[key] for key in
+                              ('modelId', 'method', 'name', 'sha256', 'releaseState')},
+                    'lifecycleState': dict(self.catalog.identity(model_id)).get('lifecycleState'),
+                    'package': {'format': manifest.get('format'),
+                                'datasetVariant': (manifest.get('dataset') or {}).get('variant')},
+                    'manifestSha256': manifest_sha256, 'explanation': explanation,
+                    'inputSchema': SEMANTIC_PR_SCHEMA,
+                    'encoder': dict(manifest.get('encoder') or {}),
+                    'truncation': dict(manifest.get('truncation') or {}),
+                    'commits': output,
+                    'unscoredCount': len(commits) - len(available),
+                    'unscoredReason': '、'.join(sorted(unscored_reasons)) or None}
+        self.sync.complete(sync_id, item['repositoryId'], rows, head_commit=source['headSha'],
+                           dataset_version=None, run_id=payload['runId'], model_id=model_id,
+                           feature_schema_version=SEMANTIC_PR_SCHEMA,
+                           model_evidence=evidence)
+
     def _run_pr_trial(self, item, started):
         from .pr_git_input import fixed_repository, read_trial_commits
 
         sync_id, model_id = item['syncId'], item['resolvedModelId']
         schema = item['featureSchemaVersion']
         source = self._pinned_pr_source(item)
+        if schema == SEMANTIC_PR_SCHEMA:
+            return self._run_pr_semantic(item, started, source)
         languages = self.catalog.identity(model_id).get('languages', ['java'])
         header_hint, header_state = header_language_hint(
             [file['path'] for file in source['files']], languages)
@@ -1501,7 +1641,8 @@ class SyncService:
             supported = '、'.join(LANGUAGE_LABELS[language] for language in languages)
             raise BaselineError('INPUT_SCHEMA_MISMATCH', f'这个 PR 没有可分析的改动（模型支持 {supported}），请选择兼容模型')
         if schema in JITLINE_SCHEMAS:
-            from ..author_repro import jitline, jitline_package as runtime
+            from ..author_repro import jitline
+            from ..author_repro import jitline_package as runtime
 
             if schema != JITLINE_MULTILANGUAGE_SCHEMA:
                 for commit in ready:
@@ -1542,6 +1683,83 @@ class SyncService:
                            dataset_version=None, run_id=payload['runId'], model_id=model_id,
                            feature_schema_version=schema, model_evidence=evidence)
 
+    def _run_semantic_branch(self, item, started):
+        """分支分析使用语义融合模型：采集文本、逐提交编码，缺文本写未评分。"""
+        from ..research import semantic_package, semantic_training
+
+        sync_id, model_id = item['syncId'], item['resolvedModelId']
+        self._step(sync_id, 'collecting', started)
+        collected = self.collect(item['repositoryUrl'], since=item['since'], until=item['until'],
+                                 branch=item['branch'], limit=item['commitLimit'],
+                                 allow_local=self.allow_local, return_blob=True,
+                                 with_text=True)
+        records = collected['rawRecords']
+        if not records:
+            raise BaselineError('DATASET_INVALID', '采集结果没有可分析的提交')
+        source = collected['collection']['repository']
+        self.sync.update(sync_id, head_commit=source['head'])
+        self._step(sync_id, 'registering', started)
+        manifest_path, version, _trainable, _admission = self._persist(sync_id, item, collected)
+        self._step(sync_id, 'scoring', started)
+        pipeline, payload, _manifest_sha, _explanation, manifest = self.catalog.load_pr_trial(model_id)
+        entries = {}
+        payload_bytes = collected.get('textPayload')
+        if payload_bytes:
+            for line in bytes(payload_bytes).decode('utf-8').splitlines():
+                if not line.strip():
+                    continue
+                entry = json.loads(line)
+                entries[entry.get('commit_id')] = entry
+        names = tuple(resolve(manifest['expertSchema']).in_model_names())
+        texts, available = [], []
+        for record in records:
+            entry = entries.get(record['id']) or {}
+            subject = entry.get('subject') or ''
+            diff = entry.get('diff') or ''
+            if diff.strip():
+                texts.append(semantic_package.build_text(subject, diff))
+                available.append(record['id'])
+        vectors = []
+        if texts:
+            encoder = semantic_package.verify_local_encoder(
+                manifest, semantic_training.encoder_directory())
+            vectors = semantic_package.embed_texts(texts, encoder)
+        by_id = dict(zip(available, vectors, strict=True))
+        scored_inputs = [{'features': [record['metrics'][name] for name in names],
+                          'semantic': by_id[record['id']]}
+                         for record in records if record['id'] in by_id]
+        scores = (semantic_package.predict_many(pipeline, scored_inputs, names)
+                  if scored_inputs else [])
+        score_by_id = {record['id']: score for record, score in
+                       zip([record for record in records if record['id'] in by_id],
+                           scores, strict=True)}
+        rows = []
+        for record in records:
+            row = dict(id=record['id'], epoch=record['epoch'],
+                       risk=score_by_id.get(record['id']),
+                       addedLines=record['metrics']['la'],
+                       deletedLines=record['metrics']['ld'],
+                       files=record['metrics']['nf'], features=record['metrics'],
+                       filePaths=record.get('filePaths') or [],
+                       label=record['label'], labelNote=record.get('labelNote'),
+                       subject=record.get('subject'), authorName=record.get('authorName'))
+            if row['risk'] is None:
+                row['scoreReason'] = '缺少代码文本'
+            rows.append(row)
+        audit = json.dumps({'kind': 'semantic-branch', 'encoder': manifest.get('encoder'),
+                            'truncation': manifest.get('truncation'),
+                            'modelSha256': payload.get('sha256'),
+                            'unscored': sum(1 for row in rows if row['risk'] is None)},
+                           ensure_ascii=False, sort_keys=True)
+        self.sync.update(sync_id, model_strategy=GENERIC, run_id=payload.get('runId'),
+                         model_id=model_id, dataset_version=version)
+        self.sync.complete(sync_id, item.get('repositoryId'), rows,
+                           head_commit=source['head'],
+                           analysis_branch=source.get('resolvedBranch'),
+                           dataset_version=version, run_id=payload.get('runId'),
+                           model_id=model_id, feature_schema_version=SEMANTIC_PR_SCHEMA,
+                           feature_source_json=audit)
+
     def _persist(self, sync_id, item, collected):
         """写 CSV、登记数据集并入库；返回描述文件绝对路径与版本名（RCL-08）。"""
         manifest_path, version, parsed, _, admission_view = persist_collected_dataset(
@@ -1561,8 +1779,14 @@ class SyncService:
             return
         decision, version, run_id = None, None, None
         try:
-            if item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS:
+            if (item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS
+                    and item.get('sourceKind') == 'pr'):
                 self._run_pr_trial(item, started)
+                return
+            if item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS:
+                if item['featureSchemaVersion'] != SEMANTIC_PR_SCHEMA:
+                    raise BaselineError('INPUT_SCHEMA_MISMATCH', '该研究模型只支持 PR 分析')
+                self._run_semantic_branch(item, started)
                 return
             reused = self._reuse_pr_features(item)
             if reused is not None:

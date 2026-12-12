@@ -16,10 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from . import project_datasets
-
 from .. import model_lineage
-
+from . import project_datasets
 
 TRAINED = "repository-trained"
 PARTITIONS = ("train", "validation", "test", "holdout", "excluded", "notIncluded",
@@ -82,7 +80,9 @@ def _rows(service, sync_id: str) -> list[dict[str, Any]]:
     with service.sync.storage.connection() as db:
         return [dict(row) for row in db.execute(
             "SELECT commit_id,epoch,risk,label,added_lines,deleted_lines,files,features_json "
-            "FROM repository_commit WHERE sync_id=?", (sync_id,))]
+            "FROM repository_commit WHERE sync_id=? UNION ALL "
+            "SELECT commit_id,epoch,NULL AS risk,label,added_lines,deleted_lines,files,features_json "
+            "FROM repository_commit_unscored WHERE sync_id=?", (sync_id, sync_id))]
 
 
 def _dataset(service, item: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
@@ -270,7 +270,9 @@ def build_scope(service, item: dict[str, Any], *, lineage: dict[str, Any] | None
     }
     groups: dict[str, list[dict[str, Any]]] = {name: [] for name in PARTITIONS}
     for row in rows:
-        groups[partition_for(scope, row["commit_id"], row.get("epoch"), labels)].append(row)
+        partition = partition_for(scope, row["commit_id"], row.get("epoch"), labels,
+                                  unscored=row["risk"] is None)
+        groups[partition].append(row)
     if split is not None:
         # 留出是时间视图；数量来自与分区标签相同的总体（排除已清洗的提交）。
         split["holdout"]["count"] = len(groups["holdout"])
@@ -285,8 +287,10 @@ def build_scope(service, item: dict[str, Any], *, lineage: dict[str, Any] | None
 
 
 def partition_for(scope: dict[str, Any] | None, commit_id: str, epoch: Any,
-                  labels: dict[str, str] | None = None) -> str:
-    """按冻结成员判定分区；没有可核对成员时返回未知，不用时间边界补标签。"""
+                  labels: dict[str, str] | None = None, *, unscored: bool = False) -> str:
+    """按冻结成员判定分区；没有可核对成员或没有分数时返回未知。"""
+    if unscored:
+        return "unknown"
     if not scope:
         return "unassigned"
     if scope.get("strategy") != TRAINED:

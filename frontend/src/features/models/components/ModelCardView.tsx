@@ -175,6 +175,32 @@ function ResearchPartition({ label, metrics, available, reason }: {
   </article>
 }
 
+const SCHEME_LABELS: Record<string, string> = {
+  'expert-only': '仅专家',
+  'semantic-only': '仅语义',
+  fused: '语义 + 专家',
+}
+
+function SchemeView({ schemes }: { schemes: Record<string, unknown> }) {
+  const rows = ['expert-only', 'semantic-only', 'fused']
+    .filter(key => schemes[key] && typeof schemes[key] === 'object')
+  if (!rows.length) return null
+  return <div className="overflow-x-auto rounded-sm border border-border-soft">
+    <Table className="w-full border-collapse text-xs [&_th]:border-b [&_th]:border-border-soft [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground-3 [&_td]:border-b [&_td]:border-border-soft [&_td]:px-2 [&_td]:py-1.5 [&_td]:tabular-nums">
+      <TableHeader><TableRow><TableHead>方案</TableHead><TableHead>AP</TableHead><TableHead>ROC-AUC</TableHead><TableHead>Popt</TableHead><TableHead>Recall@20%LOC</TableHead></TableRow></TableHeader>
+      <TableBody>{rows.map(key => {
+        const value = record(schemes[key])
+        return <TableRow key={key}><TableHead>{SCHEME_LABELS[key]}</TableHead>
+          <TableCell>{metricOrDash(record(value.metrics), 'averagePrecision')}</TableCell>
+          <TableCell>{metricOrDash(record(value.metrics), 'rocAuc')}</TableCell>
+          <TableCell>{metricOrDash(record(value.metrics), 'popt')}</TableCell>
+          <TableCell>{metricOrDash(record(value.metrics), 'recall20Loc', 'percent')}</TableCell>
+        </TableRow>
+      })}</TableBody>
+    </Table>
+  </div>
+}
+
 function ResearchView({ research }: { research: ModelCardResearch }) {
   const partitions = research.metricsByPartition
   const scale = research.dataScale ?? {}
@@ -185,7 +211,13 @@ function ResearchView({ research }: { research: ModelCardResearch }) {
       <div><dt>数据版本</dt><dd><code>{research.datasetVersion ?? research.datasetVersionReason ?? '未记录'}</code></dd></div>
       <div><dt>时间切分</dt><dd>{research.split ?? '未记录'}</dd></div>
       <div><dt>样本</dt><dd>训练 {valueText(scale.trainRows, '—')} 条 · 测试 {valueText(scale.testRows, '—')} 条 · 语言 {modelLanguageText(Array.isArray(scale.languages) ? scale.languages.map(item => String(item)) : []) || '未记录'}</dd></div>
+      {research.encoder ? <div><dt>编码器</dt><dd>{valueText(record(research.encoder).model)} · {valueText(record(research.encoder).revision).slice(0, 12)}</dd></div> : null}
+      {research.encoder ? <div><dt>权重哈希</dt><dd className="font-mono text-xs">{valueText(record(research.encoder).weightsSha256).slice(0, 16)}</dd></div> : null}
+      {research.truncation ? <div><dt>截断规则</dt><dd>{valueText(record(research.truncation).rule)} · 每文件 {valueText(record(research.truncation).maxLinesPerFile)} 行 · 每提交 {valueText(record(research.truncation).maxBytesPerCommit)} 字节</dd></div> : null}
+      {research.timing && typeof record(research.timing).encodingSeconds === 'number'
+        ? <div><dt>编码耗时</dt><dd>{valueText(record(research.timing).encodingSeconds)} 秒 · {valueText(record(research.embedding ?? {}).cacheStatus, '未记录缓存')}</dd></div> : null}
     </dl>
+    {research.schemes ? <SchemeView schemes={research.schemes}/> : null}
     {research.reason ? <p className="text-xs text-foreground-3">{research.reason}</p> : null}
     <div className="grid gap-2 sm:grid-cols-3">
       {(['train', 'validation', 'test'] as const).map(name => <ResearchPartition key={name}
@@ -222,10 +254,15 @@ function record(value: unknown): Row {
 export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => void }) {
   if (card.trial) {
     const { trial } = card
+    const supportsPr = trial.prPredictionSupported
+    const supportsRepository = card.repositoryPredictionSupported === true
+    const availability = supportsRepository && supportsPr
+      ? '可用于分支和 PR'
+      : supportsPr ? '仅用于 PR 分析' : card.reason ?? '不可用'
     return <div className="grid gap-3">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="text-lg font-semibold text-foreground">{card.name}</h2>
-        <span className="text-xs text-foreground-3">{trial.prPredictionSupported ? '仅用于 PR 分析' : card.reason ?? '不可用'}</span>
+        <span className="text-xs text-foreground-3">{availability}</span>
       </header>
       <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[92px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
         <div><dt>生命周期</dt><dd>{card.lifecycleLabel ?? '已发布'}{card.lifecycleState ? `（${card.lifecycleState}）` : ''}</dd></div>
@@ -236,7 +273,10 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
         <div><dt>输出</dt><dd>{trial.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') || '未声明'}</dd></div>
         <div><dt>解释口径</dt><dd>{trial.explanationKind ? MODEL_EXPLANATION_LABELS[trial.explanationKind] ?? trial.explanationKind : '未声明'}</dd></div>
         <div><dt>评价状态</dt><dd>{card.evaluation.available ? EVALUATION_STATUS[card.evaluation.status ?? ''] ?? card.evaluation.status : '未评估'}</dd></div>
-        <div><dt>使用位置</dt><dd>PR 审查 → 选模型或换模型</dd></div>
+        {supportsRepository && supportsPr ? <>
+          <div><dt>分支分析</dt><dd>项目分析 → 选模型或换模型</dd></div>
+          <div><dt>PR 审查</dt><dd>PR 审查 → 选模型或换模型</dd></div>
+        </> : <div><dt>使用位置</dt><dd>{supportsPr ? 'PR 审查 → 选模型或换模型' : '项目分析 → 选模型或换模型'}</dd></div>}
         <div><dt>运行 ID</dt><dd>{card.runId ?? '未记录'}</dd></div>
       </dl>
       <EvaluationView evaluation={card.evaluation}/>

@@ -11,6 +11,7 @@ LINEAR_METHOD = "linear-logodds-v1"
 LIME_METHOD = "lime-tabular-v1"
 TREE_SHAP_METHOD = "tree-shap-v1"
 INTEGRATED_GRADIENTS_METHOD = "integrated-gradients-v1"
+SEMANTIC_BLOCK_METHOD = "semantic-block-v1"
 TOP_K = 5
 _ZERO = 1e-12
 LIME_SEED = 2026
@@ -53,6 +54,21 @@ METHODS = {
         "limitations": (
             "衡量单个字段被训练分区均值替换后的风险变化，不是可相加的模型分解。",
             "字段之间可能存在交互，逐个遮挡不能解释交互贡献。",
+        ),
+    },
+    SEMANTIC_BLOCK_METHOD: {
+        "method": SEMANTIC_BLOCK_METHOD,
+        "name": "专家遮挡 + 语义块聚合",
+        "applicableModels": ("logistic-regression", "mlp"),
+        "unit": "probability",
+        "baseline": "training-partition-mean",
+        "cost": "one semantic encoding plus one batch prediction per occluded expert field",
+        "costClass": "medium",
+        "deterministic": True,
+        "approximation": None,
+        "limitations": (
+            "语义块以 768 维整体替换为训练均值，不拆分词元或子维度。",
+            "专家字段在语义块为均值时逐项遮挡；贡献按该顺序计算，不做因果分解。",
         ),
     },
     LINEAR_METHOD: {
@@ -148,6 +164,7 @@ FEATURE_LABELS = {
     "exp": "作者经验",
     "rexp": "作者近期经验",
     "sexp": "子系统经验",
+    "code-semantic": "代码语义（768 维整体）",
 }
 
 

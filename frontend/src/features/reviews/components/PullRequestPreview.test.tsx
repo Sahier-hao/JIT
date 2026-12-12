@@ -91,6 +91,27 @@ it('searches commits and explains one commit without leaving the read-only detai
   expect(screen.getByText('appOrder')).toBeVisible()
 })
 
+it('opens the fixed semantic explanation when the analysis also has model evidence', async () => {
+  const runs = analyses()
+  const fixed = { ...runs.analyses[0], hasModelEvidence: true,
+    sync: { ...job(), datasetVersion: null, featureSchemaVersion: 'codebert-semantic-pr-v1' } }
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const path = String(input)
+    if (path.endsWith('/repository-models')) return response({ models: modelChoices })
+    if (path.includes('/explanation-methods?')) return response({ ...explanationMethods(SHA_A), datasetVersion: null })
+    if (path.includes('/explanations?')) return response({ ...explanationList(SHA_A), datasetVersion: null })
+    if (path.includes('/explanation?')) return response({ ...explanation(SHA_A, 0.8), datasetVersion: null })
+    return response({ ...runs, analyses: [fixed] })
+  })
+  render(<PullRequestPreview source={source} repositoryId={PROJECT} navigate={vi.fn()} onStart={vi.fn()}/>)
+  const user = userEvent.setup()
+  await screen.findByText(/最高 0\.800/)
+  await user.click(screen.getByText('handle expiry'))
+  await user.click(screen.getByRole('button', { name: '查看模型解释' }))
+  expect(await screen.findByText(/尚未生成该方法的模型解释/)).toBeVisible()
+  expect(fetch.mock.calls.some(([path]) => String(path).includes(`/commits/${SHA_A}/explanation-methods?viewSyncId=${SYNC}`))).toBe(true)
+})
+
 it('links a candidate outside the diff to fixed source and continues directly in its work sheet', async () => {
   let checked = false
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, options) => {

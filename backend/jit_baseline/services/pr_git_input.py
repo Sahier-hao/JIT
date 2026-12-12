@@ -314,3 +314,30 @@ def read_trial_commits(repo, snapshot, *, languages, schema=collect.REXP_DECAY_S
 
 def read_java_commits(repo, snapshot):
     return read_trial_commits(repo, snapshot, languages=('java',))
+
+
+def _bounded_commit_text(repo, revision):
+    """按训练侧 diff-bound-v1 规则生成一个固定提交的有界 diff 文本。"""
+    sha = revision["id"]
+    parent = revision["parents"][0] if revision["parents"] else None
+    common = ['--no-renames', '--no-ext-diff', '--no-textconv', '--unified=0']
+    command = ['diff', *common, parent, sha] if parent else [
+        'diff-tree', '--root', '--no-commit-id', '-p', *common, sha]
+    patch = collect._run(repo, command).stdout
+    diff, truncated, skipped = collect._bound_patch(patch.splitlines())
+    return diff, truncated, skipped
+
+
+def read_semantic_commits(repo, snapshot):
+    """固定 PR 的语义输入：v2 专家特征 + 与训练一致的标题与有界 diff。"""
+    rows = read_pr_features(repo, snapshot, schema=collect.SCHEMA_NAME)
+    for row in rows:
+        subject = row.get("subject") or ""
+        if len(row.get("parents") or ()) > 1:
+            yield dict(row, subject=subject, text="", textAvailable=False,
+                       truncated=False, skippedFiles=[], scoreReason="合并提交未进入语义评分范围")
+            continue
+        diff, truncated, skipped = _bounded_commit_text(repo, row)
+        text = f"{subject}\n{diff}"
+        yield dict(row, subject=subject, text=text, textAvailable=bool(diff.strip()),
+                   truncated=truncated, skippedFiles=skipped)

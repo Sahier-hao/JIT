@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -10,6 +11,17 @@ from ..config import BACKEND
 from ..errors import BaselineError
 
 CATALOG_PATH = Path(__file__).with_name("catalog.json")
+MATERIAL_ROOT_ENV = "JIT_AUTHOR_MATERIAL_ROOT"
+
+
+def material_root() -> Path:
+    """作者材料根目录：默认 backend，可用只读共享根覆盖。
+
+    材料根只影响已验证材料的读取位置，不改变材料清单、哈希或路径声明；
+    未设置环境变量时行为与既有安装一致。
+    """
+    configured = str(os.environ.get(MATERIAL_ROOT_ENV, "")).strip()
+    return Path(configured).resolve() if configured else BACKEND
 
 
 def catalog() -> dict:
@@ -64,7 +76,7 @@ def _expected(material: dict) -> list[tuple[str, str]]:
 
 def verify_material(material_id: str, *, root: Path | None = None) -> dict:
     material = material_entry(material_id)
-    base = Path(root) if root is not None else BACKEND
+    base = Path(root) if root is not None else material_root()
     result = {
         "id": material_id,
         "kind": material.get("kind"),

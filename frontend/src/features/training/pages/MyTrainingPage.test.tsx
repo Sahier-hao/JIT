@@ -135,3 +135,54 @@ it('ignores a delayed experiment response after switching objects', async () => 
   await new Promise(resolve => setTimeout(resolve, 160))
   expect(screen.queryByText('逻辑回归')).not.toBeInTheDocument()
 })
+
+it('shows encoding progress, remaining time and the three semantic schemes', async () => {
+  const running = {
+    ...task('t1', 'codebert-semantic-lr-user-train-v1'),
+    status: 'running',
+    stage: 'encoding',
+    progress: { phase: 'encoding', done: 256, total: 1037, elapsedSeconds: 72, etaSeconds: 210 },
+  }
+  const finished = {
+    ...task('t2', 'codebert-semantic-lr-user-train-v1'),
+    schemes: {
+      'expert-only': { metrics: { averagePrecision: { value: 0.2, reason: null }, rocAuc: { value: 0.8, reason: null }, popt: { value: 0.6, reason: null }, recall20Loc: { value: 0, reason: null } }, trainingSeconds: 0.2 },
+      'semantic-only': { metrics: { averagePrecision: { value: 0.1, reason: null }, rocAuc: { value: 0.7, reason: null }, popt: { value: 0.5, reason: null }, recall20Loc: { value: 0.3, reason: null } }, trainingSeconds: 0.2 },
+      fused: { metrics: { averagePrecision: { value: 0.4, reason: null }, rocAuc: { value: 0.9, reason: null }, popt: { value: 0.8, reason: null }, recall20Loc: { value: 0.3, reason: null } }, trainingSeconds: 0.3 },
+    },
+    encoder: { model: 'microsoft/codebert-base', revision: '3b0952feddeffad0063f274080e3c23d75e7eb39' },
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
+    ...facts, experimentId: 'exp-1', status: 'running', statusCounts: { running: 1 },
+    tasks: [running],
+  }))
+  const view = render(<MyTrainingPage experimentId="exp-1" navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByText(/编码代码文本/)).toHaveTextContent('256 / 1037')
+  expect(screen.getByText('预计剩余 4 分钟')).toBeVisible()
+  view.unmount()
+  vi.restoreAllMocks()
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
+    ...facts, experimentId: 'exp-1', status: 'succeeded', statusCounts: { succeeded: 1 },
+    tasks: [finished],
+  }))
+  render(<MyTrainingPage experimentId="exp-1" navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByRole('heading', { name: '三方案并列（测试分区）' })).toBeVisible()
+  expect(screen.getByText('仅专家')).toBeVisible()
+  expect(screen.getByText('语义 + 专家')).toBeVisible()
+})
+
+it('accepts training-phase progress without encoding counters', async () => {
+  const running = {
+    ...task('t1', 'codebert-semantic-lr-user-train-v1'),
+    status: 'running',
+    stage: 'training',
+    progress: { phase: 'training', scheme: 'fused', elapsedSeconds: 90 },
+  }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => Response.json({
+    ...facts, experimentId: 'exp-1', status: 'running', statusCounts: { running: 1 },
+    tasks: [running],
+  }))
+  render(<MyTrainingPage experimentId="exp-1" navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByText('正在拟合模型')).toBeVisible()
+  expect(screen.queryByText(/编码代码文本/)).not.toBeInTheDocument()
+})

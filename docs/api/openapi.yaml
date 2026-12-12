@@ -2933,7 +2933,7 @@ paths:
           $ref: '#/components/responses/InputInvalid'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
-      description: 每条带 14 字段原始值（`features`）、风险、行数、文件数与标签；`label` 由简化 SZZ 倒推，1 表示后来被修复提交指认，0 只表示未观测到，不等于已证实无缺陷。
+      description: 每条带 14 字段原始值（`features`）、风险、行数、文件数与标签；`label` 由简化 SZZ 倒推，1 表示后来被修复提交指认，0 只表示未观测到，不等于已证实无缺陷。未评分提交的 `risk` 为 null，并带 `scoreStatus` 与 `scoreReason`，不参与风险排序。
       security: []
   /api/v1/repository-syncs/{syncId}/commits/{commitId}:
     get:
@@ -6745,10 +6745,14 @@ components:
                 description: 历史关联尚未冻结的来源或模型上下文限制；不能把旧HEAD结果宣称为具备新任务的完整绑定证明。
               coverageComplete:
                 type: boolean
-                description: 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分；不消除bindingLimitations中的历史证明限制。
+                description: 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分或明确标记未评分；不消除bindingLimitations中的历史证明限制。
               scoredCommits:
                 type: integer
                 minimum: 0
+              unscoredCommits:
+                type: integer
+                minimum: 0
+                description: 缺少可用代码文本等明确原因而未评分的提交数；这些提交不使用零分或纯专家分。
               totalCommits:
                 type: integer
                 minimum: 0
@@ -6761,9 +6765,16 @@ components:
                     commitId:
                       type: string
                     risk:
-                      type: number
+                      type: [number, 'null']
                       minimum: 0
                       maximum: 1
+                      description: 已评分提交的模型分数；未评分提交为null，不以零分代替。
+                    scoreStatus:
+                      type: string
+                      enum: [scored, unscored]
+                    scoreReason:
+                      type: [string, 'null']
+                      description: 未评分原因，例如“缺少代码文本”。
                     files:
                       type: array
                       items:
@@ -6811,6 +6822,7 @@ components:
             - bindingLimitations
             - coverageComplete
             - scoredCommits
+            - unscoredCommits
             - totalCommits
             - scores
             - fileRisks
@@ -8878,9 +8890,17 @@ components:
         epoch:
           type: integer
         risk:
-          type: number
+          type: [number, 'null']
           minimum: 0
           maximum: 1
+          description: 已评分提交的模型分数；未评分提交为null，不以零分代替。
+        scoreStatus:
+          type: string
+          enum: [scored, unscored]
+          description: 未评分提交标记为unscored；旧响应缺省时按已评分理解。
+        scoreReason:
+          type: [string, 'null']
+          description: 未评分原因，例如“缺少代码文本”。
         addedLines:
           type: integer
           minimum: 0
@@ -8916,6 +8936,12 @@ components:
           description: 指向该提交的后续修复记录，仅在详情返回。
           items:
             $ref: '#/components/schemas/RepositoryLabelEvidence'
+        filePaths:
+          type: array
+          description: 仅单条提交详情返回分析时保存的真实文件路径。
+          items:
+            type: string
+            minLength: 1
         partition:
           $ref: '#/components/schemas/CommitPartition'
       required:
@@ -8931,7 +8957,7 @@ components:
       - subject
       - partition
       additionalProperties: false
-      description: 仓库采集出的提交。`label` 由简化 SZZ 倒推：1 表示后来有修复提交指认它引入缺陷，0 只表示未观测到，不等于已证实无缺陷。`subject` 是提交标题的首行，旧数据为空。
+      description: "仓库采集出的提交。`label` 由简化 SZZ 倒推：1 表示后来有修复提交指认它引入缺陷，0 只表示未观测到，不等于已证实无缺陷。`subject` 是提交标题的首行，旧数据为空。语义分析缺少代码文本时 `risk` 为 null 并带 `scoreStatus: unscored`，不以零分或纯专家分代替。"
     RepositorySyncCommitPage:
       type: object
       properties:
@@ -8993,7 +9019,7 @@ components:
       - low
       - unknown
       additionalProperties: false
-      description: 分档口径 `repo-distribution-v1`：高风险 ≥0.25、中风险 ≥0.10 且 <0.25、低风险 <0.10。
+      description: 分档口径 `repo-distribution-v1`：高风险 ≥0.25、中风险 ≥0.10 且 <0.25、低风险 <0.10；`unknown` 汇总未评分提交，不进入高、中、低档。
     RepositoryEntry:
       type: object
       properties:
@@ -9590,9 +9616,17 @@ components:
         epoch:
           type: integer
         risk:
-          type: number
+          type: [number, 'null']
           minimum: 0
           maximum: 1
+          description: 已评分提交的模型分数；未评分提交为null，不以零分代替。
+        scoreStatus:
+          type: string
+          enum: [scored, unscored]
+          description: 未评分提交标记为unscored；旧响应缺省时按已评分理解。
+        scoreReason:
+          type: [string, 'null']
+          description: 未评分原因，例如“缺少代码文本”。
         addedLines:
           type: integer
           minimum: 0
@@ -9647,6 +9681,7 @@ components:
       - labelNote
       - partition
       additionalProperties: false
+      description: "仓库当前分析的提交。语义分析缺少代码文本时 `risk` 为 null 并带 `scoreStatus: unscored`，不以零分或纯专家分代替；未评分提交的分区为 `unknown`。"
     RepositoryCommitPage:
       type: object
       properties:
@@ -10193,7 +10228,7 @@ components:
             prPredictionSupported: {type: boolean}
         input:
           type: string
-          enum: [commit-message, pinned-git-commit]
+          enum: [commit-message, pinned-git-commit, code-text-and-commit-features]
         languages:
           type: array
           items: {$ref: '#/components/schemas/MultilanguageId'}
@@ -11011,14 +11046,16 @@ components:
         datasetVersion:
           type: [string, 'null']
         risk:
-          type: number
+          type: [number, 'null']
           minimum: 0
           maximum: 1
+          description: 保存的模型分数；未评分提交为 null，不能生成解释。
         explanationStatus:
           enum: [not-generated, supported, not-supported]
         explanation:
           type: array
-          maxItems: 5
+          maxItems: 15
+          description: 非语义方法最多 5 项；语义融合解释返回全部非零专家字段与 1 项语义块，最多 15 项。
           items:
             $ref: '#/components/schemas/RepositoryExplanationItem'
         explanationMethod:
@@ -11037,7 +11074,7 @@ components:
           description: 生成失败的领域原因；不包含内部路径和异常详情。
         contributionTotal:
           type: [number, 'null']
-          description: 仅可相加的线性分解提供总贡献；遮挡法为 null。
+          description: 当前输出相对基线输出的分数差，单位随 explanationUnit；不具有可加性的方法为 null，不能表述为概率校准或 log-odds。
         currentOutput:
           type: [number, 'null']
           description: 当前记录的模型输出；单位随方法定义。
@@ -11224,19 +11261,25 @@ components:
           format: date-time
     RepositoryExplanationItem:
       type: object
-      description: 单特征归因项；delta 的单位由 explanationUnit 声明。
+      description: 单特征归因项；delta 的单位由 explanationUnit 声明。语义块整体项不拆分单值，value 与 baseline 为 null。
       properties:
         feature:
           type: string
           minLength: 1
         value:
-          type: number
+          type: [number, 'null']
+          description: 本次特征值；语义块整体项为 null。
         baseline:
-          type: number
+          type: [number, 'null']
+          description: 基线特征值；语义块整体项为 null。
         delta:
           type: number
         direction:
           enum: [increases, decreases]
+        kind:
+          type: string
+          enum: [semantic-block, expert]
+          description: 语义融合解释的项类型；旧解释缺省。
       required: [feature, value, baseline, delta, direction]
       additionalProperties: false
     PredictionExplanation:
@@ -11900,7 +11943,7 @@ components:
           enum: [queued, running, succeeded, failed, cancelled, interrupted]
         stage:
           type: string
-          enum: [queued, training, completed, failed, cancelled, interrupted]
+          enum: [queued, training, encoding, completed, failed, cancelled, interrupted]
         error:
           oneOf:
           - type: 'null'
@@ -11961,6 +12004,37 @@ components:
           type: [object, 'null']
         trainingPerformance:
           type: [object, 'null']
+        progress:
+          type: [object, 'null']
+          description: 语义训练进行中的阶段与编码进度；旧任务或非语义任务为空。
+          additionalProperties: false
+          properties:
+            phase:
+              type: string
+              minLength: 1
+            done:
+              type: integer
+              minimum: 0
+            total:
+              type: integer
+              minimum: 0
+            elapsedSeconds:
+              type: number
+              minimum: 0
+            etaSeconds:
+              type: [number, 'null']
+              minimum: 0
+            scheme:
+              type: [string, 'null']
+          required: [phase]
+        schemes:
+          type: [object, 'null']
+          description: 语义训练的三方案并列结果；旧任务或非语义任务为空。
+          additionalProperties: true
+        encoder:
+          type: [object, 'null']
+          description: 语义训练使用的固定编码器身份；旧任务或非语义任务为空。
+          additionalProperties: true
         createdAt: {type: string, minLength: 1}
         updatedAt: {type: string, minLength: 1}
         startedAt: {type: [string, 'null']}

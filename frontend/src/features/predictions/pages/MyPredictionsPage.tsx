@@ -58,8 +58,8 @@ function countText(value: number | null | undefined): string {
   return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('zh-CN') : '—'
 }
 
-function scoreText(value: number): string {
-  return value.toFixed(4)
+function scoreText(value: number | null): string {
+  return value == null ? '未评分' : value.toFixed(4)
 }
 
 function errorMessage(error: unknown, fallback: string): string {
@@ -742,7 +742,7 @@ function ProjectCommitPicker({ selection, onSelect }: {
         <TableBody>{commits.map(commit => <TableRow key={commit.commitId} data-state={selection?.commitId === commit.commitId ? 'selected' : undefined}>
           <TableCell><code className="font-mono text-xs">{commit.commitId.slice(0, 12)}</code><span className="ml-2 text-xs text-foreground-3">{commit.subject ?? ''}</span></TableCell>
           <TableCell className="tabular-nums text-xs">{scoreText(commit.risk)}</TableCell>
-          <TableCell className="text-right"><Button size="sm" variant={selection?.commitId === commit.commitId ? 'default' : 'outline'} type="button"
+          <TableCell className="text-right"><Button size="sm" variant={selection?.commitId === commit.commitId ? 'default' : 'outline'} type="button" disabled={commit.risk == null}
             onClick={() => onSelect({
               repositoryId, syncId, commitId: commit.commitId,
               featureSchemaVersion: selectedSync?.featureSchemaVersion ?? null,

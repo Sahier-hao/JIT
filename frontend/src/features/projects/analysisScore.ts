@@ -29,6 +29,7 @@ export function bandColors(colors: ChartColors): Record<ScoreBand | 'unknown', s
 export function scoreHistogram(commits: SyncCommit[]): number[] {
   const counts = Array.from({ length: SCORE_BINS }, () => 0)
   for (const commit of commits) {
+    if (commit.risk == null) continue
     const index = Math.min(SCORE_BINS - 1, Math.max(0, Math.floor(commit.risk / SCORE_BIN)))
     counts[index] += 1
   }

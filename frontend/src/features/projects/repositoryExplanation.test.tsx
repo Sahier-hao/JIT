@@ -32,9 +32,21 @@ const linearSupported = { ...empty, explanationMethod: 'linear-logodds-v1', expl
   contributionTotal: 1.234, stability: { status: 'stable', rounds: 3, topFeatures: [['la']], baseOrder: ['la'] },
   explanation: [{ feature: 'la', value: 30, baseline: 0, delta: 1.234, direction: 'increases' }] }
 const notSupported = { ...empty, explanationStatus: 'not-supported', explanationReason: '原模型暂不可用', reasonCode: 'MODEL_NOT_READY' }
+const semanticSupported = { ...empty, explanationMethod: 'semantic-block-v1',
+  explanationStatus: 'supported',
+  explanationSummary: '代码语义按 768 维整体替换训练均值；专家字段在语义块为均值时逐项遮挡。贡献描述模型敏感度，不是因果解释或词元归因。',
+  approximation: { kind: 'expert-occlusion-with-semantic-block' },
+  baselineSource: 'training-partition-mean', baselineDatasetVersion: 'model-data',
+  contributionTotal: .18, currentOutput: .58, baselineOutput: .4,
+  featureSchemaVersion: 'kamei14-git-v2', modelSha256: 'b'.repeat(64), generatedAt: '2026-12-12T00:00:00Z',
+  explanation: [
+    { feature: 'code-semantic', value: null, baseline: null, delta: .12, direction: 'increases', kind: 'semantic-block' },
+    { feature: 'la', value: 30, baseline: 12, delta: .06, direction: 'increases', kind: 'expert' },
+  ] }
 
 const occlusionMethod = { method: 'occlusion-mean-v1', name: '遮挡均值基线', applicableModels: ['logistic-regression'], unit: 'probability', baseline: 'training-partition-mean', cost: 'x', deterministic: true, limitations: ['不是缺陷结论'] }
 const linearMethod = { method: 'linear-logodds-v1', name: '逻辑回归 log-odds 分解', applicableModels: ['logistic-regression'], unit: 'logit', baseline: 'training-partition-mean', cost: 'y', deterministic: true, limitations: ['单位不同不能相加'] }
+const semanticMethod = { method: 'semantic-block-v1', name: '专家遮挡 + 语义块聚合', applicableModels: ['logistic-regression', 'mlp'], unit: 'probability', baseline: 'training-partition-mean', cost: 'z', deterministic: true, approximation: null, limitations: ['语义块以 768 维整体替换训练均值'] }
 function methodsBody(overrides: Record<string, unknown> = {}) {
   return { ...base, defaultMethod: 'occlusion-mean-v1', modelAvailable: true, reasonCode: null, modelSha256: 'b'.repeat(64),
     methods: [occlusionMethod, linearMethod], savedMethods: [], ...overrides }
@@ -171,7 +183,7 @@ it('switches between saved methods without posting or mixing units', async () =>
   await userEvent.setup().selectOptions(screen.getByLabelText('解释方法'), 'linear-logodds-v1')
   expect(await screen.findByText(/log-odds 总变化/)).toBeVisible()
   await userEvent.setup().click(screen.getByText('完整依据（1 项）'))
-  expect(screen.getByText('贡献合计：+1.234（log-odds）')).toBeVisible()
+  expect(screen.getByText('贡献合计：+1.234（相对基线的 log-odds 变化）')).toBeVisible()
   expect(fetch.mock.calls.every(([, init]) => (init as RequestInit)?.method !== 'POST')).toBe(true)
 })
 
@@ -256,4 +268,61 @@ it('does not display a late response after switching to another commit', async (
   expect(await screen.findByRole('button', { name: '生成模型解释' })).toBeVisible()
   complete(response(occlusionSupported))
   await waitFor(() => expect(screen.queryByText('新增行数推高模型分数。')).not.toBeInTheDocument())
+})
+
+it('renders a saved semantic explanation with Chinese summary and null block values', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input)
+    if (url.includes('/explanation-methods?')) {
+      return response(methodsBody({ defaultMethod: 'semantic-block-v1', methods: [semanticMethod] }))
+    }
+    if (url.includes('/explanations?')) return response(listBody([semanticSupported]))
+    return response(notSupported)
+  })
+  renderDetail()
+  expect(await screen.findByText(/代码语义按 768 维整体替换训练均值/)).toBeVisible()
+  const user = userEvent.setup()
+  await user.click(screen.getByText('完整依据（2 项）'))
+  const table = await screen.findByRole('table', { name: /semantic-block-v1/ })
+  expect(within(table).getByRole('rowheader', { name: '代码语义（768 维整体）' })).toBeVisible()
+  expect(within(table).getByText('768 维整体')).toBeVisible()
+  expect(within(table).getByText('训练均值')).toBeVisible()
+  expect(screen.getByText('当前分数相对基线变化：+0.180（分数变化）')).toBeVisible()
+  expect(screen.queryByText(/log-odds/)).not.toBeInTheDocument()
+})
+
+it('reopens a saved semantic explanation after the model directory stops offering methods', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+    const url = String(input)
+    if (url.includes('/explanation-methods?')) {
+      return response(methodsBody({
+        defaultMethod: 'occlusion-mean-v1', modelAvailable: false,
+        reasonCode: 'MODEL_NOT_READY', methods: [],
+      }))
+    }
+    if (url.includes('/explanations?')) return response(listBody([semanticSupported]))
+    return response(notSupported)
+  })
+  renderDetail()
+  expect(await screen.findByText(/代码语义按 768 维整体替换训练均值/)).toBeVisible()
+  expect(screen.getByText(/专家遮挡 \+ 语义块聚合（分数变化）/)).toBeVisible()
+  expect(screen.queryByRole('button', { name: /生成/ })).not.toBeInTheDocument()
+  expect(fetch.mock.calls.every(([, init]) => init?.method !== 'POST')).toBe(true)
+})
+
+it('keeps an unscored commit explicit and does not request explanations', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => response({}))
+  const unscored: Dataset = {
+    ...data,
+    records: [{
+      id: SHA, time: '2024-01-01T00:00:00Z', risk: null, lines: 0, files: 0,
+      scoreStatus: 'unscored', scoreReason: '缺少代码文本',
+    }],
+  }
+  renderDetail(unscored)
+  expect(screen.getAllByText(/未评分/).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(/缺少代码文本/).length).toBeGreaterThan(0)
+  expect(screen.getByText(/没有可用于解释的模型分数/)).toBeVisible()
+  expect(screen.queryByText(/当前分析未提供逐条模型归因/)).not.toBeInTheDocument()
+  expect(fetch).not.toHaveBeenCalled()
 })

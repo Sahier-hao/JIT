@@ -1,0 +1,443 @@
+{
+  "candidateSha": "63f08d3d8a5b931df5093d738f1104353fdcb942",
+  "measuredCandidateSha": "d18323735f32b3149eafc72a2de3e14334751473",
+  "verifiedAt": "2026-12-12",
+  "environment": {
+    "python": "3.14.2",
+    "cpu": "13th Gen Intel Core i5-13500H",
+    "cpuThreads": 16,
+    "encoderThreads": 4,
+    "encoderBatch": 16
+  },
+  "dataset": {
+    "version": "kamei14-git-v2-commons-cli-2010-03-08_2024-12-27",
+    "manifestSha256": "3a464d09d706528b81ad33bca6b39f876816bb329f8802a2baf98819935c1702",
+    "csvSha256": "cfe9639ce88756b3692aed958bfe458f602eda69ed72dfa1beedc57f02a98d22",
+    "textSha256": "54a2d9091eb744475cbba459fdd03887cae4ca5474f9001c41d44acaa545c257",
+    "labelStatusSha256": "6062c7099820c0f3edbfaeb7a7e98e6af5af063985f64ec04f2e490df2dde46c",
+    "records": 1141,
+    "eligibleRecords": 1037,
+    "eligiblePositives": 59,
+    "split": {
+      "train": {
+        "records": 725,
+        "positives": 49
+      },
+      "validation": {
+        "records": 156,
+        "positives": 7
+      },
+      "test": {
+        "records": 156,
+        "positives": 3
+      }
+    },
+    "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+  },
+  "encoder": {
+    "dim": 768,
+    "maxLength": 256,
+    "model": "microsoft/codebert-base",
+    "pooling": "mean",
+    "revision": "3b0952feddeffad0063f274080e3c23d75e7eb39",
+    "weightsSha256": "28b61fd8fa069f6bc966f4cb9572a4026ab2a784fca8fb224020d91b744e32d6"
+  },
+  "embedding": {
+    "cacheKey": "009bf4f2b57ea4ccdade62fabf25bbab9ae65fff22c9faf76a930eed4a263d8f",
+    "embeddingsSha256": "fd59e09b1a25c142d52f71e1989ab10e867eb5ec90b078778ccd8c09ce8dd9ee",
+    "count": 1037,
+    "dim": 768
+  },
+  "training": {
+    "lr": {
+      "method": "codebert-semantic-lr-user-train-v1",
+      "taskId": "5c8645ab-515c-4205-a5cf-64a458bfc411",
+      "status": "succeeded",
+      "artifactKey": "training-task-5c8645ab",
+      "artifactRunId": "ba6c588c47941f3cfee1192da5c6a3defa427133431b8f77b37552e53c68b3cc",
+      "modelId": "e66a85cc-15d3-5f2d-ba44-677762653f36",
+      "runId": "f0c5a899-b2d5-536f-ba89-6f688bf2d28e",
+      "dataScale": {
+        "cacheStatus": "built",
+        "encodingSeconds": 154.031,
+        "languages": [
+          "java"
+        ],
+        "missingText": 0,
+        "records": 1037,
+        "test": 156,
+        "train": 725,
+        "validation": 156
+      },
+      "trainingPerformance": {
+        "encodingSeconds": 154.031,
+        "schemes": {
+          "expert-only": 0.048,
+          "fused": 0.094,
+          "semantic-only": 0.07
+        },
+        "seconds": 180.497
+      },
+      "schemes": {
+        "expert-only": {
+          "trainingSeconds": 0.048,
+          "averagePrecision": 0.21555555555555556,
+          "rocAuc": 0.8562091503267973,
+          "popt": 0.6095346197502836,
+          "recall20Loc": 0.0,
+          "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+        },
+        "fused": {
+          "trainingSeconds": 0.094,
+          "averagePrecision": 0.40683760683760684,
+          "rocAuc": 0.8845315904139434,
+          "popt": 0.764607318523323,
+          "recall20Loc": 0.3333333333333333,
+          "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+        },
+        "semantic-only": {
+          "trainingSeconds": 0.07,
+          "averagePrecision": 0.06527777777777778,
+          "rocAuc": 0.7864923747276689,
+          "popt": 0.6834225177017457,
+          "recall20Loc": 0.3333333333333333,
+          "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+        }
+      },
+      "encoder": {
+        "dim": 768,
+        "maxLength": 256,
+        "model": "microsoft/codebert-base",
+        "pooling": "mean",
+        "revision": "3b0952feddeffad0063f274080e3c23d75e7eb39",
+        "weightsSha256": "28b61fd8fa069f6bc966f4cb9572a4026ab2a784fca8fb224020d91b744e32d6"
+      },
+      "split": {
+        "boundaries": [
+          1702471247,
+          1712674384
+        ],
+        "partitions": {
+          "test": {
+            "end": "2024-09-29T00:12:34Z",
+            "positives": 3,
+            "records": 156,
+            "start": "2024-04-09T14:53:04Z"
+          },
+          "train": {
+            "end": "2023-12-08T13:53:20Z",
+            "positives": 49,
+            "records": 725,
+            "start": "2010-03-08T00:05:47Z"
+          },
+          "validation": {
+            "end": "2024-04-09T14:40:06Z",
+            "positives": 7,
+            "records": 156,
+            "start": "2023-12-13T12:40:47Z"
+          }
+        }
+      },
+      "packageSha256": "ba6c588c47941f3cfee1192da5c6a3defa427133431b8f77b37552e53c68b3cc"
+    },
+    "mlp": {
+      "method": "codebert-semantic-mlp-user-train-v1",
+      "taskId": "e4108b27-64c9-48b8-9ee4-e5400a7b8fc8",
+      "status": "succeeded",
+      "artifactKey": "training-task-e4108b27",
+      "artifactRunId": "6804f48e46ebdaa11a4bc0f04b98664fd1f6dbe8974075b8d3349db26eafa09a",
+      "modelId": null,
+      "runId": null,
+      "dataScale": {
+        "cacheStatus": "hit",
+        "encodingSeconds": 1.064,
+        "languages": [
+          "java"
+        ],
+        "missingText": 0,
+        "records": 1037,
+        "test": 156,
+        "train": 725,
+        "validation": 156
+      },
+      "trainingPerformance": {
+        "encodingSeconds": 1.064,
+        "schemes": {
+          "expert-only": 0.363,
+          "fused": 1.36,
+          "semantic-only": 1.403
+        },
+        "seconds": 12.779
+      },
+      "schemes": {
+        "expert-only": {
+          "trainingSeconds": 0.363,
+          "averagePrecision": 0.11252039756712653,
+          "rocAuc": 0.7385620915032679,
+          "popt": 0.5878601156694235,
+          "recall20Loc": 0.0,
+          "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+        },
+        "fused": {
+          "trainingSeconds": 1.36,
+          "averagePrecision": 0.44047619047619047,
+          "rocAuc": 0.9019607843137255,
+          "popt": 0.8506026701259397,
+          "recall20Loc": 0.3333333333333333,
+          "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+        },
+        "semantic-only": {
+          "trainingSeconds": 1.403,
+          "averagePrecision": 0.09365079365079365,
+          "rocAuc": 0.8387799564270153,
+          "popt": 0.7191503161991242,
+          "recall20Loc": 0.0,
+          "testMemberSha256": "4b833a57db864d2df5e1fa860feac5405f06269190f2204ed9ea2ffbadee097a"
+        }
+      },
+      "encoder": {
+        "dim": 768,
+        "maxLength": 256,
+        "model": "microsoft/codebert-base",
+        "pooling": "mean",
+        "revision": "3b0952feddeffad0063f274080e3c23d75e7eb39",
+        "weightsSha256": "28b61fd8fa069f6bc966f4cb9572a4026ab2a784fca8fb224020d91b744e32d6"
+      },
+      "split": {
+        "boundaries": [
+          1702471247,
+          1712674384
+        ],
+        "partitions": {
+          "test": {
+            "end": "2024-09-29T00:12:34Z",
+            "positives": 3,
+            "records": 156,
+            "start": "2024-04-09T14:53:04Z"
+          },
+          "train": {
+            "end": "2023-12-08T13:53:20Z",
+            "positives": 49,
+            "records": 725,
+            "start": "2010-03-08T00:05:47Z"
+          },
+          "validation": {
+            "end": "2024-04-09T14:40:06Z",
+            "positives": 7,
+            "records": 156,
+            "start": "2023-12-13T12:40:47Z"
+          }
+        }
+      },
+      "packageSha256": "6804f48e46ebdaa11a4bc0f04b98664fd1f6dbe8974075b8d3349db26eafa09a"
+    }
+  },
+  "pr": {
+    "repository": "apache/commons-cli",
+    "number": 462,
+    "snapshotId": "880d2f2f-c17d-5375-81bc-0236dde4f48f",
+    "baseSha": "620582c3e8a5d8545651f283cdbde49bd75176d8",
+    "headSha": "2bbacd6b0c4ce9defc776b75514912453f798269",
+    "modelId": "e66a85cc-15d3-5f2d-ba44-677762653f36",
+    "runId": "f0c5a899-b2d5-536f-ba89-6f688bf2d28e",
+    "totalCommits": 1,
+    "scoredCommits": 1,
+    "unscoredCommits": 0,
+    "score": 0.04022928511566748,
+    "files": 2,
+    "explanation": {
+      "status": "supported",
+      "method": "semantic-block-v1",
+      "unit": "probability",
+      "baselineSource": "training-partition-mean",
+      "contributionTotal": -0.083738,
+      "currentOutput": 0.040229,
+      "baselineOutput": 0.123967,
+      "items": 15,
+      "semanticDelta": -0.033841,
+      "readbackMatches": true,
+      "generatedOn": "d18323735f32b3149eafc72a2de3e14334751473",
+      "readbackOn": "63f08d3d8a5b931df5093d738f1104353fdcb942"
+    },
+    "explanationUi": {
+      "previewScreenshot": "pr-explanation-preview.png",
+      "commitDetailScreenshot": "pr-commit-explanation.png",
+      "commitDetailReadbackScreenshot": "pr-commit-explanation-readback.png",
+      "previewButtonVisible": true,
+      "commitDetailErrorAfterFix": null,
+      "reloadReadback": true,
+      "identity": {
+        "repositoryId": "382b2733-2384-5752-b7bf-c4db74adc69d",
+        "viewSyncId": "d8f5e43d-299e-46d8-94ea-8fd10da61da7",
+        "commitId": "2bbacd6b0c4ce9defc776b75514912453f798269",
+        "modelId": "e66a85cc-15d3-5f2d-ba44-677762653f36",
+        "runId": "f0c5a899-b2d5-536f-ba89-6f688bf2d28e",
+        "datasetVersion": null
+      },
+      "method": "semantic-block-v1",
+      "unit": "probability",
+      "baselineSource": "training-partition-mean",
+      "currentOutput": 0.040229,
+      "baselineOutput": 0.123967,
+      "contributionTotal": -0.083738,
+      "semanticDelta": -0.033841,
+      "items": 15,
+      "uiMatchesApi": true
+    }
+  },
+  "branch": {
+    "repository": "apache/commons-cli",
+    "branch": "master",
+    "since": "2024-01-01",
+    "until": "2024-03-01",
+    "commitCount": 65,
+    "scoredCommits": 65,
+    "unscoredCommits": 0,
+    "high": 5,
+    "medium": 10,
+    "low": 50,
+    "minScore": 0.002046589667912336,
+    "maxScore": 0.5751491145803039,
+    "modelId": "e66a85cc-15d3-5f2d-ba44-677762653f36",
+    "datasetVersion": "kamei14-git-v2-commons-cli-2024-01-06_2024-03-01",
+    "explanation": {
+      "commitId": "6a647049ba6d66fa2547001ebb5e43d8aed60bfa",
+      "status": "supported",
+      "method": "semantic-block-v1",
+      "unit": "probability",
+      "baselineSource": "training-partition-mean",
+      "contributionTotal": 0.451182,
+      "currentOutput": 0.575149,
+      "baselineOutput": 0.123967,
+      "items": 15,
+      "semanticDelta": 0.143326
+    }
+  },
+  "branchSidecar": {
+    "verifiedOn": "63f08d3d8a5b931df5093d738f1104353fdcb942",
+    "window": {
+      "since": "2024-03-02",
+      "until": "2024-05-01",
+      "commitDays": "2024-03-03_2024-04-26",
+      "commits": 132,
+      "scoredCommits": 132,
+      "unscoredCommits": 0
+    },
+    "normal": {
+      "syncId": "4475f22d-6003-4de8-8ebb-3746d1076a68",
+      "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+      "modelName": "逻辑回归 · kamei14-git-v2",
+      "featureSchemaVersion": "kamei14-git-v2",
+      "datasetVersion": "kamei14-git-v2-commons-cli-2024-03-03_2024-04-26",
+      "textSidecar": null,
+      "csvSha256": "ab98e39d2fe72fd75e45c846e74ffb36c715a92c1ef0b66bc189f29c99c6dba3"
+    },
+    "semantic": {
+      "syncId": "8791c742-0775-4679-9a03-f8945c8f9176",
+      "modelId": "e66a85cc-15d3-5f2d-ba44-677762653f36",
+      "featureSchemaVersion": "codebert-semantic-pr-v1",
+      "datasetVersion": "kamei14-git-v2-commons-cli-2024-03-03_2024-04-26-7209120f",
+      "textSidecar": {
+        "records": 132,
+        "sha256": "3e704635fa4af83a8b0cf58c018f66dd3950a1f37df1d6a9f7837c166b74f465",
+        "rule": "diff-bound-v1"
+      },
+      "csvSha256": "ab98e39d2fe72fd75e45c846e74ffb36c715a92c1ef0b66bc189f29c99c6dba3"
+    },
+    "plainManifestUnchanged": true,
+    "existingDatasetsUnchanged": true,
+    "topCommit": "95023db723f000cecd22ccee2809c2fe843ab1d6",
+    "explanation": {
+      "status": "supported",
+      "method": "semantic-block-v1",
+      "unit": "probability",
+      "baselineSource": "training-partition-mean",
+      "contributionTotal": 0.671366,
+      "currentOutput": 0.795333,
+      "baselineOutput": 0.123967,
+      "items": 15,
+      "semanticDelta": 0.49813,
+      "readbackMatches": true
+    },
+    "screenshot": "branch-sidecar-explanation.png"
+  },
+  "ui": {
+    "trainingProgress": {
+      "observed": "912 / 1037",
+      "etaSeconds": 21.3,
+      "screenshot": "encoding-progress.png"
+    },
+    "threeSchemes": "three-schemes.png",
+    "modelCardMyModels": "model-card.png",
+    "modelCardAnalysisForm": "model-card-second-place.png",
+    "algorithmLibrary": "algorithm-library.png",
+    "prScore": "pr-semantic-score.png",
+    "branchExplanation": "branch-semantic-analysis.png",
+    "prExplanationPreview": {
+      "route": "#/projects/<repositoryId>/prs/apache/commons-cli/462?mode=preview",
+      "commitId": "2bbacd6b0c4ce9defc776b75514912453f798269",
+      "buttonVisible": true,
+      "methodLabel": "专家遮挡 + 语义块聚合",
+      "semanticDeltaShown": -0.034,
+      "itemsShown": 15,
+      "screenshot": "pr-explanation-preview.png"
+    },
+    "prExplanationCommitDetail": {
+      "route": "#/projects/<repositoryId>/analyses/<prSyncId>/commits/<headSha>",
+      "datasetVersion": null,
+      "errorBeforeFix": "模型解释的来源不一致",
+      "errorAfterFix": null,
+      "reloadReadback": true,
+      "screenshot": "pr-commit-explanation.png",
+      "readbackScreenshot": "pr-commit-explanation-readback.png"
+    },
+    "branchSidecarExplanation": {
+      "viewSyncId": "8791c742-0775-4679-9a03-f8945c8f9176",
+      "commitId": "95023db723f000cecd22ccee2809c2fe843ab1d6",
+      "semanticDeltaShown": 0.498,
+      "screenshot": "branch-sidecar-explanation.png"
+    }
+  },
+  "historicalBlockers": [
+    {
+      "id": "PR-EXPLAIN-UI",
+      "observedOn": "d18323735f32b3149eafc72a2de3e14334751473",
+      "route": "#/projects/<repositoryId>/analyses/<prSyncId>/commits/<headSha>",
+      "surface": "提交详情 → 模型解释",
+      "error": "模型解释的来源不一致",
+      "expected": "读取已保存的 semantic-block-v1 解释并显示“代码语义（768 维整体）”",
+      "actual": "客户端校验上下文失败，未请求或未展示解释；同一解释经 API 生成与回读成功",
+      "cause": "PR 分析没有 datasetVersion，仓库详情返回 null；ReviewWorkbench 以空字符串兜底后，解释响应中的 null 与空字符串不一致",
+      "fixedOn": "63f08d3d8a5b931df5093d738f1104353fdcb942",
+      "resolution": "ReviewWorkbench 原样透传 datasetVersion（保留 null），不再以空字符串兜底",
+      "verification": "提交详情直接显示已保存解释；刷新后 GET 回读成功（pr-commit-explanation.png、pr-commit-explanation-readback.png）"
+    },
+    {
+      "id": "PR-PREVIEW-EXPLAIN-BUTTON",
+      "observedOn": "d18323735f32b3149eafc72a2de3e14334751473",
+      "route": "#/projects/<repositoryId>/prs/apache/commons-cli/462?mode=preview",
+      "surface": "固定 PR 只读预览 → 选择提交",
+      "error": "未显示“查看模型解释”按钮",
+      "expected": "语义模型 PR 分析可打开提交级解释",
+      "actual": "按钮条件排除了 hasModelEvidence=true 的语义分析，只保留行级证据入口",
+      "cause": "PullRequestPreview 的解释入口只对无模型证据的分析开放",
+      "fixedOn": "63f08d3d8a5b931df5093d738f1104353fdcb942",
+      "resolution": "语义特征 schema（codebert-semantic-pr-v1）也显示“查看模型解释”",
+      "verification": "选中提交后出现“查看模型解释”，弹窗显示“代码语义（768 维整体）”（pr-explanation-preview.png）"
+    }
+  ],
+  "screenshots": [
+    "encoding-progress.png",
+    "three-schemes.png",
+    "model-card.png",
+    "model-card-second-place.png",
+    "algorithm-library.png",
+    "pr-semantic-score.png",
+    "branch-semantic-analysis.png",
+    "pr-explanation-preview.png",
+    "pr-commit-explanation.png",
+    "pr-commit-explanation-readback.png",
+    "branch-sidecar-explanation.png",
+    "pr-explanation-ui-error.png"
+  ]
+}

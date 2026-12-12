@@ -347,6 +347,36 @@ def test_register_unique_reuses_same_rows_and_versions_new_content(tmp_path):
     assert (room / f"{third['version']}.json").exists()
 
 
+def test_branch_persistence_keeps_text_when_same_window_was_analyzed_without_it(tmp_path):
+    from jit_baseline import collect, datasets
+    from jit_baseline.catalog_storage import CatalogStorage
+    from jit_baseline.research.text_dataset import manifest_text
+    from jit_baseline.services.repository_datasets import persist_collected_dataset
+
+    repo = _small_repo(tmp_path)
+    with_text = collect.collect_repository(
+        str(repo), since=SINCE, until=UNTIL, with_text=True, return_blob=True)
+    plain = {key: value for key, value in with_text.items()
+             if key not in ("text", "textPayload")}
+    storage = CatalogStorage(tmp_path / "catalog.sqlite3")
+    storage.initialize()
+
+    def persist(collected, source_id):
+        path, version, _, created, _ = persist_collected_dataset(
+            storage, tmp_path / "datasets", repository_url="https://github.com/example/demo",
+            since=SINCE, until=UNTIL, collected=collected, usage="branch", source_id=source_id)
+        return path, version, created
+
+    first, plain_version, _ = persist(plain, "plain")
+    original = first.read_bytes()
+    second, text_version, created = persist(with_text, "semantic")
+    assert created and text_version != plain_version
+    entries, _ = manifest_text(datasets.load_manifest(second))
+    assert set(entries) == {record["id"] for record in with_text["rawRecords"]}
+    assert first.read_bytes() == original
+    assert persist(with_text, "retry") == (second, text_version, False)
+
+
 def test_training_model_name_includes_repository_and_range():
     """本仓库训练出的模型名要能看出仓库与数据范围，便于在模型列表里区分。"""
     from jit_baseline.sync import training_model_name

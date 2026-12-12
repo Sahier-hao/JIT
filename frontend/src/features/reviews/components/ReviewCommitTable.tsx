@@ -13,7 +13,7 @@ export function ReviewCommitTable({ commits, commitRisks, order, onOrder, onSele
   commitsComplete: boolean
   totalCommits: number
 }) {
-  const scoredCommits = commits.filter(commit => commitRisks[commit.sha] != null).length
+  const scoredCommits = commits.filter(commit => commitRisks[commit.sha]?.risk != null).length
   const rows = order === 'order' ? commits : [...commits].sort((a, b) => {
     const left = commitRisks[a.sha]?.risk, right = commitRisks[b.sha]?.risk
     if (left == null && right == null) return 0
@@ -32,7 +32,7 @@ export function ReviewCommitTable({ commits, commitRisks, order, onOrder, onSele
     <Table><TableHeader><TableRow><TableHead>提交 / 改动</TableHead><TableHead>模型分数</TableHead><TableHead className="text-right tabular-nums">变更行</TableHead><TableHead className="text-right tabular-nums">文件</TableHead></TableRow></TableHeader><TableBody>{rows.map(commit => {
       const info = commitRisks[commit.sha]
       const lines = info ? (info.addedLines ?? 0) + (info.deletedLines ?? 0) : null
-      return <TableRow key={commit.sha} tabIndex={0} className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => onSelect(commit.sha)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(commit.sha) } }}><TableCell><div className="flex min-w-0 flex-wrap items-baseline gap-2"><span className="truncate text-sm font-medium text-foreground">{commit.message.split('\n')[0]}</span><code className="font-mono text-xs text-foreground-3">{commit.sha.slice(0, 12)}</code></div></TableCell><TableCell><span className={cn('tabular-nums', info ? 'text-foreground' : 'text-foreground-4')}>{info ? info.risk.toFixed(2) : '未评分'}</span></TableCell><TableCell className="text-right tabular-nums">{lines == null ? '—' : lines.toLocaleString()}</TableCell><TableCell className="text-right tabular-nums">{info?.fileCount ?? '—'}</TableCell></TableRow>
+      return <TableRow key={commit.sha} tabIndex={0} className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" onClick={() => onSelect(commit.sha)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(commit.sha) } }}><TableCell><div className="flex min-w-0 flex-wrap items-baseline gap-2"><span className="truncate text-sm font-medium text-foreground">{commit.message.split('\n')[0]}</span><code className="font-mono text-xs text-foreground-3">{commit.sha.slice(0, 12)}</code></div></TableCell><TableCell><span className={cn('tabular-nums', info ? 'text-foreground' : 'text-foreground-4')}>{info?.risk != null ? info.risk.toFixed(2) : info?.scoreStatus === 'unscored' ? `未评分：${info.scoreReason ?? '缺少代码文本'}` : '未评分'}</span></TableCell><TableCell className="text-right tabular-nums">{lines == null ? '—' : lines.toLocaleString()}</TableCell><TableCell className="text-right tabular-nums">{info?.fileCount ?? '—'}</TableCell></TableRow>
     })}</TableBody></Table>
     {!commitsComplete ? <p className="text-xs text-foreground-3">仅显示已加载的 {commits.length}/{totalCommits} 条提交。</p> : null}
   </section>

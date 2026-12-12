@@ -40,6 +40,7 @@ COLUMNS = (
     "maturity_policy", "maturity_json",
     "release_policy", "release_status", "release_report_id", "release_json",
     "experiment_id", "params_json", "history_json", "owner_user_id",
+    "progress_json", "schemes_json", "encoder_json",
 )
 
 EXPERIMENT_COLUMNS = (
@@ -85,6 +86,9 @@ def _view(row):
     parameters = json.loads(item["params_json"]) if item.get("params_json") else None
     training_history = (json.loads(item["history_json"])
                         if item.get("history_json") else None)
+    progress = json.loads(item["progress_json"]) if item.get("progress_json") else None
+    schemes = json.loads(item["schemes_json"]) if item.get("schemes_json") else None
+    encoder = json.loads(item["encoder_json"]) if item.get("encoder_json") else None
     return {
         "taskId": item["id"],
         "datasetVersion": item["dataset_version"],
@@ -123,6 +127,9 @@ def _view(row):
         "ownerUserId": item.get("owner_user_id"),
         "parameters": parameters,
         "trainingHistory": training_history,
+        "progress": progress,
+        "schemes": schemes,
+        "encoder": encoder,
         "classPolicy": json.loads(item["class_policy_json"]) if item.get("class_policy_json") else None,
         "classPolicySummary": (json.loads(item["class_policy_summary_json"])
                                if item.get("class_policy_summary_json") else None),
@@ -483,6 +490,27 @@ class TrainingTaskService:
         digest = sha256(path.read_bytes())
         return manifest, path, digest
 
+    def _research_admission(self, dataset_version, method, split_preset, maturity_policy,
+                            dataset=None):
+        """计划研究任务前的统一准入：文本旁车、编码器与请求的切分/成熟策略。"""
+        if not is_research_method(method):
+            return
+        from ..research.methods import is_semantic_method
+        from ..research.user_training import require_text_dataset
+
+        if dataset is None:
+            dataset, _, _ = self._dataset(dataset_version)
+        require_text_dataset(dataset)
+        if not is_semantic_method(method):
+            return
+        from ..research import semantic_training
+
+        reason = semantic_training.availability(
+            dataset, dataset_root=self.dataset_root, dataset_version=dataset_version,
+            split_preset=split_preset, maturity_policy=maturity_policy)
+        if reason:
+            raise BaselineError("INPUT_SCHEMA_MISMATCH", reason)
+
     @staticmethod
     def _overrides(method, params):
         """只保留与冻结声明不同、且受契约声明的参数键。"""
@@ -562,11 +590,7 @@ class TrainingTaskService:
         with self._lock:
             if self._closing.is_set():
                 raise BaselineError("TASK_SERVICE_STOPPING", "训练服务正在停止，请稍后重试")
-            if is_research_method(method):
-                from ..research.user_training import require_text_dataset
-
-                dataset, _, _ = self._dataset(dataset_version)
-                require_text_dataset(dataset)
+            self._research_admission(dataset_version, method, split_preset, maturity_policy)
             return self._enqueue(
                 dataset_version=dataset_version,
                 method=method,
@@ -596,6 +620,9 @@ class TrainingTaskService:
             existing = self.tasks.find_retry_child(source["taskId"])
             if existing is not None:
                 return existing, False
+            self._research_admission(source["datasetVersion"], source["method"],
+                                     source.get("splitPreset") or "temporal-70-15-15",
+                                     source.get("maturityPolicy") or "mature-only")
             return self._enqueue(
                 dataset_version=source["datasetVersion"],
                 method=source["method"],
@@ -751,6 +778,9 @@ class TrainingTaskService:
 
                 dataset, _, _ = self._dataset(dataset_version)
                 require_text_dataset(dataset)
+                for method in research:
+                    self._research_admission(dataset_version, method, split_preset,
+                                             maturity_policy, dataset=dataset)
             manifest_path, digest, split_policy = self._prepare_dataset(
                 dataset_version, split_preset, maturity_policy)
             signature = self._experiment_signature(dataset_version, digest, metric_set,
@@ -871,6 +901,7 @@ class TrainingTaskService:
         return evaluate_thresholds(self.get_experiment(experiment_id), request, self.artifact_root)
 
     def _run_research(self, task_id, item):
+        from ..research.methods import is_semantic_method
         from ..research.user_training import run as run_research
 
         manifest_path = Path(item["dataset_manifest"])
@@ -881,12 +912,38 @@ class TrainingTaskService:
                 self.tasks.record_history(task_id, dict(history, complete=False,
                                                         method=item["algorithm"]))
 
-            result = run_research(
-                manifest_path, item["algorithm"], artifact_root=self.artifact_root,
-                output_key=item["artifact_key"],
-                split_preset=item["split_preset"] or "temporal-70-15-15",
-                history_callback=publish_history,
-            )
+            if is_semantic_method(item["algorithm"]):
+                from ..research import semantic_training
+
+                def publish_progress(progress):
+                    phase = progress.get("phase")
+                    self.tasks.update(
+                        task_id,
+                        stage="encoding" if phase == "encoding" else "training",
+                        progress_json=json.dumps(progress, ensure_ascii=False,
+                                                 sort_keys=True),
+                    )
+
+                result = semantic_training.run(
+                    manifest_path, item["algorithm"], artifact_root=self.artifact_root,
+                    output_key=item["artifact_key"],
+                    split_preset=item["split_preset"] or "temporal-70-15-15",
+                    progress_callback=publish_progress,
+                )
+                extra_fields = {
+                    "schemes_json": json.dumps(result.get("schemes"), ensure_ascii=False,
+                                               sort_keys=True),
+                    "encoder_json": json.dumps(result.get("encoder"), ensure_ascii=False,
+                                               sort_keys=True),
+                }
+            else:
+                result = run_research(
+                    manifest_path, item["algorithm"], artifact_root=self.artifact_root,
+                    output_key=item["artifact_key"],
+                    split_preset=item["split_preset"] or "temporal-70-15-15",
+                    history_callback=publish_history,
+                )
+                extra_fields = {}
             self.tasks.finish(
                 task_id, "succeeded", None, None, stage="completed",
                 artifact_run_id=result.get("artifactRunId"),
@@ -907,6 +964,8 @@ class TrainingTaskService:
                               if result.get("trainingHistory") else None),
                 maturity_json=json.dumps(result.get("maturity"), ensure_ascii=False,
                                          sort_keys=True),
+                progress_json=None,
+                **extra_fields,
             )
         except BaselineError as exc:
             self.tasks.finish(task_id, "failed", exc.code, str(exc))

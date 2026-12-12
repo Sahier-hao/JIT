@@ -268,7 +268,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   }
   const readPercent = live.totalFiles ? Math.round((readCount / live.totalFiles) * 100) : 0
   const needle = filter.trim().toLowerCase()
-  const scoredCommits = live.commits.filter(commit => commitRisks[commit.sha] != null).length
+  const scoredCommits = live.commits.filter(commit => commitRisks[commit.sha]?.risk != null).length
   const selectedFiles = selectedCommit ? commitRisks[selectedCommit]?.files ?? [] : null
   const scopedFiles = selectedFiles && selectedFiles.length ? live.files.filter(file => selectedFiles.includes(file.path)) : live.files
   const filesWithDrafts = new Set(round.questions.filter(q => q.status === 'open' || q.requiresRecheck)

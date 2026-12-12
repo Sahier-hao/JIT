@@ -27,6 +27,7 @@ export const MODEL_INPUT_LABELS: Record<string, string> = {
   'commit-features': '提交度量',
   'commit-message': '提交说明',
   'pinned-git-commit': '固定 Git 提交及代码改动',
+  'code-text-and-commit-features': '代码文本 + 提交特征',
 }
 export const MODEL_TASK_LABELS: Record<string, string> = {
   'commit-score': '提交分',
@@ -39,6 +40,7 @@ export const MODEL_EXPLANATION_LABELS: Record<string, string> = {
   'cls-attention': 'CLS 注意力',
   'line-classifier-score': 'HAN 行分类分',
   'commit-message': '无行级解释',
+  'expert-occlusion-semantic-block': '专家遮挡 + 语义块聚合',
 }
 export const MODEL_LANGUAGE_LABELS: Record<string, string> = {
   c: 'C', cpp: 'C++', go: 'Go', java: 'Java', javascript: 'JavaScript', python: 'Python', typescript: 'TypeScript',

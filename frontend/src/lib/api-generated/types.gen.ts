@@ -853,14 +853,26 @@ export type PrAnalyses = {
          */
         hasModelEvidence?: boolean;
         /**
-         * 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分；不消除bindingLimitations中的历史证明限制。
+         * 固定 PR 提交列表完整、按声明的bindingKind核对上下文有效且全部提交已有保存评分或明确标记未评分；不消除bindingLimitations中的历史证明限制。
          */
         coverageComplete: boolean;
         scoredCommits: number;
+        /**
+         * 缺少可用代码文本等明确原因而未评分的提交数；这些提交不使用零分或纯专家分。
+         */
+        unscoredCommits: number;
         totalCommits: number;
         scores: Array<{
             commitId: string;
-            risk: number;
+            /**
+             * 已评分提交的模型分数；未评分提交为null，不以零分代替。
+             */
+            risk: number | null;
+            scoreStatus?: 'scored' | 'unscored';
+            /**
+             * 未评分原因，例如“缺少代码文本”。
+             */
+            scoreReason?: string | null;
             files: Array<string>;
             addedLines: number;
             deletedLines: number;
@@ -1671,13 +1683,24 @@ export type RepositoryLabelEvidence = {
 };
 
 /**
- * 仓库采集出的提交。`label` 由简化 SZZ 倒推：1 表示后来有修复提交指认它引入缺陷，0 只表示未观测到，不等于已证实无缺陷。`subject` 是提交标题的首行，旧数据为空。
+ * 仓库采集出的提交。`label` 由简化 SZZ 倒推：1 表示后来有修复提交指认它引入缺陷，0 只表示未观测到，不等于已证实无缺陷。`subject` 是提交标题的首行，旧数据为空。语义分析缺少代码文本时 `risk` 为 null 并带 `scoreStatus: unscored`，不以零分或纯专家分代替。
  */
 export type RepositorySyncCommit = {
     authorName?: string | null;
     commitId: string;
     epoch: number;
-    risk: number;
+    /**
+     * 已评分提交的模型分数；未评分提交为null，不以零分代替。
+     */
+    risk: number | null;
+    /**
+     * 未评分提交标记为unscored；旧响应缺省时按已评分理解。
+     */
+    scoreStatus?: 'scored' | 'unscored';
+    /**
+     * 未评分原因，例如“缺少代码文本”。
+     */
+    scoreReason?: string | null;
     addedLines: number;
     deletedLines: number;
     files: number;
@@ -1694,6 +1717,10 @@ export type RepositorySyncCommit = {
      * 指向该提交的后续修复记录，仅在详情返回。
      */
     labelEvidence?: Array<RepositoryLabelEvidence>;
+    /**
+     * 仅单条提交详情返回分析时保存的真实文件路径。
+     */
+    filePaths?: Array<string>;
     partition: CommitPartition;
 };
 
@@ -1707,7 +1734,7 @@ export type RepositorySyncCommitPage = {
 };
 
 /**
- * 分档口径 `repo-distribution-v1`：高风险 ≥0.25、中风险 ≥0.10 且 <0.25、低风险 <0.10。
+ * 分档口径 `repo-distribution-v1`：高风险 ≥0.25、中风险 ≥0.10 且 <0.25、低风险 <0.10；`unknown` 汇总未评分提交，不进入高、中、低档。
  */
 export type RepositoryDistribution = {
     high: number;
@@ -1927,6 +1954,9 @@ export type Repository = {
     updatedAt: string;
 };
 
+/**
+ * 仓库当前分析的提交。语义分析缺少代码文本时 `risk` 为 null 并带 `scoreStatus: unscored`，不以零分或纯专家分代替；未评分提交的分区为 `unknown`。
+ */
 export type RepositoryCommit = {
     authorName?: string | null;
     repositoryId?: Uuid;
@@ -1937,7 +1967,18 @@ export type RepositoryCommit = {
     commitId: string;
     subject: string | null;
     epoch: number;
-    risk: number;
+    /**
+     * 已评分提交的模型分数；未评分提交为null，不以零分代替。
+     */
+    risk: number | null;
+    /**
+     * 未评分提交标记为unscored；旧响应缺省时按已评分理解。
+     */
+    scoreStatus?: 'scored' | 'unscored';
+    /**
+     * 未评分原因，例如“缺少代码文本”。
+     */
+    scoreReason?: string | null;
     addedLines: number;
     deletedLines: number;
     files: number;
@@ -2184,7 +2225,7 @@ export type ModelCard = {
         repositoryPredictionSupported?: boolean;
         prPredictionSupported?: boolean;
     };
-    input?: 'commit-message' | 'pinned-git-commit';
+    input?: 'commit-message' | 'pinned-git-commit' | 'code-text-and-commit-features';
     languages?: Array<MultilanguageId>;
     tasks?: Array<string>;
     explanationKind?: string;
@@ -2563,8 +2604,14 @@ export type RepositoryExplanation = {
     modelId: string | null;
     runId: string | null;
     datasetVersion: string | null;
-    risk: number;
+    /**
+     * 保存的模型分数；未评分提交为 null，不能生成解释。
+     */
+    risk: number | null;
     explanationStatus: 'not-generated' | 'supported' | 'not-supported';
+    /**
+     * 非语义方法最多 5 项；语义融合解释返回全部非零专家字段与 1 项语义块，最多 15 项。
+     */
     explanation: Array<RepositoryExplanationItem>;
     explanationMethod: string | null;
     explanationUnit: 'probability' | 'logit' | 'local-weight' | 'gradient';
@@ -2579,7 +2626,7 @@ export type RepositoryExplanation = {
      */
     reasonCode: string | null;
     /**
-     * 仅可相加的线性分解提供总贡献；遮挡法为 null。
+     * 当前输出相对基线输出的分数差，单位随 explanationUnit；不具有可加性的方法为 null，不能表述为概率校准或 log-odds。
      */
     contributionTotal: number | null;
     /**
@@ -2675,14 +2722,24 @@ export type SavedExplanationMethod = {
 };
 
 /**
- * 单特征归因项；delta 的单位由 explanationUnit 声明。
+ * 单特征归因项；delta 的单位由 explanationUnit 声明。语义块整体项不拆分单值，value 与 baseline 为 null。
  */
 export type RepositoryExplanationItem = {
     feature: string;
-    value: number;
-    baseline: number;
+    /**
+     * 本次特征值；语义块整体项为 null。
+     */
+    value: number | null;
+    /**
+     * 基线特征值；语义块整体项为 null。
+     */
+    baseline: number | null;
     delta: number;
     direction: 'increases' | 'decreases';
+    /**
+     * 语义融合解释的项类型；旧解释缺省。
+     */
+    kind?: 'semantic-block' | 'expert';
 };
 
 /**
@@ -2937,7 +2994,7 @@ export type TrainingTaskView = {
     method: string;
     metricSet: string;
     status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted';
-    stage: 'queued' | 'training' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
+    stage: 'queued' | 'training' | 'encoding' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
     error: null | {
         code: string;
         message: string;
@@ -2976,6 +3033,29 @@ export type TrainingTaskView = {
         [key: string]: unknown;
     } | null;
     trainingPerformance: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * 语义训练进行中的阶段与编码进度；旧任务或非语义任务为空。
+     */
+    progress?: {
+        phase: string;
+        done?: number;
+        total?: number;
+        elapsedSeconds?: number;
+        etaSeconds?: number | null;
+        scheme?: string | null;
+    } | null;
+    /**
+     * 语义训练的三方案并列结果；旧任务或非语义任务为空。
+     */
+    schemes?: {
+        [key: string]: unknown;
+    } | null;
+    /**
+     * 语义训练使用的固定编码器身份；旧任务或非语义任务为空。
+     */
+    encoder?: {
         [key: string]: unknown;
     } | null;
     createdAt: string;

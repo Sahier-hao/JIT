@@ -27,10 +27,12 @@ export interface ExplanationContext {
 
 export interface FeatureEffect {
   feature: string
-  value: number
-  baseline: number
+  value: number | null
+  baseline: number | null
   delta: number
   direction: 'increases' | 'decreases'
+  /** 语义融合解释的项类型；旧解释缺省。 */
+  kind?: 'semantic-block' | 'expert'
 }
 
 export interface ExplanationStability {
@@ -258,16 +260,31 @@ function parseStability(value: unknown): ExplanationStability {
 function parseFeatureEffect(item: Record<string, unknown>, unit: ExplanationUnit): FeatureEffect {
   const feature = text(item.feature)
   const direction = text(item.direction)
-  const value = finiteNumber(item.value)
-  const baseline = finiteNumber(item.baseline)
+  const value = item.value == null ? null : finiteNumber(item.value)
+  const baseline = item.baseline == null ? null : finiteNumber(item.baseline)
   const delta = finiteNumber(item.delta)
-  if (value < 0 || baseline < 0) contractFailed('解释特征值无效')
+  const kind = item.kind == null
+    ? undefined
+    : (() => {
+        const raw = text(item.kind)
+        if (raw !== 'semantic-block' && raw !== 'expert') contractFailed('未知归因项类型')
+        return raw as 'semantic-block' | 'expert'
+      })()
+  const semantic = kind === 'semantic-block' || feature === 'code-semantic'
+  if (semantic) {
+    if (kind !== undefined && kind !== 'semantic-block') contractFailed('语义块归因类型不一致')
+    if (value !== null || baseline !== null) contractFailed('语义块整体贡献不应拆分数值')
+  } else if (value === null || baseline === null) {
+    contractFailed('解释特征值缺失')
+  } else if (value < 0 || baseline < 0) {
+    contractFailed('解释特征值无效')
+  }
   if (delta === 0) contractFailed('解释贡献不能为零')
   const expected = delta > 0 ? 'increases' : 'decreases'
   if (direction !== expected) contractFailed('解释方向与贡献符号不一致')
-  // 概率变化的范围是 [-1,1]；log-odds 变化只要求是有限数，可能超过 1。
-  if (unit === 'probability' && Math.abs(delta) > 1) contractFailed('概率变化超出 [-1,1]')
-  return { feature, value, baseline, delta, direction: direction as FeatureEffect['direction'] }
+  // 分数变化的范围是 [-1,1]；log-odds 变化只要求是有限数，可能超过 1。
+  if (unit === 'probability' && Math.abs(delta) > 1) contractFailed('分数变化超出 [-1,1]')
+  return { feature, value, baseline, delta, direction: direction as FeatureEffect['direction'], ...(kind ? { kind } : {}) }
 }
 
 function parseTextList(value: unknown, message: string): string[] {
@@ -289,7 +306,7 @@ export function parseRepositoryExplanation(
   const status = parseStatus(raw.explanationStatus)
   const items = recordList(raw.explanation).map((item) => parseFeatureEffect(item, unit))
   if (
-    items.length > 5 ||
+    items.length > 15 ||
     new Set(items.map((item) => item.feature)).size !== items.length ||
     items.some((item, index) => index > 0 && Math.abs(item.delta) > Math.abs(items[index - 1].delta))
   ) contractFailed('解释项排序或去重无效')
