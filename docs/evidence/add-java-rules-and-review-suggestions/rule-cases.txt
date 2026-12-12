@@ -1,0 +1,10 @@
+Java rules positive/negative cases (javalang, java-rules-v1)
+PASS  java-empty-catch                           positive=True negative=False
+PASS  java-swallow-exception                     positive=True negative=False
+PASS  java-string-equality                       positive=True negative=False
+PASS  java-io-without-try-with-resources         positive=True negative=False
+PASS  java-print-stack-trace                     positive=True negative=False
+PASS  java-synchronized-boxed-or-literal         positive=True negative=False
+PASS  java-equals-null-order                     positive=True negative=False
+PASS  java-string-concat-in-loop                 positive=True negative=False
+failures=0

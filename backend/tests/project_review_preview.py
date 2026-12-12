@@ -51,6 +51,58 @@ def build_preview(parent):
     # 最近一周集中 26 条观测，既能展示有效占比，也保留未知空桶。
     first = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)-timedelta(days=5)
     revisions, dates = [], []
+    java_files = {
+        'src/main/java/demo/ReviewHandler.java': (
+            'package demo;\n\n'
+            'import java.io.BufferedReader;\nimport java.io.FileReader;\nimport java.util.List;\n\n'
+            'public class ReviewHandler {\n'
+            '    private String name;\n'
+            '    private Integer counter;\n\n'
+            '    public void handle(List<String> items) {\n'
+            '        try {\n            run();\n        } catch (Exception error) {\n        }\n'
+            '        try {\n            run();\n        } catch (Throwable error) {\n            recover();\n        }\n'
+            '        if (name == "admin") {\n            allow();\n        }\n'
+            '        BufferedReader reader = new BufferedReader(new FileReader("config.txt"));\n'
+            '        try {\n            run();\n        } catch (java.io.IOException error) {\n            error.printStackTrace();\n        }\n'
+            '        synchronized (counter) {\n            counter = counter + 1;\n        }\n'
+            '        synchronized ("lock") {\n            counter = counter + 1;\n        }\n'
+            '        if (name.equals("admin")) {\n            allow();\n        }\n'
+            '        String output = "";\n'
+            '        for (String item : items) {\n            output += item;\n        }\n'
+            '    }\n\n'
+            '    private void run() throws java.io.IOException { }\n'
+            '    private void recover() { }\n'
+            '    private void allow() { }\n'
+            '}\n'
+        ),
+        'src/main/java/demo/CleanHandler.java': (
+            'package demo;\n\n'
+            'import java.io.BufferedReader;\nimport java.io.FileReader;\nimport java.util.List;\n'
+            'import java.util.Objects;\nimport java.util.logging.Logger;\n\n'
+            'public class CleanHandler {\n'
+            '    private static final Logger LOGGER = Logger.getLogger(CleanHandler.class.getName());\n'
+            '    private final Object lock = new Object();\n'
+            '    private int counter;\n\n'
+            '    public void handle(String name, List<String> items) throws java.io.IOException {\n'
+            '        try {\n            run();\n        } catch (java.io.IOException error) {\n            LOGGER.warning("run failed: " + error.getMessage());\n        }\n'
+            '        try {\n            run();\n        } catch (Exception error) {\n            throw new IllegalStateException(error);\n        }\n'
+            '        if ("admin".equals(name)) {\n            allow();\n        }\n'
+            '        if (Objects.equals(name, "admin")) {\n            allow();\n        }\n'
+            '        try (BufferedReader reader = new BufferedReader(new FileReader("config.txt"))) {\n            reader.readLine();\n        }\n'
+            '        synchronized (lock) {\n            counter++;\n        }\n'
+            '        StringBuilder output = new StringBuilder();\n'
+            '        for (String item : items) {\n            output.append(item);\n        }\n'
+            '    }\n\n'
+            '    private void run() throws java.io.IOException { }\n'
+            '    private void allow() { }\n'
+            '}\n'
+        ),
+        'src/main/java/demo/Broken.java': (
+            'package demo;\n\n'
+            'public record Broken(int value) {\n'
+            '}\n'
+        ),
+    }
     for index in range(27):
         moment = (first+timedelta(hours=index)).isoformat()
         text = (f'value = {index}\ndef collect(items=[]):\n    return items\n'
@@ -70,7 +122,14 @@ def build_preview(parent):
             '}\n',
             encoding='utf-8',
         )
-        git('add', 'review.py', 'review.ts', 'review2.ts')
+        names = ['review.py', 'review.ts', 'review2.ts']
+        if index >= 25:
+            for path, content in java_files.items():
+                target = repository / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(content, encoding='utf-8')
+                names.append(path)
+        git('add', *names)
         git('commit', '-q', '-m', f'调整审查示例 {index}', moment=moment)
         revisions.append(git('rev-parse', 'HEAD'))
         dates.append(moment)
@@ -126,12 +185,13 @@ def build_preview(parent):
     def public_pr(number=1):
         index = state['index']
         title = (f'修正审查示例 · 版本 {index}' if number == 1
-                 else f'TypeScript 行级证据 · 版本 {index}')
+                 else f'TypeScript 行级证据 · 版本 {index}' if number == 2
+                 else f'Java 规则与模板建议 · 版本 {index}')
         return dict(number=number, title=title, body='检查固定代码来源与作者更新后的私人进度保护。',
             state=state['remoteState'], merged=False, draft=state['draft'], user=dict(login='preview-author'),
             updated_at=dates[index], base=dict(sha=revisions[0], ref='main', repo=dict(full_name='preview/project', private=False)),
             head=dict(sha=revisions[index], ref='review-change', repo=dict(full_name='preview/fork', private=False)),
-            changed_files=1 if number == 1 else 2, commits=index)
+            changed_files=1 if number == 1 else 2 if number == 2 else 3, commits=index)
 
     def request(path):
         from jit_baseline.errors import BaselineError
@@ -146,26 +206,36 @@ def build_preview(parent):
         if '/contents/' in path:
             revision = query['ref'][0]
             name = parsed.path.rsplit('/', 1)[-1]
-            if name not in ('review.py', 'review.ts', 'review2.ts'):
+            java_paths = {
+                'ReviewHandler.java': 'src/main/java/demo/ReviewHandler.java',
+                'CleanHandler.java': 'src/main/java/demo/CleanHandler.java',
+                'Broken.java': 'src/main/java/demo/Broken.java',
+            }
+            if name not in ('review.py', 'review.ts', 'review2.ts', *java_paths):
                 raise ValueError('未定义的固定文件：' + name)
-            content = git('show', revision+':'+name)+'\n'
+            full_path = java_paths.get(name, name)
+            content = git('show', revision+':'+full_path)+'\n'
             return dict(type='file', encoding='base64', size=len(content.encode()),
                         content=base64.b64encode(content.encode()).decode())
         if path.startswith('/repos/preview/project/pulls?'):
             wanted = query.get('state', ['open'])[0]
-            items = [deepcopy(public_pr(1)), deepcopy(public_pr(2))]
+            items = [deepcopy(public_pr(1)), deepcopy(public_pr(2)), deepcopy(public_pr(3))]
             return [item for item in items if wanted in ('all', state['remoteState'])] if query.get('page', ['1']) == ['1'] else []
-        pr_number = 2 if path.startswith('/repos/preview/project/pulls/2') else 1
+        pr_number = 3 if path.startswith('/repos/preview/project/pulls/3') else 2 if path.startswith('/repos/preview/project/pulls/2') else 1
         if '/files?' in path:
-            names = ['review.py'] if pr_number == 1 else ['review.ts', 'review2.ts']
+            names = (['review.py'] if pr_number == 1
+                     else ['review.ts', 'review2.ts'] if pr_number == 2
+                     else ['src/main/java/demo/ReviewHandler.java', 'src/main/java/demo/CleanHandler.java',
+                           'src/main/java/demo/Broken.java'])
             result = []
             for name in names:
                 diff = git('diff', revisions[0], revisions[index], '--', name)
-                patch = diff[diff.index('@@ '):]
+                patch = diff[diff.index('@@ '):] if '@@ ' in diff else ''
                 additions = sum(line.startswith('+') for line in patch.splitlines())
                 deletions = sum(line.startswith('-') for line in patch.splitlines())
                 result.append(dict(filename=name, sha=git('rev-parse', revisions[index]+':'+name),
-                                   status='modified', additions=additions, deletions=deletions,
+                                   status='added' if pr_number == 3 else 'modified',
+                                   additions=additions, deletions=deletions,
                                    patch=patch))
             return result
         if '/commits?' in path:
@@ -187,7 +257,7 @@ def build_preview(parent):
                 deletions=sum(line.startswith('-') for line in patch.splitlines()),
                 patch=patch,
             )])
-        if parsed.path.endswith('/pulls/1') or parsed.path.endswith('/pulls/2'):
+        if parsed.path.endswith('/pulls/1') or parsed.path.endswith('/pulls/2') or parsed.path.endswith('/pulls/3'):
             return deepcopy(public_pr(int(parsed.path.rsplit('/', 1)[-1])))
         if parsed.path == '/repos/preview/project':
             return dict(private=False, default_branch='main')
@@ -270,6 +340,77 @@ def build_preview(parent):
         return {'snapshotId': snapshot_id, 'syncId': sync_id, 'scoredLines': len(lines),
                 'baseSha': snapshot['baseSha'], 'headSha': snapshot['headSha']}
 
+    def seed_java_snapshot():
+        """写入 PR 3 的固定 Java 分析与带类型的 SZZ 证据，全部为隔离夹具。"""
+        from jit_baseline.ml.model import predict_risks
+        snapshot = app.state.pr_review.refresh('preview', 'project', 3)['snapshot']
+        repository_id = (app.state.sync.sync.repository_by_url(URL) or {}).get('repositoryId')
+        snapshot_id = snapshot['snapshotId']
+        head = snapshot['headSha']
+        sync_id = '8f2c4d7a-6b31-4d7e-9a52-1c0e5d9b3a21'
+        dataset_version = 'preview-java-szz'
+        now = datetime.now(timezone.utc).isoformat()
+        features = {'ns': 2, 'nd': 3, 'nf': 3, 'entropy': 0.4, 'la': 220, 'ld': 40}
+        model_snapshot, _payload = catalog.load_model(model_id)
+        names = tuple(model_snapshot.schema.in_model_names())
+        values = [features['entropy' if name == 'ent' else name] for name in names]
+        risk = float(predict_risks(
+            model_snapshot.model, [{'features': values}], model_snapshot.schema)[0])
+        java_paths = [
+            'src/main/java/demo/ReviewHandler.java',
+            'src/main/java/demo/CleanHandler.java',
+            'src/main/java/demo/Broken.java',
+        ]
+        import sqlite3
+        with sqlite3.connect(storage.path, timeout=30) as db:
+            db.execute('DELETE FROM pr_model_evidence WHERE sync_id=?', (sync_id,))
+            db.execute('DELETE FROM pr_analysis WHERE sync_id=?', (sync_id,))
+            db.execute('DELETE FROM repository_commit WHERE sync_id=?', (sync_id,))
+            db.execute('DELETE FROM repository_sync WHERE id=?', (sync_id,))
+            db.execute('DELETE FROM commit_label_evidence WHERE dataset_version=?', (dataset_version,))
+            db.execute('DELETE FROM commit_record WHERE dataset_version=?', (dataset_version,))
+            db.execute('DELETE FROM dataset_record WHERE dataset_version=?', (dataset_version,))
+            db.execute(
+                'INSERT INTO dataset_record(dataset_version,dataset_name,manifest_json,'
+                'manifest_sha256,source_sha256,row_count,created_at) VALUES (?,?,?,?,?,?,?)',
+                (dataset_version, 'preview-java-szz', '{}', '0' * 64, '0' * 64, 1, now))
+            db.execute(
+                'INSERT INTO commit_record(dataset_version,commit_id,author_time,label,label_rule) '
+                'VALUES (?,?,?,?,?)',
+                (dataset_version, head, now, 1, 'preview-fixture'))
+            db.execute(
+                'INSERT INTO repository_sync(id,repository_url,branch,commit_limit,requested_strategy,'
+                'status,stage,model_id,run_id,created_at,updated_at,source_kind,source_snapshot_id,'
+                'head_commit,resolved_model_id,requested_model_id,feature_schema_version,dataset_version,'
+                'repository_id) '
+                'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (sync_id, URL, 'main', 100, 'auto', 'completed', 'completed', model_id,
+                 _payload['artifactRunId'], now, now, 'pr', snapshot_id, head, model_id, model_id,
+                 model_snapshot.schema.name, dataset_version, repository_id))
+            db.execute('INSERT INTO pr_analysis(snapshot_id,sync_id,created_at) VALUES (?,?,?)',
+                       (snapshot_id, sync_id, now))
+            db.execute(
+                'INSERT INTO repository_commit(sync_id,commit_id,epoch,risk,added_lines,deleted_lines,'
+                'files,features_json,file_paths_json,label,label_note,subject,author_name) '
+                'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                (sync_id, head, 0, risk, int(features['la']), int(features['ld']), len(java_paths),
+                 json.dumps(features), json.dumps(java_paths), 1, 'preview fixture',
+                 snapshot['commits'][-1]['message'] if snapshot['commits'] else 'Java review', 'preview-author'))
+            for fix_commit, path, defect_type, confidence in (
+                ('f' * 40, 'src/main/java/demo/ReviewHandler.java', 'performance', 'high'),
+                ('e' * 40, 'src/main/java/demo/ReviewHandler.java', 'network', 'low'),
+                ('d' * 40, 'src/main/java/demo/CleanHandler.java', 'security', 'medium'),
+            ):
+                db.execute(
+                    'INSERT INTO commit_label_evidence(dataset_version,commit_id,fix_commit_id,path,'
+                    'fix_time,rule_version,line_ranges_json,parent_ranges_json,defect_types_json,'
+                    'defect_type_primary,defect_type_confidence) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+                    (dataset_version, head, fix_commit, path, now, 'defect-type-rules-v1',
+                     '[[1,2]]', '[[1,2]]', json.dumps([defect_type]), defect_type, confidence))
+            db.commit()
+        return {'snapshotId': snapshot_id, 'syncId': sync_id, 'risk': risk,
+                'baseSha': snapshot['baseSha'], 'headSha': head}
+
     # 预置成功分支分析仍走真实采集、登记和模型推理；不伪造完成状态或风险分数。
     job, _ = service.create(dict(repositoryUrl=URL, branch='main', strategy='generic-model', modelId=model_id,
                                  since=(first-timedelta(days=1)).date().isoformat(),
@@ -279,8 +420,11 @@ def build_preview(parent):
         time.sleep(.05)
     assert service.get(job['syncId'])['status'] == 'completed', service.get(job['syncId'])
     identity = job['repositoryId']
+    java_fixture = seed_java_snapshot()
     metadata = dict(repositoryId=identity, modelId=model_id, branchSyncId=job['syncId'],
-                    workspace=str(room), headSha=revisions[25], nextHeadSha=revisions[26])
+                    workspace=str(room), headSha=revisions[25], nextHeadSha=revisions[26],
+                    javaSnapshotId=java_fixture['snapshotId'], javaSyncId=java_fixture['syncId'],
+                    javaHeadSha=java_fixture['headSha'], javaRisk=java_fixture['risk'])
     (room / 'preview.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding='utf-8')
 
     @app.get('/__test/context')

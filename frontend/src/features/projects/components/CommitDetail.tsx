@@ -65,7 +65,7 @@ export function CommitDetail({ data, id, record: supplied, onClose, probabilityL
     </div>
     {data.mode === 'repository' && data.repository?.repositoryId
       ? validRisk(record.risk)
-        ? <RepositoryExplanation key={`${data.repository.repositoryId}:${data.repository.syncId}:${record.id}`} context={{ repositoryId: data.repository.repositoryId, viewSyncId: data.repository.syncId, commitId: record.id, risk: record.risk, modelId: data.repository.modelId, runId: data.repository.runId, datasetVersion: data.repository.datasetVersion }}/>
+        ? <RepositoryExplanation key={`${data.repository.repositoryId}:${data.repository.syncId}:${record.id}`} suggestionPath={(record.filePaths ?? []).length === 1 ? record.filePaths![0] : null} context={{ repositoryId: data.repository.repositoryId, viewSyncId: data.repository.syncId, commitId: record.id, risk: record.risk, modelId: data.repository.modelId, runId: data.repository.runId, datasetVersion: data.repository.datasetVersion }}/>
         : record.scoreStatus === 'unscored'
           ? <p className="flex items-start gap-1.5 text-xs text-foreground-3" role="status"><Info aria-hidden="true" focusable="false" strokeWidth={1.5} size={14} className="mt-0.5 shrink-0"/>该提交未评分（{record.scoreReason ?? '缺少代码文本'}），没有可用于解释的模型分数。</p>
           : <p className="flex items-start gap-1.5 text-xs text-foreground-3"><Info aria-hidden="true" focusable="false" strokeWidth={1.5} size={14} className="mt-0.5 shrink-0"/>当前分析未提供逐条模型归因。</p>

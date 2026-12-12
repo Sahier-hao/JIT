@@ -6,16 +6,11 @@ import json
 from pathlib import Path
 
 from .. import candidate as candidate_rules
-
-from . import collect
-from . import attribution
-from . import explanations
-from .explanation_input import ExplanationInput
-
-from .catalog import ModelCatalog
 from ..catalog_storage import utc_now
 from ..errors import BaselineError
 from ..schemas import resolve
+from . import attribution, collect, explanations
+from .explanation_input import ExplanationInput
 
 
 class CommitAnalysisError(BaselineError):
@@ -150,8 +145,10 @@ def collect_features(repo, head_sha, wanted):
 
 def _candidate_coverage(repo, head_sha, paths, limit=50):
     analyzed, skipped, items = [], [], []
+    rule_sets = {}
     for path in paths[:limit]:
-        if not path.endswith(candidate_rules.SUPPORTED_SUFFIXES):
+        analyzer = candidate_rules.analyzer_for(path)
+        if analyzer is None:
             skipped.append({"path": path, "reason": "unsupported-language"})
             continue
         result = collect._run(repo, ["show", f"{head_sha}:{path}"], check=False)
@@ -163,11 +160,17 @@ def _candidate_coverage(repo, head_sha, paths, limit=50):
             skipped.append({"path": path, "reason": error})
             continue
         analyzed.append(path)
+        rule_sets[(analyzer["analyzerVersion"], analyzer["ruleVersion"])] = {
+            "analyzerVersion": analyzer["analyzerVersion"],
+            "ruleVersion": analyzer["ruleVersion"],
+            "language": analyzer["language"],
+            "status": "current",
+        }
         items.extend(dict(item, suggestion=candidate_rules.suggestion(item)) for item in found)
     if len(paths) > limit:
         skipped.append({"path": f"<{len(paths) - limit} more>", "reason": "limit-exceeded"})
     return {"analyzed": analyzed, "skipped": skipped, "candidates": items,
-            "analyzerVersion": candidate_rules.ANALYZER_VERSION, "side": "head"}
+            "ruleSets": list(rule_sets.values()), "side": "head"}
 
 
 def _not_supported(reason):

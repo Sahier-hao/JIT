@@ -23,17 +23,26 @@ export interface PRSuggestion {
 }
 export interface PRCandidate { side: 'base' | 'head'; path: string; line: number; ruleId: string; ruleVersion: string; message: string; evidence: string; suggestion?: PRSuggestion | null; evidenceKind?: 'model-line' }
 export type PRCodeLocation = Pick<PRCandidate, 'side' | 'line'>
-export interface PRFileCoverage { path: string; side: PRCandidate['side']; reason: string | null }
+export interface PRFileCoverage {
+  path: string
+  side: PRCandidate['side']
+  reason: string | null
+  analyzerVersion?: string
+  ruleVersion?: string
+  status?: 'current' | 'legacy'
+  language?: 'python' | 'java' | null
+}
 export interface PRCandidates {
   snapshotId: string
-  coverage: { files: PRFileCoverage[]; analyzerVersion: string } | null
+  coverage: { files: PRFileCoverage[]; analyzerVersion?: string } | null
   candidates: PRCandidate[]
-  ruleSet: PRRuleSet | null
+  ruleSets: PRRuleSet[]
 }
 export interface PRRuleSet {
   analyzerVersion: string
   ruleVersion: string
   status: 'current' | 'legacy'
+  language?: 'python' | 'java' | null
 }
 const string = (v: unknown) => typeof v === 'string' ? v : contractFailed()
 const integer = (v: unknown) => { const n = finiteNumber(v); if (!Number.isSafeInteger(n) || n < 0) contractFailed(); return n }
@@ -108,13 +117,28 @@ function candidateSide(value: unknown): PRCandidate['side'] {
   return value as PRCandidate['side']
 }
 
+function parseRuleSet(value: unknown): PRRuleSet {
+  const item = record(value)
+  const status = text(item.status)
+  if (status !== 'current' && status !== 'legacy') contractFailed('候选规则版本状态无效')
+  const language = item.language == null ? null : text(item.language)
+  if (language !== null && language !== 'python' && language !== 'java') contractFailed('候选规则语言无法识别')
+  return {
+    analyzerVersion: text(item.analyzerVersion),
+    ruleVersion: text(item.ruleVersion),
+    status,
+    language: language as PRRuleSet['language'],
+  }
+}
+
 function candidates(raw: unknown, snapshotId: string): PRCandidates {
   const b = record(raw)
   if (b.snapshotId !== snapshotId) contractFailed('候选位置不属于当前快照')
   const coverage = b.coverage == null ? null : record(b.coverage)
   const ruleSetValue = b.ruleSet == null ? null : record(b.ruleSet)
-  const ruleSetStatus = ruleSetValue ? text(ruleSetValue.status) : null
-  if (ruleSetStatus !== null && ruleSetStatus !== 'current' && ruleSetStatus !== 'legacy') contractFailed('候选规则版本状态无效')
+  const ruleSets = Array.isArray(b.ruleSets)
+    ? recordList(b.ruleSets).map(parseRuleSet)
+    : ruleSetValue ? [parseRuleSet(ruleSetValue)] : []
   const items = recordList(b.candidates).map(item => {
     const side = candidateSide(item.side), path = text(item.path), line = integer(item.line)
     const ruleId = text(item.ruleId), ruleVersion = text(item.ruleVersion), advice = suggestion(item.suggestion)
@@ -122,18 +146,33 @@ function candidates(raw: unknown, snapshotId: string): PRCandidates {
       || advice.ruleId !== ruleId || advice.ruleVersion !== ruleVersion)) contractFailed('修复建议与候选位置不一致')
     return { side, path, line, ruleId, ruleVersion, message: text(item.message), evidence: text(item.evidence), suggestion: advice }
   })
-  const ruleSet: PRRuleSet | null = ruleSetValue ? {
-    analyzerVersion: text(ruleSetValue.analyzerVersion),
-    ruleVersion: text(ruleSetValue.ruleVersion),
-    status: ruleSetStatus as PRRuleSet['status'],
-  } : null
-  if (!coverage) return { snapshotId, coverage: null, candidates: items, ruleSet }
-  const side = candidateSide(coverage.side)
+  if (!coverage) return { snapshotId, coverage: null, candidates: items, ruleSets }
+  const fallbackVersion = coverage.analyzerVersion == null ? undefined : text(coverage.analyzerVersion)
   const files = coverage.files === undefined ? [
-    ...(Array.isArray(coverage.analyzed) ? coverage.analyzed.map(path => ({ path: text(path), side, reason: null })) : []),
-    ...recordList(coverage.skipped).map(item => ({ path: text(item.path), side, reason: text(item.reason) })),
-  ] : recordList(coverage.files).map(item => ({ path: text(item.path), side: candidateSide(item.side), reason: textOrNull(item.reason) }))
-  return { snapshotId, coverage: { files, analyzerVersion: text(coverage.analyzerVersion) }, candidates: items, ruleSet }
+    ...(Array.isArray(coverage.analyzed) ? coverage.analyzed.map(path => ({ path: text(path), side: candidateSide(coverage.side), reason: null })) : []),
+    ...recordList(coverage.skipped).map(item => ({ path: text(item.path), side: candidateSide(coverage.side), reason: text(item.reason) })),
+  ].map(item => ({
+    ...item,
+    analyzerVersion: fallbackVersion,
+    ruleVersion: ruleSets[0]?.ruleVersion,
+    status: ruleSets[0]?.status,
+    language: ruleSets[0]?.language ?? null,
+  })) : recordList(coverage.files).map(item => {
+    const status = item.status == null ? ruleSets[0]?.status : text(item.status)
+    if (status !== undefined && status !== 'current' && status !== 'legacy') contractFailed('候选覆盖状态无效')
+    const language = item.language == null ? (ruleSets[0]?.language ?? null) : text(item.language)
+    if (language !== null && language !== 'python' && language !== 'java') contractFailed('候选覆盖语言无法识别')
+    return {
+      path: text(item.path),
+      side: candidateSide(item.side),
+      reason: textOrNull(item.reason),
+      analyzerVersion: item.analyzerVersion == null ? fallbackVersion : text(item.analyzerVersion),
+      ruleVersion: item.ruleVersion == null ? ruleSets[0]?.ruleVersion : text(item.ruleVersion),
+      status: status as PRFileCoverage['status'],
+      language: language as PRFileCoverage['language'],
+    }
+  })
+  return { snapshotId, coverage: { files, analyzerVersion: fallbackVersion }, candidates: items, ruleSets }
 }
 
 export async function getPRCandidates(snapshotId: string, signal?: AbortSignal): Promise<PRCandidates> {

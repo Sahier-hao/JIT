@@ -49,7 +49,7 @@ it('restores rule markers in a fixed notification and explicitly saves a candida
     const path = String(input)
     if (path.endsWith('/candidates')) return response({ snapshotId: 'v1', coverage: {
       side: 'head', analyzerVersion: 'python-ast-v1', files: [{ path: 'src/token.py', side: 'head', reason: null }],
-    }, candidates: [{ side: 'head', path: 'src/token.py', line: 1, ruleId: 'py-mutable-default', ruleVersion: '1',
+    }, ruleSets: [{ analyzerVersion: 'python-ast-v1', ruleVersion: '1', status: 'legacy', language: 'python' }], candidates: [{ side: 'head', path: 'src/token.py', line: 1, ruleId: 'py-mutable-default', ruleVersion: '1',
       evidence: 'def collect(items=[]):', message: '可变默认参数会在调用之间共享状态' }] })
     if (path.endsWith('/repository-models')) return response({ models: [] })
     if (path.endsWith('/analyses')) return response({ snapshotId: 'v1', analyses: [] })

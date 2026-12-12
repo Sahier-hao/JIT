@@ -121,10 +121,11 @@ it('links a candidate outside the diff to fixed source and continues directly in
       complete: true, absent: false, totalLines: 4, content: 'try:\n    run()\nexcept:\n    pass\n' })
     if (path.includes('/candidates')) {
       if (options?.method === 'POST') checked = true
-      if (!checked) return response({ snapshotId: 'v1', coverage: null, candidates: [] })
+      if (!checked) return response({ snapshotId: 'v1', coverage: null, candidates: [], ruleSets: [] })
       return response({
         snapshotId: 'v1',
         coverage: { analyzed: ['src/token.py'], skipped: [], analyzerVersion: 'python-ast-v1', side: 'head', selected: 1, totalFiles: 1 },
+        ruleSets: [{ analyzerVersion: 'python-ast-v1', ruleVersion: '1', status: 'legacy', language: 'python' }],
         candidates: [{ side: 'head', path: 'src/token.py', line: 3, ruleId: 'py-bare-except', ruleVersion: '1',
           message: '裸 except 会吞掉所有异常', evidence: 'except:',
           suggestion: { ruleId: 'py-bare-except', ruleVersion: '1', title: '指明需要捕获的异常类型', rationale: '吞掉异常',

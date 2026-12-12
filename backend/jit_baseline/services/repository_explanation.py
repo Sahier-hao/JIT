@@ -13,6 +13,7 @@ from ..ml.explanation_narrative import ExplanationNarrativeService
 from ..ml.model import predict_risks
 from ..schemas import resolve
 from ..storage.catalog_storage import utc_now
+from . import review_suggestions
 
 LIMITATION = '归因描述原模型的单特征敏感度，不是缺陷结论、因果解释或代码定位；原分数未经概率校准。'
 
@@ -173,6 +174,32 @@ class RepositoryExplanationService:
                 'viewSyncId': view_sync_id,
                 'commitId': commit_id,
             },
+        )
+
+    def suggestions(self, repository_id, commit_id, view_sync_id, method=None, path=None):
+        """Derive read-time suggestions from one saved explanation; never writes."""
+        record, context = self._context(repository_id, commit_id, view_sync_id)
+        if path is not None and path not in (record.get('filePaths') or []):
+            raise BaselineError('INPUT_INVALID', '文件不属于该固定提交的提交范围')
+        if method is not None:
+            declaration = self._resolve_method(method)
+            saved = self._saved(context, declaration['method'])
+        else:
+            saved_methods = self._saved_methods(context)
+            saved = next(
+                (item for item in saved_methods
+                 if item.get('explanationStatus') == 'supported'),
+                saved_methods[0] if saved_methods else None,
+            )
+        result = review_suggestions.build_commit_suggestions(
+            record, saved, method=method, path=path,
+        )
+        return dict(
+            result,
+            repositoryId=repository_id,
+            viewSyncId=view_sync_id,
+            commitId=commit_id,
+            path=path,
         )
 
     def _semantic_model(self, context):

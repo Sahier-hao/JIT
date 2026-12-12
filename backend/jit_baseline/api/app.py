@@ -1511,6 +1511,15 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         authorize_sync_result(viewSyncId, request)
         return explanation_service.methods(repository_id, commit_id, viewSyncId)
 
+    @app.get('/api/v1/repositories/{repository_id}/commits/{commit_id}/review-suggestions')
+    def repository_review_suggestions(repository_id: str, commit_id: str, request: Request,
+                                      viewSyncId: str, method: str | None = None,
+                                      path: str | None = None):
+        authorize_sync_result(viewSyncId, request)
+        return explanation_service.suggestions(
+            repository_id, commit_id, viewSyncId, method, path,
+        )
+
     @app.post('/api/v1/repositories/{repository_id}/commits/{commit_id}/explanations/narrative')
     async def repository_explanation_narrative(repository_id: str, commit_id: str, request: Request,
                                                viewSyncId: str):

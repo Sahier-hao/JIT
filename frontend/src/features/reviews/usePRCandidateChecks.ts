@@ -1,14 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { analyzePRCandidates, getPRCandidates, type PRCandidates } from '@/features/reviews/prReviewClient'
+import { analyzePRCandidates, getPRCandidates, type PRCandidates, type PRRuleSet } from '@/features/reviews/prReviewClient'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 const reasons: Record<string, string> = {
-  'unsupported-language': '仅支持 Python 检查',
-  'parse-failed': 'Python 源码解析失败',
+  'unsupported-language': '仅支持 Python/Java 检查',
+  'parser-unavailable': 'Java 解析器不可用',
   'incomplete-content': '源码超出检查范围',
   absent: '目标版本没有此文件',
   PR_CONTENT_UNAVAILABLE: '文件内容不可读取',
   PR_SOURCE_UNAVAILABLE: '源码暂时不可访问',
+}
+
+function reasonLabel(reason: string | null | undefined, language?: 'python' | 'java' | null) {
+  if (reason === 'parse-failed') return language === 'java' ? 'Java 源码解析失败' : 'Python 源码解析失败'
+  return reason ? reasons[reason] ?? '源码暂时无法检查' : undefined
 }
 
 export function usePRCandidateChecks(snapshotId: string) {
@@ -35,6 +40,8 @@ export function usePRCandidateChecks(snapshotId: string) {
             ...result.coverage,
             files: [...(previous.coverage?.files ?? []).filter(keep), ...result.coverage.files],
           },
+          ruleSets: [...new Map([...(previous.ruleSets ?? []), ...(result.ruleSets ?? [])]
+            .map(item => [`${item.analyzerVersion}:${item.ruleVersion}`, item])).values()],
         }
       })
       void client.invalidateQueries({ queryKey: key, exact: true })
@@ -53,10 +60,16 @@ export function usePRCandidateChecks(snapshotId: string) {
       : reason ? '未覆盖'
       : lines ? `${lines} 处可疑`
       : coverage ? '无规则命中' : ''
+    const ruleSet: PRRuleSet | null = coverage?.analyzerVersion ? {
+      analyzerVersion: coverage.analyzerVersion,
+      ruleVersion: coverage.ruleVersion ?? '',
+      status: coverage.status ?? 'current',
+      language: coverage.language ?? null,
+    } : saved.data?.ruleSets[0] ?? null
     return {
       candidates, label,
-      reason: reason ? reasons[reason] ?? '源码暂时无法检查' : undefined,
-      ruleSet: saved.data?.ruleSet ?? null,
+      reason: reasonLabel(reason, coverage?.language),
+      ruleSet,
     }
   }
 

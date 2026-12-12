@@ -96,12 +96,17 @@ def test_private_branch_results_are_filtered_before_pagination_and_projection(pr
         (project + '/summary', {'viewSyncId': private}), (project + '/commits', {'viewSyncId': private}),
         (commit, {'viewSyncId': private}), (commit + '/explanation', {'viewSyncId': private}),
         (commit + '/explanations', {'viewSyncId': private}), (commit + '/explanation-methods', {'viewSyncId': private}),
+        (commit + '/review-suggestions', {'viewSyncId': private}),
         (analysis, {}), (analysis + '/export/zip', {}), (analysis + '/export/xlsx', {}),
         (project + '/comparison', {'baseSyncId': public, 'targetSyncId': private}), (trend, {}), (trend + '/commits', {}),
     ):
         denied = other.get(path, params=params)
         assert denied.status_code == 403, (path, denied.text)
         assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
+    owner_suggestions = owner.get(commit + '/review-suggestions', params={'viewSyncId': private})
+    assert owner_suggestions.status_code == 200
+    assert owner_suggestions.json()['explanation']['status'] == 'not-generated'
+    assert owner_suggestions.json()['suggestions'] == []
     assert other.post(project + '/trend-views', json=dict(window, sourceSyncId=private)).status_code == 403
     assert other.post(commit + '/explanation', params={'viewSyncId': private}).status_code == 403
     assert other.post(job + '/cancel').status_code == 403
