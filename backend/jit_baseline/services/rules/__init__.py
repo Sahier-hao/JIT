@@ -1,9 +1,4 @@
-"""Language-aware static rule registry.
-
-Each language owns an independent analyzer and rule version. Files that do not
-match a language are recorded under a coverage-only bucket so the UI can show
-``unsupported-language`` without inventing a rule set.
-"""
+"""按语言分别登记分析器和版本，未支持的文件只记录覆盖状态。"""
 from ..review_suggestions import rule_suggestion as suggestion
 from . import java_rules, python_rules
 
@@ -30,13 +25,13 @@ SUPPORTED_SUFFIXES = tuple(
 )
 LEGACY_RULE_VERSIONS = {"python-ast-v1": "1"}
 
-# Compatibility constants for callers that still refer to the Python analyzer.
+# 兼容仍以 Python 分析器版本为默认值的调用。
 ANALYZER_VERSION = python_rules.ANALYZER_VERSION
 RULE_VERSION = python_rules.RULE_VERSION
 
 
 def analyzer_for(path):
-    """Return the analyzer descriptor for a path, or None when unsupported."""
+    """按路径查找分析器，不支持的文件返回 None。"""
     lowered = (path or "").lower()
     for analyzer in ANALYZERS:
         if any(lowered.endswith(suffix) for suffix in analyzer["suffixes"]):
@@ -50,7 +45,7 @@ def analyzer_version_for(path):
 
 
 def rule_version_for(analyzer_version):
-    """Resolve a stored analyzer version to its rule version."""
+    """按保存的分析器版本确定规则版本。"""
     for analyzer in ANALYZERS:
         if analyzer["analyzerVersion"] == analyzer_version:
             return analyzer["ruleVersion"]
@@ -58,7 +53,7 @@ def rule_version_for(analyzer_version):
 
 
 def analyze(path, side, content):
-    """Analyze one file with its language analyzer."""
+    """使用对应语言的规则检查单个文件。"""
     analyzer = analyzer_for(path)
     if analyzer is None:
         return [], "unsupported-language"

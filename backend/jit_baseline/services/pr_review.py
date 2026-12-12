@@ -513,7 +513,7 @@ class PullRequestReview:
         with self.storage.connection(write=True) as db:
             for version, group in groups.items():
                 analyzer = group['analyzer']
-                rule_version = analyzer['ruleVersion'] if analyzer else ''
+                rule_version = analyzer['ruleVersion'] if analyzer else None
                 language = analyzer['language'] if analyzer else None
                 entries = [
                     self._candidate_file_entry(
@@ -584,14 +584,14 @@ class PullRequestReview:
     @staticmethod
     def _candidate_file_coverage(coverage, analyzer_version):
         files = coverage.get('files')
+        language = (
+            'python' if analyzer_version.startswith('python-ast-')
+            else 'java' if analyzer_version.startswith('java-rules-')
+            else None
+        )
         if files is None:
             side = coverage.get('side') or 'head'
             rule_version = coverage.get('ruleVersion') or candidate.rule_version_for(analyzer_version)
-            language = (
-                'python' if analyzer_version.startswith('python-ast-')
-                else 'java' if analyzer_version.startswith('java-rules-')
-                else None
-            )
             status = 'legacy' if analyzer_version in candidate.LEGACY_RULE_VERSIONS else 'current'
             files = [
                 dict(path=path, side=side, reason=None, analyzerVersion=analyzer_version,
@@ -608,8 +608,11 @@ class PullRequestReview:
         for item in files:
             entry = dict(item)
             entry.setdefault('analyzerVersion', analyzer_version)
-            entry.setdefault('ruleVersion', candidate.rule_version_for(analyzer_version))
-            entry.setdefault('language', None)
+            if analyzer_version == candidate.COVERAGE_ANALYZER_VERSION:
+                entry['ruleVersion'] = None
+            else:
+                entry.setdefault('ruleVersion', candidate.rule_version_for(analyzer_version))
+            entry['language'] = language
             entry.setdefault(
                 'status',
                 'legacy' if analyzer_version in candidate.LEGACY_RULE_VERSIONS else 'current',
@@ -644,6 +647,13 @@ class PullRequestReview:
             version = run['analyzer_version']
             for entry in self._candidate_file_coverage(
                     json.loads(run['coverage_json']), version).values():
+                # 旧 Python 检查曾把 Java 文件记为不支持，不能当成 Java 已检查。
+                analyzer = candidate.analyzer_for(entry['path'])
+                if analyzer and entry['language'] != analyzer['language']:
+                    continue
+                if not analyzer:
+                    entry.update(analyzerVersion=candidate.COVERAGE_ANALYZER_VERSION,
+                                 language=None, ruleVersion=None)
                 entries.setdefault((entry['path'], entry.get('side') or 'head'), []).append(
                     (version, entry))
         chosen = {}

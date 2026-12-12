@@ -94,6 +94,8 @@ class RepositoryExplanationService:
         """Add read-time method identity without rewriting stored legacy payloads."""
         result = dict(payload)
         declaration = explanations.method(method_id)
+        if result.get('explanationMethod', method_id) != method_id:
+            raise ValueError('已保存的解释方法与记录不符')
         result.setdefault('explanationMethod', method_id)
         result.setdefault('explanationUnit', declaration['unit'])
         result.setdefault('contributionTotal', None)
@@ -177,10 +179,13 @@ class RepositoryExplanationService:
         )
 
     def suggestions(self, repository_id, commit_id, view_sync_id, method=None, path=None):
-        """Derive read-time suggestions from one saved explanation; never writes."""
+        """只读固定提交的解释，按提交时的路径选取修复证据。"""
+        if not view_sync_id.strip() or (method is not None and not method.strip()):
+            raise BaselineError('INPUT_INVALID', '请指定固定分析与有效的解释方法')
         record, context = self._context(repository_id, commit_id, view_sync_id)
+        evidence_path = path
         if path is not None and path not in (record.get('filePaths') or []):
-            raise BaselineError('INPUT_INVALID', '文件不属于该固定提交的提交范围')
+            evidence_path = self._renamed_path(repository_id, view_sync_id, record, path)
         if method is not None:
             declaration = self._resolve_method(method)
             saved = self._saved(context, declaration['method'])
@@ -192,8 +197,9 @@ class RepositoryExplanationService:
                 saved_methods[0] if saved_methods else None,
             )
         result = review_suggestions.build_commit_suggestions(
-            record, saved, method=method, path=path,
+            record, saved, method=method, path=evidence_path,
         )
+        result["defectTypes"]["path"] = path
         return dict(
             result,
             repositoryId=repository_id,
@@ -201,6 +207,23 @@ class RepositoryExplanationService:
             commitId=commit_id,
             path=path,
         )
+
+    def _renamed_path(self, repository_id, sync_id, record, path):
+        # PR 列表使用最终文件名，早期提交和 SZZ 证据可能仍以重命名前的路径保存。
+        with self.storage.connection() as db:
+            row = db.execute(
+                "SELECT p.payload_json FROM pr_snapshot p JOIN repository_sync s "
+                "ON s.source_snapshot_id=p.id JOIN pr_analysis a ON a.snapshot_id=p.id AND a.sync_id=s.id "
+                "WHERE s.id=? AND p.repository_id=? AND s.source_kind='pr' AND s.head_commit=p.head_sha",
+                (sync_id, repository_id),
+            ).fetchone()
+        if row:
+            for file in json.loads(row[0]).get('files', []):
+                previous = file.get('previousPath')
+                if (file.get('path') == path and file.get('status') == 'renamed'
+                        and previous and previous in (record.get('filePaths') or [])):
+                    return previous
+        raise BaselineError('INPUT_INVALID', '文件不属于该固定提交的提交范围')
 
     def _semantic_model(self, context):
         from ..ml.catalog import SEMANTIC_PR_SCHEMA

@@ -1,9 +1,4 @@
-"""Compatibility façade for static rule analysis.
-
-The canonical implementation lives in ``services.rules``: each language owns
-its analyzer and rule version, and user-facing advice lives in
-``services.rules.suggestions``.
-"""
+"""保留静态规则的统一入口，供现有调用方使用。"""
 from .rules import (
     ANALYZER_VERSION,
     ANALYZERS,

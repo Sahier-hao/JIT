@@ -1,5 +1,4 @@
 """从本地提交范围执行真实采集、推理和报告的测试。"""
-import json
 import subprocess
 from types import SimpleNamespace
 
@@ -63,6 +62,9 @@ def test_scores_a_real_commit_range_with_live_features(tmp_path):
     assert report["format"] == "jit-commit-analysis-v2"
     assert report["repository"]["baseSha"] == base
     assert report["repository"]["headSha"] == head
+    assert report["coverage"]["ruleSets"] == [
+        {"analyzerVersion": "python-ast-v2", "ruleVersion": "2", "language": "python", "status": "current"}
+    ]
     assert report["coverage"]["commitsTotal"] == 1
     assert report["coverage"]["commitsScored"] == 1
     commit = report["commits"][0]

@@ -105,6 +105,7 @@ def test_private_branch_results_are_filtered_before_pagination_and_projection(pr
         assert denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
     owner_suggestions = owner.get(commit + '/review-suggestions', params={'viewSyncId': private})
     assert owner_suggestions.status_code == 200
+    assert owner_suggestions.headers['Cache-Control'] == 'no-store'
     assert owner_suggestions.json()['explanation']['status'] == 'not-generated'
     assert owner_suggestions.json()['suggestions'] == []
     assert other.post(project + '/trend-views', json=dict(window, sourceSyncId=private)).status_code == 403

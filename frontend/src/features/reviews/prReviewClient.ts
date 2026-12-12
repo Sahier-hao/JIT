@@ -101,6 +101,7 @@ export async function getPRContext(source: PRSnapshot, path: string, side: 'base
 function suggestion(raw: unknown): PRSuggestion | null {
   if (raw == null) return null
   const value = record(raw)
+  if (value.source != null && value.source !== 'rule') contractFailed('规则建议来源不一致')
   const location = record(value.location)
   const example = value.example == null ? null : record(value.example)
   return {
@@ -158,16 +159,21 @@ function candidates(raw: unknown, snapshotId: string): PRCandidates {
     status: ruleSets[0]?.status,
     language: ruleSets[0]?.language ?? null,
   })) : recordList(coverage.files).map(item => {
-    const status = item.status == null ? ruleSets[0]?.status : text(item.status)
+    const analyzerVersion = item.analyzerVersion == null ? fallbackVersion : text(item.analyzerVersion)
+    const ruleSet = analyzerVersion
+      ? ruleSets.find(entry => entry.analyzerVersion === analyzerVersion)
+      : ruleSets.length === 1 ? ruleSets[0] : undefined
+    const status = item.status == null ? ruleSet?.status : text(item.status)
     if (status !== undefined && status !== 'current' && status !== 'legacy') contractFailed('候选覆盖状态无效')
-    const language = item.language == null ? (ruleSets[0]?.language ?? null) : text(item.language)
+    const language = item.language == null ? (ruleSet?.language ?? null) : text(item.language)
     if (language !== null && language !== 'python' && language !== 'java') contractFailed('候选覆盖语言无法识别')
     return {
       path: text(item.path),
       side: candidateSide(item.side),
       reason: textOrNull(item.reason),
-      analyzerVersion: item.analyzerVersion == null ? fallbackVersion : text(item.analyzerVersion),
-      ruleVersion: item.ruleVersion == null ? ruleSets[0]?.ruleVersion : text(item.ruleVersion),
+      analyzerVersion,
+      ruleVersion: analyzerVersion === 'rule-coverage-v1' ? undefined
+        : item.ruleVersion == null ? ruleSet?.ruleVersion : text(item.ruleVersion),
       status: status as PRFileCoverage['status'],
       language: language as PRFileCoverage['language'],
     }

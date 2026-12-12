@@ -203,6 +203,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
     setSelectedId(next.selectedQuestionId ?? '')
   }
   function selectCommit(sha: string | null) {
+    setExplanationOpen(false)
     setSelectedCommit(sha)
     setReviewView('files')
     const files = sha ? commitRisks[sha]?.files ?? [] : []
@@ -364,7 +365,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
         <div className={paneHead}><h2 className="text-sm font-semibold text-foreground">文件</h2><span className="text-xs text-foreground-3">{selectedCommit ? `${scopedFiles.length} 个文件` : `${live.files.length}/${live.totalFiles}`}</span></div>
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
           <Button size="sm" onClick={showCommitList} variant="ghost" type="button">{<ArrowLeft aria-hidden="true" focusable="false" strokeWidth={1.5} />}提交列表</Button>
-          {selectedCommit ? <><code className="font-mono text-foreground-3">{selectedCommit.slice(0, 12)}</code><Button variant="link" size="sm" onClick={() => selectCommit(null)} type="button">全部文件</Button>{explanationRisk != null && analysis.primary && explanationRepositoryId ? <Button variant="link" size="sm" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}</> : <span className="text-foreground-3">全部文件</span>}
+          {selectedCommit ? <><code className="font-mono text-foreground-3">{selectedCommit.slice(0, 12)}</code><Button variant="link" size="sm" onClick={() => selectCommit(null)} type="button">全部文件</Button>{explanationRisk != null && analysis.canExplainCommit && explanationRepositoryId ? <Button variant="link" size="sm" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}</> : <span className="text-foreground-3">全部文件</span>}
         </div>
         {selectedCommit && !(commitRisks[selectedCommit]?.files.length) ? <p className="px-3 pb-2 text-xs text-amber-deep">{scoredCommits === 0 ? '此版本尚未分析，无法按提交筛选文件；下方显示全部文件。' : '这条提交没有文件映射（旧分析），下方仍显示全部文件。'}</p> : null}
         <div className="grid gap-2 px-3 pb-2">
@@ -422,10 +423,10 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
       </section>
     </section> : null}
 
-    <Dialog open={explanationOpen && Boolean(selectedCommit && explanationRisk != null && analysis.primary && explanationRepositoryId)} onOpenChange={setExplanationOpen}>
+    <Dialog open={explanationOpen && analysis.canExplainCommit && Boolean(selectedCommit && explanationRisk != null && analysis.primary && explanationRepositoryId)} onOpenChange={setExplanationOpen}>
       <DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{ width: `min(92vw, ${560}px)`, maxWidth: 'none' }}>
         <DialogHeader><DialogTitle>模型解释</DialogTitle></DialogHeader>
-        {selectedCommit && explanationRisk != null && analysis.primary && explanationRepositoryId ? <RepositoryExplanation heading={false} suggestionPath={path} context={{
+        {selectedCommit && explanationRisk != null && analysis.primary && explanationRepositoryId ? <RepositoryExplanation heading={false} suggestionPath={path && selectedFiles?.includes(path) ? path : null} context={{
           repositoryId: explanationRepositoryId,
           viewSyncId: analysis.primary.sync.syncId,
           commitId: selectedCommit,

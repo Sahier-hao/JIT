@@ -1,14 +1,4 @@
-"""Suggestion sources for review hints.
-
-Two sources are implemented here:
-
-* ``rule``: fixed advice attached to a static rule hit.
-* ``template``: fixed advice derived from an already saved model explanation.
-
-``llm`` is deliberately reserved and not implemented in this change. Keeping
-detection (``services.rules``) separate from this module lets a future source
-plug in without changing rule analyzers or saved explanation payloads.
-"""
+"""按静态规则、已保存解释和修复证据生成建议，保留 llm 来源。"""
 import math
 
 from ..ml import defect_types
@@ -213,7 +203,7 @@ def _number(value):
         return None
     if float(value).is_integer():
         return int(value)
-    return round(float(value), 3)
+    return float(value)
 
 
 def _feature(item):
@@ -235,27 +225,28 @@ def _kamei_items(explanation):
         delta = item.get("delta")
         if isinstance(delta, bool) or not isinstance(delta, (int, float)) or not math.isfinite(delta) or delta == 0:
             continue
-        if item.get("direction") not in ("increases", "decreases"):
-            continue
         result.append((abs(float(delta)), index, feature, item))
     return result
 
 
-def _template_suggestion(explanation, record):
+def _template_suggestion(explanation):
     items = _kamei_items(explanation)
     if not items:
         return None, "no-kamei-contribution"
     _, _, feature, item = max(items, key=lambda entry: (entry[0], -entry[1]))
     template = KAMEI_TEMPLATES[feature]
     delta = float(item["delta"])
-    direction = item["direction"]
+    direction = item.get("direction")
     direction_label = "推高分数" if direction == "increases" else "拉低分数"
     value = _number(item.get("value"))
     baseline = _number(item.get("baseline"))
+    if (value is None or baseline is None
+            or direction != ("increases" if delta > 0 else "decreases")):
+        return None, "incomplete-contribution"
+    contribution = f"{delta:+.3f}" if abs(delta) >= 0.001 else f"{delta:+.3g}"
     rationale = (
-        f"{KAMEI_LABELS[feature]}（{feature}）本次值 {value if value is not None else '不可用'}，"
-        f"基线 {baseline if baseline is not None else '不可用'}，"
-        f"对分数贡献 {'+' if delta > 0 else ''}{delta:.3f}（{direction_label}）。{template['advice']}"
+        f"{KAMEI_LABELS[feature]}（{feature}）本次值 {value:.6g}，基线 {baseline:.6g}，"
+        f"贡献 {contribution}（{direction_label}）。{template['advice']}"
     )
     return {
         "source": "template",
@@ -321,7 +312,7 @@ def _defect_types(record, path):
 
 
 def build_commit_suggestions(record, explanation, method=None, path=None):
-    """Derive read-time template suggestions from one saved explanation."""
+    """只从已保存的固定分析解释生成模板建议。"""
     notes = [
         "模板建议来自已保存模型解释中贡献最大的 Kamei 字段，文字由固定模板生成，不是模型生成结论，不改变分数、模型或代码。",
         "缺陷类型来自 SZZ 修复证据，是规则派生的弱标签，不是人工确认。",
@@ -356,12 +347,14 @@ def build_commit_suggestions(record, explanation, method=None, path=None):
         result["explanation"]["reasonCode"] = explanation.get("reasonCode") or "EXPLANATION_UNSUPPORTED"
         result["explanation"]["reason"] = explanation.get("explanationReason") or "当前解释不可用，不能生成模板建议。"
         return result
-    suggestion, reason = _template_suggestion(explanation, record)
+    suggestion, reason = _template_suggestion(explanation)
     if suggestion is None:
-        result["explanation"]["reasonCode"] = "NO_KAMEI_CONTRIBUTION"
-        result["explanation"]["reason"] = (
-            "本次解释没有可用的 Kamei 字段贡献，未生成模板建议。" if reason else "未生成模板建议。"
-        )
+        if reason == "incomplete-contribution":
+            result["explanation"]["reasonCode"] = "INCOMPLETE_CONTRIBUTION"
+            result["explanation"]["reason"] = "主要贡献缺少数值、基线或方向不一致，无法生成模板建议。"
+        else:
+            result["explanation"]["reasonCode"] = "NO_KAMEI_CONTRIBUTION"
+            result["explanation"]["reason"] = "本次解释没有可用的 Kamei 字段贡献，未生成模板建议。"
         return result
     result["suggestions"] = [suggestion]
     return result

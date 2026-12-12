@@ -1,6 +1,6 @@
 # Java 规则与模板建议验证证据
 
-对应变更：`add-java-rules-and-review-suggestions`。本轮使用隔离工作树、一次性 SQLite 数据库、临时产物/数据集副本和独立端口；不读取或修改正式数据库、正式账号、正式服务或主工作树。预览服务器只响应夹具仓库，不访问 GitHub。
+对应变更 `add-java-rules-and-review-suggestions`。所有分析和检查都写入一次性 SQLite 库，模型使用独立副本。界面截图来自固定样例。另用 GitHub 上公开的真实 PR 验证文件读取、评分、解释和建议，结果分开记录。
 
 ## 环境与固定来源
 
@@ -10,7 +10,29 @@
 - Java 解析：`javalang==0.13.0`，通过本地忽略目录 `backend/.cache/deps` 提供给共享虚拟环境，不修改共享依赖。
 - PR 3 的模型分析与 SZZ 类型证据由夹具在隔离库中直接写入，数据版本标记为 `preview-java-szz`，仅用于本次验收。
 
-## 界面证据
+## 公开 Java PR 实测
+
+在隔离项目中打开 [apache/commons-cli #418](https://github.com/apache/commons-cli/pull/418)，固定 base `5c24f496c3cf625fead4d7cf961a05f76dadb4e9` 和 head `63484f7b8bb8501fac17aaded12f186c5b0e562f`。选用 Commons CLI 上训练的 CodeBERT 语义与专家特征逻辑回归模型，运行 PR 分析。对两个 Java 文件分别执行检查，再逐一打开提交、生成并回读 `semantic-block-v1` 解释。按选中文件请求建议。
+
+| 提交 | 相对 cli 目录的文件 | 模型分数 | 绝对贡献最大的 Kamei 字段 | 带符号贡献 |
+| --- | --- | ---: | --- | ---: |
+| 3602f82a2 | help/HelpFormatter.java | 0.007457 | la | −0.124907 |
+| e98489e58 | HelpFormatter.java | 0.003335 | la | −0.071930 |
+| 63484f7b8 | HelpFormatter.java | 0.004665 | la | −0.061587 |
+
+三个提交均已评分，模板来源均为 `template`。这里的分数未经概率校准。当前分析没有这些提交对应的 SZZ 类型证据，三个结果均为 `no-evidence`。
+
+两个文件均解析成功。仅 `src/main/java/org/apache/commons/cli/HelpFormatter.java` 命中三处，回读和即时结果一致。另一个同名文件位于 `cli/help/`，没有命中。
+
+```text
+712  java-io-without-try-with-resources
+968  java-io-without-try-with-resources
+979  java-empty-catch
+```
+
+规则检查的是目标版本整份文件，命中可能早于本次修改。第 712 行包装了外部传入的输出对象，第 968 行涉及内存里的字符流。是否应关闭资源取决于资源归属和生命周期，不能据此认定 PR 引入了泄漏。对照 [Commons CLI #462](https://github.com/apache/commons-cli/pull/462) 的两个 Java 文件都解析成功，均无命中。
+
+## 固定样例界面证据
 
 1. [01-java-rules.png](01-java-rules.png)：PR 只读详情中 Java 文件检查结果，显示 9 处规则命中、空 catch 证据、中文标题、理由和前后示例。文件列表显示 `ReviewHandler.java`、`CleanHandler.java`、`Broken.java`。
 2. [02-template-suggestion.png](02-template-suggestion.png)：提交解释旁的「基于模型解释的模板建议」，显示字段、本次值、基线、带符号贡献和方向。
@@ -52,7 +74,7 @@ python -m pytest tests/test_candidate.py tests/test_review_suggestions.py `
 59 passed in 60.98s (0:01:00)
 ```
 
-完整后端套件在本机共享虚拟环境运行 `pytest -q`：`1452 passed, 1 skipped, 3 failed`。其中 `test_openapi_operation_inventory` 因新增操作把硬编码的 138/134 更新为 139/135，复跑该文件为 `4 passed`；另外两项 `test_local_frozen_runs_still_verify_and_reproduce`、`test_author_cli_catalog_and_prepare_are_wired` 依赖本机缺失的冻结产物/作者素材，单独复跑仍报 `产物不可用：manifest.json` 和 `available=False`，属于既有环境缺口，不是本变更引入的行为变化。
+完整后端套件在本机共享虚拟环境运行 `pytest -q`：`1452 passed, 1 skipped, 3 failed`。其中 `test_openapi_operation_inventory` 因新增操作把硬编码的 138/134 更新为 139/135，复跑该文件为 `4 passed`；另外两项需要冻结产物和作者素材。补齐隔离副本并指定材料根目录后，含这两项的 83 项回归通过。另运行 `python -m pytest tests/test_pr_review.py tests/test_candidate.py tests/test_commit_analysis.py tests/test_review_suggestions.py tests/test_pr_request_model_access.py -q`，87 项通过。
 
 ## 集成案例
 
@@ -65,9 +87,11 @@ python -m pytest tests/test_candidate.py tests/test_review_suggestions.py `
 ```text
 npm run typecheck                  通过
 npm run lint                       exit 0（仅既有 warning）
-npm test                           Test Files 104 passed; Tests 807 passed
-npm run test:e2e:java-rules-suggestions
-                                  1 passed (45.2s)
+npm test                           Test Files 104 passed; Tests 809 passed
+npx vitest run src/features/reviews src/features/projects/reviewSuggestions.test.tsx
+                                  统一两个解释入口后，16 个文件、67 项通过
+npx playwright test --config playwright.regression-pr.config.ts --project=java-rules-suggestions --project=guided-evidence --project=line-ranking
+                                  3 passed (1.1m)
 ```
 
 本机 e2e 复用共享虚拟环境并为 Java 解析器补充本地忽略目录：
@@ -79,12 +103,12 @@ cd frontend
 npm run test:e2e:java-rules-suggestions
 ```
 
-E2E 覆盖：Java 规则命中与建议、`Broken.java` 的“Java 源码解析失败”、`CleanHandler.java` 的“无规则命中”、PR 只读详情的模板建议与缺陷类型、工作单的解释入口，以及 390px 视口无横向溢出。
+E2E 覆盖：Java 规则命中与建议、`Broken.java` 的“Java 源码解析失败”、`CleanHandler.java` 的“无规则命中”、PR 只读详情的模板建议与缺陷类型、工作单的解释入口、规则示例、加入问题草稿后重复点击与刷新回读，以及 390px 视口无横向溢出。
 
 ## 兼容与边界
 
 - 无数据库迁移。旧 `python-ast-v1` 结果按原版本读取并标 legacy；Python 规则版本保持 `python-ast-v2`，Java 使用 `java-rules-v1`，候选不跨版本混列。
 - 模板建议在读取时生成，不写数据库、不修改已保存解释、不改变分数或模型；旧解释缺少新字段时返回“无建议”原因，不回写 payload。
-- `javalang` 只解析 Java 8 语法；记录、文本块、`var` 等文件标记为无法解析，不静默跳过。
+- `javalang` 只解析 Java 8 语法；遇到不支持的记录类、文本块等语法时显示解析失败。部分新语法（如 `var`）可能被当作普通类型名解析，类型推断有限。
 - 模板建议是固定模板文字，不是外部大模型生成；`llm` 来源保留未实现。
 - 缺陷类型来自 SZZ 规则派生的弱标签，不是人工确认；没有证据、只有其他文件证据或旧数据没有类型时分别显示真实状态。

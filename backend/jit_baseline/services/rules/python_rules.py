@@ -1,9 +1,4 @@
-"""Python static rule detection for fixed source content.
-
-The analyzer produces rule hits only; user-facing advice lives in
-``services.rules.suggestions`` so rule detection and suggestion generation
-stay independently versioned.
-"""
+"""只分析固定的 Python 源码，建议模板独立维护。"""
 import ast
 
 ANALYZER_VERSION = "python-ast-v2"
@@ -56,7 +51,7 @@ def _new_rule(node):
 
 
 def analyze(path, side, content):
-    """Analyze one Python file; return candidates and an explicit error reason."""
+    """检查一个 Python 文件，返回规则命中与未覆盖原因。"""
     try:
         tree = ast.parse(content)
     except (SyntaxError, ValueError):

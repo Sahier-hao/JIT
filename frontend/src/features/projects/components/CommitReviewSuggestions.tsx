@@ -5,18 +5,8 @@ import {
   requestReviewSuggestions,
   type DefectTypeSummary,
   type ReviewSuggestions,
-  type ReviewSuggestion,
   type SuggestionContext,
 } from '@/features/projects/reviewSuggestions'
-
-function number(value: number | null) {
-  if (value == null) return '不可用'
-  return Number.isInteger(value) ? String(value) : value.toFixed(3)
-}
-
-function directionLabel(direction: ReviewSuggestion['direction']) {
-  return direction === 'increases' ? '推高分数' : '拉低分数'
-}
 
 function DefectTypes({ summary }: { summary: DefectTypeSummary }) {
   const heading = summary.scope === 'file' ? '该文件历史修复类型' : '该提交历史修复类型'
@@ -74,9 +64,7 @@ export function CommitReviewSuggestions({ context, method, path, status, onRetry
   return <section className="grid gap-2.5 rounded-md border border-border-soft p-3" aria-label="基于模型解释的模板建议">
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <h3 className="text-sm font-semibold text-foreground">基于模型解释的模板建议</h3>
-      <span className="rounded-sm bg-sunken px-2 py-0.5 text-[10px] text-foreground-3" title={result?.templateVersion}>
-        模板
-      </span>
+      {result ? <span className="break-all text-xs text-foreground-3">{result.templateVersion}</span> : null}
     </div>
     {loading && !error ? <p className="text-xs text-foreground-3" role="status">正在读取模板建议…</p> : null}
     {error ? <FailureNotice error={error} onRetry={() => { setAttempt(value => value + 1); onRetry?.() }}/> : null}
@@ -85,15 +73,12 @@ export function CommitReviewSuggestions({ context, method, path, status, onRetry
         className="grid gap-1.5 rounded-sm bg-sunken p-2.5 text-xs leading-relaxed">
         <h4 className="text-sm font-semibold text-foreground">{item.title}</h4>
         <p className="text-foreground-2">{item.rationale}</p>
-        <p className="text-foreground-3">
-          {item.featureLabel}（{item.feature}）本次值 {number(item.value)} · 基线 {number(item.baseline)} · 贡献
-          {item.delta > 0 ? '+' : ''}{item.delta.toFixed(3)}（{directionLabel(item.direction)}）
-        </p>
       </article>) : <p className="text-xs text-foreground-3" role="status">
         {result.explanation.reason ?? '本次没有可用的模板建议。'}
       </p>}
       <DefectTypes summary={result.defectTypes}/>
-      <p className="text-xs text-foreground-4">不改变分数、模型或代码。</p>
+      {result.defectTypes.status === 'available'
+        ? <p className="text-xs text-foreground-3">类型由 SZZ 修复证据推断，未经人工确认。</p> : null}
     </> : null}
   </section>
 }

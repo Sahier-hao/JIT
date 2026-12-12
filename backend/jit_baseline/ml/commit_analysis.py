@@ -534,7 +534,7 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
                      "commitsWithoutChanges": len(ids) - len(commits),
                      "unparsedHistory": unparsed,
                      "candidateFiles": len(paths), "candidates": participants["analyzed"],
-                     "candidatesSkipped": participants["skipped"]},
+                     "candidatesSkipped": participants["skipped"], "ruleSets": participants["ruleSets"]},
         "commits": sorted(commits, key=lambda item: (-item["risk"], item["commitId"])),
         "candidates": participants["candidates"],
         "limitations": [

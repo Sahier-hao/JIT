@@ -86,7 +86,6 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
   const scoredCommitCount = source.commits.filter(commit => commitRisks[commit.sha]?.risk != null).length
   const explanationRepository = analysis.primary?.sync.repositoryId ?? repositoryId ?? null
   const explanationRisk = selectedCommit ? commitRisks[selectedCommit]?.risk : undefined
-  const hasSemanticExplanation = analysis.primary?.sync.featureSchemaVersion === 'codebert-semantic-pr-v1'
   const selectedEvidence = selectedCommit ? commitRisks[selectedCommit]?.labelEvidence ?? [] : []
   function openCommit(sha: string) {
     setSelectedCommit(sha)
@@ -150,7 +149,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
         {selectedCommit ? <><code className="font-mono text-xs text-foreground-3">{selectedCommit.slice(0, 12)}</code>{commitRisks[selectedCommit]?.files.length
           ? <Button size="sm" variant="ghost" title="退出这次提交的范围，看整个 PR" onClick={() => setSelectedCommit('')} type="button">全部 {source.files.length} 个文件</Button>
           : <span className="text-xs text-foreground-3" title="这条提交没有文件映射，文件栏展示整个 PR">全部 {source.files.length} 个文件</span>}</> : <span className="text-xs text-foreground-3">全部 {source.files.length} 个文件</span>}
-        {selectedCommit && explanationRisk != null && explanationRepository && (!analysis.primary?.hasModelEvidence || hasSemanticExplanation) ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
+        {selectedCommit && explanationRisk != null && explanationRepository && analysis.canExplainCommit ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
       </div>
       {selectedEvidence.length ? <details className="rounded-sm border border-border-soft bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs text-foreground-2 [&::-webkit-details-marker]:hidden">
@@ -162,7 +161,7 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
             snapshotCommits={source.commits.map(commit => commit.sha)}/>
         </div>
       </details> : null}
-      <Dialog open={explanationOpen && Boolean(selectedCommit && explanationRepository && explanationRisk != null && analysis.primary)} onOpenChange={setExplanationOpen}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${560}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{"模型解释"}</DialogTitle></DialogHeader>{selectedCommit && explanationRepository && explanationRisk != null && analysis.primary ? <RepositoryExplanation heading={false} suggestionPath={path} context={{
+      <Dialog open={explanationOpen && analysis.canExplainCommit && Boolean(selectedCommit && explanationRepository && explanationRisk != null && analysis.primary)} onOpenChange={setExplanationOpen}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${560}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{"模型解释"}</DialogTitle></DialogHeader>{selectedCommit && explanationRepository && explanationRisk != null && analysis.primary ? <RepositoryExplanation heading={false} suggestionPath={path && selectedFiles?.includes(path) ? path : null} context={{
           repositoryId: explanationRepository,
           viewSyncId: analysis.primary.sync.syncId,
           commitId: selectedCommit,

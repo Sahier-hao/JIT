@@ -8,6 +8,8 @@ const context: SuggestionContext = {
   repositoryId: '11111111-1111-4111-8111-111111111111',
   viewSyncId: '22222222-2222-4222-8222-222222222222',
   commitId: 'a'.repeat(40),
+  path: 'src/main/java/demo/ReviewHandler.java',
+  method: 'occlusion-mean-v1',
 }
 
 function body(overrides: Record<string, unknown> = {}) {
@@ -58,16 +60,28 @@ it('rejects suggestions from another commit or version', () => {
   expect(() => parseSuggestions(body({ repositoryId: 'other' }), context)).toThrow()
 })
 
+it('rejects a mismatched file, explanation method, source, version or contribution', () => {
+  const original = body()
+  expect(() => parseSuggestions(original, { ...context, path: 'another.java' })).toThrow()
+  expect(() => parseSuggestions(original, { ...context, method: 'linear-logodds-v1' })).toThrow()
+  expect(() => parseSuggestions(body({ defectTypes: { ...original.defectTypes, path: 'other.java' } }), context)).toThrow()
+  for (const change of [{ source: 'llm' }, { templateVersion: 'other' }, { direction: 'decreases' },
+    { baseline: null }, { explanationMethod: 'tree-shap-v1' }]) {
+    const result = body({ suggestions: [{ ...original.suggestions[0], ...change }] })
+    expect(() => parseSuggestions(result, context)).toThrow()
+  }
+})
+
 it('renders the fixed template suggestion, values and defect types', async () => {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify(body()), { status: 200 }))
   render(<CommitReviewSuggestions context={context} method="occlusion-mean-v1"
     path="src/main/java/demo/ReviewHandler.java" status="supported"/>)
   await waitFor(() => expect(screen.getByText('基于模型解释的模板建议')).toBeInTheDocument())
   expect(screen.getByText('拆分提交或分文件审查')).toBeInTheDocument()
-  expect(screen.getAllByText(/新增行数（la）本次值 120/)).toHaveLength(2)
-  expect(screen.getByText(/本次值 120 · 基线 20 · 贡献\s*\+0\.310（推高分数）/)).toBeInTheDocument()
+  expect(screen.getByText(/新增行数（la）本次值 120，基线 20，对分数贡献 \+0\.310（推高分数）/)).toBeInTheDocument()
+  expect(screen.getByText('commit-template-v1')).toBeInTheDocument()
   expect(screen.getByText(/性能 × 2 · 高/)).toBeInTheDocument()
-  expect(screen.getByText('不改变分数、模型或代码。')).toBeInTheDocument()
+  expect(screen.getByText('类型由 SZZ 修复证据推断，未经人工确认。')).toBeInTheDocument()
 })
 
 it('shows the real missing-evidence state instead of inventing types', async () => {

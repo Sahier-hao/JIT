@@ -38,6 +38,7 @@ export interface SnapshotAnalysis {
 export interface SnapshotAnalyses {
   analyses: SnapshotAnalysis[]
   primary: SnapshotAnalysis | null
+  canExplainCommit: boolean
   topRisk: number | null
   coverage: string | null
   running: boolean
@@ -120,6 +121,8 @@ export function useSnapshotAnalyses(snapshotId: string, fallbackTotalCommits = 0
   return {
     analyses,
     primary,
+    // 行级研究模型走证据面板，CodeBERT 还支持提交级语义块解释。
+    canExplainCommit: Boolean(primary && (!primary.hasModelEvidence || primary.sync.featureSchemaVersion === 'codebert-semantic-pr-v1')),
     topRisk,
     coverage,
     running: isRunning(analyses),

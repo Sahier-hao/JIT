@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { adoptVersion, backupText, candidateQuestion, createWork, exportReview, hasLegacyWorks, legacyImportReceipt, legacyWorksHash, markLegacyImported, mergeBackup, parseBackup, parseBackupInfo, readLegacyWorks, readWorks, saveWork, setFileState, parsePatchLines } from '@/features/reviews/prReview'
 import { snapshot } from '@/features/reviews/prReview.fixture'
+import { getPRCandidates } from '@/features/reviews/prReviewClient'
 const ACCOUNT = 'alice'
 
 
@@ -118,4 +119,22 @@ it('exports a versioned backup with an account hint and still reads v1 backups',
   const legacy = parseBackupInfo(JSON.stringify({ format: 'jit-pr-review-v1', work }))
   expect(legacy.accountHint).toBeNull()
   expect(legacy.work.key).toBe(work.key)
+})
+
+
+it('keeps unsupported files separate from Java in a saved mixed-language snapshot', async () => {
+  const java = { analyzerVersion: 'java-rules-v1', ruleVersion: '1', status: 'current', language: 'java' }
+  for (const ruleVersion of ['', null]) {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({
+      snapshotId: 'snapshot', candidates: [], ruleSets: [java],
+      coverage: { files: [
+        { ...java, path: 'Main.java', side: 'head', reason: null },
+        { analyzerVersion: 'rule-coverage-v1', ruleVersion, language: null, path: 'notes.txt',
+          side: 'head', reason: 'unsupported-language' },
+      ] },
+    })))
+    const result = await getPRCandidates('snapshot')
+    expect(result.coverage?.files[0]).toMatchObject(java)
+    expect(result.coverage?.files[1]).toMatchObject({ language: null, ruleVersion: undefined, reason: 'unsupported-language' })
+  }
 })

@@ -47,7 +47,7 @@ export function usePRCandidateChecks(snapshotId: string) {
       void client.invalidateQueries({ queryKey: key, exact: true })
     },
   })
-  // The mutation observer can still report the previous file after a snapshot switch.
+  // 切换快照后，上次检查仍可能返回旧文件的状态。
   const currentCheck = check.variables?.key[3] === snapshotId && check.variables.key[2] === account.generation
     ? check.variables.path : undefined
 
@@ -60,12 +60,12 @@ export function usePRCandidateChecks(snapshotId: string) {
       : reason ? '未覆盖'
       : lines ? `${lines} 处可疑`
       : coverage ? '无规则命中' : ''
-    const ruleSet: PRRuleSet | null = coverage?.analyzerVersion ? {
+    const ruleSet: PRRuleSet | null = coverage?.analyzerVersion && coverage.ruleVersion ? {
       analyzerVersion: coverage.analyzerVersion,
-      ruleVersion: coverage.ruleVersion ?? '',
+      ruleVersion: coverage.ruleVersion,
       status: coverage.status ?? 'current',
       language: coverage.language ?? null,
-    } : saved.data?.ruleSets[0] ?? null
+    } : null
     return {
       candidates, label,
       reason: reasonLabel(reason, coverage?.language),

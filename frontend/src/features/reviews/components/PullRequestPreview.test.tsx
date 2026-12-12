@@ -91,6 +91,19 @@ it('searches commits and explains one commit without leaving the read-only detai
   expect(screen.getByText('appOrder')).toBeVisible()
 })
 
+it('行级证据模型不展示不可用的提交解释入口', async () => {
+  const runs = analyses()
+  const fixed = { ...runs.analyses[0], hasModelEvidence: true }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input).endsWith('/repository-models')) return response({ models: modelChoices })
+    return response({ ...runs, analyses: [fixed] })
+  })
+  render(<PullRequestPreview source={source} repositoryId={PROJECT} navigate={vi.fn()} onStart={vi.fn()}/>)
+  await screen.findByText(/最高 0\.800/)
+  await userEvent.setup().click(screen.getByText('handle expiry'))
+  expect(screen.queryByRole('button', { name: '查看模型解释' })).not.toBeInTheDocument()
+})
+
 it('opens the fixed semantic explanation when the analysis also has model evidence', async () => {
   const runs = analyses()
   const fixed = { ...runs.analyses[0], hasModelEvidence: true,

@@ -132,6 +132,22 @@ function parseSuggestions(raw: unknown, context: SuggestionContext): ReviewSugge
   const explanation = record(body.explanation)
   const status = text(explanation.status)
   if (!['supported', 'not-generated', 'not-supported'].includes(status)) contractFailed('建议解释状态无法识别')
+  const path = context.path || null
+  const defectTypes = parseDefectTypes(body.defectTypes)
+  if (body.path !== path || defectTypes.path !== path || defectTypes.scope !== (path ? 'file' : 'commit')) {
+    contractFailed('建议证据与当前文件不一致')
+  }
+  const method = textOrNull(explanation.method)
+  if (context.method && method !== context.method) contractFailed('建议与当前解释方法不一致')
+  const suggestions = recordList(body.suggestions).map(parseSuggestion)
+  for (const item of suggestions) {
+    if (status !== 'supported' || !method || item.explanationMethod !== method
+      || item.source !== 'template' || item.templateVersion !== body.templateVersion
+      || item.value == null || item.baseline == null || !item.delta
+      || (item.delta > 0) !== (item.direction === 'increases')) {
+      contractFailed('模板建议与解释证据不一致')
+    }
+  }
   const sources = record(body.suggestionSources)
   const suggestionSources = Object.fromEntries((['rule', 'template', 'llm'] as const).map(key => {
     const value = record(sources[key])
@@ -144,7 +160,7 @@ function parseSuggestions(raw: unknown, context: SuggestionContext): ReviewSugge
     path: textOrNull(body.path),
     explanation: {
       status: status as SuggestionStatus,
-      method: textOrNull(explanation.method),
+      method,
       unit: textOrNull(explanation.unit),
       generatedAt: textOrNull(explanation.generatedAt),
       reasonCode: textOrNull(explanation.reasonCode),
@@ -152,8 +168,8 @@ function parseSuggestions(raw: unknown, context: SuggestionContext): ReviewSugge
     },
     templateVersion: text(body.templateVersion),
     suggestionSources,
-    suggestions: recordList(body.suggestions).map(parseSuggestion),
-    defectTypes: parseDefectTypes(body.defectTypes),
+    suggestions,
+    defectTypes,
     limitations: Array.isArray(body.limitations) ? body.limitations.map(value => text(value)) : [],
   }
 }

@@ -1513,9 +1513,10 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     @app.get('/api/v1/repositories/{repository_id}/commits/{commit_id}/review-suggestions')
     def repository_review_suggestions(repository_id: str, commit_id: str, request: Request,
-                                      viewSyncId: str, method: str | None = None,
+                                      response: Response, viewSyncId: str, method: str | None = None,
                                       path: str | None = None):
         authorize_sync_result(viewSyncId, request)
+        response.headers['Cache-Control'] = 'no-store'
         return explanation_service.suggestions(
             repository_id, commit_id, viewSyncId, method, path,
         )

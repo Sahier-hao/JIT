@@ -6,6 +6,7 @@ import pytest
 
 from jit_baseline.api_errors import RequestError
 from jit_baseline.catalog_storage import CatalogStorage, utc_now
+from jit_baseline.errors import BaselineError
 from jit_baseline.services import review_suggestions as suggestions
 from jit_baseline.services.repository_explanation import RepositoryExplanationService
 
@@ -227,3 +228,69 @@ def test_service_returns_not_generated_when_method_has_no_saved_payload(tmp_path
     result = service.suggestions('repo-1', 'c' * 40, 'sync-1', 'linear-logodds-v1')
     assert result['explanation']['status'] == 'not-generated'
     assert result['suggestions'] == []
+
+
+@pytest.mark.parametrize('field,invalid', [
+    ('baseline', None), ('value', True), ('value', float('inf')), ('direction', 'decreases')
+])
+def test_incomplete_largest_contribution_does_not_fall_back_to_smaller_one(field, invalid):
+    payload = explanation_payload()
+    payload['explanation'][1][field] = invalid
+    result = suggestions.build_commit_suggestions(record(), payload)
+    assert not result['suggestions']
+    assert result['explanation']['reasonCode'] == 'INCOMPLETE_CONTRIBUTION'
+
+
+def test_small_contribution_and_baseline_preserve_nonzero_evidence():
+    payload = explanation_payload(explanation=[
+        {'feature': 'exp', 'delta': -0.000012, 'value': 0, 'baseline': 0.000143,
+         'direction': 'decreases'},
+    ])
+    advice = suggestions.build_commit_suggestions(record(), payload)['suggestions'][0]
+    assert advice['baseline'] == 0.000143
+    assert '贡献 -1.2e-05' in advice['rationale']
+
+
+@pytest.mark.parametrize('requested', [None, 'occlusion-mean-v1'])
+def test_conflicting_saved_method_is_rejected(tmp_path, requested):
+    storage = storage_with_explanation(tmp_path, explanation_payload())
+    with storage.connection(write=True) as db:
+        db.execute('UPDATE repository_explanation SET payload_json=?',
+                   (json.dumps(explanation_payload(explanationMethod='linear-logodds-v1')),))
+    service = RepositoryExplanationService(FakeSync(storage), None)
+    with pytest.raises(RequestError) as error:
+        service.suggestions('repo-1', 'c' * 40, 'sync-1', requested)
+    assert error.value.code == 'STORAGE_UNAVAILABLE'
+
+
+def test_renamed_file_uses_only_bound_snapshot_and_original_evidence(tmp_path):
+    storage = storage_with_explanation(tmp_path, explanation_payload())
+    original = 'src/Old.java'
+    renamed = 'src/Current.java'
+    snapshot = {'files': [{'status': 'renamed', 'path': renamed, 'previousPath': original}]}
+    with storage.connection(write=True) as db:
+        now = utc_now()
+        db.execute("INSERT INTO repository(id,url,display_name,default_branch,commit_count,high_count,"
+                   "medium_count,low_count,unknown_count,created_at,updated_at) "
+                   "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                   ('repo-1', 'https://github.com/example/repo', 'repo', 'main', 0, 0, 0, 0, 0, now, now))
+        db.execute("INSERT INTO pr_snapshot(id,repository_id,owner,name,number,base_sha,head_sha,"
+                   "payload_json,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                   ('snap-1', 'repo-1', 'example', 'repo', 7, 'a' * 40, 'b' * 40, json.dumps(snapshot), now))
+        db.execute("UPDATE repository_sync SET source_kind='pr',source_snapshot_id='snap-1',head_commit=?",
+                   ('b' * 40,))
+        db.execute('INSERT INTO pr_analysis(snapshot_id,sync_id,created_at) VALUES (?,?,?)',
+                   ('snap-1', 'sync-1', now))
+    data = record(filePaths=[original], labelEvidence=[
+        {'path': original, 'defectTypePrimary': 'performance', 'defectTypeConfidence': 'low'},
+        {'path': 'unrelated.java', 'defectTypePrimary': 'network', 'defectTypeConfidence': 'medium'},
+    ])
+    service = RepositoryExplanationService(FakeSync(storage, item=data), None)
+    result = service.suggestions('repo-1', 'c' * 40, 'sync-1', path=renamed)
+    assert result['path'] == result['defectTypes']['path'] == renamed
+    assert [item['type'] for item in result['defectTypes']['types']] == ['performance']
+    with storage.connection(write=True) as db:
+        db.execute('UPDATE repository_sync SET head_commit=?', ('f' * 40,))
+    with pytest.raises(BaselineError) as error:
+        service.suggestions('repo-1', 'c' * 40, 'sync-1', path=renamed)
+    assert error.value.code == 'INPUT_INVALID'
