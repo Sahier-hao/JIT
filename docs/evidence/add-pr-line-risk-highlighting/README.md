@@ -89,7 +89,7 @@ JIT_PYTHON=<backend-python> JIT_PREVIEW_BASELINE=<baseline-artifact> \
   npx playwright test --config playwright.regression-pr.config.ts --project=line-ranking
 ```
 
-实际结果：`1 passed`。用例验证：默认开启开关、图例含前 10%/10–30%/其余、点击 Diff 档位打开面板并聚焦同一行、面板“定位”跳回 Diff、关闭开关后档位标记消失、切到另一个文件后不再显示前 10%（PR 总分母）、390px 无横向滚动。测试服务为隔离预览数据库，用例数据明确是夹具，不冒充真实模型结果。
+实际结果：`1 passed`。用例验证：默认开启开关、图例含前 10%/10–30%/其余、点击 Diff 档位打开面板并聚焦同一行、面板“定位”跳回 Diff、关闭开关后档位标记消失、切到另一个文件后不再显示前 10%（PR 总分母）、390px 无横向滚动。测试服务为隔离预览数据库，用例数据明确是夹具，不冒充真实模型结果。既有 `guided-evidence` 旅程同时回归通过（`1 passed`）。
 
 ### VS Code 扩展
 
