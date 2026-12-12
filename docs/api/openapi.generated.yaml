@@ -1279,6 +1279,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/models/{model_id}/calibrations:
+    post:
+      summary: Calibrate Model
+      operationId: calibrate_model_api_v1_models__model_id__calibrations_post
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/repository-models:
     get:
       summary: Repository Models
@@ -4171,6 +4194,29 @@ paths:
           content:
             application/json:
               schema: {}
+  /api/v1/user/models/{model_id}/calibrations:
+    post:
+      summary: User Calibrate Model
+      operationId: user_calibrate_model_api_v1_user_models__model_id__calibrations_post
+      parameters:
+      - name: model_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Model Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/user/prediction-models:
     get:
       summary: User Prediction Models

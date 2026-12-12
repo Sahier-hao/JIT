@@ -20,7 +20,8 @@ export function modelUnavailableReason(model: ModelChoice): string {
 function optionLabel(model: ModelChoice, duplicate: boolean): string {
   const name = duplicate ? `${model.name} · ${model.modelId.slice(0, 8)}` : model.name
   const coverage = modelLanguageCoverage(model.modelInterface?.languages)
-  return `${name}${coverage ? ` · ${coverage}` : ''}${model.isDefault ? ' · 默认' : ''}`
+  const calibration = model.calibration ? ' · 校准后概率' : ''
+  return `${name}${calibration}${coverage ? ` · ${coverage}` : ''}${model.isDefault ? ' · 默认' : ''}`
 }
 
 /** 管理员预装的论文方法试用包与用户自训研究模型；与普通共享模型分开。 */

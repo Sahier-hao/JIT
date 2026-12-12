@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-11T17:39:26.059617+00:00",
+  "generatedAt": "2026-12-12T03:17:56.465368+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "bcb75f04c14cf7fee0b543e443092dd8f9ebd769f03d47a22342433c986717bb",
+  "sourceSha256": "bfbeaf40a2b50580092975fe3d3f094a948c20bce9f6945c6402333718f61384",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 135,
-  "businessOperationCount": 131,
+  "operationCount": 137,
+  "businessOperationCount": 133,
   "adminAuthOperationCount": 4,
-  "caseCount": 810,
+  "caseCount": 822,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -10445,6 +10445,318 @@
             "available",
             "modelId",
             "runId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateModel-normal",
+      "operationId": "calibrateModel",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateModel-missing_required",
+      "operationId": "calibrateModel",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateModel-invalid_input",
+      "operationId": "calibrateModel",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateModel-boundary",
+      "operationId": "calibrateModel",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateModel-business_assertion",
+      "operationId": "calibrateModel",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateModel-concurrency_failure",
+      "operationId": "calibrateModel",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": true,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
           ]
         },
         {
@@ -36220,6 +36532,314 @@
             "stats",
             "version",
             "windows"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateUserModel-normal",
+      "operationId": "calibrateUserModel",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateUserModel-missing_required",
+      "operationId": "calibrateUserModel",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateUserModel-invalid_input",
+      "operationId": "calibrateUserModel",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateUserModel-boundary",
+      "operationId": "calibrateUserModel",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateUserModel-business_assertion",
+      "operationId": "calibrateUserModel",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "state_transition",
+          "mustBePersisted": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "calibrateUserModel-concurrency_failure",
+      "operationId": "calibrateUserModel",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "modelId": "{{fixture:modelId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200,
+          201
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200,
+            201
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "calibration",
+            "created",
+            "model"
           ]
         },
         {

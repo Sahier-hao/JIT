@@ -120,12 +120,15 @@ def _model(service, item: dict[str, Any]) -> dict[str, Any]:
     model_id = item.get("modelId")
     name = None
     limitations: list[str] = []
+    calibration = None
     if model_id:
         try:
-            description = service.catalog.describe(model_id)
-            name = description.get("name")
-            limitations = [value for value in description.get("limitations") or []
+            registered = service.catalog.identity(model_id)
+            name = registered.get("name")
+            limitations = [value for value in registered.get("limitations") or []
                            if isinstance(value, str)]
+            from .model_calibration import calibration_identity
+            calibration = calibration_identity(registered)
         except Exception:
             pass
     return {
@@ -135,6 +138,8 @@ def _model(service, item: dict[str, Any]) -> dict[str, Any]:
         "algorithm": item.get("algorithm"),
         "algorithmName": item.get("algorithmName"),
         "featureSchemaVersion": item.get("featureSchemaVersion"),
+        "calibration": calibration,
+        "probabilityLabel": "校准后概率" if calibration else "模型分数（未校准）",
         "limitations": limitations,
     }
 

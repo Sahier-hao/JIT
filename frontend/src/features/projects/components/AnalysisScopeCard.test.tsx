@@ -9,6 +9,7 @@ const scope: AnalysisScope = {
   model: {
     id: 'b9b24d11-933d-497f-8a7b-ac976f0150df', name: 'claude-scholar · 逻辑回归 · L2',
     algorithmName: '逻辑回归 · L2', featureSchemaVersion: 'kamei14-git-v2',
+    calibration: null, probabilityLabel: '模型分数（未校准）',
   },
   dataset: {
     version: 'kamei14-git-v2-claude-scholar-2026-01-25_2026-10-19',
@@ -115,4 +116,23 @@ it('parses the analysis scope without dropping the split', () => {
   expect(detail.viewContext?.scope?.dataset?.quality.includedRows).toBe(8)
   expect(detail.viewContext?.scope?.split?.holdout.count).toBe(2)
   expect(detail.viewContext?.scope?.distributions.holdout.high).toBe(1)
+})
+
+it('marks calibrated models and explains the review thresholds', () => {
+  render(<AnalysisScopeCard scope={{
+    ...scope,
+    model: {
+      ...scope.model,
+      calibration: {
+        calibrated: true, method: 'isotonic', methodLabel: 'isotonic 保序回归',
+        calibratorSha256: 'e'.repeat(64), parentModelId: 'parent-1', parentName: '逻辑回归',
+        parentRunId: 'run-1',
+      },
+      probabilityLabel: '校准后概率',
+    },
+  }} onOpenDataset={vi.fn()}/>)
+  expect(screen.getByText('校准后概率')).toBeVisible()
+  expect(screen.getByText(/校准 isotonic 保序回归/)).toBeVisible()
+  expect(screen.getByText(/分档使用校准后概率/)).toBeVisible()
+  expect(screen.getByText(/审查优先档/)).toBeVisible()
 })

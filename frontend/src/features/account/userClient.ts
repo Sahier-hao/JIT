@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { apiRequest } from '@/lib/apiClient'
 import { record, recordList, text, textOrNull, finiteNumber, textList } from '@/lib/apiContract'
 import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
+import { parseCalibrationIdentity, type CalibrationIdentity } from '@/features/models/calibration'
 import {
   experimentMethodResult, trainingExperiment, trainingTask,
   type Row, type TrainingExperiment, type TrainingExperimentComparison,
@@ -63,6 +64,17 @@ export interface UserDataset {
     builtAt: string | null
   }
 }
+export interface CalibrationEligibility {
+  available: boolean
+  code: string | null
+  reason: string | null
+  calibrated: boolean
+  parentModelId: string | null
+  method: string | null
+  validation: { records: number | null; positives: number | null; negatives: number | null } | null
+  test: { records: number | null; positives: number | null; negatives: number | null } | null
+}
+
 export interface UserModel {
   modelId: string
   name: string
@@ -81,6 +93,8 @@ export interface UserModel {
   datasetVersion: string | null
   mine: boolean
   shared: boolean
+  calibration: CalibrationIdentity | null
+  calibrationEligibility: CalibrationEligibility | null
 }
 
 export interface UserSplitPreview {
@@ -168,6 +182,34 @@ export async function userDatasets(scope: 'mine' | 'usable' = 'usable', signal?:
   }
 }
 
+function countOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
+}
+
+function parseCalibrationEligibility(raw: unknown): CalibrationEligibility | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const value = record(raw)
+  const part = (item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null
+    const entry = record(item)
+    return {
+      records: countOrNull(entry.records),
+      positives: countOrNull(entry.positives),
+      negatives: countOrNull(entry.negatives),
+    }
+  }
+  return {
+    available: value.available === true,
+    code: textOrNull(value.code),
+    reason: textOrNull(value.reason),
+    calibrated: value.calibrated === true,
+    parentModelId: textOrNull(value.parentModelId),
+    method: textOrNull(value.method),
+    validation: part(value.validation),
+    test: part(value.test),
+  }
+}
+
 export async function userModels(signal?: AbortSignal): Promise<UserModel[]> {
   const body = record(await apiRequest({ path: '/api/v1/user/models', method: 'GET', signal }))
   return recordList(body.models).map(raw => {
@@ -185,8 +227,19 @@ export async function userModels(signal?: AbortSignal): Promise<UserModel[]> {
       mine: value.mine === true, shared: value.shared === true,
       usage: parseModelUsage(value.usage),
       modelInterface: parseModelInterface(value.interface),
+      calibration: parseCalibrationIdentity(value.calibration),
+      calibrationEligibility: parseCalibrationEligibility(value.calibrationEligibility),
     }
   })
+}
+
+export async function calibrateUserModel(modelId: string): Promise<{ modelId: string; created: boolean }> {
+  const body = record(await apiRequest({
+    path: `/api/v1/user/models/${encodeURIComponent(modelId)}/calibrations`,
+    method: 'POST',
+  }))
+  const model = record(body.model)
+  return { modelId: text(model.modelId), created: body.created === true }
 }
 
 export async function deleteUserDataset(version: string) {

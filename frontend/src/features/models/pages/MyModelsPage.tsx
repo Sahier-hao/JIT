@@ -1,12 +1,14 @@
 import { WorkspacePageHeader } from '@/components/layout/WorkspacePageHeader'
 import { CopyIdentifier } from '@/components/shared/CopyIdentifier'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { ApiError } from '@/lib/apiContract'
-import { userModels, useUserRevision, type UserModel } from '@/features/account/userClient'
+import { calibrateUserModel, userModels, useUserRevision, type UserModel } from '@/features/account/userClient'
+import { calibrationMethodLabel } from '@/features/models/calibration'
 import { EmptyState, FailureNotice, LoadingNotice } from '@/components/shared/Feedback'
 import { CardListSkeleton } from '@/components/shared/Skeletons'
 import { ModelCardDialog } from '@/features/models/components/ModelCardDialog'
@@ -69,6 +71,7 @@ function ModelListRow({ model, selected, onSelect }: {
       <span aria-hidden="true">·</span>
       <span className="truncate font-mono text-[10px]">{model.featureSchemaVersion}</span>
       {isResearchModel(model) ? <Badge tone="bg-accent-soft text-accent">{model.lifecycleLabel || modelLifecycleLabel(model.lifecycleState)}</Badge> : null}
+      {model.calibration ? <Badge tone="bg-teal-soft text-teal-deep">校准后概率</Badge> : null}
       {!model.mine && !isResearchModel(model) ? <Badge tone="bg-accent-soft text-accent">管理员开放</Badge> : null}
       {model.mine && model.shared ? <Badge>已开放</Badge> : null}
     </span>
@@ -104,13 +107,16 @@ function EvaluationBlock({ modelId }: { modelId: string }) {
   </div>
 }
 
-function ModelDetail({ model, openCard, navigate }: {
+function ModelDetail({ model, openCard, navigate, onCalibrate }: {
   model: UserModel
   openCard: () => void
   navigate: (route: Route) => void
+  onCalibrate: () => void
 }) {
   const compatibility = repositoryModelStatus(model)
   const research = isResearchModel(model)
+  const calibration = model.calibration
+  const eligibility = model.calibrationEligibility
   const canRetrain = model.mine && model.usage?.trainable !== false
     && ['kamei14-git-v1', 'kamei14-2013-v1'].includes(model.featureSchemaVersion)
   return <article className="grid min-w-0 content-start gap-4 rounded-xl border border-border-soft bg-card p-4 shadow-sm sm:p-5" aria-label="模型详情">
@@ -122,6 +128,9 @@ function ModelDetail({ model, openCard, navigate }: {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={openCard} type="button">查看完整详情</Button>
+          {model.mine && !calibration ? <Button size="sm" variant="outline" onClick={onCalibrate} type="button"
+            disabled={!eligibility?.available}
+            title={eligibility?.reason ?? '生成校准派生模型'}>概率校准</Button> : null}
           {research && model.enabled && model.state === 'ready' ? <>
             {model.repositoryPredictionSupported ? <Button size="sm" onClick={() => navigate({ name: 'repositories' })} type="button">去项目分析</Button> : null}
             {model.prPredictionSupported ? <Button size="sm" variant={model.repositoryPredictionSupported ? 'outline' : 'default'} onClick={() => navigate({ name: 'repositories' })} type="button">去 PR 使用</Button> : null}
@@ -135,6 +144,7 @@ function ModelDetail({ model, openCard, navigate }: {
         <Badge>{model.enabled ? '已启用' : '已停用'}</Badge>
         {research ? <Badge tone="bg-accent-soft text-accent">{model.mine ? '我的研究模型' : '研究模型'}</Badge> : null}
         {research ? <Badge>{modelLifecycleLabel(model.lifecycleState)}</Badge> : null}
+        {calibration ? <Badge tone="bg-teal-soft text-teal-deep">校准后概率</Badge> : null}
         <Badge tone={compatibility.supported ? 'bg-teal-soft text-teal-deep' : 'bg-amber-soft text-amber-deep'}>{compatibility.label}</Badge>
         {!model.mine ? <Badge tone="bg-accent-soft text-accent">管理员开放</Badge> : model.shared ? <Badge tone="bg-accent-soft text-accent">已开放</Badge> : null}
       </div>
@@ -159,6 +169,18 @@ function ModelDetail({ model, openCard, navigate }: {
         : '研究模型在项目 PR 审查中选择使用；行级排序分不是缺陷概率。'}
     </p> : null}
 
+    {model.mine && !calibration && eligibility && !eligibility.available
+      ? <p className="rounded-lg border border-amber/20 bg-amber-soft px-3 py-2 text-xs leading-5 text-amber-deep" role="status">{eligibility.reason}</p>
+      : null}
+    {calibration ? <section className="grid gap-2 rounded-lg border border-teal/20 bg-teal-soft px-3 py-2" aria-label="概率校准">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="bg-teal-soft text-teal-deep">{calibration.methodLabel ?? calibrationMethodLabel(calibration.method)}</Badge>
+        <span className="text-xs text-foreground-3">父模型 {calibration.parentName ?? calibration.parentModelId?.slice(0, 8) ?? '未记录'}</span>
+      </div>
+      <p className="text-xs leading-5 text-foreground-2">校准器哈希 <code className="font-mono">{calibration.calibratorSha256?.slice(0, 16) ?? '未记录'}</code></p>
+      <Button size="sm" variant="outline" className="justify-self-start" onClick={openCard} type="button">查看可靠性曲线与前后指标</Button>
+    </section> : null}
+
     {model.mine && model.datasetVersion ? <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 border-t border-border-soft pt-3">
       <CopyIdentifier value={model.datasetVersion} label="训练数据版本"/>
       <Button size="sm" variant="link" className="h-auto p-0 text-xs" onClick={() => navigate({ name: 'my-data', datasetVersion: model.datasetVersion! })} type="button">打开训练数据</Button>
@@ -182,6 +204,10 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState('')
   const [cardId, setCardId] = useState('')
+  const [calibrationTarget, setCalibrationTarget] = useState<UserModel | null>(null)
+  const [calibrationBusy, setCalibrationBusy] = useState(false)
+  const [calibrationError, setCalibrationError] = useState<unknown>(null)
+  const [notice, setNotice] = useState('')
   const userRevision = useUserRevision()
   const initialized = useRef(false)
   useEffect(() => {
@@ -231,6 +257,25 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
     setSelectedId(nextPool[0]?.modelId ?? '')
   }
 
+  async function runCalibration() {
+    if (!calibrationTarget) return
+    setCalibrationBusy(true)
+    setCalibrationError(null)
+    try {
+      const result = await calibrateUserModel(calibrationTarget.modelId)
+      setNotice(result.created ? '已创建校准派生模型' : '已存在该校准派生模型')
+      setCalibrationTarget(null)
+      setRevision(value => value + 1)
+      setSelectedId(result.modelId)
+      setTab('mine')
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
+      else setCalibrationError(failure)
+    } finally {
+      setCalibrationBusy(false)
+    }
+  }
+
   if (models === null) return <section className="grid gap-4">
     <WorkspacePageHeader title="模型库"/>
     {error ? <FailureNotice error={error} onRetry={() => setRevision(value => value + 1)}/>
@@ -239,6 +284,7 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
 
   return <section className="mx-auto grid w-full max-w-[76rem] gap-5">
     <WorkspacePageHeader title="模型库" meta={meta}/>
+    {notice ? <p className="rounded-lg border border-teal/20 bg-teal-soft px-3 py-2 text-xs text-teal-deep" role="status">{notice}</p> : null}
     {!models.length ? <EmptyState title="还没有自己的模型" description="完成训练后，登记结果即可在这里查看；管理员开放的模型也会出现在这里。">
       <Button variant='default' onClick={() => navigate({ name: 'my-training' })} type="button">去训练</Button>
     </EmptyState> : <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
@@ -265,9 +311,27 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
           </div>
         </div>
       </aside>
-      {selected ? <ModelDetail model={selected} openCard={() => setCardId(selected.modelId)} navigate={navigate}/>
+      {selected ? <ModelDetail model={selected} openCard={() => setCardId(selected.modelId)} navigate={navigate}
+          onCalibrate={() => { setCalibrationError(null); setCalibrationTarget(selected) }}/>
         : <EmptyState title="选择一个模型"><p className="text-xs text-foreground-3">左侧切换分组并选择模型后，这里显示用途、版本、生命周期与评价状态。</p></EmptyState>}
     </div>}
+    <Dialog open={Boolean(calibrationTarget)} onOpenChange={open => { if (!open && !calibrationBusy) { setCalibrationTarget(null); setCalibrationError(null) } }}>
+      <DialogContent aria-describedby={undefined} className="max-w-lg">
+        <DialogHeader><DialogTitle>概率校准</DialogTitle>
+          <DialogDescription>在验证分区拟合 Platt 与 isotonic，按固定规则选择一个；测试分区只生成报告。</DialogDescription>
+        </DialogHeader>
+        {calibrationTarget ? <div className="grid gap-2 text-sm text-foreground-2">
+          <p>{calibrationTarget.name}</p>
+          <p className="text-xs text-foreground-3">验证 {calibrationTarget.calibrationEligibility?.validation?.records ?? '—'} 条 / 正例 {calibrationTarget.calibrationEligibility?.validation?.positives ?? '—'}
+            · 测试 {calibrationTarget.calibrationEligibility?.test?.records ?? '—'} 条 / 正例 {calibrationTarget.calibrationEligibility?.test?.positives ?? '—'}</p>
+          {calibrationError ? <FailureNotice error={calibrationError}/> : null}
+        </div> : null}
+        <DialogFooter>
+          <Button variant="outline" onClick={() => { setCalibrationTarget(null); setCalibrationError(null) }} disabled={calibrationBusy} type="button">取消</Button>
+          <Button onClick={() => void runCalibration()} disabled={calibrationBusy} type="button">{calibrationBusy ? '正在校准' : '开始校准'}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
     <ModelCardDialog modelId={cardId} open={Boolean(cardId)} onOpenChange={open => { if (!open) setCardId('') }}/>
   </section>
 }

@@ -93,9 +93,9 @@ function RepositoryHead({ repository, total, onOpenDataset }: { repository: Repo
   )
 }
 
-function ReviewTable({ commits, onOpen }: { commits: Commit[]; onOpen: (id: string, trigger: HTMLButtonElement) => void }) {
+function ReviewTable({ commits, onOpen, probabilityLabel }: { commits: Commit[]; onOpen: (id: string, trigger: HTMLButtonElement) => void; probabilityLabel: string }) {
   return (
-    <Table><caption className="sr-only">分支提交及缺陷引入证据</caption><TableHeader><TableRow><TableHead>提交</TableHead><TableHead>模型分数</TableHead><TableHead>缺陷引入证据</TableHead><TableHead className="text-right tabular-nums">变更行</TableHead><TableHead className="text-right tabular-nums">文件</TableHead></TableRow></TableHeader><TableBody>{commits.map(commit => {
+    <Table><caption className="sr-only">分支提交及缺陷引入证据</caption><TableHeader><TableRow><TableHead>提交</TableHead><TableHead>{probabilityLabel}</TableHead><TableHead>缺陷引入证据</TableHead><TableHead className="text-right tabular-nums">变更行</TableHead><TableHead className="text-right tabular-nums">文件</TableHead></TableRow></TableHeader><TableBody>{commits.map(commit => {
           const tone = riskTone(safeRisk(commit.risk))
           return (
             <TableRow key={commit.id} data-tone={tone}><TableCell><div className="flex items-start gap-2">
@@ -243,7 +243,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
       {repo.latestSync?.syncId !== viewSyncId ? <p className="flex flex-wrap items-center gap-2 text-xs text-foreground-3">最近作业：{repo.latestSync ? STATUS_LABELS[repo.latestSync.status] : '未提供'}。当前仍查看固定的成功分析。
         {repo.latestSync?.status === 'completed' ? <><Button variant="link" size="sm" onClick={() => navigate({ name: 'analysis', repositoryId, viewSyncId: repo.latestSync!.syncId, view: 'commits' })} type="button">打开新结果</Button><Button variant="link" size="sm" onClick={() => navigate({ name: 'comparison', repositoryId, baseSyncId: viewSyncId, targetSyncId: repo.latestSync!.syncId })} type="button">对比新结果</Button></> : <Button variant="link" size="sm" onClick={() => navigate(repositoryRoute(repositoryId))} type="button">检查最新成功分析</Button>}
       </p> : null}
-      <p className="text-xs leading-body text-foreground-3">{modelName ? `模型 ${modelName} · ` : ''}模型分数用于排序，缺陷引入证据来自后续修复回溯。</p>
+      <p className="text-xs leading-body text-foreground-3">{modelName ? `模型 ${modelName} · ` : ''}{repository.repository?.viewContext?.scope?.model?.calibration ? '校准后概率用于排序' : '模型分数用于排序'}，缺陷引入证据来自后续修复回溯。</p>
 
       <section className="grid gap-3" aria-label="已分析提交">
         <div className="flex flex-wrap items-end gap-2" role="search" aria-label="提交筛选">
@@ -266,7 +266,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
         {queryState.error ? <p className="text-xs text-amber-deep" role="alert">{queryState.error} 当前保留最近一次有效结果。</p> : null}
         <p className="flex flex-wrap items-baseline justify-between gap-2 text-xs text-foreground-3">
           <span>提交 / 改动 <b className="text-foreground">{page.total.toLocaleString()}</b></span>
-          <span>时间口径 Asia/Shanghai (UTC+08:00) · 按{queryState.applied.sort === 'risk' ? '模型分数' : '时间'}排序</span>
+          <span>时间口径 Asia/Shanghai (UTC+08:00) · 按{queryState.applied.sort === 'risk' ? (repository.repository?.viewContext?.scope?.model?.calibration ? '校准后概率' : '模型分数') : '时间'}排序</span>
         </p>
         {page.state === 'loading' && visible.length === 0
           ? <LoadingNotice prefix={false} label="正在读取提交" note="按当前筛选条件从服务端读取这一页。" />
@@ -275,7 +275,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
             : visible.length === 0
               ? <EmptyState title="没有符合条件的提交" description="使用「清除筛选」恢复列表，或换一个查询条件。" />
               : <>
-                <div className="min-w-0 overflow-x-auto"><ReviewTable commits={visible} onOpen={id => setSelected(id)} /></div>
+                <div className="min-w-0 overflow-x-auto"><ReviewTable commits={visible} onOpen={id => setSelected(id)} probabilityLabel={repository.repository?.viewContext?.scope?.model?.probabilityLabel ?? '模型分数'}/></div>
                 <nav className="flex flex-wrap items-center justify-between gap-2 text-xs text-foreground-3" aria-label="提交分页">
                   <span role="status">第 {first}–{last} 条，共 {page.total.toLocaleString()} 条</span>
                   <span className="flex gap-2">
@@ -295,6 +295,7 @@ export function ReviewWorkbench({ repositoryId, viewSyncId, commitId, stateKey, 
             id={selected}
             record={detailRecords.records.get(selected) ?? visible.find(record => record.id === selected)}
             onClose={closeDetail}
+            probabilityLabel={repository.repository?.viewContext?.scope?.model?.probabilityLabel ?? null}
           />
         ) : null}</DialogContent></Dialog>
     </div>

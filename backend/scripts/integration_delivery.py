@@ -282,6 +282,10 @@ def _resolve_fixture(value, fixtures: dict):
 def _case_fixtures(case: dict, fixtures: dict) -> dict:
     values = dict(fixtures)
     operation_id = case["operationId"]
+    if operation_id == "calibrateModel":
+        values["modelId"] = fixtures["calibrationAdminParentId"]
+    elif operation_id == "calibrateUserModel":
+        values["modelId"] = fixtures["calibrationUserParentId"]
     if operation_id == "getCommit":
         values["commitId"] = fixtures["datasetCommitId"]
     if operation_id == "listDatasetVersions":
@@ -661,6 +665,17 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
     store.import_dataset(None, manifest_path, storage)
     storage.set_dataset_share(openstack_version, True, "integration-maintainer")
 
+    # 概率校准案例需要两个独立的父模型：管理员可校准的无归属模型和用户本人模型。
+    from jit_baseline.artifacts import build_run
+    calibration_models = {}
+    for key, method, owner in (
+        ("calibration-admin-parent", "decision-tree-v1", None),
+        ("calibration-user-parent", "random-forest-v1", "integration-reader"),
+    ):
+        build_run(BACKEND / "data/openstack", artifact_root / key, algorithm=method)
+        calibration_models[key] = catalog.register_key(
+            key, owner_user_id=owner)["model"]
+
     # 质量报告案例需要可区分归属的同一 schema 版本：本人、显式共享与跨账户。
     quality_versions = {
         "userQualityOwnVersion": "kamei14-git-v1-cc-switch-2026-10-28_2026-10-28",
@@ -825,6 +840,8 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         "viewSyncId": sync_ids[-1],
         "commitId": commit_ids[2],
         "modelId": model["modelId"],
+        "calibrationAdminParentId": calibration_models["calibration-admin-parent"]["modelId"],
+        "calibrationUserParentId": calibration_models["calibration-user-parent"]["modelId"],
         "runId": model["runId"],
         "artifactRunId": model.get("artifactRunId", model["runId"]),
         "runIds": [model["runId"]],

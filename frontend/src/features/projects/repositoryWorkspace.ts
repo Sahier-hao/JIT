@@ -17,6 +17,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiRequest } from '@/lib/apiClient'
 import { queryKeys } from '@/lib/queryKeys'
 import { parseSync, parseSyncCommit, type SyncCommit, type SyncView } from '@/features/projects/repositoryContract'
+import { parseCalibrationIdentity } from '@/features/models/calibration'
 import { PROJECTS_CHANGED } from '@/features/projects/projectEvents'
 import { useReviewAccount, type ReviewAccountValue } from '@/features/reviews/reviewAccount'
 
@@ -89,6 +90,8 @@ export interface AnalysisScope {
   model: {
     id: string | null; name: string | null; algorithmName: string | null
     featureSchemaVersion: string | null
+    calibration: import('@/features/models/calibration').CalibrationIdentity | null
+    probabilityLabel: string | null
   }
   dataset: {
     version: string
@@ -169,6 +172,8 @@ function analysisScope(value: unknown): AnalysisScope | null {
       id: textOrNull(model.id), name: textOrNull(model.name),
       algorithmName: textOrNull(model.algorithmName),
       featureSchemaVersion: textOrNull(model.featureSchemaVersion),
+      calibration: parseCalibrationIdentity(model.calibration),
+      probabilityLabel: textOrNull(model.probabilityLabel),
     },
     dataset: datasetRaw ? {
       version: text(datasetRaw.version),

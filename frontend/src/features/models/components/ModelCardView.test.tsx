@@ -7,7 +7,7 @@ function card(overrides: Partial<ModelCard> = {}): ModelCard {
   const metric = (value: number | null, reason: string | null = null) => ({ value, reason })
   return {
     available: true, reason: null, modelId: 'model-1', name: '决策树', method: 'decision-tree-v1',
-    featureSchemaVersion: 'kamei14-git-v1', runId: 'run-1', artifactRunId: 'artifact-1',
+    featureSchemaVersion: 'kamei14-git-v1', calibrated: false, calibration: null, runId: 'run-1', artifactRunId: 'artifact-1',
     modelSha256: 'a'.repeat(64), datasetVersion: 'data-v1', datasetSha256: 'b'.repeat(64),
     metricSet: 'metric-set-v2', threshold: 0.5, splitRule: '时间切分 70/15/15',
     maturity: null,
@@ -276,4 +276,50 @@ it('shows the semantic encoder and three-scheme evidence on a trial card', () =>
   expect(screen.getByText('截断规则')).toBeVisible()
   expect(screen.getByText('仅语义')).toBeVisible()
   expect(screen.getByText('语义 + 专家')).toBeVisible()
+})
+
+it('shows calibration parent, before/after metrics, reliability curve and equivalent table', () => {
+  const report = (brier: number, ece: number, mean: number, observed: number) => ({
+    status: 'computed', label: '测试分区', reason: null, records: 100, positives: 30, negatives: 70,
+    brier, logLoss: 0.4, ece,
+    buckets: Array.from({ length: 10 }, (_, index) => ({
+      index, range: [index / 10, (index + 1) / 10] as [number, number],
+      records: index === 9 ? 30 : 8,
+      share: index === 9 ? 0.3 : 0.08,
+      meanPredicted: index === 9 ? mean : (index + 0.5) / 10,
+      observedRate: index === 9 ? observed : (index + 0.5) / 10,
+      difference: index === 9 ? Math.abs(mean - observed) : 0,
+    })),
+  })
+  render(<ModelCardView card={card({
+    calibrated: true, name: '决策树（isotonic 保序回归校准）',
+    calibration: {
+      parentModelId: '11111111-1111-1111-1111-111111111111', parentName: '决策树',
+      parentRunId: 'a'.repeat(64), parentModelSha256: 'b'.repeat(64),
+      method: 'isotonic', methodLabel: 'isotonic 保序回归', calibratorSha256: 'c'.repeat(64),
+      selectionRule: '验证集 Brier 较小者优先；相同则 log loss；仍相同选择 Platt。',
+      selectionCompared: 'brier',
+      before: report(0.19, 0.06, 0.62, 0.5), after: report(0.18, 0.03, 0.58, 0.5),
+      validation: { status: 'computed', label: '验证分区', reason: null, records: 100, positives: 30, negatives: 70, brier: 0.17, logLoss: 0.4, ece: 0.02, buckets: [] },
+      candidates: [
+        { method: 'platt', label: 'Platt / sigmoid', valid: true, reason: null, strictlyMonotonic: true, validation: report(0.18, 0.04, 0.6, 0.5) },
+        { method: 'isotonic', label: 'isotonic 保序回归', valid: true, reason: null, strictlyMonotonic: false, validation: report(0.17, 0.02, 0.6, 0.5) },
+      ],
+      ranking: {
+        members: 100, tieRule: 'risk-desc,time-desc,id-asc',
+        before: { averagePrecision: { value: 0.6, reason: null }, popt: { value: 0.9, reason: null } },
+        after: { averagePrecision: { value: 0.59, reason: null }, popt: { value: 0.89, reason: null } },
+        ties: { createdRecords: 12, groups: 2, maxGroup: 8 },
+      },
+      thresholds: { high: 0.25, medium: 0.1, meaning: '审查优先档，不是确诊概率。' },
+      createdAt: null,
+    },
+  })}/>)
+  expect(screen.getByRole('heading', { name: '概率校准' })).toBeVisible()
+  expect(screen.getByText(/测试集 Brier 0.1900 → 0.1800/)).toBeVisible()
+  expect(screen.getByText('父模型')).toBeVisible()
+  expect(screen.getByRole('img', { name: '校准可靠性曲线' })).toBeVisible()
+  expect(screen.getByText('区间')).toBeVisible()
+  expect(screen.getByText(/12 条记录进入 2 个并列组/)).toBeVisible()
+  expect(screen.getByRole('heading', { name: '分区指标（校准后）' })).toBeVisible()
 })

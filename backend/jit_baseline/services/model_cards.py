@@ -181,6 +181,8 @@ class ModelCardService:
                 "lifecycleLabel": LIFECYCLE_LABELS.get(
                     identity.get("lifecycleState", "released"), "已发布"),
                 "limitations": identity.get('limitations') or [],
+                "calibrated": isinstance(identity.get("calibration"), dict),
+                "calibration": identity.get("calibration"),
                 **describe_usage(identity),
             }
 
@@ -200,12 +202,17 @@ class ModelCardService:
             }
         source = summary.get("source") or {}
         model = summary.get("model") or {}
+        calibration = summary.get("calibration") or payload.get("calibration")
+        if not isinstance(calibration, dict):
+            calibration = None
         return {
             "available": bool(payload.get("enabled") and payload.get("state") == "ready"),
             "reason": None if payload.get("enabled") else "模型已停用",
             "modelId": model_id,
             "name": model.get("name") or payload.get("name") or model_id,
             "method": manifest["config"].get("algorithmVersion"),
+            "calibrated": calibration is not None,
+            "calibration": calibration,
             "featureSchemaVersion": schema.name,
             "enabled": bool(payload.get("enabled")),
             "isDefault": bool(payload.get("isDefault")),

@@ -6,21 +6,36 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from pathlib import Path, PurePosixPath
-from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
-from .artifacts import (CORE_FILES, SERVICE_FILES, Snapshot, declared_reproducibility,
-                        environment, identity, read_json, run_origin, verify_run)
-from .baseline_cache import FeatureBaselineCache
-from .research_evaluation import (LIFECYCLE_LABELS, LIFECYCLE_STATES, canonical_json,
-                                  is_publishable, report_content_sha256, report_summary,
-                                  validate_report)
+from ..api_errors import MESSAGES, RequestError
 from ..catalog_schema import schema_info
 from ..catalog_storage import CatalogStorage, utc_now
 from ..config import BACKEND
 from ..data import sha256
 from ..errors import BaselineError
-from ..api_errors import MESSAGES, RequestError
 from ..schemas import KAMEI_2013_SCHEMA
+from .artifacts import (
+    CORE_FILES,
+    SERVICE_FILES,
+    Snapshot,
+    declared_reproducibility,
+    environment,
+    identity,
+    read_json,
+    run_origin,
+    verify_run,
+)
+from .baseline_cache import FeatureBaselineCache
+from .research_evaluation import (
+    LIFECYCLE_LABELS,
+    LIFECYCLE_STATES,
+    canonical_json,
+    is_publishable,
+    report_content_sha256,
+    report_summary,
+    validate_report,
+)
 
 
 def encoded(value):
@@ -711,7 +726,7 @@ class ModelCatalog:
         return bundle, payload, manifest_sha256, manifest['explanation'], manifest
 
     def register(self, candidate_id, expected_hash, *, channel='local-cli', request_id=None,
-                 preferred_model_id=None, owner_user_id=None):
+                 preferred_model_id=None, owner_user_id=None, allow_default=True):
         request_id = request_id or str(uuid4())
         if preferred_model_id is not None:
             if not isinstance(preferred_model_id, str):
@@ -801,6 +816,9 @@ class ModelCatalog:
                            'trainingEnvironment': config.get('trainingEnvironment') or config.get('environment'),
                            'origin': verification['origin'], 'verificationEnvironment': verification['verificationEnvironment'],
                            'reproducibility': verification['reproducibility'], 'limitations': summary['limitations']}
+                calibration = config.get('calibration')
+                if isinstance(calibration, dict):
+                    payload['calibration'] = calibration
                 if model is None:
                     db.execute('INSERT INTO model_version (id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id) VALUES (?,?,?,?,?,?,?)',
                                (model_id, run_id, location_id, 'ready', None, encoded(payload),
@@ -808,7 +826,7 @@ class ModelCatalog:
                 else:
                     db.execute("UPDATE model_version SET preferred_location_id=?,state='ready',error_code=NULL,payload_json=?,owner_user_id=COALESCE(owner_user_id,?) WHERE id=?",
                                (location_id, encoded(payload), owner_user_id, model_id))
-                if owner_user_id is None and snapshot.schema.name in REPOSITORY_SCHEMAS:
+                if owner_user_id is None and allow_default and snapshot.schema.name in REPOSITORY_SCHEMAS:
                     db.execute('UPDATE model_default SET model_id=? WHERE singleton=1 AND model_id IS NULL',
                                (model_id,))
                 lifecycle_state = db.execute('SELECT lifecycle_state FROM model_version WHERE id=?',
