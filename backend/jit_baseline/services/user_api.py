@@ -855,7 +855,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         username = _user(request)
         result = await run_in_threadpool(
             calibration_service.calibrate, model_id, channel='http-user',
-            owner_user_id=username, require_owner=username)
+            require_owner=username)
         request.state.business_ids = (result['model']['modelId'],
                                       result['model'].get('runId'), None)
         return Response(json.dumps(result, ensure_ascii=False),

@@ -17,6 +17,7 @@ from ..ml.explanation_input import ExplanationInput
 from ..ml.explanation_narrative import ExplanationNarrativeService
 from ..ml.model import predict_risks
 from ..schemas import resolve
+from .model_calibration import calibration_identity
 
 MAX_RECORDS = 20_000
 MAX_UPLOAD_BYTES = 16 * 1024 * 1024
@@ -120,6 +121,7 @@ def _model_view(model, feature_names=None):
             feature_names = list(resolve(feature_schema).in_model_names())
         except BaselineError:
             feature_names = []
+    calibration = calibration_identity(model)
     return {
         "modelId": model["modelId"],
         "name": model.get("name"),
@@ -131,6 +133,7 @@ def _model_view(model, feature_names=None):
         "parameters": model.get("parameters"),
         "isDefault": bool(model.get("isDefault")),
         "featureNames": list(feature_names or []),
+        **({"calibration": calibration} if calibration else {}),
     }
 
 
@@ -1104,8 +1107,10 @@ class UserPredictionService:
             "flagged": preview["truePositives"][tick] + preview["falsePositives"][tick],
         }
         eligible, evaluation_reason = _evaluation_state(counts)
+        model_view = _model_view(model, names)
         limitations = [
-            "预测分数是提交级模型估计，不是缺陷概率。",
+            ("校准后概率是根据冻结验证集校准的提交级估计。"
+             if model_view.get("calibration") else "预测分数是提交级模型估计，不是缺陷概率。"),
             "分类阈值只用于查看结果，不改变已保存分数。",
             "无标签或标签未成熟的记录不进入评估指标。",
             f"仅保存风险最高的 {EXPLANATION_LIMIT} 条记录的特征归因。",
@@ -1123,7 +1128,7 @@ class UserPredictionService:
             "splitPreset": split_preset,
             "partition": partition,
             "memberSha256": member_sha256,
-            "model": _model_view(model, names),
+            "model": model_view,
             "threshold": threshold,
             "counts": counts,
             "labelStatusCounts": status_counts,
@@ -1142,7 +1147,6 @@ class UserPredictionService:
             "limitations": limitations,
         }
         record_rows = []
-        model_view = _model_view(model, names)
         for record in prepared:
             record_rows.append((
                 str(uuid4()), batch_id, record["id"], record.get("time"),

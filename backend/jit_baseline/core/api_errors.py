@@ -202,8 +202,16 @@ def install_errors(app):
             response = await call_next(request)
         except BaselineError as exc:
             code = 'NOT_FOUND' if exc.code == 'SCHEMA_UNKNOWN' else exc.code
-            message = str(exc) if code == 'FEATURES_INVALID' and str(exc) else MESSAGES.get(
-                code, '运行声明无效，请核验产物')
+            detail = str(exc)
+            message = MESSAGES.get(code, '运行声明无效，请核验产物')
+            explain_calibration = False
+            if re.fullmatch(r'/api/v1/(?:user/)?models/[^/]+/calibrations', request.url.path):
+                explain_calibration = code.startswith('CALIBRATION_') or (
+                    code in {'INTEGRITY_ERROR', 'ARTIFACT_INVALID', 'ARTIFACT_UNAVAILABLE'}
+                    and '/' not in detail and '\\' not in detail
+                )
+            if detail and (code == 'FEATURES_INVALID' or explain_calibration):
+                message = detail
             error = {'code': code, 'message': message,
                      'requestId': request.state.request_id}
             if getattr(exc, 'details', None):

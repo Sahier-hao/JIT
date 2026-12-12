@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T03:17:56.465368+00:00",
+  "generatedAt": "2026-12-12T07:00:14.736459+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "bfbeaf40a2b50580092975fe3d3f094a948c20bce9f6945c6402333718f61384",
+  "sourceSha256": "7a2b710ca011d701ecddac0094b3b0390750cbce706ae75fc964e2e817e6833f",
   "scenarios": [
     "normal",
     "missing_required",
@@ -10479,24 +10479,27 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationAdminNormalParentId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 200,
+        "status": 201,
         "statuses": [
-          200,
           201
         ]
       },
       "assertions": [
         {
+          "kind": "field_equals",
+          "path": "created",
+          "value": true
+        },
+        {
           "kind": "status",
-          "expected": 200,
+          "expected": 201,
           "statuses": [
-            200,
             201
           ]
         },
@@ -10507,6 +10510,97 @@
             "created",
             "model"
           ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.calibration.parentModelId",
+          "value": "{{fixture:calibrationAdminNormalParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.parentModelId",
+          "value": "{{fixture:calibrationAdminNormalParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.format",
+          "value": "probability-calibration-v1"
+        },
+        {
+          "kind": "field_in",
+          "path": "calibration.method",
+          "values": [
+            "platt",
+            "isotonic"
+          ]
+        },
+        {
+          "kind": "list_min_length",
+          "path": "calibration.candidates",
+          "minimum": 2
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.before.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.after.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.before.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.after.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.modelId",
+            "model.runId",
+            "calibration.calibratorSha256",
+            "calibration.test.before.logLoss",
+            "calibration.test.after.logLoss"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.state",
+          "value": "ready"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.isDefault",
+          "value": false
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.ownerUserId",
+          "value": "{{fixture:calibrationParentOwner}}"
         }
       ],
       "parallelCalls": 1,
@@ -10528,33 +10622,33 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "11111111-1111-4111-8111-111111111111"
+          "modelId": "{{fixture:calibrationAdminNormalParentId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 404,
+        "status": 401,
         "statuses": [
-          404,
-          409,
-          422
+          401
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 404,
+          "expected": 401,
           "statuses": [
-            404,
-            409,
-            422
+            401
           ]
         },
         {
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
         }
       ],
       "parallelCalls": 1,
@@ -10576,7 +10670,7 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": []
+          "modelId": "{{fixture:calibrationUnknownModelId}}"
         },
         "query": {},
         "json": null
@@ -10584,9 +10678,7 @@
       "expected": {
         "status": 404,
         "statuses": [
-          404,
-          409,
-          422
+          404
         ]
       },
       "assertions": [
@@ -10594,15 +10686,17 @@
           "kind": "status",
           "expected": 404,
           "statuses": [
-            404,
-            409,
-            422
+            404
           ]
         },
         {
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
         }
       ],
       "parallelCalls": 1,
@@ -10624,34 +10718,33 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationUnavailableModelId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 200,
+        "status": 422,
         "statuses": [
-          200,
-          201
+          422
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 200,
+          "expected": 422,
           "statuses": [
-            200,
-            201
+            422
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "calibration",
-            "created",
-            "model"
-          ]
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "CALIBRATION_UNAVAILABLE"
         }
       ],
       "parallelCalls": 1,
@@ -10673,7 +10766,7 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationAdminNormalParentId}}"
         },
         "query": {},
         "json": null
@@ -10681,17 +10774,20 @@
       "expected": {
         "status": 200,
         "statuses": [
-          200,
-          201
+          200
         ]
       },
       "assertions": [
         {
+          "kind": "field_equals",
+          "path": "created",
+          "value": false
+        },
+        {
           "kind": "status",
           "expected": 200,
           "statuses": [
-            200,
-            201
+            200
           ]
         },
         {
@@ -10703,12 +10799,95 @@
           ]
         },
         {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "field_equals",
+          "path": "model.calibration.parentModelId",
+          "value": "{{fixture:calibrationAdminNormalParentId}}"
         },
         {
-          "kind": "state_transition",
-          "mustBePersisted": true
+          "kind": "field_equals",
+          "path": "calibration.parentModelId",
+          "value": "{{fixture:calibrationAdminNormalParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.format",
+          "value": "probability-calibration-v1"
+        },
+        {
+          "kind": "field_in",
+          "path": "calibration.method",
+          "values": [
+            "platt",
+            "isotonic"
+          ]
+        },
+        {
+          "kind": "list_min_length",
+          "path": "calibration.candidates",
+          "minimum": 2
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.before.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.after.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.before.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.after.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.modelId",
+            "model.runId",
+            "calibration.calibratorSha256",
+            "calibration.test.before.logLoss",
+            "calibration.test.after.logLoss"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.state",
+          "value": "ready"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.isDefault",
+          "value": false
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.ownerUserId",
+          "value": "{{fixture:calibrationParentOwner}}"
         }
       ],
       "parallelCalls": 1,
@@ -10730,7 +10909,7 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationAdminConcurrentParentId}}"
         },
         "query": {},
         "json": null
@@ -10760,16 +10939,109 @@
           ]
         },
         {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "field_equals",
+          "path": "model.calibration.parentModelId",
+          "value": "{{fixture:calibrationAdminConcurrentParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.parentModelId",
+          "value": "{{fixture:calibrationAdminConcurrentParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.format",
+          "value": "probability-calibration-v1"
+        },
+        {
+          "kind": "field_in",
+          "path": "calibration.method",
+          "values": [
+            "platt",
+            "isotonic"
+          ]
+        },
+        {
+          "kind": "list_min_length",
+          "path": "calibration.candidates",
+          "minimum": 2
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.before.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.after.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.before.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.after.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.modelId",
+            "model.runId",
+            "calibration.calibratorSha256",
+            "calibration.test.before.logLoss",
+            "calibration.test.after.logLoss"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.state",
+          "value": "ready"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.isDefault",
+          "value": false
         },
         {
           "kind": "parallel_requests",
           "minimum": 2
         },
         {
-          "kind": "no_side_effect",
-          "forReadOnly": true
+          "kind": "persistent_identity",
+          "minimum": 2,
+          "paths": [
+            "model.modelId",
+            "model.calibration.parentModelId",
+            "model.calibration.calibratorSha256",
+            "calibration.parentModelId",
+            "calibration.calibratorSha256"
+          ]
+        },
+        {
+          "kind": "single_persisted_derived_model",
+          "parentModelId": "{{fixture:calibrationAdminConcurrentParentId}}"
         }
       ],
       "parallelCalls": 2,
@@ -36566,24 +36838,27 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationUserNormalParentId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 200,
+        "status": 201,
         "statuses": [
-          200,
           201
         ]
       },
       "assertions": [
         {
+          "kind": "field_equals",
+          "path": "created",
+          "value": true
+        },
+        {
           "kind": "status",
-          "expected": 200,
+          "expected": 201,
           "statuses": [
-            200,
             201
           ]
         },
@@ -36594,6 +36869,97 @@
             "created",
             "model"
           ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.calibration.parentModelId",
+          "value": "{{fixture:calibrationUserNormalParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.parentModelId",
+          "value": "{{fixture:calibrationUserNormalParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.format",
+          "value": "probability-calibration-v1"
+        },
+        {
+          "kind": "field_in",
+          "path": "calibration.method",
+          "values": [
+            "platt",
+            "isotonic"
+          ]
+        },
+        {
+          "kind": "list_min_length",
+          "path": "calibration.candidates",
+          "minimum": 2
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.before.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.after.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.before.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.after.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.modelId",
+            "model.runId",
+            "calibration.calibratorSha256",
+            "calibration.test.before.logLoss",
+            "calibration.test.after.logLoss"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.state",
+          "value": "ready"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.isDefault",
+          "value": false
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.ownerUserId",
+          "value": "{{fixture:calibrationParentOwner}}"
         }
       ],
       "parallelCalls": 1,
@@ -36615,31 +36981,33 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "11111111-1111-4111-8111-111111111111"
+          "modelId": "{{fixture:calibrationUserNormalParentId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 404,
+        "status": 401,
         "statuses": [
-          404,
-          422
+          401
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 404,
+          "expected": 401,
           "statuses": [
-            404,
-            422
+            401
           ]
         },
         {
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
         }
       ],
       "parallelCalls": 1,
@@ -36661,7 +37029,7 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": []
+          "modelId": "{{fixture:calibrationUnknownModelId}}"
         },
         "query": {},
         "json": null
@@ -36669,8 +37037,7 @@
       "expected": {
         "status": 404,
         "statuses": [
-          404,
-          422
+          404
         ]
       },
       "assertions": [
@@ -36678,14 +37045,17 @@
           "kind": "status",
           "expected": 404,
           "statuses": [
-            404,
-            422
+            404
           ]
         },
         {
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
         }
       ],
       "parallelCalls": 1,
@@ -36707,34 +37077,33 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationOutsiderParentId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 200,
+        "status": 403,
         "statuses": [
-          200,
-          201
+          403
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 200,
+          "expected": 403,
           "statuses": [
-            200,
-            201
+            403
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "calibration",
-            "created",
-            "model"
-          ]
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "MODEL_FORBIDDEN"
         }
       ],
       "parallelCalls": 1,
@@ -36756,7 +37125,7 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationUserNormalParentId}}"
         },
         "query": {},
         "json": null
@@ -36764,17 +37133,20 @@
       "expected": {
         "status": 200,
         "statuses": [
-          200,
-          201
+          200
         ]
       },
       "assertions": [
         {
+          "kind": "field_equals",
+          "path": "created",
+          "value": false
+        },
+        {
           "kind": "status",
           "expected": 200,
           "statuses": [
-            200,
-            201
+            200
           ]
         },
         {
@@ -36786,12 +37158,95 @@
           ]
         },
         {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "field_equals",
+          "path": "model.calibration.parentModelId",
+          "value": "{{fixture:calibrationUserNormalParentId}}"
         },
         {
-          "kind": "state_transition",
-          "mustBePersisted": true
+          "kind": "field_equals",
+          "path": "calibration.parentModelId",
+          "value": "{{fixture:calibrationUserNormalParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.format",
+          "value": "probability-calibration-v1"
+        },
+        {
+          "kind": "field_in",
+          "path": "calibration.method",
+          "values": [
+            "platt",
+            "isotonic"
+          ]
+        },
+        {
+          "kind": "list_min_length",
+          "path": "calibration.candidates",
+          "minimum": 2
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.before.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.after.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.before.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.after.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.modelId",
+            "model.runId",
+            "calibration.calibratorSha256",
+            "calibration.test.before.logLoss",
+            "calibration.test.after.logLoss"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.state",
+          "value": "ready"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.isDefault",
+          "value": false
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.ownerUserId",
+          "value": "{{fixture:calibrationParentOwner}}"
         }
       ],
       "parallelCalls": 1,
@@ -36813,7 +37268,7 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "modelId": "{{fixture:modelId}}"
+          "modelId": "{{fixture:calibrationUserConcurrentParentId}}"
         },
         "query": {},
         "json": null
@@ -36843,16 +37298,109 @@
           ]
         },
         {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "field_equals",
+          "path": "model.calibration.parentModelId",
+          "value": "{{fixture:calibrationUserConcurrentParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.parentModelId",
+          "value": "{{fixture:calibrationUserConcurrentParentId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.format",
+          "value": "probability-calibration-v1"
+        },
+        {
+          "kind": "field_in",
+          "path": "calibration.method",
+          "values": [
+            "platt",
+            "isotonic"
+          ]
+        },
+        {
+          "kind": "list_min_length",
+          "path": "calibration.candidates",
+          "minimum": 2
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.records",
+          "minimum": 100
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.validation.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.before.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "number_range",
+          "path": "calibration.test.after.brier",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.before.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_equals",
+          "path": "calibration.test.after.status",
+          "value": "computed"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.modelId",
+            "model.runId",
+            "calibration.calibratorSha256",
+            "calibration.test.before.logLoss",
+            "calibration.test.after.logLoss"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.state",
+          "value": "ready"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.isDefault",
+          "value": false
         },
         {
           "kind": "parallel_requests",
           "minimum": 2
         },
         {
-          "kind": "no_side_effect",
-          "forReadOnly": true
+          "kind": "persistent_identity",
+          "minimum": 2,
+          "paths": [
+            "model.modelId",
+            "model.calibration.parentModelId",
+            "model.calibration.calibratorSha256",
+            "calibration.parentModelId",
+            "calibration.calibratorSha256"
+          ]
+        },
+        {
+          "kind": "single_persisted_derived_model",
+          "parentModelId": "{{fixture:calibrationUserConcurrentParentId}}"
         }
       ],
       "parallelCalls": 2,

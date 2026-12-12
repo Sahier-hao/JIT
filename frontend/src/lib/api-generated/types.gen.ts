@@ -3223,6 +3223,16 @@ export type PredictionCsvForm = {
     file: Blob | File;
 };
 
+export type ModelCalibrationIdentity = {
+    calibrated: true;
+    method: 'platt' | 'isotonic';
+    methodLabel: string;
+    calibratorSha256: Hash;
+    parentModelId: Uuid;
+    parentName: string | null;
+    parentRunId: string | null;
+};
+
 export type UserPredictionModel = {
     modelId: Uuid;
     name: string;
@@ -3238,6 +3248,7 @@ export type UserPredictionModel = {
     isDefault: boolean;
     mine: boolean;
     shared: boolean;
+    calibration?: ModelCalibrationIdentity;
 };
 
 export type UserPredictionModelList = {
@@ -8691,9 +8702,13 @@ export type CalibrateUserModelErrors = {
      */
     404: SharedError;
     /**
-     * 父模型不满足校准条件、样本不足或产物不可用。
+     * 父模型不满足校准条件或样本不足。
      */
     422: SharedError;
+    /**
+     * 模型不ready或产物不可用；planned契约。
+     */
+    503: SharedError;
 };
 
 export type CalibrateUserModelError = CalibrateUserModelErrors[keyof CalibrateUserModelErrors];

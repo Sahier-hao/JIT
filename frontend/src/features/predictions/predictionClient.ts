@@ -1,4 +1,5 @@
 import { apiRequest } from '@/lib/apiClient'
+import { parseCalibrationIdentity, type CalibrationIdentity } from '@/features/models/calibration'
 import {
   contractFailed, finiteNumber, record, recordList, riskNumber,
   text, textOrNull,
@@ -20,6 +21,7 @@ export interface PredictionModel {
   isDefault: boolean
   mine: boolean
   shared: boolean
+  calibration?: CalibrationIdentity | null
 }
 
 export interface PredictionModelList {
@@ -262,6 +264,7 @@ function model(raw: unknown): PredictionModel {
     isDefault: value.isDefault === true,
     mine: value.mine === true,
     shared: value.shared === true,
+    calibration: parseCalibrationIdentity(value.calibration),
   }
 }
 

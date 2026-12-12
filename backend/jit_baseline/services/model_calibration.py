@@ -5,7 +5,6 @@ import os
 import shutil
 import tempfile
 import uuid
-from datetime import datetime
 from pathlib import Path
 
 from ..api_errors import RequestError
@@ -14,8 +13,6 @@ from ..data import BaselineError, sha256
 from ..ml import calibration
 from ..ml.artifacts import read_json, verify_run
 from ..ml.catalog import PR_TRIAL_SCHEMAS, REPOSITORY_SCHEMAS, SEMANTIC_SCHEMAS, ModelCatalog
-
-PARTITIONS = ("train", "validation", "test")
 
 
 class ModelCalibrationService:
@@ -33,19 +30,19 @@ class ModelCalibrationService:
 
     def _eligibility(self, identity):
         schema = identity.get("featureSchemaVersion")
+        entry = identity.get("calibration")
+        calibrated = isinstance(entry, dict) and calibration.calibration_problem(entry) is None
         result = {
             "available": False,
             "code": None,
             "reason": None,
-            "calibrated": isinstance(identity.get("calibration"), dict),
-            "parentModelId": (identity.get("calibration") or {}).get("parentModelId")
-            if isinstance(identity.get("calibration"), dict) else None,
-            "method": (identity.get("calibration") or {}).get("method")
-            if isinstance(identity.get("calibration"), dict) else None,
+            "calibrated": calibrated,
+            "parentModelId": entry.get("parentModelId") if calibrated else None,
+            "method": entry.get("method") if calibrated else None,
             "validation": None,
             "test": None,
         }
-        if result["calibrated"]:
+        if calibrated:
             result.update(code="CALIBRATION_UNAVAILABLE",
                           reason="该模型已是校准派生模型，不能再次作为父模型")
             return result
@@ -75,41 +72,64 @@ class ModelCalibrationService:
         try:
             directory = Path(self.catalog.model_directory(identity["modelId"]))
             split = read_json(directory / "split.json")
-            partitions = split.get("partitions") or {}
-        except (BaselineError, KeyError, TypeError, ValueError):
-            result.update(code="ARTIFACT_UNAVAILABLE", reason="模型运行缺少可读取的冻结切分")
+            summary = read_json(directory / "summary.json")
+            partitions = split.get("partitions") if isinstance(split, dict) else None
+            declared = summary.get("split") if isinstance(summary, dict) else None
+        except BaselineError as exc:
+            result.update(code=exc.code, reason="模型运行缺少可读取的冻结切分或分区摘要")
+            return result
+        if not isinstance(partitions, dict) or not isinstance(declared, dict):
+            result.update(code="ARTIFACT_INVALID", reason="冻结切分或分区摘要格式无效")
             return result
         counts = {}
-        for name in ("validation", "test"):
-            part = partitions.get(name) or {}
-            ids = part.get("ids")
-            if not isinstance(ids, list) or not ids:
-                result.update(code="CALIBRATION_UNAVAILABLE",
-                              reason=f"{name} 分区没有冻结成员，不能校准")
+        seen = set()
+        for name in calibration.PARTITIONS:
+            label = calibration.PARTITION_LABELS[name]
+            part = partitions.get(name)
+            ids = part.get("ids") if isinstance(part, dict) else None
+            if (not isinstance(ids, list) or not ids
+                    or any(not isinstance(value, str) or not value for value in ids)
+                    or len(ids) != len(set(ids))):
+                result.update(code="ARTIFACT_INVALID", reason=f"{label}分区冻结成员无效")
                 return result
-            counts[name] = {"records": len(ids),
-                            "labels": 0}
-        # Labels are not stored in split.json; report the declared split summary.
-        summary = read_json(directory / "summary.json")
-        declared = (summary or {}).get("split") or {}
-        for name in ("validation", "test"):
-            part = declared.get(name) or {}
-            if isinstance(part.get("count"), int) and isinstance(part.get("positiveCount"), int):
-                counts[name] = {"records": part["count"], "positives": part["positiveCount"],
-                                "negatives": part["count"] - part["positiveCount"]}
+            if seen & set(ids):
+                result.update(code="ARTIFACT_INVALID",
+                              reason=f"{label}分区与其他分区存在重叠成员")
+                return result
+            seen.update(ids)
+            part_declared = declared.get(name)
+            positives = part.get("positiveCount")
+            if (part.get("count") != len(ids) or not isinstance(positives, int)
+                    or isinstance(positives, bool) or not 0 <= positives <= len(ids)
+                    or not isinstance(part_declared, dict)
+                    or part_declared.get("count") != len(ids)
+                    or part_declared.get("positiveCount") != positives):
+                result.update(code="ARTIFACT_INVALID",
+                              reason=f"{label}分区成员数或正例数与冻结摘要不一致")
+                return result
+            counts[name] = {"records": len(ids), "positives": positives,
+                            "negatives": len(ids) - positives}
+        source = summary.get("source") if isinstance(summary, dict) else None
+        source_sha = source.get("sha256") if isinstance(source, dict) else None
+        if (not isinstance(source_sha, str) or source_sha != dataset.get("sourceSha256")
+                or summary.get("datasetVersion") != dataset_version):
+            result.update(code="ARTIFACT_INVALID",
+                          reason="父模型声明的训练输入与本机登记的数据版本来源不一致")
+            return result
         result["validation"] = counts["validation"]
         result["test"] = counts["test"]
         gate = calibration.gate_counts(
             counts["validation"]["records"],
-            counts["validation"].get("positives") or 0,
-            counts["validation"].get("negatives") or 0)
+            counts["validation"]["positives"],
+            counts["validation"]["negatives"])
         if gate["status"] != "available":
             result.update(code="CALIBRATION_UNAVAILABLE",
                           reason=f"验证分区不可拟合：{gate['reason']}")
             return result
         gate = calibration.gate_counts(
-            counts["test"]["records"], counts["test"].get("positives") or 0,
-            counts["test"].get("negatives") or 0)
+            counts["test"]["records"],
+            counts["test"]["positives"],
+            counts["test"]["negatives"])
         if gate["status"] != "available":
             result.update(code="CALIBRATION_UNAVAILABLE",
                           reason=f"测试分区不可报告：{gate['reason']}")
@@ -118,14 +138,16 @@ class ModelCalibrationService:
         return result
 
     # --- write path ------------------------------------------------------------
-    def calibrate(self, model_id, *, channel, owner_user_id=None, require_owner=None):
+    def calibrate(self, model_id, *, channel, require_owner=None):
         identity = self.catalog.identity(model_id)
-        if require_owner is not None and identity.get("ownerUserId") != require_owner:
+        owner_user_id = identity.get("ownerUserId")
+        if require_owner is not None and owner_user_id != require_owner:
             raise RequestError("MODEL_FORBIDDEN")
         # Idempotency: return the existing derived model before re-fitting.
         for model in self.catalog.registered_models():
             entry = model.get("calibration")
             if (isinstance(entry, dict) and entry.get("parentModelId") == model_id
+                    and model.get("ownerUserId") == owner_user_id
                     and model.get("state") == "ready"):
                 return {"created": False, "model": model, "calibration": entry,
                         "eligibility": self._eligibility(identity)}
@@ -136,7 +158,9 @@ class ModelCalibrationService:
         try:
             snapshot, payload = self.catalog.load_model(model_id)
         except BaselineError as exc:
-            raise BaselineError("CALIBRATION_UNAVAILABLE", f"父模型不可用：{exc}") from exc
+            if exc.code in ("INTEGRITY_ERROR", "ARTIFACT_INVALID", "ARTIFACT_UNAVAILABLE"):
+                raise BaselineError(exc.code, f"父模型产物校验失败，无法校准：{exc}") from exc
+            raise BaselineError("CALIBRATION_UNAVAILABLE", "父模型不可用，无法校准") from exc
         if isinstance(payload.get("calibration"), dict):
             raise BaselineError("CALIBRATION_UNAVAILABLE", "校准派生模型不能再作为父模型")
         schema = snapshot.schema
@@ -151,51 +175,19 @@ class ModelCalibrationService:
                 f"训练数据版本 {dataset_version or '未记录'} 未在本机登记，无法重建验证与测试成员")
         directory = Path(self.catalog.model_directory(model_id))
         split = read_json(directory / "split.json")
-        partitions = split.get("partitions") or {}
         commits = self.catalog.store.commits(dataset_version)
         if commits is None:
             raise BaselineError("CALIBRATION_UNAVAILABLE", "训练数据版本没有可读取的提交记录")
-        by_id = {commit["commitId"]: commit for commit in commits}
-        names = list(schema.in_model_names())
-        partition_records = {}
-        for name in PARTITIONS:
-            part = partitions.get(name) or {}
-            ids = part.get("ids")
-            if not isinstance(ids, list) or not ids:
-                raise BaselineError("CALIBRATION_UNAVAILABLE", f"{name} 分区没有冻结成员")
-            records = []
-            for commit_id in ids:
-                commit = by_id.get(commit_id)
-                if commit is None:
-                    raise BaselineError(
-                        "CALIBRATION_UNAVAILABLE",
-                        f"{name} 分区成员 {str(commit_id)[:12]} 不在训练数据版本中")
-                try:
-                    metrics = {field: commit["features"][field] for field in names}
-                    features = [float(metrics[field]) for field in names]
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise BaselineError(
-                        "CALIBRATION_UNAVAILABLE",
-                        f"{name} 分区成员 {str(commit_id)[:12]} 缺少模型输入字段") from exc
-                label = commit.get("label")
-                if label not in (0, 1):
-                    raise BaselineError("CALIBRATION_UNAVAILABLE",
-                                        f"{name} 分区包含无效标签，不能校准")
-                try:
-                    epoch = int(datetime.fromisoformat(
-                        str(commit["authorTime"]).replace("Z", "+00:00")).timestamp())
-                except (KeyError, TypeError, ValueError) as exc:
-                    raise BaselineError("CALIBRATION_UNAVAILABLE",
-                                        f"{name} 分区提交时间不可解析") from exc
-                records.append({
-                    "id": commit_id,
-                    "time": commit["authorTime"],
-                    "epoch": epoch,
-                    "metrics": metrics,
-                    "features": features,
-                    "label": int(label),
-                })
-            partition_records[name] = records
+        # 冻结成员从父产物声明且校验通过的训练输入重建，并与本机登记的提交逐条核对，
+        # 防止同名数据版本、被对调的标签或被改动的特征进入校准。
+        frozen = calibration.frozen_partitions(
+            snapshot, split, directory=directory, commits=commits)
+        if frozen["datasetVersion"] != dataset_version or frozen["schema"] != schema.name:
+            raise BaselineError("ARTIFACT_INVALID", "父模型声明的训练输入与本机登记的数据版本不一致")
+        if frozen["sourceSha256"] != dataset.get("sourceSha256"):
+            raise BaselineError("ARTIFACT_INVALID", "本机登记的训练数据来源与父模型声明的训练输入不一致")
+        partition_records = frozen["partitions"]
+        partitions = split["partitions"]
         for name in ("validation", "test"):
             gate = calibration.availability(partition_records[name])
             if gate["status"] != "available":
@@ -209,55 +201,54 @@ class ModelCalibrationService:
             result = calibration.build_calibrated_run(
                 snapshot, payload, directory, partitions, staging_run,
                 partition_records=partition_records, created_at=utc_now())
-            run_id = result["runId"]
-            calibrator_hash = result["calibration"]["calibratorSha256"]
-            target = root / "calibrated" / run_id
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists():
-                verify_run(target)
-                existing = read_json(target / "manifest.json")
-                if existing.get("runId") != run_id:
-                    raise BaselineError("CALIBRATION_ARTIFACT_CONFLICT",
-                                        "校准产物位置已有不同运行，不能覆盖")
-                shutil.rmtree(staging_run, ignore_errors=True)
-            else:
-                try:
-                    os.replace(staging_run, target)
-                except OSError:
-                    if not target.exists():
-                        raise
-                    verify_run(target)
-                    shutil.rmtree(staging_run, ignore_errors=True)
-            manifest_hash = sha256((target / "manifest.json").read_bytes())
-            candidate_id = self.catalog._candidate_id(f"calibrated/{run_id}")
+            entry = result["calibration"]
             preferred = str(uuid.uuid5(
-                uuid.NAMESPACE_URL, f"jit-calibration:{model_id}:{calibrator_hash}"))
+                uuid.NAMESPACE_URL, f"jit-calibration:{model_id}:{entry['calibratorSha256']}"))
+            # 同一个派生身份只发布一个目录。模型序列化字节可能不同，
+            # 并发请求须以最先完成原子发布的产物为准。
+            artifact_key = f"calibrated/{preferred}"
+            target = root / artifact_key
+            target.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.replace(staging_run, target)
+            except OSError:
+                if not target.exists():
+                    raise
+                manifest = verify_run(target)
+                published = manifest["config"].get("calibration")
+                identity_fields = (
+                    "parentModelId", "parentRunId", "parentModelSha256", "calibratorSha256",
+                )
+                if not isinstance(published, dict) or any(
+                    published.get(field) != entry[field] for field in identity_fields
+                ):
+                    raise BaselineError("CALIBRATION_ARTIFACT_CONFLICT",
+                                        "校准产物位置已有不同派生身份，不能覆盖")
+            manifest_hash = sha256((target / "manifest.json").read_bytes())
+            candidate_id = self.catalog._candidate_id(artifact_key)
             registered = self.catalog.register(
                 candidate_id, manifest_hash, channel=channel,
                 request_id=str(uuid.uuid4()), preferred_model_id=preferred,
                 owner_user_id=owner_user_id, allow_default=False)
-            model = dict(registered["model"],
-                         calibration=result["calibration"],
-                         calibrationEligibility={
+            model = dict(registered["model"], calibrationEligibility={
                              "available": False,
                              "code": "CALIBRATION_UNAVAILABLE",
                              "reason": "该模型已是校准派生模型",
                              "calibrated": True,
                              "parentModelId": model_id,
-                             "method": result["calibration"]["method"],
+                             "method": entry["method"],
                          })
             return {"created": registered["created"], "model": model,
-                    "calibration": dict(result["summary"].get("calibration")
-                                        or result["calibration"]),
+                    "calibration": read_json(target / "summary.json")["calibration"],
                     "eligibility": self._eligibility(identity)}
         finally:
             shutil.rmtree(staging, ignore_errors=True)
 
 
 def calibration_identity(identity):
-    """Project only user-visible calibration facts from a model payload."""
+    """Project only user-visible calibration facts from a validated declaration."""
     entry = identity.get("calibration")
-    if not isinstance(entry, dict):
+    if not isinstance(entry, dict) or calibration.calibration_problem(entry) is not None:
         return None
     return {
         "calibrated": True,

@@ -211,6 +211,16 @@ it('reopens saved results, recalculates threshold labels and hands off to evalua
   expect(fetch.mock.calls.every(([url, options]) => options?.method !== 'POST' && !String(url).includes('/single'))).toBe(true)
 })
 
+it('labels a saved derived-model prediction with its calibration method', async () => {
+  installPageFetch(url => url.includes('/api/v1/user/prediction-batches/' + BATCH.batchId + '?')
+    ? Response.json({ ...DETAIL, model: { ...MODEL, calibration: {
+        calibrated: true, method: 'isotonic', methodLabel: '保序回归',
+      } } })
+    : null)
+  render(<MyPredictionsPage batchId={BATCH.batchId} navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByRole('columnheader', { name: '校准后概率 · 保序回归' })).toBeVisible()
+})
+
 it('does not offer evaluation for an unlabeled result', async () => {
   const unlabeled = {
     ...DETAIL,

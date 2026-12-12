@@ -8,5 +8,8 @@
   "identical": true,
   "parentTreeSha256Before": "6249816243528393bc7f04761c88a3ff4f0bc9e209df06ed3542547f0055037e",
   "parentTreeSha256After": "6249816243528393bc7f04761c88a3ff4f0bc9e209df06ed3542547f0055037e",
-  "parentTreeUnchanged": true
+  "parentTreeUnchanged": true,
+  "responseBytesIdentical": true,
+  "responseBytesSha256Before": "82cb351a8302db93925fc85fda1846fc7e2b2c70a76b028771622ce257f0bd06",
+  "responseBytesSha256After": "82cb351a8302db93925fc85fda1846fc7e2b2c70a76b028771622ce257f0bd06"
 }

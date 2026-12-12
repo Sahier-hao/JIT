@@ -68,6 +68,19 @@ def analysis_compatibility(model):
     }
 
 
+def _valid_calibration(value):
+    """Return a structurally consistent calibration declaration, else None.
+
+    Read paths use this to avoid presenting a forged or empty block as a
+    calibrated probability model; the artifact pipeline itself is checked when
+    the model is loaded.
+    """
+    if not isinstance(value, dict):
+        return None
+    from .calibration import calibration_problem
+    return value if calibration_problem(value) is None else None
+
+
 class ModelCatalog:
     def __init__(self, store=None, root=None):
         self.store = store if store is not None else CatalogStorage()
@@ -817,7 +830,13 @@ class ModelCatalog:
                            'origin': verification['origin'], 'verificationEnvironment': verification['verificationEnvironment'],
                            'reproducibility': verification['reproducibility'], 'limitations': summary['limitations']}
                 calibration = config.get('calibration')
-                if isinstance(calibration, dict):
+                if calibration is not None:
+                    from .calibration import calibration_pipeline_problem, calibration_problem
+                    problem = calibration_problem(calibration)
+                    if problem is None:
+                        problem = calibration_pipeline_problem(snapshot.model, calibration)
+                    if problem is not None:
+                        raise BaselineError('ARTIFACT_INVALID', f'校准声明无效：{problem}')
                     payload['calibration'] = calibration
                 if model is None:
                     db.execute('INSERT INTO model_version (id,run_id,preferred_location_id,state,error_code,payload_json,owner_user_id) VALUES (?,?,?,?,?,?,?)',
@@ -928,6 +947,11 @@ class ModelCatalog:
         """Safe registered identity for an unavailable model; no artifact path."""
         row = self._row(model_id)
         payload = json.loads(row['payload_json'])
+        calibration = _valid_calibration(payload.get('calibration'))
+        if calibration is None:
+            payload.pop('calibration', None)
+        else:
+            payload['calibration'] = calibration
         return dict(
             payload,
             state=row['state'],
@@ -956,6 +980,20 @@ class ModelCatalog:
                     snapshot.manifest['config']['modelSha256'] != payload['sha256'] or
                     schema_info(snapshot.schema.name) != payload['featureSchema']):
                 raise RequestError('ARTIFACT_INVALID')
+            # 预测加载（含快照缓存路径）重新核对登记身份中的校准声明与产物一致。
+            declared = payload.get('calibration')
+            recorded = snapshot.manifest['config'].get('calibration')
+            if (declared is None) != (recorded is None):
+                raise RequestError('ARTIFACT_INVALID')
+            if declared is not None:
+                from .calibration import calibration_pipeline_problem, calibration_problem
+                problem = calibration_problem(declared)
+                if problem is None and declared != recorded:
+                    problem = '登记身份与运行声明不一致'
+                if problem is None:
+                    problem = calibration_pipeline_problem(snapshot.model, declared)
+                if problem is not None:
+                    raise RequestError('ARTIFACT_INVALID')
         except (BaselineError, KeyError, TypeError, ValueError) as exc:
             code = exc.code if isinstance(exc, BaselineError) else 'ARTIFACT_INVALID'
             with self.store.connection(write=True) as db:
@@ -1329,6 +1367,11 @@ class ModelCatalog:
                          enabled=bool(row['enabled']), isDefault=bool(row['is_default']),
                          shared=bool(row['shared']), lifecycleState=row['lifecycle_state'],
                          lifecycleLabel=LIFECYCLE_LABELS[row['lifecycle_state']])
+            calibration = _valid_calibration(model.get('calibration'))
+            if calibration is None:
+                model.pop('calibration', None)
+            else:
+                model['calibration'] = calibration
             if row['state'] == 'invalid':
                 model['error'] = {'code': row['error_code'], 'message': MESSAGES.get(row['error_code'], '运行不可用')}
             models.append(model)
@@ -1352,6 +1395,11 @@ class ModelCatalog:
                                ownerUserId=row['owner_user_id'], shared=bool(row['shared']),
                                **self.policy(model_id),
                                error={'code': row['error_code'], 'message': MESSAGES.get(row['error_code'], '运行不可用')})
+                calibration = _valid_calibration(payload.get('calibration'))
+                if calibration is None:
+                    payload.pop('calibration', None)
+                else:
+                    payload['calibration'] = calibration
             return payload
         # Artifact verification is I/O-heavy; keep catalog listing responsive without
         # changing the per-model integrity checks or their order.

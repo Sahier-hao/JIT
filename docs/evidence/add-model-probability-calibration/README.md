@@ -48,6 +48,14 @@ isotonic 产生 14 个并列组、1348 条记录进入并列、最大组 322 条
 - 校准前分数摘要 SHA-256：`498360cd0d529d9122a82b4d68afa5b5e1f8f07bca704f2e81cbbf56b7d8ca43`
 - 校准后分数摘要 SHA-256：`498360cd0d529d9122a82b4d68afa5b5e1f8f07bca704f2e81cbbf56b7d8ca43`
 - 父模型产物目录内容摘要校准前后均为 `6249816243528393bc7f04761c88a3ff4f0bc9e209df06ed3542547f0055037e`。
+- 比较同一条提交列表的两份保存响应 `history-before.json` 和 `history-after.json`，原始字节一致，两份文件的 SHA-256 均为 `82cb351a8302db93925fc85fda1846fc7e2b2c70a76b028771622ce257f0bd06`。
+
+复验时，从隔离库对同一仓库和 `viewSyncId` 在校准前后各执行一次 `GET /api/v1/repositories/{repositoryId}/commits`。保持排序和分页参数一致，将响应正文分别保存为上述文件，再运行以下命令。
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath 'history-before.json','history-after.json'
+```
+
 - 详细记录见 [history-unchanged.json](history-unchanged.json)。
 
 说明：该父模型的测试集 Brier 0.1839 → 0.1869、ECE 5.23% → 5.88%，即校准未改善测试表现；本条只用于证明历史结果与父模型未被改写，不作为校准效果正例。
@@ -72,6 +80,15 @@ cases 12, passed 12, failed 0
 后端关键用例覆盖：验证集拟合与固定 tie-break、非正斜率拒绝、十桶 ECE、低样本原因、isotonic 并列与排序指标、父产物逐字节不变、派生模型加载、链式校准拒绝、缺失/篡改父模型、用户所有者校验、跨账户 403、管理员 401/201/200、重复请求 200 复用、派生模型不成为默认。
 
 前端：`npm run typecheck`、`npm run lint` 通过；`npm test` 为 **101 个文件 / 793 项通过**；受影响组件定向测试另行覆盖校准入口、模型卡曲线/表格、分析文案与模型选择标识。
+
+## 复核后的补充验收
+
+- 冻结输入按父模型声明的描述文件和 CSV 哈希重建，并逐条核对目录库的成员、时间、标签与特征。在隔离库对调验证集一正一负标签，正例总数未变，校准仍返回 `ARTIFACT_INVALID`。模型文件损坏时，校准 API 返回 `503 INTEGRITY_ERROR` 和父产物诊断。
+- 两个首次校准请求以不同的有效 joblib 压缩方式生成不同字节。复现时第二个请求报 `CONTEXT_MISMATCH`。修复后两个请求通过，首次登记与复用各一次，只留一个派生模型及一个产物目录。
+- 管理员从私有父模型发起校准时，派生仍归该用户。单条和批量预测保留同一模型校准身份，前端据此显示校准后概率。
+- client 的 Flask Git v2 父模型以校验后的副本在隔离目录库复验。冻结验证集 552 条、38 正例，测试集 560 条、36 正例。选中 isotonic，派生登记为 ready 并保持私有归属。重复请求回读相同模型，父模型文件 SHA-256 保持一致。
+- Platt 对概率端点附近使用严格递增收缩。验证集真实输出若因精度导致新增并列，该候选不可用。Brier 保留 12 位小数，log loss 使用未舍入值决胜。
+- 新增校准接口的业务断言与复核表见 [human-review.md](human-review.md)。
 
 ## 边界
 

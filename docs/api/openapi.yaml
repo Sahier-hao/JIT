@@ -4249,11 +4249,13 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
-          description: 父模型不满足校准条件、样本不足或产物不可用。
+          description: 父模型不满足校准条件或样本不足。
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/ModelUnavailable'
   /api/v1/user/review-works:
     get:
       operationId: listUserReviewWorks
@@ -12415,6 +12417,18 @@ components:
       - project
       - file
       additionalProperties: false
+    ModelCalibrationIdentity:
+      type: object
+      properties:
+        calibrated: {const: true}
+        method: {type: string, enum: [platt, isotonic]}
+        methodLabel: {type: string}
+        calibratorSha256: {$ref: '#/components/schemas/Hash'}
+        parentModelId: {$ref: '#/components/schemas/Uuid'}
+        parentName: {type: [string, 'null']}
+        parentRunId: {type: [string, 'null']}
+      required: [calibrated, method, methodLabel, calibratorSha256, parentModelId, parentName, parentRunId]
+      additionalProperties: false
     UserPredictionModel:
       type: object
       properties:
@@ -12432,6 +12446,7 @@ components:
         isDefault: {type: boolean}
         mine: {type: boolean}
         shared: {type: boolean}
+        calibration: {$ref: '#/components/schemas/ModelCalibrationIdentity'}
       required: [modelId, name, method, runId, featureSchemaVersion, featureNames, isDefault, mine, shared]
       additionalProperties: false
     UserPredictionModelList:
