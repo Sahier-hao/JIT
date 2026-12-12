@@ -76,6 +76,12 @@ python -m pytest tests/test_candidate.py tests/test_review_suggestions.py `
 
 完整后端套件在本机共享虚拟环境运行 `pytest -q`：`1452 passed, 1 skipped, 3 failed`。其中 `test_openapi_operation_inventory` 因新增操作把硬编码的 138/134 更新为 139/135，复跑该文件为 `4 passed`；另外两项需要冻结产物和作者素材。补齐隔离副本并指定材料根目录后，含这两项的 83 项回归通过。另运行 `python -m pytest tests/test_pr_review.py tests/test_candidate.py tests/test_commit_analysis.py tests/test_review_suggestions.py tests/test_pr_request_model_access.py -q`，87 项通过。
 
+### 作用域与解释身份复验
+
+- `python -m pytest tests/test_candidate.py tests/test_commit_analysis.py -q` 通过 23 项。覆盖跨方法同名变量、局部变量遮蔽字段、显式 this、数组与可变参数、注释和字符串中的 close、多个 catch 的定位和无参构造的行号。固定样例仍为 9 个位置，Commons CLI #418 回读仍为 712、968、979 行。
+- `python -m pytest tests/test_review_suggestions.py tests/test_multi_method_explanations.py tests/test_repository_explanation.py tests/test_pr_request_model_access.py -q` 通过 54 项。显式指定方法和自动选择方法都会检查保存记录的状态与方法单位。字段缺失或方向矛盾时不会把次要贡献冒充主要贡献。
+- `python -m pytest tests/test_integration_delivery.py tests/test_api_route_coverage.py tests/test_openapi.py tests/test_pr_review.py -q` 通过 75 项，包括仅有旧 Python 覆盖记录时 Java 文件保持未检查。
+
 ## 集成案例
 
 [integration-cases.jsonl](integration-cases.jsonl) 保存新增操作 `getRepositoryReviewSuggestions` 的六场景结果：normal、missing_required、invalid_input、boundary、business_assertion、concurrency_failure。`run-cases` 输出 `cases 6, passed 6, failed 0`；`validate-cases --require-ready` 输出 `{"passed": true, "problems": []}`。新增操作后案例目录为 139 个操作、834 个案例。

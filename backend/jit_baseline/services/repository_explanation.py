@@ -91,11 +91,15 @@ class RepositoryExplanationService:
 
     @staticmethod
     def _hydrate_legacy(payload, method_id):
-        """Add read-time method identity without rewriting stored legacy payloads."""
+        """只在读取时为旧解释补齐方法信息，并核对已有的解释声明。"""
         result = dict(payload)
         declaration = explanations.method(method_id)
         if result.get('explanationMethod', method_id) != method_id:
             raise ValueError('已保存的解释方法与记录不符')
+        if result.get('explanationStatus') not in ('supported', 'not-supported'):
+            raise ValueError('已保存的解释状态无效')
+        if result.get('explanationUnit', declaration['unit']) != declaration['unit']:
+            raise ValueError('已保存的解释单位与方法不符')
         result.setdefault('explanationMethod', method_id)
         result.setdefault('explanationUnit', declaration['unit'])
         result.setdefault('contributionTotal', None)
@@ -119,8 +123,6 @@ class RepositoryExplanationService:
             payload = self._hydrate_legacy(json.loads(row[0]), method_id)
             if any(payload[key] != value for key, value in context.items()):
                 raise ValueError('saved explanation context changed')
-            if payload['explanationStatus'] not in ('supported', 'not-supported'):
-                raise ValueError('saved explanation status invalid')
             return payload
         except (ValueError, KeyError, TypeError) as exc:
             raise RequestError('STORAGE_UNAVAILABLE') from exc

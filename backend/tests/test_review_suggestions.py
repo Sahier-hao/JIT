@@ -252,11 +252,16 @@ def test_small_contribution_and_baseline_preserve_nonzero_evidence():
 
 
 @pytest.mark.parametrize('requested', [None, 'occlusion-mean-v1'])
-def test_conflicting_saved_method_is_rejected(tmp_path, requested):
+@pytest.mark.parametrize('invalid', [
+    {'explanationMethod': 'linear-logodds-v1'},
+    {'explanationUnit': 'logit'},
+    {'explanationStatus': 'not-generated'},
+])
+def test_conflicting_saved_explanation_is_rejected(tmp_path, requested, invalid):
     storage = storage_with_explanation(tmp_path, explanation_payload())
     with storage.connection(write=True) as db:
         db.execute('UPDATE repository_explanation SET payload_json=?',
-                   (json.dumps(explanation_payload(explanationMethod='linear-logodds-v1')),))
+                   (json.dumps(explanation_payload(**invalid)),))
     service = RepositoryExplanationService(FakeSync(storage), None)
     with pytest.raises(RequestError) as error:
         service.suggestions('repo-1', 'c' * 40, 'sync-1', requested)

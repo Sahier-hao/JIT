@@ -212,6 +212,195 @@ class CleanHandler {
 '''
 
 
+JAVA_STRING_VAR_SOURCE = (
+    "class StringCompare {\n"
+    "  private String field;\n"
+    "  void f(String a, String b, Object other) {\n"
+    "    if (a == b) { allow(); }\n"
+    "    if (a != b) { allow(); }\n"
+    "    if (a == null) { allow(); }\n"
+    "    if (null != b) { allow(); }\n"
+    "    if (a == other) { allow(); }\n"
+    "  }\n"
+    "  void g(java.lang.String a, java.lang.String b) {\n"
+    "    if (this.field == a) { allow(); }\n"
+    "  }\n"
+    "}\n"
+)
+
+JAVA_SCOPE_SOURCE = (
+    "import java.io.*;\n"
+    "class ScopeHandler {\n"
+    "  private String result;\n"
+    "  private Integer lock;\n"
+    "  void concatAndLock(java.util.List<String> items) {\n"
+    "    for (String item : items) {\n"
+    "      int result = 0;\n"
+    "      result += 1;\n"
+    "    }\n"
+    "    Object lock = new Object();\n"
+    "    synchronized (lock) { }\n"
+    "  }\n"
+    "  void closesReader() throws IOException {\n"
+    "    BufferedReader reader = new BufferedReader(new FileReader(\"x\"));\n"
+    "    reader.close();\n"
+    "  }\n"
+    "  void leaksReader() throws IOException {\n"
+    "    BufferedReader reader = new BufferedReader(new FileReader(\"y\"));\n"
+    "    reader.readLine();\n"
+    "  }\n"
+    "}\n"
+)
+
+JAVA_CLOSE_SOURCE = (
+    "import java.io.*;\n"
+    "class CloseHandler {\n"
+    "  void f() throws IOException {\n"
+    "    // reader.close();\n"
+    "    String hint = \"reader.close()\";\n"
+    "    BufferedReader reader = new BufferedReader(new FileReader(\"x\"));\n"
+    "    reader.readLine();\n"
+    "  }\n"
+    "  private BufferedReader fieldReader;\n"
+    "  void g() throws IOException {\n"
+    "    fieldReader = new BufferedReader(new FileReader(\"z\"));\n"
+    "    this.fieldReader.close();\n"
+    "  }\n"
+    "}\n"
+)
+
+JAVA_LOOP_CATCH_SOURCE = (
+    "class LoopCatch {\n"
+    "  void f() {\n"
+    "    for (int i = 0; i < 2; i++) {\n"
+    "      try { run(); } catch (Exception first) { }\n"
+    "    }\n"
+    "    try { run(); } catch (Exception second) { }\n"
+    "  }\n"
+    "}\n"
+)
+
+JAVA_NOARG_NEW_SOURCE = (
+    "import java.io.*;\n"
+    "class NoArgNew {\n"
+    "  void f() throws IOException {\n"
+    "    PipedReader reader = new PipedReader();\n"
+    "  }\n"
+    "  void g() throws IOException {\n"
+    "    PipedReader other;\n"
+    "    other = new PipedReader();\n"
+    "  }\n"
+    "}\n"
+)
+
+# 与 tests/project_review_preview.py 的 PR 3 夹具一致，对应 01-java-rules.png 的 9 处命中。
+JAVA_FIXTURE_SOURCE = (
+    'package demo;\n\n'
+    'import java.io.BufferedReader;\nimport java.io.FileReader;\nimport java.util.List;\n\n'
+    'public class ReviewHandler {\n'
+    '    private String name;\n'
+    '    private Integer counter;\n\n'
+    '    public void handle(List<String> items) {\n'
+    '        try {\n            run();\n        } catch (Exception error) {\n        }\n'
+    '        try {\n            run();\n        } catch (Throwable error) {\n            recover();\n        }\n'
+    '        if (name == "admin") {\n            allow();\n        }\n'
+    '        BufferedReader reader = new BufferedReader(new FileReader("config.txt"));\n'
+    '        try {\n            run();\n        } catch (java.io.IOException error) {\n            error.printStackTrace();\n        }\n'
+    '        synchronized (counter) {\n            counter = counter + 1;\n        }\n'
+    '        synchronized ("lock") {\n            counter = counter + 1;\n        }\n'
+    '        if (name.equals("admin")) {\n            allow();\n        }\n'
+    '        String output = "";\n'
+    '        for (String item : items) {\n            output += item;\n        }\n'
+    '    }\n\n'
+    '    private void run() throws java.io.IOException { }\n'
+    '    private void recover() { }\n'
+    '    private void allow() { }\n'
+    '}\n'
+)
+
+
+def test_java_string_variables_compare_by_content_and_skip_null():
+    items, error = analyze('src/StringCompare.java', 'head', JAVA_STRING_VAR_SOURCE)
+    assert error is None
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (4, 'java-string-equality'),
+        (5, 'java-string-equality'),
+        (11, 'java-string-equality'),
+    ]
+
+
+def test_java_rule_scopes_do_not_leak_across_methods():
+    items, error = analyze('src/ScopeHandler.java', 'head', JAVA_SCOPE_SOURCE)
+    assert error is None
+    # 局部 int result 覆盖字段 String result；局部 Object lock 覆盖字段 Integer lock。
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (18, 'java-io-without-try-with-resources'),
+    ]
+
+
+def test_java_explicit_fields_and_unrelated_close_do_not_use_local_types():
+    source = '''class Example {
+    String name;
+    Integer lock;
+    void run(Object name, Object lock, String value, String... rest) throws Exception {
+        if (this.name == value) {}
+        synchronized (this.lock) {}
+        synchronized (lock) {}
+        String names[] = rest;
+        if (names == rest) {}
+        BufferedReader reader = new BufferedReader(new FileReader("x"));
+        other.reader.close();
+    }
+}'''
+    items, error = analyze('src/Example.java', 'head', source)
+    assert error is None
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (5, 'java-string-equality'),
+        (6, 'java-synchronized-boxed-or-literal'),
+        (10, 'java-io-without-try-with-resources'),
+    ]
+
+
+def test_java_close_in_comment_or_string_is_not_a_call():
+    items, error = analyze('src/CloseHandler.java', 'head', JAVA_CLOSE_SOURCE)
+    assert error is None
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (6, 'java-io-without-try-with-resources'),
+    ]
+
+
+def test_java_catch_lines_and_noarg_new_keep_real_positions():
+    items, error = analyze('src/LoopCatch.java', 'head', JAVA_LOOP_CATCH_SOURCE)
+    assert error is None
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (4, 'java-empty-catch'),
+        (6, 'java-empty-catch'),
+    ]
+    items, error = analyze('src/NoArgNew.java', 'head', JAVA_NOARG_NEW_SOURCE)
+    assert error is None
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (4, 'java-io-without-try-with-resources'),
+        (8, 'java-io-without-try-with-resources'),
+    ]
+
+
+def test_java_fixture_keeps_nine_hits_at_expected_lines():
+    items, error = analyze(
+        'src/main/java/demo/ReviewHandler.java', 'head', JAVA_FIXTURE_SOURCE)
+    assert error is None
+    assert [(item['line'], item['ruleId']) for item in items] == [
+        (14, 'java-empty-catch'),
+        (18, 'java-swallow-exception'),
+        (21, 'java-string-equality'),
+        (24, 'java-io-without-try-with-resources'),
+        (28, 'java-print-stack-trace'),
+        (30, 'java-synchronized-boxed-or-literal'),
+        (33, 'java-synchronized-boxed-or-literal'),
+        (36, 'java-equals-null-order'),
+        (41, 'java-string-concat-in-loop'),
+    ]
+
+
 def test_java_rules_have_positive_and_negative_examples():
     from jit_baseline.candidate import analyze, analyzer_for, suggestion
     items, error = analyze('src/ReviewHandler.java', 'head', JAVA_RULES_SOURCE)
