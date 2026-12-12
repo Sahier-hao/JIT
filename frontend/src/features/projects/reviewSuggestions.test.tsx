@@ -28,8 +28,8 @@ function body(overrides: Record<string, unknown> = {}) {
     },
     suggestions: [{
       source: 'template', templateVersion: 'commit-template-v1',
-      suggestionId: 'commit-template-la-v1', title: '拆分提交或分文件审查',
-      rationale: '新增行数（la）本次值 120，基线 20，对分数贡献 +0.310（推高分数）。新增行数较多时，建议拆分提交或分文件审查。',
+      suggestionId: 'commit-template-la-v1', title: '核对新增代码',
+      rationale: '新增行数（la）本次值 120，基线 20，对分数贡献 +0.310（推高分数）。检查新增代码是否涉及多个独立改动，再决定是否拆分提交或分文件审查。',
       feature: 'la', featureLabel: '新增行数', value: 120, baseline: 20,
       delta: 0.31, direction: 'increases', explanationMethod: 'occlusion-mean-v1',
     }],
@@ -62,6 +62,9 @@ it('rejects suggestions from another commit or version', () => {
 
 it('rejects a mismatched file, explanation method, source, version or contribution', () => {
   const original = body()
+  for (const unit of [null, 'unknown']) {
+    expect(() => parseSuggestions(body({ explanation: { ...original.explanation, unit } }), context)).toThrow()
+  }
   expect(() => parseSuggestions(original, { ...context, path: 'another.java' })).toThrow()
   expect(() => parseSuggestions(original, { ...context, method: 'linear-logodds-v1' })).toThrow()
   expect(() => parseSuggestions(body({ defectTypes: { ...original.defectTypes, path: 'other.java' } }), context)).toThrow()
@@ -77,8 +80,9 @@ it('renders the fixed template suggestion, values and defect types', async () =>
   render(<CommitReviewSuggestions context={context} method="occlusion-mean-v1"
     path="src/main/java/demo/ReviewHandler.java" status="supported"/>)
   await waitFor(() => expect(screen.getByText('基于模型解释的模板建议')).toBeInTheDocument())
-  expect(screen.getByText('拆分提交或分文件审查')).toBeInTheDocument()
+  expect(screen.getByText('核对新增代码')).toBeInTheDocument()
   expect(screen.getByText(/新增行数（la）本次值 120，基线 20，对分数贡献 \+0\.310（推高分数）/)).toBeInTheDocument()
+  expect(screen.getByText('occlusion-mean-v1 · 分数变化')).toBeVisible()
   expect(screen.getByText('commit-template-v1')).toBeInTheDocument()
   expect(screen.getByText(/性能 × 2 · 高/)).toBeInTheDocument()
   expect(screen.getByText('类型由 SZZ 修复证据推断，未经人工确认。')).toBeInTheDocument()

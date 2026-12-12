@@ -71,6 +71,25 @@ def test_template_picks_largest_kamei_contribution_and_keeps_numbers():
     assert '拆分提交' in item['rationale']
 
 
+@pytest.mark.parametrize('unit, phrase', [
+    ('probability', '拉低分数'), ('logit', '拉低对数几率'),
+    ('local-weight', '局部权重为负'), ('gradient', '梯度贡献为负'),
+])
+def test_template_uses_saved_units_without_inferring_size_or_experience(unit, phrase):
+    for feature in ('la', 'exp', 'rexp', 'sexp'):
+        payload = explanation_payload(explanationUnit=unit, explanation=[
+            {'feature': feature, 'value': 2, 'baseline': 77.442,
+             'delta': -1.934461, 'direction': 'decreases'},
+        ])
+        result = suggestions.build_commit_suggestions(record(), payload)
+        advice = result['suggestions'][0]
+        assert result['explanation']['unit'] == unit
+        assert phrase in advice['rationale']
+        assert '较多' not in advice['rationale'] and '有限' not in advice['rationale']
+        if unit != 'probability':
+            assert '拉低分数' not in advice['rationale']
+
+
 def test_template_excludes_semantic_block_and_non_kamei_items():
     payload = explanation_payload(explanation=[
         {'feature': 'code-semantic', 'value': None, 'baseline': None,

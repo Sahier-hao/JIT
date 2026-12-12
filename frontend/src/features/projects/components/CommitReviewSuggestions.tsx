@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { unitLabel } from '@/features/projects/repositoryExplanation'
 import { FailureNotice } from '@/components/shared/Feedback'
 import {
   requestReviewSuggestions,
@@ -72,6 +73,7 @@ export function CommitReviewSuggestions({ context, method, path, status, onRetry
       {result.suggestions.length ? result.suggestions.map(item => <article key={item.suggestionId}
         className="grid gap-1.5 rounded-sm bg-sunken p-2.5 text-xs leading-relaxed">
         <h4 className="text-sm font-semibold text-foreground">{item.title}</h4>
+        <p className="break-words text-foreground-3">{item.explanationMethod} · {result.explanation.unit && unitLabel(result.explanation.unit)}</p>
         <p className="text-foreground-2">{item.rationale}</p>
       </article>) : <p className="text-xs text-foreground-3" role="status">
         {result.explanation.reason ?? '本次没有可用的模板建议。'}

@@ -67,8 +67,8 @@ RULE_SUGGESTIONS = {
         },
     },
     "java-empty-catch": {
-        "title": "为空 catch 块补充处理或说明",
-        "rationale": "空 catch 块会隐藏失败；即使确实可以忽略，也应记录原因或至少留下可核对的日志。",
+        "title": "核对空 catch 块的处理方式",
+        "rationale": "catch 块没有可执行语句。请核对忽略异常的理由，确认调用方是否需要收到失败信息。",
         "manualChecks": ["确认该异常是否真的可以忽略", "确认忽略时是否有可核对的日志或注释", "确认调用方不需要感知失败"],
         "example": {
             "before": "try {\n    run();\n} catch (IOException e) {\n}",
@@ -177,20 +177,20 @@ KAMEI_LABELS = {
 }
 _FEATURE_ALIASES = {"ent": "entropy"}
 KAMEI_TEMPLATES = {
-    "ns": {"title": "按子系统拆分审查", "advice": "改动跨多个子系统时，建议按子系统拆分审查并核对接口约定。"},
-    "nd": {"title": "按目录分批审查", "advice": "改动分布在多个目录时，建议按目录分批审查。"},
-    "nf": {"title": "分文件审查", "advice": "涉及文件较多时，建议分文件审查并优先查看高风险文件。"},
-    "entropy": {"title": "先理清变更边界", "advice": "改动分散度较高时，建议先理清变更边界，再逐项核对。"},
-    "la": {"title": "拆分提交或分文件审查", "advice": "新增行数较多时，建议拆分提交或分文件审查。"},
-    "ld": {"title": "核对删除代码的调用方", "advice": "删除行数较多时，建议核对被删除代码的调用方和测试覆盖。"},
-    "lt": {"title": "分段阅读并核对回归", "advice": "变更前文件规模较大时，建议分段阅读并核对回归。"},
-    "fix": {"title": "确认修复范围与回归测试", "advice": "本次变更带修复信号时，建议确认对应缺陷报告和回归测试。"},
-    "ndev": {"title": "关注多人修改处的接口约定", "advice": "参与开发者较多时，建议关注多人修改处的接口约定。"},
-    "age": {"title": "核对近期修改与回归", "advice": "变更间隔是主要贡献时，建议核对同一区域的近期修改和回归风险。"},
-    "nuc": {"title": "重点核对回归和测试", "advice": "该文件历史变更频繁时，建议重点核对回归和测试。"},
-    "exp": {"title": "请熟悉该模块的人复核", "advice": "作者经验是主要贡献；如经验有限，建议请熟悉该模块的人复核。"},
-    "rexp": {"title": "请熟悉该模块的人复核", "advice": "作者近期经验是主要贡献；如近期经验有限，建议请熟悉该模块的人复核。"},
-    "sexp": {"title": "请熟悉该模块的人复核", "advice": "子系统经验是主要贡献；如该模块经验有限，建议请熟悉该模块的人复核。"},
+    "ns": {"title": "核对子系统边界", "advice": "按子系统查看变更，核对跨模块调用的接口约定。"},
+    "nd": {"title": "核对目录间依赖", "advice": "按目录查看变更，检查相关配置和依赖是否同步。"},
+    "nf": {"title": "分文件审查", "advice": "逐个核对改动文件，检查调用方和测试是否同步更新。"},
+    "entropy": {"title": "理清变更边界", "advice": "核对各文件的改动是否服务于同一目的。"},
+    "la": {"title": "核对新增代码", "advice": "检查新增代码是否涉及多个独立改动，再决定是否拆分提交或分文件审查。"},
+    "ld": {"title": "核对删除代码的调用方", "advice": "确认调用方不再依赖已删除的行为，并检查回归测试。"},
+    "lt": {"title": "核对原有行为", "advice": "结合变更前的代码，检查受影响的分支和测试。"},
+    "fix": {"title": "核对修复范围", "advice": "对照提交说明和关联问题，确认是否需要补充回归测试。"},
+    "ndev": {"title": "核对接口约定", "advice": "查看相关代码的维护记录，核对各调用方对接口的约定。"},
+    "age": {"title": "核对相邻修改", "advice": "对照该区域上一次修改，检查是否恢复了已移除的行为。"},
+    "nuc": {"title": "核对历史回归", "advice": "查阅该文件的历史变更，确认已有回归测试仍然适用。"},
+    "exp": {"title": "复核模块约定", "advice": "可请熟悉该模块的人复核代码约定和边界条件。"},
+    "rexp": {"title": "复核近期约定", "advice": "可请近期维护该模块的人复核接口和配置变动。"},
+    "sexp": {"title": "复核子系统约定", "advice": "可请熟悉该子系统的人复核跨模块依赖。"},
 }
 _CONFIDENCE_RANK = {"high": 3, "medium": 2, "low": 1, "none": 0}
 _CONFIDENCE_LABEL = {"high": "高", "medium": "中", "low": "低", "none": "无"}
@@ -237,7 +237,13 @@ def _template_suggestion(explanation):
     template = KAMEI_TEMPLATES[feature]
     delta = float(item["delta"])
     direction = item.get("direction")
-    direction_label = "推高分数" if direction == "increases" else "拉低分数"
+    positive, negative = {
+        "probability": ("推高分数", "拉低分数"),
+        "logit": ("推高对数几率", "拉低对数几率"),
+        "local-weight": ("局部权重为正", "局部权重为负"),
+        "gradient": ("梯度贡献为正", "梯度贡献为负"),
+    }.get(explanation.get("explanationUnit"), ("正向贡献", "负向贡献"))
+    direction_label = positive if direction == "increases" else negative
     value = _number(item.get("value"))
     baseline = _number(item.get("baseline"))
     if (value is None or baseline is None

@@ -20,7 +20,7 @@
 | e98489e58 | HelpFormatter.java | 0.003335 | la | −0.071930 |
 | 63484f7b8 | HelpFormatter.java | 0.004665 | la | −0.061587 |
 
-三个提交均已评分，模板来源均为 `template`。这里的分数未经概率校准。当前分析没有这些提交对应的 SZZ 类型证据，三个结果均为 `no-evidence`。
+三个提交均已评分，模板来源均为 `template`。新增行数依次为 4、3、6，基线为 36.96。以首个提交为例，建议显示“新增行数（la）本次值 4，基线 36.96，贡献 -0.125（拉低分数）”，提醒先检查新增代码是否涉及独立改动。这里的分数未经概率校准。当前分析没有这些提交对应的 SZZ 类型证据，三个结果均为 `no-evidence`。
 
 两个文件均解析成功。仅 `src/main/java/org/apache/commons/cli/HelpFormatter.java` 命中三处，回读和即时结果一致。另一个同名文件位于 `cli/help/`，没有命中。
 
@@ -82,6 +82,19 @@ python -m pytest tests/test_candidate.py tests/test_review_suggestions.py `
 - `python -m pytest tests/test_review_suggestions.py tests/test_multi_method_explanations.py tests/test_repository_explanation.py tests/test_pr_request_model_access.py -q` 通过 54 项。显式指定方法和自动选择方法都会检查保存记录的状态与方法单位。字段缺失或方向矛盾时不会把次要贡献冒充主要贡献。
 - `python -m pytest tests/test_integration_delivery.py tests/test_api_route_coverage.py tests/test_openapi.py tests/test_pr_review.py -q` 通过 75 项，包括仅有旧 Python 覆盖记录时 Java 文件保持未检查。
 
+### 扩展回归
+
+最终定向后端回归为 132 项通过，包含 Java 解析、建议、固定分析权限、快照映射、历史读取、集成生成器和 API 契约。
+
+```powershell
+python -m pytest tests/test_candidate.py tests/test_review_suggestions.py tests/test_pr_review.py tests/test_commit_analysis.py tests/test_pr_request_model_access.py tests/test_integration_delivery.py tests/test_openapi.py tests/test_api_route_coverage.py -q
+```
+
+- 异常处理和资源检查覆盖了输出异常消息、返回异常、返回空值、仅有注释的 catch、直接包装标准流、字符串和文件构造的 Scanner。只有注释的 catch 仍会提示没有可执行语句。若解析成功后规则遍历出错，单独报告 `analysis-failed`，日志仅记录异常类型。
+- `python -m pytest tests/test_pr_request_model_access.py -k confirmed_renames -q` 通过 3 项。模拟 GitHub 返回 renamed、copied、modified，经过真实 HTTP 接口创建分析，在一次性库保存提交记录。只有明确重命名时，旧路径才映射到当前路径并返回 200。另两种状态不映射，直接用未关联的路径请求返回 422。另一个普通账户访问私有分析均为 403。
+- PR 3 的类型证据由夹具提供。预览和工作单的模板卡片显示 `occlusion-mean-v1 · 分数变化`。CodeBERT 支持提交级语义块解释，只有行级证据的研究模型保留证据面板，不展示提交解释入口。该差异由组件用例验证。
+- 前端 `npm run typecheck`、`npm run build`、`npm run lint`、`npm run check:styles`、`npm run check:modules` 通过。审查与模板组件 67 项通过，另跑解释组件、解析器和模板共 32 项通过，两组包含重复用例。
+
 ## 集成案例
 
 [integration-cases.jsonl](integration-cases.jsonl) 保存新增操作 `getRepositoryReviewSuggestions` 的六场景结果：normal、missing_required、invalid_input、boundary、business_assertion、concurrency_failure。`run-cases` 输出 `cases 6, passed 6, failed 0`；`validate-cases --require-ready` 输出 `{"passed": true, "problems": []}`。新增操作后案例目录为 139 个操作、834 个案例。
@@ -97,7 +110,7 @@ npm test                           Test Files 104 passed; Tests 809 passed
 npx vitest run src/features/reviews src/features/projects/reviewSuggestions.test.tsx
                                   统一两个解释入口后，16 个文件、67 项通过
 npx playwright test --config playwright.regression-pr.config.ts --project=java-rules-suggestions --project=guided-evidence --project=line-ranking
-                                  3 passed (1.1m)
+                                  3 passed (1.2m)
 ```
 
 本机 e2e 复用共享虚拟环境并为 Java 解析器补充本地忽略目录：

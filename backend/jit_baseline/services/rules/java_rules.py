@@ -2,7 +2,10 @@
 
 按需加载 javalang，解析器缺失时返回文件级原因。
 """
+import logging
 import re
+
+logger = logging.getLogger(__name__)
 
 ANALYZER_VERSION = "java-rules-v1"
 RULE_VERSION = "1"
@@ -31,7 +34,7 @@ LOCAL_DECLARATIONS = ("LocalVariableDeclaration", "VariableDeclaration")
 
 def _rules():
     return {
-        "java-empty-catch": "空 catch 块会吞掉异常，需明确处理或说明忽略原因",
+        "java-empty-catch": "catch 块没有可执行语句，请核对异常处理",
         "java-swallow-exception": "捕获 Exception/Throwable 后未重新抛出或记录",
         "java-string-equality": "字符串内容应使用 equals 或 Objects.equals 比较",
         "java-io-without-try-with-resources": "IO、流或连接未在 try-with-resources 中声明，且未看到 close()",
@@ -258,12 +261,22 @@ def _catch_line_map(tree, catch_lines):
     return mapping
 
 
-def _is_io_creation(node):
+def _is_io_creation(node, state):
     type_name = type(node).__name__
     if type_name == "ClassCreator":
         name = _type_name(node.type)
         if not name or IN_MEMORY_TYPE.match(name):
             return False
+        args = node.arguments or []
+        if args:
+            first = args[0]
+            if (type(first).__name__ == "MemberReference"
+                    and first.qualifier in ("System", "java.lang.System")
+                    and first.member in ("in", "out", "err") and not first.selectors):
+                return False
+            if name == "Scanner" and (_is_string_literal(first)
+                                      or _is_string_type(_reference_type(first, state))):
+                return False
         return bool(IO_TYPE.search(name))
     if type_name == "MethodInvocation":
         return node.member in IO_FACTORY_METHODS
@@ -282,7 +295,8 @@ def _catch_type_names(parameter):
 def _uses_variable(node, variable, _depth=0):
     if node is None or _depth > 10:
         return False
-    if _reference_name(node) == variable:
+    if variable and (_reference_name(node) == variable
+                     or getattr(node, "qualifier", None) == variable):
         return True
     if isinstance(node, (list, tuple)):
         return any(_uses_variable(item, variable, _depth + 1) for item in node)
@@ -296,6 +310,8 @@ def _catch_handles(block, variable):
     for statement in block or []:
         for _, node in _iter_nodes(statement):
             type_name = type(node).__name__
+            if type_name == "ReturnStatement" and _uses_variable(node.expression, variable):
+                return True
             if type_name == "ThrowStatement":
                 return True
             if type_name == "MethodInvocation":
@@ -496,7 +512,7 @@ def analyze(path, side, content):
             return
         if type_name in LOCAL_DECLARATIONS and not current["in_try_resource"]:
             for declarator in node.declarators or []:
-                if (_is_io_creation(declarator.initializer)
+                if (_is_io_creation(declarator.initializer, current)
                         and declarator.name not in current["close_names"]):
                     emit(_first_line(declarator.initializer) or _first_line(node),
                          "java-io-without-try-with-resources")
@@ -508,7 +524,7 @@ def analyze(path, side, content):
                     emit(_first_line(node.expressionl), "java-string-concat-in-loop")
             name = _reference_name(node.expressionl)
             if (not current["in_try_resource"] and name and name not in current["close_names"]
-                    and _is_io_creation(node.value)):
+                    and _is_io_creation(node.value, current)):
                 emit(_first_line(node.value) or _first_line(node.expressionl)
                      or _first_line(node), "java-io-without-try-with-resources")
             return
@@ -542,6 +558,8 @@ def analyze(path, side, content):
 
     try:
         _walk(tree, state, visit)
-    except Exception:
-        return [], "parse-failed"
+    except Exception as exc:
+        # 不记录仓库路径、源码或可能含源码的异常消息。
+        logger.warning("Java 规则遍历失败，异常类型 %s", type(exc).__name__)
+        return [], "analysis-failed"
     return [found[key] for key in sorted(found)], None

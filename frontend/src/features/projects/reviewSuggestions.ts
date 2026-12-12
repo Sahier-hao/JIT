@@ -1,3 +1,4 @@
+import { parseExplanationUnit, type ExplanationUnit } from '@/features/projects/repositoryExplanation'
 import { apiRequest } from '@/lib/apiClient'
 import { contractFailed, finiteNumber, flag, record, recordList, text, textOrNull } from '@/lib/apiContract'
 
@@ -50,7 +51,7 @@ export interface ReviewSuggestions {
   explanation: {
     status: SuggestionStatus
     method: string | null
-    unit: string | null
+    unit: ExplanationUnit | null
     generatedAt: string | null
     reasonCode: string | null
     reason: string | null
@@ -141,7 +142,7 @@ function parseSuggestions(raw: unknown, context: SuggestionContext): ReviewSugge
   if (context.method && method !== context.method) contractFailed('建议与当前解释方法不一致')
   const suggestions = recordList(body.suggestions).map(parseSuggestion)
   for (const item of suggestions) {
-    if (status !== 'supported' || !method || item.explanationMethod !== method
+    if (status !== 'supported' || !method || !explanation.unit || item.explanationMethod !== method
       || item.source !== 'template' || item.templateVersion !== body.templateVersion
       || item.value == null || item.baseline == null || !item.delta
       || (item.delta > 0) !== (item.direction === 'increases')) {
@@ -161,7 +162,7 @@ function parseSuggestions(raw: unknown, context: SuggestionContext): ReviewSugge
     explanation: {
       status: status as SuggestionStatus,
       method,
-      unit: textOrNull(explanation.unit),
+      unit: explanation.unit == null ? null : parseExplanationUnit(explanation.unit),
       generatedAt: textOrNull(explanation.generatedAt),
       reasonCode: textOrNull(explanation.reasonCode),
       reason: textOrNull(explanation.reason),

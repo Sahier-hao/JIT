@@ -21,6 +21,7 @@ from ..errors import BaselineError
 from ..research.line_evidence import build_line_evidence
 from ..research.pr_line_ranking import LineRankingError, LineRankingUnavailable, build_line_ranking
 from . import candidate
+from . import pr_candidate_coverage as coverage_store
 
 NAME = re.compile(r'^[A-Za-z0-9_.-]{1,100}$')
 SHA = re.compile(r'^[a-f0-9]{40,64}$')
@@ -426,7 +427,7 @@ class PullRequestReview:
                 snapshot_paths = {}
                 for file in source.get('files', []):
                     snapshot_paths[file['path']] = file['path']
-                    if file.get('previousPath'):
+                    if file.get('status') == 'renamed' and file.get('previousPath'):
                         snapshot_paths[file['previousPath']] = file['path']
                 for item in source['commits']:
                     row = by_commit.get(item['sha'])
@@ -516,12 +517,12 @@ class PullRequestReview:
                 rule_version = analyzer['ruleVersion'] if analyzer else None
                 language = analyzer['language'] if analyzer else None
                 entries = [
-                    self._candidate_file_entry(
+                    coverage_store.file_entry(
                         path, side, None, version, rule_version, language, 'current')
                     for path in group['analyzed']
                 ]
                 entries.extend(
-                    self._candidate_file_entry(
+                    coverage_store.file_entry(
                         item['path'], side, item['reason'], version, rule_version,
                         language, 'current')
                     for item in group['skipped']
@@ -530,7 +531,7 @@ class PullRequestReview:
                     'SELECT coverage_json FROM pr_candidate_run WHERE snapshot_id=? AND analyzer_version=?',
                     (snapshot_id, version)).fetchone()
                 saved_files = (
-                    self._candidate_file_coverage(json.loads(previous[0]), version)
+                    coverage_store.file_coverage(json.loads(previous[0]), version)
                     if previous else {}
                 )
                 saved_files.update({(entry['path'], entry['side']): entry for entry in entries})
@@ -549,76 +550,11 @@ class PullRequestReview:
                                 item['line'], item['ruleId'], item['ruleVersion'], item['message'],
                                 item['evidence']))
                 touched.extend(entries)
-        rule_sets = self._candidate_rule_sets(touched)
+        rule_sets = coverage_store.rule_sets(touched)
         return {'snapshotId': snapshot_id,
                 'coverage': {'files': touched, 'side': side},
                 'candidates': [item for group in groups.values() for item in group['items']],
                 'ruleSets': rule_sets}
-
-    @staticmethod
-    def _candidate_file_entry(path, side, reason, analyzer_version, rule_version,
-                              language, status):
-        return dict(path=path, side=side, reason=reason,
-                    analyzerVersion=analyzer_version, ruleVersion=rule_version,
-                    status=status, language=language)
-
-    @staticmethod
-    def _candidate_rule_sets(files):
-        seen, result = set(), []
-        for entry in files:
-            version = entry.get('analyzerVersion')
-            if version == candidate.COVERAGE_ANALYZER_VERSION:
-                continue
-            key = (version, entry.get('ruleVersion'), entry.get('language'))
-            if key in seen:
-                continue
-            seen.add(key)
-            result.append({
-                'analyzerVersion': version,
-                'ruleVersion': entry.get('ruleVersion'),
-                'status': entry.get('status') or 'current',
-                'language': entry.get('language'),
-            })
-        return result
-
-    @staticmethod
-    def _candidate_file_coverage(coverage, analyzer_version):
-        files = coverage.get('files')
-        language = (
-            'python' if analyzer_version.startswith('python-ast-')
-            else 'java' if analyzer_version.startswith('java-rules-')
-            else None
-        )
-        if files is None:
-            side = coverage.get('side') or 'head'
-            rule_version = coverage.get('ruleVersion') or candidate.rule_version_for(analyzer_version)
-            status = 'legacy' if analyzer_version in candidate.LEGACY_RULE_VERSIONS else 'current'
-            files = [
-                dict(path=path, side=side, reason=None, analyzerVersion=analyzer_version,
-                     ruleVersion=rule_version, status=status, language=language)
-                for path in coverage.get('analyzed') or []
-            ]
-            files.extend(
-                dict(path=item.get('path'), side=side, reason=item.get('reason'),
-                     analyzerVersion=analyzer_version, ruleVersion=rule_version,
-                     status=status, language=language)
-                for item in coverage.get('skipped') or []
-            )
-        result = {}
-        for item in files:
-            entry = dict(item)
-            entry.setdefault('analyzerVersion', analyzer_version)
-            if analyzer_version == candidate.COVERAGE_ANALYZER_VERSION:
-                entry['ruleVersion'] = None
-            else:
-                entry.setdefault('ruleVersion', candidate.rule_version_for(analyzer_version))
-            entry['language'] = language
-            entry.setdefault(
-                'status',
-                'legacy' if analyzer_version in candidate.LEGACY_RULE_VERSIONS else 'current',
-            )
-            result[(entry['path'], entry.get('side') or 'head')] = entry
-        return result
 
     def stored_candidates(self, snapshot_id):
         self.get(snapshot_id)
@@ -642,37 +578,7 @@ class PullRequestReview:
         if not runs:
             return {'snapshotId': snapshot_id, 'coverage': None,
                     'candidates': [], 'ruleSets': []}
-        entries = {}
-        for run in runs:
-            version = run['analyzer_version']
-            for entry in self._candidate_file_coverage(
-                    json.loads(run['coverage_json']), version).values():
-                # 旧 Python 检查曾把 Java 文件记为不支持，不能当成 Java 已检查。
-                analyzer = candidate.analyzer_for(entry['path'])
-                if analyzer and entry['language'] != analyzer['language']:
-                    continue
-                if not analyzer:
-                    entry.update(analyzerVersion=candidate.COVERAGE_ANALYZER_VERSION,
-                                 language=None, ruleVersion=None)
-                entries.setdefault((entry['path'], entry.get('side') or 'head'), []).append(
-                    (version, entry))
-        chosen = {}
-        for key, options in entries.items():
-            analyzer = candidate.analyzer_for(key[0])
-            preferred = (
-                analyzer['analyzerVersion'] if analyzer
-                else candidate.COVERAGE_ANALYZER_VERSION
-            )
-            pick = next((option for option in options if option[0] == preferred), None)
-            if pick is None:
-                pick = next((option for option in options if option[1].get('status') == 'current'), None)
-            if pick is None:
-                pick = next(
-                    (option for option in options
-                     if option[0] in candidate.CURRENT_ANALYZER_VERSIONS),
-                    None,
-                )
-            chosen[key] = pick or options[0]
+        chosen = coverage_store.select_files(runs)
         files = [entry for _, entry in chosen.values()]
         files.sort(key=lambda item: (item.get('path') or '', item.get('side') or 'head'))
         candidates = []
@@ -693,7 +599,7 @@ class PullRequestReview:
             })))
         return {'snapshotId': snapshot_id,
                 'coverage': {'files': files},
-                'ruleSets': self._candidate_rule_sets(files),
+                'ruleSets': coverage_store.rule_sets(files),
                 'candidates': candidates}
 
     def evidence_model_id(self, snapshot_id, sync_id):

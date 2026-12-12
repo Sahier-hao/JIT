@@ -9,6 +9,7 @@ import { CommitReviewSuggestions } from '@/features/projects/components/CommitRe
 
 import {
   requestRepositoryExplanation,
+  unitLabel,
   requestRepositoryExplanationMethods,
   requestRepositoryExplanationNarrative,
   requestRepositoryExplanations,
@@ -40,13 +41,6 @@ const SAVED_METHOD_LABELS: Record<string, string> = {
 function featureLabel(feature: string, kind?: FeatureEffect['kind']): string {
   if (kind === 'semantic-block' || feature === 'code-semantic') return '代码语义（768 维整体）'
   return `${FEATURE_LABELS[feature] ?? feature}（${feature}）`
-}
-
-function unitLabel(unit: ExplanationUnit): string {
-  if (unit === 'probability') return '分数变化'
-  if (unit === 'logit') return 'log-odds 变化'
-  if (unit === 'local-weight') return '局部代理权重'
-  return '梯度贡献'
 }
 
 function contributionTotalLabel(unit: ExplanationUnit): string {

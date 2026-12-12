@@ -1,4 +1,4 @@
-"""静态候选位置：只识别受支持的 Python 规则，不把候选变成模型分数。"""
+"""静态候选位置：只识别受支持的 Python 和 Java 规则，不把候选变成模型分数。"""
 import json
 from types import SimpleNamespace
 
@@ -433,6 +433,51 @@ def test_java_rules_have_positive_and_negative_examples():
     assert analyze('src/Point.java', 'head', 'record Point(int x, int y) {}\n') == (
         [], 'parse-failed')
     assert analyze('src/app.ts', 'head', 'const x = 1\n') == ([], 'unsupported-language')
+
+
+def test_java_recorded_and_returned_exceptions_are_not_swallowed():
+    source = '''class Example {
+    Exception parse() {
+        try { run(); } catch (Exception e) { System.err.println(e.getMessage()); }
+        try { run(); } catch (Exception e) { return e; }
+        try { run(); } catch (Exception e) { return null; }
+        try { run(); } catch (Exception e) { /* 有说明但无可执行语句 */ }
+        return null;
+    }
+}'''
+    items, error = analyze('Example.java', 'head', source)
+    assert error is None
+    assert [(i['line'], i['ruleId']) for i in items] == [
+        (5, 'java-swallow-exception'), (6, 'java-empty-catch')]
+    assert '没有可执行语句' in items[1]['message']
+
+
+def test_java_standard_streams_and_scanner_strings_are_not_owned_files():
+    source = '''class Example {
+    void read(String input, File file) {
+        PrintWriter out = new PrintWriter(System.out);
+        Scanner in = new Scanner(System.in);
+        PrintWriter err = new PrintWriter(java.lang.System.err);
+        Scanner text = new Scanner("a,b,c");
+        Scanner parsed = new Scanner(input);
+        Scanner fromDisk = new Scanner(file);
+    }
+}'''
+    items, error = analyze('Example.java', 'head', source)
+    assert error is None
+    assert [(i['line'], i['ruleId']) for i in items] == [(8, 'java-io-without-try-with-resources')]
+
+
+def test_java_rule_failure_is_distinct_from_parse_failure(monkeypatch, caplog):
+    from jit_baseline.services.rules import java_rules
+
+    def fail(*args):
+        raise RuntimeError('private-content')
+
+    monkeypatch.setattr(java_rules, '_walk', fail)
+    assert analyze('private-name.java', 'head', 'class Example {}') == ([], 'analysis-failed')
+    assert 'RuntimeError' in caplog.text
+    assert 'private-' not in caplog.text
 
 
 def test_java_parser_unavailable_is_a_visible_reason(monkeypatch):

@@ -128,6 +128,43 @@ def test_private_branch_results_are_filtered_before_pagination_and_projection(pr
     assert owner.get(project).json()['viewSyncId'] == private
 
 
+@pytest.mark.parametrize('status', ['renamed', 'copied', 'modified'])
+def test_pr_suggestions_map_only_confirmed_renames(pr_api, status):
+    env, owner, other, project, _, personal, _, _ = pr_api
+    old, new = 'src/Old.java', 'src/Current.java'
+
+    def remote(path):
+        response = env.github(path)
+        if '/files?' in path:
+            response[0].update(filename=new, previous_filename=old, status=status)
+        return response
+
+    owner.app.state.pr_review.request = remote
+    started = owner.post(project + '/pull-requests/1/analyze', json={'modelId': personal})
+    assert started.status_code == 200
+    job = started.json()['analyses'][0]['sync']
+    env.complete(job)
+    commit_id = env.review.get(job['sourceSnapshotId'])['headSha']
+    env.service.sync.write_commits(job['syncId'], [
+        dict(id=commit_id, epoch=1793232000, risk=.3, addedLines=1, deletedLines=1,
+             files=1, features={}, filePaths=[old], label=0),
+    ])
+    endpoint = f"{project}/commits/{commit_id}/review-suggestions"
+    query = {'viewSyncId': job['syncId'], 'path': new}
+    assert other.get(endpoint, params=query).status_code == 403
+    result = owner.get(endpoint, params=query)
+    analyses = owner.get(f"/api/v1/pr-snapshots/{job['sourceSnapshotId']}/analyses").json()
+    paths = analyses['analyses'][0]['scores'][0]['files']
+    if status == 'renamed':
+        assert paths == [new]
+        assert result.status_code == 200
+        assert result.json()['path'] == result.json()['defectTypes']['path'] == new
+    else:
+        assert paths == []
+        assert result.status_code == 422
+        assert result.json()['error']['code'] == 'INPUT_INVALID'
+
+
 def test_project_and_snapshot_retry_reuse_original_model_and_filter_results(pr_api):
     env, owner, other, project, _, personal, shared, catalog = pr_api
     url = f'{project}/pull-requests/1/analyze'

@@ -5,6 +5,7 @@ import { useReviewAccount } from '@/features/reviews/reviewAccount'
 const reasons: Record<string, string> = {
   'unsupported-language': '仅支持 Python/Java 检查',
   'parser-unavailable': 'Java 解析器不可用',
+  'analysis-failed': 'Java 规则检查失败，请重试',
   'incomplete-content': '源码超出检查范围',
   absent: '目标版本没有此文件',
   PR_CONTENT_UNAVAILABLE: '文件内容不可读取',

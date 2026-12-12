@@ -159,7 +159,14 @@ function parseIdentity(raw: Record<string, unknown>, context: ExplanationContext
   }
 }
 
-function parseExplanationUnit(value: unknown): ExplanationUnit {
+export function unitLabel(unit: ExplanationUnit): string {
+  if (unit === 'probability') return '分数变化'
+  if (unit === 'logit') return 'log-odds 变化'
+  if (unit === 'local-weight') return '局部代理权重'
+  return '梯度贡献'
+}
+
+export function parseExplanationUnit(value: unknown): ExplanationUnit {
   const raw = text(value)
   if (!['probability', 'logit', 'local-weight', 'gradient'].includes(raw)) contractFailed('未知解释单位')
   return raw as ExplanationUnit
