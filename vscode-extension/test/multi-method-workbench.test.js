@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const { parseReport } = require('../out/report.js')
-const { renderWorkbench } = require('../out/workbench.js')
+const { lineRankingHoverText, renderWorkbench } = require('../out/workbench.js')
 const {
   LocalServiceClient, LocalServiceError, parseLocalServiceUrl,
 } = require('../out/localService.js')
@@ -136,4 +136,27 @@ test('local service classifies authentication and timeout without falling back',
       init.signal.addEventListener('abort', () => reject(new Error('aborted')))
     }))
   await assert.rejects(timeout.listPullRequests(), error => error.code === 'LOCAL_SERVICE_TIMEOUT')
+})
+
+test('PR ranking fixture keeps tiers and shows the shared summary in the workbench', () => {
+  const raw = fs.readFileSync(
+    path.join(__dirname, '..', 'scripts', 'fixtures', 'sample-pr-ranking-report.json'), 'utf8',
+  ).replaceAll('HEAD_SHA_PLACEHOLDER', 'b'.repeat(40))
+  const parsed = parseReport(JSON.parse(raw))
+  assert.equal(parsed.lineRanking.population.top, 1)
+  assert.equal(parsed.lineRanking.population.elevated, 1)
+  assert.equal(parsed.lineRanking.population.baseline, 1)
+  for (const line of parsed.lineRanking.lines) {
+    const hover = lineRankingHoverText(parsed.lineRanking, line)
+    assert.ok(hover.includes(parsed.lineRanking.model.name))
+    assert.ok(hover.includes(`PR 第 ${line.rank} / 3 位`))
+    assert.match(hover, /研究排序.*固定 PR/)
+  }
+  assert.match(lineRankingHoverText(parsed.lineRanking, parsed.lineRanking.lines[0]), /前 10%/)
+  const html = renderWorkbench(parsed, null, 'ranking-nonce', {
+    enabled: false, status: 'off', message: '关闭', pullRequests: [], selected: null,
+  })
+  assert.match(html, /行级排序/)
+  assert.match(html, /前 10% 1/)
+  assert.match(html, /研究排序/)
 })

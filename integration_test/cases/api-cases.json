@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T07:00:14.736459+00:00",
+  "generatedAt": "2026-12-12T13:55:55.180807+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "7a2b710ca011d701ecddac0094b3b0390750cbce706ae75fc964e2e817e6833f",
+  "sourceSha256": "d4ddc36f5a861a70eab038bd60312a38f937d1ef77038ce93b3cc97574d97390",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 137,
-  "businessOperationCount": 133,
+  "operationCount": 138,
+  "businessOperationCount": 134,
   "adminAuthOperationCount": 4,
-  "caseCount": 822,
+  "caseCount": 828,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -14807,6 +14807,594 @@
         {
           "kind": "business_identity",
           "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-normal",
+      "operationId": "getPRLineRanking",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:lineRankingSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "snapshotId",
+          "value": "{{fixture:lineRankingSnapshotId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "syncId",
+          "value": "{{fixture:lineRankingSyncId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schema",
+          "value": "pr-line-ranking-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "baseSha",
+          "value": "{{fixture:lineRankingBaseSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "headSha",
+          "value": "{{fixture:lineRankingHeadSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.modelId",
+          "value": "{{fixture:lineRankingModelId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.method",
+          "value": "{{fixture:lineRankingModelMethod}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.sha256",
+          "value": "{{fixture:lineRankingModelSha256}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.releaseState",
+          "value": "trial"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.name",
+            "rule.order"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.id",
+          "value": "pr-line-tier-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.population",
+          "value": "fixed-patch-head-added-lines"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.topPercent",
+          "value": 10
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.elevatedPercent",
+          "value": 30
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.ties",
+          "value": "same-score-lowest-qualifying-tier"
+        },
+        {
+          "kind": "field_equals",
+          "path": "population",
+          "value": "{{fixture:lineRankingPopulation}}"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "lines",
+          "minimum": 2
+        },
+        {
+          "kind": "list_min_length",
+          "path": "files",
+          "minimum": 2
+        },
+        {
+          "kind": "line_ranking_contract",
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}",
+          "syncId": "{{fixture:lineRankingSyncId}}",
+          "modelId": "{{fixture:lineRankingModelId}}",
+          "modelSha256": "{{fixture:lineRankingModelSha256}}",
+          "addedLines": "{{fixture:lineRankingAddedLines}}",
+          "counts": "{{fixture:lineRankingCounts}}",
+          "statuses": "{{fixture:lineRankingStatuses}}",
+          "minScoredFiles": 2
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-missing_required",
+      "operationId": "getPRLineRanking",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-invalid_input",
+      "operationId": "getPRLineRanking",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:lineRankingUnknownSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-boundary",
+      "operationId": "getPRLineRanking",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:lineRankingUnavailableSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 409,
+        "statuses": [
+          409
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 409,
+          "statuses": [
+            409
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "LINE_RANKING_UNAVAILABLE"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-business_assertion",
+      "operationId": "getPRLineRanking",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:lineRankingBoundarySnapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:lineRankingBoundarySyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "snapshotId",
+          "value": "{{fixture:lineRankingBoundarySnapshotId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "syncId",
+          "value": "{{fixture:lineRankingBoundarySyncId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schema",
+          "value": "pr-line-ranking-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "baseSha",
+          "value": "{{fixture:lineRankingBoundaryBaseSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "headSha",
+          "value": "{{fixture:lineRankingBoundaryHeadSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.modelId",
+          "value": "{{fixture:lineRankingBoundaryModelId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.method",
+          "value": "{{fixture:lineRankingBoundaryModelMethod}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.sha256",
+          "value": "{{fixture:lineRankingBoundaryModelSha256}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.releaseState",
+          "value": "trial"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.name",
+            "rule.order"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.id",
+          "value": "pr-line-tier-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.population",
+          "value": "fixed-patch-head-added-lines"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.topPercent",
+          "value": 10
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.elevatedPercent",
+          "value": 30
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.ties",
+          "value": "same-score-lowest-qualifying-tier"
+        },
+        {
+          "kind": "field_equals",
+          "path": "population",
+          "value": "{{fixture:lineRankingBoundaryPopulation}}"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "lines",
+          "minimum": 2
+        },
+        {
+          "kind": "list_min_length",
+          "path": "files",
+          "minimum": 2
+        },
+        {
+          "kind": "line_ranking_contract",
+          "snapshotId": "{{fixture:lineRankingBoundarySnapshotId}}",
+          "syncId": "{{fixture:lineRankingBoundarySyncId}}",
+          "modelId": "{{fixture:lineRankingBoundaryModelId}}",
+          "modelSha256": "{{fixture:lineRankingBoundaryModelSha256}}",
+          "addedLines": "{{fixture:lineRankingBoundaryAddedLines}}",
+          "counts": "{{fixture:lineRankingBoundaryCounts}}",
+          "statuses": "{{fixture:lineRankingBoundaryStatuses}}",
+          "minScoredFiles": 1
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-concurrency_failure",
+      "operationId": "getPRLineRanking",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:lineRankingSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "snapshotId",
+          "value": "{{fixture:lineRankingSnapshotId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "syncId",
+          "value": "{{fixture:lineRankingSyncId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schema",
+          "value": "pr-line-ranking-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "baseSha",
+          "value": "{{fixture:lineRankingBaseSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "headSha",
+          "value": "{{fixture:lineRankingHeadSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.modelId",
+          "value": "{{fixture:lineRankingModelId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.method",
+          "value": "{{fixture:lineRankingModelMethod}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.sha256",
+          "value": "{{fixture:lineRankingModelSha256}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.releaseState",
+          "value": "trial"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.name",
+            "rule.order"
+          ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.id",
+          "value": "pr-line-tier-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.population",
+          "value": "fixed-patch-head-added-lines"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.topPercent",
+          "value": 10
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.elevatedPercent",
+          "value": 30
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.ties",
+          "value": "same-score-lowest-qualifying-tier"
+        },
+        {
+          "kind": "field_equals",
+          "path": "population",
+          "value": "{{fixture:lineRankingPopulation}}"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "lines",
+          "minimum": 2
+        },
+        {
+          "kind": "list_min_length",
+          "path": "files",
+          "minimum": 2
+        },
+        {
+          "kind": "line_ranking_contract",
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}",
+          "syncId": "{{fixture:lineRankingSyncId}}",
+          "modelId": "{{fixture:lineRankingModelId}}",
+          "modelSha256": "{{fixture:lineRankingModelSha256}}",
+          "addedLines": "{{fixture:lineRankingAddedLines}}",
+          "counts": "{{fixture:lineRankingCounts}}",
+          "statuses": "{{fixture:lineRankingStatuses}}",
+          "minScoredFiles": 2
         },
         {
           "kind": "parallel_requests",

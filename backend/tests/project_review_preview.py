@@ -5,19 +5,20 @@
 """
 import argparse
 import base64
-from copy import deepcopy
-from datetime import datetime, timedelta, timezone
 import json
 import os
-from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 import time
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from fastapi import Request
 import uvicorn
+from fastapi import Request
 
 from jit_baseline.api import create_app
 from jit_baseline.benefit import run_benefit
@@ -57,7 +58,8 @@ def build_preview(parent):
         (repository / 'review.py').write_text(text, encoding='utf-8')
         (repository / 'review.ts').write_text(
             f'export const value = {index}\n'
-            'export function collect(items: number[] = []) {\n'
+            + ''.join(f'export const value{n} = {index + n}\n' for n in range(1, 12))
+            + 'export function collect(items: number[] = []) {\n'
             '  return items.map(item => item + value)\n'
             '}\n',
             encoding='utf-8',
@@ -92,6 +94,7 @@ def build_preview(parent):
     storage.initialize()
     catalog = ModelCatalog(storage, root)
     model_id = catalog.register_key('baseline')['model']['modelId']
+    catalog.set_shared(model_id, True, 'preview-fixture')
 
     def collect(source, **kwargs):
         if source not in (URL, 'https://github.com/preview/fork'):
@@ -192,6 +195,81 @@ def build_preview(parent):
 
     app.state.pr_review.request = request
     service.commit_evidence_request = request
+
+    def seed_ranking_snapshot():
+        """在服务启动前写入 PR 2 的固定行级排序夹具，避免运行期数据库锁。"""
+        from jit_baseline.research.pr_line_ranking import added_head_lines
+        snapshot = app.state.pr_review.refresh('preview', 'project', 2)['snapshot']
+        snapshot_id = snapshot['snapshotId']
+        identity_payload = catalog.identity(model_id)
+        sync_id = '4f6f1b6e-1b0a-4c2d-9d5a-8a0f4f5d8c11'
+        scored = []
+        for file in snapshot['files']:
+            parsed = added_head_lines(file.get('patch'))
+            if parsed:
+                scored.extend((file['path'], number) for number in sorted(parsed[0]))
+        lines = []
+        for index, (path, number) in enumerate(scored):
+            patch_lines = next(file for file in snapshot['files'] if file['path'] == path)['patch'].splitlines()
+            current, found = None, ''
+            for raw in patch_lines:
+                hunk = re.match(r'@@ -\d+(?:,\d+)? \+(\d+)', raw)
+                if hunk:
+                    current = int(hunk.group(1)) - 1
+                    continue
+                if current is None:
+                    continue
+                if raw.startswith('+'):
+                    current += 1
+                    if current == number:
+                        found = raw[1:]
+                        break
+                elif not raw.startswith('-'):
+                    current += 1
+            lines.append({
+                'path': path, 'side': 'head', 'line': number, 'headLine': number,
+                'text': found, 'revision': snapshot['headSha'],
+                'score': float(len(scored) - index), 'tokens': [],
+            })
+        evidence = {
+            'schema': 'pr-model-evidence-v1', 'snapshotId': snapshot_id,
+            'baseSha': snapshot['baseSha'], 'headSha': snapshot['headSha'], 'syncId': sync_id,
+            'model': {'modelId': model_id, 'method': 'linear-logodds-line-v1',
+                      'name': identity_payload.get('name') or '隔离行级模型',
+                      'sha256': identity_payload.get('sha256'), 'releaseState': 'trial'},
+            'explanation': {'kind': 'lime-token-contribution'},
+            'inputSchema': identity_payload.get('featureSchemaVersion') or 'fixture',
+            'commits': [{'commitId': snapshot['headSha'], 'skippedFiles': [], 'lines': lines}],
+        }
+        now = datetime.now(timezone.utc).isoformat()
+        import sqlite3
+        with sqlite3.connect(storage.path, timeout=30) as db:
+            db.execute('DELETE FROM pr_model_evidence WHERE sync_id=?', (sync_id,))
+            db.execute('DELETE FROM pr_analysis WHERE sync_id=?', (sync_id,))
+            db.execute('DELETE FROM repository_commit WHERE sync_id=?', (sync_id,))
+            db.execute('DELETE FROM repository_sync WHERE id=?', (sync_id,))
+            db.execute('INSERT INTO repository_sync(id,repository_url,branch,commit_limit,requested_strategy,status,stage,'
+                       'model_id,run_id,created_at,updated_at,source_kind,source_snapshot_id,head_commit,'
+                       'resolved_model_id,requested_model_id,feature_schema_version) '
+                       'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                       (sync_id, URL, 'main', 100, 'auto', 'completed', 'completed', model_id,
+                        'fixture-ranking-run', now, now, 'pr', snapshot_id, snapshot['headSha'],
+                        model_id, model_id, identity_payload.get('featureSchemaVersion') or 'fixture'))
+            db.execute('INSERT INTO pr_analysis(snapshot_id,sync_id,created_at) VALUES (?,?,?)',
+                       (snapshot_id, sync_id, now))
+            paths = [file['path'] for file in snapshot['files']]
+            for commit in snapshot['commits']:
+                db.execute('INSERT INTO repository_commit(sync_id,commit_id,epoch,risk,added_lines,'
+                           'deleted_lines,files,features_json,file_paths_json,label,label_note,subject,author_name) '
+                           'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                           (sync_id, commit['sha'], 0, 0.42, len(lines), 0, len(paths), '{}',
+                            json.dumps(paths), 0, None, commit.get('message') or '', 'preview-author'))
+            db.execute('INSERT INTO pr_model_evidence(sync_id,payload_json) VALUES (?,?)',
+                       (sync_id, json.dumps(evidence, ensure_ascii=False)))
+            db.commit()
+        return {'snapshotId': snapshot_id, 'syncId': sync_id, 'scoredLines': len(lines),
+                'baseSha': snapshot['baseSha'], 'headSha': snapshot['headSha']}
+
     # 预置成功分支分析仍走真实采集、登记和模型推理；不伪造完成状态或风险分数。
     job, _ = service.create(dict(repositoryUrl=URL, branch='main', strategy='generic-model', modelId=model_id,
                                  since=(first-timedelta(days=1)).date().isoformat(),
@@ -223,6 +301,11 @@ def build_preview(parent):
         # 只推进实际服务的终态观察；不插入事件或修改任务结果。
         app.state.pr_updates.tick()
         return app.state.pr_updates.events(identity)
+
+    @app.post('/__test/seed-line-ranking')
+    def seed_line_ranking():
+        """只给隔离预览服务插入确定的行级排序夹具，供 UI 联动验收。"""
+        return seed_ranking_snapshot()
 
     print(json.dumps(metadata, ensure_ascii=False), flush=True)
     return app, service

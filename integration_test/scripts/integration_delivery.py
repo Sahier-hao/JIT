@@ -648,6 +648,20 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                     response.status_code == 200
                     and response.json().get("authenticated") is False
                 )
+        elif kind == "line_ranking_contract":
+            resolved = _resolve_fixture(assertion, _case_fixtures(case, fixtures))
+            problems = delivery.line_ranking_problems(
+                actual.get("_body"),
+                snapshot_id=resolved.get("snapshotId"),
+                sync_id=resolved.get("syncId"),
+                model_id=resolved.get("modelId"),
+                model_sha256=resolved.get("modelSha256"),
+                added_lines=resolved.get("addedLines"),
+                counts=resolved.get("counts"),
+                statuses=resolved.get("statuses"),
+                min_scored_files=resolved.get("minScoredFiles", 0),
+            )
+            passed = not problems
         elif kind == "no_side_effect":
             signatures = actual.get("parallelBodySha256") or []
             business_signatures = actual.get("parallelBusinessSignatures") or []
@@ -680,7 +694,10 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             )
         else:
             passed = False
-        assertion_summary.append({"kind": kind, "passed": passed})
+        summary = {"kind": kind, "passed": passed}
+        if kind == "line_ranking_contract" and not passed:
+            summary["problems"] = problems[:10]
+        assertion_summary.append(summary)
     status = "passed" if all(item["passed"] for item in assertion_summary) else "failed"
     return {
         "format": "integration-case-result-v1",
@@ -1138,33 +1155,137 @@ def _write_report_fixtures(root: Path) -> tuple[Path, Path]:
 
 
 class _FakeGitHub:
-    def __init__(self):
-        self.head = "f" * 40
-        self.base = "e" * 40
+    """固定远端夹具：PR 1 保留原有单文件场景，PR 2/3 提供行级排序补丁。"""
 
-    def _pull_request(self):
+    _BRANCHES = {
+        1: ("e" * 40, "f" * 40),
+        2: ("a2" * 20, "b2" * 20),
+        3: ("a3" * 20, "b3" * 20),
+    }
+    _FILES = {
+        1: [{
+            "filename": "src/integration.py",
+            "sha": "d" * 40,
+            "status": "modified",
+            "additions": 1,
+            "deletions": 1,
+            "patch": "@@ -1 +1 @@\n-old = 1\n+new = 2",
+        }],
+        2: [
+            {
+                "filename": "src/alpha.ts",
+                "sha": "c2" * 20,
+                "status": "modified",
+                "additions": 6,
+                "deletions": 0,
+                "patch": (
+                    "@@ -0,0 +1,6 @@\n"
+                    "+const alpha = 1;\n"
+                    "+function alphaValue(input: number) {\n"
+                    "+  if (input > 0) {\n"
+                    "+    return input * 2;\n"
+                    "+  }\n"
+                    "+}\n"
+                ),
+            },
+            {
+                "filename": "src/beta.ts",
+                "sha": "d2" * 20,
+                "status": "modified",
+                "additions": 4,
+                "deletions": 0,
+                "patch": (
+                    "@@ -0,0 +1,4 @@\n"
+                    "+export function beta(items: string[]) {\n"
+                    "+  for (const item of items) { console.log(item); }\n"
+                    "+  return items.length;\n"
+                    "+}\n"
+                ),
+            },
+        ],
+        3: [
+            {
+                "filename": "lib/gamma.ts",
+                "sha": "c3" * 20,
+                "status": "modified",
+                "additions": 2,
+                "deletions": 0,
+                "patch": (
+                    "@@ -0,0 +1,2 @@\n"
+                    "+const gamma = () => 3;\n"
+                    "+export default gamma;\n"
+                ),
+            },
+            {
+                "filename": "lib/delta.ts",
+                "sha": "d3" * 20,
+                "status": "removed",
+                "additions": 0,
+                "deletions": 2,
+                "patch": (
+                    "@@ -1,2 +0,0 @@\n"
+                    "-const delta = 1;\n"
+                    "-export default delta;\n"
+                ),
+            },
+            {
+                # additions 与 patch 不一致：固定快照读取会标记 patch 不完整。
+                "filename": "lib/epsilon.ts",
+                "sha": "e3" * 20,
+                "status": "modified",
+                "additions": 2,
+                "deletions": 0,
+                "patch": "@@ -0,0 +1 @@\n+const epsilon = 4;\n",
+            },
+        ],
+    }
+
+    def __init__(self):
+        self.base, self.head = self._BRANCHES[1]
+
+    def _pull_request(self, number=1):
+        base, head = self._BRANCHES[number]
         return {
-            "number": 1,
-            "title": "Integration fixture",
-            "body": "Public fixture pull request",
+            "number": number,
+            "title": (
+                "Integration fixture" if number == 1
+                else f"Line ranking fixture {number}"
+            ),
+            "body": (
+                "Public fixture pull request" if number == 1
+                else "Two-file fixed patch for PR line ranking"
+            ),
             "state": "open",
             "merged": False,
             "draft": False,
             "user": {"login": "integration-author"},
-            "updated_at": "2026-12-01T00:00:00Z",
+            "updated_at": f"2026-12-0{number}T00:00:00Z",
             "base": {
-                "sha": self.base,
+                "sha": base,
                 "ref": "main",
                 "repo": {"full_name": "example/integration", "private": False},
             },
             "head": {
-                "sha": self.head,
-                "ref": "feature",
+                "sha": head,
+                "ref": f"feature-{number}",
                 "repo": {"full_name": "example/integration", "private": False},
             },
-            "changed_files": 1,
+            "changed_files": len(self._FILES[number]),
             "commits": 1,
         }
+
+    def _commits(self, number):
+        _, head = self._BRANCHES[number]
+        return [{
+            "sha": head,
+            "commit": {
+                "message": (
+                    "integration change" if number == 1
+                    else f"line ranking fixture {number}"
+                ),
+                "author": {"date": f"2026-12-0{number}T00:00:00Z"},
+            },
+        }]
 
     def __call__(self, path: str):
         if "/search/issues" in path:
@@ -1172,28 +1293,21 @@ class _FakeGitHub:
         if path.rstrip("/") == "/repos/example/integration":
             return {"private": False}
         if "/pulls?" in path:
-            return [self._pull_request()]
+            return [self._pull_request(1)]
         if "/compare/" in path:
             return {"status": "ahead"}
-        if path.endswith("/pulls/1"):
-            return self._pull_request()
-        if "/pulls/1/files" in path:
-            return [{
-                "filename": "src/integration.py",
-                "sha": "d" * 40,
-                "status": "modified",
-                "additions": 1,
-                "deletions": 1,
-                "patch": "@@ -1 +1 @@\n-old = 1\n+new = 2",
-            }]
-        if "/pulls/1/commits" in path:
-            return [{
-                "sha": self.head,
-                "commit": {
-                    "message": "integration change",
-                    "author": {"date": "2026-12-01T00:00:00Z"},
-                },
-            }]
+        if "/pulls/" in path:
+            tail = path.split("/pulls/", 1)[1]
+            number_text = tail.split("/", 1)[0].split("?", 1)[0]
+            if number_text.isdigit():
+                number = int(number_text)
+                if number in self._BRANCHES:
+                    if tail == number_text:
+                        return self._pull_request(number)
+                    if "/files" in tail:
+                        return self._FILES[number]
+                    if "/commits" in tail:
+                        return self._commits(number)
         if "/contents/" in path:
             content = b"old = 1\n" if "ref=" + self.base in path else b"new = 2\n"
             return {
@@ -1204,6 +1318,187 @@ class _FakeGitHub:
                 "sha": self.head,
             }
         raise RuntimeError(f"unexpected GitHub fixture path: {path}")
+
+
+def _line_ranking_model_identity() -> dict:
+    """读取仓库内冻结的 JS/TS 行级研究模型身份，不训练也不替换模型。"""
+    from jit_baseline.research import line_preview
+
+    model = line_preview.load_model(None, "typescript")
+    identity = line_preview.model_identity(model)
+    return {
+        "modelId": identity["id"],
+        "method": identity["method"],
+        "name": identity["name"],
+        "sha256": identity["artifactSha256"],
+        "releaseState": "trial",
+        "inputSchema": identity.get("version") or "line-preview-model-v1",
+    }
+
+
+def _expected_line_ranking_file_status(file: dict) -> str:
+    if file.get("status") in ("removed", "deleted"):
+        return "deleted"
+    if not file.get("patchComplete"):
+        return "patch-incomplete"
+    return "not-in-analysis"
+
+
+def _seed_line_ranking_run(app, fixtures: dict, repository_id: str, number: int, prefix: str) -> None:
+    """用真实快照、真实行级模型与真实完成路径保存一份可排序的集成证据。
+
+    行级分数由 ``build_line_evidence`` 使用仓库内冻结的行级模型从固定
+    patch 计算；同步记录通过真实 ``sync.create`` 与 ``sync.complete``
+    发布，不替换 API，也不手写行分数。
+    """
+    from jit_baseline.research.line_evidence import build_line_evidence
+    from jit_baseline.research.pr_line_ranking import added_head_lines, build_line_ranking
+
+    prepared = app.state.pr_review.refresh(
+        "example", "integration", number, repository_id,
+    )
+    snapshot = prepared["snapshot"]
+    model = _line_ranking_model_identity()
+    sync_id = str(uuid4())
+    now = delivery._now()
+    app.state.sync.sync.create({
+        "id": sync_id,
+        "repository_url": "https://github.com/example/integration",
+        "repository_id": repository_id,
+        "branch": snapshot["headSha"],
+        "commit_limit": 5000,
+        "requested_strategy": "generic-model",
+        "status": "scoring",
+        "stage": "scoring",
+        "model_id": model["modelId"],
+        "model_strategy": "generic-model",
+        "requested_model_id": model["modelId"],
+        "resolved_model_id": model["modelId"],
+        "head_commit": snapshot["headSha"],
+        "analysis_branch": snapshot["headBranch"],
+        "feature_schema_version": model["inputSchema"],
+        "created_at": now,
+        "updated_at": now,
+        "source_kind": "pr",
+        "source_snapshot_id": snapshot["snapshotId"],
+    })
+    added_lines, ranked_lines = {}, []
+    for file in snapshot["files"]:
+        if (
+            file.get("status") in ("removed", "deleted")
+            or not file.get("patchComplete")
+        ):
+            continue
+        parsed = added_head_lines(file.get("patch"))
+        if not parsed or not parsed[0]:
+            continue
+        evidence = build_line_evidence(
+            source_kind="pr-snapshot",
+            resource_id=snapshot["snapshotId"],
+            repository_id=repository_id,
+            commit_id=snapshot["headSha"],
+            ref=snapshot["headSha"],
+            path=file["path"],
+            side="head",
+            patch=file.get("patch"),
+            patch_status=file.get("status") or "modified",
+            patch_complete=True,
+            expected_additions=file.get("additions"),
+        )
+        if evidence["status"] != "supported" or not evidence["lines"]:
+            raise RuntimeError(
+                f"line ranking fixture could not score {file['path']}: "
+                f"{evidence['status']} {evidence.get('reason')}"
+            )
+        added_lines[file["path"]] = sorted(parsed[0])
+        for item in evidence["lines"]:
+            ranked_lines.append({
+                "path": file["path"],
+                "side": "head",
+                "line": item["line"],
+                "text": item["text"],
+                "revision": snapshot["headSha"],
+                "headLine": item["line"],
+                "score": item["score"],
+                "tokens": [],
+            })
+    evidence = {
+        "schema": "pr-model-evidence-v1",
+        "snapshotId": snapshot["snapshotId"],
+        "baseSha": snapshot["baseSha"],
+        "headSha": snapshot["headSha"],
+        "syncId": sync_id,
+        "model": {
+            key: model[key]
+            for key in ("modelId", "method", "name", "sha256", "releaseState")
+        },
+        "explanation": {
+            "kind": "linear-logodds-line-v1", "unit": "logit", "available": True,
+        },
+        "inputSchema": model["inputSchema"],
+        "commits": [{
+            "commitId": snapshot["headSha"],
+            "skippedFiles": [],
+            "lines": ranked_lines,
+        }],
+    }
+    app.state.sync.sync.complete(
+        sync_id,
+        repository_id,
+        [{
+            "id": snapshot["headSha"],
+            "epoch": 1764547200,
+            "risk": None,
+            "scoreReason": "行级排序夹具：提交级分数不在本用例范围",
+            "addedLines": sum(len(value) for value in added_lines.values()),
+            "deletedLines": 0,
+            "files": len(snapshot["files"]),
+            "features": {},
+            "label": 0,
+            "labelNote": "not-observed",
+            "subject": "line ranking fixture",
+            "authorName": "integration-author",
+        }],
+        head_commit=snapshot["headSha"],
+        dataset_version=None,
+        run_id=f"fixture-{sync_id}",
+        model_id=model["modelId"],
+        analysis_branch=snapshot["headBranch"],
+        feature_schema_version=model["inputSchema"],
+        feature_source_json=json.dumps({
+            "kind": "line-research-model", "modelSha256": model["sha256"],
+        }),
+        model_evidence=evidence,
+    )
+    ranking = build_line_ranking(
+        snapshot,
+        evidence,
+        sync_id=sync_id,
+        model_id=model["modelId"],
+        model_sha256=model["sha256"],
+    )
+    fixtures.update({
+        f"{prefix}SnapshotId": snapshot["snapshotId"],
+        f"{prefix}SyncId": sync_id,
+        f"{prefix}BaseSha": snapshot["baseSha"],
+        f"{prefix}HeadSha": snapshot["headSha"],
+        f"{prefix}ModelId": model["modelId"],
+        f"{prefix}ModelMethod": model["method"],
+        f"{prefix}ModelSha256": model["sha256"],
+        f"{prefix}Population": ranking["population"],
+        f"{prefix}AddedLines": added_lines,
+        f"{prefix}Counts": {
+            file["path"]: len(added_lines.get(file["path"], []))
+            for file in snapshot["files"]
+        },
+        f"{prefix}Statuses": {
+            file["path"]: (
+                "scored" if file["path"] in added_lines
+                else _expected_line_ranking_file_status(file)
+            )
+            for file in snapshot["files"]
+        },
+    })
 
 
 def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
@@ -1329,6 +1624,15 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
         if analysis["sync"]["status"] != "completed":
             raise RuntimeError("PR analysis fixture completion failed")
     fixtures["prAnalysisId"] = analysis["sync"]["syncId"]
+    # 行级排序：成功与并发使用两文件真实固定补丁；业务边界使用含删除与
+    # patch 不完整文件的第二份固定快照；能力边界复用已完成但没有行级
+    # 证据的普通 PR 分析。
+    fixtures["lineRankingUnavailableSyncId"] = fixtures["prAnalysisId"]
+    fixtures["lineRankingUnknownSyncId"] = str(uuid4())
+    _seed_line_ranking_run(app, fixtures, fixtures["repositoryId"], 2, "lineRanking")
+    _seed_line_ranking_run(
+        app, fixtures, fixtures["repositoryId"], 3, "lineRankingBoundary",
+    )
 
     training = app.state.training
     manifest = next(

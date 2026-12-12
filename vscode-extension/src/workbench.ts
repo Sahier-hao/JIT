@@ -1,7 +1,16 @@
 import type {
   AnalysisCandidate, AnalysisExplanation, AnalysisExplanationItem, AnalysisLineEvidence,
-  AnalysisMethod, CommitAnalysisReport, IdentityResult,
+  AnalysisLineRanking, AnalysisLineRankingLine, AnalysisMethod, CommitAnalysisReport, IdentityResult,
 } from './report'
+
+export function lineRankingHoverText(ranking: AnalysisLineRanking, line: AnalysisLineRankingLine): string {
+  const tiers = {
+    top: `前 ${ranking.rule.topPercent}%`,
+    elevated: `${ranking.rule.topPercent}–${ranking.rule.elevatedPercent}%`,
+    baseline: '其余已评分',
+  }
+  return `${ranking.model.name} · ${tiers[line.tier]} · PR 第 ${line.rank} / ${ranking.population.scoredLines} 位。研究排序仅反映本次固定 PR 的行级相对位置。`
+}
 
 export interface WorkbenchCandidateAction {
   type: 'openCandidate'
@@ -225,7 +234,9 @@ export function renderWorkbench(
       </article>
       <article class="card"><p class="eyebrow">证据概览</p>
         <dl><dt>提交</dt><dd>${report.commits.length}</dd><dt>规则候选</dt><dd>${report.candidates.length}</dd>
-        <dt>解释状态</dt><dd>${escape(report.explanationsStatus ?? report.commits.some(item => item.explanations.length) ? 'supported' : 'not-supported')}</dd></dl>
+        <dt>解释状态</dt><dd>${escape(report.explanationsStatus ?? report.commits.some(item => item.explanations.length) ? 'supported' : 'not-supported')}</dd>
+        ${report.lineRanking ? `<dt>行级排序</dt><dd>${report.lineRanking.population.scoredLines} 行 · 前 10% ${report.lineRanking.population.top} · 10–30% ${report.lineRanking.population.elevated} · 其余 ${report.lineRanking.population.baseline}（研究排序）</dd>` : ''}
+        </dl>
       </article>
     </section>
     <section class="card local-mode">

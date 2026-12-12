@@ -27,6 +27,7 @@ export default defineConfig({
   projects: [
     { name: 'pr-account', testMatch: 'pr-account-continuation.spec.ts' },
     { name: 'guided-evidence', testMatch: 'guided-model-review-evidence.spec.ts' },
+    { name: 'line-ranking', testMatch: 'pr-line-ranking-highlight.spec.ts' },
     {
       name: 'shadcn',
       testMatch: 'shadcn-workspaces.spec.ts',

@@ -5,14 +5,13 @@ import json
 import pytest
 
 from jit_baseline.catalog_storage import CatalogStorage, utc_now
-from jit_baseline.pr_check import (BUNDLE_FORMAT, PrCheckError, build_report,
-                                   export_bundle, write_report)
+from jit_baseline.pr_check import BUNDLE_FORMAT, PrCheckError, _digest, build_report, export_bundle, write_report
 
 
 def _fixture(tmp_path):
     storage = CatalogStorage(tmp_path / 'catalog.sqlite3')
     storage.initialize()
-    snapshot = {'owner': 'example', 'name': 'repo', 'number': 7, 'title': 'demo',
+    snapshot = {'snapshotId': 'snap1', 'owner': 'example', 'name': 'repo', 'number': 7, 'title': 'demo',
                 'url': 'https://github.com/example/repo/pull/7', 'baseSha': 'a' * 40,
                 'headSha': 'b' * 40, 'totalFiles': 3, 'filesComplete': True, 'totalCommits': 2,
                 'commits': [{'sha': 'c' * 40}, {'sha': 'd' * 40}]}
@@ -125,3 +124,132 @@ def test_partial_report_preserves_unscored_commit_and_checks_fixed_head(tmp_path
     with pytest.raises(PrCheckError) as mismatch:
         export_bundle(storage, 'snap1', 'sync1')
     assert mismatch.value.exit_code == 3
+
+
+@pytest.fixture
+def ranking_storage(tmp_path):
+    storage = _fixture(tmp_path)
+    with storage.connection(write=True) as db:
+        row = db.execute("SELECT payload_json FROM pr_snapshot WHERE id='snap1'").fetchone()
+        snapshot = json.loads(row[0])
+        snapshot['files'] = [{
+            'path': 'src/a.ts', 'status': 'modified', 'patchComplete': True, 'additions': 2,
+            'patch': '@@ -0,0 +1,2 @@\n+first\n+second\n',
+        }]
+        db.execute("UPDATE pr_snapshot SET payload_json=? WHERE id='snap1'",
+                   (json.dumps(snapshot),))
+        evidence = {
+            'schema': 'pr-model-evidence-v1', 'snapshotId': 'snap1', 'baseSha': 'a' * 40,
+            'headSha': 'b' * 40, 'syncId': 'sync1',
+            'model': {'modelId': 'model-1', 'method': 'm', 'name': '行级模型',
+                      'sha256': 'd' * 64, 'releaseState': 'trial'},
+            'explanation': {'kind': 'lime-token-contribution'}, 'inputSchema': 'schema-v1',
+            'commits': [{'commitId': 'c' * 40, 'skippedFiles': [], 'lines': [
+                {'path': 'src/a.ts', 'side': 'head', 'line': 1, 'text': 'first',
+                 'revision': 'c' * 40, 'headLine': 1, 'score': 0.8},
+                {'path': 'src/a.ts', 'side': 'head', 'line': 2, 'text': 'second',
+                 'revision': 'c' * 40, 'headLine': 2, 'score': 0.2},
+            ]}],
+        }
+        db.execute('INSERT INTO pr_analysis(snapshot_id,sync_id,created_at) VALUES (?,?,?)',
+                   ('snap1', 'sync1', utc_now()))
+        db.execute('UPDATE repository_sync SET feature_source_json=? WHERE id=?',
+                   (json.dumps({'modelSha256': 'd' * 64}), 'sync1'))
+        db.execute('INSERT INTO pr_model_evidence(sync_id,payload_json) VALUES (?,?)',
+                   ('sync1', json.dumps(evidence)))
+    return storage
+
+
+def test_bundle_and_report_carry_pr_wide_line_ranking(ranking_storage, tmp_path):
+    bundle = export_bundle(ranking_storage, 'snap1', 'sync1')
+    assert bundle['lineRanking']['schema'] == 'pr-line-ranking-v1'
+    assert bundle['lineRanking']['population'] == {
+        'scoredLines': 2, 'top': 1, 'elevated': 0, 'baseline': 1, 'allTied': False,
+    }
+    report = build_report(bundle)
+    assert report['lineRanking'] == bundle['lineRanking']
+    markdown = build_report(bundle)
+    path = tmp_path / 'ranking.md'
+    write_report(bundle, path, 'markdown')
+    assert 'PR 范围行级排序分档' in path.read_text(encoding='utf-8')
+    assert markdown['lineRanking']['lines'][0]['tier'] == 'top'
+
+    tampered = json.loads(json.dumps(bundle))
+    tampered['lineRanking']['syncId'] = 'other'
+    tampered['contentSha256'] = _digest({key: value for key, value in tampered.items()
+                                         if key != 'contentSha256'})
+    with pytest.raises(PrCheckError) as mismatch:
+        build_report(tampered)
+    assert mismatch.value.exit_code == 3
+
+
+@pytest.mark.parametrize('mismatch_field', ['sync', 'model', 'artifact'])
+def test_line_ranking_rechecks_saved_analysis_identity(ranking_storage, mismatch_field):
+    from types import SimpleNamespace
+
+    from jit_baseline.errors import BaselineError
+    from jit_baseline.pr_review import PullRequestReview
+
+    service = PullRequestReview(SimpleNamespace(sync=SimpleNamespace(storage=ranking_storage)))
+    assert service.line_ranking('snap1', 'sync1')['population']['scoredLines'] == 2
+    with ranking_storage.connection(write=True) as db:
+        raw = db.execute("SELECT payload_json FROM pr_model_evidence WHERE sync_id='sync1'").fetchone()[0]
+        evidence = json.loads(raw)
+        if mismatch_field == 'sync':
+            evidence['syncId'] = 'different-analysis'
+        elif mismatch_field == 'model':
+            evidence['model']['modelId'] = 'different-model'
+        else:
+            evidence['model']['sha256'] = 'e' * 64
+        db.execute("UPDATE pr_model_evidence SET payload_json=? WHERE sync_id='sync1'",
+                   (json.dumps(evidence),))
+
+    with pytest.raises(BaselineError) as error:
+        service.line_ranking('snap1', 'sync1')
+    assert error.value.code == 'LINE_RANKING_INVALID'
+
+
+def test_offline_report_rejects_tiers_inconsistent_with_fixed_evidence(ranking_storage):
+    bundle = export_bundle(ranking_storage, 'snap1', 'sync1')
+    ranking = bundle['lineRanking']
+    ranking['lines'][0]['tier'], ranking['lines'][1]['tier'] = (
+        ranking['lines'][1]['tier'], ranking['lines'][0]['tier'])
+    bundle['contentSha256'] = _digest({key: value for key, value in bundle.items()
+                                      if key != 'contentSha256'})
+    with pytest.raises(PrCheckError) as error:
+        build_report(bundle)
+    assert error.value.code == 'IDENTITY_MISMATCH'
+
+
+@pytest.mark.parametrize('case', ['commit-only', 'incomplete-files'])
+def test_unavailable_line_ranking_keeps_the_commit_report(ranking_storage, tmp_path, case):
+    from types import SimpleNamespace
+
+    from jit_baseline.errors import BaselineError
+    from jit_baseline.pr_review import PullRequestReview
+
+    with ranking_storage.connection(write=True) as db:
+        if case == 'commit-only':
+            raw = db.execute("SELECT payload_json FROM pr_model_evidence WHERE sync_id='sync1'").fetchone()[0]
+            evidence = json.loads(raw)
+            evidence['commits'][0].pop('lines')
+            evidence['explanation'] = {'kind': 'semantic-block-v1'}
+            db.execute("UPDATE pr_model_evidence SET payload_json=? WHERE sync_id='sync1'",
+                       (json.dumps(evidence),))
+        else:
+            raw = db.execute("SELECT payload_json FROM pr_snapshot WHERE id='snap1'").fetchone()[0]
+            snapshot = json.loads(raw)
+            snapshot['filesComplete'] = False
+            db.execute("UPDATE pr_snapshot SET payload_json=? WHERE id='snap1'",
+                       (json.dumps(snapshot),))
+
+    service = PullRequestReview(SimpleNamespace(sync=SimpleNamespace(storage=ranking_storage)))
+    with pytest.raises(BaselineError) as error:
+        service.line_ranking('snap1', 'sync1')
+    assert error.value.code == 'LINE_RANKING_UNAVAILABLE'
+    assert ('没有保存行级' if case == 'commit-only' else '文件列表不完整') in str(error.value)
+    bundle = export_bundle(ranking_storage, 'snap1', 'sync1')
+    assert 'lineRanking' not in bundle
+    report, markdown = write_report(bundle, tmp_path / 'unavailable.md', 'markdown')
+    assert report['modelEvidence'] and report['commits']
+    assert 'PR 范围行级排序分档' not in markdown.read_text(encoding='utf-8')

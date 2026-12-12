@@ -87,3 +87,21 @@
 .explanation-table td span { display: block; margin-top: 3px; color: var(--fg-3); }
 .pr-preview-explanation .repository-explanation { margin: 0; padding: 0; border: 0; }
 .pr-preview-explanation .repository-explanation p { font-size: 12.5px; }
+
+/* ---------- PR 行级研究排序分档 ---------- */
+.wb-line-tier-top {
+  --diff-gutter-insert-background-color: var(--rose-soft);
+  --diff-code-insert-background-color: var(--rose-soft);
+}
+.wb-line-tier-elevated {
+  --diff-gutter-insert-background-color: var(--amber-soft);
+  --diff-code-insert-background-color: var(--amber-soft);
+}
+.wb-line-tier-baseline {
+  --diff-gutter-insert-background-color: var(--accent-soft);
+  --diff-code-insert-background-color: var(--accent-soft);
+}
+.wb-line-tier-top > .diff-gutter-insert { box-shadow: inset 2px 0 0 var(--rose-deep); }
+.wb-line-tier-elevated > .diff-gutter-insert { box-shadow: inset 2px 0 0 var(--amber-deep); }
+.wb-line-tier-baseline > .diff-gutter-insert { box-shadow: inset 2px 0 0 var(--accent); }
+.wb-line-tier-marker:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

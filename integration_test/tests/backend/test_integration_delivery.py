@@ -82,6 +82,163 @@ def test_generated_catalog_covers_current_openapi_and_four_admin_auth_operations
     assert user_boundary["expected"]["statuses"] == [403]
     assert {"kind": "error_code", "value": "MODEL_FORBIDDEN"} in user_boundary["assertions"]
 
+    _assert_line_ranking_catalog(by_key)
+    _assert_line_ranking_contract_checks()
+
+
+def _assert_line_ranking_catalog(by_key):
+    """行级排序六场景绑定真实固定快照、运行与模型证据，而不是通用同步夹具。"""
+    line = {
+        scenario: by_key[("getPRLineRanking", scenario)]
+        for scenario in delivery.SCENARIOS
+    }
+    normal = line["normal"]
+    assert normal["request"] == {
+        "pathParams": {"snapshotId": "{{fixture:lineRankingSnapshotId}}"},
+        "query": {"syncId": "{{fixture:lineRankingSyncId}}"},
+        "json": None,
+    }
+    assert normal["expected"]["statuses"] == [200]
+    normal_kinds = {item["kind"] for item in normal["assertions"]}
+    assert {"field_equals", "field_present", "line_ranking_contract"} <= normal_kinds
+    assert {"kind": "field_equals", "path": "snapshotId",
+            "value": "{{fixture:lineRankingSnapshotId}}"} in normal["assertions"]
+    assert {"kind": "field_equals", "path": "syncId",
+            "value": "{{fixture:lineRankingSyncId}}"} in normal["assertions"]
+    assert {"kind": "field_equals", "path": "baseSha",
+            "value": "{{fixture:lineRankingBaseSha}}"} in normal["assertions"]
+    assert {"kind": "field_equals", "path": "model.modelId",
+            "value": "{{fixture:lineRankingModelId}}"} in normal["assertions"]
+    assert {"kind": "field_equals", "path": "model.sha256",
+            "value": "{{fixture:lineRankingModelSha256}}"} in normal["assertions"]
+    assert {"kind": "field_equals", "path": "population",
+            "value": "{{fixture:lineRankingPopulation}}"} in normal["assertions"]
+    contract = next(item for item in normal["assertions"]
+                    if item["kind"] == "line_ranking_contract")
+    assert contract["counts"] == "{{fixture:lineRankingCounts}}"
+    assert contract["addedLines"] == "{{fixture:lineRankingAddedLines}}"
+    assert contract["minScoredFiles"] == 2
+
+    missing = line["missing_required"]
+    assert missing["request"]["query"] == {}
+    assert missing["expected"]["statuses"] == [422]
+    assert {"kind": "error_code", "value": "INPUT_INVALID"} in missing["assertions"]
+
+    invalid = line["invalid_input"]
+    assert invalid["request"]["query"] == {
+        "syncId": "{{fixture:lineRankingUnknownSyncId}}"}
+    assert invalid["expected"]["statuses"] == [404]
+    assert {"kind": "error_code", "value": "NOT_FOUND"} in invalid["assertions"]
+
+    boundary = line["boundary"]
+    assert boundary["request"]["pathParams"] == {"snapshotId": "{{fixture:snapshotId}}"}
+    assert boundary["request"]["query"] == {
+        "syncId": "{{fixture:lineRankingUnavailableSyncId}}"}
+    assert boundary["expected"]["statuses"] == [409]
+    assert {"kind": "error_code", "value": "LINE_RANKING_UNAVAILABLE"} in boundary["assertions"]
+
+    business = line["business_assertion"]
+    assert business["request"]["pathParams"] == {
+        "snapshotId": "{{fixture:lineRankingBoundarySnapshotId}}"}
+    assert business["request"]["query"] == {
+        "syncId": "{{fixture:lineRankingBoundarySyncId}}"}
+    assert business["expected"]["statuses"] == [200]
+    contract = next(item for item in business["assertions"]
+                    if item["kind"] == "line_ranking_contract")
+    assert contract["counts"] == "{{fixture:lineRankingBoundaryCounts}}"
+    assert contract["statuses"] == "{{fixture:lineRankingBoundaryStatuses}}"
+    assert contract["minScoredFiles"] == 1
+
+    concurrent = line["concurrency_failure"]
+    kinds = {item["kind"] for item in concurrent["assertions"]}
+    assert {"parallel_requests", "no_side_effect", "line_ranking_contract"} <= kinds
+    assert concurrent["parallelCalls"] == 2
+    assert concurrent["faultInjection"] is True
+
+
+def _assert_line_ranking_contract_checks():
+    """独立校验按 PR 总分母重算档位、并列组、跨文件计数与固定新增行。"""
+    commit = "b" * 40
+    lines = [
+        {"path": "a.ts", "line": 1, "score": 0.9, "rank": 1, "tier": "top",
+         "tieGroupSize": 1, "commitId": commit, "text": "alpha"},
+        {"path": "a.ts", "line": 2, "score": 0.5, "rank": 2, "tier": "elevated",
+         "tieGroupSize": 1, "commitId": commit, "text": "beta"},
+        {"path": "b.ts", "line": 1, "score": 0.2, "rank": 3, "tier": "baseline",
+         "tieGroupSize": 1, "commitId": commit, "text": "gamma"},
+        {"path": "a.ts", "line": 3, "score": 0.1, "rank": 4, "tier": "baseline",
+         "tieGroupSize": 1, "commitId": commit, "text": "delta"},
+    ]
+    payload = {
+        "schema": "pr-line-ranking-v1",
+        "snapshotId": "snap-1", "baseSha": "a" * 40, "headSha": commit,
+        "syncId": "sync-1",
+        "model": {
+            "modelId": "line-model-v1", "method": "linear-logodds-line-v1",
+            "name": "行级模型", "sha256": "c" * 64, "releaseState": "trial",
+        },
+        "explanation": {}, "inputSchema": "line-preview-model-v1",
+        "rule": dict(delivery.LINE_RANKING_RULE),
+        "population": {
+            "scoredLines": 4, "top": 1, "elevated": 1, "baseline": 2,
+            "allTied": False,
+        },
+        "lines": lines,
+        "files": [
+            {"path": "a.ts", "status": "scored", "reasonCodes": [],
+             "scoredLines": 3, "unscoredLines": 0, "unmappedLines": 0,
+             "patchComplete": True},
+            {"path": "b.ts", "status": "scored", "reasonCodes": [],
+             "scoredLines": 1, "unscoredLines": 0, "unmappedLines": 0,
+             "patchComplete": True},
+        ],
+    }
+    expected = {
+        "snapshot_id": "snap-1", "sync_id": "sync-1",
+        "model_id": "line-model-v1", "model_sha256": "c" * 64,
+        "added_lines": {"a.ts": [1, 2, 3], "b.ts": [1]},
+        "counts": {"a.ts": 3, "b.ts": 1},
+        "statuses": {"a.ts": "scored", "b.ts": "scored"},
+        "min_scored_files": 2,
+    }
+    assert delivery.line_ranking_problems(payload, **expected) == []
+
+    swapped = deepcopy(payload)
+    swapped["lines"][0]["tier"] = "elevated"
+    swapped["lines"][1]["tier"] = "top"
+    assert any(
+        "档位" in problem
+        for problem in delivery.line_ranking_problems(swapped, **expected)
+    )
+
+    denominator = deepcopy(payload)
+    denominator["population"]["scoredLines"] = 3
+    assert any(
+        "总母数" in problem
+        for problem in delivery.line_ranking_problems(denominator, **expected)
+    )
+
+    counts = deepcopy(expected)
+    counts["counts"] = {"a.ts": 2, "b.ts": 1}
+    assert any(
+        "a.ts 文件计数" in problem
+        for problem in delivery.line_ranking_problems(payload, **counts)
+    )
+
+    added = deepcopy(expected)
+    added["added_lines"] = {"a.ts": [1, 2], "b.ts": [1]}
+    assert any(
+        "不在固定 patch" in problem
+        for problem in delivery.line_ranking_problems(payload, **added)
+    )
+
+    statuses = deepcopy(expected)
+    statuses["statuses"] = {"a.ts": "scored", "b.ts": "deleted"}
+    assert any(
+        "b.ts 文件状态" in problem
+        for problem in delivery.line_ranking_problems(payload, **statuses)
+    )
+
 
 # [AI生成]
 def test_catalog_rejects_duplicate_unknown_and_shared_case_identities():

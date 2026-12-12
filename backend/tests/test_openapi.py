@@ -75,6 +75,22 @@ def test_fixed_line_evidence_contract_is_documented():
     assert '/api/v1/repositories/{repositoryId}/commits/{commitId}/line-evidence' in paths
 
 
+def test_pr_line_ranking_contract_is_documented():
+    schemas = document()['components']['schemas']
+    ranking = schemas['PRLineRanking']
+    assert ranking['properties']['schema']['const'] == 'pr-line-ranking-v1'
+    assert ranking['properties']['population']['required'] == [
+        'scoredLines', 'top', 'elevated', 'baseline', 'allTied',
+    ]
+    assert ranking['properties']['lines']['items']['properties']['tier']['enum'] == [
+        'top', 'elevated', 'baseline',
+    ]
+    assert ranking['properties']['files']['items']['properties']['status']['type'] == 'string'
+    path = document()['paths']['/api/v1/pr-snapshots/{snapshotId}/line-ranking']['get']
+    assert path['operationId'] == 'getPRLineRanking'
+    assert [item['name'] for item in path['parameters']] == ['snapshotId', 'syncId']
+
+
 def test_supported_explanation_matches_documented_schema(settings):
     from admin_support import AdminTestClient as TestClient
     from jit_baseline.api import create_app
