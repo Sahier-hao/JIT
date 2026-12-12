@@ -94,6 +94,41 @@ export interface AnalysisLineEvidence {
   }[]
 }
 
+export type AnalysisLineTier = 'top' | 'elevated' | 'baseline'
+
+export interface AnalysisLineRankingLine {
+  path: string
+  line: number
+  score: number
+  rank: number
+  tier: AnalysisLineTier
+  tieGroupSize: number
+  commitId: string
+  text: string
+}
+
+export interface AnalysisLineRankingFile {
+  path: string
+  status: string
+  reasonCodes: string[]
+  scoredLines: number
+  unscoredLines: number
+  unmappedLines: number
+  patchComplete: boolean
+}
+
+export interface AnalysisLineRanking {
+  snapshotId: string
+  baseSha: string
+  headSha: string
+  syncId: string
+  model: { modelId: string; name: string; method: string; sha256: string }
+  rule: { topPercent: number; elevatedPercent: number }
+  population: { scoredLines: number; top: number; elevated: number; baseline: number; allTied: boolean }
+  lines: AnalysisLineRankingLine[]
+  files: AnalysisLineRankingFile[]
+}
+
 export interface CommitAnalysisReport {
   format: 'jit-commit-analysis-v1' | 'jit-commit-analysis-v2' | 'jit-pr-check-v1'
   analysisId: string
@@ -105,6 +140,7 @@ export interface CommitAnalysisReport {
   commits: AnalysisCommit[]
   methodDirectory: AnalysisMethod[]
   candidates: AnalysisCandidate[]
+  lineRanking?: AnalysisLineRanking | null
   limitations: string[]
 }
 
@@ -125,6 +161,12 @@ function text(value: unknown, field: string): string {
 function number(value: unknown, field: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) fail(`报告字段 ${field} 不是数值`)
   return value
+}
+
+function integer(value: unknown, field: string, minimum = 0): number {
+  const parsed = number(value, field)
+  if (!Number.isSafeInteger(parsed) || parsed < minimum) fail(`报告字段 ${field} 不是有效整数`)
+  return parsed
 }
 
 function list(value: unknown): unknown[] {
@@ -395,6 +437,81 @@ const prExplanations: Record<string, string> = {
   'commit-message': '提交说明',
 }
 
+function parseLineRanking(value: unknown, snapshotId: string, baseSha: string, headSha: string,
+                          syncId: string, modelId: string, modelSha256: string): AnalysisLineRanking {
+  const raw = object(value, 'lineRanking')
+  const model = object(raw.model, 'lineRanking.model')
+  const population = object(raw.population, 'lineRanking.population')
+  const rule = object(raw.rule, 'lineRanking.rule')
+  if (raw.schema !== 'pr-line-ranking-v1' || raw.snapshotId !== snapshotId
+      || raw.baseSha !== baseSha || raw.headSha !== headSha || raw.syncId !== syncId
+      || model.modelId !== modelId || model.sha256 !== modelSha256) {
+    fail('行级排序与快照、分析或模型身份不一致')
+  }
+  const scored = integer(population.scoredLines, 'lineRanking.population.scoredLines')
+  const top = integer(population.top, 'lineRanking.population.top')
+  const elevated = integer(population.elevated, 'lineRanking.population.elevated')
+  const baseline = integer(population.baseline, 'lineRanking.population.baseline')
+  if (top + elevated + baseline !== scored) fail('行级排序档位计数与母数不一致')
+  const topPercent = integer(rule.topPercent, 'lineRanking.rule.topPercent', 1)
+  const elevatedPercent = integer(rule.elevatedPercent, 'lineRanking.rule.elevatedPercent', 1)
+  if (topPercent >= elevatedPercent) fail('行级排序档位比例无效')
+  const lines = list(raw.lines).map(item => {
+    const row = object(item, 'lineRanking.lines')
+    const tier = row.tier
+    if (tier !== 'top' && tier !== 'elevated' && tier !== 'baseline') fail('行级排序档位无效')
+    return {
+      path: safeRelativePath(row.path),
+      line: integer(row.line, 'lineRanking.line', 1),
+      score: number(row.score, 'lineRanking.score'),
+      rank: integer(row.rank, 'lineRanking.rank', 1),
+      tier: tier as AnalysisLineTier,
+      tieGroupSize: integer(row.tieGroupSize, 'lineRanking.tieGroupSize', 1),
+      commitId: text(row.commitId, 'lineRanking.commitId'),
+      text: typeof row.text === 'string' ? row.text : '',
+    }
+  })
+  if (lines.length !== scored) fail('行级排序母数与行列表不一致')
+  const seen = new Set<string>()
+  for (const line of lines) {
+    const key = `${line.path}:${line.line}`
+    if (seen.has(key)) fail('行级排序包含重复目标行')
+    seen.add(key)
+    if (line.rank > scored || line.tieGroupSize > scored) fail('行级排序名次超出母数')
+  }
+  const counts = { top: 0, elevated: 0, baseline: 0 }
+  for (const line of lines) counts[line.tier] += 1
+  if (counts.top !== top || counts.elevated !== elevated || counts.baseline !== baseline) {
+    fail('行级排序档位计数与行列表不一致')
+  }
+  const files = list(raw.files).map(item => {
+    const file = object(item, 'lineRanking.files')
+    return {
+      path: safeRelativePath(file.path),
+      status: text(file.status, 'lineRanking.file.status'),
+      reasonCodes: Array.isArray(file.reasonCodes)
+        ? file.reasonCodes.filter((entry): entry is string => typeof entry === 'string') : [],
+      scoredLines: integer(file.scoredLines, 'lineRanking.file.scoredLines'),
+      unscoredLines: integer(file.unscoredLines, 'lineRanking.file.unscoredLines'),
+      unmappedLines: integer(file.unmappedLines, 'lineRanking.file.unmappedLines'),
+      patchComplete: file.patchComplete === true,
+    }
+  })
+  return {
+    snapshotId, baseSha, headSha, syncId,
+    model: {
+      modelId: text(model.modelId, 'lineRanking.model.modelId'),
+      name: text(model.name, 'lineRanking.model.name'),
+      method: text(model.method, 'lineRanking.model.method'),
+      sha256: text(model.sha256, 'lineRanking.model.sha256'),
+    },
+    rule: { topPercent, elevatedPercent },
+    population: { scoredLines: scored, top, elevated, baseline, allTied: population.allTied === true },
+    lines,
+    files,
+  }
+}
+
 function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
   const analysis = object(report.analysis, 'analysis')
   const topModel = object(report.model, 'model')
@@ -419,6 +536,10 @@ function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
     fail('PR 报告的提交覆盖与评分列表不一致')
   }
   const saved = report.modelEvidence == null ? null : parsePRLines(report, commits, modelId, syncId, baseSha, headSha)
+  if (report.lineRanking != null && !saved) fail('行级排序缺少模型证据')
+  const lineRanking = saved && report.lineRanking != null
+    ? parseLineRanking(report.lineRanking, saved.snapshotId, baseSha, headSha, syncId, modelId, saved.sha256)
+    : null
   const candidates = saved?.candidates ?? []
   const contentSha256 = report.contentSha256 == null && !saved ? null : text(report.contentSha256, 'contentSha256')
   if (contentSha256 && !/^[a-f0-9]{64}$/.test(contentSha256)) fail('PR 报告摘要格式无效')
@@ -452,6 +573,7 @@ function parseSavedPR(report: Record<string, unknown>): CommitAnalysisReport {
     }),
     methodDirectory: [],
     candidates,
+    lineRanking,
     limitations: Array.isArray(report.limitations) ? report.limitations.filter((item): item is string => typeof item === 'string') : [],
   }
 }
@@ -490,7 +612,9 @@ function parsePRLines(report: Record<string, unknown>, commits: Set<string>, mod
     }
   }
   return { candidates, pathsByCommit, kind, name: text(model.name, 'model.name'),
-    method: text(model.method, 'model.method'), schema: text(evidence.inputSchema, 'inputSchema') }
+    method: text(model.method, 'model.method'), schema: text(evidence.inputSchema, 'inputSchema'),
+    sha256: weight, snapshotId: evidence.snapshotId == null ? ''
+      : text(evidence.snapshotId, 'modelEvidence.snapshotId') }
 }
 
 /** 比较报告目标提交与当前检出；只知道其中一方时标为未核对，不在错误版本上标注。 */

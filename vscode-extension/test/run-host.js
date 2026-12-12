@@ -34,9 +34,15 @@ async function main() {
     fixture.commits[0].commitId = head
     const reportPath = path.join(caseRoot, 'report.json')
     fs.writeFileSync(reportPath, JSON.stringify(fixture, null, 2), 'utf8')
+    const ranking = fs.readFileSync(
+      path.join(root, 'scripts', 'fixtures', 'sample-pr-ranking-report.json'), 'utf8',
+    ).replaceAll('HEAD_SHA_PLACEHOLDER', head)
+    const rankingPath = path.join(caseRoot, 'ranking-report.json')
+    fs.writeFileSync(rankingPath, ranking, 'utf8')
     fs.writeFileSync(configuration, JSON.stringify({
       workspace,
       report: reportPath,
+      rankingReport: rankingPath,
       path: 'src/app.py',
       line: 4,
       output,

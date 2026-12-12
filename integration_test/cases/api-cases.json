@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T07:00:14.736459+00:00",
+  "generatedAt": "2026-12-12T12:04:22.197210+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "7a2b710ca011d701ecddac0094b3b0390750cbce706ae75fc964e2e817e6833f",
+  "sourceSha256": "d4ddc36f5a861a70eab038bd60312a38f937d1ef77038ce93b3cc97574d97390",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 137,
-  "businessOperationCount": 133,
+  "operationCount": 138,
+  "businessOperationCount": 134,
   "adminAuthOperationCount": 4,
-  "caseCount": 822,
+  "caseCount": 828,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -14802,6 +14802,348 @@
           "expected": 200,
           "statuses": [
             200
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-normal",
+      "operationId": "getPRLineRanking",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:syncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "baseSha",
+            "explanation",
+            "files",
+            "headSha",
+            "lines",
+            "model",
+            "population",
+            "rule",
+            "schema",
+            "snapshotId",
+            "syncId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-missing_required",
+      "operationId": "getPRLineRanking",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-invalid_input",
+      "operationId": "getPRLineRanking",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": []
+        },
+        "query": {
+          "syncId": "{{fixture:syncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-boundary",
+      "operationId": "getPRLineRanking",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:syncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "baseSha",
+            "explanation",
+            "files",
+            "headSha",
+            "lines",
+            "model",
+            "population",
+            "rule",
+            "schema",
+            "snapshotId",
+            "syncId"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-business_assertion",
+      "operationId": "getPRLineRanking",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:syncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "baseSha",
+            "explanation",
+            "files",
+            "headSha",
+            "lines",
+            "model",
+            "population",
+            "rule",
+            "schema",
+            "snapshotId",
+            "syncId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getPRLineRanking-concurrency_failure",
+      "operationId": "getPRLineRanking",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/pr-snapshots/{snapshotId}/line-ranking",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "snapshotId": "{{fixture:snapshotId}}"
+        },
+        "query": {
+          "syncId": "{{fixture:syncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "baseSha",
+            "explanation",
+            "files",
+            "headSha",
+            "lines",
+            "model",
+            "population",
+            "rule",
+            "schema",
+            "snapshotId",
+            "syncId"
           ]
         },
         {

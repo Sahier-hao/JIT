@@ -973,6 +973,45 @@ paths:
           $ref: '#/components/responses/InputInvalid'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/pr-snapshots/{snapshotId}/line-ranking:
+    get:
+      operationId: getPRLineRanking
+      summary: 读取固定 PR 分析的 PR 范围行级排序分档
+      description: 只读取指定成功分析已保存的行级模型证据，按 PR 总分母计算前 10%、10%–30% 与其余已评分三档；不加载模型、不写数据库、不读取工作树。
+      security: []
+      x-implementation-status: implemented
+      parameters:
+      - name: snapshotId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: query
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: PR 范围行级排序分档
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PRLineRanking'
+        '403':
+          description: 当前用户无权读取此模型的运行记录
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 分析未完成或没有可排序的行级模型结果
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/pr-snapshots/{snapshotId}/analyses/{syncId}/export/{kind}:
     get:
       operationId: exportPRAnalysis
@@ -6459,6 +6498,126 @@ components:
           type: array
           items:
             type: object
+    PRLineRanking:
+      type: object
+      required: [schema, snapshotId, baseSha, headSha, syncId, model, explanation, rule, population, lines, files]
+      properties:
+        schema:
+          const: pr-line-ranking-v1
+        snapshotId:
+          $ref: '#/components/schemas/Uuid'
+        baseSha:
+          type: string
+        headSha:
+          type: string
+        syncId:
+          $ref: '#/components/schemas/Uuid'
+        model:
+          type: object
+          required: [modelId, method, name, sha256, releaseState]
+          properties:
+            modelId:
+              $ref: '#/components/schemas/Uuid'
+            method:
+              type: string
+            name:
+              type: string
+            sha256:
+              $ref: '#/components/schemas/Hash'
+            releaseState:
+              type: string
+              enum: [trial, candidate, released]
+        explanation:
+          type: object
+        inputSchema:
+          type: [string, 'null']
+        rule:
+          type: object
+          required: [id, population, topPercent, elevatedPercent, order, ties]
+          properties:
+            id:
+              const: pr-line-tier-v1
+            population:
+              const: fixed-patch-head-added-lines
+            topPercent:
+              const: 10
+            elevatedPercent:
+              const: 30
+            order:
+              type: array
+              items:
+                type: string
+            ties:
+              const: same-score-lowest-qualifying-tier
+        population:
+          type: object
+          required: [scoredLines, top, elevated, baseline, allTied]
+          properties:
+            scoredLines:
+              type: integer
+              minimum: 0
+            top:
+              type: integer
+              minimum: 0
+            elevated:
+              type: integer
+              minimum: 0
+            baseline:
+              type: integer
+              minimum: 0
+            allTied:
+              type: boolean
+        lines:
+          type: array
+          items:
+            type: object
+            required: [path, line, score, rank, tier, tieGroupSize, commitId, text]
+            properties:
+              path:
+                type: string
+              line:
+                type: integer
+                minimum: 1
+              score:
+                type: number
+              rank:
+                type: integer
+                minimum: 1
+              tier:
+                type: string
+                enum: [top, elevated, baseline]
+              tieGroupSize:
+                type: integer
+                minimum: 1
+              commitId:
+                type: string
+              text:
+                type: string
+        files:
+          type: array
+          items:
+            type: object
+            required: [path, status, reasonCodes, scoredLines, unscoredLines, unmappedLines, patchComplete]
+            properties:
+              path:
+                type: string
+              status:
+                type: string
+              reasonCodes:
+                type: array
+                items:
+                  type: string
+              scoredLines:
+                type: integer
+                minimum: 0
+              unscoredLines:
+                type: integer
+                minimum: 0
+              unmappedLines:
+                type: integer
+                minimum: 0
+              patchComplete:
+                type: boolean
     LineReviewEvidence:
       type: object
       additionalProperties: false

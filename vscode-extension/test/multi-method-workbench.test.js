@@ -137,3 +137,19 @@ test('local service classifies authentication and timeout without falling back',
     }))
   await assert.rejects(timeout.listPullRequests(), error => error.code === 'LOCAL_SERVICE_TIMEOUT')
 })
+
+test('PR ranking fixture keeps tiers and shows the shared summary in the workbench', () => {
+  const raw = fs.readFileSync(
+    path.join(__dirname, '..', 'scripts', 'fixtures', 'sample-pr-ranking-report.json'), 'utf8',
+  ).replaceAll('HEAD_SHA_PLACEHOLDER', 'b'.repeat(40))
+  const parsed = parseReport(JSON.parse(raw))
+  assert.equal(parsed.lineRanking.population.top, 1)
+  assert.equal(parsed.lineRanking.population.elevated, 1)
+  assert.equal(parsed.lineRanking.population.baseline, 1)
+  const html = renderWorkbench(parsed, null, 'ranking-nonce', {
+    enabled: false, status: 'off', message: '关闭', pullRequests: [], selected: null,
+  })
+  assert.match(html, /行级排序/)
+  assert.match(html, /前 10% 1/)
+  assert.match(html, /研究排序/)
+})

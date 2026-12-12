@@ -8,6 +8,8 @@ import tsx from 'refractor/tsx'
 import docker from 'refractor/docker'
 
 import type { PRFile } from '@/features/reviews/prReviewClient'
+import { TIER_LABELS, TIER_SHORT, type LineTier } from '@/features/reviews/lineRanking'
+import { cn } from '@/lib/utils'
 
 /* refractor 默认只注册基础语言集，tsx / jsx / docker 这类要显式登记，
  * 否则 languageOf 会退回 markup，代码就变成单色。 */
@@ -72,12 +74,14 @@ function headLine(change: ChangeData) {
 }
 
 /** 真实 GitHub patch 交给 react-diff-view：行号、语法高亮、统一/并排切换都由它负责。 */
-export function CodeDiff({ file, view, onAnchor, location, renderMarker }: {
+export function CodeDiff({ file, view, onAnchor, location, renderMarker, tierOf, onTierClick }: {
   file: PRFile
   view: 'unified' | 'split'
   onAnchor?: (side: Side, line: number) => void
   location?: { side: Side; line: number }
   renderMarker?: (side: Side, line: number) => ReactNode
+  tierOf?: (side: Side, line: number) => LineTier | undefined
+  onTierClick?: (side: Side, line: number) => void
 }) {
   const parsed = useMemo(() => {
     try {
@@ -107,13 +111,29 @@ export function CodeDiff({ file, view, onAnchor, location, renderMarker }: {
     if (!location) return false
     return location.side === 'head' ? headLine(change) === location.line : baseLine(change) === location.line
   }
+  const tierOfChange = (change: ChangeData) => {
+    const line = headLine(change)
+    return line == null ? undefined : tierOf?.('head', line)
+  }
+  const tierOfChanges = (changes: ChangeData[]) =>
+    changes.map(tierOfChange).find((value): value is LineTier => value !== undefined)
   const renderGutter = ({ change, side }: GutterOptions) => {
     const number = side === 'old' ? baseLine(change) : headLine(change)
     if (number == null) return null
     const target: 'base' | 'head' = side === 'old' ? 'base' : 'head'
     const active = location?.side === target && location.line === number
-    return <span className="flex items-center justify-end" data-code-line={`${target}:${number}`}>
+    const tier = target === 'head' ? tierOf?.('head', number) : undefined
+    return <span className="flex items-center justify-end gap-1" data-code-line={`${target}:${number}`}>
       {renderMarker?.(target, number)}
+      {tier ? <button type="button" data-tier={tier}
+        className={cn('wb-line-tier-marker rounded-sm border px-1 font-mono text-[10px] leading-4 tabular-nums',
+          tier === 'top' && 'border-rose/40 bg-rose-soft text-rose-deep',
+          tier === 'elevated' && 'border-amber/40 bg-amber-soft text-amber-deep',
+          tier === 'baseline' && 'border-accent/30 bg-accent-soft text-accent')}
+        aria-label={`目标第 ${number} 行，行级研究排序 ${TIER_LABELS[tier]}`}
+        title={`行级研究排序 ${TIER_LABELS[tier]}，不是缺陷概率`}
+        aria-pressed={active}
+        onClick={() => onTierClick?.('head', number)}>{TIER_SHORT[tier]}</button> : null}
       {onAnchor ? <Button variant="ghost"
         type="button"
         className="wb-gutter-number h-auto min-h-0 rounded-none border-0 bg-transparent px-1 text-right font-mono text-[11px] text-foreground-4 shadow-none hover:text-accent"
@@ -142,7 +162,10 @@ export function CodeDiff({ file, view, onAnchor, location, renderMarker }: {
           const base = baseLine(change)
           return base == null ? undefined : `line-base-${base}`
         }}
-        generateLineClassName={({ changes }) => changes.some(change => focused(change)) ? 'is-focused' : undefined}
+        generateLineClassName={({ changes }) => cn(
+          changes.some(change => focused(change)) && 'is-focused',
+          tierOfChanges(changes) ? `wb-line-tier-${tierOfChanges(changes)}` : undefined,
+        )}
       />
     </div>)}
   </div>

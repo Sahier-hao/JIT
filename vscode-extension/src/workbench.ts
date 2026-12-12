@@ -225,7 +225,9 @@ export function renderWorkbench(
       </article>
       <article class="card"><p class="eyebrow">证据概览</p>
         <dl><dt>提交</dt><dd>${report.commits.length}</dd><dt>规则候选</dt><dd>${report.candidates.length}</dd>
-        <dt>解释状态</dt><dd>${escape(report.explanationsStatus ?? report.commits.some(item => item.explanations.length) ? 'supported' : 'not-supported')}</dd></dl>
+        <dt>解释状态</dt><dd>${escape(report.explanationsStatus ?? report.commits.some(item => item.explanations.length) ? 'supported' : 'not-supported')}</dd>
+        ${report.lineRanking ? `<dt>行级排序</dt><dd>${report.lineRanking.population.scoredLines} 行 · 前 10% ${report.lineRanking.population.top} · 10–30% ${report.lineRanking.population.elevated} · 其余 ${report.lineRanking.population.baseline}（研究排序）</dd>` : ''}
+        </dl>
       </article>
     </section>
     <section class="card local-mode">

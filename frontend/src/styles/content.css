@@ -87,3 +87,12 @@
 .explanation-table td span { display: block; margin-top: 3px; color: var(--fg-3); }
 .pr-preview-explanation .repository-explanation { margin: 0; padding: 0; border: 0; }
 .pr-preview-explanation .repository-explanation p { font-size: 12.5px; }
+
+/* ---------- PR 行级研究排序分档 ---------- */
+.wb-line-tier-top > td { background-color: var(--rose-soft); }
+.wb-line-tier-elevated > td { background-color: var(--amber-soft); }
+.wb-line-tier-baseline > td { background-color: var(--accent-soft); }
+.wb-line-tier-top > td:first-child { box-shadow: inset 2px 0 0 var(--rose-deep); }
+.wb-line-tier-elevated > td:first-child { box-shadow: inset 2px 0 0 var(--amber-deep); }
+.wb-line-tier-baseline > td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.wb-line-tier-marker:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
