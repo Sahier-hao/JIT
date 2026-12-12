@@ -1,10 +1,12 @@
 """Offline PR check bundle and report; reads saved scores without loading models."""
 import hashlib
 import json
+import math
 from pathlib import Path
 
 from ..catalog_storage import utc_now
 from ..errors import BaselineError
+from ..research.pr_line_ranking import LineRankingError, build_line_ranking
 
 BUNDLE_FORMAT = "jit-pr-check-bundle-v1"
 REPORT_FORMAT = "jit-pr-check-v1"
@@ -92,8 +94,13 @@ def export_bundle(storage, snapshot_id, sync_id, *, authorize=None):
     if sync['feature_schema_version']:
         body['model']['featureSchema'] = sync['feature_schema_version']
     if saved_model_evidence:
-        body['modelEvidence'] = json.loads(saved_model_evidence[0])
+        evidence = json.loads(saved_model_evidence[0])
+        body['modelEvidence'] = evidence
         _validate_model_evidence(body)
+        try:
+            body['lineRanking'] = build_line_ranking(snapshot, evidence)
+        except LineRankingError as exc:
+            raise PrCheckError('IDENTITY_MISMATCH', f'行级排序无法由已保存证据生成：{exc}', 3) from exc
     body["contentSha256"] = _digest(body)
     return body
 
@@ -113,6 +120,7 @@ def _validate_bundle(bundle):
     if analysis.get("modelId") != model.get("modelId") or analysis.get("runId") != model.get("runId"):
         raise PrCheckError("IDENTITY_MISMATCH", "分析包中的模型身份不一致", 3)
     _validate_model_evidence(bundle)
+    _validate_line_ranking(bundle)
     return snapshot, analysis
 
 
@@ -126,6 +134,40 @@ def _validate_model_evidence(bundle):
             or evidence.get('syncId') != analysis.get('syncId')
             or (evidence.get('model') or {}).get('modelId') != analysis.get('modelId')):
         raise PrCheckError('IDENTITY_MISMATCH', '行级证据与快照、分析或模型身份不一致', 3)
+
+
+def _validate_line_ranking(bundle):
+    ranking = bundle.get('lineRanking')
+    if ranking is None:
+        return
+    snapshot, analysis = bundle['snapshot'], bundle['analysis']
+    evidence = bundle.get('modelEvidence')
+    if (not isinstance(ranking, dict) or ranking.get('schema') != 'pr-line-ranking-v1'
+            or evidence is None
+            or any(ranking.get(key) != snapshot.get(key)
+                   for key in ('snapshotId', 'baseSha', 'headSha'))
+            or ranking.get('syncId') != analysis.get('syncId')
+            or (ranking.get('model') or {}).get('modelId') != analysis.get('modelId')
+            or (ranking.get('model') or {}).get('sha256') != (evidence.get('model') or {}).get('sha256')):
+        raise PrCheckError('IDENTITY_MISMATCH', '行级排序与快照、分析或模型身份不一致', 3)
+    population = ranking.get('population') or {}
+    lines = ranking.get('lines')
+    if (not isinstance(lines, list) or not isinstance(population, dict)
+            or population.get('scoredLines') != len(lines)
+            or sum(population.get(tier, 0) for tier in ('top', 'elevated', 'baseline')) != len(lines)
+            or not isinstance(population.get('allTied'), bool)):
+        raise PrCheckError('IDENTITY_MISMATCH', '行级排序的母数或档位计数不一致', 3)
+    seen = set()
+    for row in lines:
+        key = (row.get('path'), row.get('line')) if isinstance(row, dict) else None
+        if (key is None or key in seen or not isinstance(row.get('path'), str)
+                or not isinstance(row.get('line'), int) or row['line'] < 1
+                or row.get('tier') not in ('top', 'elevated', 'baseline')
+                or not isinstance(row.get('rank'), int) or not 1 <= row['rank'] <= len(lines)
+                or isinstance(row.get('score'), bool) or not isinstance(row.get('score'), (int, float))
+                or not math.isfinite(row['score'])):
+            raise PrCheckError('IDENTITY_MISMATCH', '行级排序包含无效行或重复位置', 3)
+        seen.add(key)
 
 
 def build_report(bundle):
@@ -168,6 +210,8 @@ def build_report(bundle):
     }
     if bundle.get('modelEvidence') is not None:
         report['modelEvidence'] = bundle['modelEvidence']
+    if bundle.get('lineRanking') is not None:
+        report['lineRanking'] = bundle['lineRanking']
     report['contentSha256'] = _digest(report)
     return report
 
@@ -229,6 +273,23 @@ def markdown_report(report):
                 location = (f"目标侧 {row['headLine']} 行" if row['headLine'] is not None else
                             f"原始版本 `{row['revision'][:12]}` {row['line']} 行")
                 lines.append(f"  - `{row['path']}` · {location} · 行分 {row['score']:.6f}")
+    ranking = report.get('lineRanking')
+    if ranking:
+        population = ranking['population']
+        rule = ranking['rule']
+        lines += ['', '## PR 范围行级排序分档', '',
+                  f"共 {population['scoredLines']} 行有效行分；前 {rule['topPercent']}% "
+                  f"{population['top']} 行，{rule['topPercent']}–{rule['elevatedPercent']}% "
+                  f"{population['elevated']} 行，其余已评分 {population['baseline']} 行。",
+                  '',
+                  '三档只表示同一次固定分析内的研究排序，不是缺陷概率，也不改变提交分数或合并结论。']
+        if population['allTied']:
+            lines.append('全部分数相同，没有更高档行。')
+        ranked = sorted(ranking['lines'], key=lambda row: (row['rank'], row['path'], row['line']))
+        tier_labels = {'top': '前 10%', 'elevated': '10–30%', 'baseline': '其余已评分'}
+        for row in ranked[:10]:
+            lines.append(f"- `{row['path']}` · 目标侧 {row['line']} 行 · "
+                         f"第 {row['rank']} 位 · {tier_labels.get(row['tier'], row['tier'])} · 行分 {row['score']:.6f}")
     lines += ["", "## 限制", ""]
     lines += [f"- {item}" for item in report["limitations"]]
     return "\n".join(lines) + "\n"

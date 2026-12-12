@@ -19,6 +19,7 @@ from email.utils import parsedate_to_datetime
 from ..catalog_storage import utc_now
 from ..errors import BaselineError
 from ..research.line_evidence import build_line_evidence
+from ..research.pr_line_ranking import LineRankingError, build_line_ranking
 from . import candidate
 
 
@@ -594,6 +595,37 @@ class PullRequestReview:
         if row is None:
             raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条模型分析记录')
         return row['model_id']
+
+    def analysis_model_id(self, snapshot_id, sync_id):
+        """返回固定分析的模型身份，用于读取前的可见性校验。"""
+        with self.storage.connection() as db:
+            row = db.execute('SELECT COALESCE(s.model_id,s.resolved_model_id,s.requested_model_id) AS model_id '
+                             'FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id '
+                             'WHERE a.snapshot_id=? AND a.sync_id=?',
+                             (snapshot_id, sync_id)).fetchone()
+        if row is None:
+            raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条分析记录')
+        return row['model_id']
+
+    def line_ranking(self, snapshot_id, sync_id):
+        """从已保存的行级模型证据生成 PR 范围三档，不加载模型、不读工作树。"""
+        source = self.get(snapshot_id)
+        with self.storage.connection() as db:
+            row = db.execute('SELECT s.status, e.payload_json FROM pr_analysis a '
+                             'JOIN repository_sync s ON s.id=a.sync_id '
+                             'LEFT JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
+                             'WHERE a.snapshot_id=? AND a.sync_id=?',
+                             (snapshot_id, sync_id)).fetchone()
+        if row is None:
+            raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条分析记录')
+        if row['status'] != 'completed':
+            raise BaselineError('LINE_RANKING_UNAVAILABLE', '这次分析尚未成功完成，不能生成行级排序')
+        if not row['payload_json']:
+            raise BaselineError('LINE_RANKING_UNAVAILABLE', '这次分析没有可排序的行级模型结果')
+        try:
+            return build_line_ranking(source, json.loads(row['payload_json']))
+        except LineRankingError as exc:
+            raise BaselineError('LINE_RANKING_INVALID', str(exc)) from exc
 
     def line_evidence(self, snapshot_id, path, side='head', sync_id=None, commit_id=None):
         if side != 'head':

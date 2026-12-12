@@ -117,6 +117,8 @@ MESSAGES = {
     'LINE_PREVIEW_TOO_LARGE': '提交的代码超过研究预览的行数或字符上限',
     'LINE_PREVIEW_CONTEXT_REQUIRED': '当前行级研究模型需要完整源码上下文，无法只用 patch 打分',
     'LINE_PREVIEW_EMPTY': '没有可分析的非空代码行',
+    'LINE_RANKING_UNAVAILABLE': '这次分析没有可排序的行级模型结果，请选择带行级证据的分析',
+    'LINE_RANKING_INVALID': '保存的行级证据与固定快照、分析或模型身份不一致，不能生成排序',
     'CALIBRATION_UNAVAILABLE': '该模型当前不能进行概率校准，请查看具体原因',
     'CALIBRATION_INVALID': '概率校准器或校准结果无效，未创建模型',
     'CALIBRATION_ARTIFACT_CONFLICT': '校准产物位置已有不同运行，不能覆盖',
@@ -161,6 +163,7 @@ STATUS.update({'TRAINING_TIMEOUT': 504, 'TRAINING_INTERRUPTED': 503,
                'RUN_NOT_READY': 409,
           'LINE_PREVIEW_UNAVAILABLE': 503, 'LINE_PREVIEW_LANGUAGE': 422,
           'LINE_PREVIEW_TOO_LARGE': 413, 'LINE_PREVIEW_EMPTY': 422,
+          'LINE_RANKING_UNAVAILABLE': 409, 'LINE_RANKING_INVALID': 422,
                'MODEL_DEPENDENCY_UNAVAILABLE': 503,
                'CALIBRATION_UNAVAILABLE': 422, 'CALIBRATION_INVALID': 422,
                'CALIBRATION_REPORT_INVALID': 422,
@@ -181,7 +184,7 @@ def managed_path(path):
     if path == '/api/v1/project-events' or re.fullmatch(
             r'/api/v1/repositories/[^/]+/(?:overview|events|pull-requests(?:/(?:refresh|analyze|count|\d+/analyze))?|pull-request-batches(?:/(?:latest|[^/]+(?:/(?:retry|cancel))?))?|pr-tracking(?:/check)?|check-publication|trend-groups|trend-views(?:/[^/]+(?:/commits)?)?|dataset-builds(?:/[^/]+(?:/(?:cancel|retry))?)?)', path):
         return True
-    if path == '/api/v1/review-sources' or re.fullmatch(r'/api/v1/pr-snapshots/[^/]+(?:/context|/analyses(?:/[^/]+/export/[^/]+)?|/candidates|/line-evidence)?|/api/v1/pr-sources/[^/]+/[^/]+/[^/]+/refresh', path):
+    if path == '/api/v1/review-sources' or re.fullmatch(r'/api/v1/pr-snapshots/[^/]+(?:/context|/analyses(?:/[^/]+/export/[^/]+)?|/candidates|/line-evidence|/line-ranking)?|/api/v1/pr-sources/[^/]+/[^/]+/[^/]+/refresh', path):
         return True
     return path.startswith('/api/admin/') or path.startswith('/api/user') or path.startswith('/api/v1/user') or path.startswith('/api/v1/research/') or path.startswith('/api/v1/models/') or path.startswith('/api/v1/model-cards/') or path.startswith('/api/v1/training-tasks') or path.startswith('/api/v1/training-experiments') or path.startswith('/api/v1/experiment-runs') or path.startswith('/api/v1/experiments') or path in API_PATHS or bool(re.fullmatch(
         r'/api/v1/(?:feature-schemas|prediction-batches)/[^/]+'

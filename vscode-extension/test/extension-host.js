@@ -34,8 +34,7 @@ exports.run = async () => {
     assert.equal(original.identity.state, 'match')
     assert.ok(original.diagnostics > 0)
     result.imported = original
-  } else {
-    const target = path.join(workspace, 'sample.py')
+  } else {    const target = path.join(workspace, 'sample.py')
     writeFileSync(target, 'def summarize(values):\n    try:\n        return len(values)\n    except:\n        return 0\n', 'utf8')
     git(workspace, 'add', 'sample.py')
     git(workspace, 'commit', '-qm', 'record fallback behavior')
@@ -54,6 +53,18 @@ exports.run = async () => {
     configuration.path = 'sample.py'
     configuration.line = 4
   }
+  if (configuration.rankingReport) {
+    await api.importReport(configuration.rankingReport)
+    const ranked = api.getState()
+    assert.equal(ranked.identity.state, 'match')
+    assert.equal(ranked.lineRanking.scoredLines, 3)
+    const rankedTarget = path.join(workspace, 'src/app.py')
+    const rankedDocument = await vscode.workspace.openTextDocument(vscode.Uri.file(rankedTarget))
+    await vscode.window.showTextDocument(rankedDocument)
+    await waitFor(() => api.getState().decoratedLines === 3, '行级排序装饰')
+    result.ranking = api.getState().lineRanking
+    result.decoratedLines = api.getState().decoratedLines
+  }
   const target = path.join(workspace, configuration.path)
   const document = await vscode.workspace.openTextDocument(vscode.Uri.file(target))
   const candidate = { path: configuration.path, line: configuration.line, codeText: document.lineAt(configuration.line - 1).text }
@@ -63,6 +74,8 @@ exports.run = async () => {
   assert.equal(editor.selection.active.line + 1, configuration.line)
   await editor.edit(edit => edit.insert(new vscode.Position(0, 0), '# changed in the editor\n'))
   await waitFor(() => !vscode.languages.getDiagnostics(document.uri).some(item => item.source?.startsWith('JIT')), '已改动文件的标注清除')
+  await waitFor(() => api.getState().decoratedLines === 0, '已改动文件的行级档位撤下')
+  result.decoratedLinesAfterEdit = api.getState().decoratedLines
   editor.selection = new vscode.Selection(0, 0, 0, 0)
   await vscode.commands.executeCommand('jitReport.openCandidate', candidate)
   assert.equal(editor.selection.active.line, 0)

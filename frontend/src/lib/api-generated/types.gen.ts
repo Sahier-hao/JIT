@@ -651,6 +651,59 @@ export type PrModelEvidence = {
     }>;
 };
 
+export type PrLineRanking = {
+    schema: 'pr-line-ranking-v1';
+    snapshotId: Uuid;
+    baseSha: string;
+    headSha: string;
+    syncId: Uuid;
+    model: {
+        modelId: Uuid;
+        method: string;
+        name: string;
+        sha256: Hash;
+        releaseState: 'trial' | 'candidate' | 'released';
+    };
+    explanation: {
+        [key: string]: unknown;
+    };
+    inputSchema?: string | null;
+    rule: {
+        id: 'pr-line-tier-v1';
+        population: 'fixed-patch-head-added-lines';
+        topPercent: 10;
+        elevatedPercent: 30;
+        order: Array<string>;
+        ties: 'same-score-lowest-qualifying-tier';
+    };
+    population: {
+        scoredLines: number;
+        top: number;
+        elevated: number;
+        baseline: number;
+        allTied: boolean;
+    };
+    lines: Array<{
+        path: string;
+        line: number;
+        score: number;
+        rank: number;
+        tier: 'top' | 'elevated' | 'baseline';
+        tieGroupSize: number;
+        commitId: string;
+        text: string;
+    }>;
+    files: Array<{
+        path: string;
+        status: string;
+        reasonCodes: Array<string>;
+        scoredLines: number;
+        unscoredLines: number;
+        unmappedLines: number;
+        patchComplete: boolean;
+    }>;
+};
+
 export type LineReviewEvidence = {
     schema: 'line-review-evidence-v1';
     status: 'supported' | 'unsupported-language' | 'generated-or-skipped-path' | 'deleted' | 'patch-incomplete' | 'no-candidates' | 'content-unavailable' | 'source-unavailable' | 'model-unavailable';
@@ -5329,6 +5382,51 @@ export type GetPrLineEvidenceResponses = {
 };
 
 export type GetPrLineEvidenceResponse = GetPrLineEvidenceResponses[keyof GetPrLineEvidenceResponses];
+
+export type GetPrLineRankingData = {
+    body?: never;
+    path: {
+        snapshotId: Uuid;
+    };
+    query: {
+        syncId: Uuid;
+    };
+    url: '/api/v1/pr-snapshots/{snapshotId}/line-ranking';
+};
+
+export type GetPrLineRankingErrors = {
+    /**
+     * 当前用户无权读取此模型的运行记录
+     */
+    403: unknown;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 分析未完成或没有可排序的行级模型结果
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetPrLineRankingError = GetPrLineRankingErrors[keyof GetPrLineRankingErrors];
+
+export type GetPrLineRankingResponses = {
+    /**
+     * PR 范围行级排序分档
+     */
+    200: PrLineRanking;
+};
+
+export type GetPrLineRankingResponse = GetPrLineRankingResponses[keyof GetPrLineRankingResponses];
 
 export type ExportPrAnalysisData = {
     body?: never;

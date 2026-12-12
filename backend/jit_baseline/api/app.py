@@ -347,6 +347,11 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             authorize_pr_result(pr_review.evidence_model_id(snapshot_id, syncId), request)
         return pr_review.line_evidence(snapshot_id, path, side, sync_id=syncId, commit_id=commitId)
 
+    @app.get('/api/v1/pr-snapshots/{snapshot_id}/line-ranking')
+    def pull_request_line_ranking(snapshot_id: str, request: Request, syncId: str):
+        authorize_pr_result(pr_review.analysis_model_id(snapshot_id, syncId), request)
+        return pr_review.line_ranking(snapshot_id, syncId)
+
     @app.get('/api/v1/pr-snapshots/{snapshot_id}/analyses')
     def pull_request_analyses(snapshot_id: str, request: Request):
         return pr_review.analyses(snapshot_id, can_view=pr_model_visibility(request))

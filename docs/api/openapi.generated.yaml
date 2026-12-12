@@ -829,6 +829,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/pr-snapshots/{snapshot_id}/line-ranking:
+    get:
+      summary: Pull Request Line Ranking
+      operationId: pull_request_line_ranking_api_v1_pr_snapshots__snapshot_id__line_ranking_get
+      parameters:
+      - name: snapshot_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Snapshot Id
+      - name: syncId
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Syncid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/pr-snapshots/{snapshot_id}/analyses:
     get:
       summary: Pull Request Analyses

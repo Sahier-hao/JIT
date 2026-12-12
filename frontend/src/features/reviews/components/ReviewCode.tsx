@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LoaderCircle, ScanLine, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CodeDiff } from '@/features/reviews/components/CodeDiff'
@@ -12,6 +13,8 @@ import { ReviewCandidates } from '@/features/reviews/components/ReviewCandidates
 import { getPRContext, type PRCandidate, type PRCodeLocation, type PRContext, type PRFile, type PRSnapshot } from '@/features/reviews/prReviewClient'
 import { codeSideLabels, type CandidateDecision } from '@/features/reviews/prReview'
 import { changeLabels } from '@/features/reviews/pages/reviewShared'
+import { LINE_TIERS, TIER_LABELS, fileStatusText, rankingFile, rankingLinesByFile } from '@/features/reviews/lineRanking'
+import { usePRLineRanking } from '@/features/reviews/usePRLineRanking'
 import { cn } from '@/lib/utils'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 import type { PRCandidateChecks } from '@/features/reviews/usePRCandidateChecks'
@@ -52,6 +55,19 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   }
   const [manualViewAt, setManualViewAt] = useState<string>()
   const [selection, setSelection] = useState<{ location: PRCodeLocation; request: number }>()
+  const [rankingRunId, setRankingRunId] = useState<string>()
+  const [highlightRanking, setHighlightRanking] = useState(true)
+  const [rankingFocus, setRankingFocus] = useState<number>()
+  const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
+  const activeRankingRunId = rankingRunId && modelRuns.some(item => item.sync.syncId === rankingRunId)
+    ? rankingRunId : undefined
+  const rankingRun = modelRuns.find(item => item.sync.syncId === activeRankingRunId) ?? modelRuns[0]
+  const ranking = usePRLineRanking(source, rankingRun?.sync.syncId)
+  const tierByLine = useMemo(
+    () => rankingLinesByFile(ranking.data, file.path),
+    [ranking.data, file.path],
+  )
+  const currentRankingFile = rankingFile(ranking.data, file.path)
   const target = selection?.request === locationRequest ? selection.location : location
   const result = checks.fileResult(file.path)
   const base = useQuery({
@@ -105,7 +121,14 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
     setCodeView(file.patchComplete ? 'diff' : 'head')
     setSelection({ location: { side: 'head', line }, request: locationRequest })
   }
-  const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
+  function focusRankingLine(line: number) {
+    openInspector('line-evidence')
+    setRankingFocus(line)
+  }
+  function selectRankingRun(runId: string) {
+    setRankingRunId(runId)
+    setRankingFocus(undefined)
+  }
   const trialAttempt = analyses.find(item => /^(jitline|jitfine|jitsmart|deepjit)-.*-java-v1$/.test(item.sync.featureSchemaVersion ?? ''))
   const readable = file.patchComplete || Boolean(base.data?.complete && head.data?.complete)
   const analysisError = checks.error(file.path)
@@ -150,10 +173,40 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
           <ToggleGroupItem value="unified">统一</ToggleGroupItem><ToggleGroupItem value="split">并排</ToggleGroupItem>
         </ToggleGroup> : null}
       </div>
+      {rankingRun ? <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border-soft bg-card px-3 py-1.5 text-[11px]">
+        <label className="inline-flex items-center gap-1.5 text-foreground-2">
+          <Switch size="sm" checked={highlightRanking} onCheckedChange={next => setHighlightRanking(next === true)} aria-label="行级排序高亮"/>
+          行级排序高亮
+        </label>
+        {ranking.data ? <span className="text-foreground-3">{ranking.data.model.name} · 研究排序</span> : null}
+        {ranking.isPending ? <span role="status" className="text-foreground-3">正在读取行级排序</span> : null}
+        {ranking.error ? <span role="alert" className="inline-flex items-center gap-1.5 text-rose-deep">
+          {errorMessage(ranking.error)}
+          <Button type="button" size="xs" variant="outline" onClick={() => void ranking.refetch()}>重试</Button>
+        </span> : null}
+        {highlightRanking && ranking.data ? <ul aria-label="行级研究排序图例" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {LINE_TIERS.map(tier => <li key={tier} className="inline-flex items-center gap-1 text-foreground-3">
+            <span aria-hidden="true" className={cn('size-2 rounded-sm border',
+              tier === 'top' && 'border-rose/40 bg-rose-soft',
+              tier === 'elevated' && 'border-amber/40 bg-amber-soft',
+              tier === 'baseline' && 'border-accent/30 bg-accent-soft')}/>
+            <span>{TIER_LABELS[tier]} <b className="font-medium tabular-nums text-foreground">{ranking.data.population[tier]}</b></span>
+          </li>)}
+          {ranking.data.population.allTied ? <li className="text-amber-deep">全部分数相同</li> : null}
+        </ul> : null}
+        {highlightRanking && ranking.data && currentRankingFile ? <span className="text-foreground-3">
+          当前文件 {currentRankingFile.scoredLines} 行已排名
+        </span> : null}
+      </div> : null}
+      {highlightRanking && ranking.data && currentRankingFile && currentRankingFile.status !== 'scored'
+        ? <p className="border-b border-border-soft px-4 py-1.5 text-[11px] text-amber-deep">{fileStatusText(currentRankingFile)}</p>
+        : null}
       <div ref={code} className="max-h-[min(64dvh,600px)] min-h-32 min-w-0 overflow-auto bg-card xl:max-h-none xl:min-h-0 xl:flex-1">
         {codeView === 'diff' ? <>
           {file.patchComplete ? null : <p className="border-b border-border-soft px-4 py-2 text-xs text-amber-deep">Diff 未完整提供，可切换到源码。</p>}
-          <CodeDiff file={file} view={view} location={target} onAnchor={onAnchor ? (side, line) => { openInspector('drafts'); onAnchor(side, line) } : undefined} renderMarker={renderMarker}/>
+          <CodeDiff file={file} view={view} location={target} onAnchor={onAnchor ? (side, line) => { openInspector('drafts'); onAnchor(side, line) } : undefined} renderMarker={renderMarker}
+            tierOf={highlightRanking && ranking.data ? (side, line) => side === 'head' ? tierByLine.get(line)?.tier : undefined : undefined}
+            onTierClick={highlightRanking && ranking.data ? (_side, line) => focusRankingLine(line) : undefined}/>
         </> : sourceContext.data ? <SourceContext context={sourceContext.data} target={target}
           onAnchor={onAnchor ? (side, line) => { openInspector('drafts'); onAnchor(side, line) } : undefined} renderMarker={renderMarker}/>
           : sourceContext.error ? <div className="flex flex-wrap items-center gap-2 p-4">
@@ -197,6 +250,8 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         {drafts ? <TabsContent value="drafts" className="flex min-h-0 flex-col">{drafts}</TabsContent> : null}
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
           {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns} selectedCommit={selectedCommit}
+            selectedRunId={rankingRun?.sync.syncId} onSelectRun={selectRankingRun}
+            tierByLine={tierByLine} focusLine={rankingFocus}
             onLocate={locateSavedEvidence} onAdd={onAdd}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
               Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
             </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}

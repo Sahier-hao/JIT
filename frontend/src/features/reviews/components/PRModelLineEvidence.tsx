@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -6,6 +6,7 @@ import { apiRequest } from '@/lib/apiClient'
 import { contractFailed, finiteNumber, hexDigest, record, recordList, text } from '@/lib/apiContract'
 import type { SnapshotAnalysis } from '@/features/projects/useSnapshotAnalyses'
 import type { PRCandidate, PRSnapshot } from '@/features/reviews/prReviewClient'
+import { TIER_LABELS, type PRLineRankingLine } from '@/features/reviews/lineRanking'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 const explanationLabels = {
@@ -97,17 +98,22 @@ async function readEvidence(source: PRSnapshot, path: string, runId: string, com
   }
 }
 
-export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLocate, onAdd }: {
+export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLocate, onAdd, selectedRunId, onSelectRun, tierByLine, focusLine }: {
   source: PRSnapshot
   path: string
   runs: SnapshotAnalysis[]
   selectedCommit: string | null
   onLocate: (line: number) => void
   onAdd: (candidate: PRCandidate) => void
+  selectedRunId?: string
+  onSelectRun?: (runId: string) => void
+  tierByLine?: ReadonlyMap<number, PRLineRankingLine>
+  focusLine?: number | null
 }) {
-  const [selectedRun, setSelectedRun] = useState<string>()
-  const run = runs.find(item => item.sync.syncId === selectedRun) ?? runs[0]
+  const [internalRun, setInternalRun] = useState<string>()
+  const run = runs.find(item => item.sync.syncId === (selectedRunId ?? internalRun)) ?? runs[0]
   const runId = run.sync.syncId
+  const focusRef = useRef<Record<number, HTMLLIElement | null>>({})
   const account = useReviewAccount()
   const evidence = useQuery({
     queryKey: ['pr-model-line-evidence', account.account, account.generation, source.snapshotId, source.headSha, runId, path, selectedCommit],
@@ -115,8 +121,15 @@ export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLoca
     retry: false,
   })
   const value = evidence.data
+  useEffect(() => {
+    if (focusLine == null) return
+    focusRef.current[focusLine]?.scrollIntoView({ block: 'center' })
+  }, [focusLine, value])
   return <div className="space-y-3 p-4" aria-label="已保存的模型行级排序">
-    {runs.length > 1 ? <NativeSelect value={runId} onChange={event => setSelectedRun(event.target.value)} aria-label="行级分析记录">
+    {runs.length > 1 ? <NativeSelect value={runId} onChange={event => {
+      setInternalRun(event.target.value)
+      onSelectRun?.(event.target.value)
+    }} aria-label="行级分析记录">
       {runs.map(item => <option key={item.sync.syncId} value={item.sync.syncId}>{item.sync.createdAt} · {item.sync.syncId.slice(0, 8)}</option>)}
     </NativeSelect> : null}
     {evidence.isPending ? <p className="text-xs text-foreground-3" role="status">正在读取已保存的行级排序</p> : null}
@@ -143,9 +156,15 @@ export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLoca
           </ul>
         </details> : null}
         <ol className="max-h-96 divide-y divide-border-soft overflow-auto">
-          {commit.lines.map((line, index) => <li key={`${line.side}:${line.path}:${line.line}`} className="py-2 text-xs">
-            <details>
-              <summary className="cursor-pointer text-foreground-2">{line.score === null ? (gapLabels[line.reason ?? ''] ?? '无行分') : `第 ${index + 1} 位`} · {line.mapped !== null ? `目标侧 ${line.mapped} 行` : `原${line.side === 'head' ? '提交' : '父提交'} ${line.line} 行`}{line.score === null ? null : ` · ${line.score.toFixed(5)}`}</summary>
+          {commit.lines.map((line, index) => {
+            const tier = line.mapped === null ? undefined : tierByLine?.get(line.mapped)
+            const focused = line.mapped !== null && focusLine === line.mapped
+            return <li key={`${line.side}:${line.path}:${line.line}`} className="py-2 text-xs data-[focused=true]:bg-accent-soft"
+              ref={node => { if (line.mapped !== null) focusRef.current[line.mapped] = node }}
+              data-ranking-line={line.mapped === null ? undefined : `head:${line.mapped}`}
+              data-focused={focused ? 'true' : undefined}>
+            <details open={focused || undefined}>
+              <summary className="cursor-pointer text-foreground-2">{line.score === null ? (gapLabels[line.reason ?? ''] ?? '无行分') : `第 ${index + 1} 位`} · {line.mapped !== null ? `目标侧 ${line.mapped} 行` : `原${line.side === 'head' ? '提交' : '父提交'} ${line.line} 行`}{line.score === null ? null : ` · ${line.score.toFixed(5)}`}{tier ? ` · ${TIER_LABELS[tier.tier]}` : ''}</summary>
               <code className="my-1 block break-all whitespace-pre-wrap text-foreground-2">{line.source}</code>
               {line.mapped === null ? <p className="text-foreground-3">原始位置 <code>{line.revision.slice(0, 12)}:{line.path}:{line.line}</code></p> : null}
               {line.tokens.length ? <p className="break-all text-foreground-3">{line.tokens.map(token => `${token.token} ${token.weight.toFixed(5)}`).join(' · ')}</p> : null}
@@ -153,10 +172,10 @@ export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLoca
             {line.mapped !== null ? <div className="mt-1.5 flex gap-2">
               <Button size="xs" variant="outline" onClick={() => onLocate(line.mapped!)}>定位第 {line.mapped} 行</Button>
               {line.score !== null ? <Button size="xs" variant="ghost" onClick={() => onAdd({ side: 'head', path, line: line.mapped!,
-                ruleId: value.model.id, ruleVersion: runId, evidenceKind: 'model-line', message: `${value.model.name} 排序第 ${index + 1} 位`,
+                ruleId: value.model.id, ruleVersion: runId, evidenceKind: 'model-line', message: `${value.model.name} 排序第 ${index + 1} 位${tier ? ` · ${TIER_LABELS[tier.tier]}` : ''}`,
                 evidence: `${commit.sha} · ${path}:${line.mapped} · ${explanationLabels[value.kind]} ${line.score} · 权重 ${value.model.sha256}\n${line.source}` })}>加入审查记录</Button> : null}
             </div> : null}
-          </li>)}
+          </li>})}
         </ol>
       </section>)}
     </> : null}

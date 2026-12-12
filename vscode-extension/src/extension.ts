@@ -7,7 +7,7 @@ import * as path from 'node:path'
 import { promisify } from 'node:util'
 import {
   identity, parseReport, validLine, type AnalysisCandidate, type AnalysisCommit,
-  type CommitAnalysisReport, type IdentityResult,
+  type AnalysisLineTier, type CommitAnalysisReport, type IdentityResult,
 } from './report'
 import { buildAnalyzeCommand } from './command'
 import { analyzeCommitRange, errorText } from './analyze'
@@ -127,6 +127,8 @@ let tree: ReportTree
 let extensionContext: vscode.ExtensionContext
 let statusBar: vscode.StatusBarItem
 let diagnostics: vscode.DiagnosticCollection
+let lineDecorations: Record<AnalysisLineTier, vscode.TextEditorDecorationType> | undefined
+let decoratedLines = 0
 let outputChannel: vscode.OutputChannel
 let repoRoot: string | null = null
 let lastHead: string | null = null
@@ -384,6 +386,7 @@ async function recomputeIdentity(): Promise<void> {
   if (!tree.report) {
     tree.identity = null
     diagnostics?.clear()
+    clearLineDecorations()
     tree.refresh()
     return
   }
@@ -393,6 +396,7 @@ async function recomputeIdentity(): Promise<void> {
   tree.identity = identity(tree.report, head, dirty)
   tree.refresh()
   await refreshDiagnostics()
+  await refreshLineDecorations()
 }
 
 async function load(pathValue: string, silent = false): Promise<void> {
@@ -603,6 +607,50 @@ function diagnosticCount(): number {
   let total = 0
   diagnostics.forEach((_uri, items) => { total += items.length })
   return total
+}
+
+function clearLineDecorations(uri?: vscode.Uri): void {
+  decoratedLines = 0
+  if (!lineDecorations) return
+  for (const editor of vscode.window.visibleTextEditors) {
+    if (uri && editor.document.uri.toString() !== uri.toString()) continue
+    for (const tier of Object.keys(lineDecorations) as AnalysisLineTier[]) {
+      editor.setDecorations(lineDecorations[tier], [])
+    }
+  }
+}
+
+/** 只把报告中的 PR 范围档位画到当前内容与报告逐行一致的目标侧行。 */
+async function refreshLineDecorations(): Promise<void> {
+  if (!lineDecorations) return
+  clearLineDecorations()
+  const report = tree.report
+  const folder = workspaceFolder()
+  if (!report?.lineRanking || !folder || !repoRoot) return
+  if (tree.identity?.state !== 'match' && tree.identity?.state !== 'dirty') return
+  const changed = tree.identity.state === 'dirty' ? await gitChangedPaths(repoRoot) : new Set<string>()
+  if (tree.report !== report) return
+  for (const editor of vscode.window.visibleTextEditors) {
+    if (editor.document.uri.scheme !== 'file' || editor.document.isDirty) continue
+    const relative = path.relative(repoRoot, editor.document.uri.fsPath).replace(/\\/g, '/')
+    if (!relative || relative.startsWith('../') || path.isAbsolute(relative)) continue
+    if (changed.has(relative)) continue
+    const file = report.lineRanking.files.find(item => item.path === relative)
+    if (!file || file.status !== 'scored') continue
+    const text = editor.document.getText()
+    const documentLines = text.split(/\r\n|\r|\n/)
+    const grouped: Record<AnalysisLineTier, vscode.Range[]> = { top: [], elevated: [], baseline: [] }
+    for (const line of report.lineRanking.lines) {
+      if (line.path !== relative || !validLine(text, line.line)) continue
+      if (documentLines[line.line - 1] !== line.text) continue
+      grouped[line.tier].push(new vscode.Range(line.line - 1, 0, line.line - 1,
+        documentLines[line.line - 1].length))
+    }
+    for (const tier of Object.keys(grouped) as AnalysisLineTier[]) {
+      editor.setDecorations(lineDecorations[tier], grouped[tier])
+      decoratedLines += grouped[tier].length
+    }
+  }
 }
 
 async function gitRoot(folder: vscode.WorkspaceFolder): Promise<string | null> {
@@ -1070,6 +1118,7 @@ async function startWatching(): Promise<void> {
   lastHead = await gitHead(root)
   updateIdleStatus(readSettings(folder))
   await refreshDiagnostics()
+  await refreshLineDecorations()
   await watchGitState(root)
 }
 
@@ -1083,18 +1132,47 @@ export function activate(context: vscode.ExtensionContext): {
   tree = new ReportTree()
   statusBar = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90)
   diagnostics = vscode.languages.createDiagnosticCollection('jit')
+  lineDecorations = {
+    top: vscode.window.createTextEditorDecorationType({
+      isWholeLine: true,
+      backgroundColor: new vscode.ThemeColor('inputValidation.errorBackground'),
+      overviewRulerColor: new vscode.ThemeColor('editorError.foreground'),
+      overviewRulerLane: vscode.OverviewRulerLane.Left,
+      after: { contentText: '  前10%', color: new vscode.ThemeColor('editorError.foreground') },
+    }),
+    elevated: vscode.window.createTextEditorDecorationType({
+      isWholeLine: true,
+      backgroundColor: new vscode.ThemeColor('inputValidation.warningBackground'),
+      overviewRulerColor: new vscode.ThemeColor('editorWarning.foreground'),
+      overviewRulerLane: vscode.OverviewRulerLane.Left,
+      after: { contentText: '  10–30%', color: new vscode.ThemeColor('editorWarning.foreground') },
+    }),
+    baseline: vscode.window.createTextEditorDecorationType({
+      isWholeLine: true,
+      backgroundColor: new vscode.ThemeColor('inputValidation.infoBackground'),
+      overviewRulerColor: new vscode.ThemeColor('editorInfo.foreground'),
+      overviewRulerLane: vscode.OverviewRulerLane.Left,
+      after: { contentText: '  其余', color: new vscode.ThemeColor('editorInfo.foreground') },
+    }),
+  }
   outputChannel = vscode.window.createOutputChannel('JIT 提交分析')
   explanationProvider = new ExplanationProvider()
   workbench = new WorkbenchProvider()
   context.subscriptions.push(
     statusBar, diagnostics, outputChannel, explanationProvider,
+    ...Object.values(lineDecorations),
     vscode.workspace.registerTextDocumentContentProvider('jit-commit-explanation', explanationProvider),
     vscode.workspace.onDidChangeTextDocument(event => {
-      if (event.contentChanges.length) diagnostics.delete(event.document.uri)
+      if (event.contentChanges.length) {
+        diagnostics.delete(event.document.uri)
+        clearLineDecorations(event.document.uri)
+      }
     }),
     vscode.workspace.onDidSaveTextDocument(document => {
       if (document.uri.scheme === 'file' && tree.report) void recomputeIdentity()
     }),
+    vscode.window.onDidChangeVisibleTextEditors(() => { void refreshLineDecorations() }),
+    vscode.window.onDidChangeActiveTextEditor(() => { void refreshLineDecorations() }),
   )
   context.subscriptions.push(vscode.window.registerTreeDataProvider('jitReport.view', tree))
   context.subscriptions.push(
@@ -1117,6 +1195,7 @@ export function activate(context: vscode.ExtensionContext): {
       tree.report = null; tree.identity = null; tree.reportPath = ''
       await context.workspaceState.update(REPORT_KEY, undefined)
       diagnostics.clear()
+      clearLineDecorations()
       tree.refresh()
     }),
     vscode.commands.registerCommand('jitReport.copyGenerateCommand', copyAnalyzeCommand),
@@ -1150,6 +1229,13 @@ export function activate(context: vscode.ExtensionContext): {
       candidates: tree.report?.candidates.length ?? 0,
       headSha: tree.report?.repository.headSha ?? null,
       modelId: tree.report?.model.modelId ?? null,
+      lineRanking: tree.report?.lineRanking ? {
+        scoredLines: tree.report.lineRanking.population.scoredLines,
+        top: tree.report.lineRanking.population.top,
+        elevated: tree.report.lineRanking.population.elevated,
+        baseline: tree.report.lineRanking.population.baseline,
+      } : null,
+      decoratedLines,
       identity: tree.identity,
       statusBar: statusBar.text,
       diagnostics: diagnosticCount(),

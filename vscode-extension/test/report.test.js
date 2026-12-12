@@ -139,3 +139,39 @@ test('imports a saved commit-only PR with partial coverage and original runtime'
   assert.throws(() => parseReport({ ...saved, model: { ...saved.model, runId: 'another-run' } }), /身份不一致/)
   assert.throws(() => parseReport({ ...saved, coverage: { commitsTotal: 2, commitsScored: 2 } }), /覆盖/)
 })
+
+test('parses optional PR-wide line ranking and keeps old reports readable', () => {
+  const base = report()
+  const { baseSha, headSha } = base.repository
+  const saved = {
+    format: 'jit-pr-check-v1', baseSha, headSha, snapshotId: 'snap', contentSha256: 'c'.repeat(64),
+    repository: { owner: 'sample', name: 'repo' }, coverage: base.coverage, model: base.model,
+    analysis: { syncId: 'sync', modelId: 'm', runId: 'r' }, commits: base.commits,
+    modelEvidence: {
+      schema: 'pr-model-evidence-v1', snapshotId: 'snap', baseSha, headSha, syncId: 'sync',
+      inputSchema: 'fixed-git', model: { ...base.model, sha256: 'd'.repeat(64) },
+      explanation: { kind: 'lime-token-contribution' },
+      commits: [{ commitId: headSha, lines: [
+        { path: 'src/app.py', side: 'head', revision: headSha, headLine: 3, score: 0.8, text: 'except:' },
+      ] }],
+    },
+  }
+  assert.equal(parseReport(saved).lineRanking, null)
+  saved.lineRanking = {
+    schema: 'pr-line-ranking-v1', snapshotId: 'snap', baseSha, headSha, syncId: 'sync',
+    model: { modelId: 'm', method: 'm', name: '模型', sha256: 'd'.repeat(64) },
+    rule: { topPercent: 10, elevatedPercent: 30 },
+    population: { scoredLines: 1, top: 1, elevated: 0, baseline: 0, allTied: false },
+    lines: [{ path: 'src/app.py', line: 3, score: 0.8, rank: 1, tier: 'top', tieGroupSize: 1,
+      commitId: headSha, text: 'except:' }],
+    files: [{ path: 'src/app.py', status: 'scored', reasonCodes: [], scoredLines: 1,
+      unscoredLines: 0, unmappedLines: 0, patchComplete: true }],
+  }
+  const parsed = parseReport(saved)
+  assert.equal(parsed.lineRanking.population.top, 1)
+  assert.equal(parsed.lineRanking.lines[0].text, 'except:')
+  assert.throws(() => parseReport({ ...saved, lineRanking: { ...saved.lineRanking, syncId: 'other' } }),
+    /身份不一致/)
+  saved.lineRanking.population.top = 0
+  assert.throws(() => parseReport(saved), /计数/)
+})
