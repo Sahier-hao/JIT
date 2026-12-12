@@ -778,6 +778,10 @@ class Snapshot:
             ) from exc
         except Exception as exc:
             raise BaselineError("MODEL_INVALID", "模型无法加载或类型无效") from exc
+        # 校准声明必须与实际封装和摘要一致；普通模型携带伪声明同样在这里被拒绝。
+        # 延迟导入避免 artifacts 与 calibration 的模块级循环依赖。
+        from .calibration import verify_calibration
+        verify_calibration(model, config, summary)
         if schema.name == KAMEI_2013_SCHEMA:
             for record in records:
                 record["costScale"] = published_cost_scale(record["metrics"])

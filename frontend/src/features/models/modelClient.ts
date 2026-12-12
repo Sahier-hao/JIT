@@ -3,8 +3,9 @@ import { record, recordList, text } from '@/lib/apiContract'
 import { useQuery } from '@tanstack/react-query'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
+import { parseCalibrationIdentity, type CalibrationIdentity } from '@/features/models/calibration'
 
-export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; prPredictionSupported: boolean; enabled: boolean; isDefault: boolean; lifecycleState: string; lifecycleLabel: string; research: boolean; mine: boolean; shared: boolean; usage: ModelUsage | null; modelInterface: ModelInterface | null }
+export interface ModelChoice { modelId: string; name: string; method: string; state: string; featureSchemaVersion?: string; repositoryPredictionSupported: boolean; prPredictionSupported: boolean; enabled: boolean; isDefault: boolean; lifecycleState: string; lifecycleLabel: string; research: boolean; mine: boolean; shared: boolean; usage: ModelUsage | null; modelInterface: ModelInterface | null; calibration: CalibrationIdentity | null }
 export interface MethodParam {
   name: string
   label: string
@@ -104,6 +105,7 @@ export async function repositoryModels(signal?: AbortSignal, scope: 'repository'
     research: raw.research === true,
     featureSchemaVersion: typeof raw.featureSchemaVersion === 'string' ? raw.featureSchemaVersion : undefined,
     usage: parseModelUsage(raw.usage), modelInterface: parseModelInterface(raw.interface),
+    calibration: parseCalibrationIdentity(raw.calibration),
   }))
 }
 

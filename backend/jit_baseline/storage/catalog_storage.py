@@ -66,7 +66,8 @@ MIGRATIONS = ((1, Path(__file__).parent / 'migrations/001_catalog.sql'),
               (52, Path(__file__).parent / 'migrations/052_review_work.sql'),
               (53, Path(__file__).parent / 'migrations/053_check_publication.sql'),
               (54, Path(__file__).parent / 'migrations/054_defect_types.sql'),
-              (55, Path(__file__).parent / 'migrations/055_semantic_serving.sql'))
+              (55, Path(__file__).parent / 'migrations/055_semantic_serving.sql'),
+              (56, Path(__file__).parent / 'migrations/056_calibration_registration_channel.sql'))
 VERSION = MIGRATIONS[-1][0]
 LABEL_RULE = 'bugcount > 0; blank = 0'
 

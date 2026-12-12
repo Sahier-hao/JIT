@@ -13,9 +13,9 @@ import { defectTypeLabel } from '@/lib/defectTypes'
 
 import { EmptyState } from '@/components/shared/Feedback'
 
-export interface DetailProps { data: Dataset; id: string; record?: Commit; onClose: () => void }
+export interface DetailProps { data: Dataset; id: string; record?: Commit; onClose: () => void; probabilityLabel?: string | null }
 /** 详情内容本身：外框（对话框、关闭与滚动）由调用方提供。 */
-export function CommitDetail({ data, id, record: supplied, onClose }: DetailProps) {
+export function CommitDetail({ data, id, record: supplied, onClose, probabilityLabel }: DetailProps) {
   const record = supplied ?? data.records.find(item => item.id === id)
   const [copied, setCopied] = useState('')
   const [metricsOpen, setMetricsOpen] = useState(false)
@@ -40,7 +40,7 @@ export function CommitDetail({ data, id, record: supplied, onClose }: DetailProp
       {copied ? <p className="text-xs text-foreground-3" role="status">{copied}</p> : null}
     </div>
     <div className="grid gap-3 rounded-sm border border-border-soft bg-soft p-3 sm:grid-cols-2">
-      <div className="grid gap-1"><span className="text-xs text-foreground-3">模型分数</span>
+      <div className="grid gap-1"><span className="text-xs text-foreground-3">{probabilityLabel === '校准后概率' ? '校准后概率' : '模型分数'}</span>
         {record.risk == null && record.scoreStatus === 'unscored'
           ? <span className="text-sm text-foreground-2">未评分：{record.scoreReason ?? '缺少代码文本'}</span>
           : <Risk risk={record.risk} large/>}

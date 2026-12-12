@@ -73,6 +73,51 @@ it('browses model groups and keeps purpose, lifecycle and evaluation available',
   expect(navigate).toHaveBeenCalledWith({ name: 'repositories' })
 })
 
+it('starts a probability calibration for an eligible own model and opens the derived model', async () => {
+  let calibrated = false
+  const parent = {
+    modelId: 'parent-model', name: '逻辑回归 · v2', method: 'logistic-regression-l2-v1',
+    featureSchemaVersion: 'kamei14-git-v2', state: 'ready', enabled: true,
+    mine: true, shared: false, repositoryPredictionSupported: true,
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
+    calibration: null,
+    calibrationEligibility: {
+      available: true, code: null, reason: null, calibrated: false, parentModelId: null, method: null,
+      validation: { records: 1356, positives: 463, negatives: 893 },
+      test: { records: 1358, positives: 471, negatives: 887 },
+    },
+  }
+  const derived = {
+    ...parent, modelId: 'calibrated-model', name: '逻辑回归 · v2（isotonic 保序回归校准）',
+    calibration: { calibrated: true, method: 'isotonic', methodLabel: 'isotonic 保序回归',
+      calibratorSha256: 'a'.repeat(64), parentModelId: 'parent-model', parentName: '逻辑回归 · v2', parentRunId: 'run-1' },
+    calibrationEligibility: { ...parent.calibrationEligibility, available: false, calibrated: true,
+      reason: '该模型已是校准派生模型' },
+  }
+  const calls: string[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+    const url = String(input)
+    calls.push(`${init?.method ?? 'GET'} ${url}`)
+    if (url.endsWith('/api/v1/user/models/parent-model/calibrations')) {
+      calibrated = true
+      return response({ created: true, model: derived })
+    }
+    if (url.endsWith('/api/v1/user/models')) {
+      return response({ models: calibrated ? [parent, derived] : [parent] })
+    }
+    return response({})
+  })
+  render(<MyModelsPage navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  await userEvent.click(await screen.findByRole('button', { name: '概率校准' }))
+  expect(screen.getByRole('dialog')).toBeVisible()
+  expect(screen.getByText(/验证 1356 条/)).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: '开始校准' }))
+  expect(await screen.findByText('已创建校准派生模型')).toBeVisible()
+  expect((await screen.findAllByText(/isotonic 保序回归校准/)).length).toBeGreaterThan(0)
+  expect(screen.getAllByText('校准后概率').length).toBeGreaterThanOrEqual(1)
+  expect(calls).toContain('POST /api/v1/user/models/parent-model/calibrations')
+})
+
 it('offers branch and PR entries for a research model that supports both', async () => {
   const model = {
     modelId: 'semantic-model', name: '语义融合模型', method: 'codebert-semantic-lr-user-train-v1',

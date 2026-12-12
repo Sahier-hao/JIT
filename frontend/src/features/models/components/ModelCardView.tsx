@@ -1,7 +1,9 @@
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from '@/components/ui/table'
+import { EChartCanvas, useChartColors, type ChartOption } from '@/components/shared/EChartCanvas'
 import { Button } from '@/components/ui/button'
 import { metricReason, metricValue, type Row } from '@/features/admin/adminContracts'
 import type { ModelCard, ModelCardBenefit, ModelCardEvaluation, ModelCardPartition, ModelCardResearch } from '@/features/models/modelCardClient'
+import { metricText, type CalibrationEvidence, type CalibrationReport } from '@/features/models/calibration'
 import { releaseEffortDeltas, releaseWorstProject } from '@/releaseEvidence'
 import { repositorySchemaReason } from '@/features/models/modelCompatibility'
 import { MODEL_EXPLANATION_LABELS, MODEL_INPUT_LABELS, MODEL_TASK_LABELS, modelLanguageText } from '@/features/models/modelUsage'
@@ -229,6 +231,107 @@ function ResearchView({ research }: { research: ModelCardResearch }) {
   </section>
 }
 
+function calibrationPercent(value: number | null) {
+  return value === null ? '—' : `${(value * 100).toFixed(1)}%`
+}
+
+function reportBuckets(report: CalibrationReport | null) {
+  if (!report || report.status !== 'computed') return []
+  return report.buckets.filter(bucket => bucket.records > 0
+    && bucket.meanPredicted !== null && bucket.observedRate !== null)
+}
+
+function CalibrationView({ calibration }: { calibration: CalibrationEvidence }) {
+  const colors = useChartColors()
+  const before = calibration.before
+  const after = calibration.after
+  const beforePoints = reportBuckets(before).map(bucket => [bucket.meanPredicted as number, bucket.observedRate as number])
+  const afterPoints = reportBuckets(after).map(bucket => [bucket.meanPredicted as number, bucket.observedRate as number])
+  const option: ChartOption = {
+    animationDuration: 220,
+    grid: { left: 42, right: 18, top: 30, bottom: 34 },
+    tooltip: { trigger: 'axis', confine: true, backgroundColor: colors.surface, borderColor: colors.border,
+      borderWidth: 1, textStyle: { color: colors.textStrong, fontSize: 12 } },
+    legend: { top: 0, textStyle: { color: colors.text, fontSize: 11 } },
+    xAxis: { type: 'value', min: 0, max: 1, name: '平均预测', nameTextStyle: { color: colors.text, fontSize: 10 },
+      axisLabel: { color: colors.text, fontSize: 10 }, splitLine: { lineStyle: { color: colors.grid } } },
+    yAxis: { type: 'value', min: 0, max: 1, name: '观测正例', nameTextStyle: { color: colors.text, fontSize: 10 },
+      axisLabel: { color: colors.text, fontSize: 10 }, splitLine: { lineStyle: { color: colors.grid } } },
+    series: [
+      { name: '理想', type: 'line', data: [[0, 0], [1, 1]], showSymbol: false,
+        lineStyle: { type: 'dashed', color: colors.axis, width: 1 }, itemStyle: { color: colors.axis } },
+      { name: '校准前', type: 'line', data: beforePoints, symbolSize: 5,
+        lineStyle: { color: colors.categorical[1] ?? colors.series, width: 2 },
+        itemStyle: { color: colors.categorical[1] ?? colors.series } },
+      { name: '校准后', type: 'line', data: afterPoints, symbolSize: 5,
+        lineStyle: { color: colors.categorical[0] ?? colors.series, width: 2 },
+        itemStyle: { color: colors.categorical[0] ?? colors.series } },
+    ],
+  }
+  const ranking = calibration.ranking
+  return <section className="grid gap-2" aria-label="概率校准">
+    <h2 className="text-base font-semibold text-foreground">概率校准</h2>
+    <p className="rounded-sm bg-teal-soft p-2.5 text-sm text-foreground" role="status">
+      {calibration.methodLabel ?? calibration.method ?? '校准方法未记录'}
+      {before && after ? ` · 测试集 Brier ${before.brier?.toFixed(4) ?? '—'} → ${after.brier?.toFixed(4) ?? '—'}`
+        : ' · 测试报告不可用'}
+      {before && after ? ` · ECE ${calibrationPercent(before.ece)} → ${calibrationPercent(after.ece)}` : ''}
+    </p>
+    <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-all">
+      <div><dt>父模型</dt><dd>{calibration.parentName ?? '未记录'} <code>{calibration.parentModelId?.slice(0, 8) ?? '—'}</code></dd></div>
+      <div><dt>校准器</dt><dd><code>{calibration.calibratorSha256?.slice(0, 16) ?? '—'}</code></dd></div>
+      <div><dt>选型规则</dt><dd>{calibration.selectionRule ?? '未记录'}</dd></div>
+      <div><dt>使用边界</dt><dd>{calibration.thresholds.meaning ?? '审查优先档，不是确诊概率'}</dd></div>
+    </dl>
+    {calibration.candidates.length ? <div className="overflow-x-auto rounded-sm border border-border-soft">
+      <Table className="w-full border-collapse text-xs [&_th]:border-b [&_th]:border-border-soft [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground-3 [&_td]:border-b [&_td]:border-border-soft [&_td]:px-2 [&_td]:py-1.5 [&_td]:tabular-nums">
+        <TableHeader><TableRow><TableHead>校准器</TableHead><TableHead>验证 Brier</TableHead><TableHead>验证 log loss</TableHead><TableHead>状态</TableHead></TableRow></TableHeader>
+        <TableBody>{calibration.candidates.map(candidate => <TableRow key={candidate.method}>
+          <TableHead>{candidate.label}{candidate.method === calibration.method ? ' · 已选择' : ''}</TableHead>
+          <TableCell>{candidate.validation?.brier?.toFixed(4) ?? '—'}</TableCell>
+          <TableCell>{candidate.validation?.logLoss?.toFixed(4) ?? '—'}</TableCell>
+          <TableCell>{candidate.valid ? (candidate.strictlyMonotonic ? '严格单调' : '可能并列') : candidate.reason ?? '不可用'}</TableCell>
+        </TableRow>)}</TableBody>
+      </Table>
+    </div> : null}
+    {before && after && before.status === 'computed' && after.status === 'computed'
+      ? <><EChartCanvas option={option} height={230} label="校准可靠性曲线"/>
+        <div className="overflow-x-auto rounded-sm border border-border-soft">
+          <Table className="w-full border-collapse text-xs [&_th]:border-b [&_th]:border-border-soft [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground-3 [&_td]:border-b [&_td]:border-border-soft [&_td]:px-2 [&_td]:py-1.5 [&_td]:tabular-nums">
+            <TableHeader><TableRow><TableHead>区间</TableHead><TableHead>前记录</TableHead><TableHead>前预测</TableHead><TableHead>前观测</TableHead><TableHead>后记录</TableHead><TableHead>后预测</TableHead><TableHead>后观测</TableHead></TableRow></TableHeader>
+            <TableBody>{after.buckets.map((bucket, index) => {
+              const prior = before.buckets[index]
+              return <TableRow key={bucket.index}>
+                <TableHead>{bucket.range[0].toFixed(1)}–{bucket.range[1].toFixed(1)}</TableHead>
+                <TableCell>{prior?.records ?? '—'}</TableCell>
+                <TableCell>{prior?.meanPredicted === null || prior?.meanPredicted === undefined ? '—' : prior.meanPredicted.toFixed(3)}</TableCell>
+                <TableCell>{prior?.observedRate === null || prior?.observedRate === undefined ? '—' : prior.observedRate.toFixed(3)}</TableCell>
+                <TableCell>{bucket.records}</TableCell>
+                <TableCell>{bucket.meanPredicted === null ? '—' : bucket.meanPredicted.toFixed(3)}</TableCell>
+                <TableCell>{bucket.observedRate === null ? '—' : bucket.observedRate.toFixed(3)}</TableCell>
+              </TableRow>
+            })}</TableBody>
+          </Table>
+        </div></> : <p className="text-xs text-foreground-3">{before?.reason ?? after?.reason ?? '测试集报告不可用'}</p>}
+    {ranking ? <div className="overflow-x-auto rounded-sm border border-border-soft">
+      <Table className="w-full border-collapse text-xs [&_th]:border-b [&_th]:border-border-soft [&_th]:px-2 [&_th]:py-1.5 [&_th]:text-left [&_th]:font-medium [&_th]:text-foreground-3 [&_td]:border-b [&_td]:border-border-soft [&_td]:px-2 [&_td]:py-1.5 [&_td]:tabular-nums">
+        <TableHeader><TableRow><TableHead>排序指标</TableHead><TableHead>校准前</TableHead><TableHead>校准后</TableHead></TableRow></TableHeader>
+        <TableBody>
+          {[['AP', 'averagePrecision'], ['Popt', 'popt'], ['Recall@20%LOC', 'recall20Loc'], ['IFA', 'ifa']].map(([label, key]) => <TableRow key={key}>
+            <TableHead>{label}</TableHead>
+            <TableCell>{metricText(ranking.before[key])}</TableCell>
+            <TableCell>{metricText(ranking.after[key])}</TableCell>
+          </TableRow>)}
+          <TableRow><TableHead>并列</TableHead><TableCell colSpan={2}>{ranking.ties.createdRecords
+            ? `${ranking.ties.createdRecords} 条记录进入 ${ranking.ties.groups} 个并列组，最大组 ${ranking.ties.maxGroup} 条`
+            : '无新增并列'}</TableCell></TableRow>
+        </TableBody>
+      </Table>
+    </div> : null}
+    <p className="text-xs leading-body text-foreground-3">测试分区只用于报告，不参与拟合或选择；分数是校准后概率，0.25 / 0.10 仍是审查优先档。</p>
+  </section>
+}
+
 function UsageSection({ card }: { card: ModelCard }) {
   const usage = card.usage
   const declared = card.modelInterface
@@ -298,7 +401,7 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
   const schemaReason = card.repositoryPredictionSupported === true ? null : repositorySchemaReason(card.featureSchemaVersion)
   return <div className="grid gap-3">
     <header className="flex flex-wrap items-start justify-between gap-3">
-      <div><h2 className="text-lg font-semibold text-foreground">{card.name}</h2><p className="text-xs text-foreground-3">{card.method ?? '方法未提供'} · {card.featureSchemaVersion ?? 'schema 未提供'}</p></div>
+      <div><h2 className="text-lg font-semibold text-foreground">{card.name}</h2><p className="text-xs text-foreground-3">{card.method ?? '方法未提供'} · {card.featureSchemaVersion ?? 'schema 未提供'}{card.calibrated ? ' · 校准后概率' : ''}</p></div>
       <span className="text-xs text-foreground-3" data-available={card.available}>{card.available ? schemaReason ? '不可用于当前仓库分析' : '可用于仓库分析' : card.reason ?? '不可用'}</span>
     </header>
     {card.available && schemaReason ? <p className="rounded-sm border border-amber/30 bg-amber-soft px-2.5 py-2 text-xs leading-body text-amber-deep" role="status">{schemaReason}</p> : null}
@@ -307,15 +410,15 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
     <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[110px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-all">
       <div><dt>数据规模</dt><dd>{valueText(scale.records)} 条 · {valueText(scale.featureWidth)} 维输入</dd></div>
       <div><dt>切分</dt><dd>{card.splitRule ?? '未记录'}</dd></div>
-      <div><dt>训练耗时</dt><dd>{typeof performance.durationSeconds === 'number' ? `${performance.durationSeconds.toFixed(2)} 秒` : '未记录'}</dd></div>
-      <div><dt>训练吞吐</dt><dd>{typeof performance.recordsPerSecond === 'number' ? `${performance.recordsPerSecond.toFixed(1)} 条/秒` : '未记录'}</dd></div>
+      <div><dt>{card.calibrated ? '校准耗时' : '训练耗时'}</dt><dd>{typeof performance.durationSeconds === 'number' ? `${performance.durationSeconds.toFixed(2)} 秒` : '未记录'}</dd></div>
+      <div><dt>{card.calibrated ? '校准吞吐' : '训练吞吐'}</dt><dd>{typeof performance.recordsPerSecond === 'number' ? `${performance.recordsPerSecond.toFixed(1)} 条/秒` : '未记录'}</dd></div>
       <div><dt>数据版本</dt><dd><code>{card.datasetVersion ?? '未记录'}</code></dd></div>
       <div><dt>来源</dt><dd>{valueText(source.publisher)}{source.revision ? ` · ${valueText(source.revision)}` : ''}</dd></div>
       <div><dt>标签成熟</dt><dd>{valueText(maturity.effectivePolicy, '未记录')} · 未成熟排除 {valueText(maturity.excludedImmature, '—')}</dd></div>
       <div><dt>成熟状态计数</dt><dd>{Object.keys(maturityCounts).length ? Object.entries(maturityCounts).map(([name, count]) => `${name} ${valueText(count)}`).join(' · ') : '未记录'}</dd></div>
     </dl>
     <section className="grid gap-2">
-      <h2 className="text-base font-semibold text-foreground">分区指标</h2>
+      <h2 className="text-base font-semibold text-foreground">分区指标{card.calibrated ? '（校准后）' : ''}</h2>
       <div className="grid gap-2 sm:grid-cols-3">{card.partitions.map(partition => <PartitionCard key={partition.name} partition={partition}/>)}</div>
       {card.diagnostics?.reason ? <p className="text-xs leading-body text-foreground-3">{valueText(card.diagnostics.reason)}</p> : null}
     </section>
@@ -339,6 +442,7 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
       </> : <p className="text-xs text-foreground-3">{card.release.reason ?? '尚无匹配的发布资格报告'}</p>}
     </section>
     <BenefitView benefit={card.benefit}/>
+    {card.calibration ? <CalibrationView calibration={card.calibration}/> : null}
     <section className="grid gap-2"><h2 className="text-base font-semibold text-foreground">限制</h2>{card.limitations.length ? <ul className="list-disc pl-5 text-xs leading-body text-foreground-3">{card.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul> : <p className="text-xs text-foreground-3">未记录限制说明。</p>}</section>
   </div>
 }

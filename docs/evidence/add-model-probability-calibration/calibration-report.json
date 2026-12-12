@@ -1,0 +1,674 @@
+{
+  "parent": {
+    "modelId": "7fb1252c-ab1f-42ed-a501-98690a0a1a04",
+    "name": "决策树 · kamei14-git-v2",
+    "artifactRunId": "ea0f1435431f42e8484b4e3f5bf24d19af6bfc637ee2ec0ba0203bb67dd19a1b",
+    "modelSha256": "16717a0d496320753d677eca459c1cfdb4ff2a96db31f16755207e7dc9a77a47",
+    "manifestSha256": "68f4772747f425bd201e3ef007b81659e0954c17076e0c76349badeec40405c9",
+    "splitSha256": "93a1c756e4089be2e51a98f21054ccbda99a35eafaa4e79d6fb6613e6d2c78e9",
+    "testInputSha256": "177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac",
+    "memberSha256": "4147c2233df307f9a5e9fcb80ab68a14bf07b0ce41739edaab2fa627ade4d692",
+    "partitions": {
+      "train": {
+        "records": 6327,
+        "positives": 2122
+      },
+      "validation": {
+        "records": 1356,
+        "positives": 463
+      },
+      "test": {
+        "records": 1358,
+        "positives": 471
+      }
+    }
+  },
+  "derived": {
+    "modelId": "49bd183d-107a-5f50-86ff-00fd746d3fd9",
+    "name": "决策树 · kamei14-git-v2（isotonic 保序回归校准）",
+    "artifactRunId": "13cb969cbf291c6cefdb63963adde554cb652e8ee1234e3dd960b784e3071c81",
+    "modelSha256": "829d6994c941200eb1d84ff4df6eb6f28276b5b5e229d470d5e079563cc57513",
+    "manifestSha256": "1449d57f0ca30caf255c8fa32634bed2478fd8c26c8892f1d0c5d990071ec593",
+    "splitSha256": "93a1c756e4089be2e51a98f21054ccbda99a35eafaa4e79d6fb6613e6d2c78e9",
+    "testInputSha256": "177820c3d9e1d9e99dedeb0d3892b61bfd2ad15b89d6d7c3742bcbfccaf080ac",
+    "memberSha256": "4147c2233df307f9a5e9fcb80ab68a14bf07b0ce41739edaab2fa627ade4d692"
+  },
+  "calibration": {
+    "format": "probability-calibration-v1",
+    "method": "isotonic",
+    "methodLabel": "isotonic 保序回归",
+    "calibratorSha256": "0ef6758eb04b6e560e39ffb3555c61e7a5c1d6b79a5891ab3d66a21f54a9c882",
+    "selectionRule": "验证集 Brier（保留 12 位小数）较小者优先；Brier 相同时比较验证集 log loss；仍相同则选择保持严格单调的 Platt。测试分区不参与拟合或选择。",
+    "selectionCompared": "brier",
+    "validation": {
+      "brier": 0.17662435547879815,
+      "logLoss": 0.5303967974518444,
+      "negatives": 893,
+      "positives": 463,
+      "records": 1356
+    },
+    "test": {
+      "after": {
+        "brier": 0.1873557125158159,
+        "buckets": [
+          {
+            "difference": 0.02599344822674833,
+            "index": 0,
+            "meanPredicted": 0.06722689075630252,
+            "observedRate": 0.09322033898305085,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "records": 118,
+            "share": 0.08689248895434462
+          },
+          {
+            "difference": 0.00369246728693734,
+            "index": 1,
+            "meanPredicted": 0.12197203717941046,
+            "observedRate": 0.11827956989247312,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "records": 186,
+            "share": 0.13696612665684832
+          },
+          {
+            "difference": 0.019046929785184824,
+            "index": 2,
+            "meanPredicted": 0.22256380846984875,
+            "observedRate": 0.24161073825503357,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "records": 447,
+            "share": 0.329160530191458
+          },
+          {
+            "difference": null,
+            "index": 3,
+            "meanPredicted": null,
+            "observedRate": null,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "records": 0,
+            "share": 0.0
+          },
+          {
+            "difference": 0.005463701391096809,
+            "index": 4,
+            "meanPredicted": 0.42799891265870244,
+            "observedRate": 0.4225352112676056,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "records": 284,
+            "share": 0.20913107511045656
+          },
+          {
+            "difference": 0.1011294345898005,
+            "index": 5,
+            "meanPredicted": 0.5696022727272727,
+            "observedRate": 0.6707317073170732,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "records": 82,
+            "share": 0.060382916053019146
+          },
+          {
+            "difference": 0.08148022407061628,
+            "index": 6,
+            "meanPredicted": 0.6861313868613139,
+            "observedRate": 0.6046511627906976,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "records": 172,
+            "share": 0.12665684830633284
+          },
+          {
+            "difference": 0.2035167697818301,
+            "index": 7,
+            "meanPredicted": 0.7710843373493976,
+            "observedRate": 0.5675675675675675,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "records": 37,
+            "share": 0.027245949926362298
+          },
+          {
+            "difference": null,
+            "index": 8,
+            "meanPredicted": null,
+            "observedRate": null,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "records": 0,
+            "share": 0.0
+          },
+          {
+            "difference": 0.0625,
+            "index": 9,
+            "meanPredicted": 1.0,
+            "observedRate": 0.9375,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "records": 32,
+            "share": 0.023564064801178203
+          }
+        ],
+        "ece": 0.03362078591576812,
+        "label": "测试分区（校准后）",
+        "logLoss": 0.6001282838904838,
+        "negatives": 887,
+        "positives": 471,
+        "reason": null,
+        "records": 1358,
+        "status": "computed"
+      },
+      "before": {
+        "brier": 0.19241895778544524,
+        "buckets": [
+          {
+            "difference": 0.08447497036140827,
+            "index": 0,
+            "meanPredicted": 0.028137642251204343,
+            "observedRate": 0.11261261261261261,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "records": 222,
+            "share": 0.1634756995581738
+          },
+          {
+            "difference": 0.031576031335740634,
+            "index": 1,
+            "meanPredicted": 0.1664437706444574,
+            "observedRate": 0.19801980198019803,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "records": 404,
+            "share": 0.2974963181148748
+          },
+          {
+            "difference": 0.02914287906023444,
+            "index": 2,
+            "meanPredicted": 0.25184885647695565,
+            "observedRate": 0.2809917355371901,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "records": 121,
+            "share": 0.08910162002945508
+          },
+          {
+            "difference": 0.11452179223117104,
+            "index": 3,
+            "meanPredicted": 0.3400236623142835,
+            "observedRate": 0.45454545454545453,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "records": 132,
+            "share": 0.09720176730486009
+          },
+          {
+            "difference": 0.08470561770670781,
+            "index": 4,
+            "meanPredicted": 0.4458167288178189,
+            "observedRate": 0.3611111111111111,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "records": 72,
+            "share": 0.053019145802650956
+          },
+          {
+            "difference": 0.06781926090248641,
+            "index": 5,
+            "meanPredicted": 0.5538005693137014,
+            "observedRate": 0.48598130841121495,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "records": 107,
+            "share": 0.07879234167893961
+          },
+          {
+            "difference": 0.005674530462666083,
+            "index": 6,
+            "meanPredicted": 0.6327931745304627,
+            "observedRate": 0.6271186440677966,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "records": 118,
+            "share": 0.08689248895434462
+          },
+          {
+            "difference": 0.1450787791177236,
+            "index": 7,
+            "meanPredicted": 0.749474383513328,
+            "observedRate": 0.6043956043956044,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "records": 91,
+            "share": 0.06701030927835051
+          },
+          {
+            "difference": 0.21955312856687614,
+            "index": 8,
+            "meanPredicted": 0.812773467549927,
+            "observedRate": 0.5932203389830508,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "records": 59,
+            "share": 0.04344624447717231
+          },
+          {
+            "difference": 0.01589912280701755,
+            "index": 9,
+            "meanPredicted": 0.9533991228070176,
+            "observedRate": 0.9375,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "records": 32,
+            "share": 0.023564064801178203
+          }
+        ],
+        "ece": 0.06689466894087003,
+        "label": "测试分区（校准前）",
+        "logLoss": 0.7536666835171089,
+        "negatives": 887,
+        "positives": 471,
+        "reason": null,
+        "records": 1358,
+        "status": "computed"
+      },
+      "negatives": 887,
+      "positives": 471,
+      "records": 1358
+    },
+    "ranking": {
+      "after": {
+        "averagePrecision": {
+          "reason": null,
+          "value": 0.5865676956980593
+        },
+        "confusion": {
+          "fn": 261,
+          "fp": 113,
+          "tn": 774,
+          "tp": 210
+        },
+        "ifa": {
+          "reason": null,
+          "value": 0
+        },
+        "popt": {
+          "reason": null,
+          "value": 0.9022915133104382
+        },
+        "recall20Loc": {
+          "reason": null,
+          "value": 0.08492569002123142
+        },
+        "rocAuc": {
+          "reason": null,
+          "value": 0.7481467385710558
+        }
+      },
+      "before": {
+        "averagePrecision": {
+          "reason": null,
+          "value": 0.5997054506947436
+        },
+        "confusion": {
+          "fn": 225,
+          "fp": 161,
+          "tn": 726,
+          "tp": 246
+        },
+        "ifa": {
+          "reason": null,
+          "value": 0
+        },
+        "popt": {
+          "reason": null,
+          "value": 0.8834078465254179
+        },
+        "recall20Loc": {
+          "reason": null,
+          "value": 0.08280254777070063
+        },
+        "rocAuc": {
+          "reason": null,
+          "value": 0.7474992639613957
+        }
+      },
+      "members": 1358,
+      "tieRule": "risk-desc,time-desc,id-asc",
+      "ties": {
+        "createdRecords": 1348,
+        "groups": 14,
+        "maxGroup": 322
+      }
+    },
+    "thresholds": {
+      "high": 0.25,
+      "meaning": "审查优先档；不是确诊概率，也不是按测试集选出的概率切点。",
+      "medium": 0.1
+    }
+  },
+  "candidates": [
+    {
+      "method": "platt",
+      "label": "Platt / sigmoid",
+      "valid": true,
+      "reason": null,
+      "strictlyMonotonic": true,
+      "validation": {
+        "brier": 0.185329014424833,
+        "buckets": [
+          {
+            "difference": 0.08141036488104574,
+            "index": 0,
+            "meanPredicted": 0.0010638619230779753,
+            "observedRate": 0.08247422680412371,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "records": 97,
+            "share": 0.0715339233038348
+          },
+          {
+            "difference": 0.05829479817224695,
+            "index": 1,
+            "meanPredicted": 0.15288939276684155,
+            "observedRate": 0.0945945945945946,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "records": 74,
+            "share": 0.05457227138643068
+          },
+          {
+            "difference": 0.06415669300015259,
+            "index": 2,
+            "meanPredicted": 0.2689759701085863,
+            "observedRate": 0.20481927710843373,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "records": 498,
+            "share": 0.3672566371681416
+          },
+          {
+            "difference": 0.03098970160911263,
+            "index": 3,
+            "meanPredicted": 0.3471661721973479,
+            "observedRate": 0.3161764705882353,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "records": 272,
+            "share": 0.20058997050147492
+          },
+          {
+            "difference": 0.048887370637287764,
+            "index": 4,
+            "meanPredicted": 0.46406599723835995,
+            "observedRate": 0.5129533678756477,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "records": 193,
+            "share": 0.14233038348082597
+          },
+          {
+            "difference": 0.12353635120572082,
+            "index": 5,
+            "meanPredicted": 0.5544297504891944,
+            "observedRate": 0.6779661016949152,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "records": 118,
+            "share": 0.08702064896755163
+          },
+          {
+            "difference": 0.12294067747844561,
+            "index": 6,
+            "meanPredicted": 0.6270593225215544,
+            "observedRate": 0.75,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "records": 92,
+            "share": 0.06784660766961652
+          },
+          {
+            "difference": 0.29224433423495577,
+            "index": 7,
+            "meanPredicted": 0.7077556657650442,
+            "observedRate": 1.0,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "records": 5,
+            "share": 0.003687315634218289
+          },
+          {
+            "difference": null,
+            "index": 8,
+            "meanPredicted": null,
+            "observedRate": null,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "records": 0,
+            "share": 0.0
+          },
+          {
+            "difference": 0.0017036640822970517,
+            "index": 9,
+            "meanPredicted": 0.998296335917703,
+            "observedRate": 1.0,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "records": 7,
+            "share": 0.005162241887905605
+          }
+        ],
+        "ece": 0.06591894840191873,
+        "label": "验证分区（校准后）",
+        "logLoss": 0.5709561759849172,
+        "negatives": 893,
+        "positives": 463,
+        "reason": null,
+        "records": 1356,
+        "status": "computed"
+      }
+    },
+    {
+      "method": "isotonic",
+      "label": "isotonic 保序回归",
+      "valid": true,
+      "reason": null,
+      "strictlyMonotonic": false,
+      "validation": {
+        "brier": 0.17662435547879815,
+        "buckets": [
+          {
+            "difference": 0.0,
+            "index": 0,
+            "meanPredicted": 0.06722689075630252,
+            "observedRate": 0.06722689075630252,
+            "range": [
+              0.0,
+              0.1
+            ],
+            "records": 119,
+            "share": 0.08775811209439528
+          },
+          {
+            "difference": 0.0,
+            "index": 1,
+            "meanPredicted": 0.12307692307692308,
+            "observedRate": 0.12307692307692308,
+            "range": [
+              0.1,
+              0.2
+            ],
+            "records": 130,
+            "share": 0.09587020648967552
+          },
+          {
+            "difference": 0.0,
+            "index": 2,
+            "meanPredicted": 0.2222222222222222,
+            "observedRate": 0.2222222222222222,
+            "range": [
+              0.2,
+              0.3
+            ],
+            "records": 558,
+            "share": 0.41150442477876104
+          },
+          {
+            "difference": null,
+            "index": 3,
+            "meanPredicted": null,
+            "observedRate": null,
+            "range": [
+              0.3,
+              0.4
+            ],
+            "records": 0,
+            "share": 0.0
+          },
+          {
+            "difference": 0.0,
+            "index": 4,
+            "meanPredicted": 0.42857142857142855,
+            "observedRate": 0.42857142857142855,
+            "range": [
+              0.4,
+              0.5
+            ],
+            "records": 252,
+            "share": 0.18584070796460178
+          },
+          {
+            "difference": 0.0,
+            "index": 5,
+            "meanPredicted": 0.5692307692307692,
+            "observedRate": 0.5692307692307692,
+            "range": [
+              0.5,
+              0.6
+            ],
+            "records": 65,
+            "share": 0.04793510324483776
+          },
+          {
+            "difference": 0.0,
+            "index": 6,
+            "meanPredicted": 0.6861313868613139,
+            "observedRate": 0.6861313868613139,
+            "range": [
+              0.6,
+              0.7
+            ],
+            "records": 137,
+            "share": 0.10103244837758112
+          },
+          {
+            "difference": 0.0,
+            "index": 7,
+            "meanPredicted": 0.7710843373493976,
+            "observedRate": 0.7710843373493976,
+            "range": [
+              0.7,
+              0.8
+            ],
+            "records": 83,
+            "share": 0.0612094395280236
+          },
+          {
+            "difference": null,
+            "index": 8,
+            "meanPredicted": null,
+            "observedRate": null,
+            "range": [
+              0.8,
+              0.9
+            ],
+            "records": 0,
+            "share": 0.0
+          },
+          {
+            "difference": 0.0,
+            "index": 9,
+            "meanPredicted": 1.0,
+            "observedRate": 1.0,
+            "range": [
+              0.9,
+              1.0
+            ],
+            "records": 12,
+            "share": 0.008849557522123894
+          }
+        ],
+        "ece": 0.0,
+        "label": "验证分区（校准后）",
+        "logLoss": 0.5303967974518444,
+        "negatives": 893,
+        "positives": 463,
+        "reason": null,
+        "records": 1356,
+        "status": "computed"
+      }
+    }
+  ]
+}

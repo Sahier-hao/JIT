@@ -17,6 +17,7 @@ export function AnalysisScopeCard({ scope, onOpenDataset, bare = false }: {
   bare?: boolean
 }) {
   const trained = scope.strategy === 'repository-trained'
+  const calibration = scope.model.calibration
   const split = scope.split
   const coverage = scope.partitionCoverage
   const dataset = scope.dataset
@@ -38,9 +39,10 @@ export function AnalysisScopeCard({ scope, onOpenDataset, bare = false }: {
         <span className={`rounded-sm px-1.5 py-0.5 text-xs font-medium ${trained ? 'bg-blue-soft text-blue-deep' : 'bg-soft text-foreground-3'}`}>
           {trained ? '项目自训模型' : '现成模型'}
         </span>
+        {calibration ? <span className="rounded-sm bg-teal-soft px-1.5 py-0.5 text-xs font-medium text-teal-deep">校准后概率</span> : null}
         <div className="min-w-0">
           <h3 className="text-base font-semibold leading-title text-foreground">{scope.model.name ?? '模型身份未记录'}</h3>
-          <p className="mt-0.5 text-xs text-foreground-3">{[scope.model.algorithmName, scope.model.featureSchemaVersion, scope.model.id?.slice(0, 8)].filter(Boolean).join(' · ')}</p>
+          <p className="mt-0.5 text-xs text-foreground-3">{[scope.model.algorithmName, scope.model.featureSchemaVersion, calibration?.methodLabel ? `校准 ${calibration.methodLabel}` : null, scope.model.id?.slice(0, 8)].filter(Boolean).join(' · ')}</p>
         </div>
       </div>
       {dataset ? <Button variant="ghost" size="sm" onClick={onOpenDataset} type="button">查看数据集</Button> : null}
@@ -77,6 +79,10 @@ export function AnalysisScopeCard({ scope, onOpenDataset, bare = false }: {
         : '模型运行没有保存可核对的冻结成员，无法区分训练、测试与留出。'}
     </p> : trained ? <p data-testid="scope-note" className="text-xs leading-body text-foreground-3">数据集摘要不可用{scope.datasetError ? `（${scope.datasetError}）` : ''}；仍可查看提交分数与分区状态。</p>
       : <p data-testid="scope-note" className="text-xs leading-body text-foreground-3">使用现成模型，没有在本项目训练，也没有本地训练/测试集。</p>}
-    <p className="border-t border-border-soft pt-2 text-xs leading-body text-foreground-3">分档只是未校准的模型分数，不是缺陷概率；训练与测试提交不等于“新提交”。</p>
+    <p className="border-t border-border-soft pt-2 text-xs leading-body text-foreground-3">
+      {calibration
+        ? `分档使用校准后概率，0.25 / 0.10 是审查优先档，不是确诊概率；校准只调整概率尺度，不改变提交与分区归属。`
+        : '分档使用未校准的模型分数，不是缺陷概率；训练与测试提交不等于“新提交”。'}
+    </p>
   </section>
 }

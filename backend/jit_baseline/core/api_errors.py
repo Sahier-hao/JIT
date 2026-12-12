@@ -117,6 +117,10 @@ MESSAGES = {
     'LINE_PREVIEW_TOO_LARGE': '提交的代码超过研究预览的行数或字符上限',
     'LINE_PREVIEW_CONTEXT_REQUIRED': '当前行级研究模型需要完整源码上下文，无法只用 patch 打分',
     'LINE_PREVIEW_EMPTY': '没有可分析的非空代码行',
+    'CALIBRATION_UNAVAILABLE': '该模型当前不能进行概率校准，请查看具体原因',
+    'CALIBRATION_INVALID': '概率校准器或校准结果无效，未创建模型',
+    'CALIBRATION_ARTIFACT_CONFLICT': '校准产物位置已有不同运行，不能覆盖',
+    'CALIBRATION_REPORT_INVALID': '校准报告的评价成员或预测数量不一致',
 }
 STATUS = {'NOT_FOUND': 404, 'TREND_SOURCE_CONFLICT': 409, 'TREND_SOURCE_UNAVAILABLE': 409,
           'AUTH_INVALID': 401, 'AUTH_REQUIRED': 401, 'RATE_LIMITED': 429, 'USERNAME_TAKEN': 409,
@@ -158,6 +162,9 @@ STATUS.update({'TRAINING_TIMEOUT': 504, 'TRAINING_INTERRUPTED': 503,
           'LINE_PREVIEW_UNAVAILABLE': 503, 'LINE_PREVIEW_LANGUAGE': 422,
           'LINE_PREVIEW_TOO_LARGE': 413, 'LINE_PREVIEW_EMPTY': 422,
                'MODEL_DEPENDENCY_UNAVAILABLE': 503,
+               'CALIBRATION_UNAVAILABLE': 422, 'CALIBRATION_INVALID': 422,
+               'CALIBRATION_REPORT_INVALID': 422,
+               'CALIBRATION_ARTIFACT_CONFLICT': 409,
                'DATASET_BUILD_TIMEOUT': 504, 'DATASET_BUILD_INTERRUPTED': 503,
                'DATASET_BUILD_WORKER_EXITED': 503, 'DATASET_BUILD_CANCELLED': 409})
 
@@ -195,8 +202,16 @@ def install_errors(app):
             response = await call_next(request)
         except BaselineError as exc:
             code = 'NOT_FOUND' if exc.code == 'SCHEMA_UNKNOWN' else exc.code
-            message = str(exc) if code == 'FEATURES_INVALID' and str(exc) else MESSAGES.get(
-                code, '运行声明无效，请核验产物')
+            detail = str(exc)
+            message = MESSAGES.get(code, '运行声明无效，请核验产物')
+            explain_calibration = False
+            if re.fullmatch(r'/api/v1/(?:user/)?models/[^/]+/calibrations', request.url.path):
+                explain_calibration = code.startswith('CALIBRATION_') or (
+                    code in {'INTEGRITY_ERROR', 'ARTIFACT_INVALID', 'ARTIFACT_UNAVAILABLE'}
+                    and '/' not in detail and '\\' not in detail
+                )
+            if detail and (code == 'FEATURES_INVALID' or explain_calibration):
+                message = detail
             error = {'code': code, 'message': message,
                      'requestId': request.state.request_id}
             if getattr(exc, 'details', None):

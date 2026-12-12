@@ -158,7 +158,9 @@ def test_migration_keeps_scores_and_explanations(tmp_path):
     path = tmp_path / "catalog.sqlite3"
     db = sqlite3.connect(path)
     db.execute("PRAGMA foreign_keys=ON")
-    for number, migration in MIGRATIONS[:-1]:
+    for number, migration in MIGRATIONS:
+        if number > 54:
+            continue
         for statement in migration.read_text(encoding="utf-8").split(";"):
             if statement.strip():
                 db.execute(statement)

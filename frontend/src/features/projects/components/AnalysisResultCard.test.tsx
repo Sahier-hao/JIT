@@ -91,3 +91,23 @@ it('keeps an unscored commit explicit instead of showing a zero score', async ()
   expect(await screen.findByText('未评分：缺少代码文本')).toBeVisible()
   expect(screen.getByRole('list', { name: '分档数量' })).toHaveTextContent('未评分 1 条')
 })
+
+it('labels the distribution as calibrated probability when the scope says so', async () => {
+  const commits = [commit('a', 0.55, '高分提交')]
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => page(commits, 1))
+  const calibratedScope = {
+    model: {
+      id: 'model-1', name: '校准模型', algorithmName: '逻辑回归',
+      featureSchemaVersion: 'kamei14-git-v2',
+      calibration: { calibrated: true, method: 'platt', methodLabel: 'Platt / sigmoid' },
+      probabilityLabel: '校准后概率',
+    },
+  } as never
+  render(<AnalysisResultCard syncId={SYNC} scope={calibratedScope} activeView="all"
+    distribution={{ high: 1, medium: 0, low: 0, unknown: 0 }}
+    onOpenCommit={vi.fn()} onOpenAll={vi.fn()} onOpenDataset={vi.fn()}/>)
+  expect(await screen.findByRole('img', { name: '模型分数分布柱状图' })).toBeVisible()
+  const card = screen.getByRole('region', { name: '当前分析结果' })
+  expect(card).toHaveTextContent('校准后概率分布')
+  expect(card).toHaveTextContent('分数是校准后概率')
+})

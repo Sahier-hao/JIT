@@ -2273,6 +2273,50 @@ paths:
           $ref: '#/components/responses/NotFound'
         '503':
           $ref: '#/components/responses/ModelUnavailable'
+  /api/v1/models/{modelId}/calibrations:
+    post:
+      operationId: calibrateModel
+      summary: 为已登记模型拟合概率校准并登记派生模型
+      description: 只在父模型冻结验证分区上拟合 Platt 与 isotonic，按固定规则选择；测试分区只生成报告。派生模型绑定父模型 id、方法与校准器哈希，不改变父模型、默认模型或历史分数。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: 已创建校准派生模型。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelCalibrationResponse'
+        '200':
+          description: 已存在同一父模型的校准派生模型，返回既有身份。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelCalibrationResponse'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 校准产物位置冲突。
+        '422':
+          description: 父模型不满足校准条件、样本不足或产物不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/ModelUnavailable'
   /api/v1/experiment-runs:
     get:
       operationId: listExperimentRuns
@@ -4162,6 +4206,56 @@ paths:
                 $ref: '#/components/schemas/SharedError'
         '422':
           $ref: '#/components/responses/InputInvalid'
+  /api/v1/user/models/{modelId}/calibrations:
+    post:
+      operationId: calibrateUserModel
+      summary: 为本人登记且合格的模型拟合概率校准并登记派生模型
+      description: 服务端核对模型所有者；跨账户、共享模型、研究试用包、语义模型、低样本、数据版本不可用或产物损坏均拒绝。重复请求返回既有派生模型。
+      tags: [我的模型]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: modelId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '201':
+          description: 已创建本人校准派生模型。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelCalibrationResponse'
+        '200':
+          description: 已存在同一父模型的校准派生模型，返回既有身份。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelCalibrationResponse'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 模型不属于当前账户或不可使用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: 父模型不满足校准条件或样本不足。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/ModelUnavailable'
   /api/v1/user/review-works:
     get:
       operationId: listUserReviewWorks
@@ -7055,6 +7149,10 @@ components:
                 $ref: '#/components/schemas/ModelUsage'
               interface:
                 $ref: '#/components/schemas/ModelInterface'
+              calibration:
+                oneOf:
+                - $ref: '#/components/schemas/ModelCalibration'
+                - type: 'null'
             required: [modelId, name, method, state, featureSchemaVersion, enabled, isDefault, repositoryPredictionSupported, lifecycleState, lifecycleLabel, research, mine, shared, usage, interface]
             additionalProperties: false
       required: [models]
@@ -10025,6 +10123,11 @@ components:
         featureSchemaVersion:
           type: string
           minLength: 1
+        calibrated: {type: boolean}
+        calibration:
+          oneOf:
+          - $ref: '#/components/schemas/ModelCalibration'
+          - type: 'null'
         sha256:
           $ref: '#/components/schemas/Hash'
         state:
@@ -10171,6 +10274,12 @@ components:
           type: [string, 'null']
         featureSchemaVersion:
           type: [string, 'null']
+        calibrated:
+          type: boolean
+        calibration:
+          oneOf:
+          - $ref: '#/components/schemas/ModelCalibration'
+          - type: 'null'
         enabled:
           type: boolean
         isDefault:
@@ -10276,6 +10385,181 @@ components:
           type: [object, 'null']
       required: [modelId, runId, available]
       additionalProperties: true
+    ModelCalibrationBucket:
+      type: object
+      properties:
+        index: {type: integer, minimum: 0, maximum: 9}
+        range:
+          type: array
+          items: {type: number, minimum: 0, maximum: 1}
+          minItems: 2
+          maxItems: 2
+        records: {type: integer, minimum: 0}
+        share: {type: [number, 'null'], minimum: 0, maximum: 1}
+        meanPredicted: {type: [number, 'null'], minimum: 0, maximum: 1}
+        observedRate: {type: [number, 'null'], minimum: 0, maximum: 1}
+        difference: {type: [number, 'null'], minimum: 0, maximum: 1}
+      required: [index, range, records, share, meanPredicted, observedRate, difference]
+      additionalProperties: false
+    ModelCalibrationReport:
+      type: object
+      properties:
+        status: {type: string, enum: [computed, unavailable]}
+        label: {type: [string, 'null']}
+        reason: {type: [string, 'null']}
+        records: {type: [integer, 'null'], minimum: 0}
+        positives: {type: [integer, 'null'], minimum: 0}
+        negatives: {type: [integer, 'null'], minimum: 0}
+        brier: {type: [number, 'null'], minimum: 0}
+        logLoss: {type: [number, 'null'], minimum: 0}
+        ece: {type: [number, 'null'], minimum: 0, maximum: 1}
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelCalibrationBucket'
+      required: [status, label, reason, records, positives, negatives, brier, logLoss, ece, buckets]
+      additionalProperties: false
+    ModelCalibrationMetric:
+      type: object
+      properties:
+        value: {type: [number, 'null']}
+        reason: {type: [string, 'null']}
+      required: [value, reason]
+      additionalProperties: false
+    ModelCalibrationCandidate:
+      type: object
+      properties:
+        method: {type: string, enum: [platt, isotonic]}
+        label: {type: string}
+        valid: {type: boolean}
+        reason: {type: [string, 'null']}
+        strictlyMonotonic: {type: [boolean, 'null']}
+        validation:
+          oneOf:
+          - $ref: '#/components/schemas/ModelCalibrationReport'
+          - type: 'null'
+      required: [method, label, valid, reason, strictlyMonotonic]
+      additionalProperties: true
+    ModelCalibration:
+      type: object
+      properties:
+        format: {type: string}
+        parentModelId:
+          $ref: '#/components/schemas/Uuid'
+        parentName: {type: [string, 'null']}
+        parentRunId: {type: [string, 'null']}
+        parentModelSha256: {type: [string, 'null']}
+        method: {type: string, enum: [platt, isotonic]}
+        methodLabel: {type: string}
+        calibrator: {type: object}
+        calibratorSha256:
+          $ref: '#/components/schemas/Hash'
+        selectionRule: {type: string}
+        selectionCompared: {type: [string, 'null']}
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelCalibrationCandidate'
+        validation:
+          type: object
+          properties:
+            records: {type: integer, minimum: 0}
+            positives: {type: integer, minimum: 0}
+            negatives: {type: integer, minimum: 0}
+            brier: {type: number, minimum: 0}
+            logLoss: {type: number, minimum: 0}
+          required: [records, positives, negatives, brier, logLoss]
+          additionalProperties: false
+        test:
+          type: object
+          properties:
+            records: {type: integer, minimum: 0}
+            positives: {type: integer, minimum: 0}
+            negatives: {type: integer, minimum: 0}
+            before:
+              $ref: '#/components/schemas/ModelCalibrationReport'
+            after:
+              $ref: '#/components/schemas/ModelCalibrationReport'
+          required: [records, positives, negatives, before, after]
+          additionalProperties: false
+        ranking:
+          type: object
+          properties:
+            members: {type: integer, minimum: 1}
+            tieRule: {type: string}
+            before:
+              type: object
+              additionalProperties:
+                $ref: '#/components/schemas/ModelCalibrationMetric'
+            after:
+              type: object
+              additionalProperties:
+                $ref: '#/components/schemas/ModelCalibrationMetric'
+            ties:
+              type: object
+              properties:
+                createdRecords: {type: integer, minimum: 0}
+                groups: {type: integer, minimum: 0}
+                maxGroup: {type: integer, minimum: 0}
+              required: [createdRecords, groups, maxGroup]
+              additionalProperties: false
+          required: [members, tieRule, before, after, ties]
+          additionalProperties: false
+        thresholds:
+          type: object
+          properties:
+            high: {type: number}
+            medium: {type: number}
+            meaning: {type: string}
+          required: [high, medium, meaning]
+          additionalProperties: false
+        createdAt: {type: [string, 'null']}
+        durationSeconds: {type: [number, 'null'], minimum: 0}
+        environment: {type: object}
+      required: [format, parentModelId, method, methodLabel, calibratorSha256, selectionRule, candidates, validation, test, ranking, thresholds]
+      additionalProperties: true
+    CalibrationEligibility:
+      type: object
+      properties:
+        available: {type: boolean}
+        code: {type: [string, 'null']}
+        reason: {type: [string, 'null']}
+        calibrated: {type: boolean}
+        parentModelId: {type: [string, 'null']}
+        method: {type: [string, 'null']}
+        validation:
+          type: [object, 'null']
+        test:
+          type: [object, 'null']
+      required: [available, code, reason, calibrated, parentModelId, method, validation, test]
+      additionalProperties: false
+    ModelCalibrationResponse:
+      type: object
+      properties:
+        created: {type: boolean}
+        model:
+          type: object
+          properties:
+            modelId:
+              $ref: '#/components/schemas/Uuid'
+            name: {type: string}
+            method: {type: string}
+            featureSchemaVersion: {type: string}
+            state: {type: string, enum: [ready, invalid]}
+            enabled: {type: boolean}
+            isDefault: {type: boolean}
+            calibration:
+              oneOf:
+              - $ref: '#/components/schemas/ModelCalibration'
+              - type: 'null'
+          required: [modelId, name, method, featureSchemaVersion, state, enabled, isDefault]
+          additionalProperties: true
+        calibration:
+          $ref: '#/components/schemas/ModelCalibration'
+        eligibility:
+          $ref: '#/components/schemas/CalibrationEligibility'
+      required: [created, model, calibration]
+      additionalProperties: false
     ModelDetail:
       type: object
       properties:
@@ -10295,6 +10579,11 @@ components:
         featureSchemaVersion:
           type: string
           minLength: 1
+        calibrated: {type: boolean}
+        calibration:
+          oneOf:
+          - $ref: '#/components/schemas/ModelCalibration'
+          - type: 'null'
         sha256:
           $ref: '#/components/schemas/Hash'
         state:
@@ -12128,6 +12417,18 @@ components:
       - project
       - file
       additionalProperties: false
+    ModelCalibrationIdentity:
+      type: object
+      properties:
+        calibrated: {const: true}
+        method: {type: string, enum: [platt, isotonic]}
+        methodLabel: {type: string}
+        calibratorSha256: {$ref: '#/components/schemas/Hash'}
+        parentModelId: {$ref: '#/components/schemas/Uuid'}
+        parentName: {type: [string, 'null']}
+        parentRunId: {type: [string, 'null']}
+      required: [calibrated, method, methodLabel, calibratorSha256, parentModelId, parentName, parentRunId]
+      additionalProperties: false
     UserPredictionModel:
       type: object
       properties:
@@ -12145,6 +12446,7 @@ components:
         isDefault: {type: boolean}
         mine: {type: boolean}
         shared: {type: boolean}
+        calibration: {$ref: '#/components/schemas/ModelCalibrationIdentity'}
       required: [modelId, name, method, runId, featureSchemaVersion, featureNames, isDefault, mine, shared]
       additionalProperties: false
     UserPredictionModelList:

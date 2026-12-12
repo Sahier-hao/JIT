@@ -67,6 +67,26 @@ def test_admin_register_member_list_and_cli_share_identity(settings, monkeypatch
         assert json.loads(capsys.readouterr().out)['model']['modelId'] == models[0]['modelId']
 
 
+
+def test_calibration_error_exposes_domain_reason(settings):
+    from jit_baseline.api import create_app
+
+    with TestClient(create_app(**settings)) as client:
+        candidate = client.get('/api/v1/model-candidates').json()['candidates'][0]
+        registered = client.post('/api/v1/models/register', json={
+            'candidateId': candidate['candidateId'],
+            'expectedManifestSha256': candidate['manifestSha256'],
+        })
+        assert registered.status_code == 201
+        model = registered.json()['model']
+        error = client.post(f"/api/v1/models/{model['modelId']}/calibrations")
+        assert error.status_code == 422
+        body = error.json()['error']
+        assert body['code'] == 'CALIBRATION_UNAVAILABLE'
+        assert '未在本机登记' in body['message']
+        assert body['requestId'] == error.headers['X-Request-Id']
+
+
 def test_admin_model_detail_returns_verified_metrics_and_lineage(settings):
     from fastapi.testclient import TestClient as PublicTestClient
     from jit_baseline.api import create_app

@@ -111,6 +111,27 @@
 - **本项目参考**：成本感知评价思想，用于模型卡和发布资格中的 Popt、Recall@20%LOC 等审查预算指标。
 - **当前边界**：本项目的 Popt 是「整提交成本、密度排序、oracle/worst 归一化」的冻结实现，零成本、无正例或分母退化时返回空值和原因；不声称与论文公式逐项一致，也不能跨指标集直接比较。
 
+### Platt (1999) {#platt-1999}
+
+**Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods.** John C. Platt. In *Advances in Large Margin Classifiers*, MIT Press, 1999, pp. 61–74. [PDF](https://www.cs.colorado.edu/~mozer/Teaching/syllabi/6622/papers/Platt1999.pdf)
+
+- **本项目参考**：用 sigmoid 校准器把模型分数映射为概率；本项目固定为 `sigmoid(a · logit(p) + b)`，只在父模型冻结验证分区拟合，要求斜率保持严格单调。
+- **当前边界**：本项目没有实现原始论文的平滑目标与完整优化过程，也不把校准后概率当作真实缺陷率。
+
+### Niculescu-Mizil & Caruana (2005) {#isotonic-calibration}
+
+**Predicting Good Probabilities with Supervised Learning.** Alexandru Niculescu-Mizil, Rich Caruana. *Proceedings of ICML 2005*, pp. 625–632. [DOI 10.1145/1102351.1102430](https://doi.org/10.1145/1102351.1102430)
+
+- **本项目参考**：isotonic 保序回归校准；本项目保存阈值点并按固定规则与 Platt 并列比较验证集 Brier 与 log loss。
+- **当前边界**：isotonic 可能产生并列并改变排序指标；报告如实给出并列数量与 AP、Popt 的前后数值，不声称校准一定改善排序。
+
+### Brier (1950) {#brier-1950}
+
+**Verification of Forecasts Expressed in Terms of Probability.** Glenn W. Brier. *Monthly Weather Review* 78(1):1–3, 1950. [DOI 10.1175/1520-0493(1950)078<0001:VOFEIT>2.0.CO;2](https://doi.org/10.1175/1520-0493(1950)078%3C0001:VOFEIT%3E2.0.CO;2)
+
+- **本项目参考**：Brier 分数作为验证集选型主指标和测试集前后对照指标。
+- **当前边界**：Brier 只衡量概率与二元标签的平方差，不修复 SZZ 标签噪声，也不单独证明校准模型优于父模型。
+
 ## 延伸阅读 {#further-reading}
 
 以下论文提供方法背景，但本项目没有直接调用或复现，列出来便于继续阅读。

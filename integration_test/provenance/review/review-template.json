@@ -1,6 +1,6 @@
 {
   "format": "integration-test-human-review-v1",
-  "reviewer": "徐卓航（原 133 个操作），荀浩（新增 2 个操作）",
+  "reviewer": "徐卓航（原 133 个操作），荀浩（P2 与 P4 的 4 个新增操作）",
   "reviewedAt": "2026-12-12",
   "status": "completed",
   "finalConclusion": "accepted",
@@ -28947,6 +28947,976 @@
       },
       "reviewer": "荀浩",
       "reviewedAt": "2026-12-12"
+    },
+    {
+      "operationId": "calibrateModel",
+      "method": "POST",
+      "path": "/api/v1/models/{modelId}/calibrations",
+      "scenarios": {
+        "normal": {
+          "caseId": "calibrateModel-normal",
+          "expected": {
+            "status": 201,
+            "statuses": [
+              201
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "field_equals",
+              "path": "created",
+              "value": true
+            },
+            {
+              "kind": "status",
+              "expected": 201,
+              "statuses": [
+                201
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "calibration",
+                "created",
+                "model"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.calibration.parentModelId",
+              "value": "{{fixture:calibrationAdminNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.parentModelId",
+              "value": "{{fixture:calibrationAdminNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.format",
+              "value": "probability-calibration-v1"
+            },
+            {
+              "kind": "field_in",
+              "path": "calibration.method",
+              "values": [
+                "platt",
+                "isotonic"
+              ]
+            },
+            {
+              "kind": "list_min_length",
+              "path": "calibration.candidates",
+              "minimum": 2
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.before.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.after.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.before.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.after.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_present",
+              "paths": [
+                "model.modelId",
+                "model.runId",
+                "calibration.calibratorSha256",
+                "calibration.test.before.logLoss",
+                "calibration.test.after.logLoss"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.state",
+              "value": "ready"
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.isDefault",
+              "value": false
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.ownerUserId",
+              "value": "{{fixture:calibrationParentOwner}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "missing_required": {
+          "caseId": "calibrateModel-missing_required",
+          "expected": {
+            "status": 401,
+            "statuses": [
+              401
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 401,
+              "statuses": [
+                401
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "AUTH_REQUIRED"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "invalid_input": {
+          "caseId": "calibrateModel-invalid_input",
+          "expected": {
+            "status": 404,
+            "statuses": [
+              404
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 404,
+              "statuses": [
+                404
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "NOT_FOUND"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "boundary": {
+          "caseId": "calibrateModel-boundary",
+          "expected": {
+            "status": 422,
+            "statuses": [
+              422
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 422,
+              "statuses": [
+                422
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "CALIBRATION_UNAVAILABLE"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "business_assertion": {
+          "caseId": "calibrateModel-business_assertion",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "field_equals",
+              "path": "created",
+              "value": false
+            },
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "calibration",
+                "created",
+                "model"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.calibration.parentModelId",
+              "value": "{{fixture:calibrationAdminNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.parentModelId",
+              "value": "{{fixture:calibrationAdminNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.format",
+              "value": "probability-calibration-v1"
+            },
+            {
+              "kind": "field_in",
+              "path": "calibration.method",
+              "values": [
+                "platt",
+                "isotonic"
+              ]
+            },
+            {
+              "kind": "list_min_length",
+              "path": "calibration.candidates",
+              "minimum": 2
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.before.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.after.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.before.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.after.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_present",
+              "paths": [
+                "model.modelId",
+                "model.runId",
+                "calibration.calibratorSha256",
+                "calibration.test.before.logLoss",
+                "calibration.test.after.logLoss"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.state",
+              "value": "ready"
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.isDefault",
+              "value": false
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.ownerUserId",
+              "value": "{{fixture:calibrationParentOwner}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "concurrency_failure": {
+          "caseId": "calibrateModel-concurrency_failure",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200,
+              201
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200,
+                201
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "calibration",
+                "created",
+                "model"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.calibration.parentModelId",
+              "value": "{{fixture:calibrationAdminConcurrentParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.parentModelId",
+              "value": "{{fixture:calibrationAdminConcurrentParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.format",
+              "value": "probability-calibration-v1"
+            },
+            {
+              "kind": "field_in",
+              "path": "calibration.method",
+              "values": [
+                "platt",
+                "isotonic"
+              ]
+            },
+            {
+              "kind": "list_min_length",
+              "path": "calibration.candidates",
+              "minimum": 2
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.before.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.after.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.before.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.after.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_present",
+              "paths": [
+                "model.modelId",
+                "model.runId",
+                "calibration.calibratorSha256",
+                "calibration.test.before.logLoss",
+                "calibration.test.after.logLoss"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.state",
+              "value": "ready"
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.isDefault",
+              "value": false
+            },
+            {
+              "kind": "parallel_requests",
+              "minimum": 2
+            },
+            {
+              "kind": "persistent_identity",
+              "minimum": 2,
+              "paths": [
+                "model.modelId",
+                "model.calibration.parentModelId",
+                "model.calibration.calibratorSha256",
+                "calibration.parentModelId",
+                "calibration.calibratorSha256"
+              ]
+            },
+            {
+              "kind": "single_persisted_derived_model",
+              "parentModelId": "{{fixture:calibrationAdminConcurrentParentId}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        }
+      },
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-12"
+    },
+    {
+      "operationId": "calibrateUserModel",
+      "method": "POST",
+      "path": "/api/v1/user/models/{modelId}/calibrations",
+      "scenarios": {
+        "normal": {
+          "caseId": "calibrateUserModel-normal",
+          "expected": {
+            "status": 201,
+            "statuses": [
+              201
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "field_equals",
+              "path": "created",
+              "value": true
+            },
+            {
+              "kind": "status",
+              "expected": 201,
+              "statuses": [
+                201
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "calibration",
+                "created",
+                "model"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.calibration.parentModelId",
+              "value": "{{fixture:calibrationUserNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.parentModelId",
+              "value": "{{fixture:calibrationUserNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.format",
+              "value": "probability-calibration-v1"
+            },
+            {
+              "kind": "field_in",
+              "path": "calibration.method",
+              "values": [
+                "platt",
+                "isotonic"
+              ]
+            },
+            {
+              "kind": "list_min_length",
+              "path": "calibration.candidates",
+              "minimum": 2
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.before.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.after.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.before.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.after.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_present",
+              "paths": [
+                "model.modelId",
+                "model.runId",
+                "calibration.calibratorSha256",
+                "calibration.test.before.logLoss",
+                "calibration.test.after.logLoss"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.state",
+              "value": "ready"
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.isDefault",
+              "value": false
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.ownerUserId",
+              "value": "{{fixture:calibrationParentOwner}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "missing_required": {
+          "caseId": "calibrateUserModel-missing_required",
+          "expected": {
+            "status": 401,
+            "statuses": [
+              401
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 401,
+              "statuses": [
+                401
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "AUTH_REQUIRED"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "invalid_input": {
+          "caseId": "calibrateUserModel-invalid_input",
+          "expected": {
+            "status": 404,
+            "statuses": [
+              404
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 404,
+              "statuses": [
+                404
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "NOT_FOUND"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "boundary": {
+          "caseId": "calibrateUserModel-boundary",
+          "expected": {
+            "status": 403,
+            "statuses": [
+              403
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 403,
+              "statuses": [
+                403
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "MODEL_FORBIDDEN"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "business_assertion": {
+          "caseId": "calibrateUserModel-business_assertion",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "field_equals",
+              "path": "created",
+              "value": false
+            },
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "calibration",
+                "created",
+                "model"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.calibration.parentModelId",
+              "value": "{{fixture:calibrationUserNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.parentModelId",
+              "value": "{{fixture:calibrationUserNormalParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.format",
+              "value": "probability-calibration-v1"
+            },
+            {
+              "kind": "field_in",
+              "path": "calibration.method",
+              "values": [
+                "platt",
+                "isotonic"
+              ]
+            },
+            {
+              "kind": "list_min_length",
+              "path": "calibration.candidates",
+              "minimum": 2
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.before.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.after.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.before.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.after.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_present",
+              "paths": [
+                "model.modelId",
+                "model.runId",
+                "calibration.calibratorSha256",
+                "calibration.test.before.logLoss",
+                "calibration.test.after.logLoss"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.state",
+              "value": "ready"
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.isDefault",
+              "value": false
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.ownerUserId",
+              "value": "{{fixture:calibrationParentOwner}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "concurrency_failure": {
+          "caseId": "calibrateUserModel-concurrency_failure",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200,
+              201
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200,
+                201
+              ]
+            },
+            {
+              "kind": "schema_fields",
+              "fields": [
+                "calibration",
+                "created",
+                "model"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.calibration.parentModelId",
+              "value": "{{fixture:calibrationUserConcurrentParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.parentModelId",
+              "value": "{{fixture:calibrationUserConcurrentParentId}}"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.format",
+              "value": "probability-calibration-v1"
+            },
+            {
+              "kind": "field_in",
+              "path": "calibration.method",
+              "values": [
+                "platt",
+                "isotonic"
+              ]
+            },
+            {
+              "kind": "list_min_length",
+              "path": "calibration.candidates",
+              "minimum": 2
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.records",
+              "minimum": 100
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.validation.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.before.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "number_range",
+              "path": "calibration.test.after.brier",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.before.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_equals",
+              "path": "calibration.test.after.status",
+              "value": "computed"
+            },
+            {
+              "kind": "field_present",
+              "paths": [
+                "model.modelId",
+                "model.runId",
+                "calibration.calibratorSha256",
+                "calibration.test.before.logLoss",
+                "calibration.test.after.logLoss"
+              ]
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.state",
+              "value": "ready"
+            },
+            {
+              "kind": "field_equals",
+              "path": "model.isDefault",
+              "value": false
+            },
+            {
+              "kind": "parallel_requests",
+              "minimum": 2
+            },
+            {
+              "kind": "persistent_identity",
+              "minimum": 2,
+              "paths": [
+                "model.modelId",
+                "model.calibration.parentModelId",
+                "model.calibration.calibratorSha256",
+                "calibration.parentModelId",
+                "calibration.calibratorSha256"
+              ]
+            },
+            {
+              "kind": "single_persisted_derived_model",
+              "parentModelId": "{{fixture:calibrationUserConcurrentParentId}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        }
+      },
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-12"
     }
   ],
   "reviewHistory": [
@@ -28961,6 +29931,14 @@
       "operationIds": [
         "getAdminDatasetQualityReport",
         "getUserDatasetQualityReport"
+      ]
+    },
+    {
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-12",
+      "operationIds": [
+        "calibrateModel",
+        "calibrateUserModel"
       ]
     }
   ]

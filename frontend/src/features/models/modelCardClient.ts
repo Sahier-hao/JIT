@@ -1,6 +1,7 @@
 import { apiRequest } from '@/lib/apiClient'
 import { finiteNumber, record, text, textList, textOrNull } from '@/lib/apiContract'
 import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
+import { parseCalibrationEvidence, type CalibrationEvidence } from '@/features/models/calibration'
 
 export type ModelMetricMap = Record<string, unknown>
 
@@ -95,6 +96,8 @@ export interface ModelCard {
   name: string
   method: string | null
   featureSchemaVersion: string | null
+  calibrated: boolean
+  calibration: CalibrationEvidence | null
   runId: string | null
   artifactRunId: string | null
   modelSha256: string | null
@@ -220,6 +223,8 @@ export function parseModelCard(raw: unknown): ModelCard {
     name: text(value.name),
     method: textOrNull(value.method),
     featureSchemaVersion: textOrNull(value.featureSchemaVersion),
+    calibrated: value.calibrated === true,
+    calibration: parseCalibrationEvidence(value.calibration),
     runId: textOrNull(value.runId),
     artifactRunId: textOrNull(value.artifactRunId),
     modelSha256: textOrNull(value.modelSha256),

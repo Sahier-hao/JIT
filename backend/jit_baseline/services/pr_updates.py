@@ -8,9 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 
-from ..errors import BaselineError
 from .. import collect
-
+from ..errors import BaselineError
 from .check_publication import CheckPublicationService
 from .pr_review import github_source
 from .sync import DISTRIBUTION_RULE, PROGRESS, distribution_of
@@ -1054,6 +1053,9 @@ class PullRequestUpdates:
                         filesComplete=bool(source.get('filesComplete')), distributionRule=DISTRIBUTION_RULE)
                     try:
                         model_identity = self.service.catalog.identity(row['model_id'])
+                        if isinstance(model_identity.get('calibration'), dict):
+                            facts['calibrated'] = True
+                            facts['calibrationMethod'] = model_identity['calibration'].get('method')
                     except BaselineError:
                         model_identity = None
                 else:

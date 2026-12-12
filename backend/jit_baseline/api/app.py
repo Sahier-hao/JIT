@@ -1,11 +1,11 @@
 """Local project analysis, model catalog and historical verification API."""
-from pathlib import Path
-from contextlib import asynccontextmanager
 import hashlib
 import json
 import os
 import re
 import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
@@ -73,13 +73,13 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     def multilanguage_capabilities():
         from ..multilanguage import load_capabilities
         return load_capabilities()
-    from ..api_errors import install_errors
-    from ..catalog_schema import schema_info
-    from ..catalog import ModelCatalog
-    from ..catalog_storage import CatalogStorage, DEFAULT_DATABASE
-    from ..catalog_input import promotion_input, read_object, registration_input
-    from ..api_errors import RequestError
     from starlette.concurrency import run_in_threadpool
+
+    from ..api_errors import RequestError, install_errors
+    from ..catalog import ModelCatalog
+    from ..catalog_input import promotion_input, read_object, registration_input
+    from ..catalog_schema import schema_info
+    from ..catalog_storage import DEFAULT_DATABASE, CatalogStorage
     install_errors(app)
     database = database if database is not None else os.environ.get('JIT_CATALOG_DATABASE', DEFAULT_DATABASE)
     storage = CatalogStorage(database)
@@ -88,7 +88,10 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     from ..users import install_users
     install_users(app, storage)
     catalog = ModelCatalog(storage, artifact_root if artifact_root is not None else os.environ.get('JIT_ARTIFACT_ROOT'))
+    from ..services.model_calibration import ModelCalibrationService
+    calibration_service = ModelCalibrationService(catalog)
     app.state.catalog = catalog
+    app.state.calibration = calibration_service
     app.state.storage = storage
 
     def authorize_model(model_id, request):
@@ -113,6 +116,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     def analysis_visibility(request):
         from functools import lru_cache
+
         from ..users import current_admin, current_user
 
         if current_admin(request) is not None:
@@ -138,8 +142,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         job = sync_service.sync.get(sync_id) if sync_id else None
         if job and not job_is_visible(job, analysis_visibility(request)):
             raise RequestError('MODEL_FORBIDDEN')
-    from .. import store
     from .. import datasets as dataset_module
+    from .. import store
     dataset_root = dataset_root if dataset_root is not None else os.environ.get('JIT_DATASET_ROOT')
     registry_root = Path(dataset_root) if dataset_root else None
     # 描述文件是登记事实：缺失或校验失败即拒绝启动（DSR-06），不退回空目录。
@@ -592,11 +596,12 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     @app.get('/api/v1/training-methods')
     def training_methods(schema: str | None = None, datasetVersion: str | None = None):
-        from ..algorithms import ALGORITHMS, method_catalog, param_specs
+        import importlib.util
+
         from .. import collect
+        from ..algorithms import ALGORITHMS, method_catalog, param_specs
         from ..research.methods import GUIDES, RESEARCH_METHODS
         from ..schemas import resolve
-        import importlib.util
         try:
             name = resolve(schema or collect.SCHEMA_NAME).name
         except BaselineError:
@@ -608,8 +613,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             except BaselineError:
                 manifest = None
         research_available = bool(manifest and manifest.get('text')) and name == 'kamei14-git-v2'
-        from ..research.methods import is_semantic_method
         from ..research import semantic_training
+        from ..research.methods import is_semantic_method
         methods = method_catalog(name)
         for method, entry in RESEARCH_METHODS.items():
             missing = [dependency for dependency in entry['requires']
@@ -691,13 +696,23 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         response.headers['Cache-Control'] = 'no-store'
         return model_cards.get(model_id)
 
+    @app.post('/api/v1/models/{model_id}/calibrations')
+    async def calibrate_model(model_id: str, request: Request):
+        result = await run_in_threadpool(
+            calibration_service.calibrate, model_id, channel='http-admin')
+        result['model'] = with_release_fields(result['model'])
+        request.state.business_ids = (result['model']['modelId'],
+                                      result['model'].get('runId'), None)
+        return JSONResponse(result, status_code=201 if result['created'] else 200)
+
     @app.get('/api/v1/repository-models')
     def repository_models(request: Request):
         # Public selection metadata only: no training evidence, paths or verification reports.
-        from ..users import current_admin, current_user
         from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
         from ..ml.model_usage import describe_usage
         from ..ml.research_evaluation import LIFECYCLE_LABELS
+        from ..services.model_calibration import calibration_identity
+        from ..users import current_admin, current_user
         viewer = current_user(request)
         admin_view = current_admin(request) is not None
         # 选择列表读取已保存的校验状态；实际分析加载模型时会重新校验产物。
@@ -716,6 +731,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                 research=item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS,
                                 mine=bool(viewer and item.get('ownerUserId') == viewer),
                                 shared=bool(item.get('shared')),
+                                calibration=calibration_identity(item),
                                 **analysis_compatibility(item), **describe_usage(item))
                            for item in selected]}
 
@@ -1426,6 +1442,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         authorize_sync_result(sync_id, request)
         from fastapi.responses import FileResponse
         from starlette.background import BackgroundTask
+
         from .. import project_datasets
         if format not in ("zip", "xlsx"):
             raise RequestError('INPUT_INVALID', field='format')

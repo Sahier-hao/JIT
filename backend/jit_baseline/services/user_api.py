@@ -23,6 +23,7 @@ from ..store import dataset_references
 from ..users import current_user
 from . import szz_flow
 from .dataset_import_jobs import DatasetImportJobs, import_csv, upload_name
+from .model_calibration import ModelCalibrationService, calibration_identity
 from .pr_review import github_request, github_token
 from .published_dataset_imports import MAX_UPLOAD_BYTES, import_projects
 from .review_works import ReviewWorkService
@@ -229,6 +230,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                         sync_service=None):
     root = Path(dataset_root) if dataset_root is not None else None
     predictions = UserPredictionService(storage, catalog)
+    calibration_service = ModelCalibrationService(catalog)
     review_works = ReviewWorkService(storage)
     imports = DatasetImportJobs(storage, root)
     app.state.dataset_imports = imports
@@ -829,6 +831,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                   and model.get('state') == 'ready' and model.get('enabled')]
         def view(model, *, owned):
             lifecycle = model.get('lifecycleState', 'released')
+            calibrated = calibration_identity(model)
             return {
                 'modelId': model['modelId'], 'name': model['name'], 'method': model['method'],
                 'featureSchemaVersion': model['featureSchemaVersion'], 'state': model['state'],
@@ -838,11 +841,26 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                 'lifecycleState': lifecycle,
                 'lifecycleLabel': LIFECYCLE_LABELS.get(lifecycle, '已发布'),
                 'research': model['featureSchemaVersion'] in PR_TRIAL_SCHEMAS,
+                'calibration': calibrated,
+                'calibrationEligibility': (calibration_service.eligibility(model['modelId'])
+                                           if owned else None),
                 **analysis_compatibility(model),
                 **describe_usage(model),
             }
         return {'models': [view(model, owned=True) for model in mine] +
                           [view(model, owned=False) for model in shared]}
+
+    @app.post('/api/v1/user/models/{model_id}/calibrations')
+    async def user_calibrate_model(model_id: str, request: Request):
+        username = _user(request)
+        result = await run_in_threadpool(
+            calibration_service.calibrate, model_id, channel='http-user',
+            require_owner=username)
+        request.state.business_ids = (result['model']['modelId'],
+                                      result['model'].get('runId'), None)
+        return Response(json.dumps(result, ensure_ascii=False),
+                        media_type='application/json',
+                        status_code=201 if result['created'] else 200)
 
     @app.get('/api/v1/user/prediction-models')
     def user_prediction_models(request: Request, datasetVersion: str | None = None,

@@ -1033,6 +1033,7 @@ export type ModelChoiceList = {
         shared: boolean;
         usage: ModelUsage;
         interface: ModelInterface;
+        calibration?: ModelCalibration | null;
     }>;
 };
 
@@ -2122,6 +2123,8 @@ export type ModelInfo = {
     runId: Uuid;
     datasetVersion: Uuid;
     featureSchemaVersion: string;
+    calibrated?: boolean;
+    calibration?: ModelCalibration | null;
     sha256: Hash;
     state: 'ready' | 'invalid';
     limitations: Array<string>;
@@ -2175,6 +2178,8 @@ export type ModelCard = {
     name: string;
     method: string | null;
     featureSchemaVersion: string | null;
+    calibrated?: boolean;
+    calibration?: ModelCalibration | null;
     enabled: boolean;
     isDefault: boolean;
     runId?: string | null;
@@ -2249,6 +2254,136 @@ export type ModelReleaseResponse = {
     [key: string]: unknown;
 };
 
+export type ModelCalibrationBucket = {
+    index: number;
+    range: [
+        number,
+        number
+    ];
+    records: number;
+    share: number | null;
+    meanPredicted: number | null;
+    observedRate: number | null;
+    difference: number | null;
+};
+
+export type ModelCalibrationReport = {
+    status: 'computed' | 'unavailable';
+    label: string | null;
+    reason: string | null;
+    records: number | null;
+    positives: number | null;
+    negatives: number | null;
+    brier: number | null;
+    logLoss: number | null;
+    ece: number | null;
+    buckets: Array<ModelCalibrationBucket>;
+};
+
+export type ModelCalibrationMetric = {
+    value: number | null;
+    reason: string | null;
+};
+
+export type ModelCalibrationCandidate = {
+    method: 'platt' | 'isotonic';
+    label: string;
+    valid: boolean;
+    reason: string | null;
+    strictlyMonotonic: boolean | null;
+    validation?: ModelCalibrationReport | null;
+    [key: string]: unknown;
+};
+
+export type ModelCalibration = {
+    format: string;
+    parentModelId: Uuid;
+    parentName?: string | null;
+    parentRunId?: string | null;
+    parentModelSha256?: string | null;
+    method: 'platt' | 'isotonic';
+    methodLabel: string;
+    calibrator?: {
+        [key: string]: unknown;
+    };
+    calibratorSha256: Hash;
+    selectionRule: string;
+    selectionCompared?: string | null;
+    candidates: Array<ModelCalibrationCandidate>;
+    validation: {
+        records: number;
+        positives: number;
+        negatives: number;
+        brier: number;
+        logLoss: number;
+    };
+    test: {
+        records: number;
+        positives: number;
+        negatives: number;
+        before: ModelCalibrationReport;
+        after: ModelCalibrationReport;
+    };
+    ranking: {
+        members: number;
+        tieRule: string;
+        before: {
+            [key: string]: ModelCalibrationMetric;
+        };
+        after: {
+            [key: string]: ModelCalibrationMetric;
+        };
+        ties: {
+            createdRecords: number;
+            groups: number;
+            maxGroup: number;
+        };
+    };
+    thresholds: {
+        high: number;
+        medium: number;
+        meaning: string;
+    };
+    createdAt?: string | null;
+    durationSeconds?: number | null;
+    environment?: {
+        [key: string]: unknown;
+    };
+    [key: string]: unknown;
+};
+
+export type CalibrationEligibility = {
+    available: boolean;
+    code: string | null;
+    reason: string | null;
+    calibrated: boolean;
+    parentModelId: string | null;
+    method: string | null;
+    validation: {
+        [key: string]: unknown;
+    } | null;
+    test: {
+        [key: string]: unknown;
+    } | null;
+};
+
+export type ModelCalibrationResponse = {
+    created: boolean;
+    model: {
+        modelId: Uuid;
+        name: string;
+        method: string;
+        featureSchemaVersion: string;
+        state: 'ready' | 'invalid';
+        enabled: boolean;
+        isDefault: boolean;
+        calibration?: ModelCalibration | null;
+        [key: string]: unknown;
+    };
+    calibration: ModelCalibration;
+    eligibility?: CalibrationEligibility;
+};
+
 export type ModelDetail = {
     enabled: boolean;
     isDefault: boolean;
@@ -2257,6 +2392,8 @@ export type ModelDetail = {
     runId: Uuid;
     datasetVersion: Uuid;
     featureSchemaVersion: string;
+    calibrated?: boolean;
+    calibration?: ModelCalibration | null;
     sha256: Hash;
     state: 'ready' | 'invalid';
     limitations: Array<string>;
@@ -3086,6 +3223,16 @@ export type PredictionCsvForm = {
     file: Blob | File;
 };
 
+export type ModelCalibrationIdentity = {
+    calibrated: true;
+    method: 'platt' | 'isotonic';
+    methodLabel: string;
+    calibratorSha256: Hash;
+    parentModelId: Uuid;
+    parentName: string | null;
+    parentRunId: string | null;
+};
+
 export type UserPredictionModel = {
     modelId: Uuid;
     name: string;
@@ -3101,6 +3248,7 @@ export type UserPredictionModel = {
     isDefault: boolean;
     mine: boolean;
     shared: boolean;
+    calibration?: ModelCalibrationIdentity;
 };
 
 export type UserPredictionModelList = {
@@ -6417,6 +6565,53 @@ export type GetRegisteredModelDetailResponses = {
 
 export type GetRegisteredModelDetailResponse = GetRegisteredModelDetailResponses[keyof GetRegisteredModelDetailResponses];
 
+export type CalibrateModelData = {
+    body?: never;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/models/{modelId}/calibrations';
+};
+
+export type CalibrateModelErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 校准产物位置冲突。
+     */
+    409: unknown;
+    /**
+     * 父模型不满足校准条件、样本不足或产物不可用。
+     */
+    422: SharedError;
+    /**
+     * 模型不ready或产物不可用；planned契约。
+     */
+    503: SharedError;
+};
+
+export type CalibrateModelError = CalibrateModelErrors[keyof CalibrateModelErrors];
+
+export type CalibrateModelResponses = {
+    /**
+     * 已存在同一父模型的校准派生模型，返回既有身份。
+     */
+    200: ModelCalibrationResponse;
+    /**
+     * 已创建校准派生模型。
+     */
+    201: ModelCalibrationResponse;
+};
+
+export type CalibrateModelResponse = CalibrateModelResponses[keyof CalibrateModelResponses];
+
 export type ListExperimentRunsData = {
     body?: never;
     path?: never;
@@ -8483,6 +8678,53 @@ export type ListUserPredictionModelsResponses = {
 };
 
 export type ListUserPredictionModelsResponse = ListUserPredictionModelsResponses[keyof ListUserPredictionModelsResponses];
+
+export type CalibrateUserModelData = {
+    body?: never;
+    path: {
+        modelId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/models/{modelId}/calibrations';
+};
+
+export type CalibrateUserModelErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 模型不属于当前账户或不可使用。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 父模型不满足校准条件或样本不足。
+     */
+    422: SharedError;
+    /**
+     * 模型不ready或产物不可用；planned契约。
+     */
+    503: SharedError;
+};
+
+export type CalibrateUserModelError = CalibrateUserModelErrors[keyof CalibrateUserModelErrors];
+
+export type CalibrateUserModelResponses = {
+    /**
+     * 已存在同一父模型的校准派生模型，返回既有身份。
+     */
+    200: ModelCalibrationResponse;
+    /**
+     * 已创建本人校准派生模型。
+     */
+    201: ModelCalibrationResponse;
+};
+
+export type CalibrateUserModelResponse = CalibrateUserModelResponses[keyof CalibrateUserModelResponses];
 
 export type ListUserReviewWorksData = {
     body?: never;

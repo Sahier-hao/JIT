@@ -282,6 +282,28 @@ def _resolve_fixture(value, fixtures: dict):
 def _case_fixtures(case: dict, fixtures: dict) -> dict:
     values = dict(fixtures)
     operation_id = case["operationId"]
+    calibration_fixtures = {
+        "calibrateModel": {
+            "normal": "calibrationAdminNormalParentId",
+            "missing_required": "calibrationAdminNormalParentId",
+            "invalid_input": "calibrationUnknownModelId",
+            "boundary": "calibrationUnavailableModelId",
+            "business_assertion": "calibrationAdminNormalParentId",
+            "concurrency_failure": "calibrationAdminConcurrentParentId",
+        },
+        "calibrateUserModel": {
+            "normal": "calibrationUserNormalParentId",
+            "missing_required": "calibrationUserNormalParentId",
+            "invalid_input": "calibrationUnknownModelId",
+            "boundary": "calibrationOutsiderParentId",
+            "business_assertion": "calibrationUserNormalParentId",
+            "concurrency_failure": "calibrationUserConcurrentParentId",
+        },
+    }
+    if operation_id in calibration_fixtures:
+        values["modelId"] = fixtures[
+            calibration_fixtures[operation_id][case["scenario"]]
+        ]
     if operation_id == "getCommit":
         values["commitId"] = fixtures["datasetCommitId"]
     if operation_id == "listDatasetVersions":
@@ -421,7 +443,10 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [pool.submit(_call, client, case, fixtures) for _ in range(2)]
             responses = [future.result() for future in futures]
-        response, elapsed_ms, request_path = responses[0]
+        response, elapsed_ms, request_path = next(
+            (item for item in responses if 200 <= item[0].status_code < 300),
+            responses[0],
+        )
         actual = _actual(response)
         observations = [_actual(item[0]) for item in responses]
         actual["parallelObservations"] = len(responses)
@@ -449,6 +474,15 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 ensure_ascii=False,
                 sort_keys=True,
             )
+            for item in observations
+        ]
+        actual["_parallelBodies"] = [item["_body"] for item in observations]
+        actual["parallelErrors"] = [
+            {
+                "status": item["status"],
+                "code": item["errorCode"],
+                "message": item["errorMessage"],
+            }
             for item in observations
         ]
         actual["faultInjected"] = False
@@ -494,6 +528,94 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 and not isinstance(value, bool)
                 and value >= 0
             )
+        elif kind == "field_equals":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            expected_value = _resolve_fixture(
+                assertion.get("value"), _case_fixtures(case, fixtures),
+            )
+            passed = value == expected_value
+        elif kind == "field_in":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            allowed = {
+                _resolve_fixture(item, _case_fixtures(case, fixtures))
+                for item in assertion.get("values") or []
+            }
+            passed = value in allowed
+        elif kind == "field_present":
+            body = actual.get("_body")
+            paths = assertion.get("paths") or []
+            passed = bool(paths) and all(
+                _value_at_path(body, path) not in (None, "") for path in paths
+            )
+        elif kind == "number_range":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            minimum = assertion.get("minimum")
+            maximum = assertion.get("maximum")
+            passed = (
+                isinstance(value, (int, float))
+                and not isinstance(value, bool)
+                and (minimum is None or value >= minimum)
+                and (maximum is None or value <= maximum)
+            )
+        elif kind == "persistent_identity":
+            bodies = actual.get("_parallelBodies") or []
+            errors = actual.get("parallelErrors") or []
+            paths = assertion.get("paths") or []
+            minimum = assertion.get("minimum", 2)
+            success_bodies = [
+                body for body, item in zip(bodies, errors)
+                if item.get("status") in (200, 201)
+            ]
+            signatures = [
+                tuple(_value_at_path(body, path) for path in paths)
+                for body in success_bodies
+            ]
+            passed = (
+                len(bodies) >= minimum
+                and bool(paths)
+                and bool(signatures)
+                and all(
+                    all(value not in (None, "") for value in signature)
+                    for signature in signatures
+                )
+                and len(set(signatures)) == 1
+            )
+        elif kind == "single_persisted_derived_model":
+            parent = _resolve_fixture(
+                assertion.get("parentModelId"), _case_fixtures(case, fixtures),
+            )
+            response = client.get("/api/v1/models", params={"view": "registered"})
+            passed = False
+            if response.status_code == 200:
+                models = response.json().get("models") or []
+                derived = [
+                    model for model in models
+                    if isinstance(model.get("calibration"), dict)
+                    and model["calibration"].get("parentModelId") == parent
+                ]
+                if len(derived) == 1:
+                    persisted = derived[0].get("modelId")
+                    bodies = actual.get("_parallelBodies") or []
+                    errors = actual.get("parallelErrors") or []
+                    success_ids = [
+                        _value_at_path(body, "model.modelId")
+                        for body, item in zip(bodies, errors)
+                        if item.get("status") in (200, 201)
+                    ]
+                    passed = bool(success_ids) and all(
+                        value == persisted for value in success_ids
+                    )
+        elif kind == "list_min_length":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            passed = (
+                isinstance(value, list)
+                and len(value) >= assertion.get("minimum", 0)
+            )
+        elif kind == "error_code":
+            expected_code = _resolve_fixture(
+                assertion.get("value"), _case_fixtures(case, fixtures),
+            )
+            passed = actual.get("errorCode") == expected_code
         elif kind == "content_type":
             passed = (
                 isinstance(actual.get("contentType"), str)
@@ -571,7 +693,10 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
         "requestPath": request_path,
         "durationMs": elapsed_ms,
         "actual": {
-            **{key: value for key, value in actual.items() if key not in {"_body", "bodySha256"}},
+            **{
+                key: value for key, value in actual.items()
+                if key not in {"_body", "bodySha256", "_parallelBodies"}
+            },
         },
         "assertionSummary": assertion_summary,
         "status": status,
@@ -643,6 +768,45 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         dataset_source = BACKEND / dataset_source
     store.import_dataset(None, manifest_path, storage)
     storage.set_dataset_share(openstack_version, True, "integration-maintainer")
+
+    # 概率校准案例按场景隔离父模型：成功创建、幂等重试与并发创建各自使用
+    # 未校准过的父模型，避免前一个场景的派生结果掩盖后一个场景的实际行为。
+    from jit_baseline.artifacts import build_run
+    calibration_models = {}
+    for key, method, owner in (
+        ("calibration-admin-normal", "decision-tree-v1", "integration-reader"),
+        ("calibration-admin-concurrent", "logistic-regression-l2-v1", None),
+        ("calibration-user-normal", "gaussian-naive-bayes-v1", "integration-reader"),
+        ("calibration-user-concurrent", "gradient-boosting-v1", "integration-reader"),
+    ):
+        build_run(BACKEND / "data/openstack", artifact_root / key, algorithm=method)
+        calibration_models[key] = catalog.register_key(
+            key, owner_user_id=owner)["model"]
+    # 跨账户边界需要另一账户的私有模型；产物先构建，账户创建后再登记。
+    build_run(
+        BACKEND / "data/openstack", artifact_root / "calibration-outsider-parent",
+        algorithm="logistic-regression-l2-v1", params={"C": 2.0},
+    )
+
+    # 质量报告案例需要可区分归属的同一 schema 版本：本人、显式共享与跨账户。
+    quality_versions = {
+        "userQualityOwnVersion": "kamei14-git-v1-cc-switch-2026-10-28_2026-10-28",
+        "userQualitySharedVersion": "kamei14-git-v1-cc-switch-2026-08-01_2026-10-30",
+        "userQualityForeignVersion": "kamei14-git-v1-cc-switch-2026-10-29_2026-10-29",
+    }
+    for key, version in quality_versions.items():
+        if version not in registered:
+            raise RuntimeError(f"quality fixture dataset is missing: {key}={version}")
+    shared_manifest = registered[quality_versions["userQualitySharedVersion"]]
+    shared_manifest_path = Path(shared_manifest["manifestPath"])
+    if not shared_manifest_path.is_absolute():
+        shared_manifest_path = BACKEND / shared_manifest_path
+    store.import_dataset(None, shared_manifest_path, storage)
+    storage.set_dataset_share(
+        quality_versions["userQualitySharedVersion"],
+        True,
+        "integration-maintainer",
+    )
     training_version, training = next(
         (version, manifest)
         for version, manifest in registered.items()
@@ -788,6 +952,12 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         "viewSyncId": sync_ids[-1],
         "commitId": commit_ids[2],
         "modelId": model["modelId"],
+        "calibrationAdminNormalParentId": calibration_models["calibration-admin-normal"]["modelId"],
+        "calibrationAdminConcurrentParentId": calibration_models["calibration-admin-concurrent"]["modelId"],
+        "calibrationUserNormalParentId": calibration_models["calibration-user-normal"]["modelId"],
+        "calibrationUserConcurrentParentId": calibration_models["calibration-user-concurrent"]["modelId"],
+        "calibrationParentOwner": "integration-reader",
+        "calibrationUnknownModelId": "11111111-1111-4111-8111-111111111111",
         "runId": model["runId"],
         "artifactRunId": model.get("artifactRunId", model["runId"]),
         "runIds": [model["runId"]],
@@ -803,6 +973,10 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         "candidateManifestSha256": candidate["manifestSha256"],
         "modelFeatures": model_features,
         "viewId": trend["viewId"],
+        **quality_versions,
+        "userQualityMissingVersion": "11111111-1111-4111-8111-111111111111",
+        "adminQualityVersion": quality_versions["userQualityOwnVersion"],
+        "adminQualityCompareVersion": quality_versions["userQualitySharedVersion"],
         **active_sync_ids,
         "taskId": "",
         "experimentId": "",
@@ -891,6 +1065,29 @@ def _seed_authenticated_fixtures(client, app, fixtures: dict) -> None:
     evidence = client.get("/api/admin/evaluation-evidence")
     if evidence.status_code == 200 and evidence.json().get("evidence"):
         fixtures["evidenceId"] = evidence.json()["evidence"][0]["evidenceId"]
+
+    # 跨账户质量报告必须面对真实存在的其他账户；归属行同时受外键约束。
+    outsider = {
+        "username": "integration-outsider",
+        "password": fixtures["userPassword"],
+    }
+    registered = client.post("/api/user/register", json=outsider)
+    if registered.status_code not in (200, 201):
+        raise RuntimeError(
+            f"outsider fixture registration failed: "
+            f"{registered.status_code} {registered.text}"
+        )
+    storage = app.state.storage
+    storage.add_dataset_owner(
+        fixtures["userQualityOwnVersion"], fixtures["userUsername"],
+    )
+    storage.add_dataset_owner(
+        fixtures["userQualityForeignVersion"], outsider["username"],
+    )
+    # 另一账户的私有校准父模型：用户跨账户请求必须被服务端拒绝。
+    outsider_model = app.state.catalog.register_key(
+        "calibration-outsider-parent", owner_user_id=outsider["username"])["model"]
+    fixtures["calibrationOutsiderParentId"] = outsider_model["modelId"]
 
 
 def _write_report_fixtures(root: Path) -> tuple[Path, Path]:
@@ -1010,8 +1207,8 @@ class _FakeGitHub:
 
 
 def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
-    from jit_baseline.data import parse_source, sha256
     from jit_baseline import datasets as dataset_module
+    from jit_baseline.data import parse_source, sha256
     from jit_baseline.ml.artifacts import Snapshot
     from jit_baseline.ml.model import predict_risks
     from jit_baseline.ml.training import validation_threshold_preview
@@ -1470,6 +1667,8 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
             ),
         )
     fixtures["researchModelId"] = research_model_id
+    # PR 研究试用包没有冻结的验证/测试分区，是管理员校准的不可校准边界。
+    fixtures["calibrationUnavailableModelId"] = research_model_id
     fixtures["researchReport"] = {
         "kind": "research-model-evaluation-report",
         "reportVersion": 1,
@@ -1565,6 +1764,7 @@ def _run_cases(
 ) -> dict:
     logging.getLogger("jit.catalog").setLevel(logging.WARNING)
     from fastapi.testclient import TestClient
+
     from jit_baseline.api import create_app
 
     git_head = _git_head()

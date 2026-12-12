@@ -1,9 +1,9 @@
 """Integration-test case catalog and evidence validation."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
-import copy
 import re
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
@@ -32,6 +32,28 @@ ADMIN_AUTH_OPERATION_IDS = {
 AUTH_ONLY_MISSING_OPERATION_IDS = {
     "configureProjectPRTracking",
     "configureRepositoryUpdates",
+    # 质量报告读取先检查相应会话，再检查数据版本。
+    "getAdminDatasetQualityReport",
+    "getUserDatasetQualityReport",
+    # 校准接口没有请求体，缺失场景只表达未登录。
+    "calibrateModel",
+    "calibrateUserModel",
+}
+QUALITY_REPORT_OPERATION_IDS = {
+    "getAdminDatasetQualityReport",
+    "getUserDatasetQualityReport",
+}
+CALIBRATION_OPERATION_IDS = {
+    "calibrateModel",
+    "calibrateUserModel",
+}
+CALIBRATION_ERROR_CODES = {
+    ("calibrateModel", 401): "AUTH_REQUIRED",
+    ("calibrateModel", 404): "NOT_FOUND",
+    ("calibrateModel", 422): "CALIBRATION_UNAVAILABLE",
+    ("calibrateUserModel", 401): "AUTH_REQUIRED",
+    ("calibrateUserModel", 403): "MODEL_FORBIDDEN",
+    ("calibrateUserModel", 404): "NOT_FOUND",
 }
 FORBIDDEN_ASSERTION_KINDS = {
     "response-not-empty",
@@ -275,7 +297,67 @@ def _first_required(properties: dict, required: list[str]) -> str | None:
     return required[0] if required else (next(iter(properties), None))
 
 
+def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
+    """质量报告六场景需要真实的账户、共享与版本夹具，逐个场景显式给出请求。"""
+    operation_id = entry["operationId"]
+    if operation_id == "getUserDatasetQualityReport":
+        versions = {
+            "normal": "{{fixture:userQualityOwnVersion}}",
+            "missing_required": "{{fixture:userQualityOwnVersion}}",
+            "invalid_input": "{{fixture:userQualityMissingVersion}}",
+            "boundary": "{{fixture:userQualitySharedVersion}}",
+            "business_assertion": "{{fixture:userQualityForeignVersion}}",
+            "concurrency_failure": "{{fixture:userQualityOwnVersion}}",
+        }
+        query = (
+            {"compareTo": "{{fixture:userQualityOwnVersion}}"}
+            if scenario == "boundary" else {}
+        )
+        return {"pathParams": {"version": versions[scenario]}, "query": query, "json": None}
+    if operation_id == "getAdminDatasetQualityReport":
+        version = (
+            [] if scenario == "invalid_input"
+            else "{{fixture:adminQualityVersion}}"
+        )
+        if scenario == "boundary":
+            query = {"compareTo": "{{fixture:adminQualityVersion}}"}
+        elif scenario == "business_assertion":
+            query = {"compareTo": "{{fixture:adminQualityCompareVersion}}"}
+        else:
+            query = {}
+        return {
+            "pathParams": {"dataset_version": version},
+            "query": query,
+            "json": None,
+        }
+    if operation_id == "calibrateModel":
+        parents = {
+            "normal": "{{fixture:calibrationAdminNormalParentId}}",
+            "missing_required": "{{fixture:calibrationAdminNormalParentId}}",
+            "invalid_input": "{{fixture:calibrationUnknownModelId}}",
+            "boundary": "{{fixture:calibrationUnavailableModelId}}",
+            "business_assertion": "{{fixture:calibrationAdminNormalParentId}}",
+            "concurrency_failure": "{{fixture:calibrationAdminConcurrentParentId}}",
+        }
+        return {"pathParams": {"modelId": parents[scenario]}, "query": {}, "json": None}
+    if operation_id == "calibrateUserModel":
+        parents = {
+            "normal": "{{fixture:calibrationUserNormalParentId}}",
+            "missing_required": "{{fixture:calibrationUserNormalParentId}}",
+            "invalid_input": "{{fixture:calibrationUnknownModelId}}",
+            # 另一账户的私有父模型，当前账户不能校准。
+            "boundary": "{{fixture:calibrationOutsiderParentId}}",
+            "business_assertion": "{{fixture:calibrationUserNormalParentId}}",
+            "concurrency_failure": "{{fixture:calibrationUserConcurrentParentId}}",
+        }
+        return {"pathParams": {"modelId": parents[scenario]}, "query": {}, "json": None}
+    return None
+
+
 def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
+    exact = _scenario_request_override(entry, scenario)
+    if exact is not None:
+        return exact
     override = _operation_request_override(entry, "normal")
     request = override if override is not None else _request_template(document, entry)
     if scenario in {"normal", "business_assertion", "concurrency_failure"}:
@@ -660,14 +742,132 @@ def _risk_domain(path: str) -> str:
     return "repository-read"
 
 
+def _quality_report_assertions(
+    entry: dict,
+    status: int,
+    request: dict | None,
+) -> list[dict]:
+    """质量报告是只读聚合结果：断言报告身份、维度与检查项，以及来源对比。"""
+    if 200 <= status < 300:
+        assertions = [
+            {"kind": "field_equals", "path": "reportId", "value": "dataset-quality-v1"},
+            {"kind": "field_equals", "path": "schemaName", "value": "kamei14-git-v1"},
+            {"kind": "list_min_length", "path": "dimensions", "minimum": 3},
+            {"kind": "list_min_length", "path": "checks", "minimum": 6},
+        ]
+        path_params = (request or {}).get("pathParams") or {}
+        version = next(iter(path_params.values()), None)
+        if isinstance(version, str) and version:
+            assertions.append({
+                "kind": "field_equals", "path": "datasetVersion", "value": version,
+            })
+        compare_to = ((request or {}).get("query") or {}).get("compareTo")
+        if compare_to is not None:
+            assertions.extend([
+                {"kind": "field_equals", "path": "comparison.available", "value": True},
+                {"kind": "field_equals", "path": "comparison.sourceVersion", "value": compare_to},
+            ])
+        return assertions
+    error_codes = {
+        ("getUserDatasetQualityReport", 401): "AUTH_REQUIRED",
+        ("getUserDatasetQualityReport", 403): "DATASET_FORBIDDEN",
+        ("getUserDatasetQualityReport", 404): "NOT_FOUND",
+        ("getAdminDatasetQualityReport", 401): "AUTH_REQUIRED",
+        ("getAdminDatasetQualityReport", 404): "NOT_FOUND",
+        ("getAdminDatasetQualityReport", 422): "INPUT_INVALID",
+    }
+    code = error_codes.get((entry["operationId"], status))
+    return [{"kind": "error_code", "value": code}] if code else []
+
+
+def _calibration_assertions(
+    document: dict,
+    entry: dict,
+    scenario: str,
+    status: int,
+    statuses: list[int],
+    request: dict | None,
+) -> list[dict]:
+    """校准写操作断言派生身份、报告与权限/资格错误，而不是只看状态码。"""
+    assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
+    if 400 <= status < 500:
+        assertions.append(
+            {"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
+        code = CALIBRATION_ERROR_CODES.get((entry["operationId"], status))
+        if code:
+            assertions.append({"kind": "error_code", "value": code})
+        return assertions
+    parent = ((request or {}).get("pathParams") or {}).get("modelId")
+    fields = _response_fields(document, entry["operation"], status)
+    if not fields:
+        fields = ["calibration", "created", "model"]
+    assertions.extend([
+        {"kind": "schema_fields", "fields": fields},
+        {"kind": "field_equals", "path": "model.calibration.parentModelId",
+         "value": parent},
+        {"kind": "field_equals", "path": "calibration.parentModelId", "value": parent},
+        {"kind": "field_equals", "path": "calibration.format",
+         "value": "probability-calibration-v1"},
+        {"kind": "field_in", "path": "calibration.method",
+         "values": ["platt", "isotonic"]},
+        {"kind": "list_min_length", "path": "calibration.candidates", "minimum": 2},
+        {"kind": "number_range", "path": "calibration.validation.records",
+         "minimum": 100},
+        {"kind": "number_range", "path": "calibration.test.records", "minimum": 100},
+        {"kind": "number_range", "path": "calibration.validation.brier",
+         "minimum": 0, "maximum": 1},
+        {"kind": "number_range", "path": "calibration.test.before.brier",
+         "minimum": 0, "maximum": 1},
+        {"kind": "number_range", "path": "calibration.test.after.brier",
+         "minimum": 0, "maximum": 1},
+        {"kind": "field_equals", "path": "calibration.test.before.status",
+         "value": "computed"},
+        {"kind": "field_equals", "path": "calibration.test.after.status",
+         "value": "computed"},
+        {"kind": "field_present", "paths": [
+            "model.modelId", "model.runId", "calibration.calibratorSha256",
+            "calibration.test.before.logLoss", "calibration.test.after.logLoss",
+        ]},
+        {"kind": "field_equals", "path": "model.state", "value": "ready"},
+        {"kind": "field_equals", "path": "model.isDefault", "value": False},
+    ])
+    if scenario in {"normal", "business_assertion"}:
+        # 私有父模型的派生模型沿用同一所有者，管理员发起时也不改归属。
+        assertions.append({
+            "kind": "field_equals", "path": "model.ownerUserId",
+            "value": "{{fixture:calibrationParentOwner}}",
+        })
+    if scenario == "normal":
+        assertions.insert(0, {"kind": "field_equals", "path": "created", "value": True})
+    elif scenario == "business_assertion":
+        # normal 已登记同一父模型的派生身份；重试必须返回既有模型而不是再拟合。
+        assertions.insert(0, {"kind": "field_equals", "path": "created", "value": False})
+    elif scenario == "concurrency_failure":
+        # 两个真实并发请求都必须成功，且共享同一持久派生身份。
+        assertions.extend([
+            {"kind": "parallel_requests", "minimum": 2},
+            {"kind": "persistent_identity", "minimum": 2, "paths": [
+                "model.modelId", "model.calibration.parentModelId",
+                "model.calibration.calibratorSha256", "calibration.parentModelId",
+                "calibration.calibratorSha256",
+            ]},
+            {"kind": "single_persisted_derived_model", "parentModelId": parent},
+        ])
+    return assertions
+
+
 def _assertions_for(
     document: dict,
     entry: dict,
     scenario: str,
     status: int,
     statuses: list[int],
+    request: dict | None = None,
 ) -> list[dict]:
     operation = entry["operation"]
+    if entry["operationId"] in CALIBRATION_OPERATION_IDS:
+        return _calibration_assertions(
+            document, entry, scenario, status, statuses, request)
     assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
     if 400 <= status < 500:
         assertions.append({"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
@@ -678,6 +878,7 @@ def _assertions_for(
         if (
             scenario in {"business_assertion", "concurrency_failure"}
             and "{" in entry["path"]
+            and 200 <= status < 300
             and entry["operationId"] not in {
                 "countRepositoryPullRequests",
                 "exportUserPredictionBatch",
@@ -685,6 +886,8 @@ def _assertions_for(
             }
         ):
             assertions.append({"kind": "business_identity", "source": "request"})
+    if entry["operationId"] in QUALITY_REPORT_OPERATION_IDS:
+        assertions.extend(_quality_report_assertions(entry, status, request))
     if (
         entry["operationId"] == "exportUserPredictionBatch"
         and scenario in {"business_assertion", "concurrency_failure"}
@@ -809,6 +1012,54 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 and scenario == "concurrency_failure"
             ):
                 statuses = _response_statuses(operation, [200, 202])
+            if entry["operationId"] == "getUserDatasetQualityReport":
+                # 本人/显式共享版本可读；跨账户版本按权限拒绝；未知版本不存在。
+                quality_statuses = {
+                    "missing_required": [401],
+                    "invalid_input": [404],
+                    "boundary": [200],
+                    "business_assertion": [403],
+                }
+                if scenario in quality_statuses:
+                    statuses = _response_statuses(
+                        operation, quality_statuses[scenario],
+                    )
+            if entry["operationId"] == "getAdminDatasetQualityReport":
+                # 管理认证、未知版本、compareTo 自比对与同规范来源对比。
+                quality_statuses = {
+                    "missing_required": [401],
+                    "invalid_input": [404],
+                    "boundary": [422],
+                    "business_assertion": [200],
+                }
+                if scenario in quality_statuses:
+                    statuses = _response_statuses(
+                        operation, quality_statuses[scenario],
+                    )
+            if entry["operationId"] in CALIBRATION_OPERATION_IDS:
+                # 每个场景使用独立父模型：成功创建、幂等重试与并发创建互不借用状态。
+                calibration_statuses = {
+                    "calibrateModel": {
+                        "normal": [201],
+                        "missing_required": [401],
+                        "invalid_input": [404],
+                        "boundary": [422],
+                        "business_assertion": [200],
+                        "concurrency_failure": [200, 201],
+                    },
+                    "calibrateUserModel": {
+                        "normal": [201],
+                        "missing_required": [401],
+                        "invalid_input": [404],
+                        "boundary": [403],
+                        "business_assertion": [200],
+                        "concurrency_failure": [200, 201],
+                    },
+                }
+                statuses = _response_statuses(
+                    operation,
+                    calibration_statuses[entry["operationId"]][scenario],
+                )
             status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"
             cases.append({
@@ -823,7 +1074,9 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 "normalHasInput": normal_has_input,
                 "request": request,
                 "expected": {"status": status, "statuses": statuses},
-                "assertions": _assertions_for(document, entry, scenario, status, statuses),
+                "assertions": _assertions_for(
+                    document, entry, scenario, status, statuses, request,
+                ),
                 "parallelCalls": 2 if scenario == "concurrency_failure" else 1,
                 "faultInjection": scenario == "concurrency_failure",
                 "implementationStatus": "ready",

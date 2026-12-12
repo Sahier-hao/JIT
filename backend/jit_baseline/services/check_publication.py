@@ -192,6 +192,8 @@ class CheckPublicationService:
             'coverageComplete': bool(facts.get('coverageComplete')),
             'filesComplete': bool(facts.get('filesComplete')),
             'distributionRule': facts.get('distributionRule'),
+            'calibrated': bool(facts.get('calibrated')),
+            'calibrationMethod': facts.get('calibrationMethod'),
         }
         now = utc_now()
         publication_id = str(uuid4())
@@ -306,6 +308,8 @@ class CheckPublicationService:
             f"评分覆盖：{payload.get('scoredCount')}/{payload.get('totalCommits')} 个提交；"
             f"高分提交 {payload.get('highScoreCount')} 个；覆盖 {coverage}",
             f"分布规则：{payload.get('distributionRule') or '未记录'}",
+            '模型分数已校准（校准后概率），仍不代表已确认缺陷，不决定合并。'
+            if payload.get('calibrated') else
             '模型分数未校准，不代表已确认缺陷，不决定合并。',
             f'平台：{link}',
         ])

@@ -174,7 +174,7 @@ function ModelSelect({ models, value, onChange, label = '模型' }: {
         <SelectValue placeholder={models ? '没有兼容的已启用模型' : '正在读取模型'} />
       </SelectTrigger>
       <SelectContent>{(models ?? []).map(item => <SelectItem key={item.modelId} value={item.modelId}>
-        {item.name}{item.isDefault ? ' · 默认' : ''}{item.mine ? ' · 我的' : item.shared ? ' · 共享' : ''}
+        {item.name}{item.calibration ? ' · 校准后概率' : ''}{item.isDefault ? ' · 默认' : ''}{item.mine ? ' · 我的' : item.shared ? ' · 共享' : ''}
       </SelectItem>)}</SelectContent>
     </Select>
   </label>
@@ -841,6 +841,10 @@ function PredictionDetail({ batchId, navigate, onLoginRequired }: {
   </div>
   if (detail === null) return <LoadingNotice label="正在读取预测结果"/>
 
+  const calibration = detail.model.calibration
+  const scoreLabel = calibration
+    ? ['校准后概率', calibration.methodLabel].filter(Boolean).join(' · ')
+    : '模型分数（未校准）'
   const metrics = thresholdMetrics(detail.thresholdPreview, tick)
   const total = detail.counts.records
   const evaluationRoute: Route | null = detail.evaluationEligible ? {
@@ -912,7 +916,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired }: {
           排序
           <NativeSelect aria-label="预测结果排序" size="sm" value={sort}
             onChange={event => { setSort(event.target.value as 'risk' | 'time'); setOffset(0) }}>
-            <option value="risk">提交级预测分数</option>
+            <option value="risk">{scoreLabel}</option>
             <option value="time">时间</option>
           </NativeSelect>
         </label>
@@ -921,7 +925,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired }: {
         : <Table>
           <TableHeader><TableRow>
             <TableHead>样本 / 提交</TableHead>
-            <TableHead>提交级预测分数</TableHead>
+            <TableHead>{scoreLabel}</TableHead>
             <TableHead>当前阈值分类</TableHead>
             <TableHead>真实标签</TableHead>
             <TableHead>时间 / 来源</TableHead>
@@ -968,7 +972,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired }: {
         <DialogHeader>
           <DialogTitle>特征归因</DialogTitle>
           <DialogDescription>
-            {activeExplanation ? `${activeExplanation.recordId} · 提交级预测分数 ${scoreText(activeExplanation.risk)}` : ''}
+            {activeExplanation ? `${activeExplanation.recordId} · ${scoreLabel} ${scoreText(activeExplanation.risk)}` : ''}
           </DialogDescription>
         </DialogHeader>
         {activeExplanation ? (

@@ -19,6 +19,7 @@ function model(overrides: Partial<ModelChoice>): ModelChoice {
     lifecycleState: 'released',
     lifecycleLabel: '已发布',
     research: false,
+    calibration: null,
     usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
     modelInterface: { input: 'commit-features', languages: null, tasks: ['commit-score'], explanationKind: 'occlusion-mean-v1' },
     ...overrides,

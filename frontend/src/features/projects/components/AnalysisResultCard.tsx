@@ -75,6 +75,7 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
     [commits, activeView])
   const top = useMemo(() => [...rows].sort((a, b) => (b.risk ?? -1) - (a.risk ?? -1)).slice(0, 3), [rows])
   const complete = commits !== null && commits.length >= total
+  const calibrated = Boolean(scope?.model.calibration)
   const scored = distribution.high + distribution.medium + distribution.low
   const partition = activeView === 'holdout' ? scope?.split?.holdout : activeView === 'test' ? scope?.split?.test : null
   const fullyLoaded = partition?.count != null && rows.length === partition.count && rows.length > 0
@@ -90,7 +91,7 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
   return <section className="grid min-w-0 grid-cols-1 gap-4 rounded-md border border-border-soft bg-card p-card" aria-label="当前分析结果">
     <div className="grid min-w-0 grid-cols-1 gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold text-foreground">模型分数分布
+        <h3 className="flex flex-wrap items-center gap-2 text-base font-semibold text-foreground">{calibrated ? '校准后概率分布' : '模型分数分布'}
           {historical ? <span className="rounded-sm bg-soft px-1.5 py-0.5 text-[11px] font-normal text-foreground-3">历史固定结果</span> : null}
           <DocsHelpLink article="reading-results" section="commit-score" label="怎么看分数" className="h-auto px-0 text-xs font-normal"/>
         </h3>
@@ -100,7 +101,7 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
       {notice ? <p className="text-xs text-foreground-3">{notice}</p> : null}
       <p className="text-xs text-foreground-3">
         {complete && rows.length ? `每 ${SCORE_BIN.toFixed(2)} 一档` : '按分档统计'}
-        {` · 阈值 ${HIGH_THRESHOLD.toFixed(2)} / ${MID_THRESHOLD.toFixed(2)} · 分数是未校准的模型估计`}
+        {` · 阈值 ${HIGH_THRESHOLD.toFixed(2)} / ${MID_THRESHOLD.toFixed(2)} · ${calibrated ? '分数是校准后概率' : '分数是未校准的模型估计'}`}
       </p>
       {error && !commits ? <div className="flex flex-wrap items-center gap-2" role="alert">
         <span className="text-sm text-rose">提交读取失败，无法绘制分布</span>
@@ -119,7 +120,7 @@ export function AnalysisResultCard({ syncId, scope, distribution, activeView, hi
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="grid gap-0.5">
           <h3 className="text-base font-semibold text-foreground">优先回查的提交</h3>
-          <p className="text-xs text-foreground-3">按模型分数查看历史提交</p>
+          <p className="text-xs text-foreground-3">{calibrated ? '按校准后概率查看历史提交' : '按模型分数查看历史提交'}</p>
         </div>
         <Button onClick={onOpenAll} type="button">查看提交明细</Button>
       </div>
