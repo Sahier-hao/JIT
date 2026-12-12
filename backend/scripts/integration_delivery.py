@@ -6,6 +6,7 @@ import base64
 import hashlib
 import json
 import logging
+import math
 import os
 import shutil
 import subprocess
@@ -439,6 +440,16 @@ def _call(client, case: dict, fixtures: dict, *, suffix: str = ""):
 
 
 def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
+    side_effect_tables = sorted({
+        table
+        for assertion in case.get("assertions", [])
+        if assertion.get("kind") == "no_side_effect"
+        for table in (assertion.get("tables") or [])
+    })
+    before_counts = (
+        delivery.table_counts(fixtures.get("_storage"), side_effect_tables)
+        if side_effect_tables else None
+    )
     if case["scenario"] == "concurrency_failure":
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = [pool.submit(_call, client, case, fixtures) for _ in range(2)]
@@ -504,6 +515,11 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             passed = bool(observed) and all(status in statuses for status in observed)
         elif kind == "error_envelope":
             passed = bool(actual.get("errorCode") and actual.get("requestId"))
+            if passed and case["operationId"] == delivery.REVIEW_SUGGESTION_OPERATION_ID:
+                passed = bool(
+                    actual["errorMessage"]
+                    and actual["_body"]["error"].get("requestId") == actual["requestId"]
+                )
         elif kind == "schema_fields":
             required = set(assertion.get("fields") or [])
             passed = required <= set(actual.get("bodyKeys") or [])
@@ -662,6 +678,29 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 min_scored_files=resolved.get("minScoredFiles", 0),
             )
             passed = not problems
+        elif kind == "review_suggestion_contract":
+            resolved = _resolve_fixture(assertion, _case_fixtures(case, fixtures))
+            names = {
+                "repositoryId": "repository_id",
+                "viewSyncId": "view_sync_id",
+                "commitId": "commit_id",
+                "path": "path",
+                "explanationStatus": "explanation_status",
+                "explanationMethod": "explanation_method",
+                "explanationUnit": "explanation_unit",
+                "explanationReasonCode": "explanation_reason_code",
+                "suggestion": "suggestion",
+                "defectTypes": "defect_types",
+            }
+            problems = delivery.review_suggestion_problems(
+                actual.get("_body"),
+                **{
+                    names[key]: value
+                    for key, value in resolved.items()
+                    if key in names
+                },
+            )
+            passed = not problems
         elif kind == "no_side_effect":
             signatures = actual.get("parallelBodySha256") or []
             business_signatures = actual.get("parallelBusinessSignatures") or []
@@ -692,11 +731,23 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                     and any(status in {409, 422} for status in statuses)
                 )
             )
+            # 只读接口还必须保持受核对表的行数不变，避免仅凭响应相同推断无副作用。
+            if side_effect_tables:
+                after_counts = delivery.table_counts(
+                    fixtures.get("_storage"), side_effect_tables)
+                passed = delivery.same_review_reads(signatures, before_counts, after_counts)
         else:
             passed = False
         summary = {"kind": kind, "passed": passed}
         if kind == "line_ranking_contract" and not passed:
             summary["problems"] = problems[:10]
+        if kind == "review_suggestion_contract" and not passed:
+            summary["problems"] = problems[:10]
+        if kind == "no_side_effect" and side_effect_tables:
+            summary["storageCounts"] = {
+                "before": before_counts,
+                "after": after_counts,
+            }
         assertion_summary.append(summary)
     status = "passed" if all(item["passed"] for item in assertion_summary) else "failed"
     return {
@@ -932,7 +983,8 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         "start": "2013-11-10",
         "end": "2013-11-14",
     })
-    explanation = RepositoryExplanationService(app.state.sync, catalog).generate(
+    explanation_service = RepositoryExplanationService(app.state.sync, catalog)
+    explanation = explanation_service.generate(
         repository_id,
         commit_ids[2],
         sync_ids[-1],
@@ -940,6 +992,17 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
     )
     if explanation["explanationStatus"] != "supported":
         raise RuntimeError(f"explanation fixture failed: {explanation.get('reasonCode')}")
+    # 默认读取优先选择已保存的遮挡均值解释；显式方法读取再回到线性分解。
+    default_explanation = explanation_service.generate(
+        repository_id,
+        commit_ids[2],
+        sync_ids[-1],
+        None,
+    )
+    if default_explanation["explanationStatus"] != "supported":
+        raise RuntimeError(
+            f"default explanation fixture failed: "
+            f"{default_explanation.get('reasonCode')}")
 
     first = feature_records[0]
     model_features = {
@@ -948,6 +1011,131 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
             if name == "ent" else first["features"][name]
         )
         for name in names
+    }
+
+    # 提交级建议需要一个带 SZZ 缺陷类型的正例提交。仓库内数据集没有
+    # 标签证据文件，因此在一次性临时库中为该数据集版本补一条受控证据：
+    # 不改主数据集、不写正式存储，解释仍由真实服务生成并保存。
+    with storage.connection() as db:
+        positive = db.execute(
+            "SELECT commit_id FROM commit_record "
+            "WHERE dataset_version=? AND label=1 "
+            "ORDER BY author_time, commit_id LIMIT 1",
+            (openstack_version,),
+        ).fetchone()
+    if positive is None:
+        raise RuntimeError("review suggestion fixture has no positive commit")
+    review_commit_id = positive[0]
+    review_record = storage.commit(openstack_version, review_commit_id)
+    review_features = dict(review_record["features"])
+    if "ent" in review_features and "entropy" not in review_features:
+        review_features["entropy"] = review_features["ent"]
+    review_values = [
+        review_features.get("entropy", review_features.get("ent"))
+        if name == "ent" else review_features[name]
+        for name in names
+    ]
+    review_risk = predict_risks(
+        snapshot.model, [{"features": review_values}], snapshot.schema)[0]
+    review_repository, _ = app.state.sync.create_repository({
+        "repositoryUrl": "https://github.com/example/review-suggestion-fixture",
+    })
+    review_repository_id = review_repository["repositoryId"]
+    review_sync_id = str(uuid4())
+    review_path = "src/main/java/demo/ReviewHandler.java"
+    review_clean_path = "src/main/java/demo/CleanHandler.java"
+    now = delivery._now()
+    app.state.sync.sync.create({
+        "id": review_sync_id,
+        "repository_url": review_repository["url"],
+        "repository_id": review_repository_id,
+        "branch": "main",
+        "commit_limit": 1,
+        "requested_strategy": "generic-model",
+        "status": "scoring",
+        "stage": "scoring",
+        "model_id": model["modelId"],
+        "model_strategy": "generic-model",
+        "requested_model_id": model["modelId"],
+        "resolved_model_id": model["modelId"],
+        "created_at": now,
+        "updated_at": now,
+    })
+    app.state.sync.sync.complete(
+        review_sync_id,
+        review_repository_id,
+        [{
+            "id": review_commit_id,
+            "epoch": int(datetime.fromisoformat(
+                review_record["authorTime"].replace("Z", "+00:00")
+            ).timestamp()),
+            "risk": review_risk,
+            "addedLines": int(review_record["features"]["la"]),
+            "deletedLines": int(review_record["features"]["ld"]),
+            "files": 2,
+            "features": review_features,
+            "label": 1,
+            "labelNote": "integration-fixture",
+            "subject": "review suggestion fixture",
+            "authorName": "integration-author",
+            "filePaths": [review_path, review_clean_path],
+        }],
+        head_commit=review_commit_id,
+        dataset_version=openstack_version,
+        run_id=model["runId"],
+        model_id=model["modelId"],
+        analysis_branch="main",
+        feature_schema_version=snapshot.schema.name,
+    )
+    review_evidence = [
+        ("e" * 40, review_path, ["performance"], "performance", "medium"),
+        ("f" * 40, review_path, ["performance", "network"], "performance", "high"),
+        ("d" * 40, review_clean_path, ["security"], "security", "low"),
+    ]
+    with storage.connection(write=True) as db:
+        db.executemany(
+            "INSERT INTO commit_label_evidence("
+            "dataset_version,commit_id,fix_commit_id,path,fix_time,rule_version,"
+            "line_ranges_json,parent_ranges_json,defect_types_json,"
+            "defect_type_primary,defect_type_confidence) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            [(
+                openstack_version, review_commit_id, fix, path,
+                "2026-01-01T00:00:00Z", "review-suggestion-fixture",
+                None, None, json.dumps(types, ensure_ascii=False),
+                primary, confidence,
+            ) for fix, path, types, primary, confidence in review_evidence],
+        )
+    review_explanation = explanation_service.generate(
+        review_repository_id, review_commit_id, review_sync_id,
+        "linear-logodds-v1",
+    )
+    if review_explanation["explanationStatus"] != "supported":
+        raise RuntimeError(
+            f"review suggestion explanation fixture failed: "
+            f"{review_explanation.get('reasonCode')}")
+    review_expected = _review_template_expectation(review_explanation)
+    review_defect_types = {
+        "status": "available",
+        "scope": "file",
+        "path": review_path,
+        "types": [{
+            "type": "performance",
+            "label": "性能",
+            "count": 2,
+            "confidence": "high",
+            "confidenceLabel": "高",
+            "fixCommits": ["e" * 40, "f" * 40],
+        }],
+        "evidenceCount": 2,
+    }
+    core_expected = _review_template_expectation(default_explanation)
+    core_defect_types = {
+        "status": "no-evidence",
+        "scope": "commit",
+        "path": None,
+        "types": [],
+        "evidenceCount": 0,
     }
     candidates = catalog.candidates()
     if not candidates:
@@ -968,6 +1156,18 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
         "baseSyncId": sync_ids[0],
         "viewSyncId": sync_ids[-1],
         "commitId": commit_ids[2],
+        "reviewCoreMethod": default_explanation["explanationMethod"],
+        "reviewCoreUnit": default_explanation["explanationUnit"],
+        "reviewCoreSuggestion": core_expected,
+        "reviewCoreDefectTypes": core_defect_types,
+        "reviewBoundaryCommitId": commit_ids[3],
+        "reviewSuggestionRepositoryId": review_repository_id,
+        "reviewSuggestionCommitId": review_commit_id,
+        "reviewSuggestionSyncId": review_sync_id,
+        "reviewSuggestionMethod": "linear-logodds-v1",
+        "reviewSuggestionPath": review_path,
+        "reviewSuggestionExpected": review_expected,
+        "reviewSuggestionDefectTypes": review_defect_types,
         "modelId": model["modelId"],
         "calibrationAdminNormalParentId": calibration_models["calibration-admin-normal"]["modelId"],
         "calibrationAdminConcurrentParentId": calibration_models["calibration-admin-concurrent"]["modelId"],
@@ -1333,6 +1533,72 @@ def _line_ranking_model_identity() -> dict:
         "sha256": identity["artifactSha256"],
         "releaseState": "trial",
         "inputSchema": identity.get("version") or "line-preview-model-v1",
+    }
+
+
+_REVIEW_KAMEI_FEATURES = {
+    "ns", "nd", "nf", "entropy", "la", "ld", "lt", "fix", "ndev",
+    "age", "nuc", "exp", "rexp", "sexp",
+}
+_REVIEW_FEATURE_ALIASES = {"ent": "entropy"}
+
+
+def _review_number(value):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+    ):
+        return None
+    return int(value) if float(value).is_integer() else float(value)
+
+
+def _review_template_expectation(explanation: dict) -> dict:
+    """按冻结规则从已保存解释读取贡献最大的 Kamei 字段，作为断言期望。
+
+    这里只读取保存产物并重算“绝对值最大、同值取较早条目”，不调用
+    建议服务的模板选择逻辑，避免用同一实现证明自身。
+    """
+    candidates = []
+    for index, item in enumerate(explanation.get("explanation") or []):
+        if not isinstance(item, dict):
+            continue
+        feature = _REVIEW_FEATURE_ALIASES.get(
+            item.get("feature"), item.get("feature"))
+        if feature not in _REVIEW_KAMEI_FEATURES:
+            continue
+        delta = item.get("delta")
+        if (
+            isinstance(delta, bool)
+            or not isinstance(delta, (int, float))
+            or not math.isfinite(delta)
+            or delta == 0
+        ):
+            continue
+        candidates.append((abs(float(delta)), index, feature, item))
+    if not candidates:
+        raise RuntimeError("review suggestion fixture has no Kamei contribution")
+    _, _, feature, item = max(candidates, key=lambda entry: (entry[0], -entry[1]))
+    delta = float(item["delta"])
+    direction = item.get("direction")
+    value = _review_number(item.get("value"))
+    baseline = _review_number(item.get("baseline"))
+    if (
+        value is None
+        or baseline is None
+        or direction != ("increases" if delta > 0 else "decreases")
+    ):
+        raise RuntimeError("review suggestion fixture contribution is incomplete")
+    return {
+        "source": "template",
+        "templateVersion": delivery.REVIEW_SUGGESTION_TEMPLATE_VERSION,
+        "suggestionId": f"commit-template-{feature}-v1",
+        "feature": feature,
+        "value": value,
+        "baseline": baseline,
+        "delta": delta,
+        "direction": direction,
+        "explanationMethod": explanation.get("explanationMethod"),
     }
 
 
@@ -2147,6 +2413,7 @@ def _run_cases(
             dataset_build_service=dataset_build_service,
         )
         fixtures = _seed_core_fixtures(app, storage, dataset_root, artifact_root)
+        fixtures["_storage"] = storage
         with TestClient(app) as client:
             credentials = {
                 "username": fixtures["username"],

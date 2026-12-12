@@ -1,6 +1,6 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T17:34:37.979216+00:00",
+  "generatedAt": "2026-12-12T19:24:43.728313+00:00",
   "source": "docs/api/openapi.yaml",
   "sourceSha256": "eb90589676c9267a03905f2396594590bd749bc312b76511f53c96aebab75990",
   "scenarios": [
@@ -21820,19 +21820,17 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "commitId",
-            "defectTypes",
-            "explanation",
-            "limitations",
-            "path",
-            "repositoryId",
-            "suggestionSources",
-            "suggestions",
-            "templateVersion",
-            "viewSyncId"
-          ]
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:repositoryId}}",
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "commitId": "{{fixture:commitId}}",
+          "path": null,
+          "explanationStatus": "supported",
+          "explanationMethod": "{{fixture:reviewCoreMethod}}",
+          "explanationUnit": "{{fixture:reviewCoreUnit}}",
+          "explanationReasonCode": null,
+          "suggestion": "{{fixture:reviewCoreSuggestion}}",
+          "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
         }
       ],
       "parallelCalls": 1,
@@ -21861,20 +21859,16 @@
         "json": null
       },
       "expected": {
-        "status": 404,
+        "status": 422,
         "statuses": [
-          404,
-          409,
           422
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 404,
+          "expected": 422,
           "statuses": [
-            404,
-            409,
             422
           ]
         },
@@ -21882,6 +21876,10 @@
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
         }
       ],
       "parallelCalls": 1,
@@ -21903,29 +21901,26 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "repositoryId": [],
+          "repositoryId": "{{fixture:repositoryId}}",
           "commitId": "{{fixture:commitId}}"
         },
         "query": {
-          "viewSyncId": "{{fixture:viewSyncId}}"
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "method": "not-a-registered-method"
         },
         "json": null
       },
       "expected": {
-        "status": 404,
+        "status": 422,
         "statuses": [
-          404,
-          409,
           422
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 404,
+          "expected": 422,
           "statuses": [
-            404,
-            409,
             422
           ]
         },
@@ -21933,6 +21928,10 @@
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "EXPLANATION_METHOD_UNKNOWN"
         }
       ],
       "parallelCalls": 1,
@@ -21955,7 +21954,7 @@
       "request": {
         "pathParams": {
           "repositoryId": "{{fixture:repositoryId}}",
-          "commitId": "{{fixture:commitId}}"
+          "commitId": "{{fixture:reviewBoundaryCommitId}}"
         },
         "query": {
           "viewSyncId": "{{fixture:viewSyncId}}"
@@ -21977,19 +21976,17 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "commitId",
-            "defectTypes",
-            "explanation",
-            "limitations",
-            "path",
-            "repositoryId",
-            "suggestionSources",
-            "suggestions",
-            "templateVersion",
-            "viewSyncId"
-          ]
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:repositoryId}}",
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "commitId": "{{fixture:reviewBoundaryCommitId}}",
+          "path": null,
+          "explanationStatus": "not-generated",
+          "explanationMethod": null,
+          "explanationUnit": null,
+          "explanationReasonCode": "EXPLANATION_NOT_GENERATED",
+          "suggestion": null,
+          "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
         }
       ],
       "parallelCalls": 1,
@@ -22011,11 +22008,13 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "repositoryId": "{{fixture:repositoryId}}",
-          "commitId": "{{fixture:commitId}}"
+          "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+          "commitId": "{{fixture:reviewSuggestionCommitId}}"
         },
         "query": {
-          "viewSyncId": "{{fixture:viewSyncId}}"
+          "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+          "method": "{{fixture:reviewSuggestionMethod}}",
+          "path": "{{fixture:reviewSuggestionPath}}"
         },
         "json": null
       },
@@ -22034,23 +22033,17 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "commitId",
-            "defectTypes",
-            "explanation",
-            "limitations",
-            "path",
-            "repositoryId",
-            "suggestionSources",
-            "suggestions",
-            "templateVersion",
-            "viewSyncId"
-          ]
-        },
-        {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+          "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+          "commitId": "{{fixture:reviewSuggestionCommitId}}",
+          "path": "{{fixture:reviewSuggestionPath}}",
+          "explanationStatus": "supported",
+          "explanationMethod": "{{fixture:reviewSuggestionMethod}}",
+          "explanationUnit": "logit",
+          "explanationReasonCode": null,
+          "suggestion": "{{fixture:reviewSuggestionExpected}}",
+          "defectTypes": "{{fixture:reviewSuggestionDefectTypes}}"
         }
       ],
       "parallelCalls": 1,
@@ -22095,23 +22088,17 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "commitId",
-            "defectTypes",
-            "explanation",
-            "limitations",
-            "path",
-            "repositoryId",
-            "suggestionSources",
-            "suggestions",
-            "templateVersion",
-            "viewSyncId"
-          ]
-        },
-        {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:repositoryId}}",
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "commitId": "{{fixture:commitId}}",
+          "path": null,
+          "explanationStatus": "supported",
+          "explanationMethod": "{{fixture:reviewCoreMethod}}",
+          "explanationUnit": "{{fixture:reviewCoreUnit}}",
+          "explanationReasonCode": null,
+          "suggestion": "{{fixture:reviewCoreSuggestion}}",
+          "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
         },
         {
           "kind": "parallel_requests",
@@ -22119,7 +22106,12 @@
         },
         {
           "kind": "no_side_effect",
-          "forReadOnly": true
+          "forReadOnly": true,
+          "tables": [
+            "repository_commit",
+            "repository_explanation",
+            "repository_sync"
+          ]
         }
       ],
       "parallelCalls": 2,
