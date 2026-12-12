@@ -213,7 +213,7 @@ def install_errors(app):
                     code in {'INTEGRITY_ERROR', 'ARTIFACT_INVALID', 'ARTIFACT_UNAVAILABLE'}
                     and '/' not in detail and '\\' not in detail
                 )
-            if detail and (code == 'FEATURES_INVALID' or explain_calibration):
+            if detail and (code in {'FEATURES_INVALID', 'LINE_RANKING_UNAVAILABLE'} or explain_calibration):
                 message = detail
             error = {'code': code, 'message': message,
                      'requestId': request.state.request_id}

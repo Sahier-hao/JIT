@@ -57,7 +57,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   const [selection, setSelection] = useState<{ location: PRCodeLocation; request: number }>()
   const [rankingRunId, setRankingRunId] = useState<string>()
   const [highlightRanking, setHighlightRanking] = useState(true)
-  const [rankingFocus, setRankingFocus] = useState<number>()
+  const [rankingFocus, setRankingFocus] = useState<{ line: number; fromCommit: string | null }>()
   const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
   const activeRankingRunId = rankingRunId && modelRuns.some(item => item.sync.syncId === rankingRunId)
     ? rankingRunId : undefined
@@ -67,6 +67,8 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
     () => rankingLinesByFile(ranking.data, file.path),
     [ranking.data, file.path],
   )
+  const focusedRankingLine = rankingFocus && rankingFocus.fromCommit === selectedCommit
+    ? tierByLine.get(rankingFocus.line) : undefined
   const currentRankingFile = rankingFile(ranking.data, file.path)
   const target = selection?.request === locationRequest ? selection.location : location
   const result = checks.fileResult(file.path)
@@ -123,7 +125,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   }
   function focusRankingLine(line: number) {
     openInspector('line-evidence')
-    setRankingFocus(line)
+    setRankingFocus({ line, fromCommit: selectedCommit })
   }
   function selectRankingRun(runId: string) {
     setRankingRunId(runId)
@@ -174,17 +176,17 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         </ToggleGroup> : null}
       </div>
       {rankingRun ? <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border-soft bg-card px-3 py-1.5 text-[11px]">
-        <label className="inline-flex items-center gap-1.5 text-foreground-2">
+        {ranking.data ? <label className="inline-flex items-center gap-1.5 text-foreground-2">
           <Switch size="sm" checked={highlightRanking} onCheckedChange={next => setHighlightRanking(next === true)} aria-label="行级排序高亮"/>
           行级排序高亮
-        </label>
+        </label> : null}
         {ranking.data ? <span className="text-foreground-3">{ranking.data.model.name} · 研究排序</span> : null}
         {ranking.isPending ? <span role="status" className="text-foreground-3">正在读取行级排序</span> : null}
         {ranking.error ? <span role="alert" className="inline-flex items-center gap-1.5 text-rose-deep">
           {errorMessage(ranking.error)}
           <Button type="button" size="xs" variant="outline" onClick={() => void ranking.refetch()}>重试</Button>
         </span> : null}
-        {highlightRanking && ranking.data ? <ul aria-label="行级研究排序图例" className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {highlightRanking && ranking.data && ranking.data.population.scoredLines > 0 ? <ul aria-label="行级研究排序图例" className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {LINE_TIERS.map(tier => <li key={tier} className="inline-flex items-center gap-1 text-foreground-3">
             <span aria-hidden="true" className={cn('size-2 rounded-sm border',
               tier === 'top' && 'border-rose/40 bg-rose-soft',
@@ -249,9 +251,10 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         </TabsContent>
         {drafts ? <TabsContent value="drafts" className="flex min-h-0 flex-col">{drafts}</TabsContent> : null}
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
-          {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns} selectedCommit={selectedCommit}
+          {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns}
+            selectedCommit={focusedRankingLine?.commitId ?? selectedCommit}
             selectedRunId={rankingRun?.sync.syncId} onSelectRun={selectRankingRun}
-            tierByLine={tierByLine} focusLine={rankingFocus}
+            tierByLine={tierByLine} focusLine={focusedRankingLine?.line}
             onLocate={locateSavedEvidence} onAdd={onAdd}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
               Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
             </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}

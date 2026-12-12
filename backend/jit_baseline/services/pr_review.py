@@ -10,18 +10,17 @@ import subprocess
 import threading
 import time
 import uuid
+from email.utils import parsedate_to_datetime
 from functools import lru_cache
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
-from email.utils import parsedate_to_datetime
 
 from ..catalog_storage import utc_now
 from ..errors import BaselineError
 from ..research.line_evidence import build_line_evidence
-from ..research.pr_line_ranking import LineRankingError, build_line_ranking
+from ..research.pr_line_ranking import LineRankingError, LineRankingUnavailable, build_line_ranking
 from . import candidate
-
 
 NAME = re.compile(r'^[A-Za-z0-9_.-]{1,100}$')
 SHA = re.compile(r'^[a-f0-9]{40,64}$')
@@ -596,36 +595,42 @@ class PullRequestReview:
             raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条模型分析记录')
         return row['model_id']
 
-    def analysis_model_id(self, snapshot_id, sync_id):
-        """返回固定分析的模型身份，用于读取前的可见性校验。"""
-        with self.storage.connection() as db:
-            row = db.execute('SELECT COALESCE(s.model_id,s.resolved_model_id,s.requested_model_id) AS model_id '
-                             'FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id '
-                             'WHERE a.snapshot_id=? AND a.sync_id=?',
-                             (snapshot_id, sync_id)).fetchone()
-        if row is None:
-            raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条分析记录')
-        return row['model_id']
-
-    def line_ranking(self, snapshot_id, sync_id):
+    def line_ranking(self, snapshot_id, sync_id, *, authorize=None):
         """从已保存的行级模型证据生成 PR 范围三档，不加载模型、不读工作树。"""
         source = self.get(snapshot_id)
         with self.storage.connection() as db:
-            row = db.execute('SELECT s.status, e.payload_json FROM pr_analysis a '
+            row = db.execute('SELECT s.status, s.model_id, s.resolved_model_id, s.requested_model_id, s.source_kind, '
+                             's.source_snapshot_id, s.head_commit, s.feature_source_json, '
+                             'e.payload_json, m.payload_json AS model_payload_json FROM pr_analysis a '
                              'JOIN repository_sync s ON s.id=a.sync_id '
                              'LEFT JOIN pr_model_evidence e ON e.sync_id=a.sync_id '
+                             'LEFT JOIN model_version m ON m.id=s.model_id '
                              'WHERE a.snapshot_id=? AND a.sync_id=?',
                              (snapshot_id, sync_id)).fetchone()
         if row is None:
             raise BaselineError('NOT_FOUND', '当前 PR 版本没有这条分析记录')
+        if authorize is not None:
+            authorize(row['model_id'] or row['resolved_model_id'] or row['requested_model_id'])
         if row['status'] != 'completed':
             raise BaselineError('LINE_RANKING_UNAVAILABLE', '这次分析尚未成功完成，不能生成行级排序')
         if not row['payload_json']:
             raise BaselineError('LINE_RANKING_UNAVAILABLE', '这次分析没有可排序的行级模型结果')
+        if (row['source_kind'] != 'pr' or row['source_snapshot_id'] != snapshot_id
+                or source.get('snapshotId') != snapshot_id or row['head_commit'] != source.get('headSha')
+                or not row['model_id'] or row['resolved_model_id'] not in (None, row['model_id'])):
+            raise BaselineError('LINE_RANKING_INVALID', '已保存的分析身份与固定 PR 或模型不一致')
         try:
-            return build_line_ranking(source, json.loads(row['payload_json']))
-        except LineRankingError as exc:
-            raise BaselineError('LINE_RANKING_INVALID', str(exc)) from exc
+            feature_source = json.loads(row['feature_source_json'] or '{}')
+            model = json.loads(row['model_payload_json'] or '{}')
+            if not isinstance(feature_source, dict) or not isinstance(model, dict):
+                raise LineRankingError('已保存的分析来源或模型不是对象')
+            expected_sha = feature_source.get('modelSha256') or model.get('sha256')
+            return build_line_ranking(source, json.loads(row['payload_json']), sync_id=sync_id,
+                                      model_id=row['model_id'], model_sha256=expected_sha)
+        except LineRankingUnavailable as exc:
+            raise BaselineError('LINE_RANKING_UNAVAILABLE', str(exc)) from exc
+        except ValueError as exc:
+            raise BaselineError('LINE_RANKING_INVALID', '已保存的行级证据身份或格式不一致') from exc
 
     def line_evidence(self, snapshot_id, path, side='head', sync_id=None, commit_id=None):
         if side != 'head':

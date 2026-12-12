@@ -40,6 +40,23 @@ class LineRankingError(ValueError):
     """The saved evidence cannot be ranked for this snapshot."""
 
 
+class LineRankingUnavailable(LineRankingError):
+    """The analysis has no complete PR-wide line ranking input."""
+
+
+def has_line_evidence(evidence):
+    """区分提交级证据和带逐行结果或文件跳过原因的证据。"""
+    explanation = evidence.get("explanation")
+    if isinstance(explanation, dict) and explanation.get("kind") in ("commit-message", "semantic-block-v1"):
+        return False
+    return any(commit.get("lines") or commit.get("skippedFiles")
+               for commit in evidence.get("commits") or []
+               if isinstance(commit, dict)) or any(
+        commit.get("files") for commit in evidence.get("skippedCommits") or []
+        if isinstance(commit, dict)
+    )
+
+
 def added_head_lines(patch):
     """Return (line numbers, added count) for the target side of a fixed patch."""
     if not isinstance(patch, str) or not patch:
@@ -65,7 +82,7 @@ def added_head_lines(patch):
     return lines, added
 
 
-def _identity(snapshot, evidence):
+def _identity(snapshot, evidence, *, sync_id, model_id, model_sha256):
     if not isinstance(evidence, dict) or evidence.get("schema") != "pr-model-evidence-v1":
         raise LineRankingError("行级证据不是受支持的 pr-model-evidence-v1")
     snapshot_id = snapshot.get("snapshotId")
@@ -74,17 +91,26 @@ def _identity(snapshot, evidence):
     for key in ("baseSha", "headSha"):
         if not snapshot.get(key) or evidence.get(key) != snapshot.get(key):
             raise LineRankingError("行级证据的基准或目标提交与固定快照不一致")
+    saved_sync_id = evidence.get("syncId")
+    if not isinstance(saved_sync_id, str) or not saved_sync_id or (
+            sync_id is not None and saved_sync_id != sync_id):
+        raise LineRankingError("行级证据的分析身份与固定运行不一致")
     model = evidence.get("model")
     if not isinstance(model, dict) or not model.get("modelId") or not model.get("sha256"):
         raise LineRankingError("行级证据缺少模型身份")
+    if model_id is not None and model["modelId"] != model_id:
+        raise LineRankingError("行级证据的模型身份与固定运行不一致")
+    if model_sha256 is not None and model["sha256"] != model_sha256:
+        raise LineRankingError("行级证据的产物哈希与固定运行不一致")
     commits = evidence.get("commits")
-    if not isinstance(commits, list):
-        raise LineRankingError("行级证据缺少提交列表")
+    skipped_commits = evidence.get("skippedCommits", [])
+    if not isinstance(commits, list) or not isinstance(skipped_commits, list):
+        raise LineRankingError("行级证据缺少有效提交列表")
     known = {row.get("sha") for row in snapshot.get("commits") or [] if isinstance(row, dict)}
-    for commit in commits:
+    for commit in (*commits, *skipped_commits):
         if not isinstance(commit, dict) or commit.get("commitId") not in known:
             raise LineRankingError("行级证据的提交不属于当前固定快照")
-    return model, commits
+    return model, commits, skipped_commits
 
 
 def _file_sets(snapshot):
@@ -127,6 +153,15 @@ def _record_reason(state, reason):
         state["reasonCodes"].append(reason)
 
 
+def _collect_skip_reasons(files, aliases, skipped_files):
+    for skipped in skipped_files or []:
+        if not isinstance(skipped, dict) or not isinstance(skipped.get("path"), str):
+            continue
+        path = aliases.get(skipped["path"], skipped["path"])
+        if path in files:
+            _record_reason(files[path], skipped.get("reason"))
+
+
 def _pick_status(state):
     reasons = [reason for reason in SKIP_PRIORITY if reason in state["reasonCodes"]]
     if state["scoredLines"]:
@@ -148,19 +183,21 @@ def _tier(rank, total):
     return "baseline"
 
 
-def build_line_ranking(snapshot, evidence):
+def build_line_ranking(snapshot, evidence, *, sync_id=None, model_id=None, model_sha256=None):
     """Build the deterministic PR-wide ranking payload from saved evidence."""
-    model, commits = _identity(snapshot, evidence)
+    model, commits, skipped_commits = _identity(snapshot, evidence, sync_id=sync_id, model_id=model_id,
+                                                model_sha256=model_sha256)
+    if snapshot.get("filesComplete") is False:
+        raise LineRankingUnavailable("固定 PR 的文件列表不完整，无法计算全 PR 行级排名")
+    if not has_line_evidence(evidence):
+        raise LineRankingUnavailable("这次分析没有保存行级模型证据")
     files, aliases = _file_sets(snapshot)
+    for commit in skipped_commits:
+        _collect_skip_reasons(files, aliases, commit.get("files"))
     picked = {}
     for commit in commits:
         commit_id = commit["commitId"]
-        for skipped in commit.get("skippedFiles") or []:
-            if not isinstance(skipped, dict):
-                continue
-            path = aliases.get(skipped.get("path"), skipped.get("path"))
-            if path in files:
-                _record_reason(files[path], skipped.get("reason"))
+        _collect_skip_reasons(files, aliases, commit.get("skippedFiles"))
         for line in commit.get("lines") or []:
             if not isinstance(line, dict) or line.get("side") != "head":
                 continue
@@ -175,13 +212,9 @@ def build_line_ranking(snapshot, evidence):
                 state["unmappedLines"] += 1
                 _record_reason(state, line.get("mappingReason"))
                 continue
-            if not isinstance(head_line, int) or head_line < 1:
+            if type(head_line) is not int or head_line < 1:
                 raise LineRankingError("行级证据的目标侧行号无效")
-            if score is None:
-                state["unscoredLines"] += 1
-                _record_reason(state, line.get("reason") or "unscored")
-                continue
-            if not isinstance(score, (int, float)) or not math.isfinite(score):
+            if score is not None and (type(score) not in (int, float) or not math.isfinite(score)):
                 raise LineRankingError("行级证据包含非有限分数")
             if line.get("revision") != commit_id:
                 raise LineRankingError("行级证据的目标侧版本与提交不一致")
@@ -193,12 +226,21 @@ def build_line_ranking(snapshot, evidence):
             picked[(path, head_line)] = {
                 "path": path,
                 "line": head_line,
-                "score": float(score),
+                "score": float(score) if score is not None else None,
+                "reason": line.get("reason"),
                 "commitId": commit_id,
                 "text": line.get("text") if isinstance(line.get("text"), str) else "",
             }
 
-    ordered = sorted(picked.values(), key=lambda row: (-row["score"], row["path"], row["line"]))
+    scored = []
+    for row in picked.values():
+        if row["score"] is None:
+            state = files[row["path"]]
+            state["unscoredLines"] += 1
+            _record_reason(state, row["reason"] or "unscored")
+        else:
+            scored.append(row)
+    ordered = sorted(scored, key=lambda row: (-row["score"], row["path"], row["line"]))
     total = len(ordered)
     counts = dict.fromkeys(TIERS, 0)
     index = 0

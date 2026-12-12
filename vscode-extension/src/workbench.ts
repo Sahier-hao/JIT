@@ -1,7 +1,16 @@
 import type {
   AnalysisCandidate, AnalysisExplanation, AnalysisExplanationItem, AnalysisLineEvidence,
-  AnalysisMethod, CommitAnalysisReport, IdentityResult,
+  AnalysisLineRanking, AnalysisLineRankingLine, AnalysisMethod, CommitAnalysisReport, IdentityResult,
 } from './report'
+
+export function lineRankingHoverText(ranking: AnalysisLineRanking, line: AnalysisLineRankingLine): string {
+  const tiers = {
+    top: `前 ${ranking.rule.topPercent}%`,
+    elevated: `${ranking.rule.topPercent}–${ranking.rule.elevatedPercent}%`,
+    baseline: '其余已评分',
+  }
+  return `${ranking.model.name} · ${tiers[line.tier]} · PR 第 ${line.rank} / ${ranking.population.scoredLines} 位。研究排序仅反映本次固定 PR 的行级相对位置。`
+}
 
 export interface WorkbenchCandidateAction {
   type: 'openCandidate'

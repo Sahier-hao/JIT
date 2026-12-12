@@ -14,7 +14,7 @@ import { analyzeCommitRange, errorText } from './analyze'
 import { candidateEntries, formatRisk, summarize } from './checker'
 import { explanationMarkdown } from './explanation'
 import { listCommitModels, modelChoices, type CommitModel } from './models'
-import { renderWorkbench, type WorkbenchLocalState, type WorkbenchMessage } from './workbench'
+import { lineRankingHoverText, renderWorkbench, type WorkbenchLocalState, type WorkbenchMessage } from './workbench'
 import { LocalServiceClient, LocalServiceError, parseLocalServiceUrl } from './localService'
 import {
   defaultInterpreter, readSettings, resolveEnvironment, resolveSettings, type CheckSettings,
@@ -639,12 +639,17 @@ async function refreshLineDecorations(): Promise<void> {
     if (!file || file.status !== 'scored') continue
     const text = editor.document.getText()
     const documentLines = text.split(/\r\n|\r|\n/)
-    const grouped: Record<AnalysisLineTier, vscode.Range[]> = { top: [], elevated: [], baseline: [] }
+    const grouped: Record<AnalysisLineTier, vscode.DecorationOptions[]> = { top: [], elevated: [], baseline: [] }
     for (const line of report.lineRanking.lines) {
       if (line.path !== relative || !validLine(text, line.line)) continue
       if (documentLines[line.line - 1] !== line.text) continue
-      grouped[line.tier].push(new vscode.Range(line.line - 1, 0, line.line - 1,
-        documentLines[line.line - 1].length))
+      const hoverMessage = new vscode.MarkdownString()
+      hoverMessage.appendText(lineRankingHoverText(report.lineRanking, line))
+      grouped[line.tier].push({
+        hoverMessage,
+        range: new vscode.Range(line.line - 1, 0, line.line - 1,
+          documentLines[line.line - 1].length),
+      })
     }
     for (const tier of Object.keys(grouped) as AnalysisLineTier[]) {
       editor.setDecorations(lineDecorations[tier], grouped[tier])

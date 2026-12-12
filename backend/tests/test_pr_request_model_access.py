@@ -1,17 +1,18 @@
 """用独立会话检查 PR 重试时的模型绑定和可见结果。"""
 
+import json
 import shutil
 from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from test_artifacts import real_run as real_run
+from test_model_policy import tree_run as tree_run
+from test_pr_updates import env as env
 
 from jit_baseline.api import create_app
 from jit_baseline.catalog_storage import utc_now
-from test_artifacts import real_run  # noqa: F401
-from test_model_policy import tree_run  # noqa: F401
-from test_pr_updates import env
 
 
 @pytest.fixture
@@ -189,6 +190,42 @@ def test_project_and_snapshot_retry_reuse_original_model_and_filter_results(pr_a
         catalog.set_shared(personal, False, 'test-admin')
         assert other.get(export).status_code == 403
     assert owner.get(f"{snapshot_url}/{job['syncId']}/export/report").status_code == 409
+
+
+def test_pr_line_ranking_respects_private_model_visibility(pr_api):
+    env, owner, other, project, _, personal, _, catalog = pr_api
+    started = owner.post(f'{project}/pull-requests/1/analyze', json={'modelId': personal})
+    assert started.status_code == 200
+    job = started.json()['analyses'][0]['sync']
+    env.complete(job)
+    snapshot = env.review.get(job['sourceSnapshotId'])
+    head = snapshot['headSha']
+    model = catalog.identity(personal)
+    evidence = {
+        'schema': 'pr-model-evidence-v1', 'snapshotId': snapshot['snapshotId'],
+        'baseSha': snapshot['baseSha'], 'headSha': head, 'syncId': job['syncId'],
+        'model': {key: model.get(key) for key in ('modelId', 'name', 'method', 'sha256', 'releaseState')},
+        'commits': [{'commitId': head, 'lines': [
+            {'path': 'src/app.py', 'side': 'head', 'headLine': 1, 'revision': head,
+             'score': 0.6, 'text': 'new'},
+        ]}],
+    }
+    with env.watcher.storage.connection(write=True) as db:
+        db.execute('INSERT INTO pr_model_evidence(sync_id,payload_json) VALUES (?,?)',
+                   (job['syncId'], json.dumps(evidence)))
+    url = f"/api/v1/pr-snapshots/{snapshot['snapshotId']}/line-ranking"
+    params = {'syncId': job['syncId']}
+    denied = other.get(url, params=params)
+    assert denied.status_code == 403 and denied.json()['error']['code'] == 'MODEL_FORBIDDEN'
+    allowed = owner.get(url, params=params)
+    assert allowed.status_code == 200 and allowed.json()['model']['modelId'] == personal
+    assert allowed.json()['population']['scoredLines'] == 1
+    assert allowed.headers['cache-control'] == 'no-store'
+    catalog.set_shared(personal, True, 'test-admin')
+    assert other.get(url, params=params).json() == allowed.json()
+    catalog.set_shared(personal, False, 'test-admin')
+    assert other.get(url, params=params).status_code == 403
+    assert owner.get(url, params=params).json() == allowed.json()
 
 
 def test_retry_batch_authorizes_original_model_before_creating_tasks(pr_api, monkeypatch):

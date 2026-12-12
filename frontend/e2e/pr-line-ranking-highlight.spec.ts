@@ -40,9 +40,23 @@ test('PR diff uses PR-wide line tiers, toggles and locates the ranking panel', a
   await page.getByRole('button', { name: `定位第 ${line} 行` }).click()
   await expect(page.locator('.is-focused').first()).toBeVisible()
 
+  await page.getByRole('radio', { name: '并排' }).click()
+  const paired = page.locator('tr[class*="wb-line-tier-"]:has(.diff-code-delete):has(.diff-code-insert)').first()
+  await expect(paired).toBeVisible()
+  const anchor = await paired.locator('.diff-gutter-insert [data-code-line]').getAttribute('data-code-line')
+  expect(anchor).toMatch(/^head:[0-9]+$/)
+  const comparison = page.locator(`[data-code-line="${anchor}"]`).locator('xpath=ancestor::tr')
+  const oldCell = comparison.locator('.diff-code-delete')
+  const newCell = comparison.locator('.diff-code-insert')
+  const oldBackground = await oldCell.evaluate(cell => getComputedStyle(cell).backgroundColor)
+  const newBackground = await newCell.evaluate(cell => getComputedStyle(cell).backgroundColor)
+
   await toggle.click()
   await expect(page.getByRole('button', { name: /行级研究排序/ })).toHaveCount(0)
+  expect(await oldCell.evaluate(cell => getComputedStyle(cell).backgroundColor)).toBe(oldBackground)
+  expect(await newCell.evaluate(cell => getComputedStyle(cell).backgroundColor)).not.toBe(newBackground)
   await toggle.click()
+  await page.getByRole('radio', { name: '统一' }).click()
   await expect(page.getByRole('button', { name: /行级研究排序/ }).first()).toBeVisible()
 
   await page.getByLabel('固定快照预览文件').selectOption('review2.ts')

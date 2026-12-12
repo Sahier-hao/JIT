@@ -1,12 +1,16 @@
 """Offline PR check bundle and report; reads saved scores without loading models."""
 import hashlib
 import json
-import math
 from pathlib import Path
 
 from ..catalog_storage import utc_now
 from ..errors import BaselineError
-from ..research.pr_line_ranking import LineRankingError, build_line_ranking
+from ..research.pr_line_ranking import (
+    LineRankingError,
+    LineRankingUnavailable,
+    build_line_ranking,
+    has_line_evidence,
+)
 
 BUNDLE_FORMAT = "jit-pr-check-bundle-v1"
 REPORT_FORMAT = "jit-pr-check-v1"
@@ -97,10 +101,9 @@ def export_bundle(storage, snapshot_id, sync_id, *, authorize=None):
         evidence = json.loads(saved_model_evidence[0])
         body['modelEvidence'] = evidence
         _validate_model_evidence(body)
-        try:
-            body['lineRanking'] = build_line_ranking(snapshot, evidence)
-        except LineRankingError as exc:
-            raise PrCheckError('IDENTITY_MISMATCH', f'行级排序无法由已保存证据生成：{exc}', 3) from exc
+        ranking = _line_ranking(body)
+        if ranking is not None:
+            body['lineRanking'] = ranking
     body["contentSha256"] = _digest(body)
     return body
 
@@ -129,45 +132,32 @@ def _validate_model_evidence(bundle):
     if evidence is None:
         return
     snapshot, analysis = bundle['snapshot'], bundle['analysis']
-    if (not isinstance(evidence, dict) or evidence.get('schema') != 'pr-model-evidence-v1'
+    model = evidence.get('model') if isinstance(evidence, dict) else None
+    expected_sha = bundle['model'].get('sha256')
+    if (not isinstance(model, dict) or evidence.get('schema') != 'pr-model-evidence-v1'
             or any(evidence.get(key) != snapshot.get(key) for key in ('snapshotId', 'baseSha', 'headSha'))
             or evidence.get('syncId') != analysis.get('syncId')
-            or (evidence.get('model') or {}).get('modelId') != analysis.get('modelId')):
+            or model.get('modelId') != analysis.get('modelId')
+            or (expected_sha is not None and model.get('sha256') != expected_sha)):
         raise PrCheckError('IDENTITY_MISMATCH', '行级证据与快照、分析或模型身份不一致', 3)
+
+
+def _line_ranking(bundle):
+    analysis = bundle['analysis']
+    try:
+        return build_line_ranking(bundle['snapshot'], bundle.get('modelEvidence'),
+                                  sync_id=analysis.get('syncId'), model_id=analysis.get('modelId'),
+                                  model_sha256=bundle['model'].get('sha256'))
+    except LineRankingUnavailable:
+        return None
+    except LineRankingError as exc:
+        raise PrCheckError('IDENTITY_MISMATCH', f'行级排序无法由已保存证据生成：{exc}', 3) from exc
 
 
 def _validate_line_ranking(bundle):
     ranking = bundle.get('lineRanking')
-    if ranking is None:
-        return
-    snapshot, analysis = bundle['snapshot'], bundle['analysis']
-    evidence = bundle.get('modelEvidence')
-    if (not isinstance(ranking, dict) or ranking.get('schema') != 'pr-line-ranking-v1'
-            or evidence is None
-            or any(ranking.get(key) != snapshot.get(key)
-                   for key in ('snapshotId', 'baseSha', 'headSha'))
-            or ranking.get('syncId') != analysis.get('syncId')
-            or (ranking.get('model') or {}).get('modelId') != analysis.get('modelId')
-            or (ranking.get('model') or {}).get('sha256') != (evidence.get('model') or {}).get('sha256')):
-        raise PrCheckError('IDENTITY_MISMATCH', '行级排序与快照、分析或模型身份不一致', 3)
-    population = ranking.get('population') or {}
-    lines = ranking.get('lines')
-    if (not isinstance(lines, list) or not isinstance(population, dict)
-            or population.get('scoredLines') != len(lines)
-            or sum(population.get(tier, 0) for tier in ('top', 'elevated', 'baseline')) != len(lines)
-            or not isinstance(population.get('allTied'), bool)):
-        raise PrCheckError('IDENTITY_MISMATCH', '行级排序的母数或档位计数不一致', 3)
-    seen = set()
-    for row in lines:
-        key = (row.get('path'), row.get('line')) if isinstance(row, dict) else None
-        if (key is None or key in seen or not isinstance(row.get('path'), str)
-                or not isinstance(row.get('line'), int) or row['line'] < 1
-                or row.get('tier') not in ('top', 'elevated', 'baseline')
-                or not isinstance(row.get('rank'), int) or not 1 <= row['rank'] <= len(lines)
-                or isinstance(row.get('score'), bool) or not isinstance(row.get('score'), (int, float))
-                or not math.isfinite(row['score'])):
-            raise PrCheckError('IDENTITY_MISMATCH', '行级排序包含无效行或重复位置', 3)
-        seen.add(key)
+    if ranking is not None and ranking != _line_ranking(bundle):
+        raise PrCheckError('IDENTITY_MISMATCH', '行级排序与固定证据不一致', 3)
 
 
 def build_report(bundle):
@@ -260,12 +250,12 @@ def markdown_report(report):
                 f"{_ranges(evidence.get('parentRanges'))} | {_ranges(evidence.get('lineRanges'))} |"
             )
     model_evidence = report.get('modelEvidence')
-    if model_evidence:
+    if model_evidence and has_line_evidence(model_evidence):
         model = model_evidence['model']
         lines += ['', '## 已保存的模型行级排序', '',
                   f"{model['name']} · 权重 `{model['sha256']}` · 解释 `{model_evidence['explanation']['kind']}`", '']
         for commit in model_evidence['commits']:
-            candidates = sorted((row for row in commit['lines'] if row['score'] is not None),
+            candidates = sorted((row for row in commit.get('lines') or [] if row['score'] is not None),
                                 key=lambda row: (-row['score'], row['path'], row['line']))
             mapped = sum(row['headLine'] is not None for row in candidates)
             lines.append(f"- `{commit['commitId']}` · {mapped}/{len(candidates)} 行可定位到目标侧")

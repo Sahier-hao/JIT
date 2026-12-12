@@ -55,7 +55,7 @@ PYTHONPATH=backend backend/.venv/Scripts/python.exe -m pytest \
   backend/tests/test_pr_review.py -q --basetemp=<temp-dir>
 ```
 
-实际结果：`9 passed`（排序纯函数）、`5 passed`（PR 检查分析包/报告）、`43 passed`（PR 评审服务，含新增无证据/失败/身份不一致案例）。
+初次运行三组分别为 9、5、43 项通过。下方复验覆盖追加的身份与未评分回归。
 
 契约检查：
 
@@ -65,9 +65,9 @@ PYTHONPATH=backend backend/.venv/Scripts/python.exe -m pytest \
   backend/tests/test_openapi.py::test_pr_line_ranking_contract_is_documented -q
 ```
 
-实际结果：`OpenAPI 路径检查通过：代码 192 个操作均在人工契约或已知缺口清单中。`；契约文档测试 `2 passed`。
+实际结果：`OpenAPI 路径检查通过：代码 192 个操作均在人工契约或已知缺口清单中。`；新增契约文档测试 `1 passed`。
 
-说明：完整 `backend/tests/test_openapi.py` 在当前隔离工作树缺少若干本地原始数据集文件时仍有既有 setup 错误（`openstack.csv`、`load_data.r`），与本改动无关；新增的契约测试不依赖这些数据。
+完整契约复验使用隔离工作树中已校验的 OpenStack 测试材料。同步新增操作的库存后，`test_openapi.py`、`test_openapi_operation_inventory.py`与 `test_integration_delivery.py` 共 32 项通过。
 
 ### 前端
 
@@ -113,6 +113,17 @@ JIT_VSCODE_EXECUTABLE=<vscode-executable> npm run test:host
 ```
 
 宿主测试在真实 VS Code 编辑器中打开含 `lineRanking` 的报告，应用 3 条档位装饰；编辑文档后装饰数立即变为 0，原有候选定位和“内容变化不跳旧行号”保护保持。
+
+## 主控复验
+
+- 排名按同一条固定运行记录核对快照、模型归属和可用的产物哈希。离线分析包回读时按其固定证据重算并校验整份排名。复验覆盖不符的运行、模型、哈希以及档位。
+- 对整提交缺少有效模型输入的情况，仍从已保存的跳过记录显示未覆盖文件的原因。
+- 工作单已有提交筛选时，点击其他提交贡献的全 PR 高亮行，证据面板读取对应提交并将焦点移到该行。档位仅显示在同一提交的评分行上。
+- 提交级证据的 JSON/Markdown 报告保留原提交结果。固定文件列表不完整时，行排名接口返回不可用原因。后一次出现未评分的目标行退出排名。
+- 复跑 `test_pr_check.py`、`test_pr_line_ranking.py`、`test_pr_review.py`、`test_pr_request_model_access.py` 共 70 项通过。Web 的排名、证据面板、跨提交联动、切运行回归共 9 项通过，TypeScript 与样式校验通过。
+- 复跑 Playwright 的 `line-ranking` 和 `guided-evidence` 两个项目均通过。并排 Diff 中切换开关只影响目标侧颜色。公开 Vue PR 的独立目录库副本回读到 5 个文件、497 行，服务返回、导出分析包和离线报告排名逐项一致。五张图片均用修复后样式重拍，确认深、浅主题各有三种不同的目标侧背景，390px 页面无横向滚动。
+- VS Code 悬停展示模型、档位、PR 名次及研究排序口径。扩展 36 项通过。独立宿主对同一报告装饰 3 行，编辑后装饰归零。
+- 新接口定向六条复跑通过。完整集成与待签署表见 [human-review.md](human-review.md)。
 
 ## 4. 隔离材料与复现交接
 

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 const { parseReport } = require('../out/report.js')
-const { renderWorkbench } = require('../out/workbench.js')
+const { lineRankingHoverText, renderWorkbench } = require('../out/workbench.js')
 const {
   LocalServiceClient, LocalServiceError, parseLocalServiceUrl,
 } = require('../out/localService.js')
@@ -146,6 +146,13 @@ test('PR ranking fixture keeps tiers and shows the shared summary in the workben
   assert.equal(parsed.lineRanking.population.top, 1)
   assert.equal(parsed.lineRanking.population.elevated, 1)
   assert.equal(parsed.lineRanking.population.baseline, 1)
+  for (const line of parsed.lineRanking.lines) {
+    const hover = lineRankingHoverText(parsed.lineRanking, line)
+    assert.ok(hover.includes(parsed.lineRanking.model.name))
+    assert.ok(hover.includes(`PR 第 ${line.rank} / 3 位`))
+    assert.match(hover, /研究排序.*固定 PR/)
+  }
+  assert.match(lineRankingHoverText(parsed.lineRanking, parsed.lineRanking.lines[0]), /前 10%/)
   const html = renderWorkbench(parsed, null, 'ranking-nonce', {
     enabled: false, status: 'off', message: '关闭', pullRequests: [], selected: null,
   })

@@ -190,9 +190,8 @@ export function rankingLinesByFile(ranking: PRLineRanking | undefined, path: str
 
 export function fileStatusText(file: PRLineRankingFile | undefined): string {
   if (!file) return '本次分析未覆盖此文件'
-  const label = FILE_STATUS_LABELS[file.status] ?? file.status
-  const reasons = file.reasonCodes
-    .map(reason => REASON_LABELS[reason] ?? reason)
-    .filter((reason, index, all) => all.indexOf(reason) === index)
+  const label = FILE_STATUS_LABELS[file.status] ?? REASON_LABELS[file.status] ?? file.status
+  const reasons = [...new Set(file.reasonCodes.map(reason => REASON_LABELS[reason] ?? reason))]
+    .filter(reason => reason !== label)
   return reasons.length ? `${label} · ${reasons.join('、')}` : label
 }

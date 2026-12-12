@@ -4,8 +4,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -47,6 +49,16 @@ CALIBRATION_OPERATION_IDS = {
     "calibrateModel",
     "calibrateUserModel",
 }
+LINE_RANKING_OPERATION_ID = "getPRLineRanking"
+LINE_RANKING_RULE = {
+    "id": "pr-line-tier-v1",
+    "population": "fixed-patch-head-added-lines",
+    "topPercent": 10,
+    "elevatedPercent": 30,
+    "order": ["score-desc", "path-asc", "line-asc"],
+    "ties": "same-score-lowest-qualifying-tier",
+}
+LINE_RANKING_TIERS = ("top", "elevated", "baseline")
 CALIBRATION_ERROR_CODES = {
     ("calibrateModel", 401): "AUTH_REQUIRED",
     ("calibrateModel", 404): "NOT_FOUND",
@@ -351,6 +363,30 @@ def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
             "concurrency_failure": "{{fixture:calibrationUserConcurrentParentId}}",
         }
         return {"pathParams": {"modelId": parents[scenario]}, "query": {}, "json": None}
+    if operation_id == "getPRLineRanking":
+        # 只读取已保存的行级模型证据：成功与并发使用两文件固定运行，
+        # 业务边界使用含删除与 patch 不完整文件的第二份固定快照，
+        # 能力边界复用已完成但没有行级证据的普通 PR 分析。
+        requests = {
+            "normal": ("lineRankingSnapshotId", "lineRankingSyncId"),
+            "missing_required": ("lineRankingSnapshotId", None),
+            "invalid_input": ("lineRankingSnapshotId", "lineRankingUnknownSyncId"),
+            "boundary": ("snapshotId", "lineRankingUnavailableSyncId"),
+            "business_assertion": (
+                "lineRankingBoundarySnapshotId", "lineRankingBoundarySyncId",
+            ),
+            "concurrency_failure": ("lineRankingSnapshotId", "lineRankingSyncId"),
+        }
+        snapshot_key, sync_key = requests[scenario]
+        query = (
+            {} if sync_key is None
+            else {"syncId": "{{fixture:" + sync_key + "}}"}
+        )
+        return {
+            "pathParams": {"snapshotId": "{{fixture:" + snapshot_key + "}}"},
+            "query": query,
+            "json": None,
+        }
     return None
 
 
@@ -856,6 +892,304 @@ def _calibration_assertions(
     return assertions
 
 
+def _finite_number(value) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(value)
+    )
+
+
+def line_ranking_problems(
+    payload,
+    *,
+    snapshot_id: str | None = None,
+    sync_id: str | None = None,
+    model_id: str | None = None,
+    model_sha256: str | None = None,
+    added_lines: dict | None = None,
+    counts: dict | None = None,
+    statuses: dict | None = None,
+    min_scored_files: int = 0,
+) -> list[str]:
+    """独立复核 PR 范围行级排序的母数、跨文件计数、档位与身份。
+
+    这里不调用服务端排序实现，而是按冻结规则从响应自身重算档位、
+    并列组与文件计数，避免把同一实现再跑一遍当作业务验证。
+    """
+    if not isinstance(payload, dict):
+        return ["响应不是对象"]
+    problems: list[str] = []
+    if payload.get("schema") != "pr-line-ranking-v1":
+        problems.append("排序 schema 不是 pr-line-ranking-v1")
+    if snapshot_id is not None and payload.get("snapshotId") != snapshot_id:
+        problems.append("快照身份与请求不一致")
+    if sync_id is not None and payload.get("syncId") != sync_id:
+        problems.append("运行身份与请求不一致")
+    for key in ("baseSha", "headSha"):
+        value = payload.get(key)
+        if not isinstance(value, str) or len(value) < 7:
+            problems.append(f"{key} 不是有效提交")
+    model = payload.get("model")
+    if not isinstance(model, dict):
+        problems.append("缺少模型身份")
+    else:
+        if model_id is not None and model.get("modelId") != model_id:
+            problems.append("模型身份与固定运行不一致")
+        if model_sha256 is not None and model.get("sha256") != model_sha256:
+            problems.append("模型产物哈希与固定运行不一致")
+        for key in ("modelId", "method", "name"):
+            if not isinstance(model.get(key), str) or not model[key]:
+                problems.append(f"模型缺少 {key}")
+        if model.get("releaseState") not in {"trial", "candidate", "released"}:
+            problems.append("模型生命周期状态无效")
+    if payload.get("rule") != LINE_RANKING_RULE:
+        problems.append("排序规则与冻结契约不一致")
+    if not isinstance(payload.get("explanation"), dict):
+        problems.append("缺少解释元数据")
+    input_schema = payload.get("inputSchema")
+    if input_schema is not None and not isinstance(input_schema, str):
+        problems.append("inputSchema 类型无效")
+    lines = payload.get("lines")
+    files = payload.get("files")
+    population = payload.get("population")
+    if (not isinstance(lines, list) or not isinstance(files, list)
+            or not isinstance(population, dict)):
+        return problems + ["缺少 lines、files 或 population"]
+    total = len(lines)
+    if total == 0:
+        return problems + ["没有可排序的行"]
+    for row in lines:
+        if not isinstance(row, dict):
+            problems.append("排序行不是对象")
+            continue
+        path, line, score = row.get("path"), row.get("line"), row.get("score")
+        if not isinstance(path, str) or not path:
+            problems.append("排序行缺少路径")
+        if not isinstance(line, int) or isinstance(line, bool) or line < 1:
+            problems.append("排序行号无效")
+        if not _finite_number(score):
+            problems.append("排序行分数不是有限数值")
+        if row.get("tier") not in LINE_RANKING_TIERS:
+            problems.append("排序行档位无效")
+        for key in ("rank", "tieGroupSize"):
+            value = row.get(key)
+            if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+                problems.append(f"排序行 {key} 无效")
+        if not isinstance(row.get("commitId"), str) or not row["commitId"]:
+            problems.append("排序行缺少提交身份")
+        if not isinstance(row.get("text"), str):
+            problems.append("排序行缺少文本")
+    if problems and not all(isinstance(row, dict) for row in lines):
+        return problems
+    tiers = {
+        tier: sum(1 for row in lines if row.get("tier") == tier)
+        for tier in LINE_RANKING_TIERS
+    }
+    if population.get("scoredLines") != total:
+        problems.append("PR 总母数与排序行数不一致")
+    for tier in LINE_RANKING_TIERS:
+        if population.get(tier) != tiers[tier]:
+            problems.append(f"档位计数与排序行不一致：{tier}")
+    all_tied = total > 1 and len({row.get("score") for row in lines}) == 1
+    if population.get("allTied") is not all_tied:
+        problems.append("并列标记与分数分布不一致")
+    try:
+        ordered = sorted(
+            lines, key=lambda row: (-row["score"], row["path"], row["line"]),
+        )
+    except (KeyError, TypeError):
+        ordered = None
+        problems.append("排序行缺少可排序字段")
+    if ordered is not None and ordered != lines:
+        problems.append("行未按分数降序、路径与行号升序排列")
+    index = 0
+    while index < total:
+        end = index + 1
+        while (
+            end < total
+            and isinstance(lines[end], dict)
+            and lines[end].get("score") == lines[index].get("score")
+        ):
+            end += 1
+        if (end - 1) * 10 < total:
+            tier = "top"
+        elif (end - 1) * 10 < 3 * total:
+            tier = "elevated"
+        else:
+            tier = "baseline"
+        for row in lines[index:end]:
+            if not isinstance(row, dict):
+                continue
+            if row.get("tier") != tier:
+                problems.append(
+                    f"{row.get('path')}:{row.get('line')} 档位不符合 PR 总分母规则")
+            if row.get("rank") != index + 1:
+                problems.append(
+                    f"{row.get('path')}:{row.get('line')} 排名不是连续序号")
+            if row.get("tieGroupSize") != end - index:
+                problems.append(
+                    f"{row.get('path')}:{row.get('line')} 并列组大小不一致")
+        index = end
+    by_path: dict[str, dict] = {}
+    for item in files:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not item["path"]:
+            problems.append("files 条目缺少路径")
+            continue
+        path = item["path"]
+        if path in by_path:
+            problems.append(f"重复文件：{path}")
+        by_path[path] = item
+        for key in ("reasonCodes", "scoredLines", "unscoredLines", "unmappedLines"):
+            if key not in item:
+                problems.append(f"{path} 缺少 {key}")
+        if not isinstance(item.get("reasonCodes"), list):
+            problems.append(f"{path} reasonCodes 不是数组")
+        for key in ("scoredLines", "unscoredLines", "unmappedLines"):
+            value = item.get(key)
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                problems.append(f"{path} {key} 无效")
+        if not isinstance(item.get("patchComplete"), bool):
+            problems.append(f"{path} patchComplete 不是布尔值")
+    line_counts = Counter(
+        row.get("path") for row in lines if isinstance(row, dict)
+    )
+    if set(line_counts) - set(by_path):
+        problems.append("排序行引用了未列出的文件")
+    for path, item in by_path.items():
+        scored = item.get("scoredLines")
+        if scored != line_counts.get(path, 0):
+            problems.append(f"{path} 文件计数与排序行不一致")
+        if isinstance(scored, int) and scored > 0:
+            if item.get("status") != "scored":
+                problems.append(f"{path} 有已排序行但状态不是 scored")
+            if item.get("patchComplete") is not True:
+                problems.append(f"{path} 有已排序行但 patch 不完整")
+    file_total = sum(
+        item.get("scoredLines", 0) for item in by_path.values()
+        if isinstance(item.get("scoredLines"), int)
+    )
+    if file_total != total:
+        problems.append("跨文件计数之和与 PR 总母数不一致")
+    scored_files = [
+        path for path, item in by_path.items()
+        if isinstance(item.get("scoredLines"), int) and item["scoredLines"] > 0
+    ]
+    if len(scored_files) < min_scored_files:
+        problems.append("参与排序的文件数少于固定补丁要求")
+    if added_lines is not None:
+        if not isinstance(added_lines, dict):
+            problems.append("预期新增行映射无效")
+        else:
+            expected: dict[str, set[int]] = {}
+            for path, rows in added_lines.items():
+                if not isinstance(path, str) or not isinstance(rows, list):
+                    problems.append("预期新增行映射条目无效")
+                    continue
+                expected[path] = {
+                    number for number in rows
+                    if isinstance(number, int) and not isinstance(number, bool)
+                }
+            for row in lines:
+                if not isinstance(row, dict):
+                    continue
+                if row.get("line") not in expected.get(row.get("path"), set()):
+                    problems.append(
+                        f"{row.get('path')}:{row.get('line')} 不在固定 patch 的新增行内")
+    if counts is not None:
+        if not isinstance(counts, dict):
+            problems.append("预期文件计数无效")
+        else:
+            for path, value in counts.items():
+                item = by_path.get(path)
+                if item is None:
+                    problems.append(f"缺少文件计数：{path}")
+                elif item.get("scoredLines") != value:
+                    problems.append(f"{path} 文件计数与固定证据不一致")
+    if statuses is not None:
+        if not isinstance(statuses, dict):
+            problems.append("预期文件状态无效")
+        else:
+            for path, value in statuses.items():
+                item = by_path.get(path)
+                if item is None:
+                    problems.append(f"缺少文件状态：{path}")
+                elif item.get("status") != value:
+                    problems.append(f"{path} 文件状态与固定证据不一致")
+    unique: list[str] = []
+    for problem in problems:
+        if problem not in unique:
+            unique.append(problem)
+    return unique
+
+
+def _line_ranking_assertions(
+    entry: dict,
+    scenario: str,
+    status: int,
+    statuses: list[int],
+    request: dict | None,
+) -> list[dict]:
+    """行级排序只读固定证据：成功断言身份、母数与分档，错误断言业务代码。"""
+    assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
+    if 400 <= status < 500:
+        assertions.append(
+            {"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
+        codes = {
+            "missing_required": "INPUT_INVALID",
+            "invalid_input": "NOT_FOUND",
+            "boundary": "LINE_RANKING_UNAVAILABLE",
+        }
+        code = codes.get(scenario)
+        if code:
+            assertions.append({"kind": "error_code", "value": code})
+        return assertions
+    snapshot_id = ((request or {}).get("pathParams") or {}).get("snapshotId")
+    sync_id = ((request or {}).get("query") or {}).get("syncId")
+    if snapshot_id:
+        assertions.append(
+            {"kind": "field_equals", "path": "snapshotId", "value": snapshot_id})
+    if sync_id:
+        assertions.append({"kind": "field_equals", "path": "syncId", "value": sync_id})
+    prefix = "lineRankingBoundary" if scenario == "business_assertion" else "lineRanking"
+
+    def fixture(name: str) -> str:
+        return "{{fixture:" + prefix + name + "}}"
+
+    assertions.extend([
+        {"kind": "field_equals", "path": "schema", "value": "pr-line-ranking-v1"},
+        {"kind": "field_equals", "path": "baseSha", "value": fixture("BaseSha")},
+        {"kind": "field_equals", "path": "headSha", "value": fixture("HeadSha")},
+        {"kind": "field_equals", "path": "model.modelId", "value": fixture("ModelId")},
+        {"kind": "field_equals", "path": "model.method", "value": fixture("ModelMethod")},
+        {"kind": "field_equals", "path": "model.sha256", "value": fixture("ModelSha256")},
+        {"kind": "field_equals", "path": "model.releaseState", "value": "trial"},
+        {"kind": "field_present", "paths": ["model.name", "rule.order"]},
+        {"kind": "field_equals", "path": "rule.id", "value": "pr-line-tier-v1"},
+        {"kind": "field_equals", "path": "rule.population",
+         "value": "fixed-patch-head-added-lines"},
+        {"kind": "field_equals", "path": "rule.topPercent", "value": 10},
+        {"kind": "field_equals", "path": "rule.elevatedPercent", "value": 30},
+        {"kind": "field_equals", "path": "rule.ties",
+         "value": "same-score-lowest-qualifying-tier"},
+        {"kind": "field_equals", "path": "population", "value": fixture("Population")},
+        {"kind": "list_min_length", "path": "lines", "minimum": 2},
+        {"kind": "list_min_length", "path": "files", "minimum": 2},
+        {"kind": "line_ranking_contract", "snapshotId": snapshot_id,
+         "syncId": sync_id, "modelId": fixture("ModelId"),
+         "modelSha256": fixture("ModelSha256"),
+         "addedLines": fixture("AddedLines"), "counts": fixture("Counts"),
+         "statuses": fixture("Statuses"),
+         "minScoredFiles": 1 if scenario == "business_assertion" else 2},
+    ])
+    if scenario == "concurrency_failure":
+        assertions.extend([
+            {"kind": "parallel_requests", "minimum": 2},
+            {"kind": "no_side_effect", "forReadOnly": True},
+        ])
+    return assertions
+
+
 def _assertions_for(
     document: dict,
     entry: dict,
@@ -868,6 +1202,8 @@ def _assertions_for(
     if entry["operationId"] in CALIBRATION_OPERATION_IDS:
         return _calibration_assertions(
             document, entry, scenario, status, statuses, request)
+    if entry["operationId"] == LINE_RANKING_OPERATION_ID:
+        return _line_ranking_assertions(entry, scenario, status, statuses, request)
     assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
     if 400 <= status < 500:
         assertions.append({"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
@@ -1059,6 +1395,20 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 statuses = _response_statuses(
                     operation,
                     calibration_statuses[entry["operationId"]][scenario],
+                )
+            if entry["operationId"] == LINE_RANKING_OPERATION_ID:
+                # 成功读取两文件固定运行；缺失参数、未知运行、没有行级结果
+                # 与文件排除边界分别使用独立夹具，错误码由契约固定。
+                line_ranking_statuses = {
+                    "normal": [200],
+                    "missing_required": [422],
+                    "invalid_input": [404],
+                    "boundary": [409],
+                    "business_assertion": [200],
+                    "concurrency_failure": [200],
+                }
+                statuses = _response_statuses(
+                    operation, line_ranking_statuses[scenario],
                 )
             status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"

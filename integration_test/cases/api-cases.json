@@ -1,6 +1,6 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T12:04:22.197210+00:00",
+  "generatedAt": "2026-12-12T13:55:55.180807+00:00",
   "source": "docs/api/openapi.yaml",
   "sourceSha256": "d4ddc36f5a861a70eab038bd60312a38f937d1ef77038ce93b3cc97574d97390",
   "scenarios": [
@@ -14836,10 +14836,10 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "snapshotId": "{{fixture:snapshotId}}"
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
         },
         "query": {
-          "syncId": "{{fixture:syncId}}"
+          "syncId": "{{fixture:lineRankingSyncId}}"
         },
         "json": null
       },
@@ -14858,20 +14858,107 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "baseSha",
-            "explanation",
-            "files",
-            "headSha",
-            "lines",
-            "model",
-            "population",
-            "rule",
-            "schema",
-            "snapshotId",
-            "syncId"
+          "kind": "field_equals",
+          "path": "snapshotId",
+          "value": "{{fixture:lineRankingSnapshotId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "syncId",
+          "value": "{{fixture:lineRankingSyncId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schema",
+          "value": "pr-line-ranking-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "baseSha",
+          "value": "{{fixture:lineRankingBaseSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "headSha",
+          "value": "{{fixture:lineRankingHeadSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.modelId",
+          "value": "{{fixture:lineRankingModelId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.method",
+          "value": "{{fixture:lineRankingModelMethod}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.sha256",
+          "value": "{{fixture:lineRankingModelSha256}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.releaseState",
+          "value": "trial"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.name",
+            "rule.order"
           ]
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.id",
+          "value": "pr-line-tier-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.population",
+          "value": "fixed-patch-head-added-lines"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.topPercent",
+          "value": 10
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.elevatedPercent",
+          "value": 30
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.ties",
+          "value": "same-score-lowest-qualifying-tier"
+        },
+        {
+          "kind": "field_equals",
+          "path": "population",
+          "value": "{{fixture:lineRankingPopulation}}"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "lines",
+          "minimum": 2
+        },
+        {
+          "kind": "list_min_length",
+          "path": "files",
+          "minimum": 2
+        },
+        {
+          "kind": "line_ranking_contract",
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}",
+          "syncId": "{{fixture:lineRankingSyncId}}",
+          "modelId": "{{fixture:lineRankingModelId}}",
+          "modelSha256": "{{fixture:lineRankingModelSha256}}",
+          "addedLines": "{{fixture:lineRankingAddedLines}}",
+          "counts": "{{fixture:lineRankingCounts}}",
+          "statuses": "{{fixture:lineRankingStatuses}}",
+          "minScoredFiles": 2
         }
       ],
       "parallelCalls": 1,
@@ -14893,26 +14980,22 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "snapshotId": "{{fixture:snapshotId}}"
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
         },
         "query": {},
         "json": null
       },
       "expected": {
-        "status": 404,
+        "status": 422,
         "statuses": [
-          404,
-          409,
           422
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 404,
+          "expected": 422,
           "statuses": [
-            404,
-            409,
             422
           ]
         },
@@ -14920,6 +15003,10 @@
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
         }
       ],
       "parallelCalls": 1,
@@ -14941,19 +15028,17 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "snapshotId": []
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
         },
         "query": {
-          "syncId": "{{fixture:syncId}}"
+          "syncId": "{{fixture:lineRankingUnknownSyncId}}"
         },
         "json": null
       },
       "expected": {
         "status": 404,
         "statuses": [
-          404,
-          409,
-          422
+          404
         ]
       },
       "assertions": [
@@ -14961,15 +15046,17 @@
           "kind": "status",
           "expected": 404,
           "statuses": [
-            404,
-            409,
-            422
+            404
           ]
         },
         {
           "kind": "error_envelope",
           "codePresent": true,
           "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
         }
       ],
       "parallelCalls": 1,
@@ -14994,39 +15081,32 @@
           "snapshotId": "{{fixture:snapshotId}}"
         },
         "query": {
-          "syncId": "{{fixture:syncId}}"
+          "syncId": "{{fixture:lineRankingUnavailableSyncId}}"
         },
         "json": null
       },
       "expected": {
-        "status": 200,
+        "status": 409,
         "statuses": [
-          200
+          409
         ]
       },
       "assertions": [
         {
           "kind": "status",
-          "expected": 200,
+          "expected": 409,
           "statuses": [
-            200
+            409
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "baseSha",
-            "explanation",
-            "files",
-            "headSha",
-            "lines",
-            "model",
-            "population",
-            "rule",
-            "schema",
-            "snapshotId",
-            "syncId"
-          ]
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "LINE_RANKING_UNAVAILABLE"
         }
       ],
       "parallelCalls": 1,
@@ -15048,10 +15128,10 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "snapshotId": "{{fixture:snapshotId}}"
+          "snapshotId": "{{fixture:lineRankingBoundarySnapshotId}}"
         },
         "query": {
-          "syncId": "{{fixture:syncId}}"
+          "syncId": "{{fixture:lineRankingBoundarySyncId}}"
         },
         "json": null
       },
@@ -15070,24 +15150,107 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "baseSha",
-            "explanation",
-            "files",
-            "headSha",
-            "lines",
-            "model",
-            "population",
-            "rule",
-            "schema",
-            "snapshotId",
-            "syncId"
+          "kind": "field_equals",
+          "path": "snapshotId",
+          "value": "{{fixture:lineRankingBoundarySnapshotId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "syncId",
+          "value": "{{fixture:lineRankingBoundarySyncId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schema",
+          "value": "pr-line-ranking-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "baseSha",
+          "value": "{{fixture:lineRankingBoundaryBaseSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "headSha",
+          "value": "{{fixture:lineRankingBoundaryHeadSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.modelId",
+          "value": "{{fixture:lineRankingBoundaryModelId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.method",
+          "value": "{{fixture:lineRankingBoundaryModelMethod}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.sha256",
+          "value": "{{fixture:lineRankingBoundaryModelSha256}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.releaseState",
+          "value": "trial"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.name",
+            "rule.order"
           ]
         },
         {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "field_equals",
+          "path": "rule.id",
+          "value": "pr-line-tier-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.population",
+          "value": "fixed-patch-head-added-lines"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.topPercent",
+          "value": 10
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.elevatedPercent",
+          "value": 30
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.ties",
+          "value": "same-score-lowest-qualifying-tier"
+        },
+        {
+          "kind": "field_equals",
+          "path": "population",
+          "value": "{{fixture:lineRankingBoundaryPopulation}}"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "lines",
+          "minimum": 2
+        },
+        {
+          "kind": "list_min_length",
+          "path": "files",
+          "minimum": 2
+        },
+        {
+          "kind": "line_ranking_contract",
+          "snapshotId": "{{fixture:lineRankingBoundarySnapshotId}}",
+          "syncId": "{{fixture:lineRankingBoundarySyncId}}",
+          "modelId": "{{fixture:lineRankingBoundaryModelId}}",
+          "modelSha256": "{{fixture:lineRankingBoundaryModelSha256}}",
+          "addedLines": "{{fixture:lineRankingBoundaryAddedLines}}",
+          "counts": "{{fixture:lineRankingBoundaryCounts}}",
+          "statuses": "{{fixture:lineRankingBoundaryStatuses}}",
+          "minScoredFiles": 1
         }
       ],
       "parallelCalls": 1,
@@ -15109,10 +15272,10 @@
       "normalHasInput": true,
       "request": {
         "pathParams": {
-          "snapshotId": "{{fixture:snapshotId}}"
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}"
         },
         "query": {
-          "syncId": "{{fixture:syncId}}"
+          "syncId": "{{fixture:lineRankingSyncId}}"
         },
         "json": null
       },
@@ -15131,24 +15294,107 @@
           ]
         },
         {
-          "kind": "schema_fields",
-          "fields": [
-            "baseSha",
-            "explanation",
-            "files",
-            "headSha",
-            "lines",
-            "model",
-            "population",
-            "rule",
-            "schema",
-            "snapshotId",
-            "syncId"
+          "kind": "field_equals",
+          "path": "snapshotId",
+          "value": "{{fixture:lineRankingSnapshotId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "syncId",
+          "value": "{{fixture:lineRankingSyncId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "schema",
+          "value": "pr-line-ranking-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "baseSha",
+          "value": "{{fixture:lineRankingBaseSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "headSha",
+          "value": "{{fixture:lineRankingHeadSha}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.modelId",
+          "value": "{{fixture:lineRankingModelId}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.method",
+          "value": "{{fixture:lineRankingModelMethod}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.sha256",
+          "value": "{{fixture:lineRankingModelSha256}}"
+        },
+        {
+          "kind": "field_equals",
+          "path": "model.releaseState",
+          "value": "trial"
+        },
+        {
+          "kind": "field_present",
+          "paths": [
+            "model.name",
+            "rule.order"
           ]
         },
         {
-          "kind": "business_identity",
-          "source": "request"
+          "kind": "field_equals",
+          "path": "rule.id",
+          "value": "pr-line-tier-v1"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.population",
+          "value": "fixed-patch-head-added-lines"
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.topPercent",
+          "value": 10
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.elevatedPercent",
+          "value": 30
+        },
+        {
+          "kind": "field_equals",
+          "path": "rule.ties",
+          "value": "same-score-lowest-qualifying-tier"
+        },
+        {
+          "kind": "field_equals",
+          "path": "population",
+          "value": "{{fixture:lineRankingPopulation}}"
+        },
+        {
+          "kind": "list_min_length",
+          "path": "lines",
+          "minimum": 2
+        },
+        {
+          "kind": "list_min_length",
+          "path": "files",
+          "minimum": 2
+        },
+        {
+          "kind": "line_ranking_contract",
+          "snapshotId": "{{fixture:lineRankingSnapshotId}}",
+          "syncId": "{{fixture:lineRankingSyncId}}",
+          "modelId": "{{fixture:lineRankingModelId}}",
+          "modelSha256": "{{fixture:lineRankingModelSha256}}",
+          "addedLines": "{{fixture:lineRankingAddedLines}}",
+          "counts": "{{fixture:lineRankingCounts}}",
+          "statuses": "{{fixture:lineRankingStatuses}}",
+          "minScoredFiles": 2
         },
         {
           "kind": "parallel_requests",

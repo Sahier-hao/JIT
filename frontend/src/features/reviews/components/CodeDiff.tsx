@@ -113,7 +113,7 @@ export function CodeDiff({ file, view, onAnchor, location, renderMarker, tierOf,
   }
   const tierOfChange = (change: ChangeData) => {
     const line = headLine(change)
-    return line == null ? undefined : tierOf?.('head', line)
+    return change.type !== 'insert' || line == null ? undefined : tierOf?.('head', line)
   }
   const tierOfChanges = (changes: ChangeData[]) =>
     changes.map(tierOfChange).find((value): value is LineTier => value !== undefined)
@@ -122,7 +122,7 @@ export function CodeDiff({ file, view, onAnchor, location, renderMarker, tierOf,
     if (number == null) return null
     const target: 'base' | 'head' = side === 'old' ? 'base' : 'head'
     const active = location?.side === target && location.line === number
-    const tier = target === 'head' ? tierOf?.('head', number) : undefined
+    const tier = target === 'head' && change.type === 'insert' ? tierOf?.('head', number) : undefined
     return <span className="flex items-center justify-end gap-1" data-code-line={`${target}:${number}`}>
       {renderMarker?.(target, number)}
       {tier ? <button type="button" data-tier={tier}
@@ -132,7 +132,7 @@ export function CodeDiff({ file, view, onAnchor, location, renderMarker, tierOf,
           tier === 'baseline' && 'border-accent/30 bg-accent-soft text-accent')}
         aria-label={`目标第 ${number} 行，行级研究排序 ${TIER_LABELS[tier]}`}
         title={`行级研究排序 ${TIER_LABELS[tier]}，不是缺陷概率`}
-        aria-pressed={active}
+        aria-current={active ? 'location' : undefined}
         onClick={() => onTierClick?.('head', number)}>{TIER_SHORT[tier]}</button> : null}
       {onAnchor ? <Button variant="ghost"
         type="button"

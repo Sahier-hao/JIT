@@ -140,3 +140,61 @@ it('reads back why a file has no tiers', async () => {
   expect(await screen.findByText(/模型未声明此语言/)).toBeVisible()
   expect(screen.queryByRole('button', { name: /行级研究排序/ })).not.toBeInTheDocument()
 })
+
+
+it('focuses the ranked commit when a different commit is selected in the workbench', async () => {
+  const other = 'f'.repeat(40)
+  const source = { ...snapshot, totalCommits: 2, commits: [
+    { sha: other, message: 'Earlier change' }, ...snapshot.commits,
+  ] }
+  const queriedEvidence: string[] = []
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const url = new URL(String(input), 'http://example.test')
+    if (url.pathname.endsWith('/line-ranking')) return response(ranking())
+    if (url.pathname.endsWith('/line-evidence')) {
+      const commit = url.searchParams.get('commitId') ?? ''
+      queriedEvidence.push(commit)
+      const payload = evidence('src/a.ts')
+      return response({ ...payload, commits: commit === HEAD ? payload.commits : [] })
+    }
+    return response({})
+  })
+  render(<ReviewCode source={source} file={fileA} checks={checks} view="unified"
+    onViewChange={vi.fn()} onAdd={vi.fn()} analyses={[RUN]} selectedCommit={other}/>)
+
+  await userEvent.click(await screen.findByRole('button', { name: '目标第 2 行，行级研究排序 前 10%' }))
+  await waitFor(() => expect(queriedEvidence).toContain(HEAD))
+  await waitFor(() => {
+    const focusedRow = document.querySelector('[data-ranking-line="head:2"]')
+    expect(focusedRow).toHaveAttribute('data-focused', 'true')
+    expect(focusedRow).toHaveFocus()
+  })
+})
+
+
+it('clears the current tiers while switching to a different saved analysis', async () => {
+  const next = { ...RUN, sync: { ...RUN.sync, syncId: 'run-2' } }
+  let resolveNext: (value: Response) => void = () => {}
+  const pending = new Promise<Response>(resolve => { resolveNext = resolve })
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const url = new URL(String(input), 'http://example.test')
+    if (url.pathname.endsWith('/line-ranking')) {
+      return url.searchParams.get('syncId') === 'run-2' ? pending : response(ranking())
+    }
+    if (url.pathname.endsWith('/line-evidence')) {
+      return response({ ...evidence('src/a.ts'), syncId: url.searchParams.get('syncId') })
+    }
+    return response({})
+  })
+  render(<ReviewCode source={snapshot} file={fileA} checks={checks} view="unified"
+    onViewChange={vi.fn()} onAdd={vi.fn()} analyses={[RUN, next]}/>)
+
+  await userEvent.click(await screen.findByRole('button', { name: '目标第 2 行，行级研究排序 前 10%' }))
+  expect(await screen.findByText(/PR 第 1 位/)).toBeVisible()
+  await userEvent.selectOptions(screen.getByLabelText('行级分析记录'), 'run-2')
+  expect(screen.queryByRole('button', { name: /行级研究排序 前 10%/ })).not.toBeInTheDocument()
+  const value = ranking()
+  resolveNext(response({ ...value, syncId: 'run-2', model: { ...value.model, name: '第二个行级模型' } }))
+  expect(await screen.findByText('第二个行级模型 · 研究排序')).toBeVisible()
+  expect(await screen.findByRole('button', { name: '目标第 2 行，行级研究排序 前 10%' })).toBeVisible()
+})

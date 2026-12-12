@@ -143,3 +143,41 @@ def test_identity_mismatch_is_rejected():
     with pytest.raises(LineRankingError):
         build_line_ranking(snapshot([file('a.ts')]),
                            dict(evidence([line('a.ts', 1, 0.5)]), schema='other'))
+
+
+
+def test_unscored_commit_keeps_the_saved_file_skip_reason():
+    snapshot_data = snapshot([file('excluded.java'), file('scored.ts')])
+    skipped = 'e' * 40
+    snapshot_data['commits'].append({'sha': skipped})
+    saved = evidence([line('scored.ts', 1, 0.4)])
+    saved['skippedCommits'] = [{
+        'commitId': skipped,
+        'files': [{'path': 'excluded.java', 'reason': 'unsupported-language'}],
+    }]
+
+    ranking = build_line_ranking(snapshot_data, saved)
+    excluded, scored = ranking['files']
+    assert excluded['status'] == 'unsupported-language'
+    assert excluded['reasonCodes'] == ['unsupported-language']
+    assert scored['status'] == 'scored'
+    assert ranking['population']['scoredLines'] == 1
+
+
+def test_latest_unscored_occurrence_removes_the_old_rank():
+    earlier = 'd' * 40
+    later = 'e' * 40
+    snapshot_data = snapshot([file('a.ts', 1)])
+    snapshot_data['commits'] = [{'sha': earlier}, {'sha': later}]
+    saved = evidence([line('a.ts', 1, 0.9, commit=earlier)], commit=earlier)
+    saved['commits'].append({
+        'commitId': later,
+        'lines': [line('a.ts', 1, None, commit=later, reason='truncated')],
+    })
+
+    rank = build_line_ranking(snapshot_data, saved)
+    assert rank['lines'] == []
+    assert rank['population']['scoredLines'] == 0
+    assert rank['files'][0]['status'] == 'unscored'
+    assert rank['files'][0]['unscoredLines'] == 1
+    assert rank['files'][0]['reasonCodes'] == ['truncated']
