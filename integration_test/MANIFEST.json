@@ -1,8 +1,8 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "040e006884a501fd25e99c57e36c1ff42a021ee0",
-  "generatedAt": "2026-12-12T07:10:03.529115+00:00",
-  "sourceRunId": "d80a658ff55490daa0e71a808a66911f7006a9af07f7235d91bf224d6319dc74",
+  "gitHead": "abe82deb647f2882140bc61bcc87b9ecc9c0ccc4",
+  "generatedAt": "2026-12-12T10:40:06.273624+00:00",
+  "sourceRunId": "537be2d8a0ba014e90c1f7ca8435ced570d2f9dd011238601946ff5c2ccd521d",
   "fileCount": 41,
   "files": [
     {
@@ -131,7 +131,7 @@
     },
     {
       "path": "provenance/review/review-template.json",
-      "sha256": "4bf7b2f0d16d4e80e672f5311b05f43bb0fa1cfaae922500fbe6d3aa69901ea4"
+      "sha256": "ab06ef4db5b0b912b5c0373929492f5347deafe3f8ab48de49914c11ac7b5238"
     },
     {
       "path": "README.md",

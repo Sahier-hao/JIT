@@ -1,9 +1,11 @@
-# 概率校准集成用例人工复核记录（待签署）
+# 概率校准集成用例人工复核记录
 
 - 变更：`add-model-probability-calibration`
 - API 契约 SHA-256：`7a2b710ca011d701ecddac0094b3b0390750cbce706ae75fc964e2e817e6833f`
 - 实测日期：2026-12-12
-- 状态：机器断言已执行并全部通过；人工结论、审核人和签署待项目负责人确认后由主控补录。本文件不包含审核人签名，也不代替真人复核。
+- 审核人：荀浩。复核日期：2026-12-12。
+- 结论：审核人确认已逐条核对 12 条断言，全部通过，并授权代录。
+- 复核候选：`abe82deb647f2882140bc61bcc87b9ecc9c0ccc4`。
 - 范围：`calibrateModel` 与 `calibrateUserModel` 各六个场景；其余 135 个操作的既有复核记录不在本次补录范围内。
 
 ## 环境与命令
@@ -32,7 +34,7 @@ python -m ruff check backend/jit_baseline/integration_delivery.py \
 All checks passed!
 ```
 
-完整 822 条与交付报告：
+签署前的 822 条完整基线与交付报告：
 
 ```text
 PYTHONPATH=<temp>/deps python backend/scripts/integration_delivery.py run-cases \
@@ -89,9 +91,8 @@ humanReviewProblems: 复核缺少操作：calibrateModel；复核缺少操作：
 4. 真实并发：执行器用两个线程同时发出 POST；成功响应共享同一派生身份，并回读模型目录确认该父模型只有一个持久派生模型。未再使用只读语义的 `no_side_effect`。
 5. 夹具隔离：normal 与 business_assertion 使用同一父模型验证重试。concurrency_failure 使用独立且尚未校准的父模型，覆盖首次登记。
 
-## 限制与待办
+## 交付记录
 
-1. 人工签署：本记录只提供实测结果与复核要点，审核人、结论和日期需由项目负责人确认后由主控代录；当前不得作为已完成人工复核的证据。
-2. 旧复核记录：`integration_test/provenance/review/review-template.json` 覆盖 135 个操作，缺少 `calibrateModel` 与 `calibrateUserModel`。交付报告因此保持 `humanReviewComplete=false`，需在用户授权后补录这两个操作。
-3. 交付包源码副本和清单已刷新，`verify-package` 通过。
-4. 补充并发回归使用不同的有效 joblib 压缩方式，确认序列化字节不同时也只登记一个派生模型、发布一个目录。
+- 签署结果已追加到集成交付包的真人复核记录。保留原 135 个操作的条目及审核历史。
+- 交付包源码副本和清单已刷新，`verify-package` 通过。
+- 补充并发回归使用不同的有效 joblib 压缩方式，确认序列化字节不同时也只登记一个派生模型、发布一个目录。
