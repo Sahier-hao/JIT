@@ -117,6 +117,18 @@ AI_REVIEW_TABLES = frozenset((
 SIDE_EFFECT_TABLES = frozenset((
     "repository_explanation", "repository_commit", "repository_sync",
 ))
+READ_ONLY_TABLE_SETS = {
+    REVIEW_SUGGESTION_OPERATION_ID: SIDE_EFFECT_TABLES,
+    DEEPSEEK_SETTINGS_OPERATION_ID: AI_REVIEW_TABLES,
+    AI_REVIEW_LIST_OPERATION_ID: AI_REVIEW_TABLES,
+}
+
+
+def expected_side_effect_tables(operation_id: str) -> frozenset[str]:
+    """只读操作必须核对的固定表集合；其他操作不参与行数核对。"""
+    return READ_ONLY_TABLE_SETS.get(operation_id, frozenset())
+
+
 CALIBRATION_ERROR_CODES = {
     ("calibrateModel", 401): "AUTH_REQUIRED",
     ("calibrateModel", 404): "NOT_FOUND",
@@ -508,6 +520,9 @@ def _deepseek_request(operation_id: str, scenario: str) -> dict:
             body = {"apiKey": "", "model": "deepseek-chat"}
         elif scenario == "boundary":
             body = {"apiKey": "{{fixture:aiTestKey}}", "model": "deepseek-unknown"}
+        elif scenario == "business_assertion":
+            # 省略 model 时应落库默认 deepseek-chat。
+            body = {"apiKey": "{{fixture:aiTestKey}}"}
         else:
             body = {"apiKey": "{{fixture:aiTestKey}}", "model": "deepseek-chat"}
         return {"pathParams": {}, "query": {}, "json": body}
@@ -1712,11 +1727,19 @@ def _review_suggestion_assertions(
     return assertions
 
 
-def same_review_reads(hashes, before, after) -> bool:
-    """两次读取得到相同正文，三张关联表的行数均未变化。"""
+def same_review_reads(
+    hashes: list,
+    before: dict | None,
+    after: dict | None,
+    expected_tables: frozenset[str] = SIDE_EFFECT_TABLES,
+) -> bool:
+    """两次读取正文相同，且核对表恰为操作固定预期集合、行数不变。"""
+    expected = set(expected_tables)
     return bool(
         len(hashes) == 2 and hashes[0] and hashes[0] == hashes[1]
-        and before and before == after
+        and before and after
+        and set(before) == expected and set(after) == expected
+        and before == after
     )
 
 
@@ -2224,6 +2247,24 @@ def validate_case_catalog(
             kinds = {item.get("kind") for item in assertions if isinstance(item, dict)}
             if not kinds or kinds <= FORBIDDEN_ASSERTION_KINDS:
                 problems.append(f"{label} 只有无效断言")
+            expected_tables = expected_side_effect_tables(operation_id)
+            declared_tables = [
+                set(item.get("tables") or [])
+                for item in assertions
+                if isinstance(item, dict)
+                and item.get("kind") == "no_side_effect"
+            ]
+            if any(
+                tables and tables != set(expected_tables)
+                for tables in declared_tables
+            ):
+                problems.append(f"{label} 副作用核对表与操作固定集合不一致")
+            if (
+                scenario == "concurrency_failure"
+                and expected_tables
+                and not any(declared_tables)
+            ):
+                problems.append(f"{label} 只读操作缺少固定表集合")
         if scenario == "concurrency_failure":
             if case.get("parallelCalls", 0) < 2 and not case.get("faultInjection"):
                 problems.append(f"{label} 并发或故障证据不足")

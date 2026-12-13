@@ -5132,7 +5132,9 @@ paths:
     put:
       operationId: saveUserDeepSeekKey
       summary: 保存或替换当前账户的 DeepSeek 密钥
-      description: 服务端使用 Fernet 加密后保存；base URL 固定为 DeepSeek 官方地址，不接受自定义。
+      description: >-
+        服务端使用 Fernet 加密后保存；base URL 固定为 DeepSeek 官方地址，不接受自定义。
+        省略 model 时默认使用 deepseek-chat。
       tags: [我的审查]
       x-implementation-status: implemented
       security:
@@ -5144,12 +5146,13 @@ paths:
             schema:
               type: object
               additionalProperties: false
-              required: [apiKey, model]
+              required: [apiKey]
               properties:
                 apiKey: {type: string, minLength: 16, maxLength: 512}
                 model:
                   type: string
                   enum: [deepseek-chat, deepseek-reasoner]
+                  default: deepseek-chat
       responses:
         '200':
           description: 已加密保存并返回脱敏状态。

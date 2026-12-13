@@ -752,11 +752,15 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                     and any(status in {409, 422} for status in statuses)
                 )
             )
-            # 只读接口还必须保持受核对表的行数不变，避免仅凭响应相同推断无副作用。
+            # 只读接口还必须保持操作固定表集合的行数不变，避免仅凭响应相同
+            # 或任意相等子集推断无副作用。
             if side_effect_tables:
+                expected_tables = delivery.expected_side_effect_tables(
+                    case["operationId"])
                 after_counts = delivery.table_counts(
                     fixtures.get("_storage"), side_effect_tables)
-                passed = delivery.same_review_reads(signatures, before_counts, after_counts)
+                passed = delivery.same_review_reads(
+                    signatures, before_counts, after_counts, expected_tables)
         else:
             passed = False
         summary = {"kind": kind, "passed": passed}

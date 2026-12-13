@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-13T05:00:07.063902+00:00",
+  "generatedAt": "2026-12-13T06:51:42.915637+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "3b75a05587328d496d479ff6d356cc5b61dc1f5ee8cea43407e867cc1db28c44",
+  "sourceSha256": "93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11",
   "scenarios": [
     "normal",
     "missing_required",
@@ -39163,8 +39163,7 @@
         "pathParams": {},
         "query": {},
         "json": {
-          "apiKey": "{{fixture:aiTestKey}}",
-          "model": "deepseek-chat"
+          "apiKey": "{{fixture:aiTestKey}}"
         }
       },
       "expected": {

@@ -9918,7 +9918,7 @@ export type GetUserDeepSeekSettingsResponse = GetUserDeepSeekSettingsResponses[k
 export type SaveUserDeepSeekKeyData = {
     body: {
         apiKey: string;
-        model: 'deepseek-chat' | 'deepseek-reasoner';
+        model?: 'deepseek-chat' | 'deepseek-reasoner';
     };
     path?: never;
     query?: never;
