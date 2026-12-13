@@ -17,6 +17,8 @@ from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 
+import httpx
+
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
@@ -701,6 +703,15 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 },
             )
             passed = not problems
+        elif kind in {
+            "deepseek_settings_contract", "deepseek_availability_contract",
+            "deepseek_key_persisted", "deepseek_key_single_row",
+            "deepseek_key_deleted", "deepseek_test_contract",
+            "deepseek_test_persisted", "ai_review_contract",
+            "ai_review_completed", "ai_review_single_request",
+            "ai_review_list_contract", "no_plaintext_key",
+        }:
+            passed = _ai_assertion(kind, assertion, actual, case, fixtures, client)
         elif kind == "no_side_effect":
             signatures = actual.get("parallelBodySha256") or []
             business_signatures = actual.get("parallelBusinessSignatures") or []
@@ -2325,6 +2336,350 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
         )
 
 
+def _deepseek_handler(fixtures: dict):
+    """MockTransport 假 DeepSeek：测试不访问真实网络，也不读取真实密钥。"""
+
+    def handle(request: httpx.Request):
+        key = request.headers.get("Authorization", "")
+        body = json.loads(request.content or b"{}")
+        messages = body.get("messages") or []
+        if len(messages) == 1 and messages[0].get("content") == "ping":
+            if "rate" in key:
+                return httpx.Response(429, json={"error": "rate limited"})
+            return httpx.Response(200, json={
+                "choices": [{"message": {"content": '{"ok":true}'}}],
+            })
+        prompt = messages[-1].get("content", "") if messages else ""
+        line = 4
+        if "\n" in prompt:
+            try:
+                line = int(json.loads(prompt.split("\n", 1)[1])["target"]["startLine"])
+            except (ValueError, KeyError, TypeError):
+                line = 4
+        fixtures.setdefault("_ai_calls", []).append(line)
+        content = json.dumps({"suggestions": [
+            {"line": line, "problem": "空 catch 忽略异常",
+             "suggestion": "记录并重新抛出", "risk": "medium"},
+            {"line": 999999, "problem": "越界行", "suggestion": "不应保存",
+             "risk": "low"},
+        ]}, ensure_ascii=False)
+        return httpx.Response(200, json={
+            "choices": [{"message": {"content": content}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 22,
+                      "total_tokens": 33},
+        })
+
+    return handle
+
+
+def _seed_ai_review_fixtures(app, fixtures: dict) -> None:
+    """一次性库中的公开/私有 PR 快照、规则命中与公开状态缓存。"""
+    storage = app.state.storage
+    now = delivery._now()
+    patch = """@@ -1,4 +1,6 @@
+ public class ReviewHandler {
+-    void run() {}
++    void run() {
++        try { work(); }
++        catch (Exception e) { }
++    }
+ }"""
+    path = "src/main/java/demo/ReviewHandler.java"
+    for visibility, number in (("public", 101), ("private", 102)):
+        repository, _ = app.state.sync.create_repository({
+            "repositoryUrl": f"https://github.com/example/ai-review-{visibility}",
+        })
+        snapshot_id = f"ai-{visibility}-snapshot"
+        head = ("a1" if visibility == "public" else "b1") * 20
+        payload = {
+            "snapshotId": snapshot_id,
+            "repositoryId": repository["repositoryId"],
+            "owner": "example",
+            "name": f"ai-review-{visibility}",
+            "number": number,
+            "title": "AI review fixture",
+            "author": "integration-author",
+            "url": f"https://github.com/example/ai-review-{visibility}/pull/{number}",
+            "updatedAt": now,
+            "draft": False,
+            "remoteState": "open",
+            "baseSha": "c" * 40,
+            "headSha": head,
+            "baseBranch": "main",
+            "headBranch": "feature",
+            "baseRepository": f"example/ai-review-{visibility}",
+            "headRepository": f"example/ai-review-{visibility}",
+            "capturedAt": now,
+            "body": "",
+            "files": [{
+                "path": path, "previousPath": None, "blobSha": "d" * 40,
+                "status": "modified", "additions": 5, "deletions": 1,
+                "patch": patch, "patchComplete": True,
+            }],
+            "totalFiles": 1,
+            "filesComplete": True,
+            "commits": [{"sha": head, "message": "handle review"}],
+            "totalCommits": 1,
+            "commitsComplete": True,
+            "previousSnapshotId": None,
+            "historyRelation": "first",
+        }
+        with storage.connection(write=True) as db:
+            db.execute(
+                "INSERT OR IGNORE INTO pr_snapshot"
+                "(id,repository_id,owner,name,number,base_sha,head_sha,payload_json,created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (snapshot_id, repository["repositoryId"], payload["owner"],
+                 payload["name"], number, payload["baseSha"], head,
+                 json.dumps(payload, ensure_ascii=False), now),
+            )
+            db.execute(
+                "INSERT OR REPLACE INTO pr_latest"
+                "(repository_id,owner,name,number,snapshot_id,remote_state,checked_at) "
+                "VALUES (?,?,?,?,?,?,?)",
+                (repository["repositoryId"], payload["owner"], payload["name"],
+                 number, snapshot_id, "open", now),
+            )
+            if visibility == "public":
+                coverage = {"files": [{
+                    "path": path, "side": "head", "reason": None,
+                    "analyzerVersion": "java-rules-v1", "ruleVersion": "1",
+                    "status": "current", "language": "java",
+                }]}
+                db.execute(
+                    "INSERT OR REPLACE INTO pr_candidate_run"
+                    "(snapshot_id,analyzer_version,status,coverage_json,created_at) "
+                    "VALUES (?,?,?,?,?)",
+                    (snapshot_id, "java-rules-v1", "complete",
+                     json.dumps(coverage, ensure_ascii=False), now),
+                )
+                db.execute(
+                    "INSERT OR REPLACE INTO pr_candidate"
+                    "(snapshot_id,analyzer_version,side,path,line,rule_id,"
+                    "rule_version,message,evidence) VALUES (?,?,?,?,?,?,?,?,?)",
+                    (snapshot_id, "java-rules-v1", "head", path, 4,
+                     "java-empty-catch", "1", "空 catch 块",
+                     "catch (Exception e) { }"),
+                )
+                db.execute(
+                    "INSERT OR REPLACE INTO repository_public_state"
+                    "(owner,name,is_public,checked_at,payload_json) VALUES (?,?,?,?,?)",
+                    ("example", "ai-review-public", 1, now,
+                     json.dumps({"private": False,
+                                 "fullName": "example/ai-review-public"},
+                                ensure_ascii=False)),
+                )
+        fixtures[f"ai{visibility.title()}SnapshotId"] = snapshot_id
+    fixtures["aiPath"] = path
+    fixtures["aiMissingSnapshotId"] = "missing-ai-snapshot"
+    fixtures["aiTestKey"] = "sk-" + "test-only-" + "x" * 32
+    fixtures["aiTestKeyLast4"] = fixtures["aiTestKey"][-4:]
+    fixtures["aiRateLimitedKey"] = "sk-rate-limited-" + "x" * 24
+    fixtures["aiRequestId"] = ""
+    fixtures.setdefault("_ai_calls", [])
+
+
+def _ensure_ai_request(app, fixtures: dict) -> str:
+    if fixtures.get("aiRequestId"):
+        return fixtures["aiRequestId"]
+    username = fixtures["userUsername"]
+    app.state.deepseek_keys.save(username, fixtures["aiTestKey"], "deepseek-chat")
+    result = app.state.ai_review.create(username, {
+        "snapshotId": fixtures["aiPublicSnapshotId"],
+        "path": fixtures["aiPath"], "side": "head",
+        "startLine": 4, "endLine": 4,
+    })
+    request_id = result["request"]["requestId"]
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline:
+        request = app.state.ai_review.get(username, request_id)["request"]
+        if request["status"] != "running":
+            break
+        time.sleep(0.02)
+    fixtures["aiRequestId"] = request_id
+    return request_id
+
+
+def _prepare_ai_case(app, case: dict, fixtures: dict) -> None:
+    operation = case["operationId"]
+    if operation not in delivery.DEEPSEEK_OPERATION_IDS and operation not in delivery.AI_REVIEW_OPERATION_IDS:
+        return
+    username = fixtures["userUsername"]
+    fixtures["_ai_calls_before_case"] = len(fixtures.get("_ai_calls") or [])
+    app.state.deepseek_keys.save(username, fixtures["aiTestKey"], "deepseek-chat")
+    scenario = case["scenario"]
+    if operation == delivery.AI_REVIEW_LIST_OPERATION_ID and scenario in {
+            "normal", "business_assertion", "concurrency_failure"}:
+        _ensure_ai_request(app, fixtures)
+    if operation == delivery.DEEPSEEK_DELETE_OPERATION_ID and scenario == "business_assertion":
+        _ensure_ai_request(app, fixtures)
+        app.state.deepseek_keys.save(username, fixtures["aiTestKey"], "deepseek-chat")
+
+
+def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
+                  fixtures: dict, client) -> bool:
+    resolved = _resolve_fixture(assertion, _case_fixtures(case, fixtures))
+    body = actual.get("_body") or {}
+    bodies = actual.get("_parallelBodies") or []
+    username = fixtures["userUsername"]
+    key = fixtures["aiTestKey"]
+
+    def status_body():
+        response = client.get("/api/v1/user/deepseek")
+        return response.json() if response.status_code == 200 else {}
+
+    if kind == "deepseek_settings_contract":
+        masked = body.get("maskedKey")
+        suffix = resolved.get("maskedSuffix")
+        return bool(
+            body.get("configured") is resolved.get("configured")
+            and body.get("needsReentry") is False
+            and body.get("model") == resolved.get("model")
+            and (suffix is None or masked == "sk-…" + str(suffix))
+            and key not in json.dumps(body, ensure_ascii=False)
+        )
+    if kind == "deepseek_availability_contract":
+        availability = body.get("availability") or {}
+        repository = availability.get("repository") or {}
+        return bool(
+            repository.get("state") == resolved.get("state")
+            and availability.get("eligible") is resolved.get("eligible")
+            and availability.get("reasonCode") == resolved.get("reasonCode")
+            and availability.get("snapshotId")
+        )
+    if kind == "deepseek_key_persisted":
+        with fixtures["_storage"].connection() as db:
+            row = db.execute(
+                "SELECT ciphertext,model,key_last4 FROM user_deepseek_key "
+                "WHERE username=?", (username,)).fetchone()
+        return bool(
+            row is not None
+            and key not in row["ciphertext"]
+            and row["key_last4"] == key[-4:]
+            and row["model"] == "deepseek-chat"
+            and status_body().get("configured") is True
+        )
+    if kind == "deepseek_key_single_row":
+        with fixtures["_storage"].connection() as db:
+            rows = db.execute(
+                "SELECT ciphertext,key_last4 FROM user_deepseek_key "
+                "WHERE username=?", (username,)).fetchall()
+        return bool(
+            len(rows) == 1 and key not in rows[0]["ciphertext"]
+            and rows[0]["key_last4"] == key[-4:]
+        )
+    if kind == "deepseek_key_deleted":
+        with fixtures["_storage"].connection() as db:
+            row = db.execute(
+                "SELECT 1 FROM user_deepseek_key WHERE username=?",
+                (username,)).fetchone()
+            suggestions = db.execute(
+                "SELECT COUNT(*) FROM ai_review_suggestion").fetchone()[0]
+        passed = row is None and status_body().get("configured") is False
+        if assertion.get("requireSuggestions"):
+            passed = passed and suggestions > 0
+        return passed
+    if kind == "deepseek_test_contract":
+        return bool(
+            body.get("status") == resolved.get("status")
+            and body.get("model") == resolved.get("model")
+            and isinstance(body.get("message"), str) and body["message"]
+            and key not in json.dumps(body, ensure_ascii=False)
+        )
+    if kind == "deepseek_test_persisted":
+        state = status_body()
+        return bool(
+            state.get("lastVerifiedStatus") == "available"
+            and state.get("lastVerifiedAt")
+        )
+    if kind == "ai_review_contract":
+        request = body.get("request") or {}
+        suggestions = request.get("suggestions")
+        passed = bool(
+            request.get("status") == resolved.get("status")
+            and request.get("source") == "llm"
+            and request.get("verified") is False
+            and "未验证" in (request.get("label") or "")
+            and request.get("path") == resolved.get("path")
+            and request.get("startLine") == resolved.get("startLine")
+            and request.get("endLine") == resolved.get("endLine")
+            and request.get("templateVersion") == resolved.get("templateVersion")
+            and key not in json.dumps(body, ensure_ascii=False)
+        )
+        if resolved.get("suggestions") is False:
+            passed = passed and suggestions == []
+        return passed
+    if kind == "ai_review_completed":
+        request_id = ((body.get("request") or {}).get("requestId"))
+        if not request_id:
+            return False
+        deadline = time.monotonic() + 10
+        request = {}
+        while time.monotonic() < deadline:
+            response = client.get(
+                "/api/v1/user/ai-review-requests",
+                params={"snapshotId": resolved.get("snapshotId"),
+                        "requestId": request_id})
+            if response.status_code != 200:
+                return False
+            request = response.json().get("request") or {}
+            if request.get("status") != "running":
+                break
+            time.sleep(0.02)
+        suggestions = request.get("suggestions") or []
+        return bool(
+            request.get("status") == "completed"
+            and any(item.get("line") == resolved.get("line") for item in suggestions)
+            and request.get("droppedCount") == resolved.get("droppedCount")
+            and request.get("source") == "llm"
+            and key not in json.dumps(request, ensure_ascii=False)
+        )
+    if kind == "ai_review_single_request":
+        ids = [
+            ((item.get("request") or {}).get("requestId"))
+            for item in bodies
+        ]
+        if not ids or not ids[0]:
+            return False
+        deadline = time.monotonic() + 10
+        while time.monotonic() < deadline:
+            response = client.get(
+                "/api/v1/user/ai-review-requests",
+                params={"snapshotId": fixtures["aiPublicSnapshotId"],
+                        "requestId": ids[0]})
+            if response.status_code == 200 and (
+                    (response.json().get("request") or {}).get("status") != "running"):
+                break
+            time.sleep(0.02)
+        delta = len(fixtures.get("_ai_calls") or []) - fixtures.get("_ai_calls_before_case", 0)
+        return bool(
+            len(ids) >= 2 and all(ids) and len(set(ids)) == 1
+            and all(item.get("source") == "llm"
+                    for item in ((entry.get("request") or {}) for entry in bodies))
+            and delta == 1
+            and key not in json.dumps(bodies, ensure_ascii=False)
+        )
+    if kind == "ai_review_list_contract":
+        requests = body.get("requests")
+        if not isinstance(requests, list) or len(requests) < resolved.get("minimum", 0):
+            return False
+        if resolved.get("minimum", 0) == 0:
+            return True
+        path = resolved.get("path")
+        matching = [item for item in requests if item.get("path") == path]
+        return bool(
+            matching and matching[0].get("status") == "completed"
+            and matching[0].get("source") == "llm"
+            and matching[0].get("suggestions")
+            and key not in json.dumps(body, ensure_ascii=False)
+        )
+    if kind == "no_plaintext_key":
+        value = resolved.get("value")
+        return bool(value and value not in json.dumps(
+            {"body": body, "parallel": bodies}, ensure_ascii=False))
+    return False
+
+
 def _run_cases(
     catalog: dict,
     output: Path,
@@ -2333,6 +2688,7 @@ def _run_cases(
     operation_ids: list[str] | None = None,
 ) -> dict:
     logging.getLogger("jit.catalog").setLevel(logging.WARNING)
+    os.environ["JIT_SECRET_KEY"] = base64.urlsafe_b64encode(b"p6b-integration-master-key!").decode()
     from fastapi.testclient import TestClient
 
     from jit_baseline.api import create_app
@@ -2433,6 +2789,14 @@ def _run_cases(
                 raise RuntimeError(f"user registration failed: {registered.status_code} {registered.text}")
             _seed_authenticated_fixtures(client, app, fixtures)
             _seed_extended_fixtures(client, app, fixtures)
+            _seed_ai_review_fixtures(app, fixtures)
+            from jit_baseline.services.deepseek_client import DeepSeekClient
+            app.state.ai_review.client = DeepSeekClient(
+                transport=httpx.MockTransport(_deepseek_handler(fixtures)))
+            app.state.ai_review.github_metadata = lambda owner, name: {
+                "private": name == "ai-review-private",
+                "full_name": f"{owner}/{name}",
+            }
             cases = catalog["cases"]
             if operation_ids:
                 wanted = set(operation_ids)
@@ -2461,6 +2825,7 @@ def _run_cases(
                             _evaluate(setup_client, case, fixtures, git_head)
                         )
                     continue
+                _prepare_ai_case(app, case, fixtures)
                 _ensure_sessions(client, case)
                 results.append(_evaluate(client, case, fixtures, git_head))
     finally:

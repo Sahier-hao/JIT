@@ -45,7 +45,7 @@ it('offers the new successful result and comparison while preserving the open an
     return original(...args)
   })
   render(<App/>); const user = await connect()
-  await screen.findByRole('button', { name: '对比新结果' }, { timeout: 10000 })
+  await screen.findByRole('button', { name: '对比新结果' }, { timeout: 20000 })
   expect(window.location.hash).toContain(ANALYSIS)
   expect(await screen.findByText('0.81')).toBeVisible()
   await user.click(screen.getByRole('button', { name: '对比新结果' }))

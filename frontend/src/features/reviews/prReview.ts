@@ -18,11 +18,24 @@ export function parsePatchLines(patch: string): { text: string; side: 'base' | '
   return result
 }
 export interface Evidence { snapshotId: string; path: string; side: 'base' | 'head'; line: number | null; blobSha: string; note: string }
+export interface AiQuestionSource {
+  requestId: string
+  suggestionIndex: number
+  model: string
+  templateVersion: string
+  generatedAt: string
+  snapshotId: string
+  path: string
+  side: 'base' | 'head'
+  line: number
+  evidenceUrl: string
+}
 export interface ReviewQuestion {
   id: string; body: string; kind: 'question' | 'finding' | 'suggestion'; source: 'author' | 'change' | 'manual'
   originSnapshotId: string; relatedFiles: string[]; evidence: Evidence[]; status: 'open' | 'resolved' | 'deferred' | 'withdrawn'
   judgment: string; reason: string; requiresRecheck: boolean; feedback: '' | 'helpful' | 'irrelevant' | 'more-evidence'; feedbackReason: string
   candidateKey?: string
+  ai?: AiQuestionSource
 }
 export type CandidateDecision = { status: 'confirmed' | 'rejected' | 'deferred'; reason: string }
 export interface ReviewRound {
@@ -84,6 +97,56 @@ export function candidateQuestion(source: PRSnapshot, candidate: PRCandidate): R
   created.evidence = [{ snapshotId: source.snapshotId, path: candidate.path, side: candidate.side,
     line: candidate.line, blobSha: file.blobSha, note: candidate.evidence }]
   return created
+}
+
+export function githubLineUrl(repository: string, headSha: string, path: string, line: number): string {
+  const encoded = path.split('/').map(encodeURIComponent).join('/')
+  return `https://github.com/${repository}/blob/${headSha}/${encoded}#L${line}`
+}
+
+export function aiSuggestionQuestion(source: PRSnapshot, file: PRSnapshot['files'][number],
+  suggestion: { line: number; problem: string; suggestion: string; patch: string | null; risk: string },
+  request: { requestId: string; model: string; templateVersion: string; completedAt: string | null;
+    side: 'base' | 'head'; baseSha: string; headSha: string },
+  suggestionIndex: number): ReviewQuestion {
+  const sha = request.side === 'base' ? request.baseSha : request.headSha
+  const evidenceUrl = githubLineUrl(source.baseRepository, sha, file.path, suggestion.line)
+  const body = [
+    `AI 生成 · DeepSeek · ${request.model} · 未验证`,
+    `问题：${suggestion.problem}`,
+    `建议：${suggestion.suggestion}`,
+    suggestion.patch ? `可选补丁：\n${suggestion.patch}` : '',
+    `证据：${evidenceUrl}`,
+    `请求：${request.requestId} · ${request.templateVersion}`,
+  ].filter(Boolean).join('\n\n')
+  const created = question(source, body, 'manual')
+  created.kind = 'suggestion'
+  created.relatedFiles = [file.path]
+  created.evidence = [{
+    snapshotId: source.snapshotId, path: file.path, side: request.side, line: suggestion.line,
+    blobSha: request.side === 'head' ? file.blobSha : '',
+    note: `AI 生成 · ${request.model} · 未验证`,
+  }]
+  created.ai = {
+    requestId: request.requestId, suggestionIndex, model: request.model,
+    templateVersion: request.templateVersion,
+    generatedAt: request.completedAt ?? new Date().toISOString(),
+    snapshotId: source.snapshotId, path: file.path, side: request.side,
+    line: suggestion.line, evidenceUrl,
+  }
+  return created
+}
+
+export function addAiToRound(round: ReviewRound, created: ReviewQuestion): ReviewRound {
+  const previous = round.questions.find(item => item.ai?.requestId === created.ai?.requestId
+    && item.ai?.suggestionIndex === created.ai?.suggestionIndex)
+  if (previous) {
+    return { ...round, selectedQuestionId: previous.id, currentFile: created.relatedFiles[0] ?? round.currentFile,
+      location: created.evidence[0] ? { side: created.evidence[0].side, line: created.evidence[0].line ?? 1 } : round.location }
+  }
+  return { ...round, questions: [...round.questions, created], selectedQuestionId: created.id,
+    currentFile: created.relatedFiles[0] ?? round.currentFile,
+    location: created.evidence[0] ? { side: created.evidence[0].side, line: created.evidence[0].line ?? 1 } : round.location }
 }
 
 export function addCandidateToRound(round: ReviewRound, candidate: PRCandidate): ReviewRound {
@@ -174,6 +237,14 @@ function validWork(raw: unknown): PRWork {
     for (const q of item.questions) {
       if (!q.id || ids.has(q.id) || typeof q.body !== 'string' || typeof q.reason !== 'string' || typeof q.judgment !== 'string' || typeof q.feedbackReason !== 'string' || typeof q.requiresRecheck !== 'boolean' || !['question', 'finding', 'suggestion'].includes(q.kind) || !['author', 'change', 'manual'].includes(q.source) || !['open', 'resolved', 'deferred', 'withdrawn'].includes(q.status) || !['', 'helpful', 'irrelevant', 'more-evidence'].includes(q.feedback) || !Array.isArray(q.relatedFiles) || !q.relatedFiles.every(p => typeof p === 'string') || !Array.isArray(q.evidence) || q.candidateKey !== undefined && typeof q.candidateKey !== 'string') throw new Error('审查问题格式无效')
       ids.add(q.id)
+      if (q.ai !== undefined) {
+        if (!q.ai || typeof q.ai.requestId !== 'string' || typeof q.ai.model !== 'string'
+          || typeof q.ai.templateVersion !== 'string' || typeof q.ai.generatedAt !== 'string'
+          || typeof q.ai.snapshotId !== 'string' || typeof q.ai.path !== 'string'
+          || !['base', 'head'].includes(q.ai.side)
+          || typeof q.ai.evidenceUrl !== 'string' || !Number.isInteger(q.ai.line) || q.ai.line < 1
+          || !Number.isInteger(q.ai.suggestionIndex) || q.ai.suggestionIndex < 0) throw new Error('AI 建议来源格式无效')
+      }
       for (const e of q.evidence) if (typeof e.snapshotId !== 'string' || typeof e.path !== 'string' || !['base', 'head'].includes(e.side) || e.line !== null && (!Number.isInteger(e.line) || e.line < 1) || typeof e.note !== 'string' || typeof e.blobSha !== 'string') throw new Error('证据位置无效')
     }
     for (const [path, progress] of Object.entries(item.progress)) if (!source.files.some(f => f.path === path) || !['read', 'recheck', 'unread', 'uncovered'].includes(progress.state) || typeof progress.originSnapshotId !== 'string') throw new Error('阅读进度无效')

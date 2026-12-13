@@ -64,7 +64,9 @@ export function enqueueReviewWork(account: string, work: PRWork): void {
   if (!account.trim()) return
   const entries = readMap<ReviewOutboxEntry>(outboxKey(account))
   if (!entries[work.key] && Object.keys(entries).length >= MAX_OUTBOX) throw new Error('待同步工作单过多，请先导出草稿')
-  entries[work.key] = { work, baseRevision: reviewServerRevisions(account)[work.key] ?? 0, queuedAt: new Date().toISOString() }
+  // 已在队列中的条目保留最早的基线修订号；在途推送完成后由 flush 更新为服务端新修订号。
+  const baseRevision = entries[work.key]?.baseRevision ?? reviewServerRevisions(account)[work.key] ?? 0
+  entries[work.key] = { work, baseRevision, queuedAt: new Date().toISOString() }
   writeMap(outboxKey(account), entries)
 }
 
@@ -117,7 +119,21 @@ export async function pullReviewWorks(account: string, signal?: AbortSignal): Pr
   }
 }
 
-export async function flushReviewOutbox(account: string, signal?: AbortSignal): Promise<void> {
+const flushChains = new Map<string, Promise<void>>()
+
+export function flushReviewOutbox(account: string, signal?: AbortSignal): Promise<void> {
+  // 同一账户的推送串行执行；并发触发会先等待前一次完成，避免同一基线修订号重复提交。
+  const chained = (flushChains.get(account) ?? Promise.resolve())
+    .catch(() => undefined)
+    .then(() => flushReviewOutboxNow(account, signal))
+  const settled = chained.finally(() => {
+    if (flushChains.get(account) === settled) flushChains.delete(account)
+  })
+  flushChains.set(account, settled)
+  return settled
+}
+
+async function flushReviewOutboxNow(account: string, signal?: AbortSignal): Promise<void> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('当前网络不可用，草稿已保留在本机')
   const entries = readMap<ReviewOutboxEntry>(outboxKey(account))
   for (const [key, entry] of Object.entries(entries)) {
@@ -129,8 +145,13 @@ export async function flushReviewOutbox(account: string, signal?: AbortSignal): 
       const value = body as { revision?: unknown; savedAt?: unknown; work?: unknown }
       if (typeof value?.revision !== 'number') throw new Error('服务端未返回修订号')
       rememberRevision(account, key, value.revision)
-      const latest = readMap<ReviewOutboxEntry>(outboxKey(account))[key]
-      if (latest && latest.queuedAt === entry.queuedAt) clearOutbox(account, key)
+      const latestEntries = readMap<ReviewOutboxEntry>(outboxKey(account))
+      const latest = latestEntries[key]
+      if (latest && latest.work.revision === entry.work.revision) clearOutbox(account, key)
+      else if (latest) {
+        latest.baseRevision = value.revision
+        writeMap(outboxKey(account), latestEntries)
+      }
       if (value.work) {
         const saved = parseWork(value.work)
         const current = readWorks(account).find(work => work.key === key)

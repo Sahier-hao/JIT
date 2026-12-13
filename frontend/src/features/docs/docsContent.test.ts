@@ -4,9 +4,9 @@ import { expect, it } from 'vitest'
 import { DOC_ARTICLES, DOC_GROUPS, articleBySlug, articlesInGroup } from '@/features/docs/catalog'
 import { parseDocsArticle, searchDocs } from '@/features/docs/docsContent'
 
-it('publishes twelve unique articles across all four navigation groups', () => {
-  expect(DOC_ARTICLES).toHaveLength(12)
-  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(12)
+it('publishes thirteen unique articles across all four navigation groups', () => {
+  expect(DOC_ARTICLES).toHaveLength(13)
+  expect(new Set(DOC_ARTICLES.map(article => article.slug)).size).toBe(13)
   expect(DOC_GROUPS).toHaveLength(4)
   for (const group of DOC_GROUPS) expect(articlesInGroup(group.id).length).toBeGreaterThan(0)
   expect(articleBySlug('first-pr-review')?.group).toBe('quick-start')
@@ -51,6 +51,8 @@ it('searches real Chinese terms and returns linkable context', () => {
     ['VS Code', 'vscode-commit-check'],
     ['参考论文', 'references'],
     ['参考文献', 'references'],
+    ['DeepSeek', 'ai-fix-suggestions'],
+    ['AI 修复建议', 'ai-fix-suggestions'],
   ] as const
   for (const [query, slug] of checks) {
     const results = searchDocs(query)

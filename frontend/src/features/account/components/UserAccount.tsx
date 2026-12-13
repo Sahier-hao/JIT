@@ -3,7 +3,7 @@ import { AccountMenu } from '@/components/layout/AccountMenu'
 import type { Route } from '@/app/navigation'
 import { type UserSession, notifyUserChanged, userLogout } from '@/features/account/userClient'
 import { ProfileDialog } from '@/features/account/components/ProfileDialog'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 
 
@@ -15,6 +15,11 @@ export function requestLogin() {
   window.location.hash = `#/login?role=user&next=${encodeURIComponent(next)}`
 }
 
+export const OPEN_PROFILE_EVENT = 'jit:open-profile'
+export function requestProfile() {
+  window.dispatchEvent(new Event(OPEN_PROFILE_EVENT))
+}
+
 /** 顶栏账户入口：未登录跳登录页，登录后提供个人中心窗口和退出。 */
 export function UserAccount({ session, onChange, navigate, route }: {
   session: UserSession | null
@@ -24,6 +29,11 @@ export function UserAccount({ session, onChange, navigate, route }: {
 }) {
   const [profileOpen, setProfileOpen] = useState(false)
   const showProfile = profileOpen || route.name === 'profile'
+  useEffect(() => {
+    const open = () => setProfileOpen(true)
+    window.addEventListener(OPEN_PROFILE_EVENT, open)
+    return () => window.removeEventListener(OPEN_PROFILE_EVENT, open)
+  }, [])
 
   function changeProfileOpen(open: boolean) {
     setProfileOpen(open)
@@ -41,7 +51,7 @@ export function UserAccount({ session, onChange, navigate, route }: {
     return <>
       <AccountMenu username={session.username ?? '我的账户'} role="user"
         onProfile={() => setProfileOpen(true)} onLogout={() => void logout()}/>
-      <ProfileDialog open={showProfile} onOpenChange={changeProfileOpen} onLoginRequired={requestLogin} navigate={navigate}/>
+      <ProfileDialog key={session.username ?? ''} open={showProfile} onOpenChange={changeProfileOpen} onLoginRequired={requestLogin} navigate={navigate}/>
     </>
   }
   return <Button className="max-w-[min(40vw,180px)] truncate" variant="ghost" size="sm" onClick={() => navigate({ name: 'login', role: 'user' })} type="button">登录 / 注册</Button>

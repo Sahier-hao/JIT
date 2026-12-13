@@ -39,6 +39,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         await run_in_threadpool(app.state.training.recover)
         await run_in_threadpool(app.state.dataset_builds.recover)
         await run_in_threadpool(app.state.dataset_imports.recover)
+        app.state.ai_review.recover()
         app.state.updates.start()
         app.state.pr_updates.start()
         if os.environ.get('JIT_PR_DATASET_AUTO_PRUNE', '').strip().lower() in ('1', 'true', 'yes'):
@@ -53,6 +54,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             yield
         finally:
             await run_in_threadpool(app.state.dataset_imports.close)
+            app.state.ai_review.close()
             await run_in_threadpool(app.state.pr_updates.close)
             await run_in_threadpool(app.state.updates.close)
             if owns_sync:
@@ -402,6 +404,13 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                                        can_view=pr_model_visibility(request))
     from ..services.repository_explanation import RepositoryExplanationService
     explanation_service = RepositoryExplanationService(sync_service, catalog)
+    from ..services.deepseek_secrets import DeepSeekKeyService, SecretBox
+    deepseek_keys = DeepSeekKeyService(
+        storage, box=SecretBox(storage.path.parent / 'jit-secret.key'))
+    from ..services.ai_review import AiReviewService
+    ai_review = AiReviewService(storage, pr_review, explanation_service, deepseek_keys)
+    app.state.deepseek_keys = deepseek_keys
+    app.state.ai_review = ai_review
     from ..analysis_comparison import AnalysisComparisonService
     comparison_service = AnalysisComparisonService(sync_service)
     from fastapi.exceptions import RequestValidationError
@@ -1552,6 +1561,9 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return sync_service.repository_summary(repository_id, view_sync_id=viewSyncId, can_view=analysis_visibility(request))
     from ..user_api import install_user_routes
     install_user_routes(app, storage, registry_root, training_service, catalog, sync_service)
+    from ..services.ai_review_api import install_ai_review_routes
+    install_ai_review_routes(app, deepseek_keys, ai_review,
+                             authorize_sync=authorize_sync_result)
     from ..line_preview import install_research_routes
     install_research_routes(app)
     app.state.snapshot, app.state.error = None, None

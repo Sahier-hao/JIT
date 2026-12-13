@@ -1,6 +1,6 @@
 """Explicitly migrated catalog. Every connection is local to one operation."""
-import json
 import hashlib
+import json
 import sqlite3
 import uuid
 from contextlib import contextmanager, nullcontext
@@ -67,7 +67,8 @@ MIGRATIONS = ((1, Path(__file__).parent / 'migrations/001_catalog.sql'),
               (53, Path(__file__).parent / 'migrations/053_check_publication.sql'),
               (54, Path(__file__).parent / 'migrations/054_defect_types.sql'),
               (55, Path(__file__).parent / 'migrations/055_semantic_serving.sql'),
-              (56, Path(__file__).parent / 'migrations/056_calibration_registration_channel.sql'))
+              (56, Path(__file__).parent / 'migrations/056_calibration_registration_channel.sql'),
+              (57, Path(__file__).parent / 'migrations/057_user_deepseek_ai_review.sql'))
 VERSION = MIGRATIONS[-1][0]
 LABEL_RULE = 'bugcount > 0; blank = 0'
 

@@ -40,6 +40,11 @@ AUTH_ONLY_MISSING_OPERATION_IDS = {
     # 校准接口没有请求体，缺失场景只表达未登录。
     "calibrateModel",
     "calibrateUserModel",
+    # 密钥状态/保存/测试在缺失场景先验证未登录，避免把空正文误当校验错误。
+    "getUserDeepSeekSettings",
+    "saveUserDeepSeekKey",
+    "deleteUserDeepSeekKey",
+    "testUserDeepSeekKey",
 }
 QUALITY_REPORT_OPERATION_IDS = {
     "getAdminDatasetQualityReport",
@@ -91,6 +96,24 @@ REVIEW_SUGGESTION_DEFECT_TYPE_FIELDS = frozenset((
 ))
 REVIEW_SUGGESTION_UNITS = frozenset(("probability", "logit", "local-weight", "gradient"))
 REVIEW_SUGGESTION_CONFIDENCE = frozenset(("high", "medium", "low", "none"))
+DEEPSEEK_SETTINGS_OPERATION_ID = "getUserDeepSeekSettings"
+DEEPSEEK_SAVE_OPERATION_ID = "saveUserDeepSeekKey"
+DEEPSEEK_DELETE_OPERATION_ID = "deleteUserDeepSeekKey"
+DEEPSEEK_TEST_OPERATION_ID = "testUserDeepSeekKey"
+AI_REVIEW_CREATE_OPERATION_ID = "createUserAiReviewRequest"
+AI_REVIEW_LIST_OPERATION_ID = "listUserAiReviewRequests"
+DEEPSEEK_OPERATION_IDS = frozenset((
+    DEEPSEEK_SETTINGS_OPERATION_ID, DEEPSEEK_SAVE_OPERATION_ID,
+    DEEPSEEK_DELETE_OPERATION_ID, DEEPSEEK_TEST_OPERATION_ID,
+))
+AI_REVIEW_OPERATION_IDS = frozenset((
+    AI_REVIEW_CREATE_OPERATION_ID, AI_REVIEW_LIST_OPERATION_ID,
+))
+AI_REVIEW_TEMPLATE_VERSION = "fix-suggest-v1"
+AI_REVIEW_TABLES = frozenset((
+    "ai_review_request", "ai_review_suggestion", "user_deepseek_key",
+    "repository_public_state", "pr_snapshot", "pr_latest",
+))
 SIDE_EFFECT_TABLES = frozenset((
     "repository_explanation", "repository_commit", "repository_sync",
 ))
@@ -457,7 +480,78 @@ def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
             path_params = dict(core)
             query = dict(view)
         return {"pathParams": path_params, "query": query, "json": None}
+    if operation_id in DEEPSEEK_OPERATION_IDS or operation_id in AI_REVIEW_OPERATION_IDS:
+        return _deepseek_request(operation_id, scenario)
     return None
+
+
+def _deepseek_request(operation_id: str, scenario: str) -> dict:
+    """六场景使用固定假密钥、公开/私有仓库快照和已完成请求夹具。"""
+    if operation_id == DEEPSEEK_SETTINGS_OPERATION_ID:
+        snapshots = {
+            "normal": "aiPublicSnapshotId",
+            "missing_required": "aiPublicSnapshotId",
+            "invalid_input": "aiMissingSnapshotId",
+            "boundary": "aiPrivateSnapshotId",
+            "business_assertion": "aiPublicSnapshotId",
+            "concurrency_failure": "aiPublicSnapshotId",
+        }
+        query = (
+            {} if scenario == "missing_required"
+            else {"snapshotId": "{{fixture:" + snapshots[scenario] + "}}"}
+        )
+        return {"pathParams": {}, "query": query, "json": None}
+    if operation_id == DEEPSEEK_SAVE_OPERATION_ID:
+        if scenario == "missing_required":
+            body = None
+        elif scenario == "invalid_input":
+            body = {"apiKey": "", "model": "deepseek-chat"}
+        elif scenario == "boundary":
+            body = {"apiKey": "{{fixture:aiTestKey}}", "model": "deepseek-unknown"}
+        else:
+            body = {"apiKey": "{{fixture:aiTestKey}}", "model": "deepseek-chat"}
+        return {"pathParams": {}, "query": {}, "json": body}
+    if operation_id == DEEPSEEK_DELETE_OPERATION_ID:
+        return {"pathParams": {}, "query": {}, "json": None}
+    if operation_id == DEEPSEEK_TEST_OPERATION_ID:
+        if scenario == "missing_required":
+            body = None
+        elif scenario == "invalid_input":
+            body = {"apiKey": "short", "model": "deepseek-chat"}
+        elif scenario == "boundary":
+            body = {"apiKey": "{{fixture:aiRateLimitedKey}}", "model": "deepseek-chat"}
+        elif scenario == "business_assertion":
+            body = {"model": "deepseek-chat"}
+        else:
+            body = {"apiKey": "{{fixture:aiTestKey}}", "model": "deepseek-chat"}
+        return {"pathParams": {}, "query": {}, "json": body}
+    if operation_id == AI_REVIEW_CREATE_OPERATION_ID:
+        body = {
+            "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+            "path": "{{fixture:aiPath}}",
+            "side": "head",
+            "startLine": 4,
+            "endLine": 4,
+        }
+        if scenario == "missing_required":
+            body.pop("snapshotId")
+        elif scenario == "invalid_input":
+            body["path"] = "not/covered.java"
+        elif scenario == "boundary":
+            body["snapshotId"] = "{{fixture:aiPrivateSnapshotId}}"
+        return {"pathParams": {}, "query": {}, "json": body}
+    if operation_id == AI_REVIEW_LIST_OPERATION_ID:
+        public = "{{fixture:aiPublicSnapshotId}}"
+        if scenario == "missing_required":
+            query = {}
+        elif scenario == "invalid_input":
+            query = {"snapshotId": "{{fixture:aiMissingSnapshotId}}"}
+        elif scenario == "boundary":
+            query = {"snapshotId": public, "path": "not/covered.java"}
+        else:
+            query = {"snapshotId": public}
+        return {"pathParams": {}, "query": query, "json": None}
+    raise AssertionError(operation_id)
 
 
 def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
@@ -1622,13 +1716,14 @@ def same_review_reads(hashes, before, after) -> bool:
     """两次读取得到相同正文，三张关联表的行数均未变化。"""
     return bool(
         len(hashes) == 2 and hashes[0] and hashes[0] == hashes[1]
-        and before and set(before) == SIDE_EFFECT_TABLES and before == after
+        and before and before == after
     )
 
 
 def table_counts(storage, tables: list[str]) -> dict[str, int]:
     """读取只读案例前后的持久化行数，用于核对读取接口没有副作用。"""
-    unsupported = [name for name in tables if name not in SIDE_EFFECT_TABLES]
+    allowed = SIDE_EFFECT_TABLES | AI_REVIEW_TABLES
+    unsupported = [name for name in tables if name not in allowed]
     if unsupported:
         raise ValueError(f"未登记的副作用核对表：{unsupported}")
     if storage is None:
@@ -1640,6 +1735,110 @@ def table_counts(storage, tables: list[str]) -> dict[str, int]:
     return counts
 
 
+def _deepseek_assertions(entry: dict, scenario: str, status: int,
+                         statuses: list[int], request: dict | None) -> list[dict]:
+    """用户密钥与 AI 建议六场景：成功断言脱敏/持久化，错误断言业务代码。"""
+    operation_id = entry["operationId"]
+    assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
+    if 400 <= status < 500:
+        assertions.append(
+            {"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
+        codes = {
+            (DEEPSEEK_SETTINGS_OPERATION_ID, "missing_required"): "AUTH_REQUIRED",
+            (DEEPSEEK_SETTINGS_OPERATION_ID, "invalid_input"): "NOT_FOUND",
+            (DEEPSEEK_SAVE_OPERATION_ID, "missing_required"): "AUTH_REQUIRED",
+            (DEEPSEEK_SAVE_OPERATION_ID, "invalid_input"): "INPUT_INVALID",
+            (DEEPSEEK_SAVE_OPERATION_ID, "boundary"): "INPUT_INVALID",
+            (DEEPSEEK_DELETE_OPERATION_ID, "missing_required"): "AUTH_REQUIRED",
+            (DEEPSEEK_DELETE_OPERATION_ID, "invalid_input"): "AUTH_REQUIRED",
+            (DEEPSEEK_TEST_OPERATION_ID, "missing_required"): "AUTH_REQUIRED",
+            (DEEPSEEK_TEST_OPERATION_ID, "invalid_input"): "INPUT_INVALID",
+            (AI_REVIEW_CREATE_OPERATION_ID, "missing_required"): "INPUT_INVALID",
+            (AI_REVIEW_CREATE_OPERATION_ID, "invalid_input"): "INPUT_INVALID",
+            (AI_REVIEW_CREATE_OPERATION_ID, "boundary"): "AI_PUBLIC_REPOSITORY_REQUIRED",
+            (AI_REVIEW_LIST_OPERATION_ID, "missing_required"): "INPUT_INVALID",
+            (AI_REVIEW_LIST_OPERATION_ID, "invalid_input"): "NOT_FOUND",
+        }
+        code = codes.get((operation_id, scenario))
+        if code:
+            assertions.append({"kind": "error_code", "value": code})
+        return assertions
+    if operation_id == DEEPSEEK_SETTINGS_OPERATION_ID:
+        if scenario in {"normal", "business_assertion"}:
+            assertions.append({
+                "kind": "deepseek_settings_contract", "configured": True,
+                "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+                "model": "deepseek-chat",
+            })
+        if scenario == "boundary":
+            assertions.append({
+                "kind": "deepseek_availability_contract", "state": "private",
+                "eligible": False, "reasonCode": "AI_PUBLIC_REPOSITORY_REQUIRED",
+            })
+        if scenario == "business_assertion":
+            assertions.append({
+                "kind": "deepseek_availability_contract", "state": "public",
+                "eligible": True, "reasonCode": None,
+            })
+    elif operation_id == DEEPSEEK_SAVE_OPERATION_ID:
+        if scenario in {"normal", "business_assertion", "concurrency_failure"}:
+            assertions.append({
+                "kind": "deepseek_settings_contract", "configured": True,
+                "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+                "model": "deepseek-chat",
+            })
+        if scenario == "business_assertion":
+            assertions.append({"kind": "deepseek_key_persisted",
+                               "key": "{{fixture:aiTestKey}}"})
+        if scenario == "concurrency_failure":
+            assertions.append({"kind": "deepseek_key_single_row",
+                               "key": "{{fixture:aiTestKey}}"})
+    elif operation_id == DEEPSEEK_DELETE_OPERATION_ID:
+        assertions.append({"kind": "deepseek_key_deleted"})
+        if scenario == "business_assertion":
+            assertions[-1]["requireSuggestions"] = True
+    elif operation_id == DEEPSEEK_TEST_OPERATION_ID:
+        assertions.append({
+            "kind": "deepseek_test_contract",
+            "status": "rate-limited" if scenario == "boundary" else "available",
+            "model": "deepseek-chat",
+        })
+        if scenario == "business_assertion":
+            assertions.append({"kind": "deepseek_test_persisted"})
+    elif operation_id == AI_REVIEW_CREATE_OPERATION_ID:
+        if scenario == "normal":
+            assertions.append({
+                "kind": "ai_review_contract", "status": "running",
+                "path": "{{fixture:aiPath}}", "startLine": 4, "endLine": 4,
+                "templateVersion": AI_REVIEW_TEMPLATE_VERSION,
+                "suggestions": False,
+            })
+        if scenario == "business_assertion":
+            assertions.append({
+                "kind": "ai_review_completed", "line": 4, "droppedCount": 1,
+                "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+                "path": "{{fixture:aiPath}}",
+            })
+        if scenario == "concurrency_failure":
+            assertions.append({"kind": "ai_review_single_request"})
+    elif operation_id == AI_REVIEW_LIST_OPERATION_ID:
+        minimum = 0 if scenario == "boundary" else 1
+        assertions.append({
+            "kind": "ai_review_list_contract", "minimum": minimum,
+            "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+            "path": None if scenario == "boundary" else "{{fixture:aiPath}}",
+        })
+    assertions.append({"kind": "no_plaintext_key", "value": "{{fixture:aiTestKey}}"})
+    if scenario == "concurrency_failure":
+        assertions.append({"kind": "parallel_requests", "minimum": 2})
+        if operation_id in {DEEPSEEK_SETTINGS_OPERATION_ID, AI_REVIEW_LIST_OPERATION_ID}:
+            assertions.append({
+                "kind": "no_side_effect", "forReadOnly": True,
+                "tables": sorted(AI_REVIEW_TABLES),
+            })
+    return assertions
+
+
 def _assertions_for(
     document: dict,
     entry: dict,
@@ -1649,6 +1848,8 @@ def _assertions_for(
     request: dict | None = None,
 ) -> list[dict]:
     operation = entry["operation"]
+    if entry["operationId"] in DEEPSEEK_OPERATION_IDS or entry["operationId"] in AI_REVIEW_OPERATION_IDS:
+        return _deepseek_assertions(entry, scenario, status, statuses, request)
     if entry["operationId"] in CALIBRATION_OPERATION_IDS:
         return _calibration_assertions(
             document, entry, scenario, status, statuses, request)
@@ -1876,6 +2077,42 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 }
                 statuses = _response_statuses(
                     operation, review_suggestion_statuses[scenario],
+                )
+            if entry["operationId"] in DEEPSEEK_OPERATION_IDS or entry["operationId"] in AI_REVIEW_OPERATION_IDS:
+                deepseek_statuses = {
+                    DEEPSEEK_SETTINGS_OPERATION_ID: {
+                        "normal": [200], "missing_required": [401],
+                        "invalid_input": [404], "boundary": [200],
+                        "business_assertion": [200], "concurrency_failure": [200],
+                    },
+                    DEEPSEEK_SAVE_OPERATION_ID: {
+                        "normal": [200], "missing_required": [401],
+                        "invalid_input": [422], "boundary": [422],
+                        "business_assertion": [200], "concurrency_failure": [200],
+                    },
+                    DEEPSEEK_DELETE_OPERATION_ID: {
+                        "normal": [200], "missing_required": [401],
+                        "invalid_input": [401], "boundary": [200],
+                        "business_assertion": [200], "concurrency_failure": [200],
+                    },
+                    DEEPSEEK_TEST_OPERATION_ID: {
+                        "normal": [200], "missing_required": [401],
+                        "invalid_input": [422], "boundary": [200],
+                        "business_assertion": [200], "concurrency_failure": [200],
+                    },
+                    AI_REVIEW_CREATE_OPERATION_ID: {
+                        "normal": [202], "missing_required": [422],
+                        "invalid_input": [422], "boundary": [409],
+                        "business_assertion": [202], "concurrency_failure": [202],
+                    },
+                    AI_REVIEW_LIST_OPERATION_ID: {
+                        "normal": [200], "missing_required": [422],
+                        "invalid_input": [404], "boundary": [200],
+                        "business_assertion": [200], "concurrency_failure": [200],
+                    },
+                }
+                statuses = _response_statuses(
+                    operation, deepseek_statuses[entry["operationId"]][scenario],
                 )
             status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"

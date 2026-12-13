@@ -31,7 +31,8 @@ import { ReviewCommitTable } from '@/features/reviews/components/ReviewCommitTab
 import { DeliveryForm, FeedbackCases, QuestionEditor, WorkBackup } from '@/features/reviews/components/WorkPanels'
 import { displayTime } from '@/lib/domain'
 import { getPRSnapshot, refreshPR, type PRCandidate, samePRSource, type PRSnapshot } from '@/features/reviews/prReviewClient'
-import { reviewStatusLabels, adoptVersion, addCandidateToRound, clearRecovery, conclusionLabels, createWork, downloadText, exportReview, question, readRecovery, readStatusLabels as fileLabel, readWorks, remoteStateLabels as remoteLabel, saveRecovery, saveWork, setFileState, workKey, type Conclusion, type Evidence, type FileState, type PRWork, type ReviewQuestion } from '@/features/reviews/prReview'
+import { reviewStatusLabels, adoptVersion, addAiToRound, addCandidateToRound, clearRecovery, conclusionLabels, createWork, downloadText, exportReview, question, readRecovery, readStatusLabels as fileLabel, readWorks, remoteStateLabels as remoteLabel, saveRecovery, saveWork, setFileState, workKey, type Conclusion, type Evidence, type FileState, type PRWork, type ReviewQuestion } from '@/features/reviews/prReview'
+import { requestProfile } from '@/features/account/components/UserAccount'
 import { canWriteReview, useReviewAccount } from '@/features/reviews/reviewAccount'
 import { usePRCandidateChecks } from '@/features/reviews/usePRCandidateChecks'
 import { cn } from '@/lib/utils'
@@ -199,6 +200,11 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   }
   function addCandidate(item: PRCandidate) {
     const next = addCandidateToRound(current.current!.rounds[version], item)
+    changeRound(() => next)
+    setSelectedId(next.selectedQuestionId ?? '')
+  }
+  function addAiQuestion(question: ReviewQuestion) {
+    const next = addAiToRound(current.current!.rounds[version], question)
     changeRound(() => next)
     setSelectedId(next.selectedQuestionId ?? '')
   }
@@ -404,6 +410,8 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
           analyses={analysis.analyses} selectedCommit={selectedCommit}
           view={diffView} onViewChange={setDiffView} drafts={drafts} compactInspector
           location={round.location} locationRequest={locationRequest} onAnchor={anchor} onAdd={addCandidate}
+          onAddAi={addAiQuestion} aiViewSyncId={analysis.primary?.sync.syncId ?? null}
+          onOpenProfile={requestProfile}
           decisions={round.candidateDecisions}
           onDecision={(key, decision) => changeRound(r => ({ ...r, candidateDecisions: { ...r.candidateDecisions, [key]: decision } }))}
           actions={readable => <>

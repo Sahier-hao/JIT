@@ -4,6 +4,134 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type UserDeepSeekSettings = {
+    configured: boolean;
+    needsReentry: boolean;
+    maskedKey: string | null;
+    model: 'deepseek-chat' | 'deepseek-reasoner' | null;
+    baseUrl: 'https://api.deepseek.com';
+    models: Array<'deepseek-chat' | 'deepseek-reasoner'>;
+    lastVerifiedAt: string | null;
+    lastVerifiedStatus: 'available' | 'invalid' | 'insufficient-balance' | 'rate-limited' | 'unavailable' | 'timeout' | null;
+    availability?: UserDeepSeekAvailability;
+};
+
+export type UserDeepSeekKeyState = {
+    configured: boolean;
+    needsReentry: boolean;
+    maskedKey: string | null;
+    model: 'deepseek-chat' | 'deepseek-reasoner' | null;
+    baseUrl: 'https://api.deepseek.com';
+    models: Array<'deepseek-chat' | 'deepseek-reasoner'>;
+    lastVerifiedAt: string | null;
+    lastVerifiedStatus: 'available' | 'invalid' | 'insufficient-balance' | 'rate-limited' | 'unavailable' | 'timeout' | null;
+};
+
+export type UserDeepSeekAvailability = {
+    snapshotId: string;
+    repository: {
+        state: 'public' | 'private' | 'unverified';
+        owner: string | null;
+        name: string | null;
+        checkedAt: string | null;
+        reason: string | null;
+    };
+    key: UserDeepSeekKeyState;
+    eligible: boolean;
+    reasonCode: string | null;
+    reason: string | null;
+    notice: string;
+};
+
+export type UserDeepSeekTestResult = {
+    status: 'available' | 'invalid' | 'insufficient-balance' | 'rate-limited' | 'unavailable' | 'timeout';
+    message: string;
+    model: 'deepseek-chat' | 'deepseek-reasoner';
+};
+
+export type UserAiReviewCreateInput = {
+    snapshotId: string;
+    path: string;
+    side: 'base' | 'head';
+    startLine: number;
+    endLine: number;
+    viewSyncId?: string;
+    method?: string;
+};
+
+export type UserAiReviewSuggestion = {
+    line: number;
+    problem: string;
+    suggestion: string;
+    patch: string | null;
+    risk: 'low' | 'medium' | 'high';
+};
+
+export type UserAiReviewUsage = {
+    promptTokens: number | null;
+    completionTokens: number | null;
+    totalTokens: number | null;
+};
+
+export type UserAiReviewInput = {
+    language?: string | null;
+    target?: {
+        [key: string]: unknown;
+    };
+    snippet?: {
+        [key: string]: unknown;
+    };
+    ruleHits?: number;
+    rankedLines?: number;
+    commits?: number;
+    explanationStatus?: string;
+    defectTypesStatus?: string;
+    promptChars?: number;
+    [key: string]: unknown;
+};
+
+export type UserAiReviewRequest = {
+    requestId: string;
+    status: 'running' | 'completed' | 'failed';
+    source: 'llm';
+    verified: false;
+    label: string;
+    snapshotId: string;
+    repositoryId: string;
+    number: number;
+    baseSha: string;
+    headSha: string;
+    path: string;
+    side: 'base' | 'head';
+    startLine: number;
+    endLine: number;
+    model: 'deepseek-chat' | 'deepseek-reasoner';
+    templateVersion: 'fix-suggest-v1';
+    promptSha256: string;
+    responseSha256: string | null;
+    usage: UserAiReviewUsage;
+    droppedCount: number;
+    createdAt: string;
+    completedAt: string | null;
+    errorCode: string | null;
+    errorMessage: string | null;
+    isOldVersion: boolean;
+    input: UserAiReviewInput;
+    suggestions: Array<UserAiReviewSuggestion>;
+};
+
+export type UserAiReviewResponse = {
+    request: UserAiReviewRequest;
+    reused: boolean;
+    notice: string;
+};
+
+export type UserAiReviewList = {
+    snapshotId: string;
+    requests: Array<UserAiReviewRequest>;
+    notice: string;
+};
+
 export type MultilanguageId = 'java' | 'javascript' | 'typescript' | 'python' | 'c' | 'cpp' | 'go';
 
 export type MultilanguageProtocol = {
@@ -9726,3 +9854,213 @@ export type ExportUserPredictionBatchResponses = {
 };
 
 export type ExportUserPredictionBatchResponse = ExportUserPredictionBatchResponses[keyof ExportUserPredictionBatchResponses];
+
+export type DeleteUserDeepSeekKeyData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/deepseek';
+};
+
+export type DeleteUserDeepSeekKeyErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type DeleteUserDeepSeekKeyError = DeleteUserDeepSeekKeyErrors[keyof DeleteUserDeepSeekKeyErrors];
+
+export type DeleteUserDeepSeekKeyResponses = {
+    /**
+     * 删除后的未接入状态。
+     */
+    200: UserDeepSeekSettings;
+};
+
+export type DeleteUserDeepSeekKeyResponse = DeleteUserDeepSeekKeyResponses[keyof DeleteUserDeepSeekKeyResponses];
+
+export type GetUserDeepSeekSettingsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        snapshotId?: string;
+    };
+    url: '/api/v1/user/deepseek';
+};
+
+export type GetUserDeepSeekSettingsErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+};
+
+export type GetUserDeepSeekSettingsError = GetUserDeepSeekSettingsErrors[keyof GetUserDeepSeekSettingsErrors];
+
+export type GetUserDeepSeekSettingsResponses = {
+    /**
+     * 当前账户的接入状态；提供 snapshotId 时包含可用性。
+     */
+    200: UserDeepSeekSettings;
+};
+
+export type GetUserDeepSeekSettingsResponse = GetUserDeepSeekSettingsResponses[keyof GetUserDeepSeekSettingsResponses];
+
+export type SaveUserDeepSeekKeyData = {
+    body: {
+        apiKey: string;
+        model: 'deepseek-chat' | 'deepseek-reasoner';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/deepseek';
+};
+
+export type SaveUserDeepSeekKeyErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type SaveUserDeepSeekKeyError = SaveUserDeepSeekKeyErrors[keyof SaveUserDeepSeekKeyErrors];
+
+export type SaveUserDeepSeekKeyResponses = {
+    /**
+     * 已加密保存并返回脱敏状态。
+     */
+    200: UserDeepSeekSettings;
+};
+
+export type SaveUserDeepSeekKeyResponse = SaveUserDeepSeekKeyResponses[keyof SaveUserDeepSeekKeyResponses];
+
+export type TestUserDeepSeekKeyData = {
+    body?: {
+        apiKey?: string;
+        model?: 'deepseek-chat' | 'deepseek-reasoner';
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/deepseek/test';
+};
+
+export type TestUserDeepSeekKeyErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 未接入密钥或密钥无法解密。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type TestUserDeepSeekKeyError = TestUserDeepSeekKeyErrors[keyof TestUserDeepSeekKeyErrors];
+
+export type TestUserDeepSeekKeyResponses = {
+    /**
+     * 测试结果；status 为 available、invalid、insufficient-balance、rate-limited、unavailable 或 timeout。
+     */
+    200: UserDeepSeekTestResult;
+};
+
+export type TestUserDeepSeekKeyResponse = TestUserDeepSeekKeyResponses[keyof TestUserDeepSeekKeyResponses];
+
+export type ListUserAiReviewRequestsData = {
+    body?: never;
+    path?: never;
+    query: {
+        snapshotId: string;
+        path?: string;
+        requestId?: string;
+    };
+    url: '/api/v1/user/ai-review-requests';
+};
+
+export type ListUserAiReviewRequestsErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+};
+
+export type ListUserAiReviewRequestsError = ListUserAiReviewRequestsErrors[keyof ListUserAiReviewRequestsErrors];
+
+export type ListUserAiReviewRequestsResponses = {
+    /**
+     * 已保存的 AI 请求与建议。
+     */
+    200: UserAiReviewList;
+};
+
+export type ListUserAiReviewRequestsResponse = ListUserAiReviewRequestsResponses[keyof ListUserAiReviewRequestsResponses];
+
+export type CreateUserAiReviewRequestData = {
+    body: UserAiReviewCreateInput;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/ai-review-requests';
+};
+
+export type CreateUserAiReviewRequestErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 未接入密钥、私有仓库、请求忙碌或已有进行中请求。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 无法确认公开状态或 DeepSeek 不可用。
+     */
+    503: SharedError;
+};
+
+export type CreateUserAiReviewRequestError = CreateUserAiReviewRequestErrors[keyof CreateUserAiReviewRequestErrors];
+
+export type CreateUserAiReviewRequestResponses = {
+    /**
+     * 已创建或复用 AI 建议请求。
+     */
+    202: UserAiReviewResponse;
+};
+
+export type CreateUserAiReviewRequestResponse = CreateUserAiReviewRequestResponses[keyof CreateUserAiReviewRequestResponses];

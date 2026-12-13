@@ -2,8 +2,8 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: JIT Review 产品接口文档
-  version: 1.6.0
-  description: 文档基线评审稿。API-01及提交／数据版本查询／数据来源、模型候选／登记／列表／schema／JSON预测／结果重开、仓库同步与仓库提交查询、仓库工作区视图、PR 批量分析批次、多项目实验报告只读查询、模型审查收益评估已实现；其他操作仍是候选契约。字段例子为人工格式示例。当前API-01保持本机与既有响应；本文件不部署接口。全局错误码见../全局错误码表.md。
+  version: 1.7.0
+  description: 文档基线评审稿。API-01及提交／数据版本查询／数据来源、模型候选／登记／列表／schema／JSON预测／结果重开、仓库同步与仓库提交查询、仓库工作区视图、PR 批量分析批次、多项目实验报告只读查询、模型审查收益评估、用户自带 DeepSeek 密钥与 AI 修复建议已实现；其他操作仍是候选契约。字段例子为人工格式示例。当前API-01保持本机与既有响应；本文件不部署接口。全局错误码见../全局错误码表.md。
 tags:
 - name: 现有历史回放
 - name: 目标共享产品
@@ -5100,8 +5100,420 @@ paths:
                 $ref: '#/components/schemas/SharedError'
         '404':
           $ref: '#/components/responses/NotFound'
+  /api/v1/user/deepseek:
+    get:
+      operationId: getUserDeepSeekSettings
+      summary: 读取当前账户的 DeepSeek 接入状态
+      description: 只返回脱敏状态；可选 snapshotId 同时返回公开仓库可用性。不返回明文密钥或完整密文。
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: snapshotId
+        in: query
+        required: false
+        schema: {type: string, maxLength: 200}
+      responses:
+        '200':
+          description: 当前账户的接入状态；提供 snapshotId 时包含可用性。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeepSeekSettings'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: saveUserDeepSeekKey
+      summary: 保存或替换当前账户的 DeepSeek 密钥
+      description: 服务端使用 Fernet 加密后保存；base URL 固定为 DeepSeek 官方地址，不接受自定义。
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [apiKey, model]
+              properties:
+                apiKey: {type: string, minLength: 16, maxLength: 512}
+                model:
+                  type: string
+                  enum: [deepseek-chat, deepseek-reasoner]
+      responses:
+        '200':
+          description: 已加密保存并返回脱敏状态。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeepSeekSettings'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    delete:
+      operationId: deleteUserDeepSeekKey
+      summary: 物理删除当前账户的 DeepSeek 密钥
+      description: 只删除密钥行；已保存的 AI 建议仍可读取。
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      responses:
+        '200':
+          description: 删除后的未接入状态。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeepSeekSettings'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/deepseek/test:
+    post:
+      operationId: testUserDeepSeekKey
+      summary: 用最小请求测试当前账户的 DeepSeek 密钥
+      description: 密钥可随请求提供或使用已保存密钥；不返回供应商原始响应或密钥。
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                apiKey: {type: string, minLength: 16, maxLength: 512}
+                model:
+                  type: string
+                  enum: [deepseek-chat, deepseek-reasoner]
+      responses:
+        '200':
+          description: 测试结果；status 为 available、invalid、insufficient-balance、rate-limited、unavailable 或 timeout。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDeepSeekTestResult'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: 未接入密钥或密钥无法解密。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+  /api/v1/user/ai-review-requests:
+    post:
+      operationId: createUserAiReviewRequest
+      summary: 手动创建固定快照的 AI 修复建议请求
+      description: 只对公开 GitHub 仓库开放；同一账户同一时间最多一个进行中请求，重复点击同一上下文返回同一请求。
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAiReviewCreateInput'
+      responses:
+        '202':
+          description: 已创建或复用 AI 建议请求。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAiReviewResponse'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: 未接入密钥、私有仓库、请求忙碌或已有进行中请求。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          description: 无法确认公开状态或 DeepSeek 不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+    get:
+      operationId: listUserAiReviewRequests
+      summary: 读取当前账户在固定快照上的 AI 修复建议
+      description: 可按文件过滤，或指定 requestId 读取单条请求；跨账户请求返回不存在。
+      tags: [我的审查]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: snapshotId
+        in: query
+        required: true
+        schema: {type: string, maxLength: 200}
+      - name: path
+        in: query
+        required: false
+        schema: {type: string, maxLength: 1000}
+      - name: requestId
+        in: query
+        required: false
+        schema: {type: string, maxLength: 100}
+      responses:
+        '200':
+          description: 已保存的 AI 请求与建议。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAiReviewList'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
 components:
   schemas:
+    UserDeepSeekSettings:
+      type: object
+      additionalProperties: false
+      required: [configured, needsReentry, maskedKey, model, baseUrl, models, lastVerifiedAt, lastVerifiedStatus]
+      properties:
+        configured: {type: boolean}
+        needsReentry: {type: boolean}
+        maskedKey:
+          type: [string, 'null']
+        model:
+          type: [string, 'null']
+          enum: [deepseek-chat, deepseek-reasoner, null]
+        baseUrl: {const: 'https://api.deepseek.com'}
+        models:
+          type: array
+          items:
+            type: string
+            enum: [deepseek-chat, deepseek-reasoner]
+        lastVerifiedAt:
+          type: [string, 'null']
+          format: date-time
+        lastVerifiedStatus:
+          type: [string, 'null']
+          enum: [available, invalid, insufficient-balance, rate-limited, unavailable, timeout, null]
+        availability:
+          $ref: '#/components/schemas/UserDeepSeekAvailability'
+    UserDeepSeekKeyState:
+      type: object
+      additionalProperties: false
+      required: [configured, needsReentry, maskedKey, model, baseUrl, models, lastVerifiedAt, lastVerifiedStatus]
+      properties:
+        configured: {type: boolean}
+        needsReentry: {type: boolean}
+        maskedKey:
+          type: [string, 'null']
+        model:
+          type: [string, 'null']
+          enum: [deepseek-chat, deepseek-reasoner, null]
+        baseUrl: {const: 'https://api.deepseek.com'}
+        models:
+          type: array
+          items:
+            type: string
+            enum: [deepseek-chat, deepseek-reasoner]
+        lastVerifiedAt:
+          type: [string, 'null']
+          format: date-time
+        lastVerifiedStatus:
+          type: [string, 'null']
+          enum: [available, invalid, insufficient-balance, rate-limited, unavailable, timeout, null]
+    UserDeepSeekAvailability:
+      type: object
+      additionalProperties: false
+      required: [snapshotId, repository, key, eligible, reasonCode, reason, notice]
+      properties:
+        snapshotId: {type: string}
+        repository:
+          type: object
+          additionalProperties: false
+          required: [state, owner, name, checkedAt, reason]
+          properties:
+            state:
+              type: string
+              enum: [public, private, unverified]
+            owner: {type: [string, 'null']}
+            name: {type: [string, 'null']}
+            checkedAt: {type: [string, 'null']}
+            reason: {type: [string, 'null']}
+        key:
+          $ref: '#/components/schemas/UserDeepSeekKeyState'
+        eligible: {type: boolean}
+        reasonCode: {type: [string, 'null']}
+        reason: {type: [string, 'null']}
+        notice: {type: string}
+    UserDeepSeekTestResult:
+      type: object
+      additionalProperties: false
+      required: [status, message, model]
+      properties:
+        status:
+          type: string
+          enum: [available, invalid, insufficient-balance, rate-limited, unavailable, timeout]
+        message: {type: string}
+        model:
+          type: string
+          enum: [deepseek-chat, deepseek-reasoner]
+    UserAiReviewCreateInput:
+      type: object
+      additionalProperties: false
+      required: [snapshotId, path, side, startLine, endLine]
+      properties:
+        snapshotId: {type: string, maxLength: 200}
+        path: {type: string, maxLength: 1000}
+        side:
+          type: string
+          enum: [base, head]
+        startLine: {type: integer, minimum: 1}
+        endLine: {type: integer, minimum: 1}
+        viewSyncId: {type: string}
+        method: {type: string}
+    UserAiReviewSuggestion:
+      type: object
+      additionalProperties: false
+      required: [line, problem, suggestion, patch, risk]
+      properties:
+        line: {type: integer, minimum: 1}
+        problem: {type: string}
+        suggestion: {type: string}
+        patch: {type: [string, 'null']}
+        risk:
+          type: string
+          enum: [low, medium, high]
+    UserAiReviewUsage:
+      type: object
+      additionalProperties: false
+      required: [promptTokens, completionTokens, totalTokens]
+      properties:
+        promptTokens: {type: [integer, 'null'], minimum: 0}
+        completionTokens: {type: [integer, 'null'], minimum: 0}
+        totalTokens: {type: [integer, 'null'], minimum: 0}
+    UserAiReviewInput:
+      type: object
+      additionalProperties: true
+      properties:
+        language: {type: [string, 'null']}
+        target: {type: object, additionalProperties: true}
+        snippet: {type: object, additionalProperties: true}
+        ruleHits: {type: integer, minimum: 0}
+        rankedLines: {type: integer, minimum: 0}
+        commits: {type: integer, minimum: 0}
+        explanationStatus: {type: string}
+        defectTypesStatus: {type: string}
+        promptChars: {type: integer, minimum: 1}
+    UserAiReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [requestId, status, source, verified, label, snapshotId, repositoryId, number, baseSha, headSha, path, side, startLine, endLine, model, templateVersion, promptSha256, responseSha256, usage, droppedCount, createdAt, completedAt, errorCode, errorMessage, isOldVersion, input, suggestions]
+      properties:
+        requestId: {type: string}
+        status:
+          type: string
+          enum: [running, completed, failed]
+        source: {const: llm}
+        verified: {const: false}
+        label: {type: string}
+        snapshotId: {type: string}
+        repositoryId: {type: string}
+        number: {type: integer, minimum: 1}
+        baseSha: {type: string}
+        headSha: {type: string}
+        path: {type: string}
+        side:
+          type: string
+          enum: [base, head]
+        startLine: {type: integer, minimum: 1}
+        endLine: {type: integer, minimum: 1}
+        model:
+          type: string
+          enum: [deepseek-chat, deepseek-reasoner]
+        templateVersion: {const: fix-suggest-v1}
+        promptSha256: {type: string, pattern: '^[0-9a-f]{64}$'}
+        responseSha256:
+          type: [string, 'null']
+          pattern: '^[0-9a-f]{64}$'
+        usage:
+          $ref: '#/components/schemas/UserAiReviewUsage'
+        droppedCount: {type: integer, minimum: 0}
+        createdAt: {type: string, format: date-time}
+        completedAt: {type: [string, 'null'], format: date-time}
+        errorCode: {type: [string, 'null']}
+        errorMessage: {type: [string, 'null']}
+        isOldVersion: {type: boolean}
+        input:
+          $ref: '#/components/schemas/UserAiReviewInput'
+        suggestions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserAiReviewSuggestion'
+    UserAiReviewResponse:
+      type: object
+      additionalProperties: false
+      required: [request, reused, notice]
+      properties:
+        request:
+          $ref: '#/components/schemas/UserAiReviewRequest'
+        reused: {type: boolean}
+        notice: {type: string}
+    UserAiReviewList:
+      type: object
+      additionalProperties: false
+      required: [snapshotId, requests, notice]
+      properties:
+        snapshotId: {type: string}
+        requests:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserAiReviewRequest'
+        notice: {type: string}
     MultilanguageId:
       type: string
       enum: [java, javascript, typescript, python, c, cpp, go]
