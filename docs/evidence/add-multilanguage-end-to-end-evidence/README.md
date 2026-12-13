@@ -117,6 +117,10 @@ $env:PYTHONPATH=(Get-Location).Path
 
 ## 截图
 
+两张算法库截图来自提交 `c5ed104d` 的生产构建。在 frontend 目录运行 `npm run build` 和 `npm run preview -- --port 4178` 后，用 Playwright 打开 `/#/algorithms`，分别切换浅色和深色主题。视口为 1440 × 2400，截图区域为 1106 × 1288。
+
+两种主题下，三张仓库卡片均展示六项统计。JITLine 测试集与其他方法重合的 94、45、260 条记录及 PR 覆盖说明均完整可见。点击「查看证据」后，页面跳转至公开文章，焦点落在 `end-to-end-validation` 标题。
+
 - `screenshots/algorithms-end-to-end-concrete.png`：浅色算法库端到端证据分区。
 - `screenshots/algorithms-end-to-end-charcoal.png`：深色算法库端到端证据分区。
 - `screenshots/my-training-*.png`、`screenshots/my-models-*.png`：训练与登记入口。
