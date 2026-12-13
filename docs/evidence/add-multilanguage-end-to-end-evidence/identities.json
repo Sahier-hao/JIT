@@ -1,0 +1,648 @@
+{
+  "schema": "multilanguage-jit-e2e-identities-v1",
+  "validatedAt": "2026-12-13",
+  "protocol": "temporal-70-15-15 · 普通用户流程 · 仓库内时间切分",
+  "memberHashAlgorithm": "sha256('\\n'.join(memberIds)); members follow split_records (epoch, id) order",
+  "artifactRoot": "由复验命令以 --root 传入；本文件路径均相对该根目录",
+  "repositories": [
+    {
+      "id": "python-flask",
+      "language": "Python",
+      "url": "https://github.com/pallets/flask",
+      "branch": "main",
+      "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+      "datasetVersion": "kamei14-git-v2-flask-2016-01-02_2024-11-27",
+      "manifestPath": "datasets/kamei14-git-v2-flask/kamei14-git-v2-flask-2016-01-02_2024-11-27.json",
+      "manifestSha256": "299431a0e8b2953a2b4050ed5a5ac3430bb4469b75676635f54ac072c8b586c2",
+      "dataFileSha256": "ef5df52cd22c7eac1e34c7a00e211f6ec6a92b1a99ca1c87c2aacdc14162b1db",
+      "textSidecar": {
+        "path": "datasets/kamei14-git-v2-flask/kamei14-git-v2-flask-text-51151b468fa161b0.jsonl",
+        "sha256": "51151b468fa161b09e24ad6ab49671cbfd52e075f8232d2ce768c07ed6dff9ed",
+        "records": 1829,
+        "truncated": 195,
+        "skippedFiles": 964
+      },
+      "pullRequest": {
+        "number": 5918,
+        "baseBranch": "main",
+        "baseSha": "d8eaaba824655046958d1a97f11780de460c3271",
+        "headSha": "a82e942870b6472bb40017349cca772c242eb1ad"
+      },
+      "partition": {
+        "preset": "temporal-70-15-15",
+        "full": {
+          "distinctTimestampGroups": 1705,
+          "boundaries": [
+            {
+              "index": 1193,
+              "epoch": 1625136215,
+              "iso": "2021-07-01T10:43:35Z"
+            },
+            {
+              "index": 1449,
+              "epoch": 1661184033,
+              "iso": "2022-08-22T16:00:33Z"
+            }
+          ],
+          "eligibleRecords": 1731,
+          "partitions": {
+            "train": {
+              "records": 1209,
+              "positives": 98,
+              "memberSha256": "15b7f9e2ba69a8fd30d3343ee913fc78d618e2ff36331ff8ad749a529330441b",
+              "start": "2016-01-02T18:56:02Z",
+              "end": "2021-07-01T10:07:58Z"
+            },
+            "validation": {
+              "records": 257,
+              "positives": 11,
+              "memberSha256": "88364aeb570a63c5da7c4c41772e6f8380036421f7903b214d221b691ae712d4",
+              "start": "2021-07-01T10:43:35Z",
+              "end": "2022-08-21T09:36:30Z"
+            },
+            "test": {
+              "records": 265,
+              "positives": 15,
+              "memberSha256": "ca4e55413ea49e2fbb32c7de53427fb0b00ece21db277423651c27813b5b945e",
+              "start": "2022-08-22T16:00:33Z",
+              "end": "2024-08-24T00:18:38Z"
+            }
+          }
+        },
+        "jitline": {
+          "distinctTimestampGroups": 839,
+          "boundaries": [
+            {
+              "index": 587,
+              "epoch": 1621218872,
+              "iso": "2021-05-17T02:34:32Z"
+            },
+            {
+              "index": 713,
+              "epoch": 1656341823,
+              "iso": "2022-06-27T14:57:03Z"
+            }
+          ],
+          "filteredRecords": 852,
+          "missingTextRecords": 879,
+          "partitions": {
+            "train": {
+              "records": 595,
+              "positives": 69,
+              "memberSha256": "8ef25a5a4e1552e8e506cfdc639d6d10a5418869cefc3d171fc703f4d2f466d2",
+              "start": "2016-01-02T18:56:02Z",
+              "end": "2021-05-16T18:32:29Z"
+            },
+            "validation": {
+              "records": 126,
+              "positives": 11,
+              "memberSha256": "ea14ba3bd548131d5f21c3ffbe153236be1e5b1044754ca8250bc9185dfab616",
+              "start": "2021-05-17T02:34:32Z",
+              "end": "2022-06-17T18:14:22Z"
+            },
+            "test": {
+              "records": 131,
+              "positives": 15,
+              "memberSha256": "2ce83c6743c29b10a8bc54cb91a389a0f6d840f82c9f93ffe52065259d08d3c2",
+              "start": "2022-06-27T14:57:03Z",
+              "end": "2024-08-23T23:33:52Z"
+            }
+          }
+        },
+        "intersection": {
+          "records": 94,
+          "positives": 11,
+          "memberSha256": "9ace40edac3273208e5c6f6897ff4763300b19458345f3540ef4e75fe98197c1",
+          "jitlineTestOnly": 37,
+          "fullTestOnly": 171
+        }
+      },
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "modelId": "d8112561-bcb9-4201-96db-68ca7cb0e1af",
+          "artifactModelId": "logistic-regression@kamei14-git-v2",
+          "modelSha256": "9fc19f56176d630713a8a90f9a6eaff8981254dce79d52d4139e25785e5ecb1f",
+          "modelFile": "artifacts/training-task-cbb49dfe/model.joblib",
+          "runId": "35efcd41-1dfd-4ec0-abb8-4d542a56596f",
+          "artifactKey": "training-task-cbb49dfe",
+          "testMembers": {
+            "partition": "full",
+            "records": 265,
+            "positives": 15,
+            "memberSha256": "ca4e55413ea49e2fbb32c7de53427fb0b00ece21db277423651c27813b5b945e"
+          }
+        },
+        {
+          "method": "random-forest-v1",
+          "modelId": "b84489eb-9327-4d3b-9c8a-c2f5996919c6",
+          "artifactModelId": "random-forest@kamei14-git-v2",
+          "modelSha256": "6134a109156586a6350a7dfd1d3694006432384d7fdba74421dfc8c0756e1bc8",
+          "modelFile": "artifacts/training-task-45ef5b6c/model.joblib",
+          "runId": "044b9457-a98e-4b46-89e4-8cb783f3bf9a",
+          "artifactKey": "training-task-45ef5b6c",
+          "testMembers": {
+            "partition": "full",
+            "records": 265,
+            "positives": 15,
+            "memberSha256": "ca4e55413ea49e2fbb32c7de53427fb0b00ece21db277423651c27813b5b945e"
+          }
+        },
+        {
+          "method": "mlp-v1",
+          "modelId": "65423666-8d68-40c2-bbae-342887c3ea33",
+          "artifactModelId": "torch-mlp@kamei14-git-v2",
+          "modelSha256": "79926d4e4a48b7f29ef59419e735f2468043c137a9e2a7682aa54d786f9a1cf6",
+          "modelFile": "artifacts/training-task-d74ccb39/model.joblib",
+          "runId": "8bec9845-992a-4fe0-8c0e-ec8a948f2012",
+          "artifactKey": "training-task-d74ccb39",
+          "testMembers": {
+            "partition": "full",
+            "records": 265,
+            "positives": 15,
+            "memberSha256": "ca4e55413ea49e2fbb32c7de53427fb0b00ece21db277423651c27813b5b945e"
+          }
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "modelId": "1af94522-5ff7-5c72-b1e4-f135219af40d",
+          "artifactModelId": "jitline-user-v1",
+          "modelSha256": "b59fa163272342c11dbd8b17cb86418123ba1cae4455a3f287c6a425c8df24df",
+          "modelFile": "artifacts/training-task-9c53bbb7/model.joblib",
+          "runId": "18573531-0fb2-5f0d-a0a6-47d9c44af0be",
+          "artifactKey": "training-task-9c53bbb7",
+          "testMembers": {
+            "partition": "jitline",
+            "records": 131,
+            "positives": 15,
+            "memberSha256": "2ce83c6743c29b10a8bc54cb91a389a0f6d840f82c9f93ffe52065259d08d3c2"
+          },
+          "fullTestOverlap": {
+            "records": 94,
+            "positives": 11,
+            "memberSha256": "9ace40edac3273208e5c6f6897ff4763300b19458345f3540ef4e75fe98197c1"
+          }
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "modelId": "d6a3975b-3852-56d7-a7f1-d1ec406ae51f",
+          "artifactModelId": "codebert-semantic-user-v1",
+          "modelSha256": "8061421bcc8c32843867c70d9fcb6c07451898f7c79ac1da7dfbd22d015ddce6",
+          "modelFile": "artifacts/training-task-04dc2037/model.joblib",
+          "runId": "5c1c34d6-26ed-5c53-a64f-6fd0980b7f9f",
+          "artifactKey": "training-task-04dc2037",
+          "testMembers": {
+            "partition": "full",
+            "records": 265,
+            "positives": 15,
+            "memberSha256": "ca4e55413ea49e2fbb32c7de53427fb0b00ece21db277423651c27813b5b945e"
+          },
+          "textTestMembers": {
+            "union": {
+              "records": 94,
+              "positives": 11,
+              "memberSha256": "9ace40edac3273208e5c6f6897ff4763300b19458345f3540ef4e75fe98197c1"
+            },
+            "languages": [
+              {
+                "language": "python",
+                "records": 94,
+                "positives": 11,
+                "memberSha256": "9ace40edac3273208e5c6f6897ff4763300b19458345f3540ef4e75fe98197c1"
+              }
+            ]
+          }
+        }
+      ],
+      "predictionMemberSha256": "b6ad8735ebb05c5780481463b9fb2912aaac986f8c102a7e634a3b73c652ebbd"
+    },
+    {
+      "id": "js-axios",
+      "language": "JavaScript",
+      "url": "https://github.com/axios/axios",
+      "branch": "v1.x",
+      "revision": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+      "datasetVersion": "kamei14-git-v2-axios-2024-01-02_2026-11-16",
+      "manifestPath": "datasets/kamei14-git-v2-axios/kamei14-git-v2-axios-2024-01-02_2026-11-16.json",
+      "manifestSha256": "707711147e8bc89964c930638e240db7add8619d17b21c0c11064b8aacda7fbc",
+      "dataFileSha256": "0d9d622c1100cea607fcb263cb1d5ba1d3d72755baa513ff2271b137dacfc4d6",
+      "textSidecar": {
+        "path": "datasets/kamei14-git-v2-axios/kamei14-git-v2-axios-text-a35bdb58862637ba.jsonl",
+        "sha256": "a35bdb58862637ba6b18767ef2dd084dd70bfcdaf37a048d01c6cd67a3eabd86",
+        "records": 775,
+        "truncated": 251,
+        "skippedFiles": 1597
+      },
+      "pullRequest": {
+        "number": 11559,
+        "baseBranch": "v1.x",
+        "baseSha": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+        "headSha": "5c562185887a256efa17f21ad03e2c3e56ce1406"
+      },
+      "partition": {
+        "preset": "temporal-70-15-15",
+        "full": {
+          "distinctTimestampGroups": 647,
+          "boundaries": [
+            {
+              "index": 452,
+              "epoch": 1777134478,
+              "iso": "2026-04-25T16:27:58Z"
+            },
+            {
+              "index": 549,
+              "epoch": 1780473951,
+              "iso": "2026-06-03T08:05:51Z"
+            }
+          ],
+          "eligibleRecords": 647,
+          "partitions": {
+            "train": {
+              "records": 452,
+              "positives": 153,
+              "memberSha256": "c7b76d4a802786e2fb6a843cdfa19e34fe17f46df4144e457b697edf7873d532",
+              "start": "2024-01-02T13:42:28Z",
+              "end": "2026-04-25T16:24:10Z"
+            },
+            "validation": {
+              "records": 97,
+              "positives": 25,
+              "memberSha256": "620154a795d580e2ec54a513acc29a3b273100cf18ad898ee4916a2abb118857",
+              "start": "2026-04-25T16:27:58Z",
+              "end": "2026-06-03T07:00:00Z"
+            },
+            "test": {
+              "records": 98,
+              "positives": 14,
+              "memberSha256": "fc0c58a8c3d5f186b4aef8a51ce2d5ecda82c64654cb50afbf8dfb27176f6739",
+              "start": "2026-06-03T08:05:51Z",
+              "end": "2026-08-13T18:14:45Z"
+            }
+          }
+        },
+        "jitline": {
+          "distinctTimestampGroups": 336,
+          "boundaries": [
+            {
+              "index": 235,
+              "epoch": 1777052719,
+              "iso": "2026-04-24T17:45:19Z"
+            },
+            {
+              "index": 285,
+              "epoch": 1779822543,
+              "iso": "2026-05-26T19:09:03Z"
+            }
+          ],
+          "filteredRecords": 336,
+          "missingTextRecords": 311,
+          "partitions": {
+            "train": {
+              "records": 235,
+              "positives": 123,
+              "memberSha256": "ae74d0e06a25d281bd17f160d26b2ae0ed780bc111bfdb359644fddd707c8766",
+              "start": "2024-01-03T19:32:50Z",
+              "end": "2026-04-24T17:36:50Z"
+            },
+            "validation": {
+              "records": 50,
+              "positives": 24,
+              "memberSha256": "b4edf1c89d4f1db034a4f0aa0c4dbf15f32fb795dc893d19f33d0fcf0cf89c13",
+              "start": "2026-04-24T17:45:19Z",
+              "end": "2026-05-26T18:49:23Z"
+            },
+            "test": {
+              "records": 51,
+              "positives": 14,
+              "memberSha256": "18987e89c3dc32d529e4b68fe38d0e4b8b5f806ffbacbd0e507f41f3b969d5fc",
+              "start": "2026-05-26T19:09:03Z",
+              "end": "2026-08-13T18:14:45Z"
+            }
+          }
+        },
+        "intersection": {
+          "records": 45,
+          "positives": 12,
+          "memberSha256": "3b7f6451a4c99604b99400859e215c8e3c5942dfa61112a9af726e35f610459d",
+          "jitlineTestOnly": 6,
+          "fullTestOnly": 53
+        }
+      },
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "modelId": "af19e007-ba40-4471-838d-0e5f08aac198",
+          "artifactModelId": "logistic-regression@kamei14-git-v2",
+          "modelSha256": "3e5b6a2a0a1b1167b3309ce91d3f332ca48692de410c5409c2b98624e6152ba3",
+          "modelFile": "artifacts/training-task-554b26f4/model.joblib",
+          "runId": "f230f21a-48ad-4f4f-a14f-93cc2e29fa1e",
+          "artifactKey": "training-task-554b26f4",
+          "testMembers": {
+            "partition": "full",
+            "records": 98,
+            "positives": 14,
+            "memberSha256": "fc0c58a8c3d5f186b4aef8a51ce2d5ecda82c64654cb50afbf8dfb27176f6739"
+          }
+        },
+        {
+          "method": "random-forest-v1",
+          "modelId": "a722767f-f688-426e-9844-475e38814108",
+          "artifactModelId": "random-forest@kamei14-git-v2",
+          "modelSha256": "20e58f9b1b2ac547a4f1bca44d26022d520667e4d9351eb44151af9645c1aa11",
+          "modelFile": "artifacts/training-task-e2c2ecf0/model.joblib",
+          "runId": "e246f603-430e-40fa-b4d1-ea4ffb6e42f5",
+          "artifactKey": "training-task-e2c2ecf0",
+          "testMembers": {
+            "partition": "full",
+            "records": 98,
+            "positives": 14,
+            "memberSha256": "fc0c58a8c3d5f186b4aef8a51ce2d5ecda82c64654cb50afbf8dfb27176f6739"
+          }
+        },
+        {
+          "method": "mlp-v1",
+          "modelId": "0a19cb5d-f73e-4e4b-aeec-6066fa11aec5",
+          "artifactModelId": "torch-mlp@kamei14-git-v2",
+          "modelSha256": "9ddb02292774014d9220a9247167465c5395bd49d3989f500f2a07ac169bc6c7",
+          "modelFile": "artifacts/training-task-d68c62af/model.joblib",
+          "runId": "0276d621-0364-4002-bcf3-3f7faa0a5843",
+          "artifactKey": "training-task-d68c62af",
+          "testMembers": {
+            "partition": "full",
+            "records": 98,
+            "positives": 14,
+            "memberSha256": "fc0c58a8c3d5f186b4aef8a51ce2d5ecda82c64654cb50afbf8dfb27176f6739"
+          }
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "modelId": "b7085c25-4feb-563d-ae8c-335a8f996673",
+          "artifactModelId": "jitline-user-v1",
+          "modelSha256": "2a49a6c7e5726396324a3d4088cf9b0b6b47ec76fe592bc020a887dd87b1e7f4",
+          "modelFile": "artifacts/training-task-1a5256d8/model.joblib",
+          "runId": "bf05efc9-cf12-54fb-b1d8-b8b6c89a61c0",
+          "artifactKey": "training-task-1a5256d8",
+          "testMembers": {
+            "partition": "jitline",
+            "records": 51,
+            "positives": 14,
+            "memberSha256": "18987e89c3dc32d529e4b68fe38d0e4b8b5f806ffbacbd0e507f41f3b969d5fc"
+          },
+          "fullTestOverlap": {
+            "records": 45,
+            "positives": 12,
+            "memberSha256": "3b7f6451a4c99604b99400859e215c8e3c5942dfa61112a9af726e35f610459d"
+          }
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "modelId": "e778fdc5-abb4-5358-8e1a-f1fa1c0ce47d",
+          "artifactModelId": "codebert-semantic-user-v1",
+          "modelSha256": "53eb1668d7a3588287b9b551c2454061705c96506f13a32236808156347c948d",
+          "modelFile": "artifacts/training-task-7d8af78b/model.joblib",
+          "runId": "e2815733-b0ae-57d9-bc4b-df44932a7706",
+          "artifactKey": "training-task-7d8af78b",
+          "testMembers": {
+            "partition": "full",
+            "records": 98,
+            "positives": 14,
+            "memberSha256": "fc0c58a8c3d5f186b4aef8a51ce2d5ecda82c64654cb50afbf8dfb27176f6739"
+          },
+          "textTestMembers": {
+            "union": {
+              "records": 45,
+              "positives": 12,
+              "memberSha256": "3b7f6451a4c99604b99400859e215c8e3c5942dfa61112a9af726e35f610459d"
+            },
+            "languages": [
+              {
+                "language": "javascript",
+                "records": 44,
+                "positives": 11,
+                "memberSha256": "95aa0c17682d0721d8741afacca406d7870dc97d65b5401860285121eb8210e3"
+              },
+              {
+                "language": "typescript",
+                "records": 7,
+                "positives": 2,
+                "memberSha256": "3951241055d688241b5e78cc74a738f9861fc7a4329298931083625119e8172a"
+              }
+            ]
+          }
+        }
+      ],
+      "predictionMemberSha256": "b38587efc4db8bf2a3f35b05f06840bb2ced1d039404a4a4eae322cbc3917a1c"
+    },
+    {
+      "id": "java-commons-lang",
+      "language": "Java",
+      "url": "https://github.com/apache/commons-lang",
+      "branch": "master",
+      "revision": "4ff050ac782cdb3e6280164f6d4667412f95f5ce",
+      "datasetVersion": "kamei14-git-v2-commons-lang-2022-01-30_2026-10-30-cefca6fa",
+      "manifestPath": "datasets/kamei14-git-v2-commons-lang/kamei14-git-v2-commons-lang-2022-01-30_2026-10-30-cefca6fa.json",
+      "manifestSha256": "84d20ac14947d72f99273788599feba3462eb7060ffd250b2be45a943c59fdb4",
+      "dataFileSha256": "9ff5dd8687ec022779b8d935089e73dc883c461cc4b216cc152f3d49aa0c03f5",
+      "textSidecar": {
+        "path": "datasets/kamei14-git-v2-commons-lang/kamei14-git-v2-commons-lang-text-b59287294424eadc.jsonl",
+        "sha256": "b59287294424eadcf099ef3fd14a045ea0ff1f8f7bb62b59108047f4a192de6c",
+        "records": 3473,
+        "truncated": 447,
+        "skippedFiles": 3376
+      },
+      "pullRequest": {
+        "number": 1941,
+        "baseBranch": "master",
+        "baseSha": "30975d5750c33b38b6bf19d7c2d129360416fff5",
+        "headSha": "5a62fc10a7409856c6ce2bb88063015b1d1115a1"
+      },
+      "partition": {
+        "preset": "temporal-70-15-15",
+        "full": {
+          "distinctTimestampGroups": 2898,
+          "boundaries": [
+            {
+              "index": 2028,
+              "epoch": 1756553152,
+              "iso": "2025-08-30T11:25:52Z"
+            },
+            {
+              "index": 2463,
+              "epoch": 1769950711,
+              "iso": "2026-02-01T12:58:31Z"
+            }
+          ],
+          "eligibleRecords": 2899,
+          "partitions": {
+            "train": {
+              "records": 2029,
+              "positives": 112,
+              "memberSha256": "81bb0b94f9d57fd65335e3a4e8c8924e4e16aad7e48a7ae313936e1e140bbc23",
+              "start": "2022-01-30T20:04:16Z",
+              "end": "2025-08-30T11:21:47Z"
+            },
+            "validation": {
+              "records": 435,
+              "positives": 29,
+              "memberSha256": "b03bf882806e688f9b31830aa04dbb54be3a41c4fda2abceb8bb3f5867bed5b1",
+              "start": "2025-08-30T11:25:52Z",
+              "end": "2026-01-29T00:56:28Z"
+            },
+            "test": {
+              "records": 435,
+              "positives": 17,
+              "memberSha256": "7ba0413b25f0cf8d18b44dc610cee09d5a4bdbfbdcc1d68c103cbde4feb4eb2b",
+              "start": "2026-02-01T12:58:31Z",
+              "end": "2026-07-30T17:55:16Z"
+            }
+          }
+        },
+        "jitline": {
+          "distinctTimestampGroups": 1848,
+          "boundaries": [
+            {
+              "index": 1293,
+              "epoch": 1756476553,
+              "iso": "2025-08-29T14:09:13Z"
+            },
+            {
+              "index": 1570,
+              "epoch": 1769261310,
+              "iso": "2026-01-24T13:28:30Z"
+            }
+          ],
+          "filteredRecords": 1848,
+          "missingTextRecords": 1051,
+          "partitions": {
+            "train": {
+              "records": 1293,
+              "positives": 94,
+              "memberSha256": "b71e94289b7adcea3ec3a88edeeb1c38ba4e477685d6d39f0cbcbd0862630aee",
+              "start": "2022-01-30T20:19:28Z",
+              "end": "2025-08-29T14:02:35Z"
+            },
+            "validation": {
+              "records": 277,
+              "positives": 25,
+              "memberSha256": "9b5e837ead57e6b9fbeb62a6b3eee35962475ed5e25e8ccacdf4e88e10ab1735",
+              "start": "2025-08-29T14:09:13Z",
+              "end": "2026-01-24T13:25:54Z"
+            },
+            "test": {
+              "records": 278,
+              "positives": 13,
+              "memberSha256": "2652fe68910739dc426b312f0206c1e7b1a7afb26274193bbed04cdd320869b4",
+              "start": "2026-01-24T13:28:30Z",
+              "end": "2026-07-30T17:53:32Z"
+            }
+          }
+        },
+        "intersection": {
+          "records": 260,
+          "positives": 13,
+          "memberSha256": "3c43c624dd72e5315f7da202acd17cc734c22669cae7fe862e5a17fe3b1af650",
+          "jitlineTestOnly": 18,
+          "fullTestOnly": 175
+        }
+      },
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "modelId": "bdae4df8-720e-48f0-b266-6faacd9de5ee",
+          "artifactModelId": "logistic-regression@kamei14-git-v2",
+          "modelSha256": "0f5fa22c6b4313fc9b9cda03438b0cea100bff470b250d072086aa6cd377c18f",
+          "modelFile": "artifacts/training-task-d74dae95/model.joblib",
+          "runId": "7803afb3-c0d1-4b38-ae84-aa7c6d9d718f",
+          "artifactKey": "training-task-d74dae95",
+          "testMembers": {
+            "partition": "full",
+            "records": 435,
+            "positives": 17,
+            "memberSha256": "7ba0413b25f0cf8d18b44dc610cee09d5a4bdbfbdcc1d68c103cbde4feb4eb2b"
+          }
+        },
+        {
+          "method": "random-forest-v1",
+          "modelId": "0fb71892-30d7-42cb-9cd9-1dacf13b18ca",
+          "artifactModelId": "random-forest@kamei14-git-v2",
+          "modelSha256": "2a7af48e68a314e440e3f3f2e3c6a696a6c323cc997cf953c74e1de6ef6a89e3",
+          "modelFile": "artifacts/training-task-f6f0b1c4/model.joblib",
+          "runId": "db7c092d-962c-4756-803f-609005e394bf",
+          "artifactKey": "training-task-f6f0b1c4",
+          "testMembers": {
+            "partition": "full",
+            "records": 435,
+            "positives": 17,
+            "memberSha256": "7ba0413b25f0cf8d18b44dc610cee09d5a4bdbfbdcc1d68c103cbde4feb4eb2b"
+          }
+        },
+        {
+          "method": "mlp-v1",
+          "modelId": "d6e38231-83f8-402c-8af1-938d9bc04c47",
+          "artifactModelId": "torch-mlp@kamei14-git-v2",
+          "modelSha256": "c4813e82c7a338f54a8e6a89241f8eebd98919a494c84ea8d6b0ec6135b3f3e3",
+          "modelFile": "artifacts/training-task-d6a5990a/model.joblib",
+          "runId": "151068f8-07fd-4272-87f0-596a21153fe3",
+          "artifactKey": "training-task-d6a5990a",
+          "testMembers": {
+            "partition": "full",
+            "records": 435,
+            "positives": 17,
+            "memberSha256": "7ba0413b25f0cf8d18b44dc610cee09d5a4bdbfbdcc1d68c103cbde4feb4eb2b"
+          }
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "modelId": "20d42629-d730-52d3-9771-106837008bb9",
+          "artifactModelId": "jitline-user-v1",
+          "modelSha256": "e4173a51242aa6b04925d0188871c988770d85bbbc9dcae131a7ceb4597ae2e9",
+          "modelFile": "artifacts/training-task-d1159baf/model.joblib",
+          "runId": "63f3007b-d5d2-57c4-8f05-762e57ddfa9e",
+          "artifactKey": "training-task-d1159baf",
+          "testMembers": {
+            "partition": "jitline",
+            "records": 278,
+            "positives": 13,
+            "memberSha256": "2652fe68910739dc426b312f0206c1e7b1a7afb26274193bbed04cdd320869b4"
+          },
+          "fullTestOverlap": {
+            "records": 260,
+            "positives": 13,
+            "memberSha256": "3c43c624dd72e5315f7da202acd17cc734c22669cae7fe862e5a17fe3b1af650"
+          }
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "modelId": "b8466142-0fd1-53b1-93a9-23ceaed4726c",
+          "artifactModelId": "codebert-semantic-user-v1",
+          "modelSha256": "1b18a51c79db60e138290fab10e4820ca4109289ff73653904877665d4c1406c",
+          "modelFile": "artifacts/training-task-c29b8fc3/model.joblib",
+          "runId": "f32d6d28-02bf-5216-930a-e8d6e313467d",
+          "artifactKey": "training-task-c29b8fc3",
+          "testMembers": {
+            "partition": "full",
+            "records": 435,
+            "positives": 17,
+            "memberSha256": "7ba0413b25f0cf8d18b44dc610cee09d5a4bdbfbdcc1d68c103cbde4feb4eb2b"
+          },
+          "textTestMembers": {
+            "union": {
+              "records": 260,
+              "positives": 13,
+              "memberSha256": "3c43c624dd72e5315f7da202acd17cc734c22669cae7fe862e5a17fe3b1af650"
+            },
+            "languages": [
+              {
+                "language": "java",
+                "records": 260,
+                "positives": 13,
+                "memberSha256": "3c43c624dd72e5315f7da202acd17cc734c22669cae7fe862e5a17fe3b1af650"
+              }
+            ]
+          }
+        }
+      ],
+      "predictionMemberSha256": "a28293d6623726353c2ed68c9d1f5296e94e8d1badfe03cb14166c6d59bb7685"
+    }
+  ]
+}

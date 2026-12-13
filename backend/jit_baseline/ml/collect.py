@@ -327,14 +327,22 @@ def _bound_patch(lines):
         if len(clipped) < len(item["lines"]):
             truncated = True
         chunk = f"diff --git a/{item['path']} b/{item['path']}\n" + "\n".join(clipped)
-        size = len(chunk.encode("utf-8"))
-        if used + size > TEXT_MAX_BYTES_PER_COMMIT:
-            truncated = True
-            skipped.extend(item["path"] for item in files[index:]
-                           if not any("Binary files" in line for line in item["lines"]))
-            break
-        kept.append(chunk)
-        used += size
+        encoded = chunk.encode("utf-8")
+        separator = 1 if kept else 0
+        remaining = TEXT_MAX_BYTES_PER_COMMIT - used - separator
+        if len(encoded) <= remaining:
+            kept.append(chunk)
+            used += separator + len(encoded)
+            continue
+        # 首文件或后续文件的 80 行片段超过字节配额时，保留配额内的确定性前缀，
+        # 而不是清空整个提交；截断按 UTF-8 完整字符边界回退。
+        truncated = True
+        prefix = encoded[:max(remaining, 0)].decode("utf-8", "ignore")
+        if prefix:
+            kept.append(prefix)
+        # 配额耗尽时当前文件也没有写入，剩余文件均计入跳过清单。
+        skipped.extend(rest["path"] for rest in files[index + int(bool(prefix)):])
+        break
     return "\n".join(kept), truncated, skipped
 
 

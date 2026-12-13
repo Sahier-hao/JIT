@@ -194,7 +194,67 @@ export type MultilanguageCapabilities = {
         MultilanguageMethodCapability,
         MultilanguageMethodCapability
     ];
+    endToEndEvidence?: MultilanguageEndToEndEvidence;
     boundaries: Array<string>;
+};
+
+export type MultilanguageEndToEndEvidence = {
+    schema: 'multilanguage-jit-e2e-evidence-v1';
+    validatedAt: string;
+    protocol: string;
+    repositories: Array<MultilanguageEvidenceRepository>;
+    boundaries: Array<string>;
+};
+
+export type MultilanguageEvidenceRepository = {
+    id: string;
+    language: string;
+    repository: string;
+    revision: string;
+    datasetVersion: string;
+    window: string;
+    records: number;
+    positives: number;
+    eligibleRecords: number;
+    eligiblePositives: number;
+    testMembers: number;
+    testPositives: number;
+    textRecords: number;
+    textTruncated: number;
+    quality: {
+        completeness: string;
+        consistency: string;
+        accuracy: string;
+    };
+    pr: {
+        number: number;
+        baseSha: string;
+        headSha: string;
+        scoredCommits: number;
+        totalCommits: number;
+        scoredLines: number;
+        filesWithLines: number;
+    };
+    branchAnalysis: string | null;
+    predictionEvaluation: string | null;
+    totalSeconds: number | null;
+    methods: Array<MultilanguageEvidenceMethod>;
+    limitations: Array<string>;
+};
+
+export type MultilanguageEvidenceMethod = {
+    method: string;
+    label: string;
+    status: 'completed' | 'failed' | 'not-run';
+    available: boolean;
+    averagePrecision: number | null;
+    rocAuc: number | null;
+    recall20Loc: number | null;
+    popt: number | null;
+    seconds: number | null;
+    records: number | null;
+    positives: number | null;
+    reason: string | null;
 };
 
 export type TrainingThresholdSelection = {

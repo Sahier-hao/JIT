@@ -2,23 +2,20 @@
 from __future__ import annotations
 
 import json
-import math
 from collections import defaultdict
-from datetime import datetime, timezone
 from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .config import BACKEND
 from .data import BaselineError, sha256
 from .evaluation_matrix import load_dataset
 from .metrics import evaluate as evaluate_metrics
 from .ml.model import fit_model, predict_risks
-from .multilang_languages import (LANGUAGE_LABELS, SUPPORTED_LANGUAGES,
-                                  language_for_path)
-from .multilang_runs import (RUN_ROOT, complete_run, fail_run, load_runs,
-                             log as run_log, read_metrics, register_author_run,
-                             select_run, start_run)
+from .multilang_languages import LANGUAGE_LABELS, SUPPORTED_LANGUAGES, language_for_path
 from .research.line_candidates import _commit_metrics, _score_rows
-from .splits import resolve_preset, split_records
+from .splits import split_records
 
 REGISTRY = BACKEND / "jit_baseline" / "multilanguage_registry.json"
 CAPABILITIES = BACKEND / "jit_baseline" / "multilanguage_capabilities.json"
@@ -40,6 +37,91 @@ def load_registry(path: str | Path | None = None) -> dict:
     return value
 
 
+_Text = Annotated[str, Field(min_length=1)]
+_Count = Annotated[int, Field(ge=0)]
+_Ratio = Annotated[float, Field(ge=0, le=1)]
+_Duration = Annotated[float, Field(ge=0)]
+_Revision = Annotated[str, Field(pattern=r"^[a-f0-9]{40,64}$")]
+
+
+class _Evidence(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+
+
+class _Method(_Evidence):
+    method: _Text
+    label: _Text
+    status: Literal["completed", "failed", "not-run"]
+    available: bool
+    averagePrecision: _Ratio | None
+    rocAuc: _Ratio | None
+    recall20Loc: _Ratio | None
+    popt: _Ratio | None
+    seconds: _Duration | None
+    records: _Count | None
+    positives: _Count | None
+    reason: str | None
+
+
+class _Quality(_Evidence):
+    completeness: _Text
+    consistency: _Text
+    accuracy: _Text
+
+
+class _PullRequest(_Evidence):
+    number: Annotated[int, Field(ge=1)]
+    baseSha: _Revision
+    headSha: _Revision
+    scoredCommits: _Count
+    totalCommits: _Count
+    scoredLines: _Count
+    filesWithLines: _Count
+
+
+class _Repository(_Evidence):
+    id: _Text
+    language: _Text
+    repository: _Text
+    revision: _Revision
+    datasetVersion: _Text
+    window: _Text
+    records: _Count
+    positives: _Count
+    eligibleRecords: _Count
+    eligiblePositives: _Count
+    testMembers: _Count
+    testPositives: _Count
+    textRecords: _Count
+    textTruncated: _Count
+    quality: _Quality
+    pr: _PullRequest
+    branchAnalysis: str | None
+    predictionEvaluation: str | None
+    totalSeconds: _Duration | None
+    methods: list[_Method] = Field(min_length=1)
+    limitations: list[_Text]
+
+
+class _EndToEnd(_Evidence):
+    schema_id: Literal["multilanguage-jit-e2e-evidence-v1"] = Field(alias="schema")
+    validatedAt: _Text
+    protocol: _Text
+    repositories: list[_Repository] = Field(min_length=1)
+    boundaries: list[_Text]
+
+
+def _validate_end_to_end(evidence):
+    try:
+        entry = _EndToEnd.model_validate(evidence)
+    except ValidationError as exc:
+        field = ".".join(map(str, exc.errors(include_input=False)[0]["loc"]))
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"端到端证据字段无效：{field}") from exc
+    for repo in entry.repositories:
+        if any(m.status == "completed" and not m.available for m in repo.methods):
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "已完成的方法必须标记为可用")
+
+
 def load_capabilities(path: str | Path | None = None) -> dict:
     source = Path(path) if path is not None else CAPABILITIES
     try:
@@ -56,6 +138,8 @@ def load_capabilities(path: str | Path | None = None) -> dict:
     if value.get("selectableModels") != []:
         raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
                             "多语言研究摘要不得声明可选模型")
+    if "endToEndEvidence" in value:
+        _validate_end_to_end(value["endToEndEvidence"])
     return value
 
 

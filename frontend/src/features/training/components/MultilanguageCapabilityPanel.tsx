@@ -17,6 +17,19 @@ const METHOD_STATUS: Record<string, string> = {
   'research-preview': '研究预览',
 }
 
+const EVIDENCE_STATUS: Record<string, string> = {
+  completed: '已完成',
+  failed: '失败',
+  'not-run': '未运行',
+}
+
+const QUALITY_STATUS: Record<string, string> = {
+  pass: '通过',
+  attention: '注意',
+  problem: '问题',
+  'not-recorded': '未记录',
+}
+
 const number = new Intl.NumberFormat('zh-CN')
 
 function metric(value: number | null): string {
@@ -58,10 +71,9 @@ export function MultilanguageCapabilityPanel() {
           <h2 id="multilanguage-evidence" className="text-base font-semibold text-foreground">多语言证据</h2>
           <Badge variant="outline" className="border-amber/30 bg-amber-soft text-amber-deep">研究与试用</Badge>
         </div>
-        <p className="text-xs leading-5 text-foreground-3">项目的可选模型随任务、输入和管理员开放状态变化。</p>
       </div>
       <Button asChild size="sm" variant="outline">
-        <a href="#/docs/multilanguage-capabilities?section=method-capabilities"><BookOpenText aria-hidden="true"/>模型与入口</a>
+        <a href="#/docs/multilanguage-capabilities?section=end-to-end-validation"><BookOpenText aria-hidden="true"/>查看证据</a>
       </Button>
     </header>
 
@@ -110,5 +122,61 @@ export function MultilanguageCapabilityPanel() {
     <ul className="grid gap-1 border-t border-border-soft pt-3 text-[11px] leading-4 text-foreground-3">
       {data.boundaries.map(item => <li key={item}>{item}</li>)}
     </ul>
+
+    {data.endToEndEvidence ? <div className="grid gap-2 border-t border-border-soft pt-3" aria-label="端到端验证">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <h3 className="text-xs font-medium text-foreground-2">端到端验证</h3>
+        <span className="text-[11px] text-foreground-4">{data.endToEndEvidence.validatedAt} · {data.endToEndEvidence.protocol}</span>
+      </div>
+      <div className="grid gap-2 xl:grid-cols-3">
+        {data.endToEndEvidence.repositories.map(repo => <article key={repo.id} className="grid min-w-0 content-start gap-2 rounded-md border border-border-soft p-3">
+          <header className="grid min-w-0 gap-0.5">
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5">
+              <strong className="text-sm font-medium text-foreground">{repo.language}</strong>
+              <span className="text-[10px] text-foreground-4">{repo.revision.slice(0, 12)}</span>
+            </div>
+            <span className="truncate text-[11px] text-foreground-3" title={repo.repository}>{repo.repository}</span>
+            <span className="text-[11px] text-foreground-4">{repo.window} · {repo.datasetVersion}</span>
+          </header>
+          <dl className="grid grid-cols-3 gap-x-3 gap-y-1 text-[11px] [&>div]:grid [&>div]:min-w-0 [&_dt]:text-foreground-4 [&_dd]:m-0 [&_dd]:font-mono [&_dd]:text-foreground-2">
+            <div><dt>样本</dt><dd>{number.format(repo.records)}</dd></div>
+            <div><dt>正例</dt><dd>{number.format(repo.positives)}</dd></div>
+            <div><dt>成熟</dt><dd>{number.format(repo.eligibleRecords)}</dd></div>
+            <div><dt>测试成员</dt><dd>{number.format(repo.testMembers)}</dd></div>
+            <div><dt>测试正例</dt><dd>{number.format(repo.testPositives)}</dd></div>
+            <div><dt>文本/截断</dt><dd>{number.format(repo.textRecords)} / {number.format(repo.textTruncated)}</dd></div>
+          </dl>
+          <span className="text-[10px] text-foreground-4">质量 完整性 {QUALITY_STATUS[repo.quality.completeness] ?? repo.quality.completeness} · 一致性 {QUALITY_STATUS[repo.quality.consistency] ?? repo.quality.consistency} · 准确性 {QUALITY_STATUS[repo.quality.accuracy] ?? repo.quality.accuracy}</span>
+          <span className="text-[10px] text-foreground-4">PR #{repo.pr.number} · {repo.pr.headSha.slice(0, 12)} · 提交 {number.format(repo.pr.scoredCommits)}/{number.format(repo.pr.totalCommits)} · 行 {number.format(repo.pr.scoredLines)}</span>
+          {(repo.branchAnalysis || repo.predictionEvaluation) ? <div className="grid gap-0.5 text-[11px] leading-4 text-foreground-3">
+            {repo.branchAnalysis ? <span>分支分析：{repo.branchAnalysis}</span> : null}
+            {repo.predictionEvaluation ? <span>预测评估：{repo.predictionEvaluation}</span> : null}
+          </div> : null}
+          <div className="grid gap-1.5">
+            {repo.methods.map(method => <div key={method.method} className="grid gap-1 rounded-sm border border-border-soft/70 px-2 py-1.5">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5">
+                <span className="text-[11px] font-medium text-foreground">{method.label}</span>
+                <span className="text-[10px] text-foreground-4">{EVIDENCE_STATUS[method.status] ?? method.status}{method.seconds === null ? '' : ` · ${method.seconds.toFixed(1)} s`}</span>
+              </div>
+              {method.status === 'completed' ? <div className="grid gap-0.5">
+                <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] [&>div]:grid [&>div]:min-w-0 [&_dt]:text-foreground-4 [&_dd]:m-0 [&_dd]:font-mono [&_dd]:text-foreground-2">
+                  <div><dt>AP</dt><dd>{metric(method.averagePrecision)}</dd></div>
+                  <div><dt>ROC-AUC</dt><dd>{metric(method.rocAuc)}</dd></div>
+                  <div><dt>Recall@20%</dt><dd>{metric(method.recall20Loc)}</dd></div>
+                  <div><dt>Popt</dt><dd>{metric(method.popt)}</dd></div>
+                </dl>
+                <span className="text-[10px] text-foreground-4">样本 {method.records === null ? '未记录' : number.format(method.records)} · 正例 {method.positives === null ? '未记录' : number.format(method.positives)}</span>
+              </div> : <p className="m-0 text-[11px] leading-4 text-foreground-3">{method.reason ?? '未运行'}</p>}
+            </div>)}
+          </div>
+          {repo.limitations.length ? <ul className="grid gap-0.5 border-t border-border-soft pt-1.5 text-[11px] leading-4 text-foreground-4">
+            {repo.limitations.map(item => <li key={item}>{item}</li>)}
+          </ul> : null}
+        </article>)}
+      </div>
+      <ul className="grid gap-1 text-[11px] leading-4 text-foreground-3">
+        {data.endToEndEvidence.boundaries.map(item => <li key={item}>{item}</li>)}
+      </ul>
+    </div> : null}
   </section>
 }
