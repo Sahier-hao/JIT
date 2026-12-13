@@ -114,6 +114,7 @@ npm run lint                       exit 0（仅既有 warning）
 npm run check:styles               通过
 npm run check:modules              通过
 npm run check:api-types            通过（生成类型与人工 OpenAPI 一致）
+npm run build                      通过（仅既有 chunk 警告）
 npx vitest run src/features/reviews src/features/account src/features/projects/reviewSuggestions.test.tsx
                                    17 个文件、69 项通过
 npx vitest run src/features/reviews/aiSuggestions.test.ts src/features/reviews/components/AiFixSuggestions.test.tsx
