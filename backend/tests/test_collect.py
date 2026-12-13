@@ -425,6 +425,31 @@ def test_text_sidecar_is_deterministic_and_bounded(tmp_path):
     assert any(entry["skippedFiles"] for entry in entries)
 
 
+def test_bound_patch_keeps_excerpt_when_first_file_exceeds_budget():
+    """首个文件 80 行仍超过 8KB 时保留配额内前缀，不清空整个提交。"""
+    from jit_baseline.ml import collect as collect_module
+
+    long_line = "public void method() { // " + "x" * 220
+    lines = ["diff --git a/src/Big.java b/src/Big.java", "--- a/src/Big.java",
+             "+++ b/src/Big.java", "@@ -1,0 +1,100 @@"]
+    lines.extend("+" + long_line for _ in range(100))
+    diff, truncated, skipped = collect_module._bound_patch(lines)
+    assert diff
+    assert truncated is True
+    assert skipped == []
+    assert len(diff.encode("utf-8")) <= collect_module.TEXT_MAX_BYTES_PER_COMMIT
+
+    chinese = "中文注释" * 200
+    lines = ["diff --git a/src/Big.java b/src/Big.java", "--- a/src/Big.java",
+             "+++ b/src/Big.java", "@@ -1,0 +1,100 @@"]
+    lines.extend("+" + chinese for _ in range(100))
+    diff, truncated, _ = collect_module._bound_patch(lines)
+    diff.encode("utf-8").decode("utf-8")
+    assert diff
+    assert truncated is True
+    assert len(diff.encode("utf-8")) <= collect_module.TEXT_MAX_BYTES_PER_COMMIT
+
+
 def test_collect_repository_writes_text_sidecar_and_registers_it(tmp_path):
     import hashlib
     repo = _make_repo(tmp_path / "repo")

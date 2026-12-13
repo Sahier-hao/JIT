@@ -20,3 +20,75 @@ def test_multilanguage_capabilities_are_read_only_and_expose_no_models(tmp_path)
         "java", "javascript", "typescript", "python", "c", "cpp", "go",
     }
     assert all(item["status"] != "release-qualified" for item in body["languages"])
+
+
+def _end_to_end_evidence(status="completed"):
+    return {
+        "schema": "multilanguage-jit-e2e-evidence-v1",
+        "validatedAt": "2026-12-13",
+        "protocol": "temporal-70-15-15",
+        "repositories": [{
+            "id": "python-flask", "language": "Python", "repository": "pallets/flask",
+            "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+            "datasetVersion": "kamei14-git-v2-flask-2016-01-02_2024-11-27",
+            "records": 1769, "positives": 124, "eligibleRecords": 1731,
+            "eligiblePositives": 124,
+            "quality": {"completeness": "problem", "consistency": "problem",
+                        "accuracy": "problem"},
+            "pr": {"number": 5918, "baseSha": "a" * 40, "headSha": "b" * 40,
+                   "scoredCommits": 1, "totalCommits": 1, "scoredLines": 4,
+                   "filesWithLines": 1},
+            "methods": [{
+                "method": "logistic-regression-l2-v1", "label": "逻辑回归",
+                "status": status, "available": status == "completed",
+                "averagePrecision": 0.4 if status == "completed" else None,
+                "rocAuc": 0.7 if status == "completed" else None,
+                "recall20Loc": 0.3 if status == "completed" else None,
+                "popt": 0.6 if status == "completed" else None,
+                "seconds": 12.5, "records": 265, "positives": 15,
+                "reason": None if status == "completed" else "训练失败",
+            }],
+        }],
+    }
+
+
+def test_capabilities_accept_end_to_end_evidence(tmp_path):
+    import json
+
+    from jit_baseline.multilanguage import load_capabilities
+
+    source = tmp_path / "capabilities.json"
+    source.write_text(json.dumps({
+        "schema": "multilanguage-jit-capabilities-v1",
+        "languages": [], "methods": [], "selectableModels": [],
+        "endToEndEvidence": _end_to_end_evidence(),
+    }), encoding="utf-8")
+    value = load_capabilities(source)
+    assert value["endToEndEvidence"]["repositories"][0]["methods"][0]["averagePrecision"] == 0.4
+
+
+def test_capabilities_reject_invalid_end_to_end_evidence(tmp_path):
+    import json
+
+    import pytest
+
+    from jit_baseline.data import BaselineError
+    from jit_baseline.multilanguage import load_capabilities
+
+    source = tmp_path / "capabilities.json"
+    source.write_text(json.dumps({
+        "schema": "multilanguage-jit-capabilities-v1",
+        "languages": [], "methods": [], "selectableModels": [],
+        "endToEndEvidence": _end_to_end_evidence(status="completed") | {
+            "repositories": [{
+                **_end_to_end_evidence()["repositories"][0],
+                "methods": [{
+                    **_end_to_end_evidence()["repositories"][0]["methods"][0],
+                    "averagePrecision": 1.5,
+                }],
+            }]
+        },
+    }), encoding="utf-8")
+    with pytest.raises(BaselineError) as caught:
+        load_capabilities(source)
+    assert caught.value.code == "MULTILANG_CAPABILITIES_INVALID"

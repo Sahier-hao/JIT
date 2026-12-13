@@ -1,0 +1,105 @@
+# 多语言端到端验证证据
+
+本目录对应 OpenSpec 变更 `add-multilanguage-end-to-end-evidence`。2026-12-13 在隔离临时根中，使用一次性普通账户、独立目录库、独立端口和只读公开 Git 缓存副本，从用户入口完成「从仓库构建 → 质量评价 → 训练 → 显式登记 → 分支分析 → 开放 PR 打分与行级排序 → 缺陷预测与评估」。
+
+三个仓库都是单仓库仓库内时间切分；所有测试正例都少于冻结门槛 20，结果只用于证明流程可运行，不是跨项目泛化，也不产生新的可选模型或默认模型。
+
+## 数据
+
+| 语言 | 仓库 | revision | 数据窗口 | 纳入样本 / 正例 | 成熟记录 / 正例 | 测试成员 / 正例 | 文本记录 / 截断 | 质量（完整性 / 一致性 / 准确性） |
+| --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| Python | `pallets/flask` | `49943b5a94413a530761350f04e896f76e8d620e` | 2016-01-02–2024-11-27 | 1769 / 124 | 1731 / 124 | 265 / 15 | 1829 / 195 | problem / problem / problem |
+| JavaScript | `axios/axios` | `9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760` | 2024-01-02–2026-11-16 | 752 / 198 | 647 / 198 | 98 / 14 | 775 / 251 | problem / pass / problem |
+| Java | `apache/commons-lang` | `4ff050ac782cdb3e6280164f6d4667412f95f5ce` | 2022-01-30–2026-10-30 | 3330 / 170 | 2899 / 170 | 435 / 17 | 3473 / 447 | problem / pass / problem |
+
+## 五种方法
+
+指标来自各方法冻结测试分区；耗时是训练任务墙钟时间。JITLine 的成员数是文本过滤后的实际评价数量。
+
+| 语言 | 方法 | AP | ROC-AUC | Recall@20% | Popt | 耗时（秒） | 评价样本 / 正例 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Python | 逻辑回归 · L2 | 0.2749 | 0.7696 | 0.0667 | 0.8329 | 6.8 | 265 / 15 |
+| Python | 随机森林 | 0.3250 | 0.8079 | 0.2000 | 0.8353 | 7.1 | 265 / 15 |
+| Python | 多层感知机 | 0.1869 | 0.7717 | 0.0000 | 0.8347 | 10.2 | 265 / 15 |
+| Python | JITLine | 0.4712 | 0.8043 | 0.1333 | 0.7669 | 7.9 | 131 / 15 |
+| Python | CodeBERT 语义 + 专家 · 逻辑回归 | 0.2700 | 0.7973 | 0.0000 | 0.8195 | 352.7 | 265 / 15 |
+| JavaScript | 逻辑回归 · L2 | 0.4404 | 0.8452 | 0.4286 | 0.8988 | 14.5 | 98 / 14 |
+| JavaScript | 随机森林 | 0.2606 | 0.7670 | 0.2857 | 0.8292 | 14.7 | 98 / 14 |
+| JavaScript | 多层感知机 | 0.5410 | 0.8503 | 0.2143 | 0.8504 | 20.8 | 98 / 14 |
+| JavaScript | JITLine | 0.4020 | 0.6448 | 0.2143 | 0.8100 | 19.9 | 51 / 14 |
+| JavaScript | CodeBERT 语义 + 专家 · 逻辑回归 | 0.5981 | 0.8946 | 0.4286 | 0.9076 | 308.9 | 98 / 14 |
+| Java | 逻辑回归 · L2 | 0.1087 | 0.6804 | 0.1176 | 0.8475 | 13.4 | 435 / 17 |
+| Java | 随机森林 | 0.1610 | 0.6950 | 0.1176 | 0.8499 | 22.8 | 435 / 17 |
+| Java | 多层感知机 | 0.1674 | 0.7088 | 0.3529 | 0.8523 | 26.3 | 435 / 17 |
+| Java | JITLine | 0.1943 | 0.6774 | 0.3077 | 0.7423 | 21.3 | 278 / 13 |
+| Java | CodeBERT 语义 + 专家 · 逻辑回归 | 0.2239 | 0.7388 | 0.3529 | 0.8767 | 1266.5 | 435 / 17 |
+
+## 产品流程
+
+- **Python**：分支分析 2016-01-01–2024-11-28 完成 1829 条提交评分，模型 逻辑回归 · L2，耗时 146.3 秒；PR #5918（base `d8eaaba824655046958d1a97f11780de460c3271`，head `a82e942870b6472bb40017349cca772c242eb1ad`）提交 1/1 条、行级排序 17 行、覆盖 3 个文件；预测评估：测试 265 / 正例 15；阈值 0.5，精确率 0.2500，召回率 0.0667，F1 0.1053。
+- **JavaScript**：分支分析 2026-06-01–2026-11-17 完成 212 条提交评分，模型 逻辑回归 · L2，耗时 100.3 秒；PR #11559（base `26fd9fd43a0c8690341a4254abcd60649c27e9c2`，head `5c562185887a256efa17f21ad03e2c3e56ce1406`）提交 1/2 条、行级排序 19 行、覆盖 2 个文件；预测评估：测试 98 / 正例 14；阈值 0.5，精确率 0.3333，召回率 0.9286，F1 0.4906。
+- **Java**：分支分析 2025-01-01–2026-10-31 完成 1795 条提交评分，模型 逻辑回归 · L2，耗时 185.5 秒；PR #1941（base `30975d5750c33b38b6bf19d7c2d129360416fff5`，head `5a62fc10a7409856c6ce2bb88063015b1d1115a1`）提交 1/2 条、行级排序 6 行、覆盖 1 个文件；预测评估：测试 435 / 正例 17；阈值 0.5，精确率 —，召回率 0.0000，F1 —。
+
+## 失败与限制
+
+- Python：测试正例 15，低于冻结门槛 20；结果标为探索性
+- Python：单仓库仓库内时间切分，不能声明未见仓库泛化
+- Python：JITLine 仅使用含可识别语言文本的 131 条测试成员，全量为 265 条
+- Python：文本旁车 1829 条，其中 195 条截断
+- JavaScript：测试正例 14，低于冻结门槛 20；结果标为探索性
+- JavaScript：单仓库仓库内时间切分，不能声明未见仓库泛化
+- JavaScript：构建窗口从 2024-01-02 开始；2022 起窗口在 600 秒用户任务时限内未完成
+- JavaScript：分支分析用 2024 起与 2026 起窗口均在 600 秒 SYNC_TIMEOUT；最终以 2026-06-01 起窗口完成
+- JavaScript：JITLine 仅使用含可识别语言文本的 51 条测试成员，全量为 98 条
+- JavaScript：文本旁车 775 条，其中 251 条截断
+- Java：测试正例 17，低于冻结门槛 20；结果标为探索性
+- Java：单仓库仓库内时间切分，不能声明未见仓库泛化
+- Java：JITLine 仅使用含可识别语言文本的 278 条测试成员，全量为 435 条
+- Java：文本旁车 3473 条，其中 447 条截断
+- 端到端验证不产生新的可选模型，也不改变默认模型或用户模型选择。
+- 三个仓库都是单仓库仓库内时间切分；指标不能当作跨项目泛化。
+- 仓库构建在隔离进程中使用关键词兜底 SZZ，未查询 issue 元数据；正例率受采集降级影响。
+- 行级排序是研究排序，不是缺陷概率；未覆盖文件不表示为低风险。
+- `apache/commons-lang#1941` 当前是 draft 状态的开放 PR；记录的是该固定快照，不代表已合并。
+- 文本旁车修复前，首个文件的 80 行片段超过 8KB 会清空整个提交的 diff，导致 CodeBERT 语义方法对整个数据版本不可用；本次修复后重建 axios 与 commons-lang 数据版本，五个方法均可运行。详细回归见 `backend/tests/test_collect.py`。
+
+## 复跑
+
+隔离根由数据准备任务和本次验收共同组成，脚本不写入仓库；复跑时使用环境变量：
+
+```powershell
+# 1. 启动隔离服务（工作树 backend，独立数据库/数据/产物/端口）
+$env:JIT_CATALOG_DATABASE='<临时根>/catalog.sqlite3'
+$env:JIT_DATASET_ROOT='<临时根>/datasets'
+$env:JIT_ARTIFACT_ROOT='<临时根>/artifacts'
+$env:JIT_REPO_CACHE_DIR='<临时根>/git-cache'
+$env:JIT_AUTHOR_MATERIAL_ROOT='<已校验的 backend 材料根>'
+./.venv/Scripts/python.exe -m jit_baseline.cli serve --port 18874
+
+# 2. 普通用户登录后通过 /api/v1/user/dataset-builds 构建数据；
+#    通过 /api/v1/user/training-experiments 训练；通过 .../register 显式登记；
+#    通过 /api/v1/repository-syncs、/api/v1/repositories/{id}/pull-requests/{n}/analyze、
+#    /api/v1/user/prediction-batches 与 /evaluation 完成其余流程。
+```
+
+本目录不保存数据库、模型权重、原始候选、账户口令或本机绝对路径。
+
+## 验证结果
+
+- `pytest backend/tests/test_collect.py backend/tests/test_multilanguage_api.py -q`：39 passed。
+- `ruff check`（改动的后端文件）：All checks passed。
+- 前端 `tsc -b`、`oxlint`（0 error）、`check-styles.mjs`、`check-module-boundaries.mjs`：通过。
+- `vitest algorithmLibraryPage.test.tsx`：5 passed；`vitest src/features/docs src/components/shared/Markdown.test.tsx`：16 passed。
+- `GET /api/v1/capabilities/multilanguage`：`selectableModels=[]`，`endToEndEvidence.repositories` 为 3，首个方法 AP 0.2749。
+- 五个方法 × 三个仓库均训练成功并显式登记；证据 JSON 中无本机绝对路径、密钥、数据库行或模型权重。
+
+## 截图
+
+- `screenshots/algorithms-end-to-end-concrete.png`：浅色算法库端到端证据分区。
+- `screenshots/algorithms-end-to-end-charcoal.png`：深色算法库端到端证据分区。
+- `screenshots/my-training-*.png`、`screenshots/my-models-*.png`：训练与登记入口。
+- `screenshots/branch-analysis-*.png`：分支分析结果。
+- `screenshots/pr-line-ranking-*.png`：开放 PR 的行级排序。
+- `screenshots/prediction-evaluation-*.png`：缺陷预测评估。
+
+机器可读汇总见 `end-to-end-evidence.json`。

@@ -59,14 +59,14 @@ const CAPABILITIES = {
   boundaries: ['没有新的语言模型通过发布资格。', '仓库内时间切分不是未见仓库泛化。'],
 }
 
-function mockBackend() {
+function mockBackend(capabilities: unknown = CAPABILITIES) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
     const url = String(input)
     if (url.includes('/training-methods')) return Response.json({
       schema: 'kamei14-git-v2',
       methods: DEFINITIONS.map(method),
     })
-    if (url.includes('/capabilities/multilanguage')) return Response.json(CAPABILITIES)
+    if (url.includes('/capabilities/multilanguage')) return Response.json(capabilities)
     if (url.includes('/repository-models')) return Response.json({ models: [{
       modelId: 'trial-1', name: 'JITLine · 多语言试用', method: 'jitline',
       featureSchemaVersion: 'jitline-git-multilanguage-v1', state: 'ready',
@@ -175,4 +175,53 @@ it('keeps an unavailable method from starting a training', async () => {
 
   expect(await screen.findByRole('heading', { name: '表格残差网络', level: 2 })).toBeVisible()
   expect(screen.queryByRole('button', { name: '以此方法训练' })).not.toBeInTheDocument()
+})
+
+it('shows end-to-end multilanguage evidence with real failures', async () => {
+  mockBackend({
+    ...CAPABILITIES,
+    endToEndEvidence: {
+      schema: 'multilanguage-jit-e2e-evidence-v1',
+      validatedAt: '2026-12-13',
+      protocol: 'temporal-70-15-15 · 普通用户流程',
+      repositories: [{
+        id: 'python-flask', language: 'Python', repository: 'pallets/flask',
+        revision: '49943b5a94413a530761350f04e896f76e8d620e',
+        datasetVersion: 'kamei14-git-v2-flask-2016-01-02_2024-11-27',
+        window: '2016-01-02–2024-11-27',
+        records: 1769, positives: 124, eligibleRecords: 1731, eligiblePositives: 124,
+        testMembers: 260, testPositives: 18, textRecords: 1829, textTruncated: 195,
+        quality: { completeness: 'problem', consistency: 'problem', accuracy: 'problem' },
+        pr: {
+          number: 5918, baseSha: 'd8eaaba824655046958d1a97f11780de460c3271',
+          headSha: 'a82e942870b6472bb40017349cca772c242eb1ad',
+          scoredCommits: 3, totalCommits: 4, scoredLines: 12, filesWithLines: 2,
+        },
+        branchAnalysis: '完成 1731 条成熟提交评分',
+        predictionEvaluation: '测试分区 260 / 18，F1 0.4211',
+        totalSeconds: 812.4,
+        methods: [{
+          method: 'logistic-regression-l2-v1', label: '逻辑回归 · L2', status: 'completed',
+          available: true, averagePrecision: 0.4123, rocAuc: 0.7312,
+          recall20Loc: 0.3556, popt: 0.7021, seconds: 12.5, records: 265, positives: 15, reason: null,
+        }, {
+          method: 'codebert-semantic-lr-user-train-v1', label: 'CodeBERT 语义 + 专家 · 逻辑回归',
+          status: 'failed', available: false, averagePrecision: null, rocAuc: null,
+          recall20Loc: null, popt: null, seconds: 63.2, records: null, positives: null,
+          reason: '文本旁车缺少可编码 diff',
+        }],
+        limitations: ['单仓库仓库内时间切分，不是未见仓库泛化'],
+      }],
+      boundaries: ['端到端验证不产生新的可选模型。'],
+    },
+  })
+  render(<AlgorithmLibraryPage onLoginRequired={vi.fn()}/>)
+
+  expect(await screen.findByRole('heading', { name: '端到端验证' })).toBeVisible()
+  expect(screen.getByText('pallets/flask')).toBeVisible()
+  expect(screen.getByText('0.4123')).toBeVisible()
+  expect(screen.getByText('0.7312')).toBeVisible()
+  expect(screen.getByText(/PR #5918/)).toBeVisible()
+  expect(screen.getByText('文本旁车缺少可编码 diff')).toBeVisible()
+  expect(screen.getByText('端到端验证不产生新的可选模型。')).toBeVisible()
 })

@@ -29,6 +29,69 @@ export interface MultilanguageMethodCapability {
   workspaceAccess: string | null
 }
 
+export interface MultilanguageEvidenceMethod {
+  method: string
+  label: string
+  status: string
+  available: boolean
+  averagePrecision: number | null
+  rocAuc: number | null
+  recall20Loc: number | null
+  popt: number | null
+  seconds: number | null
+  records: number | null
+  positives: number | null
+  reason: string | null
+}
+
+export interface MultilanguageEvidencePr {
+  number: number
+  baseSha: string
+  headSha: string
+  scoredCommits: number
+  totalCommits: number
+  scoredLines: number
+  filesWithLines: number
+}
+
+export interface MultilanguageEvidenceQuality {
+  completeness: string
+  consistency: string
+  accuracy: string
+}
+
+export interface MultilanguageEvidenceRepository {
+  id: string
+  language: string
+  repository: string
+  revision: string
+  datasetVersion: string
+  window: string
+  records: number
+  positives: number
+  eligibleRecords: number
+  eligiblePositives: number
+  testMembers: number
+  testPositives: number
+  textRecords: number
+  textTruncated: number
+  quality: MultilanguageEvidenceQuality
+  pr: MultilanguageEvidencePr
+  branchAnalysis: string | null
+  predictionEvaluation: string | null
+  totalSeconds: number | null
+  methods: MultilanguageEvidenceMethod[]
+  limitations: string[]
+}
+
+export interface MultilanguageEndToEndEvidence {
+  schema: string
+  validatedAt: string
+  protocol: string
+  repositories: MultilanguageEvidenceRepository[]
+  boundaries: string[]
+}
+
 export interface MultilanguageCapabilities {
   schema: string
   generatedAt: string
@@ -44,6 +107,7 @@ export interface MultilanguageCapabilities {
   modelSelection: 'not-available'
   languages: MultilanguageLanguageCapability[]
   methods: MultilanguageMethodCapability[]
+  endToEndEvidence: MultilanguageEndToEndEvidence | null
   boundaries: string[]
 }
 
@@ -56,6 +120,87 @@ function ratio(value: unknown): number | null {
   if (value === null) return null
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) contractFailed()
   return value
+}
+
+function boolean(value: unknown): boolean {
+  if (typeof value !== 'boolean') contractFailed()
+  return value
+}
+
+function seconds(value: unknown): number | null {
+  if (value === null) return null
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) contractFailed()
+  return value
+}
+
+function countOrNull(value: unknown): number | null {
+  if (value === null) return null
+  return count(value)
+}
+
+function endToEndEvidence(value: unknown): MultilanguageEndToEndEvidence | null {
+  if (value === null || value === undefined) return null
+  const item = record(value)
+  return {
+    schema: text(item.schema),
+    validatedAt: text(item.validatedAt),
+    protocol: text(item.protocol),
+    repositories: recordList(item.repositories).map(repo => ({
+      id: text(repo.id),
+      language: text(repo.language),
+      repository: text(repo.repository),
+      revision: text(repo.revision),
+      datasetVersion: text(repo.datasetVersion),
+      window: text(repo.window),
+      records: count(repo.records),
+      positives: count(repo.positives),
+      eligibleRecords: count(repo.eligibleRecords),
+      eligiblePositives: count(repo.eligiblePositives),
+      testMembers: count(repo.testMembers),
+      testPositives: count(repo.testPositives),
+      textRecords: count(repo.textRecords),
+      textTruncated: count(repo.textTruncated),
+      quality: (() => {
+        const quality = record(repo.quality)
+        return {
+          completeness: text(quality.completeness),
+          consistency: text(quality.consistency),
+          accuracy: text(quality.accuracy),
+        }
+      })(),
+      pr: (() => {
+        const pr = record(repo.pr)
+        return {
+          number: count(pr.number),
+          baseSha: text(pr.baseSha),
+          headSha: text(pr.headSha),
+          scoredCommits: count(pr.scoredCommits),
+          totalCommits: count(pr.totalCommits),
+          scoredLines: count(pr.scoredLines),
+          filesWithLines: count(pr.filesWithLines),
+        }
+      })(),
+      branchAnalysis: textOrNull(repo.branchAnalysis),
+      predictionEvaluation: textOrNull(repo.predictionEvaluation),
+      totalSeconds: seconds(repo.totalSeconds),
+      methods: recordList(repo.methods).map(method => ({
+        method: text(method.method),
+        label: text(method.label),
+        status: text(method.status),
+        available: boolean(method.available),
+        averagePrecision: ratio(method.averagePrecision),
+        rocAuc: ratio(method.rocAuc),
+        recall20Loc: ratio(method.recall20Loc),
+        popt: ratio(method.popt),
+        seconds: seconds(method.seconds),
+        records: countOrNull(method.records),
+        positives: countOrNull(method.positives),
+        reason: textOrNull(method.reason),
+      })),
+      limitations: textList(repo.limitations),
+    })),
+    boundaries: textList(item.boundaries),
+  }
 }
 
 export async function multilanguageCapabilities(signal?: AbortSignal): Promise<MultilanguageCapabilities> {
@@ -108,6 +253,7 @@ export async function multilanguageCapabilities(signal?: AbortSignal): Promise<M
       trainingInput: textOrNull(item.trainingInput),
       workspaceAccess: textOrNull(item.workspaceAccess),
     })),
+    endToEndEvidence: endToEndEvidence(body.endToEndEvidence),
     boundaries: textList(body.boundaries),
   }
 }
