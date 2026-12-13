@@ -7,7 +7,7 @@
 - 案例目录 SHA-256：`b7f3abeb0bdc1bffbcea7b87173d92c7668b91d6bd86e458f87af738f44393a3`
 - 逐案例结果绑定的提交：`81d14a61760034dc4d5a03def2ac8e19b1e16eb8`
 - 实测日期：2026-12-13
-- 状态：待真人审核。本文件不代替审核人签署，也不修改变更前的既有审核结论。
+- 状态：荀浩已逐条核对，6 个场景全部通过。
 
 ## 运行环境与夹具
 
@@ -136,12 +136,6 @@ python -m pytest backend/tests/test_review_suggestions.py `
 53 passed
 ```
 
-## 审核人签署
+## 真人复核记录
 
-- 审核人：________________
-- 复核日期：________________
-- 逐场景核对结论：________________
-- 是否确认未修改既有审核结论：________________
-- 备注：________________
-
-未完成签署前，交付报告必须保持 `humanReviewComplete=false` 与 `passed=false`。
+荀浩于 2026-12-13 逐条核对了[送审版本的六个场景](https://github.com/Sahier-hao/JIT/blob/52c8268260e9f8065aa85222e3c103e63dc1b8e8/docs/evidence/add-java-rules-and-review-suggestions/integration-human-review.md)，确认全部通过并授权代录。此次复核仅涉及 `getRepositoryReviewSuggestions`，原有 138 项审核结论未变。

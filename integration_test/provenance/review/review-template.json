@@ -1,7 +1,7 @@
 {
   "format": "integration-test-human-review-v1",
-  "reviewer": "徐卓航（原 133 个操作），荀浩（P2、P4 与 P5 的 5 个新增操作）",
-  "reviewedAt": "2026-12-12",
+  "reviewer": "徐卓航（原 133 个操作），荀浩（P2、P4、P5 与 P6a 的 6 个新增操作）",
+  "reviewedAt": "2026-12-13",
   "status": "completed",
   "finalConclusion": "accepted",
   "coreAssertionsReviewed": true,
@@ -30396,6 +30396,224 @@
       },
       "reviewer": "荀浩",
       "reviewedAt": "2026-12-12"
+    },
+    {
+      "operationId": "getRepositoryReviewSuggestions",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "scenarios": {
+        "normal": {
+          "caseId": "getRepositoryReviewSuggestions-normal",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "review_suggestion_contract",
+              "repositoryId": "{{fixture:repositoryId}}",
+              "viewSyncId": "{{fixture:viewSyncId}}",
+              "commitId": "{{fixture:commitId}}",
+              "path": null,
+              "explanationStatus": "supported",
+              "explanationMethod": "{{fixture:reviewCoreMethod}}",
+              "explanationUnit": "{{fixture:reviewCoreUnit}}",
+              "explanationReasonCode": null,
+              "suggestion": "{{fixture:reviewCoreSuggestion}}",
+              "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "missing_required": {
+          "caseId": "getRepositoryReviewSuggestions-missing_required",
+          "expected": {
+            "status": 422,
+            "statuses": [
+              422
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 422,
+              "statuses": [
+                422
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "INPUT_INVALID"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "invalid_input": {
+          "caseId": "getRepositoryReviewSuggestions-invalid_input",
+          "expected": {
+            "status": 422,
+            "statuses": [
+              422
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 422,
+              "statuses": [
+                422
+              ]
+            },
+            {
+              "kind": "error_envelope",
+              "codePresent": true,
+              "requestIdMatches": true
+            },
+            {
+              "kind": "error_code",
+              "value": "EXPLANATION_METHOD_UNKNOWN"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "boundary": {
+          "caseId": "getRepositoryReviewSuggestions-boundary",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "review_suggestion_contract",
+              "repositoryId": "{{fixture:repositoryId}}",
+              "viewSyncId": "{{fixture:viewSyncId}}",
+              "commitId": "{{fixture:reviewBoundaryCommitId}}",
+              "path": null,
+              "explanationStatus": "not-generated",
+              "explanationMethod": null,
+              "explanationUnit": null,
+              "explanationReasonCode": "EXPLANATION_NOT_GENERATED",
+              "suggestion": null,
+              "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "business_assertion": {
+          "caseId": "getRepositoryReviewSuggestions-business_assertion",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "review_suggestion_contract",
+              "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+              "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+              "commitId": "{{fixture:reviewSuggestionCommitId}}",
+              "path": "{{fixture:reviewSuggestionPath}}",
+              "explanationStatus": "supported",
+              "explanationMethod": "{{fixture:reviewSuggestionMethod}}",
+              "explanationUnit": "logit",
+              "explanationReasonCode": null,
+              "suggestion": "{{fixture:reviewSuggestionExpected}}",
+              "defectTypes": "{{fixture:reviewSuggestionDefectTypes}}"
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        },
+        "concurrency_failure": {
+          "caseId": "getRepositoryReviewSuggestions-concurrency_failure",
+          "expected": {
+            "status": 200,
+            "statuses": [
+              200
+            ]
+          },
+          "assertions": [
+            {
+              "kind": "status",
+              "expected": 200,
+              "statuses": [
+                200
+              ]
+            },
+            {
+              "kind": "review_suggestion_contract",
+              "repositoryId": "{{fixture:repositoryId}}",
+              "viewSyncId": "{{fixture:viewSyncId}}",
+              "commitId": "{{fixture:commitId}}",
+              "path": null,
+              "explanationStatus": "supported",
+              "explanationMethod": "{{fixture:reviewCoreMethod}}",
+              "explanationUnit": "{{fixture:reviewCoreUnit}}",
+              "explanationReasonCode": null,
+              "suggestion": "{{fixture:reviewCoreSuggestion}}",
+              "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
+            },
+            {
+              "kind": "parallel_requests",
+              "minimum": 2
+            },
+            {
+              "kind": "no_side_effect",
+              "forReadOnly": true,
+              "tables": [
+                "repository_commit",
+                "repository_explanation",
+                "repository_sync"
+              ]
+            }
+          ],
+          "conclusion": "accepted",
+          "coreAssertionsReviewed": true,
+          "notes": null
+        }
+      },
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-13"
     }
   ],
   "reviewHistory": [
@@ -30425,6 +30643,13 @@
       "reviewedAt": "2026-12-12",
       "operationIds": [
         "getPRLineRanking"
+      ]
+    },
+    {
+      "reviewer": "荀浩",
+      "reviewedAt": "2026-12-13",
+      "operationIds": [
+        "getRepositoryReviewSuggestions"
       ]
     }
   ]

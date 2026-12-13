@@ -103,7 +103,7 @@ python -m pytest tests/test_candidate.py tests/test_review_suggestions.py tests/
 
 在没有混入其他临时浏览器产物的工作树中执行 `python backend/scripts/integration_delivery.py package` 和 `python backend/scripts/integration_delivery.py verify-package`。清单包含 41 个文件，8 份源码副本与对应源文件内容一致，交付包校验通过。
 
-人工复核资料见 [integration-human-review.md](integration-human-review.md)。该文件没有代签，仍需真人逐条核对并签署；在签署前交付报告保持 `humanReviewComplete=false` 与 `passed=false`。
+人工复核资料见 [integration-human-review.md](integration-human-review.md)。荀浩于 2026-12-13 逐条核对新增接口的六个场景，确认全部通过并授权代录。原有 138 项审核结论未变。
 
 ## 前端与端到端
 
