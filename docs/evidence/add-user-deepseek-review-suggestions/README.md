@@ -73,8 +73,8 @@ python backend/scripts/integration_delivery.py validate-cases --require-ready
 {"passed": true, "problems": []}
 ```
 
-- 人工 OpenAPI SHA-256：`3b75a05587328d496d479ff6d356cc5b61dc1f5ee8cea43407e867cc1db28c44`
-- 案例目录 SHA-256：`2fbbad146522857554dea3bcf35ba4ffeb675a17efd547c7529fead1bc797f4a`
+- 人工 OpenAPI SHA-256：`93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11`
+- 案例目录 SHA-256：`0b066fc9c4cf258d3a96eb44659ab85ddae6476f08eaebcd1359c713a64dc723`
 - 原始逐案例结果：[integration-cases.jsonl](integration-cases.jsonl)
 - 待真人逐操作复核材料：[integration-human-review.md](integration-human-review.md)（未代签）
 
@@ -146,7 +146,7 @@ DeepSeek 项目使用 `httpx.MockTransport`；P6a 的 Java 规则与模板建议
 
 - 证据不含明文密钥、完整密文、数据库行、模型权重、私有仓库内容或本机绝对路径。
 - 截图中的 `sk-…xxxx` 是测试假密钥的末 4 位；测试密钥本身不在证据中。
-- 日志只记录 requestId、状态、耗时、token 用量和错误码；不记录 Authorization、请求正文或密钥。
+- 应用日志记录请求编号、账户名、模型名、状态、耗时、token 用量和错误码等元数据；不记录 Authorization、请求正文或密钥。
 - 建议明确标注未验证；不自动修改代码、不改变分数、不写远端 PR。
 
 ## 文件索引
@@ -169,3 +169,17 @@ DeepSeek 项目使用 `httpx.MockTransport`；P6a 的 Java 规则与模板建议
 - 建议列表读取失败时显示重试。列表未就绪时暂停生成，避免用户误以为没有历史建议而重复付费。切换账号后旧响应不能覆盖当前账号的密钥状态。
 - 分叉 PR 的目标侧草稿证据和“版本与说明”中的提交链接指向贡献者仓库，返回项目仍回到原仓库。
 - `npm run test:e2e:deepseek-ai` 在隔离端口和模拟服务下通过 1 项。[复验截图](02-suggestion.png) 显示目标第 14 行、输入第 1–44 行和截断提示，三个字段均已增加浏览器断言。加入草稿、删除测试密钥、回读历史建议与窄屏布局也通过。其余截图沿用前次模拟验收。
+
+## 最终接口复验
+
+执行提交 `4446ee3d7d8c60351ef0f27b054577b747bc5954`。在仓库根目录运行下列命令，输出目录为已有的临时空目录。
+
+```powershell
+python backend/scripts/integration_delivery.py run-cases --output "$out/cases.jsonl"
+python backend/scripts/integration_delivery.py build-matrix --results "$out/cases.jsonl" --output "$out/matrix.json"
+python backend/scripts/integration_delivery.py report --results "$out/cases.jsonl" --provenance integration_test/provenance/manifest.json --review integration_test/provenance/review/review-template.json --json "$out/report.json" --markdown "$out/report.md"
+```
+
+共 145 个接口、870 个案例，执行和矩阵均通过，高风险操作 117/117。机器检查无缺口。生成此次报告时，新增 6 个接口尚未完成人工复核，报告总状态为未通过。上方 36 条记录取自这次全量执行。终端中断的两次整批运行均未产出结果，因此本地按契约顺序分为 36、36、36、37 个接口四批，各用独立临时库。每个接口的六场景留在同一批。汇总前逐项核对提交号、操作名、场景和案例 ID，顺序与目录完全一致。CI 仍执行单库连续测试。
+
+在 `915f37a8` 上复跑前述后端测试并加入 `tests/test_deepseek_secrets.py`，168 项通过，Windows 跳过 1 项 POSIX 权限测试。此后仅加强集成执行器的断言。Windows 实测覆盖主密钥文件和目录的当前用户权限、并发初始化、损坏重填和不自动导入仓库同名文件。个人密钥更换后，先前的验证结果不会写到新记录。公开仓库核验覆盖来源与目标，无法确认任一方时不发送。

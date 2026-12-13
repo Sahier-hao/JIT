@@ -3,83 +3,87 @@
 - 变更：`add-user-deepseek-review-suggestions`
 - 操作：`getUserDeepSeekSettings`、`saveUserDeepSeekKey`、`deleteUserDeepSeekKey`、`testUserDeepSeekKey`、`createUserAiReviewRequest`、`listUserAiReviewRequests`
 - 实测日期：2026-12-13
-- 实现提交：`56550ce3`
+- 执行提交：`4446ee3d`
 - 状态：机器检查 36/36 通过；真人复核待完成，未代签。
 
 ## 运行环境与夹具
 
-- 一次性 SQLite 数据库、临时产物根、独立后端端口与 `httpx.MockTransport` 假 DeepSeek。
+- 一次性 SQLite 数据库、临时产物根、进程内 TestClient 与 `httpx.MockTransport` 假 DeepSeek。
 - 固定测试密钥只在测试进程内使用；响应、日志和本文件不包含明文密钥。
 - 公开与私有仓库各一份固定 PR 快照；公开快照含一条 `java-empty-catch` 规则命中。
 - `createUserAiReviewRequest` 的假响应包含一条目标行建议和一条越界行，用于验证丢弃数。
 
-## 六场景结果
+## 逐项复核
 
-### listUserAiReviewRequests
+六个接口各六项。依次对应[逐条运行记录](integration-cases.jsonl)中的 normal、missing_required、invalid_input、boundary、business_assertion 和 concurrency_failure。错误响应核对错误码、非空提示、响应头与正文请求编号一致。成功响应核对两种模拟密钥均未出现在正文中。并发场景列出两次 HTTP 状态。
 
-| 场景 | 实际状态 | 错误码 | 核心断言 | 结论 |
-| --- | ---: | --- | --- | --- |
-| normal | 200 | — | status; ai_review_list_contract; no_plaintext_key | 通过 |
-| missing_required | 422 | INPUT_INVALID | status; error_envelope; error_code | 通过 |
-| invalid_input | 404 | NOT_FOUND | status; error_envelope; error_code | 通过 |
-| boundary | 200 | — | status; ai_review_list_contract; no_plaintext_key | 通过 |
-| business_assertion | 200 | — | status; ai_review_list_contract; no_plaintext_key | 通过 |
-| concurrency_failure | 200 | — | status; ai_review_list_contract; no_plaintext_key; parallel_requests; no_side_effect | 通过 |
-
-### createUserAiReviewRequest
-
-| 场景 | 实际状态 | 错误码 | 核心断言 | 结论 |
-| --- | ---: | --- | --- | --- |
-| normal | 202 | — | status; ai_review_contract; no_plaintext_key | 通过 |
-| missing_required | 422 | INPUT_INVALID | status; error_envelope; error_code | 通过 |
-| invalid_input | 422 | INPUT_INVALID | status; error_envelope; error_code | 通过 |
-| boundary | 409 | AI_PUBLIC_REPOSITORY_REQUIRED | status; error_envelope; error_code | 通过 |
-| business_assertion | 202 | — | status; ai_review_completed; no_plaintext_key | 通过 |
-| concurrency_failure | 202 | — | status; ai_review_single_request; no_plaintext_key; parallel_requests | 通过 |
-
-### deleteUserDeepSeekKey
-
-| 场景 | 实际状态 | 错误码 | 核心断言 | 结论 |
-| --- | ---: | --- | --- | --- |
-| normal | 200 | — | status; deepseek_key_deleted; no_plaintext_key | 通过 |
-| missing_required | 401 | AUTH_REQUIRED | status; error_envelope; error_code | 通过 |
-| invalid_input | 401 | AUTH_REQUIRED | status; error_envelope; error_code | 通过 |
-| boundary | 200 | — | status; deepseek_key_deleted; no_plaintext_key | 通过 |
-| business_assertion | 200 | — | status; deepseek_key_deleted; no_plaintext_key | 通过 |
-| concurrency_failure | 200 | — | status; deepseek_key_deleted; no_plaintext_key; parallel_requests | 通过 |
+只读并发检查覆盖请求、建议、用户密钥、仓库公开状态、PR 快照和最新快照索引六张表。每次核对完整表集合及行数，未比较每行的所有字段。
 
 ### getUserDeepSeekSettings
 
-| 场景 | 实际状态 | 错误码 | 核心断言 | 结论 |
-| --- | ---: | --- | --- | --- |
-| normal | 200 | — | status; deepseek_settings_contract; no_plaintext_key | 通过 |
-| missing_required | 401 | AUTH_REQUIRED | status; error_envelope; error_code | 通过 |
-| invalid_input | 404 | NOT_FOUND | status; error_envelope; error_code | 通过 |
-| boundary | 200 | — | status; deepseek_availability_contract; no_plaintext_key | 通过 |
-| business_assertion | 200 | — | status; deepseek_settings_contract; deepseek_availability_contract; no_plaintext_key | 通过 |
-| concurrency_failure | 200 | — | status; no_plaintext_key; parallel_requests; no_side_effect | 通过 |
+| 场景 | 请求与核对内容 | 实测状态及错误码 | 机器断言 |
+|---|---|---|---|
+| 正常 | 查询公开快照，核对已接入、无需重填、模型和末四位掩码 | 200 | 3/3 |
+| 缺参或无会话 | 未登录读取，拒绝访问 | 401 AUTH_REQUIRED | 3/3 |
+| 非法输入 | 查询不存在的快照，返回未找到 | 404 NOT_FOUND | 3/3 |
+| 边界 | 私有快照可查，禁止生成，原因为 AI_PUBLIC_REPOSITORY_REQUIRED | 200 | 3/3 |
+| 业务断言 | 公开快照标识一致，可生成，无拒绝原因，同时核对模型和掩码 | 200 | 4/4 |
+| 并发 | 同时读取两次，响应正文相同，六张表的行数不变 | 200 / 200 | 4/4 |
 
 ### saveUserDeepSeekKey
 
-| 场景 | 实际状态 | 错误码 | 核心断言 | 结论 |
-| --- | ---: | --- | --- | --- |
-| normal | 200 | — | status; deepseek_settings_contract; no_plaintext_key | 通过 |
-| missing_required | 401 | AUTH_REQUIRED | status; error_envelope; error_code | 通过 |
-| invalid_input | 422 | INPUT_INVALID | status; error_envelope; error_code | 通过 |
-| boundary | 422 | INPUT_INVALID | status; error_envelope; error_code | 通过 |
-| business_assertion | 200 | — | status; deepseek_settings_contract; deepseek_key_persisted; no_plaintext_key | 通过 |
-| concurrency_failure | 200 | — | status; deepseek_settings_contract; deepseek_key_single_row; no_plaintext_key; parallel_requests | 通过 |
+| 场景 | 请求与核对内容 | 实测状态及错误码 | 机器断言 |
+|---|---|---|---|
+| 正常 | 保存测试密钥和 chat 模型，返回掩码 | 200 | 3/3 |
+| 缺参或无会话 | 没有有效会话，拒绝保存 | 401 AUTH_REQUIRED | 3/3 |
+| 非法输入 | 拒绝空密钥 | 422 INPUT_INVALID | 3/3 |
+| 边界 | 拒绝不支持的模型名 | 422 INPUT_INVALID | 3/3 |
+| 业务断言 | 只传密钥，确认密文不含明文、末四位一致、默认模型 deepseek-chat、回读已接入 | 200 | 4/4 |
+| 并发 | 两次同时保存同一密钥，该用户最终仅一行，核对密文和末四位 | 200 / 200 | 5/5 |
 
 ### testUserDeepSeekKey
 
-| 场景 | 实际状态 | 错误码 | 核心断言 | 结论 |
-| --- | ---: | --- | --- | --- |
-| normal | 200 | — | status; deepseek_test_contract; no_plaintext_key | 通过 |
-| missing_required | 401 | AUTH_REQUIRED | status; error_envelope; error_code | 通过 |
-| invalid_input | 422 | INPUT_INVALID | status; error_envelope; error_code | 通过 |
-| boundary | 200 | — | status; deepseek_test_contract; no_plaintext_key | 通过 |
-| business_assertion | 200 | — | status; deepseek_test_contract; deepseek_test_persisted; no_plaintext_key | 通过 |
-| concurrency_failure | 200 | — | status; deepseek_test_contract; no_plaintext_key; parallel_requests | 通过 |
+| 场景 | 请求与核对内容 | 实测状态及错误码 | 机器断言 |
+|---|---|---|---|
+| 正常 | 用临时测试密钥验证，状态 available，返回模型和提示 | 200 | 3/3 |
+| 缺参或无会话 | 无会话时拒绝测试 | 401 AUTH_REQUIRED | 3/3 |
+| 非法输入 | 拒绝过短的密钥 | 422 INPUT_INVALID | 3/3 |
+| 边界 | 模拟上游 429，本地返回 rate-limited 并显示提示 | 200 | 3/3 |
+| 业务断言 | 用已保存的密钥验证，回读 available 和验证时间 | 200 | 4/4 |
+| 并发 | 并发验证，两次响应均成功，核对可用状态及脱敏 | 200 / 200 | 4/4 |
+
+### deleteUserDeepSeekKey
+
+| 场景 | 请求与核对内容 | 实测状态及错误码 | 机器断言 |
+|---|---|---|---|
+| 正常 | 删除已保存密钥，确认记录不存在、回读未接入 | 200 | 3/3 |
+| 缺参或无会话 | 无会话时拒绝删除 | 401 AUTH_REQUIRED | 3/3 |
+| 非法输入 | 此接口没有输入字段，同样撤下会话，核对认证错误 | 401 AUTH_REQUIRED | 3/3 |
+| 边界 | 有已保存密钥时删除，行消失且状态复位 | 200 | 3/3 |
+| 业务断言 | 删除后该账号在指定快照的已有建议仍保留 | 200 | 3/3 |
+| 并发 | 同时删除两次，均成功且最终未接入 | 200 / 200 | 4/4 |
+
+### createUserAiReviewRequest
+
+| 场景 | 请求与核对内容 | 实测状态及错误码 | 机器断言 |
+|---|---|---|---|
+| 正常 | 对公开 Java 文件第 4 行提交请求，检查 running、llm、未验证、目标范围、空建议及 fix-suggest-v1 | 202 | 3/3 |
+| 缺参或无会话 | 缺少快照标识，拒绝创建 | 422 INPUT_INVALID | 3/3 |
+| 非法输入 | 路径不在快照中，拒绝创建 | 422 INPUT_INVALID | 3/3 |
+| 边界 | 私有仓库禁止生成 | 409 AI_PUBLIC_REPOSITORY_REQUIRED | 3/3 |
+| 业务断言 | 等待生成完成，保留第 4 行建议，丢弃 1 条越界建议 | 202 | 3/3 |
+| 并发 | 两次创建返回同一请求 ID，仅一次复用、一次新建，模拟上游只调用一次且请求最终完成 | 202 / 202 | 4/4 |
+
+### listUserAiReviewRequests
+
+| 场景 | 请求与核对内容 | 实测状态及错误码 | 机器断言 |
+|---|---|---|---|
+| 正常 | 读取指定快照，存在对应文件的已完成 llm 建议 | 200 | 3/3 |
+| 缺参或无会话 | 缺少快照标识，拒绝读取 | 422 INPUT_INVALID | 3/3 |
+| 非法输入 | 读取未知快照，返回未找到 | 404 NOT_FOUND | 3/3 |
+| 边界 | 按不存在的文件过滤，快照标识一致且列表必须为空 | 200 | 3/3 |
+| 业务断言 | 从已保存结果回读对应文件的已完成请求、来源和非空建议 | 200 | 3/3 |
+| 并发 | 同时读取两次，正文相同，六张表的行数不变 | 200 / 200 | 5/5 |
 
 原始逐案例结果见 [integration-cases.jsonl](integration-cases.jsonl)。
 
