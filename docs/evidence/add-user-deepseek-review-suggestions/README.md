@@ -76,7 +76,7 @@ python backend/scripts/integration_delivery.py validate-cases --require-ready
 - 人工 OpenAPI SHA-256：`93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11`
 - 案例目录 SHA-256：`0b066fc9c4cf258d3a96eb44659ab85ddae6476f08eaebcd1359c713a64dc723`
 - 原始逐案例结果：[integration-cases.jsonl](integration-cases.jsonl)
-- 待真人逐操作复核材料：[integration-human-review.md](integration-human-review.md)（未代签）
+- 真人逐操作复核材料：[integration-human-review.md](integration-human-review.md)（荀浩已确认）
 
 ## 浏览器验收（模拟链路）
 
@@ -183,3 +183,7 @@ python backend/scripts/integration_delivery.py report --results "$out/cases.json
 共 145 个接口、870 个案例，执行和矩阵均通过，高风险操作 117/117。机器检查无缺口。生成此次报告时，新增 6 个接口尚未完成人工复核，报告总状态为未通过。上方 36 条记录取自这次全量执行。终端中断的两次整批运行均未产出结果，因此本地按契约顺序分为 36、36、36、37 个接口四批，各用独立临时库。每个接口的六场景留在同一批。汇总前逐项核对提交号、操作名、场景和案例 ID，顺序与目录完全一致。CI 仍执行单库连续测试。
 
 在 `915f37a8` 上复跑前述后端测试并加入 `tests/test_deepseek_secrets.py`，168 项通过，Windows 跳过 1 项 POSIX 权限测试。此后仅加强集成执行器的断言。Windows 实测覆盖主密钥文件和目录的当前用户权限、并发初始化、损坏重填和不自动导入仓库同名文件。个人密钥更换后，先前的验证结果不会写到新记录。公开仓库核验覆盖来源与目标，无法确认任一方时不发送。
+
+## 复核后交付结果
+
+2026-12-13，荀浩确认新增 6 个接口的 36 个场景全部通过并授权代录。使用执行提交 `4446ee3d` 的原始 870 条结果和更新后的复核记录重新生成报告，机器检查与真人复核均通过，117 个高风险操作全部通过。真实 DeepSeek 请求仍未验证。

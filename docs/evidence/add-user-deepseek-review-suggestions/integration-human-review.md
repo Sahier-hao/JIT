@@ -4,7 +4,7 @@
 - 操作：`getUserDeepSeekSettings`、`saveUserDeepSeekKey`、`deleteUserDeepSeekKey`、`testUserDeepSeekKey`、`createUserAiReviewRequest`、`listUserAiReviewRequests`
 - 实测日期：2026-12-13
 - 执行提交：`4446ee3d`
-- 状态：机器检查 36/36 通过；真人复核待完成，未代签。
+- 状态：机器检查 36/36 通过；荀浩已核对全部 36 项并确认通过。
 
 ## 运行环境与夹具
 
@@ -118,4 +118,4 @@ python backend/scripts/integration_delivery.py validate-cases --require-ready
 
 ## 真人复核
 
-尚未由真人对六个操作逐条核对或签署。请复核人按上表逐场景检查请求、状态、错误码、断言与原始 JSONL，完成后记录姓名、日期和结论；在此之前保持待审核状态。
+荀浩于 2026-12-13 逐项核对[送审版本的 36 个场景](https://github.com/Sahier-hao/JIT/blob/4780d9b0d9f55202a5ae4d2ed7fcdca5f2c74534/docs/evidence/add-user-deepseek-review-suggestions/integration-human-review.md)，确认全部通过并授权代录。复核覆盖本页六个接口的模拟服务结果。原 139 个操作和 5 条历史记录保持不变。
