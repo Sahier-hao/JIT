@@ -140,6 +140,7 @@ def test_invalid_member_leaves_no_visible_or_published_versions(workspace, membe
 def test_over_quota_rolls_back_and_retry_reuses_versions_at_capacity(workspace):
     client, storage, root = workspace
     assert client.post('/api/user/register', json=ACCOUNT).status_code == 201
+    assert client.get('/api/v1/user/datasets').json()['limit'] == 20
     for index in range(USER_DATASET_LIMIT - 1):
         storage.add_dataset_owner(f'previous-{index}', 'reader')
     blob = package({'bugzilla.csv': project_csv(), 'jdt.csv': project_csv()})
@@ -152,6 +153,10 @@ def test_over_quota_rolls_back_and_retry_reuses_versions_at_capacity(workspace):
 
     single = package({'bugzilla.csv': project_csv()})
     assert client.post(ENDPOINT, content=single, headers=HEADERS).status_code == 201
+    assert len(storage.user_datasets('reader')) == 20
+    extra = client.post(ENDPOINT, content=package({'jdt.csv': project_csv()}), headers=HEADERS)
+    assert extra.status_code == 429 and extra.json()['error']['code'] == 'QUOTA_EXCEEDED'
+    assert len(storage.user_datasets('reader')) == 20
     replay = client.post(ENDPOINT, content=single, headers=HEADERS)
     assert replay.status_code == 200 and replay.json()['createdCount'] == 0
 
