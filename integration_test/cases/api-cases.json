@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T13:55:55.180807+00:00",
+  "generatedAt": "2026-12-12T19:24:43.728313+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "d4ddc36f5a861a70eab038bd60312a38f937d1ef77038ce93b3cc97574d97390",
+  "sourceSha256": "eb90589676c9267a03905f2396594590bd749bc312b76511f53c96aebab75990",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 138,
-  "businessOperationCount": 134,
+  "operationCount": 139,
+  "businessOperationCount": 135,
   "adminAuthOperationCount": 4,
-  "caseCount": 828,
+  "caseCount": 834,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -21776,6 +21776,342 @@
         {
           "kind": "no_side_effect",
           "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getRepositoryReviewSuggestions-normal",
+      "operationId": "getRepositoryReviewSuggestions",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:repositoryId}}",
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "commitId": "{{fixture:commitId}}",
+          "path": null,
+          "explanationStatus": "supported",
+          "explanationMethod": "{{fixture:reviewCoreMethod}}",
+          "explanationUnit": "{{fixture:reviewCoreUnit}}",
+          "explanationReasonCode": null,
+          "suggestion": "{{fixture:reviewCoreSuggestion}}",
+          "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getRepositoryReviewSuggestions-missing_required",
+      "operationId": "getRepositoryReviewSuggestions",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getRepositoryReviewSuggestions-invalid_input",
+      "operationId": "getRepositoryReviewSuggestions",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "method": "not-a-registered-method"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "EXPLANATION_METHOD_UNKNOWN"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getRepositoryReviewSuggestions-boundary",
+      "operationId": "getRepositoryReviewSuggestions",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:reviewBoundaryCommitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:repositoryId}}",
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "commitId": "{{fixture:reviewBoundaryCommitId}}",
+          "path": null,
+          "explanationStatus": "not-generated",
+          "explanationMethod": null,
+          "explanationUnit": null,
+          "explanationReasonCode": "EXPLANATION_NOT_GENERATED",
+          "suggestion": null,
+          "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getRepositoryReviewSuggestions-business_assertion",
+      "operationId": "getRepositoryReviewSuggestions",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+          "commitId": "{{fixture:reviewSuggestionCommitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+          "method": "{{fixture:reviewSuggestionMethod}}",
+          "path": "{{fixture:reviewSuggestionPath}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+          "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+          "commitId": "{{fixture:reviewSuggestionCommitId}}",
+          "path": "{{fixture:reviewSuggestionPath}}",
+          "explanationStatus": "supported",
+          "explanationMethod": "{{fixture:reviewSuggestionMethod}}",
+          "explanationUnit": "logit",
+          "explanationReasonCode": null,
+          "suggestion": "{{fixture:reviewSuggestionExpected}}",
+          "defectTypes": "{{fixture:reviewSuggestionDefectTypes}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getRepositoryReviewSuggestions-concurrency_failure",
+      "operationId": "getRepositoryReviewSuggestions",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "commitId": "{{fixture:commitId}}"
+        },
+        "query": {
+          "viewSyncId": "{{fixture:viewSyncId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "review_suggestion_contract",
+          "repositoryId": "{{fixture:repositoryId}}",
+          "viewSyncId": "{{fixture:viewSyncId}}",
+          "commitId": "{{fixture:commitId}}",
+          "path": null,
+          "explanationStatus": "supported",
+          "explanationMethod": "{{fixture:reviewCoreMethod}}",
+          "explanationUnit": "{{fixture:reviewCoreUnit}}",
+          "explanationReasonCode": null,
+          "suggestion": "{{fixture:reviewCoreSuggestion}}",
+          "defectTypes": "{{fixture:reviewCoreDefectTypes}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true,
+          "tables": [
+            "repository_commit",
+            "repository_explanation",
+            "repository_sync"
+          ]
         }
       ],
       "parallelCalls": 2,

@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { delimiter } from 'node:path'
 
 /** 持续回归专用：真实隔离服务 + 两个账户的 PR 续审旅程；shadcn 旅程复用同一隔离服务。 */
 const python = process.env.JIT_PYTHON ?? '.venv\\Scripts\\python.exe'
@@ -27,6 +28,7 @@ export default defineConfig({
   projects: [
     { name: 'pr-account', testMatch: 'pr-account-continuation.spec.ts' },
     { name: 'guided-evidence', testMatch: 'guided-model-review-evidence.spec.ts' },
+    { name: 'java-rules-suggestions', testMatch: 'java-rules-template-suggestions.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'line-ranking', testMatch: 'pr-line-ranking-highlight.spec.ts' },
     {
       name: 'shadcn',
@@ -41,7 +43,7 @@ export default defineConfig({
       env: {
         JIT_FRONTEND_PORT: String(webPort),
         JIT_REGRESSION_API: apiOrigin,
-        PYTHONPATH: '.',
+        PYTHONPATH: ['.', process.env.PYTHONPATH].filter(Boolean).join(delimiter),
         ...(process.env.JIT_PREVIEW_BASELINE ? { JIT_PREVIEW_BASELINE: process.env.JIT_PREVIEW_BASELINE } : {}),
       },
       port: apiPort,

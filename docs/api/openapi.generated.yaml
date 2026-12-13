@@ -3312,6 +3312,57 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/repositories/{repository_id}/commits/{commit_id}/review-suggestions:
+    get:
+      summary: Repository Review Suggestions
+      operationId: repository_review_suggestions_api_v1_repositories__repository_id__commits__commit_id__review_suggestions_get
+      parameters:
+      - name: repository_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Repository Id
+      - name: commit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Commit Id
+      - name: viewSyncId
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Viewsyncid
+      - name: method
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Method
+      - name: path
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Path
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/repositories/{repository_id}/commits/{commit_id}/explanations/narrative:
     post:
       summary: Repository Explanation Narrative

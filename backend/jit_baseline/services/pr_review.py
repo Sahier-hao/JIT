@@ -21,6 +21,7 @@ from ..errors import BaselineError
 from ..research.line_evidence import build_line_evidence
 from ..research.pr_line_ranking import LineRankingError, LineRankingUnavailable, build_line_ranking
 from . import candidate
+from . import pr_candidate_coverage as coverage_store
 
 NAME = re.compile(r'^[A-Za-z0-9_.-]{1,100}$')
 SHA = re.compile(r'^[a-f0-9]{40,64}$')
@@ -426,7 +427,7 @@ class PullRequestReview:
                 snapshot_paths = {}
                 for file in source.get('files', []):
                     snapshot_paths[file['path']] = file['path']
-                    if file.get('previousPath'):
+                    if file.get('status') == 'renamed' and file.get('previousPath'):
                         snapshot_paths[file['previousPath']] = file['path']
                 for item in source['commits']:
                     row = by_commit.get(item['sha'])
@@ -477,65 +478,91 @@ class PullRequestReview:
         wanted = set(paths) if paths is not None else None
         selected = [item for item in files if wanted is None or item['path'] in wanted]
         selected = selected[:20]
-        analyzed, skipped, results = [], [], []
+        groups = {}
         for file in selected:
-            if not file['path'].endswith(candidate.SUPPORTED_SUFFIXES):
-                skipped.append({'path': file['path'], 'reason': 'unsupported-language'})
+            analyzer = candidate.analyzer_for(file['path'])
+            version = (analyzer['analyzerVersion'] if analyzer
+                       else candidate.COVERAGE_ANALYZER_VERSION)
+            group = groups.setdefault(version, {
+                'analyzer': analyzer, 'analyzed': [], 'skipped': [], 'items': [],
+            })
+            if analyzer is None:
+                group['skipped'].append({'path': file['path'], 'reason': 'unsupported-language'})
                 continue
             try:
                 context = self.context(snapshot_id, file['path'], side)
             except BaselineError as exc:
-                skipped.append({'path': file['path'], 'reason': exc.code})
+                group['skipped'].append({'path': file['path'], 'reason': exc.code})
                 continue
             if context.get('absent'):
-                skipped.append({'path': file['path'], 'reason': 'absent'})
+                group['skipped'].append({'path': file['path'], 'reason': 'absent'})
                 continue
             if context.get('complete') is False:
-                skipped.append({'path': file['path'], 'reason': 'incomplete-content'})
+                group['skipped'].append({'path': file['path'], 'reason': 'incomplete-content'})
                 continue
-            items, error = candidate.analyze(file['path'], side, context['content'])
+            items, error = analyzer['analyze'](file['path'], side, context['content'])
             if error:
-                skipped.append({'path': file['path'], 'reason': error})
+                group['skipped'].append({'path': file['path'], 'reason': error})
                 continue
-            analyzed.append(file['path'])
+            group['analyzed'].append(file['path'])
             unique_rules = {(item['line'], item['ruleId'], item['ruleVersion']): item for item in items}
-            results.extend(dict(item, suggestion=candidate.suggestion(item)) for item in unique_rules.values())
-        coverage = {'analyzerVersion': candidate.ANALYZER_VERSION,
-                    'ruleVersion': candidate.RULE_VERSION, 'side': side,
-                    'analyzed': analyzed, 'skipped': skipped,
-                    'selected': len(selected), 'totalFiles': len(files)}
+            group['items'].extend(
+                dict(item, suggestion=candidate.suggestion(item))
+                for item in unique_rules.values()
+            )
+        touched = []
         with self.storage.connection(write=True) as db:
-            previous = db.execute('SELECT coverage_json FROM pr_candidate_run WHERE snapshot_id=? AND analyzer_version=?',
-                                  (snapshot_id, candidate.ANALYZER_VERSION)).fetchone()
-            saved_files = self._candidate_file_coverage(json.loads(previous[0])) if previous else {}
-            saved_files.update(self._candidate_file_coverage(coverage))
-            persisted_coverage = dict(coverage, files=list(saved_files.values()))
-            db.execute('INSERT INTO pr_candidate_run VALUES (?,?,?,?,?) '
-                       'ON CONFLICT(snapshot_id,analyzer_version) DO UPDATE SET '
-                       'status=excluded.status,coverage_json=excluded.coverage_json,created_at=excluded.created_at',
-                       (snapshot_id, candidate.ANALYZER_VERSION, 'complete',
-                        json.dumps(persisted_coverage, ensure_ascii=False), utc_now()))
-            for item in results:
-                db.execute('INSERT OR IGNORE INTO pr_candidate VALUES (?,?,?,?,?,?,?,?,?)',
-                           (snapshot_id, candidate.ANALYZER_VERSION, item['side'], item['path'],
-                            item['line'], item['ruleId'], item['ruleVersion'], item['message'],
-                            item['evidence']))
-        return {'snapshotId': snapshot_id, 'coverage': coverage, 'candidates': results,
-                'ruleSet': {'analyzerVersion': candidate.ANALYZER_VERSION,
-                            'ruleVersion': candidate.RULE_VERSION, 'status': 'current'}}
-
-    @staticmethod
-    def _candidate_file_coverage(coverage):
-        files = coverage.get('files')
-        if files is None:
-            side = coverage['side']
-            files = [dict(path=path, side=side, reason=None) for path in coverage['analyzed']]
-            files.extend(dict(item, side=side) for item in coverage['skipped'])
-        return {(item['path'], item['side']): item for item in files}
+            for version, group in groups.items():
+                analyzer = group['analyzer']
+                rule_version = analyzer['ruleVersion'] if analyzer else None
+                language = analyzer['language'] if analyzer else None
+                entries = [
+                    coverage_store.file_entry(
+                        path, side, None, version, rule_version, language, 'current')
+                    for path in group['analyzed']
+                ]
+                entries.extend(
+                    coverage_store.file_entry(
+                        item['path'], side, item['reason'], version, rule_version,
+                        language, 'current')
+                    for item in group['skipped']
+                )
+                previous = db.execute(
+                    'SELECT coverage_json FROM pr_candidate_run WHERE snapshot_id=? AND analyzer_version=?',
+                    (snapshot_id, version)).fetchone()
+                saved_files = (
+                    coverage_store.file_coverage(json.loads(previous[0]), version)
+                    if previous else {}
+                )
+                saved_files.update({(entry['path'], entry['side']): entry for entry in entries})
+                coverage = {'files': list(saved_files.values())}
+                db.execute('INSERT INTO pr_candidate_run VALUES (?,?,?,?,?) '
+                           'ON CONFLICT(snapshot_id,analyzer_version) DO UPDATE SET '
+                           'status=excluded.status,coverage_json=excluded.coverage_json,created_at=excluded.created_at',
+                           (snapshot_id, version, 'complete',
+                            json.dumps(coverage, ensure_ascii=False), utc_now()))
+                for path in group['analyzed']:
+                    db.execute('DELETE FROM pr_candidate WHERE snapshot_id=? AND analyzer_version=? '
+                               'AND side=? AND path=?', (snapshot_id, version, side, path))
+                for item in group['items']:
+                    db.execute('INSERT OR IGNORE INTO pr_candidate VALUES (?,?,?,?,?,?,?,?,?)',
+                               (snapshot_id, version, item['side'], item['path'],
+                                item['line'], item['ruleId'], item['ruleVersion'], item['message'],
+                                item['evidence']))
+                touched.extend(entries)
+        rule_sets = coverage_store.rule_sets(touched)
+        return {'snapshotId': snapshot_id,
+                'coverage': {'files': touched, 'side': side},
+                'candidates': [item for group in groups.values() for item in group['items']],
+                'ruleSets': rule_sets}
 
     def stored_candidates(self, snapshot_id):
         self.get(snapshot_id)
-        versions = [candidate.ANALYZER_VERSION, *candidate.LEGACY_RULE_VERSIONS]
+        versions = [
+            *candidate.CURRENT_ANALYZER_VERSIONS,
+            *candidate.LEGACY_RULE_VERSIONS,
+            candidate.COVERAGE_ANALYZER_VERSION,
+        ]
         with self.storage.connection() as db:
             placeholders = ','.join('?' for _ in versions)
             runs = db.execute(
@@ -543,47 +570,37 @@ class PullRequestReview:
                 f'WHERE snapshot_id=? AND analyzer_version IN ({placeholders})',
                 (snapshot_id, *versions),
             ).fetchall()
-            by_version = {row['analyzer_version']: row['coverage_json'] for row in runs}
-            version = next((item for item in versions if item in by_version), None)
-            if version is None:
-                return {'snapshotId': snapshot_id, 'coverage': None,
-                        'candidates': [], 'ruleSet': None}
-            key = (snapshot_id, version)
             rows = db.execute(
-                'SELECT * FROM pr_candidate WHERE snapshot_id=? AND analyzer_version=? '
+                'SELECT * FROM pr_candidate WHERE snapshot_id=? '
                 'ORDER BY path, line, rule_id',
-                key,
+                (snapshot_id,),
             ).fetchall()
-            run = by_version[version]
-        coverage = json.loads(run) if run else None
-        if coverage is not None:
-            files = self._candidate_file_coverage(coverage)
-            coverage.setdefault(
-                'ruleVersion',
-                candidate.LEGACY_RULE_VERSIONS.get(version, candidate.RULE_VERSION),
-            )
-            for row in rows:
-                files.setdefault((row['path'], row['side']), dict(path=row['path'], side=row['side'], reason=None))
-            coverage['files'] = list(files.values())
-            rows = [row for row in rows if files[row['path'], row['side']]['reason'] is None]
+        if not runs:
+            return {'snapshotId': snapshot_id, 'coverage': None,
+                    'candidates': [], 'ruleSets': []}
+        chosen = coverage_store.select_files(runs)
+        files = [entry for _, entry in chosen.values()]
+        files.sort(key=lambda item: (item.get('path') or '', item.get('side') or 'head'))
+        candidates = []
+        for row in rows:
+            key = (row['path'], row['side'])
+            picked = chosen.get(key)
+            if picked is None or picked[0] != row['analyzer_version']:
+                continue
+            if picked[1].get('reason') is not None:
+                continue
+            candidates.append(dict({
+                'side': row['side'], 'path': row['path'], 'line': row['line'],
+                'ruleId': row['rule_id'], 'ruleVersion': row['rule_version'],
+                'message': row['message'], 'evidence': row['evidence'],
+            }, suggestion=candidate.suggestion({
+                'side': row['side'], 'path': row['path'], 'line': row['line'],
+                'ruleId': row['rule_id'], 'ruleVersion': row['rule_version'],
+            })))
         return {'snapshotId': snapshot_id,
-                'coverage': coverage,
-                'ruleSet': {
-                    'analyzerVersion': version,
-                    'ruleVersion': (
-                        coverage.get('ruleVersion') if coverage
-                        else candidate.LEGACY_RULE_VERSIONS.get(version, candidate.RULE_VERSION)
-                    ),
-                    'status': 'current' if version == candidate.ANALYZER_VERSION else 'legacy',
-                },
-                'candidates': [dict({
-                    'side': row['side'], 'path': row['path'], 'line': row['line'],
-                    'ruleId': row['rule_id'], 'ruleVersion': row['rule_version'],
-                    'message': row['message'], 'evidence': row['evidence'],
-                }, suggestion=candidate.suggestion({
-                    'side': row['side'], 'path': row['path'], 'line': row['line'],
-                    'ruleId': row['rule_id'], 'ruleVersion': row['rule_version'],
-                })) for row in rows]}
+                'coverage': {'files': files},
+                'ruleSets': coverage_store.rule_sets(files),
+                'candidates': candidates}
 
     def evidence_model_id(self, snapshot_id, sync_id):
         with self.storage.connection() as db:

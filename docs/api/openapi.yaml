@@ -3742,6 +3742,63 @@ paths:
           $ref: '#/components/responses/InputInvalid'
         '503':
           $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions:
+    parameters:
+    - name: repositoryId
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Uuid'
+    - name: commitId
+      in: path
+      required: true
+      schema:
+        type: string
+        minLength: 1
+    - name: viewSyncId
+      in: query
+      required: true
+      schema:
+        type: string
+        minLength: 1
+      description: 必须明确指定本项目的成功分析；权限沿用该分析的模型可见性。
+    - name: method
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+      description: 已保存解释方法；省略时优先选择已保存且可用的解释。
+    - name: path
+      in: query
+      required: false
+      schema:
+        type: string
+        minLength: 1
+      description: 当前文件路径；必须属于该固定提交的文件列表，用于过滤历史缺陷类型。
+    get:
+      operationId: getRepositoryReviewSuggestions
+      summary: 读取固定分析提交的模板审查建议与缺陷类型
+      description: 只从已保存且上下文一致的解释派生固定模板建议，不生成解释、不写数据库、不改变分数或模型；没有证据时返回明确原因。
+      x-implementation-status: implemented
+      security: []
+      responses:
+        '200':
+          description: 模板建议、缺陷类型状态、模板版本和来源边界。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryReviewSuggestions'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: REPOSITORY_ANALYSIS_UNAVAILABLE，指定分析尚未成功完成。
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/repositories/{repositoryId}/commits/{commitId}/explanations/narrative:
     parameters:
     - name: repositoryId
@@ -11652,6 +11709,153 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SavedExplanationMethod'
+    RepositoryReviewSuggestions:
+      type: object
+      additionalProperties: false
+      required: [repositoryId, viewSyncId, commitId, path, explanation, templateVersion, suggestionSources, suggestions, defectTypes, limitations]
+      properties:
+        repositoryId:
+          $ref: '#/components/schemas/Uuid'
+        viewSyncId:
+          $ref: '#/components/schemas/Uuid'
+        commitId:
+          type: string
+          minLength: 1
+        path:
+          type: [string, 'null']
+        explanation:
+          $ref: '#/components/schemas/ReviewSuggestionExplanation'
+        templateVersion:
+          type: string
+          minLength: 1
+        suggestionSources:
+          $ref: '#/components/schemas/ReviewSuggestionSources'
+        suggestions:
+          type: array
+          maxItems: 1
+          items:
+            $ref: '#/components/schemas/ReviewSuggestion'
+        defectTypes:
+          $ref: '#/components/schemas/ReviewSuggestionDefectTypes'
+        limitations:
+          type: array
+          items:
+            type: string
+    ReviewSuggestionExplanation:
+      type: object
+      additionalProperties: false
+      required: [status, method, unit, generatedAt, reasonCode, reason]
+      properties:
+        status:
+          enum: [supported, not-generated, not-supported]
+        method:
+          type: [string, 'null']
+        unit:
+          type: [string, 'null']
+        generatedAt:
+          type: [string, 'null']
+          format: date-time
+        reasonCode:
+          type: [string, 'null']
+        reason:
+          type: [string, 'null']
+    ReviewSuggestionSources:
+      type: object
+      additionalProperties: false
+      required: [rule, template, llm]
+      properties:
+        rule:
+          $ref: '#/components/schemas/ReviewSuggestionSource'
+        template:
+          $ref: '#/components/schemas/ReviewSuggestionSource'
+        llm:
+          $ref: '#/components/schemas/ReviewSuggestionSource'
+    ReviewSuggestionSource:
+      type: object
+      additionalProperties: false
+      required: [implemented, version]
+      properties:
+        implemented:
+          type: boolean
+        version:
+          type: [string, 'null']
+    ReviewSuggestion:
+      type: object
+      additionalProperties: false
+      required: [source, templateVersion, suggestionId, title, rationale, feature, featureLabel, value, baseline, delta, direction, explanationMethod]
+      properties:
+        source:
+          enum: [rule, template, llm]
+        templateVersion:
+          type: string
+          minLength: 1
+        suggestionId:
+          type: string
+          minLength: 1
+        title:
+          type: string
+          minLength: 1
+        rationale:
+          type: string
+          minLength: 1
+        feature:
+          type: string
+          minLength: 1
+        featureLabel:
+          type: string
+          minLength: 1
+        value:
+          type: [number, 'null']
+        baseline:
+          type: [number, 'null']
+        delta:
+          type: number
+        direction:
+          enum: [increases, decreases]
+        explanationMethod:
+          type: [string, 'null']
+    ReviewSuggestionDefectTypes:
+      type: object
+      additionalProperties: false
+      required: [status, scope, path, types, evidenceCount]
+      properties:
+        status:
+          enum: [available, no-evidence, no-type-info, file-not-covered]
+        scope:
+          enum: [file, commit]
+        path:
+          type: [string, 'null']
+        types:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReviewSuggestionDefectType'
+        evidenceCount:
+          type: integer
+          minimum: 0
+    ReviewSuggestionDefectType:
+      type: object
+      additionalProperties: false
+      required: [type, label, count, confidence, confidenceLabel, fixCommits]
+      properties:
+        type:
+          type: string
+          minLength: 1
+        label:
+          type: string
+          minLength: 1
+        count:
+          type: integer
+          minimum: 1
+        confidence:
+          enum: [high, medium, low, none]
+        confidenceLabel:
+          type: string
+          minLength: 1
+        fixCommits:
+          type: array
+          items:
+            type: string
+            minLength: 1
     ExplanationMethod:
       type: object
       additionalProperties: false

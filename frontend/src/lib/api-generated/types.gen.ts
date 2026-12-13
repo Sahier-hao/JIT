@@ -2886,6 +2886,71 @@ export type RepositoryExplanationMethods = {
     savedMethods: Array<SavedExplanationMethod>;
 };
 
+export type RepositoryReviewSuggestions = {
+    repositoryId: Uuid;
+    viewSyncId: Uuid;
+    commitId: string;
+    path: string | null;
+    explanation: ReviewSuggestionExplanation;
+    templateVersion: string;
+    suggestionSources: ReviewSuggestionSources;
+    suggestions: Array<ReviewSuggestion>;
+    defectTypes: ReviewSuggestionDefectTypes;
+    limitations: Array<string>;
+};
+
+export type ReviewSuggestionExplanation = {
+    status: 'supported' | 'not-generated' | 'not-supported';
+    method: string | null;
+    unit: string | null;
+    generatedAt: string | null;
+    reasonCode: string | null;
+    reason: string | null;
+};
+
+export type ReviewSuggestionSources = {
+    rule: ReviewSuggestionSource;
+    template: ReviewSuggestionSource;
+    llm: ReviewSuggestionSource;
+};
+
+export type ReviewSuggestionSource = {
+    implemented: boolean;
+    version: string | null;
+};
+
+export type ReviewSuggestion = {
+    source: 'rule' | 'template' | 'llm';
+    templateVersion: string;
+    suggestionId: string;
+    title: string;
+    rationale: string;
+    feature: string;
+    featureLabel: string;
+    value: number | null;
+    baseline: number | null;
+    delta: number;
+    direction: 'increases' | 'decreases';
+    explanationMethod: string | null;
+};
+
+export type ReviewSuggestionDefectTypes = {
+    status: 'available' | 'no-evidence' | 'no-type-info' | 'file-not-covered';
+    scope: 'file' | 'commit';
+    path: string | null;
+    types: Array<ReviewSuggestionDefectType>;
+    evidenceCount: number;
+};
+
+export type ReviewSuggestionDefectType = {
+    type: string;
+    label: string;
+    count: number;
+    confidence: 'high' | 'medium' | 'low' | 'none';
+    confidenceLabel: string;
+    fixCommits: Array<string>;
+};
+
 export type ExplanationMethod = {
     method: string;
     name: string;
@@ -8148,6 +8213,63 @@ export type ListRepositoryExplanationMethodsResponses = {
 };
 
 export type ListRepositoryExplanationMethodsResponse = ListRepositoryExplanationMethodsResponses[keyof ListRepositoryExplanationMethodsResponses];
+
+export type GetRepositoryReviewSuggestionsData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+        commitId: string;
+    };
+    query: {
+        /**
+         * 必须明确指定本项目的成功分析；权限沿用该分析的模型可见性。
+         */
+        viewSyncId: string;
+        /**
+         * 已保存解释方法；省略时优先选择已保存且可用的解释。
+         */
+        method?: string;
+        /**
+         * 当前文件路径；必须属于该固定提交的文件列表，用于过滤历史缺陷类型。
+         */
+        path?: string;
+    };
+    url: '/api/v1/repositories/{repositoryId}/commits/{commitId}/review-suggestions';
+};
+
+export type GetRepositoryReviewSuggestionsErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * REPOSITORY_ANALYSIS_UNAVAILABLE，指定分析尚未成功完成。
+     */
+    409: unknown;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetRepositoryReviewSuggestionsError = GetRepositoryReviewSuggestionsErrors[keyof GetRepositoryReviewSuggestionsErrors];
+
+export type GetRepositoryReviewSuggestionsResponses = {
+    /**
+     * 模板建议、缺陷类型状态、模板版本和来源边界。
+     */
+    200: RepositoryReviewSuggestions;
+};
+
+export type GetRepositoryReviewSuggestionsResponse = GetRepositoryReviewSuggestionsResponses[keyof GetRepositoryReviewSuggestionsResponses];
 
 export type GenerateRepositoryExplanationNarrativeData = {
     body: {

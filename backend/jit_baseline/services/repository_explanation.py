@@ -13,6 +13,7 @@ from ..ml.explanation_narrative import ExplanationNarrativeService
 from ..ml.model import predict_risks
 from ..schemas import resolve
 from ..storage.catalog_storage import utc_now
+from . import review_suggestions
 
 LIMITATION = '归因描述原模型的单特征敏感度，不是缺陷结论、因果解释或代码定位；原分数未经概率校准。'
 
@@ -90,9 +91,15 @@ class RepositoryExplanationService:
 
     @staticmethod
     def _hydrate_legacy(payload, method_id):
-        """Add read-time method identity without rewriting stored legacy payloads."""
+        """只在读取时为旧解释补齐方法信息，并核对已有的解释声明。"""
         result = dict(payload)
         declaration = explanations.method(method_id)
+        if result.get('explanationMethod', method_id) != method_id:
+            raise ValueError('已保存的解释方法与记录不符')
+        if result.get('explanationStatus') not in ('supported', 'not-supported'):
+            raise ValueError('已保存的解释状态无效')
+        if result.get('explanationUnit', declaration['unit']) != declaration['unit']:
+            raise ValueError('已保存的解释单位与方法不符')
         result.setdefault('explanationMethod', method_id)
         result.setdefault('explanationUnit', declaration['unit'])
         result.setdefault('contributionTotal', None)
@@ -116,8 +123,6 @@ class RepositoryExplanationService:
             payload = self._hydrate_legacy(json.loads(row[0]), method_id)
             if any(payload[key] != value for key, value in context.items()):
                 raise ValueError('saved explanation context changed')
-            if payload['explanationStatus'] not in ('supported', 'not-supported'):
-                raise ValueError('saved explanation status invalid')
             return payload
         except (ValueError, KeyError, TypeError) as exc:
             raise RequestError('STORAGE_UNAVAILABLE') from exc
@@ -174,6 +179,53 @@ class RepositoryExplanationService:
                 'commitId': commit_id,
             },
         )
+
+    def suggestions(self, repository_id, commit_id, view_sync_id, method=None, path=None):
+        """只读固定提交的解释，按提交时的路径选取修复证据。"""
+        if not view_sync_id.strip() or (method is not None and not method.strip()):
+            raise BaselineError('INPUT_INVALID', '请指定固定分析与有效的解释方法')
+        record, context = self._context(repository_id, commit_id, view_sync_id)
+        evidence_path = path
+        if path is not None and path not in (record.get('filePaths') or []):
+            evidence_path = self._renamed_path(repository_id, view_sync_id, record, path)
+        if method is not None:
+            declaration = self._resolve_method(method)
+            saved = self._saved(context, declaration['method'])
+        else:
+            saved_methods = self._saved_methods(context)
+            saved = next(
+                (item for item in saved_methods
+                 if item.get('explanationStatus') == 'supported'),
+                saved_methods[0] if saved_methods else None,
+            )
+        result = review_suggestions.build_commit_suggestions(
+            record, saved, method=method, path=evidence_path,
+        )
+        result["defectTypes"]["path"] = path
+        return dict(
+            result,
+            repositoryId=repository_id,
+            viewSyncId=view_sync_id,
+            commitId=commit_id,
+            path=path,
+        )
+
+    def _renamed_path(self, repository_id, sync_id, record, path):
+        # PR 列表使用最终文件名，早期提交和 SZZ 证据可能仍以重命名前的路径保存。
+        with self.storage.connection() as db:
+            row = db.execute(
+                "SELECT p.payload_json FROM pr_snapshot p JOIN repository_sync s "
+                "ON s.source_snapshot_id=p.id JOIN pr_analysis a ON a.snapshot_id=p.id AND a.sync_id=s.id "
+                "WHERE s.id=? AND p.repository_id=? AND s.source_kind='pr' AND s.head_commit=p.head_sha",
+                (sync_id, repository_id),
+            ).fetchone()
+        if row:
+            for file in json.loads(row[0]).get('files', []):
+                previous = file.get('previousPath')
+                if (file.get('path') == path and file.get('status') == 'renamed'
+                        and previous and previous in (record.get('filePaths') or [])):
+                    return previous
+        raise BaselineError('INPUT_INVALID', '文件不属于该固定提交的提交范围')
 
     def _semantic_model(self, context):
         from ..ml.catalog import SEMANTIC_PR_SCHEMA

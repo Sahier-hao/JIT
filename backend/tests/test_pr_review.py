@@ -95,6 +95,34 @@ def review(tmp_path):
     sync.close()
 
 
+@pytest.mark.parametrize('version', ['python-ast-v1', 'python-ast-v2'])
+def test_old_python_coverage_leaves_java_unchecked(review, version):
+    from jit_baseline.catalog_storage import utc_now
+
+    service, pr, files, _, storage = review
+    files.extend([{**files[0], 'filename': path} for path in ('src/Review.java', 'README.md')])
+    pr['changed_files'] = len(files)
+    sid = service.refresh('example', 'project', 12)['snapshot']['snapshotId']
+    raw = json.dumps({'files': [
+        {'path': f['filename'], 'side': 'head', 'reason': 'unsupported-language' if i else None}
+        for i, f in enumerate(files)
+    ]})
+    with storage.connection(write=True) as db:
+        db.execute('INSERT INTO pr_candidate_run VALUES (?,?,?,?,?)',
+                   (sid, version, 'complete', raw, utc_now()))
+
+    saved = service.stored_candidates(sid)
+    coverage = {f['path']: f for f in saved['coverage']['files']}
+    assert set(coverage) == {'src/token.py', 'README.md'}
+    assert coverage['src/token.py']['language'] == 'python'
+    assert coverage['README.md']['ruleVersion'] is None
+    assert coverage['README.md']['language'] is None
+    assert [r['analyzerVersion'] for r in saved['ruleSets']] == [version]
+    with storage.connection() as db:
+        assert db.execute('SELECT coverage_json FROM pr_candidate_run WHERE snapshot_id=?',
+                          (sid,)).fetchone()[0] == raw
+
+
 def test_intake_list_and_immutable_versions(review):
     service, pr, files, _, _ = review
     listed = service.intake({'url': 'https://github.com/example/project'})
@@ -244,6 +272,7 @@ def test_model_clues_are_bound_to_exact_pr_head_and_do_not_change_manual_data(re
 
 def test_public_pr_api_keeps_maintenance_protected_and_returns_request_ids(review):
     from fastapi.testclient import TestClient
+
     from jit_baseline.api import create_app
     service, _, _, _, storage = review
     app = create_app(database=storage.path, sync_service=service.sync)
@@ -431,6 +460,7 @@ def test_remote_failure_reuses_the_last_saved_snapshot(review, code):
 
 def test_duplicate_case_projects_keep_scoped_snapshots_and_old_identity(review):
     from uuid import uuid4
+
     from jit_baseline.catalog_storage import utc_now
     service, _, _, _, storage = review
     first = service.sync.create_repository({'repositoryUrl': 'https://github.com/Example/Project'})[0]

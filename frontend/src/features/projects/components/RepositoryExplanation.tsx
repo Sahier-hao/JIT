@@ -5,8 +5,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils'
 import { useEffect, useRef, useState } from 'react'
 
+import { CommitReviewSuggestions } from '@/features/projects/components/CommitReviewSuggestions'
+
 import {
   requestRepositoryExplanation,
+  unitLabel,
   requestRepositoryExplanationMethods,
   requestRepositoryExplanationNarrative,
   requestRepositoryExplanations,
@@ -38,13 +41,6 @@ const SAVED_METHOD_LABELS: Record<string, string> = {
 function featureLabel(feature: string, kind?: FeatureEffect['kind']): string {
   if (kind === 'semantic-block' || feature === 'code-semantic') return '代码语义（768 维整体）'
   return `${FEATURE_LABELS[feature] ?? feature}（${feature}）`
-}
-
-function unitLabel(unit: ExplanationUnit): string {
-  if (unit === 'probability') return '分数变化'
-  if (unit === 'logit') return 'log-odds 变化'
-  if (unit === 'local-weight') return '局部代理权重'
-  return '梯度贡献'
 }
 
 function contributionTotalLabel(unit: ExplanationUnit): string {
@@ -229,7 +225,7 @@ type State = {
   busy?: boolean
 }
 
-export function RepositoryExplanation({ context, heading = true }: { context: ExplanationContext; heading?: boolean }) {
+export function RepositoryExplanation({ context, heading = true, suggestionPath }: { context: ExplanationContext; heading?: boolean; suggestionPath?: string | null }) {
   const key = JSON.stringify(context)
   const [state, setState] = useState<State>({ key: '', loading: true, saved: [] })
   const [attempt, setAttempt] = useState(0)
@@ -385,12 +381,26 @@ export function RepositoryExplanation({ context, heading = true }: { context: Ex
                 </div>
               </details>
             </div>
-          ) : selectedMethod && selectedSaved && selectedSaved.explanationStatus === 'not-supported' ? (
+          ) : null}
+          {selectedMethod && selectedSaved && selectedSaved.explanationStatus === 'supported' ? (
+            <CommitReviewSuggestions
+              key={`${selectedSaved.explanationMethod}:${suggestionPath ?? ''}`}
+              context={{
+                repositoryId: context.repositoryId,
+                viewSyncId: context.viewSyncId,
+                commitId: context.commitId,
+              }}
+              method={selectedSaved.explanationMethod}
+              path={suggestionPath ?? null}
+              status={selectedSaved.explanationStatus}
+            />
+          ) : null}
+          {selectedMethod && selectedSaved && selectedSaved.explanationStatus === 'not-supported' ? (
             <div className="grid gap-1">
               <p role="status">{selectedSaved.explanationReason ?? '本次暂不能提供解释，原分数保持不变。'}</p>
               <Button variant="link" size="sm" className="justify-self-start" onClick={() => void generate(selectedMethod)} disabled={current.busy || !selectedMeta} type="button">{current.busy ? '正在生成模型解释…' : '重新尝试生成'}</Button>
             </div>
-          ) : selectedMethod && selectedMeta ? (
+          ) : selectedMethod && !selectedSaved && selectedMeta ? (
             <div className="grid gap-1">
               <p>尚未生成该方法的模型解释，生成后会随此分析独立保存，不会覆盖其他方法的解释。</p>
               <Button variant="link" size="sm" className="justify-self-start" onClick={() => void generate(selectedMethod)} disabled={current.busy || !selectedMeta} type="button">{current.busy ? '正在生成模型解释…' : '生成模型解释'}</Button>

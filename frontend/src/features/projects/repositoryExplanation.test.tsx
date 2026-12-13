@@ -87,6 +87,7 @@ it('reads saved explanations without posting and exposes the method selector', a
   renderDetail()
   expect(await screen.findByText('新增行数推高模型分数。')).toBeVisible()
   expect(screen.getByLabelText('解释方法')).toBeVisible()
+  expect(screen.queryByText(/尚未生成该方法的模型解释/)).not.toBeInTheDocument()
   expect(fetch.mock.calls.every(([, init]) => (init as RequestInit)?.method !== 'POST')).toBe(true)
 })
 

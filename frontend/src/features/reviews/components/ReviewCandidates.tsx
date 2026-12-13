@@ -47,7 +47,11 @@ function CandidateDetail({ item, onAdd, decision, onDecision }: {
       {item.suggestion.rationale !== item.message ? <p className="text-foreground-3">{item.suggestion.rationale}</p> : null}
       <Button size="sm" className="justify-self-start" type="button" onClick={() => onAdd(item)}>加入问题草稿</Button>
       {item.suggestion.example ? <div className="grid gap-1">
-        <p className="text-foreground-3">{item.ruleId === 'py-mutable-default' ? '列表参数示例' : '写法示例'}</p>
+        {item.ruleId.startsWith('java-') ? <>
+          <p className="text-foreground-3">修改前示例</p>
+          <pre className="whitespace-pre-wrap break-words rounded-md border border-border-soft bg-card p-2.5 font-mono">{item.suggestion.example.before}</pre>
+          <p className="text-foreground-3">修改后示例</p>
+        </> : <p className="text-foreground-3">{item.ruleId === 'py-mutable-default' ? '列表参数示例' : '写法示例'}</p>}
         <pre className="whitespace-pre-wrap break-words rounded-md border border-border-soft bg-card p-2.5 font-mono">{item.suggestion.example.after}</pre>
       </div> : null}
       {item.suggestion.manualChecks.length ? <ul className="list-disc pl-4 text-foreground-3">

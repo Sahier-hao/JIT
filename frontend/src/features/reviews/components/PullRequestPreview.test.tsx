@@ -91,6 +91,19 @@ it('searches commits and explains one commit without leaving the read-only detai
   expect(screen.getByText('appOrder')).toBeVisible()
 })
 
+it('行级证据模型不展示不可用的提交解释入口', async () => {
+  const runs = analyses()
+  const fixed = { ...runs.analyses[0], hasModelEvidence: true }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input).endsWith('/repository-models')) return response({ models: modelChoices })
+    return response({ ...runs, analyses: [fixed] })
+  })
+  render(<PullRequestPreview source={source} repositoryId={PROJECT} navigate={vi.fn()} onStart={vi.fn()}/>)
+  await screen.findByText(/最高 0\.800/)
+  await userEvent.setup().click(screen.getByText('handle expiry'))
+  expect(screen.queryByRole('button', { name: '查看模型解释' })).not.toBeInTheDocument()
+})
+
 it('opens the fixed semantic explanation when the analysis also has model evidence', async () => {
   const runs = analyses()
   const fixed = { ...runs.analyses[0], hasModelEvidence: true,
@@ -121,10 +134,11 @@ it('links a candidate outside the diff to fixed source and continues directly in
       complete: true, absent: false, totalLines: 4, content: 'try:\n    run()\nexcept:\n    pass\n' })
     if (path.includes('/candidates')) {
       if (options?.method === 'POST') checked = true
-      if (!checked) return response({ snapshotId: 'v1', coverage: null, candidates: [] })
+      if (!checked) return response({ snapshotId: 'v1', coverage: null, candidates: [], ruleSets: [] })
       return response({
         snapshotId: 'v1',
         coverage: { analyzed: ['src/token.py'], skipped: [], analyzerVersion: 'python-ast-v1', side: 'head', selected: 1, totalFiles: 1 },
+        ruleSets: [{ analyzerVersion: 'python-ast-v1', ruleVersion: '1', status: 'legacy', language: 'python' }],
         candidates: [{ side: 'head', path: 'src/token.py', line: 3, ruleId: 'py-bare-except', ruleVersion: '1',
           message: '裸 except 会吞掉所有异常', evidence: 'except:',
           suggestion: { ruleId: 'py-bare-except', ruleVersion: '1', title: '指明需要捕获的异常类型', rationale: '吞掉异常',

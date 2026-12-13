@@ -1,13 +1,13 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "c18342a3e2cbc7b46cf219cd8d77618978e45703",
-  "generatedAt": "2026-12-12T15:35:09.354375+00:00",
-  "sourceRunId": "af0b1756cf30d64bc866fa85d3422930a7f8113cd856389be288afc3c7584c6b",
+  "gitHead": "52c8268260e9f8065aa85222e3c103e63dc1b8e8",
+  "generatedAt": "2026-12-13T02:59:00.579259+00:00",
+  "sourceRunId": "52b8bb62c0bc843e9e0fb71dc6e9d92000044add79957e5c9f3699b3c58536bb",
   "fileCount": 41,
   "files": [
     {
       "path": "cases/api-cases.json",
-      "sha256": "de1be927f7da10b75a3337f7397fe1c04e9543cd0941d3dcefcfb8800e8ac1e2"
+      "sha256": "b7f3abeb0bdc1bffbcea7b87173d92c7668b91d6bd86e458f87af738f44393a3"
     },
     {
       "path": "evidence/browser-results-guided.json",
@@ -131,15 +131,15 @@
     },
     {
       "path": "provenance/review/review-template.json",
-      "sha256": "150de29878ef3270a5a6b5aff27d9d0231ac705d64dd965f75642bf011db3c1c"
+      "sha256": "25d438a52ee9358251bab7ba76779a1143fb000d070ad70b69b2f586b007e667"
     },
     {
       "path": "README.md",
-      "sha256": "18c86c17d230d274a11248fa4a277fd9ffb6d69fce208bfa23b4c34179550e9f"
+      "sha256": "5645c647f0b0e0f84678d3f3d8269c655fa8b9cfabb8e28751583b5c8f243437"
     },
     {
       "path": "scripts/integration_delivery.py",
-      "sha256": "fc65052c24d01de604eb7425e5869aba213af6368de69da1a01f202ab84d2878"
+      "sha256": "dea2df0347cdeaba5671d336159b6d6318de4616cd2ad3e64c28ddfd1d23f0b9"
     },
     {
       "path": "scripts/sanitize-network-evidence.mjs",
@@ -147,11 +147,11 @@
     },
     {
       "path": "tests/backend/support/integration_delivery.py",
-      "sha256": "2dcbd93c6dd6703f531962c7046ad1e9508cfb2a2e62d1aa33ed4161dc585810"
+      "sha256": "b207ca32d8eb82176c6e226e40dd762d415185be90eaca0a175eba4e480fb8a8"
     },
     {
       "path": "tests/backend/test_integration_delivery.py",
-      "sha256": "82f5a44af423f9236f558f15f68808706181e7f3d8442b2558f1ea00779c2766"
+      "sha256": "63d01022e8fde217a4e7cd542c2924a7fc5acfa6fce9eb22e8e982a38cd88d51"
     },
     {
       "path": "tests/e2e/guided-model-review-evidence.spec.ts",
@@ -174,17 +174,17 @@
     {
       "source": "backend/jit_baseline/integration_delivery.py",
       "destination": "tests/backend/support/integration_delivery.py",
-      "sha256": "2dcbd93c6dd6703f531962c7046ad1e9508cfb2a2e62d1aa33ed4161dc585810"
+      "sha256": "b207ca32d8eb82176c6e226e40dd762d415185be90eaca0a175eba4e480fb8a8"
     },
     {
       "source": "backend/scripts/integration_delivery.py",
       "destination": "scripts/integration_delivery.py",
-      "sha256": "fc65052c24d01de604eb7425e5869aba213af6368de69da1a01f202ab84d2878"
+      "sha256": "dea2df0347cdeaba5671d336159b6d6318de4616cd2ad3e64c28ddfd1d23f0b9"
     },
     {
       "source": "backend/tests/test_integration_delivery.py",
       "destination": "tests/backend/test_integration_delivery.py",
-      "sha256": "82f5a44af423f9236f558f15f68808706181e7f3d8442b2558f1ea00779c2766"
+      "sha256": "63d01022e8fde217a4e7cd542c2924a7fc5acfa6fce9eb22e8e982a38cd88d51"
     },
     {
       "source": "frontend/e2e/training-model-evaluation.spec.ts",
