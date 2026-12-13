@@ -31,8 +31,8 @@ def install_ai_review_routes(app, key_service, ai_service, *, authorize_sync=Non
     async def save_deepseek_key(request: Request):
         username = _user(request)
         payload = await read_object(request)
-        if not isinstance(payload, dict) or set(payload) != {'apiKey', 'model'}:
-            raise BaselineError('INPUT_INVALID', '请求须包含 apiKey 与 model')
+        if not isinstance(payload, dict) or set(payload) not in ({'apiKey'}, {'apiKey', 'model'}):
+            raise BaselineError('INPUT_INVALID', '请提供 apiKey，可选填 model')
         status = await run_in_threadpool(
             key_service.save, username, payload.get('apiKey'), payload.get('model'))
         return status
@@ -50,13 +50,13 @@ def install_ai_review_routes(app, key_service, ai_service, *, authorize_sync=Non
         supplied = payload.get('apiKey')
         saved_model = None
         if supplied is None:
-            api_key, saved_model = key_service.credentials(username)
+            api_key, saved_model, ciphertext = key_service.verification_credentials(username)
         else:
             api_key = validate_api_key(supplied)
         model = validate_model(payload.get('model') or saved_model or DEFAULT_MODEL)
         result = await run_in_threadpool(ai_service.client.verify, api_key, model)
         if supplied is None and saved_model == model:
-            key_service.record_verification(username, result['status'])
+            key_service.record_verification(username, result['status'], ciphertext)
         return dict(result, model=model)
 
     @app.post('/api/v1/user/ai-review-requests', status_code=202)

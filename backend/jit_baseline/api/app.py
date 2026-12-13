@@ -405,8 +405,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     from ..services.repository_explanation import RepositoryExplanationService
     explanation_service = RepositoryExplanationService(sync_service, catalog)
     from ..services.deepseek_secrets import DeepSeekKeyService, SecretBox
-    deepseek_keys = DeepSeekKeyService(
-        storage, box=SecretBox(storage.path.parent / 'jit-secret.key'))
+    deepseek_keys = DeepSeekKeyService(storage, box=SecretBox())
     from ..services.ai_review import AiReviewService
     ai_review = AiReviewService(storage, pr_review, explanation_service, deepseek_keys)
     app.state.deepseek_keys = deepseek_keys

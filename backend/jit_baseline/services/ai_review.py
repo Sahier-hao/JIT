@@ -238,12 +238,12 @@ class AiReviewService:
     def create(self, username, payload, *, authorize=None):
         snapshot_id, path, side, start, end, view, method = self._target(payload)
         snapshot = self.pr_review.get(snapshot_id)
-        api_key, model = self.keys.credentials(username)
         public = self._public_state(snapshot)
         if public['state'] == PRIVATE:
             raise BaselineError('AI_PUBLIC_REPOSITORY_REQUIRED', public['reason'])
         if public['state'] == UNVERIFIED:
             raise BaselineError('AI_PUBLIC_REPOSITORY_UNVERIFIED', public['reason'])
+        api_key, model = self.keys.credentials(username)
         if view and authorize is not None:
             authorize(view)
         file, candidates, ranking, explanation = self._context(
@@ -370,7 +370,11 @@ class AiReviewService:
 
     def list(self, username, snapshot_id, *, path=None, request_id=None):
         if request_id:
-            return self.get(username, request_id)
+            result = self.get(username, request_id)
+            request = result['request']
+            if request['snapshotId'] != snapshot_id or (path and request['path'] != path):
+                raise BaselineError('NOT_FOUND', '当前快照或文件没有该建议请求')
+            return result
         self.pr_review.get(snapshot_id)
         query = ('SELECT * FROM ai_review_request WHERE username=? AND snapshot_id=?')
         params = [username, snapshot_id]

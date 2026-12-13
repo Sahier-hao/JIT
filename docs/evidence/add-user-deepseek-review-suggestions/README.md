@@ -153,7 +153,7 @@ DeepSeek 项目使用 `httpx.MockTransport`；P6a 的 Java 规则与模板建议
 
 | 文件 | 内容 |
 | --- | --- |
-| [backend-tests.txt](backend-tests.txt) | 后端 138 项定向回归真实输出 |
+| [backend-tests.txt](backend-tests.txt) | 后端 139 项定向回归真实输出 |
 | [integration-cases.jsonl](integration-cases.jsonl) | 六个新操作 36 条逐案例结果 |
 | [integration-human-review.md](integration-human-review.md) | 待真人复核的六场景表 |
 | [01-profile.png](01-profile.png) | 个人中心接入状态 |

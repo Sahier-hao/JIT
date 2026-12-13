@@ -179,7 +179,15 @@ def test_missing_master_key_requires_reentry(keys, monkeypatch):
 def test_delete_is_physical_and_status_resets(keys):
     storage, service = keys
     service.save('alice', TEST_KEY, 'deepseek-chat')
-    service.delete('alice')
+    with storage.connection() as idle:
+        token = idle.execute('SELECT ciphertext FROM user_deepseek_key').fetchone()[0].encode()
+        idle.commit()
+        idle.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
+        assert token in storage.path.read_bytes()
+        service.delete('alice')
+        for path in (storage.path, storage.path.with_name(storage.path.name + '-wal')):
+            if path.exists():
+                assert token not in path.read_bytes()
     with storage.connection() as db:
         assert db.execute('SELECT COUNT(*) FROM user_deepseek_key').fetchone()[0] == 0
     assert service.status('alice')['configured'] is False
@@ -343,6 +351,9 @@ def test_unverified_repository_and_missing_key_are_rejected(tmp_path, monkeypatc
         })
     assert caught.value.code == 'AI_PUBLIC_REPOSITORY_UNVERIFIED'
     keys.delete('alice')
+    assert service.availability('alice', 'snap-1')['reasonCode'] == 'AI_PUBLIC_REPOSITORY_UNVERIFIED'
+    service.github_metadata = lambda owner, name: {
+        'full_name': f'{owner}/{name}', 'visibility': 'public', 'private': False}
     with pytest.raises(BaselineError) as caught:
         service.create('alice', {
             'snapshotId': 'snap-1', 'path': payload['files'][0]['path'],
@@ -455,6 +466,9 @@ def test_user_api_flow_masks_key_and_persists_suggestions(tmp_path, monkeypatch,
         saved = client.put('/api/v1/user/deepseek', json={
             'apiKey': TEST_KEY, 'model': 'deepseek-chat'})
         assert saved.status_code == 200
+        with storage.connection() as db:
+            ciphertext = db.execute('SELECT ciphertext FROM user_deepseek_key').fetchone()[0]
+        assert ciphertext and TEST_KEY not in ciphertext
         body = saved.json()
         assert body['configured'] is True
         assert body['maskedKey'] == 'sk-…' + TEST_KEY[-4:]
@@ -473,6 +487,10 @@ def test_user_api_flow_masks_key_and_persists_suggestions(tmp_path, monkeypatch,
             'side': 'head', 'startLine': 4, 'endLine': 4})
         assert created.status_code == 202
         request_id = created.json()['request']['requestId']
+        for scope in ({'snapshotId': 'other'}, {'snapshotId': 'snap-1', 'path': 'other.java'}):
+            response = client.get('/api/v1/user/ai-review-requests',
+                                  params={**scope, 'requestId': request_id})
+            assert response.status_code == 404
         detail = None
         for _ in range(100):
             detail = client.get('/api/v1/user/ai-review-requests', params={
@@ -487,6 +505,12 @@ def test_user_api_flow_masks_key_and_persists_suggestions(tmp_path, monkeypatch,
         listed = client.get('/api/v1/user/ai-review-requests',
                             params={'snapshotId': 'snap-1'}).json()
         assert listed['requests'][0]['requestId'] == request_id
+        for response in (saved.text, verified.text, created.text, json.dumps(availability),
+                         json.dumps(listed), json.dumps(detail), client.get('/api/v1/user/deepseek').text):
+            assert ciphertext not in response and TEST_KEY not in response
+        assert client.delete('/api/v1/user/deepseek').json()['configured'] is False
+        default = client.put('/api/v1/user/deepseek', json={'apiKey': TEST_KEY})
+        assert default.status_code == 200 and default.json()['model'] == 'deepseek-chat'
         assert client.delete('/api/v1/user/deepseek').json()['configured'] is False
         assert client.get('/api/v1/user/ai-review-requests', params={
             'snapshotId': 'snap-1'}).json()['requests'][0]['suggestions']
@@ -502,12 +526,7 @@ def test_user_api_flow_masks_key_and_persists_suggestions(tmp_path, monkeypatch,
         assert client.get('/api/v1/user/ai-review-requests', params={
             'snapshotId': 'snap-1', 'requestId': request_id}).status_code == 404
         assert TEST_KEY not in caplog.text
-        with storage.connection() as db:
-            row = db.execute(
-                'SELECT ciphertext FROM user_deepseek_key').fetchone()
-        # 删除后密钥行已不存在；再次保存后检查数据库只有密文。
-        if row is not None:
-            assert TEST_KEY not in row[0]
+        assert ciphertext not in caplog.text
 
 
 @pytest.mark.parametrize('source,visibility,identity,code', [
@@ -606,3 +625,15 @@ def test_mismatched_analysis_or_oversized_selection_stops_before_send(tmp_path, 
         assert client.calls == 0
     finally:
         service.close()
+
+
+def test_verify_result_only_applies_to_original_saved_key(keys):
+    _, service = keys
+    service.save('alice', TEST_KEY, 'deepseek-chat')
+    _, _, old = service.verification_credentials('alice')
+    service.save('alice', TEST_KEY + 'new', 'deepseek-chat')
+    service.record_verification('alice', 'available', old)
+    assert service.status('alice')['lastVerifiedAt'] is None
+    _, _, current = service.verification_credentials('alice')
+    service.record_verification('alice', 'available', current)
+    assert service.status('alice')['lastVerifiedStatus'] == 'available'
