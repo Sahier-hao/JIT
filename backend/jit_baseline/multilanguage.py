@@ -4,6 +4,9 @@ from __future__ import annotations
 import json
 from collections import defaultdict
 from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .config import BACKEND
 from .data import BaselineError, sha256
@@ -34,82 +37,89 @@ def load_registry(path: str | Path | None = None) -> dict:
     return value
 
 
-def _ratio_or_null(value):
-    return value is None or (isinstance(value, (int, float)) and not isinstance(value, bool)
-                             and 0 <= value <= 1)
+_Text = Annotated[str, Field(min_length=1)]
+_Count = Annotated[int, Field(ge=0)]
+_Ratio = Annotated[float, Field(ge=0, le=1)]
+_Duration = Annotated[float, Field(ge=0)]
+_Revision = Annotated[str, Field(pattern=r"^[a-f0-9]{40,64}$")]
+
+
+class _Evidence(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
+
+
+class _Method(_Evidence):
+    method: _Text
+    label: _Text
+    status: Literal["completed", "failed", "not-run"]
+    available: bool
+    averagePrecision: _Ratio | None
+    rocAuc: _Ratio | None
+    recall20Loc: _Ratio | None
+    popt: _Ratio | None
+    seconds: _Duration | None
+    records: _Count | None
+    positives: _Count | None
+    reason: str | None
+
+
+class _Quality(_Evidence):
+    completeness: _Text
+    consistency: _Text
+    accuracy: _Text
+
+
+class _PullRequest(_Evidence):
+    number: Annotated[int, Field(ge=1)]
+    baseSha: _Revision
+    headSha: _Revision
+    scoredCommits: _Count
+    totalCommits: _Count
+    scoredLines: _Count
+    filesWithLines: _Count
+
+
+class _Repository(_Evidence):
+    id: _Text
+    language: _Text
+    repository: _Text
+    revision: _Revision
+    datasetVersion: _Text
+    window: _Text
+    records: _Count
+    positives: _Count
+    eligibleRecords: _Count
+    eligiblePositives: _Count
+    testMembers: _Count
+    testPositives: _Count
+    textRecords: _Count
+    textTruncated: _Count
+    quality: _Quality
+    pr: _PullRequest
+    branchAnalysis: str | None
+    predictionEvaluation: str | None
+    totalSeconds: _Duration | None
+    methods: list[_Method] = Field(min_length=1)
+    limitations: list[_Text]
+
+
+class _EndToEnd(_Evidence):
+    schema_id: Literal["multilanguage-jit-e2e-evidence-v1"] = Field(alias="schema")
+    validatedAt: _Text
+    protocol: _Text
+    repositories: list[_Repository] = Field(min_length=1)
+    boundaries: list[_Text]
 
 
 def _validate_end_to_end(evidence):
-    """校验可选的端到端证据；缺失保持兼容，存在但非法时明确失败。"""
-    if evidence is None:
-        return
-    if not isinstance(evidence, dict) or evidence.get("schema") != "multilanguage-jit-e2e-evidence-v1":
-        raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                            "端到端证据 schema 不受支持")
-    repositories = evidence.get("repositories")
-    if not isinstance(repositories, list) or not repositories:
-        raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                            "端到端证据缺少仓库列表")
-    for repo in repositories:
-        if not isinstance(repo, dict):
-            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "端到端仓库条目无效")
-        for key in ("id", "language", "repository", "revision", "datasetVersion",
-                    "records", "positives", "eligibleRecords", "eligiblePositives",
-                    "quality", "pr"):
-            if key not in repo:
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                    f"端到端仓库条目缺少字段：{key}")
-        quality = repo.get("quality")
-        if not isinstance(quality, dict) or set(quality) != {
-                "completeness", "consistency", "accuracy"}:
-            raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                "端到端仓库质量状态无效")
-        if any(not isinstance(value, str) or not value for value in quality.values()):
-            raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                "端到端仓库质量状态必须是非空字符串")
-        pr = repo.get("pr")
-        if not isinstance(pr, dict):
-            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "端到端 PR 条目无效")
-        for key in ("number", "baseSha", "headSha", "scoredCommits", "totalCommits",
-                    "scoredLines", "filesWithLines"):
-            if key not in pr:
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                    f"端到端 PR 条目缺少字段：{key}")
-        methods = repo.get("methods")
-        if not isinstance(methods, list) or not methods:
-            raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                "端到端仓库条目缺少方法结果")
-        for method in methods:
-            if not isinstance(method, dict):
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "端到端方法条目无效")
-            for key in ("method", "label", "status", "available", "averagePrecision",
-                        "rocAuc", "recall20Loc", "popt", "seconds", "records",
-                        "positives", "reason"):
-                if key not in method:
-                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                        f"端到端方法条目缺少字段：{key}")
-            if method["status"] not in ("completed", "failed", "not-run"):
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                    "端到端方法状态无效")
-            if method["status"] == "completed" and not method["available"]:
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                    "已完成的方法必须标记为可用")
-            if any(not _ratio_or_null(method[key])
-                   for key in ("averagePrecision", "rocAuc", "recall20Loc", "popt")):
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                    "端到端方法指标必须是 0 到 1 之间的数或 null")
-            seconds = method["seconds"]
-            if seconds is not None and (isinstance(seconds, bool)
-                                        or not isinstance(seconds, (int, float))
-                                        or seconds < 0):
-                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                    "端到端方法耗时必须是非负数或 null")
-            for key in ("records", "positives"):
-                value = method[key]
-                if value is not None and (isinstance(value, bool)
-                                          or not isinstance(value, int) or value < 0):
-                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
-                                        "端到端方法样本数必须是非负整数或 null")
+    try:
+        entry = _EndToEnd.model_validate(evidence)
+    except ValidationError as exc:
+        field = ".".join(map(str, exc.errors(include_input=False)[0]["loc"]))
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"端到端证据字段无效：{field}") from exc
+    for repo in entry.repositories:
+        if any(m.status == "completed" and not m.available for m in repo.methods):
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "已完成的方法必须标记为可用")
 
 
 def load_capabilities(path: str | Path | None = None) -> dict:
@@ -128,7 +138,8 @@ def load_capabilities(path: str | Path | None = None) -> dict:
     if value.get("selectableModels") != []:
         raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
                             "多语言研究摘要不得声明可选模型")
-    _validate_end_to_end(value.get("endToEndEvidence"))
+    if "endToEndEvidence" in value:
+        _validate_end_to_end(value["endToEndEvidence"])
     return value
 
 

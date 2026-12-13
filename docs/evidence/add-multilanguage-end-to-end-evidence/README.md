@@ -22,7 +22,17 @@
 
 ## 五种方法
 
-指标来自各方法冻结测试分区；耗时是训练任务墙钟时间。JITLine 的成员数是文本过滤后的实际评价数量。
+指标来自各方法冻结测试分区；耗时是训练任务墙钟时间。JITLine 先过滤文本，再独立按时间切分。下表列出两个测试集的交集，不能把各方法的 AP 当作同一批提交上的排名。
+
+| 仓库 | 过滤后总数 | JITLine 测试记录 / 正例 | 其他方法测试记录 | 共同测试记录 | PR 评分覆盖 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Flask | 852 | 131 / 15 | 265 | 94 | 提交分 0.3333，17/42 行、3/5 个文件有评分。跳过 2 个测试文件。 |
+| Axios | 336 | 51 / 14 | 98 | 45 | 提交 4f6a0cb6 得分 0.7033，19/31 行、2/6 个文件有评分。文档提交和测试文件未评分，提交覆盖不完整。 |
+| Commons Lang | 1848 | 278 / 13 | 435 | 260 | 提交 5a62fc10 得分 0.1833，6/7 行、1/2 个文件有评分。测试提交未评分，提交覆盖不完整。 |
+
+行数分母只计进入分析的代码文件新增行，文件分母计整个 PR。三仓分别有 25、12、1 行没有词元贡献，未参与排名。Axios 和 Commons Lang 的覆盖标记为 `coverageComplete=false`。
+
+分支分析的结束日期不计入窗口。`totalSeconds` 只汇总五项训练任务的耗时。
 
 | 语言 | 方法 | AP | ROC-AUC | Recall@20% | Popt | 耗时（秒） | 评价样本 / 正例 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -52,17 +62,17 @@
 
 - Python：测试正例 15，低于冻结门槛 20；结果标为探索性
 - Python：仓库内时间切分，不能声明未见仓库泛化
-- Python：JITLine 仅使用含可识别语言文本的 131 条测试成员，全量为 265 条
+- Python：JITLine 对过滤后的 852 条记录重新切分，测试 131 条，与其他方法的 265 条测试记录重合 94 条。PR 提交分 0.3333，17/42 行、3/5 个文件有评分。跳过 2 个测试文件。
 - Python：文本旁车 1829 条，其中 195 条截断
 - JavaScript：测试正例 14，低于冻结门槛 20；结果标为探索性
 - JavaScript：仓库内时间切分，不能声明未见仓库泛化
-- JavaScript：构建窗口从 2024-01-02 开始；2022 起窗口在 600 秒用户任务时限内未完成
+- JavaScript：Axios 修复前的 2022 年起窗口构建成功，但有界文本缺失。修复后重建超过 600 秒，最终使用 2024 年起窗口。验证集 97 条，低于概率校准所需的 100 条。
 - JavaScript：分支分析用 2024 起与 2026 起窗口均在 600 秒 SYNC_TIMEOUT；最终以 2026-06-01 起窗口完成
-- JavaScript：JITLine 仅使用含可识别语言文本的 51 条测试成员，全量为 98 条
+- JavaScript：JITLine 对过滤后的 336 条记录重新切分，测试 51 条，与其他方法的 98 条测试记录重合 45 条。PR 提交 4f6a0cb6 得分 0.7033，19/31 行、2/6 个文件有评分。文档提交和测试文件未评分，提交覆盖不完整。
 - JavaScript：文本旁车 775 条，其中 251 条截断
 - Java：测试正例 17，低于冻结门槛 20；结果标为探索性
 - Java：仓库内时间切分，不能声明未见仓库泛化
-- Java：JITLine 仅使用含可识别语言文本的 278 条测试成员，全量为 435 条
+- Java：JITLine 对过滤后的 1848 条记录重新切分，测试 278 条，与其他方法的 435 条测试记录重合 260 条。PR 提交 5a62fc10 得分 0.1833，6/7 行、1/2 个文件有评分。测试提交未评分，提交覆盖不完整。
 - Java：文本旁车 3473 条，其中 447 条截断
 - 端到端验证不产生新的可选模型，也不改变默认模型或用户模型选择。
 - 三个仓库都是仓库内时间切分；指标不能当作跨项目泛化。
@@ -82,7 +92,8 @@ $env:JIT_DATASET_ROOT='<临时根>/datasets'
 $env:JIT_ARTIFACT_ROOT='<临时根>/artifacts'
 $env:JIT_REPO_CACHE_DIR='<临时根>/git-cache'
 $env:JIT_AUTHOR_MATERIAL_ROOT='<已校验的 backend 材料根>'
-./.venv/Scripts/python.exe -m jit_baseline.cli serve --port 18874
+$env:PYTHONPATH=(Get-Location).Path
+& '<已安装项目依赖的虚拟环境>/Scripts/python.exe' -m jit_baseline.cli serve --port 18874
 
 # 2. 普通用户登录后通过 /api/v1/user/dataset-builds 构建数据；
 #    通过 /api/v1/user/training-experiments 训练；通过 .../register 显式登记；
@@ -90,11 +101,14 @@ $env:JIT_AUTHOR_MATERIAL_ROOT='<已校验的 backend 材料根>'
 #    /api/v1/user/prediction-batches 与 /evaluation 完成其余流程。
 ```
 
+复验时从候选版本的 backend 目录启动。Flask 文本旁车沿用首轮数据准备目录，需同时保留该目录和本轮训练目录。截图中的分支与 PR 以 Flask 为例，其余仓库见机器可读汇总。
+
 本目录不保存数据库、模型权重、原始候选、账户口令或本机绝对路径。
 
 ## 验证结果
 
-- `pytest backend/tests/test_collect.py backend/tests/test_multilanguage_api.py -q`：40 passed。
+- `pytest backend/tests/test_collect.py backend/tests/test_multilanguage_api.py -q`：40 passed（fb8966e9）。
+- 补齐证据契约校验后，`pytest tests/test_multilanguage_api.py tests/test_multilanguage.py -q` 在 backend 目录运行，12 项通过。
 - `ruff check`（改动的后端文件）：All checks passed。
 - 前端 `tsc -b`、`oxlint`（0 error）、`check-styles.mjs`、`check-module-boundaries.mjs`：通过。
 - `vitest algorithmLibraryPage.test.tsx`：5 passed；`vitest src/features/docs src/components/shared/Markdown.test.tsx`：16 passed。

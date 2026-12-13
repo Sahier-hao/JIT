@@ -35,6 +35,7 @@ def test_multilanguage_capabilities_are_read_only_and_expose_no_models(tmp_path)
 def _end_to_end_evidence(status="completed"):
     return {
         "schema": "multilanguage-jit-e2e-evidence-v1",
+        "boundaries": [],
         "validatedAt": "2026-12-13",
         "protocol": "temporal-70-15-15",
         "repositories": [{
@@ -42,7 +43,10 @@ def _end_to_end_evidence(status="completed"):
             "revision": "49943b5a94413a530761350f04e896f76e8d620e",
             "datasetVersion": "kamei14-git-v2-flask-2016-01-02_2024-11-27",
             "records": 1769, "positives": 124, "eligibleRecords": 1731,
-            "eligiblePositives": 124,
+            "eligiblePositives": 124, "window": "2016–2024",
+            "testMembers": 265, "testPositives": 15, "textRecords": 1829,
+            "textTruncated": 195, "limitations": [], "totalSeconds": 12.5,
+            "predictionEvaluation": None, "branchAnalysis": None,
             "quality": {"completeness": "problem", "consistency": "problem",
                         "accuracy": "problem"},
             "pr": {"number": 5918, "baseSha": "a" * 40, "headSha": "b" * 40,
@@ -102,3 +106,23 @@ def test_capabilities_reject_invalid_end_to_end_evidence(tmp_path):
     with pytest.raises(BaselineError) as caught:
         load_capabilities(source)
     assert caught.value.code == "MULTILANG_CAPABILITIES_INVALID"
+
+
+def test_evidence_requires_complete_fields_and_strict_values():
+    import pytest
+
+    from jit_baseline.data import BaselineError
+    from jit_baseline.multilanguage import _validate_end_to_end
+
+    for key in ("window", "testMembers", "textRecords", "branchAnalysis",
+                "predictionEvaluation", "totalSeconds", "limitations"):
+        evidence = _end_to_end_evidence()
+        del evidence["repositories"][0][key]
+        with pytest.raises(BaselineError, match=key):
+            _validate_end_to_end(evidence)
+    for key, value in (("textRecords", True), ("totalSeconds", -1), ("limitations", [""]),
+                       ("revision", "abc"), ("branchAnalysis", 3)):
+        evidence = _end_to_end_evidence()
+        evidence["repositories"][0][key] = value
+        with pytest.raises(BaselineError, match=key):
+            _validate_end_to_end(evidence)

@@ -71,10 +71,9 @@ export function MultilanguageCapabilityPanel() {
           <h2 id="multilanguage-evidence" className="text-base font-semibold text-foreground">多语言证据</h2>
           <Badge variant="outline" className="border-amber/30 bg-amber-soft text-amber-deep">研究与试用</Badge>
         </div>
-        <p className="text-xs leading-5 text-foreground-3">项目的可选模型随任务、输入和管理员开放状态变化。</p>
       </div>
       <Button asChild size="sm" variant="outline">
-        <a href="#/docs/multilanguage-capabilities?section=method-capabilities"><BookOpenText aria-hidden="true"/>模型与入口</a>
+        <a href="#/docs/multilanguage-capabilities?section=end-to-end-validation"><BookOpenText aria-hidden="true"/>查看证据</a>
       </Button>
     </header>
 
