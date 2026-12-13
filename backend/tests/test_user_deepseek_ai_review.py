@@ -274,7 +274,7 @@ def make_service(tmp_path, payload, client, metadata=None):
     service = AiReviewService(
         storage, FakeReview(payload), FakeExplanations(), keys,
         client=client,
-        github_metadata=metadata or (lambda owner, name: {'private': False,
+        github_metadata=metadata or (lambda owner, name: {'private': False, 'visibility': 'public',
                                                           'full_name': f'{owner}/{name}'}),
     )
     return storage, keys, service
@@ -443,7 +443,7 @@ def test_user_api_flow_masks_key_and_persists_suggestions(tmp_path, monkeypatch,
                      artifact_root=tmp_path / 'artifacts')
     app.state.ai_review.client = CountingClient()
     app.state.ai_review.github_metadata = lambda owner, name: {
-        'private': False, 'full_name': f'{owner}/{name}'}
+        'private': False, 'visibility': 'public', 'full_name': f'{owner}/{name}'}
     app.state.ai_review.pr_review.stored_candidates = lambda snapshot_id: {
         'candidates': FakeReview(payload).candidates}
     with TestClient(app) as client:
@@ -508,3 +508,101 @@ def test_user_api_flow_masks_key_and_persists_suggestions(tmp_path, monkeypatch,
         # 删除后密钥行已不存在；再次保存后检查数据库只有密文。
         if row is not None:
             assert TEST_KEY not in row[0]
+
+
+@pytest.mark.parametrize('source,visibility,identity,code', [
+    (None, 'public', 'fork/project', 'AI_PUBLIC_REPOSITORY_UNVERIFIED'),
+    ('fork/project', 'private', 'fork/project', 'AI_PUBLIC_REPOSITORY_REQUIRED'),
+    ('fork/project', 'internal', 'fork/project', 'AI_PUBLIC_REPOSITORY_UNVERIFIED'),
+    ('fork/project', None, 'fork/project', 'AI_PUBLIC_REPOSITORY_UNVERIFIED'),
+    ('fork/project', 'public', 'other/project', 'AI_PUBLIC_REPOSITORY_UNVERIFIED'),
+])
+def test_public_base_alone_does_not_allow_sending(tmp_path, source, visibility, identity, code):
+    payload = snapshot_payload()
+    payload['headRepository'] = source
+    client = CountingClient()
+
+    def metadata(owner, name):
+        if owner == 'example':
+            return {'private': False, 'visibility': 'public', 'full_name': 'example/project'}
+        return {'private': visibility == 'private', 'visibility': visibility, 'full_name': identity}
+
+    _, _, service = make_service(tmp_path, payload, client, metadata=metadata)
+    try:
+        assert service.availability('alice', 'snap-1')['reasonCode'] == code
+        with pytest.raises(BaselineError) as caught:
+            service.create('alice', {
+                'snapshotId': 'snap-1', 'path': payload['files'][0]['path'],
+                'side': 'head', 'startLine': 4, 'endLine': 4,
+            })
+        assert caught.value.code == code
+        assert client.calls == 0
+    finally:
+        service.close()
+
+
+def test_public_fork_cache_expires_and_rechecks_source(tmp_path):
+    payload = snapshot_payload()
+    payload['headRepository'] = 'fork/project'
+    client = CountingClient()
+    storage, _, service = make_service(tmp_path, payload, client)
+    try:
+        assert service.availability('alice', 'snap-1')['eligible']
+        with storage.connection(write=True) as db:
+            db.execute("UPDATE repository_public_state SET checked_at='2000-01-01T00:00:00Z' WHERE owner='fork'")
+        service.github_metadata = lambda owner, name: {
+            'private': True, 'visibility': 'private', 'full_name': f'{owner}/{name}'}
+        assert service.availability('alice', 'snap-1')['reasonCode'] == 'AI_PUBLIC_REPOSITORY_REQUIRED'
+        assert client.calls == 0
+    finally:
+        service.close()
+
+
+def test_rejects_hunk_gap_and_preserves_late_target():
+    entries = prompt_input._patch_entries('@@ -1 +1 @@\n+a\n@@ -9 +9 @@\n+b')
+    with pytest.raises(BaselineError):
+        prompt_input._snippet(entries, 'head', 5, 5)
+    snippet = prompt_input._snippet(entries, 'head', 1, 9)
+    raw = json.dumps({'suggestions': [
+        {'line': i, 'problem': 'p', 'suggestion': 's', 'risk': 'low'} for i in (1, 5, 9)]})
+    items, dropped = prompt_input.parse_response(raw, 1, 9, snippet['includedLines'])
+    assert [item['line'] for item in items] == [1, 9] and dropped == 1
+    large = '@@ -1 +1,500 @@\n' + '+long line\n' * 499 + '+target'
+    last = prompt_input._snippet(prompt_input._patch_entries(large), 'head', 500, 500)
+    assert last['text'].endswith('+target') and last['endLine'] == 500
+
+
+@pytest.mark.parametrize('model', ['deepseek-chat', 'deepseek-reasoner'])
+def test_key_replacement_before_execution_cancels_request(tmp_path, monkeypatch, model):
+    payload = snapshot_payload()
+    client = CountingClient()
+    _, keys, service = make_service(tmp_path, payload, client)
+    monkeypatch.setattr(service.executor, 'submit', lambda *args: None)
+    try:
+        req = service.create('alice', {
+            'snapshotId': 'snap-1', 'path': payload['files'][0]['path'],
+            'side': 'head', 'startLine': 4, 'endLine': 4,
+        })['request']['requestId']
+        keys.save('alice', TEST_KEY + 'changed', model)
+        service._run(req)
+        assert service._row(req)['error_code'] == 'AI_REQUEST_INTERRUPTED'
+        assert client.calls == 0
+    finally:
+        service.close()
+
+
+@pytest.mark.parametrize('extra', [{'viewSyncId': 'different-analysis'}, {'endLine': 504}])
+def test_mismatched_analysis_or_oversized_selection_stops_before_send(tmp_path, extra):
+    payload = snapshot_payload()
+    client = CountingClient()
+    _, _, service = make_service(tmp_path, payload, client)
+    try:
+        with pytest.raises(BaselineError) as caught:
+            service.create('alice', {
+                'snapshotId': 'snap-1', 'path': payload['files'][0]['path'],
+                'side': 'head', 'startLine': 4, 'endLine': 4, **extra,
+            })
+        assert caught.value.code == 'INPUT_INVALID'
+        assert client.calls == 0
+    finally:
+        service.close()

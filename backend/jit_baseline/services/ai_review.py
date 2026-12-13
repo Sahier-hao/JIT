@@ -1,9 +1,11 @@
 """Manually triggered AI fix suggestions on fixed public PR snapshots."""
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -62,8 +64,20 @@ class AiReviewService:
             return DEFAULT_TTL
 
     def _public_state(self, snapshot):
-        repository = snapshot.get('baseRepository')
-        if not isinstance(repository, str) or '/' not in repository:
+        base = snapshot.get('baseRepository')
+        head = snapshot.get('headRepository')
+        result = self._repository_state(base)
+        if result['state'] != PUBLIC:
+            return result
+        if not isinstance(head, str) or head.lower() != base.lower():
+            source = self._repository_state(head)
+            if source['state'] != PUBLIC:
+                return source
+        return result
+
+    def _repository_state(self, repository):
+        if not isinstance(repository, str) or not re.fullmatch(
+                r'[a-zA-Z0-9-]+/[a-zA-Z0-9_.-]+', repository) or repository.split('/')[1] in ('.', '..'):
             return {'state': UNVERIFIED, 'owner': None, 'name': None,
                     'checkedAt': None, 'reason': '无法确认 PR 所属的 GitHub 仓库'}
         owner, name = repository.split('/', 1)
@@ -73,11 +87,19 @@ class AiReviewService:
                 'SELECT is_public,checked_at,payload_json FROM repository_public_state '
                 'WHERE owner=? AND name=?', (owner, name)).fetchone()
         age = _age_seconds(row['checked_at']) if row is not None else None
-        if row is not None and age is not None and age <= self._ttl():
-            return {'state': PUBLIC if row['is_public'] else PRIVATE,
-                    'owner': owner, 'name': name,
-                    'checkedAt': row['checked_at'],
-                    'reason': None if row['is_public'] else '该仓库是私有仓库，不能发送给 DeepSeek'}
+        if row is not None and age is not None and 0 <= age <= self._ttl():
+            try:
+                cached = json.loads(row['payload_json'])
+            except (ValueError, TypeError):
+                cached = None
+            if (isinstance(cached, dict) and cached.get('private') is False
+                    and cached.get('visibility') == PUBLIC and row['is_public']
+                    and str(cached.get('fullName')).lower() == repository.lower()):
+                return {'state': PUBLIC, 'owner': owner, 'name': name,
+                        'checkedAt': row['checked_at'], 'reason': None}
+            if not row['is_public']:
+                return {'state': PRIVATE, 'owner': owner, 'name': name,
+                        'checkedAt': row['checked_at'], 'reason': '该仓库是私有仓库，不能发送给 DeepSeek'}
         try:
             metadata = self.github_metadata(owner, name)
         except (BaselineError, OSError, ValueError):
@@ -86,10 +108,15 @@ class AiReviewService:
         if not isinstance(metadata, dict) or not isinstance(metadata.get('private'), bool):
             return {'state': UNVERIFIED, 'owner': owner, 'name': name,
                     'checkedAt': None, 'reason': 'GitHub 未返回可确认的公开状态'}
+        if (str(metadata.get('full_name')).lower() != repository.lower()
+                or (not metadata['private'] and metadata.get('visibility') != PUBLIC)):
+            return {'state': UNVERIFIED, 'owner': owner, 'name': name,
+                    'checkedAt': None, 'reason': '无法确认仓库身份或公开范围'}
         public = not metadata['private']
         checked = utc_now()
         payload = {
             'private': metadata['private'],
+            'visibility': metadata.get('visibility'),
             'fullName': metadata.get('full_name'),
             'defaultBranch': metadata.get('default_branch'),
             'repositoryId': metadata.get('id'),
@@ -153,7 +180,7 @@ class AiReviewService:
             raise BaselineError('INPUT_INVALID', '代码侧别无效')
         if type(start) is not int or type(end) is not int or start < 1 or end < start:
             raise BaselineError('INPUT_INVALID', '目标行范围无效')
-        if end - start > 500:
+        if end - start >= 500:
             raise BaselineError('INPUT_INVALID', '一次最多选择 500 行')
         if view is not None and (not isinstance(view, str) or not view.strip()):
             raise BaselineError('INPUT_INVALID', '分析标识无效')
@@ -174,6 +201,16 @@ class AiReviewService:
         except BaselineError:
             candidates = []
         if view:
+            with self.storage.connection() as db:
+                bound = db.execute(
+                    "SELECT 1 FROM pr_analysis a JOIN repository_sync s ON s.id=a.sync_id "
+                    "WHERE a.snapshot_id=? AND s.id=? AND s.repository_id=? "
+                    "AND s.source_kind='pr' AND s.source_snapshot_id=a.snapshot_id "
+                    "AND s.head_commit=? AND s.status='completed' AND s.model_id=s.resolved_model_id",
+                    (snapshot['snapshotId'], view, snapshot['repositoryId'], snapshot['headSha']),
+                ).fetchone()
+            if not bound:
+                raise BaselineError('INPUT_INVALID', '分析与当前固定 PR 快照不匹配或尚未完成')
             try:
                 ranking = self.pr_review.line_ranking(snapshot['snapshotId'], view)
             except BaselineError:
@@ -192,11 +229,11 @@ class AiReviewService:
                 (username, 'running')).fetchone()
 
     @staticmethod
-    def _same_target(row, snapshot_id, path, side, start, end, model):
+    def _same_target(row, snapshot_id, path, side, start, end, model, digest):
         return (row is not None and row['snapshot_id'] == snapshot_id
                 and row['path'] == path and row['side'] == side
                 and row['start_line'] == start and row['end_line'] == end
-                and row['model'] == model)
+                and row['model'] == model and row['prompt_sha256'] == digest)
 
     def create(self, username, payload, *, authorize=None):
         snapshot_id, path, side, start, end, view, method = self._target(payload)
@@ -217,7 +254,7 @@ class AiReviewService:
         with self._create_lock:
             pending = self._running(username)
             if pending is not None:
-                if self._same_target(pending, snapshot_id, path, side, start, end, model):
+                if self._same_target(pending, snapshot_id, path, side, start, end, model, digest):
                     return {'request': self.view(pending), 'reused': True, 'notice': NOTICE}
                 raise BaselineError('AI_REQUEST_BUSY', '已有进行中的 DeepSeek 请求，请等待完成')
             request_id = str(uuid4())
@@ -239,11 +276,11 @@ class AiReviewService:
             except sqlite3.IntegrityError:
                 pending = self._running(username)
                 if pending is not None and self._same_target(
-                        pending, snapshot_id, path, side, start, end, model):
+                        pending, snapshot_id, path, side, start, end, model, digest):
                     return {'request': self.view(pending), 'reused': True, 'notice': NOTICE}
                 raise BaselineError('AI_REQUEST_BUSY', '已有进行中的 DeepSeek 请求，请等待完成')
         with self._lock:
-            self._prompts[request_id] = prompt
+            self._prompts[request_id] = (prompt, hashlib.sha256(api_key.encode()).digest())
         row = self._row(request_id)
         LOGGER.info('operation=ai-review requestId=%s status=running user=%s model=%s',
                     request_id, username, model)
@@ -258,20 +295,25 @@ class AiReviewService:
     def _run(self, request_id):
         started = time.monotonic()
         with self._lock:
-            prompt = self._prompts.pop(request_id, None)
+            pending = self._prompts.pop(request_id, None)
         row = self._row(request_id)
         if row is None or row['status'] != 'running':
             return
-        if prompt is None:
+        if pending is None:
             self._fail(request_id, 'AI_REQUEST_INTERRUPTED', '请求已中断，请重新生成')
             return
         try:
             api_key, model = self.keys.credentials(row['username'])
+            prompt, original_key = pending
+            if model != row['model'] or hashlib.sha256(api_key.encode()).digest() != original_key:
+                self._fail(request_id, 'AI_REQUEST_INTERRUPTED', '密钥或模型已更换，请重新生成')
+                return
             result = self.client.complete(api_key, model, prompt)
             meta = json.loads(row['input_json'])
             element = meta.get('snippet') or {}
             items, dropped = prompt_input.parse_response(
-                result['content'], element.get('startLine'), element.get('endLine', 0))
+                result['content'], element.get('startLine'), element.get('endLine', 0),
+                element.get('includedLines'))
             usage = result['usage']
             now = utc_now()
             with self.storage.connection(write=True) as db:
@@ -302,7 +344,7 @@ class AiReviewService:
                            request_id, exc.code)
         except Exception:
             self._fail(request_id, 'AI_SERVICE_UNAVAILABLE', 'AI 建议生成失败，请稍后重试')
-            LOGGER.exception('operation=ai-review requestId=%s status=failed code=unexpected',
+            LOGGER.error('operation=ai-review requestId=%s status=failed code=unexpected',
                              request_id)
 
     def _fail(self, request_id, code, message):

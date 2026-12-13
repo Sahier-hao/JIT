@@ -490,7 +490,7 @@ def build_preview(parent):
 
         app.state.ai_review.client = DeepSeekClient(transport=httpx.MockTransport(handler))
         app.state.ai_review.github_metadata = lambda owner, name: {
-            'private': False, 'full_name': f'{owner}/{name}',
+            'private': False, 'visibility': 'public', 'full_name': f'{owner}/{name}',
         }
         return {'seeded': True}
 

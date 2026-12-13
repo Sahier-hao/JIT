@@ -2465,7 +2465,7 @@ def _seed_ai_review_fixtures(app, fixtures: dict) -> None:
                     "INSERT OR REPLACE INTO repository_public_state"
                     "(owner,name,is_public,checked_at,payload_json) VALUES (?,?,?,?,?)",
                     ("example", "ai-review-public", 1, now,
-                     json.dumps({"private": False,
+                     json.dumps({"private": False, "visibility": "public",
                                  "fullName": "example/ai-review-public"},
                                 ensure_ascii=False)),
                 )
@@ -2795,6 +2795,7 @@ def _run_cases(
                 transport=httpx.MockTransport(_deepseek_handler(fixtures)))
             app.state.ai_review.github_metadata = lambda owner, name: {
                 "private": name == "ai-review-private",
+                "visibility": "private" if name == "ai-review-private" else "public",
                 "full_name": f"{owner}/{name}",
             }
             cases = catalog["cases"]

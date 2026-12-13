@@ -51,7 +51,7 @@ def _patch_entries(patch: str):
         if old is None:
             continue
         if raw.startswith('\\'):
-            entries.append({'raw': raw, 'kind': 'meta', 'old': old, 'new': new})
+            entries.append({'raw': raw, 'kind': 'meta', 'old': None, 'new': None})
         elif raw.startswith('-'):
             entries.append({'raw': raw, 'kind': 'delete', 'old': old, 'new': None})
             old += 1
@@ -73,48 +73,32 @@ def _target_indexes(entries, side, start, end):
 
 def _snippet(entries, side, start, end):
     key = 'new' if side == 'head' else 'old'
-    near = [index for index, entry in enumerate(entries)
-            if entry[key] is not None
-            and start - 30 <= entry[key] <= end + 30]
-    if not near:
-        raise BaselineError('AI_INPUT_UNAVAILABLE',
-                            '目标行不在固定快照的 Diff 片段内，无法生成建议')
-    first, last = min(near), max(near)
-    header = next((index for index in range(first, -1, -1)
-                   if entries[index]['kind'] == 'hunk'), None)
-    if header is not None:
-        first = header
-    selected = entries[first:last + 1]
-    target = [entry for entry in selected if entry[key] is not None]
-    if not target:
-        raise BaselineError('AI_INPUT_UNAVAILABLE',
-                            '目标行不在固定快照的 Diff 片段内，无法生成建议')
-    truncated = False
-    while selected and (len(selected) > MAX_SNIPPET_LINES
-                        or sum(len(entry['raw']) + 1 for entry in selected) > MAX_SNIPPET_CHARS):
-        truncated = True
-        if selected and selected[-1]['kind'] != 'hunk':
-            selected.pop()
-        elif len(selected) > 1:
-            selected.pop(0)
-        else:
+    targets = _target_indexes(entries, side, start, end)
+    if not targets:
+        raise BaselineError('AI_INPUT_UNAVAILABLE', '目标行不在固定快照的 Diff 片段内，无法生成建议')
+    # 以首个目标行为锚点，先保留选中范围，再向两侧扩展上下文。
+    left = right = targets[0]
+    size = len(entries[left]['raw'])
+    limit = min(len(entries) - 1, targets[-1] + 30)
+    while right < limit and right - left + 1 < MAX_SNIPPET_LINES:
+        extra = len(entries[right + 1]['raw']) + 1
+        if size + extra > MAX_SNIPPET_CHARS:
             break
-    if not any(entry[key] is not None and start <= entry[key] <= end for entry in selected):
-        # 极端截断时优先保留目标行本身。
-        selected = [entry for entry in entries
-                    if entry[key] is not None and start <= entry[key] <= end
-                    or entry['kind'] == 'hunk'][:MAX_SNIPPET_LINES]
-        truncated = True
+        size += extra
+        right += 1
+    while left > max(0, targets[0] - 30) and right - left + 1 < MAX_SNIPPET_LINES:
+        extra = len(entries[left - 1]['raw']) + 1
+        if size + extra > MAX_SNIPPET_CHARS:
+            break
+        size += extra
+        left -= 1
+    selected = entries[left:right + 1]
     line_numbers = [entry[key] for entry in selected if entry[key] is not None]
-    if not line_numbers:
-        raise BaselineError('AI_INPUT_UNAVAILABLE',
-                            '固定快照的 Diff 片段不包含可定位的目标行')
-    text = '\n'.join(entry['raw'] for entry in selected)
-    if len(text) > MAX_SNIPPET_CHARS:
-        text = text[:MAX_SNIPPET_CHARS]
-        truncated = True
+    text = '\n'.join(entry['raw'] for entry in selected)[:MAX_SNIPPET_CHARS]
+    truncated = left > 0 or right < len(entries) - 1 or size > MAX_SNIPPET_CHARS
     return {
         'text': text,
+        'includedLines': line_numbers,
         'startLine': min(line_numbers),
         'endLine': max(line_numbers),
         'lineCount': len(selected),
@@ -205,6 +189,7 @@ def build_input(snapshot, file, side, start, end, *, candidates=None,
         'snippet': {
             'startLine': snippet['startLine'],
             'endLine': snippet['endLine'],
+            'includedLines': snippet['includedLines'],
             'lineCount': snippet['lineCount'],
             'charCount': snippet['charCount'],
             'truncated': snippet['truncated'],
@@ -257,7 +242,7 @@ def _defect_types(value):
     return {'status': summary.get('status') or 'unavailable', 'types': types[:5]}
 
 
-def parse_response(content: str, start_line: int, end_line: int):
+def parse_response(content: str, start_line: int, end_line: int, included_lines=None):
     if (type(start_line) is not int or type(end_line) is not int
             or start_line < 1 or end_line < start_line):
         raise BaselineError('AI_RESPONSE_INVALID',
@@ -273,7 +258,7 @@ def parse_response(content: str, start_line: int, end_line: int):
     items, dropped = [], 0
     for raw in body['suggestions']:
         item = _suggestion(raw, start_line, end_line)
-        if item is None:
+        if item is None or (included_lines is not None and item['line'] not in included_lines):
             dropped += 1
         elif len(items) < MAX_SUGGESTIONS:
             items.append(item)
