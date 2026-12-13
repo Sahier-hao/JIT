@@ -40,7 +40,7 @@
 - [x] 6.1 后端针对性测试、ruff 通过；前端 typecheck、lint、check:styles、check:modules、vitest 通过。
 - [x] 6.2 运行新增操作六场景与集成交付校验，记录真实结果；准备待真人审核材料，不代签、不修改既有审核结论。
 - [x] 6.3 `openspec validate --strict` 通过；归档变更并同步主规格。
-- [ ] 6.4 提交、推送分支并创建草稿 PR，描述包含真实截图、证据链接、验证命令和结果。
+- [x] 6.4 提交、推送分支并创建草稿 PR，描述包含真实截图、证据链接、验证命令和结果。
 
 ## Workflow follow-up
 

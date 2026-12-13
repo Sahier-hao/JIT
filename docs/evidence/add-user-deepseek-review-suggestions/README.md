@@ -1,6 +1,6 @@
 # 用户自带 DeepSeek 密钥与 AI 修复建议验证证据
 
-对应变更 `add-user-deepseek-review-suggestions`。实现基于已合入 P6a 的 `main` 提交 `f5f18cfb`；本变更实现提交 `56550ce3`。所有验证使用一次性 SQLite 数据库、临时目录、独立密钥文件目录和独立端口；没有读取或写入正式库、正式账户或真实用户密钥。
+对应变更 `add-user-deepseek-review-suggestions`。实现基于已合入 P6a 的 `main` 提交 `f5f18cfb`；本变更实现提交 `56550ce3`，草稿 PR [#155](https://github.com/Sahier-hao/JIT/pull/155)。所有验证使用一次性 SQLite 数据库、临时目录、独立密钥文件目录和独立端口；没有读取或写入正式库、正式账户或真实用户密钥。
 
 ## 结论
 
