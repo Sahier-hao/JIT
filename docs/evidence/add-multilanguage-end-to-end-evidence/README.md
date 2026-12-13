@@ -115,6 +115,25 @@ $env:PYTHONPATH=(Get-Location).Path
 - `GET /api/v1/capabilities/multilanguage`：`selectableModels=[]`，`endToEndEvidence.repositories` 为 3，首个方法 AP 0.2749。
 - 五个方法 × 三个仓库均训练成功并显式登记；证据 JSON 中无本机绝对路径、密钥、数据库行或模型权重。
 
+## 模型身份与测试成员复验
+
+[身份清单](identities.json) 记录三仓库的分支、revision、数据清单和文本旁车哈希、15 个模型的登记标识、运行标识及模型文件哈希。预测批次的 `predictionMemberSha256` 取自批次报告，训练分区的 `memberSha256` 按分区内提交顺序计算。两者分别核对。
+
+从仓库根目录使用已安装后端依赖的 Python 环境运行[复验脚本](verify_identities.py)。完整复验需要原验收目录中的 datasets、artifacts、results（含 pr-meta.json 与三份 predict-*.json）及隔离登记库副本。公开清单只提供身份和摘要，未附原始模型与数据库。省略登记库或缺少可选结果文件时，相应核对项会跳过。
+
+```powershell
+$root = '<隔离验收目录>'
+python -B -X utf8 docs/evidence/add-multilanguage-end-to-end-evidence/verify_identities.py --root $root --catalog "$root/catalog.sqlite3"
+```
+
+实测共 564 项通过。下列每组数字依次为测试记录数与正例数。
+
+```text
+python-flask: 全量测试 265/15，JITLine 测试 131/15，交集 94/11
+js-axios: 全量测试 98/14，JITLine 测试 51/14，交集 45/12
+java-commons-lang: 全量测试 435/17，JITLine 测试 278/13，交集 260/13
+```
+
 ## 截图
 
 两张算法库截图来自提交 `c5ed104d` 的生产构建。在 frontend 目录运行 `npm run build` 和 `npm run preview -- --port 4178` 后，用 Playwright 打开 `/#/algorithms`，分别切换浅色和深色主题。视口为 1440 × 2400，截图区域为 1106 × 1288。
