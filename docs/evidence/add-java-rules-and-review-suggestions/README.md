@@ -99,6 +99,10 @@ python -m pytest tests/test_candidate.py tests/test_review_suggestions.py tests/
 
 [integration-cases.jsonl](integration-cases.jsonl) 保存新增操作 `getRepositoryReviewSuggestions` 的六场景结果：normal、missing_required、invalid_input、boundary、business_assertion、concurrency_failure。`run-cases` 输出 `cases 6, passed 6, failed 0`；`validate-cases --require-ready` 输出 `{"passed": true, "problems": []}`。新增操作后案例目录为 139 个操作、834 个案例。
 
+提交 `81d14a6` 的全量复验覆盖全部 139 个操作，834 条均通过。单跑新增接口的六个场景，16 组断言全部通过，状态、错误码、断言和受核对表的行数与全量执行一致。原有 828 条案例没有变动。校验命令见[六场景记录](integration-human-review.md)。
+
+在没有混入其他临时浏览器产物的工作树中执行 `python backend/scripts/integration_delivery.py package` 和 `python backend/scripts/integration_delivery.py verify-package`。清单包含 41 个文件，8 份源码副本与对应源文件内容一致，交付包校验通过。
+
 人工复核资料见 [integration-human-review.md](integration-human-review.md)。该文件没有代签，仍需真人逐条核对并签署；在签署前交付报告保持 `humanReviewComplete=false` 与 `passed=false`。
 
 ## 前端与端到端

@@ -59,6 +59,41 @@ LINE_RANKING_RULE = {
     "ties": "same-score-lowest-qualifying-tier",
 }
 LINE_RANKING_TIERS = ("top", "elevated", "baseline")
+REVIEW_SUGGESTION_OPERATION_ID = "getRepositoryReviewSuggestions"
+REVIEW_SUGGESTION_TEMPLATE_VERSION = "commit-template-v1"
+REVIEW_SUGGESTION_SOURCES = {
+    "rule": {"implemented": True, "version": "rule-suggestions-v1"},
+    "template": {"implemented": True, "version": "commit-template-v1"},
+    "llm": {"implemented": False, "version": None},
+}
+REVIEW_SUGGESTION_KAMEI_FEATURES = frozenset((
+    "ns", "nd", "nf", "entropy", "la", "ld", "lt", "fix", "ndev",
+    "age", "nuc", "exp", "rexp", "sexp",
+))
+REVIEW_SUGGESTION_TOP_LEVEL_FIELDS = frozenset((
+    "repositoryId", "viewSyncId", "commitId", "path", "explanation",
+    "templateVersion", "suggestionSources", "suggestions", "defectTypes",
+    "limitations",
+))
+REVIEW_SUGGESTION_EXPLANATION_FIELDS = frozenset((
+    "status", "method", "unit", "generatedAt", "reasonCode", "reason",
+))
+REVIEW_SUGGESTION_ITEM_FIELDS = frozenset((
+    "source", "templateVersion", "suggestionId", "title", "rationale",
+    "feature", "featureLabel", "value", "baseline", "delta", "direction",
+    "explanationMethod",
+))
+REVIEW_SUGGESTION_DEFECT_TYPES_FIELDS = frozenset((
+    "status", "scope", "path", "types", "evidenceCount",
+))
+REVIEW_SUGGESTION_DEFECT_TYPE_FIELDS = frozenset((
+    "type", "label", "count", "confidence", "confidenceLabel", "fixCommits",
+))
+REVIEW_SUGGESTION_UNITS = frozenset(("probability", "logit", "local-weight", "gradient"))
+REVIEW_SUGGESTION_CONFIDENCE = frozenset(("high", "medium", "low", "none"))
+SIDE_EFFECT_TABLES = frozenset((
+    "repository_explanation", "repository_commit", "repository_sync",
+))
 CALIBRATION_ERROR_CODES = {
     ("calibrateModel", 401): "AUTH_REQUIRED",
     ("calibrateModel", 404): "NOT_FOUND",
@@ -387,6 +422,41 @@ def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
             "query": query,
             "json": None,
         }
+    if operation_id == REVIEW_SUGGESTION_OPERATION_ID:
+        # 六场景分别读取同一固定分析的真实已保存解释、去掉必填查询、
+        # 传入未注册方法、读取没有已保存解释的固定提交，以及受控 SZZ
+        # 文件证据分析；并发场景重复固定分析的普通读取。
+        core = {
+            "repositoryId": "{{fixture:repositoryId}}",
+            "commitId": "{{fixture:commitId}}",
+        }
+        view = {"viewSyncId": "{{fixture:viewSyncId}}"}
+        if scenario == "business_assertion":
+            path_params = {
+                "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+                "commitId": "{{fixture:reviewSuggestionCommitId}}",
+            }
+            query = {
+                "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+                "method": "{{fixture:reviewSuggestionMethod}}",
+                "path": "{{fixture:reviewSuggestionPath}}",
+            }
+        elif scenario == "boundary":
+            path_params = {
+                "repositoryId": "{{fixture:repositoryId}}",
+                "commitId": "{{fixture:reviewBoundaryCommitId}}",
+            }
+            query = dict(view)
+        elif scenario == "invalid_input":
+            path_params = dict(core)
+            query = {**view, "method": "not-a-registered-method"}
+        elif scenario == "missing_required":
+            path_params = dict(core)
+            query = {}
+        else:
+            path_params = dict(core)
+            query = dict(view)
+        return {"pathParams": path_params, "query": query, "json": None}
     return None
 
 
@@ -1190,6 +1260,386 @@ def _line_ranking_assertions(
     return assertions
 
 
+_UNSET = object()
+
+
+def _review_number(value):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+    ):
+        return None
+    return int(value) if float(value).is_integer() else float(value)
+
+
+def _review_same_number(left, right) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return False
+    if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
+        return left == right
+    return math.isclose(float(left), float(right), rel_tol=1e-9, abs_tol=1e-9)
+
+
+def _review_suggestion_item_problems(item, payload, explanation) -> list[str]:
+    problems = []
+    if not isinstance(item, dict):
+        return ["建议条目不是对象"]
+    if set(item) != REVIEW_SUGGESTION_ITEM_FIELDS:
+        problems.append("建议字段集合与契约不一致")
+    source = item.get("source")
+    if source not in {"rule", "template", "llm"}:
+        problems.append("建议来源无效")
+    feature = item.get("feature")
+    if not isinstance(feature, str) or not feature:
+        problems.append("建议缺少特征")
+        feature = None
+    if feature is not None and feature not in REVIEW_SUGGESTION_KAMEI_FEATURES:
+        problems.append("建议特征不是 Kamei 字段")
+    if not isinstance(item.get("featureLabel"), str) or not item["featureLabel"]:
+        problems.append("建议缺少特征标签")
+    for key in ("suggestionId", "title", "rationale"):
+        if not isinstance(item.get(key), str) or not item[key]:
+            problems.append(f"建议缺少 {key}")
+    if item.get("templateVersion") != REVIEW_SUGGESTION_TEMPLATE_VERSION:
+        problems.append("建议模板版本与契约不一致")
+    if item.get("templateVersion") != payload.get("templateVersion"):
+        problems.append("建议模板版本与响应不一致")
+    delta = item.get("delta")
+    if not _finite_number(delta) or delta == 0:
+        problems.append("建议贡献不是非零有限数值")
+        delta = None
+    direction = item.get("direction")
+    if direction not in {"increases", "decreases"}:
+        problems.append("建议贡献方向无效")
+    elif delta is not None and (delta > 0) != (direction == "increases"):
+        problems.append("建议贡献方向与符号不一致")
+    for key in ("value", "baseline"):
+        value = item.get(key)
+        if not _finite_number(value):
+            problems.append(f"建议 {key} 不是有限数值")
+    if feature is not None and isinstance(item.get("suggestionId"), str):
+        if item["suggestionId"] != f"commit-template-{feature}-v1":
+            problems.append("建议标识与特征不一致")
+    if isinstance(explanation, dict) and explanation.get("method") is not None:
+        if item.get("explanationMethod") != explanation.get("method"):
+            problems.append("建议解释方法与响应不一致")
+    rationale = item.get("rationale")
+    if isinstance(rationale, str) and feature is not None:
+        label = item.get("featureLabel")
+        if isinstance(label, str) and label not in rationale:
+            problems.append("建议理由缺少特征标签")
+        if f"（{feature}）" not in rationale:
+            problems.append("建议理由缺少特征标识")
+        value = item.get("value")
+        baseline = item.get("baseline")
+        if delta is not None:
+            contribution = (
+                f"{delta:+.3f}" if abs(delta) >= 0.001 else f"{delta:+.3g}"
+            )
+            if f"贡献 {contribution}" not in rationale:
+                problems.append("建议理由缺少贡献数值或方向")
+        if _finite_number(value) and f"本次值 {value:.6g}" not in rationale:
+            problems.append("建议理由缺少本次值")
+        if _finite_number(baseline) and f"基线 {baseline:.6g}" not in rationale:
+            problems.append("建议理由缺少基线")
+    return problems
+
+
+def _review_defect_types_problems(value, payload_path, expected) -> list[str]:
+    problems = []
+    if not isinstance(value, dict):
+        return ["缺少缺陷类型对象"]
+    if set(value) != REVIEW_SUGGESTION_DEFECT_TYPES_FIELDS:
+        problems.append("缺陷类型字段集合与契约不一致")
+    status = value.get("status")
+    if status not in {"available", "no-evidence", "no-type-info", "file-not-covered"}:
+        problems.append("缺陷类型状态无效")
+    scope = value.get("scope")
+    if scope not in {"file", "commit"}:
+        problems.append("缺陷类型范围无效")
+    expected_scope = "file" if payload_path is not None else "commit"
+    if scope != expected_scope:
+        problems.append("缺陷类型范围与 path 不一致")
+    if value.get("path") != payload_path:
+        problems.append("缺陷类型路径与响应不一致")
+    evidence_count = value.get("evidenceCount")
+    if (
+        not isinstance(evidence_count, int)
+        or isinstance(evidence_count, bool)
+        or evidence_count < 0
+    ):
+        problems.append("缺陷类型证据数无效")
+        evidence_count = None
+    types = value.get("types")
+    if not isinstance(types, list):
+        problems.append("缺陷类型列表无效")
+        types = None
+    if status == "available":
+        if not types:
+            problems.append("缺陷类型可用但没有类型")
+    elif types:
+        problems.append("缺陷类型不可用但存在类型")
+    total = 0
+    if types is not None:
+        for item in types:
+            if not isinstance(item, dict):
+                problems.append("缺陷类型条目不是对象")
+                continue
+            if set(item) != REVIEW_SUGGESTION_DEFECT_TYPE_FIELDS:
+                problems.append("缺陷类型字段集合与契约不一致")
+            if not isinstance(item.get("type"), str) or not item["type"]:
+                problems.append("缺陷类型缺少标识")
+            if not isinstance(item.get("label"), str) or not item["label"]:
+                problems.append("缺陷类型缺少标签")
+            count = item.get("count")
+            if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+                problems.append("缺陷类型计数无效")
+            else:
+                total += count
+            if item.get("confidence") not in REVIEW_SUGGESTION_CONFIDENCE:
+                problems.append("缺陷类型置信度无效")
+            if not isinstance(item.get("confidenceLabel"), str) or not item["confidenceLabel"]:
+                problems.append("缺陷类型缺少置信度标签")
+            fixes = item.get("fixCommits")
+            if not isinstance(fixes, list) or any(
+                not isinstance(fix, str) or not fix for fix in fixes
+            ):
+                problems.append("缺陷类型修复提交无效")
+    if evidence_count is not None and total > evidence_count:
+        problems.append("缺陷类型计数超过证据数")
+    if expected is not _UNSET and value != expected:
+        problems.append("缺陷类型与固定证据不一致")
+    return problems
+
+
+def review_suggestion_problems(
+    payload,
+    *,
+    repository_id=_UNSET,
+    view_sync_id=_UNSET,
+    commit_id=_UNSET,
+    path=_UNSET,
+    explanation_status=_UNSET,
+    explanation_method=_UNSET,
+    explanation_unit=_UNSET,
+    explanation_reason_code=_UNSET,
+    suggestion=_UNSET,
+    defect_types=_UNSET,
+) -> list[str]:
+    """独立复核提交级建议响应：身份、解释来源、贡献方向、来源边界与缺陷类型。
+
+    这里不调用服务端模板实现，而是按冻结契约从响应自身校验字段、
+    符号与文件范围，避免把同一实现再跑一遍当作业务验证。
+    """
+    if not isinstance(payload, dict):
+        return ["响应不是对象"]
+    problems: list[str] = []
+    if set(payload) != REVIEW_SUGGESTION_TOP_LEVEL_FIELDS:
+        problems.append("响应字段集合与契约不一致")
+    for label, expected, key in (
+        ("仓库", repository_id, "repositoryId"),
+        ("分析", view_sync_id, "viewSyncId"),
+        ("提交", commit_id, "commitId"),
+    ):
+        if expected is not _UNSET and payload.get(key) != expected:
+            problems.append(f"{label}身份与请求不一致")
+    if path is not _UNSET and payload.get("path") != path:
+        problems.append("path 与请求不一致")
+    if payload.get("path") is not None and not isinstance(payload.get("path"), str):
+        problems.append("path 类型无效")
+    if payload.get("templateVersion") != REVIEW_SUGGESTION_TEMPLATE_VERSION:
+        problems.append("模板版本与契约不一致")
+    if payload.get("suggestionSources") != REVIEW_SUGGESTION_SOURCES:
+        problems.append("建议来源边界与契约不一致")
+    explanation = payload.get("explanation")
+    if not isinstance(explanation, dict):
+        return problems + ["缺少解释来源"]
+    if set(explanation) != REVIEW_SUGGESTION_EXPLANATION_FIELDS:
+        problems.append("解释字段集合与契约不一致")
+    status = explanation.get("status")
+    if status not in {"supported", "not-generated", "not-supported"}:
+        problems.append("解释状态无效")
+    method = explanation.get("method")
+    unit = explanation.get("unit")
+    generated_at = explanation.get("generatedAt")
+    reason_code = explanation.get("reasonCode")
+    reason = explanation.get("reason")
+    if method is not None and (not isinstance(method, str) or not method):
+        problems.append("解释方法无效")
+    if unit is not None and unit not in REVIEW_SUGGESTION_UNITS:
+        problems.append("解释单位无效")
+    if generated_at is not None and (
+        not isinstance(generated_at, str) or not generated_at
+    ):
+        problems.append("解释生成时间无效")
+    if (reason_code is None) != (reason is None):
+        problems.append("解释原因码与原因不成对")
+    if status == "supported":
+        if not isinstance(method, str) or not method:
+            problems.append("可用解释缺少方法")
+        if unit is None:
+            problems.append("可用解释缺少单位")
+        if not isinstance(generated_at, str) or not generated_at:
+            problems.append("可用解释缺少生成时间")
+        if reason_code is not None or reason is not None:
+            problems.append("可用解释不应带失败原因")
+    elif status in {"not-generated", "not-supported"}:
+        if unit is not None or generated_at is not None:
+            problems.append("不可用解释不应带单位或生成时间")
+        if not isinstance(reason_code, str) or not reason_code:
+            problems.append("不可用解释缺少原因码")
+        if not isinstance(reason, str) or not reason:
+            problems.append("不可用解释缺少原因")
+    if explanation_status is not _UNSET and status != explanation_status:
+        problems.append("解释状态与固定证据不一致")
+    if explanation_method is not _UNSET and method != explanation_method:
+        problems.append("解释方法与固定证据不一致")
+    if explanation_unit is not _UNSET and unit != explanation_unit:
+        problems.append("解释单位与固定证据不一致")
+    if (
+        explanation_reason_code is not _UNSET
+        and reason_code != explanation_reason_code
+    ):
+        problems.append("解释原因码与固定证据不一致")
+    suggestions = payload.get("suggestions")
+    if not isinstance(suggestions, list):
+        problems.append("建议列表无效")
+        suggestions = None
+    elif len(suggestions) > 1:
+        problems.append("建议数量超过契约上限")
+    elif suggestions and status != "supported":
+        problems.append("解释不可用却存在建议")
+    if suggestions is not None:
+        for item in suggestions:
+            problems.extend(_review_suggestion_item_problems(item, payload, explanation))
+    if suggestion is not _UNSET and suggestions is not None:
+        if suggestion is None:
+            if suggestions:
+                problems.append("固定证据预期没有建议")
+        elif len(suggestions) != 1:
+            problems.append("固定证据预期一条建议")
+        else:
+            item = suggestions[0]
+            for key, expected in suggestion.items():
+                if key not in item:
+                    problems.append(f"建议缺少固定字段：{key}")
+                elif key in {"value", "baseline"}:
+                    if not _review_same_number(item.get(key), expected):
+                        problems.append(f"建议 {key} 与固定证据不一致")
+                elif key == "delta":
+                    if not _review_same_number(item.get(key), expected):
+                        problems.append("建议贡献与固定解释不一致")
+                elif item.get(key) != expected:
+                    problems.append(f"建议 {key} 与固定证据不一致")
+    problems.extend(
+        _review_defect_types_problems(
+            payload.get("defectTypes"), payload.get("path"), defect_types,
+        )
+    )
+    limitations = payload.get("limitations")
+    if not isinstance(limitations, list) or not limitations or any(
+        not isinstance(item, str) or not item for item in limitations
+    ):
+        problems.append("来源限制说明缺失")
+    else:
+        text = "\n".join(limitations)
+        if "模板" not in text or "SZZ" not in text:
+            problems.append("来源限制未说明模板或 SZZ 边界")
+    unique: list[str] = []
+    for problem in problems:
+        if problem not in unique:
+            unique.append(problem)
+    return unique
+
+
+def _review_suggestion_assertions(
+    entry: dict,
+    scenario: str,
+    status: int,
+    statuses: list[int],
+    request: dict | None,
+) -> list[dict]:
+    """审查建议六场景：成功断言已保存解释与模板来源，错误断言业务代码。"""
+    assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
+    if 400 <= status < 500:
+        assertions.append(
+            {"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
+        code = {
+            "missing_required": "INPUT_INVALID",
+            "invalid_input": "EXPLANATION_METHOD_UNKNOWN",
+        }.get(scenario)
+        if code:
+            assertions.append({"kind": "error_code", "value": code})
+        return assertions
+    path_params = (request or {}).get("pathParams") or {}
+    query = (request or {}).get("query") or {}
+    if scenario == "business_assertion":
+        expectation = {
+            "explanationStatus": "supported",
+            "explanationMethod": "{{fixture:reviewSuggestionMethod}}",
+            "explanationUnit": "logit",
+            "explanationReasonCode": None,
+            "suggestion": "{{fixture:reviewSuggestionExpected}}",
+            "defectTypes": "{{fixture:reviewSuggestionDefectTypes}}",
+        }
+    elif scenario == "boundary":
+        expectation = {
+            "explanationStatus": "not-generated",
+            "explanationMethod": None,
+            "explanationUnit": None,
+            "explanationReasonCode": "EXPLANATION_NOT_GENERATED",
+            "suggestion": None,
+            "defectTypes": "{{fixture:reviewCoreDefectTypes}}",
+        }
+    else:
+        expectation = {
+            "explanationStatus": "supported",
+            "explanationMethod": "{{fixture:reviewCoreMethod}}",
+            "explanationUnit": "{{fixture:reviewCoreUnit}}",
+            "explanationReasonCode": None,
+            "suggestion": "{{fixture:reviewCoreSuggestion}}",
+            "defectTypes": "{{fixture:reviewCoreDefectTypes}}",
+        }
+    assertions.append({
+        "kind": "review_suggestion_contract",
+        "repositoryId": path_params.get("repositoryId"),
+        "viewSyncId": query.get("viewSyncId"),
+        "commitId": path_params.get("commitId"),
+        "path": query.get("path"),
+        **expectation,
+    })
+    if scenario == "concurrency_failure":
+        assertions.extend([
+            {"kind": "parallel_requests", "minimum": 2},
+            {"kind": "no_side_effect", "forReadOnly": True,
+             "tables": sorted(SIDE_EFFECT_TABLES)},
+        ])
+    return assertions
+
+
+def same_review_reads(hashes, before, after) -> bool:
+    """两次读取得到相同正文，三张关联表的行数均未变化。"""
+    return bool(
+        len(hashes) == 2 and hashes[0] and hashes[0] == hashes[1]
+        and before and set(before) == SIDE_EFFECT_TABLES and before == after
+    )
+
+
+def table_counts(storage, tables: list[str]) -> dict[str, int]:
+    """读取只读案例前后的持久化行数，用于核对读取接口没有副作用。"""
+    unsupported = [name for name in tables if name not in SIDE_EFFECT_TABLES]
+    if unsupported:
+        raise ValueError(f"未登记的副作用核对表：{unsupported}")
+    if storage is None:
+        return {}
+    counts = {}
+    with storage.connection() as db:
+        for name in tables:
+            counts[name] = db.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0]
+    return counts
+
+
 def _assertions_for(
     document: dict,
     entry: dict,
@@ -1204,6 +1654,9 @@ def _assertions_for(
             document, entry, scenario, status, statuses, request)
     if entry["operationId"] == LINE_RANKING_OPERATION_ID:
         return _line_ranking_assertions(entry, scenario, status, statuses, request)
+    if entry["operationId"] == REVIEW_SUGGESTION_OPERATION_ID:
+        return _review_suggestion_assertions(
+            entry, scenario, status, statuses, request)
     assertions = [{"kind": "status", "expected": status, "statuses": statuses}]
     if 400 <= status < 500:
         assertions.append({"kind": "error_envelope", "codePresent": True, "requestIdMatches": True})
@@ -1409,6 +1862,20 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 }
                 statuses = _response_statuses(
                     operation, line_ranking_statuses[scenario],
+                )
+            if entry["operationId"] == REVIEW_SUGGESTION_OPERATION_ID:
+                # 成功读取已保存解释；缺少 viewSyncId 与未注册方法都是 422，
+                # 没有已保存解释的固定提交仍返回 200 的明确降级结果。
+                review_suggestion_statuses = {
+                    "normal": [200],
+                    "missing_required": [422],
+                    "invalid_input": [422],
+                    "boundary": [200],
+                    "business_assertion": [200],
+                    "concurrency_failure": [200],
+                }
+                statuses = _response_statuses(
+                    operation, review_suggestion_statuses[scenario],
                 )
             status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"

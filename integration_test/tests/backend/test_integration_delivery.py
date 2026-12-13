@@ -84,6 +84,8 @@ def test_generated_catalog_covers_current_openapi_and_four_admin_auth_operations
 
     _assert_line_ranking_catalog(by_key)
     _assert_line_ranking_contract_checks()
+    _assert_review_suggestion_catalog(by_key)
+    _assert_review_suggestion_contract_checks()
 
 
 def _assert_line_ranking_catalog(by_key):
@@ -237,6 +239,231 @@ def _assert_line_ranking_contract_checks():
     assert any(
         "b.ts 文件状态" in problem
         for problem in delivery.line_ranking_problems(payload, **statuses)
+    )
+
+
+def _assert_review_suggestion_catalog(by_key):
+    """审查建议六场景读取真实已保存解释、固定提交与受控 SZZ 文件证据。"""
+    cases = {
+        scenario: by_key[("getRepositoryReviewSuggestions", scenario)]
+        for scenario in delivery.SCENARIOS
+    }
+    normal = cases["normal"]
+    assert normal["request"] == {
+        "pathParams": {
+            "repositoryId": "{{fixture:repositoryId}}",
+            "commitId": "{{fixture:commitId}}",
+        },
+        "query": {"viewSyncId": "{{fixture:viewSyncId}}"},
+        "json": None,
+    }
+    assert normal["expected"]["statuses"] == [200]
+    contract = next(
+        item for item in normal["assertions"]
+        if item["kind"] == "review_suggestion_contract"
+    )
+    assert contract["explanationStatus"] == "supported"
+    assert contract["explanationMethod"] == "{{fixture:reviewCoreMethod}}"
+    assert contract["explanationUnit"] == "{{fixture:reviewCoreUnit}}"
+    assert contract["suggestion"] == "{{fixture:reviewCoreSuggestion}}"
+    assert contract["defectTypes"] == "{{fixture:reviewCoreDefectTypes}}"
+
+    missing = cases["missing_required"]
+    assert missing["request"]["query"] == {}
+    assert missing["expected"]["statuses"] == [422]
+    assert {"kind": "error_code", "value": "INPUT_INVALID"} in missing["assertions"]
+
+    invalid = cases["invalid_input"]
+    assert invalid["request"]["query"] == {
+        "viewSyncId": "{{fixture:viewSyncId}}",
+        "method": "not-a-registered-method",
+    }
+    assert invalid["expected"]["statuses"] == [422]
+    assert {
+        "kind": "error_code", "value": "EXPLANATION_METHOD_UNKNOWN",
+    } in invalid["assertions"]
+
+    boundary = cases["boundary"]
+    assert boundary["request"]["pathParams"] == {
+        "repositoryId": "{{fixture:repositoryId}}",
+        "commitId": "{{fixture:reviewBoundaryCommitId}}",
+    }
+    assert boundary["request"]["query"] == {"viewSyncId": "{{fixture:viewSyncId}}"}
+    assert boundary["expected"]["statuses"] == [200]
+    contract = next(
+        item for item in boundary["assertions"]
+        if item["kind"] == "review_suggestion_contract"
+    )
+    assert contract["explanationStatus"] == "not-generated"
+    assert contract["explanationMethod"] is None
+    assert contract["explanationUnit"] is None
+    assert contract["explanationReasonCode"] == "EXPLANATION_NOT_GENERATED"
+    assert contract["suggestion"] is None
+
+    business = cases["business_assertion"]
+    assert business["request"] == {
+        "pathParams": {
+            "repositoryId": "{{fixture:reviewSuggestionRepositoryId}}",
+            "commitId": "{{fixture:reviewSuggestionCommitId}}",
+        },
+        "query": {
+            "viewSyncId": "{{fixture:reviewSuggestionSyncId}}",
+            "method": "{{fixture:reviewSuggestionMethod}}",
+            "path": "{{fixture:reviewSuggestionPath}}",
+        },
+        "json": None,
+    }
+    assert business["expected"]["statuses"] == [200]
+    contract = next(
+        item for item in business["assertions"]
+        if item["kind"] == "review_suggestion_contract"
+    )
+    assert contract["path"] == "{{fixture:reviewSuggestionPath}}"
+    assert contract["explanationMethod"] == "{{fixture:reviewSuggestionMethod}}"
+    assert contract["explanationUnit"] == "logit"
+    assert contract["suggestion"] == "{{fixture:reviewSuggestionExpected}}"
+    assert contract["defectTypes"] == "{{fixture:reviewSuggestionDefectTypes}}"
+
+    concurrent = cases["concurrency_failure"]
+    assert concurrent["parallelCalls"] == 2
+    assert concurrent["faultInjection"] is True
+    kinds = {item["kind"] for item in concurrent["assertions"]}
+    assert {"parallel_requests", "no_side_effect", "review_suggestion_contract"} <= kinds
+    no_effect = next(
+        item for item in concurrent["assertions"]
+        if item["kind"] == "no_side_effect"
+    )
+    assert no_effect["tables"] == sorted(delivery.SIDE_EFFECT_TABLES)
+    counts = dict.fromkeys(delivery.SIDE_EFFECT_TABLES, 3)
+    assert delivery.same_review_reads(["a", "a"], counts, counts)
+    assert not delivery.same_review_reads(["a", "b"], counts, counts)
+    assert not delivery.same_review_reads(["a", "a"], {}, {})
+    assert not delivery.same_review_reads(
+        ["a", "a"], counts, {**counts, "repository_explanation": 4})
+
+
+def _assert_review_suggestion_contract_checks():
+    """独立校验建议身份、贡献方向、来源边界、模板字段与缺陷类型范围。"""
+    payload = {
+        "repositoryId": "repo-1",
+        "viewSyncId": "sync-1",
+        "commitId": "c" * 40,
+        "path": None,
+        "explanation": {
+            "status": "supported", "method": "occlusion-mean-v1",
+            "unit": "probability", "generatedAt": "2026-12-13T00:00:00Z",
+            "reasonCode": None, "reason": None,
+        },
+        "templateVersion": "commit-template-v1",
+        "suggestionSources": deepcopy(delivery.REVIEW_SUGGESTION_SOURCES),
+        "suggestions": [{
+            "source": "template",
+            "templateVersion": "commit-template-v1",
+            "suggestionId": "commit-template-la-v1",
+            "title": "拆分提交或分文件审查",
+            "rationale": (
+                "新增行数（la）本次值 120，基线 20，贡献 +0.310（推高分数）。"
+                "新增行数较多时，建议拆分提交或分文件审查。"
+            ),
+            "feature": "la",
+            "featureLabel": "新增行数",
+            "value": 120,
+            "baseline": 20,
+            "delta": 0.31,
+            "direction": "increases",
+            "explanationMethod": "occlusion-mean-v1",
+        }],
+        "defectTypes": {
+            "status": "no-evidence", "scope": "commit", "path": None,
+            "types": [], "evidenceCount": 0,
+        },
+        "limitations": [
+            "模板建议来自已保存模型解释中贡献最大的 Kamei 字段。",
+            "缺陷类型来自 SZZ 修复证据，是规则派生的弱标签。",
+        ],
+    }
+    expected = {
+        "repository_id": "repo-1",
+        "view_sync_id": "sync-1",
+        "commit_id": "c" * 40,
+        "path": None,
+        "explanation_status": "supported",
+        "explanation_method": "occlusion-mean-v1",
+        "explanation_unit": "probability",
+        "explanation_reason_code": None,
+        "suggestion": {
+            "feature": "la", "delta": 0.31, "direction": "increases",
+            "value": 120, "baseline": 20,
+        },
+        "defect_types": {
+            "status": "no-evidence", "scope": "commit", "path": None,
+            "types": [], "evidenceCount": 0,
+        },
+    }
+    assert delivery.review_suggestion_problems(payload, **expected) == []
+
+    swapped = deepcopy(payload)
+    swapped["suggestions"][0]["direction"] = "decreases"
+    assert any(
+        "方向与符号" in problem
+        for problem in delivery.review_suggestion_problems(swapped, **expected)
+    )
+
+    source = deepcopy(payload)
+    source["suggestionSources"]["template"]["version"] = "commit-template-v2"
+    assert any(
+        "建议来源边界" in problem
+        for problem in delivery.review_suggestion_problems(source, **expected)
+    )
+
+    method = deepcopy(payload)
+    method["suggestions"][0]["explanationMethod"] = "linear-logodds-v1"
+    assert any(
+        "解释方法" in problem
+        for problem in delivery.review_suggestion_problems(method, **expected)
+    )
+
+    rationale = deepcopy(payload)
+    rationale["suggestions"][0]["rationale"] = "新增行数（la）本次值 120。"
+    assert any(
+        "贡献数值" in problem
+        for problem in delivery.review_suggestion_problems(rationale, **expected)
+    )
+
+    scope = deepcopy(payload)
+    scope["defectTypes"]["scope"] = "file"
+    assert any(
+        "范围与 path" in problem
+        for problem in delivery.review_suggestion_problems(scope, **expected)
+    )
+
+    available = deepcopy(payload)
+    available["defectTypes"]["status"] = "available"
+    assert any(
+        "可用但没有类型" in problem
+        for problem in delivery.review_suggestion_problems(available, **expected)
+    )
+
+    degraded = deepcopy(payload)
+    degraded["explanation"].update(
+        status="not-generated", unit=None, generatedAt=None,
+        reasonCode="EXPLANATION_NOT_GENERATED", reason="当前方法尚未生成已保存解释。",
+    )
+    assert any(
+        "解释不可用却存在建议" in problem
+        for problem in delivery.review_suggestion_problems(degraded, **expected)
+    )
+
+    identity = dict(expected, repository_id="repo-2")
+    assert any(
+        "仓库身份" in problem
+        for problem in delivery.review_suggestion_problems(payload, **identity)
+    )
+
+    baseline = dict(expected, suggestion={"baseline": 21})
+    assert any(
+        "baseline 与固定证据" in problem
+        for problem in delivery.review_suggestion_problems(payload, **baseline)
     )
 
 
