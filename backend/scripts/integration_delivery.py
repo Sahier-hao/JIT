@@ -527,7 +527,10 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             passed = bool(observed) and all(status in statuses for status in observed)
         elif kind == "error_envelope":
             passed = bool(actual.get("errorCode") and actual.get("requestId"))
-            if passed and case["operationId"] == delivery.REVIEW_SUGGESTION_OPERATION_ID:
+            if passed and case["operationId"] in (
+                delivery.AI_REVIEW_OPERATION_IDS | delivery.DEEPSEEK_OPERATION_IDS
+                | {delivery.REVIEW_SUGGESTION_OPERATION_ID}
+            ):
                 passed = bool(
                     actual["errorMessage"]
                     and actual["_body"]["error"].get("requestId") == actual["requestId"]
@@ -2562,7 +2565,8 @@ def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
             repository.get("state") == resolved.get("state")
             and availability.get("eligible") is resolved.get("eligible")
             and availability.get("reasonCode") == resolved.get("reasonCode")
-            and availability.get("snapshotId")
+            and availability.get("snapshotId") == fixtures[
+                "aiPrivateSnapshotId" if resolved["state"] == "private" else "aiPublicSnapshotId"]
         )
     if kind == "deepseek_key_persisted":
         with fixtures["_storage"].connection() as db:
@@ -2591,7 +2595,10 @@ def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
                 "SELECT 1 FROM user_deepseek_key WHERE username=?",
                 (username,)).fetchone()
             suggestions = db.execute(
-                "SELECT COUNT(*) FROM ai_review_suggestion").fetchone()[0]
+                "SELECT COUNT(*) FROM ai_review_suggestion s "
+                "JOIN ai_review_request r ON r.id=s.request_id "
+                "WHERE r.username=? AND r.snapshot_id=?",
+                (username, fixtures["aiPublicSnapshotId"])).fetchone()[0]
         passed = row is None and status_body().get("configured") is False
         if assertion.get("requireSuggestions"):
             passed = passed and suggestions > 0
@@ -2685,8 +2692,10 @@ def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
         requests = body.get("requests")
         if not isinstance(requests, list) or len(requests) < resolved.get("minimum", 0):
             return False
-        if resolved.get("minimum", 0) == 0:
-            return True
+        if body.get("snapshotId") != resolved["snapshotId"]:
+            return False
+        if case["scenario"] == "boundary":
+            return requests == []
         path = resolved.get("path")
         matching = [item for item in requests if item.get("path") == path]
         return bool(
@@ -2697,8 +2706,9 @@ def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
         )
     if kind == "no_plaintext_key":
         value = resolved.get("value")
-        return bool(value and value not in json.dumps(
-            {"body": body, "parallel": bodies}, ensure_ascii=False))
+        serialized = json.dumps({"body": body, "parallel": bodies}, ensure_ascii=False)
+        return bool(value and value not in serialized
+                    and fixtures["aiRateLimitedKey"] not in serialized)
     return False
 
 
