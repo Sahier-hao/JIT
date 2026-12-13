@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
@@ -453,9 +454,18 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
         if side_effect_tables else None
     )
     if case["scenario"] == "concurrency_failure":
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            futures = [pool.submit(_call, client, case, fixtures) for _ in range(2)]
-            responses = [future.result() for future in futures]
+        # 保持第一次生成在途，直到两次创建请求都返回，避免把完成后的重新生成当成重复点击。
+        gate = None
+        if case["operationId"] == delivery.AI_REVIEW_CREATE_OPERATION_ID:
+            gate = fixtures["_ai_response_gate"] = threading.Event()
+        try:
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(_call, client, case, fixtures) for _ in range(2)]
+                responses = [future.result() for future in futures]
+        finally:
+            if gate is not None:
+                gate.set()
+                fixtures.pop("_ai_response_gate", None)
         response, elapsed_ms, request_path = next(
             (item for item in responses if 200 <= item[0].status_code < 300),
             responses[0],
@@ -2357,6 +2367,9 @@ def _deepseek_handler(fixtures: dict):
             except (ValueError, KeyError, TypeError):
                 line = 4
         fixtures.setdefault("_ai_calls", []).append(line)
+        gate = fixtures.get("_ai_response_gate")
+        if gate is not None and not gate.wait(timeout=15):
+            raise AssertionError("等待两次创建请求返回超时")
         content = json.dumps({"suggestions": [
             {"line": line, "problem": "空 catch 忽略异常",
              "suggestion": "记录并重新抛出", "risk": "medium"},
@@ -2642,21 +2655,26 @@ def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
         if not ids or not ids[0]:
             return False
         deadline = time.monotonic() + 10
+        status = None
         while time.monotonic() < deadline:
             response = client.get(
                 "/api/v1/user/ai-review-requests",
                 params={"snapshotId": fixtures["aiPublicSnapshotId"],
                         "requestId": ids[0]})
-            if response.status_code == 200 and (
-                    (response.json().get("request") or {}).get("status") != "running"):
+            if response.status_code != 200:
+                return False
+            status = (response.json().get("request") or {}).get("status")
+            if status != "running":
                 break
             time.sleep(0.02)
         delta = len(fixtures.get("_ai_calls") or []) - fixtures.get("_ai_calls_before_case", 0)
         return bool(
-            len(ids) >= 2 and all(ids) and len(set(ids)) == 1
+            len(ids) == 2 and all(ids) and len(set(ids)) == 1
             and all(item.get("source") == "llm"
                     for item in ((entry.get("request") or {}) for entry in bodies))
-            and delta == 1
+            and sum(entry.get("reused") is True for entry in bodies) == 1
+            and sum(entry.get("reused") is False for entry in bodies) == 1
+            and status == "completed" and delta == 1
             and key not in json.dumps(bodies, ensure_ascii=False)
         )
     if kind == "ai_review_list_contract":
