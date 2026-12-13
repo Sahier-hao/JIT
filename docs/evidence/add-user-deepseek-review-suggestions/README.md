@@ -34,7 +34,7 @@ python -m pytest tests/test_user_deepseek_ai_review.py tests/test_integration_de
 真实结果：
 
 ```text
-139 passed in 63.71s (0:01:03)
+139 passed in 73.77s (0:01:13)
 ```
 
 覆盖要点：

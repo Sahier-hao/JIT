@@ -105,7 +105,9 @@ class FakeExplanations:
         }
 
 
-class CountingClient:
+class CountingClient(DeepSeekClient):
+    """MockTransport client with a call counter; never touches the network."""
+
     def __init__(self, content=None, error=None, delay=None, event=None):
         self.calls = 0
         self.content = content if content is not None else json.dumps({'suggestions': [{
@@ -116,20 +118,27 @@ class CountingClient:
         self.delay = delay
         self.event = event
 
-    def complete(self, api_key, model, prompt):
-        self.calls += 1
-        if self.event is not None:
-            self.event.wait(2)
-        if self.delay:
-            time.sleep(self.delay)
-        if self.error:
-            raise self.error
-        return {'content': self.content, 'usage': {
-            'promptTokens': 10, 'completionTokens': 20, 'totalTokens': 30}}
+        def handler(request: httpx.Request):
+            self.calls += 1
+            if self.event is not None:
+                self.event.wait(2)
+            if self.delay:
+                time.sleep(self.delay)
+            if self.error:
+                raise self.error
+            body = json.loads(request.content or b'{}')
+            messages = body.get('messages') or []
+            if len(messages) == 1 and messages[0].get('content') == 'ping':
+                return httpx.Response(200, json={
+                    'choices': [{'message': {'content': '{"ok":true}'}}],
+                })
+            return httpx.Response(200, json={
+                'choices': [{'message': {'content': self.content}}],
+                'usage': {'prompt_tokens': 10, 'completion_tokens': 20,
+                          'total_tokens': 30},
+            })
 
-    def verify(self, api_key, model):
-        return {'status': 'available', 'message': '连接可用'}
-
+        super().__init__(transport=httpx.MockTransport(handler))
 
 @pytest.fixture
 def keys(tmp_path):
