@@ -2,15 +2,23 @@
 
 本目录对应 OpenSpec 变更 `add-multilanguage-end-to-end-evidence`。2026-12-13 在隔离临时根中，使用一次性普通账户、独立目录库、独立端口和只读公开 Git 缓存副本，从用户入口完成「从仓库构建 → 质量评价 → 训练 → 显式登记 → 分支分析 → 开放 PR 打分与行级排序 → 缺陷预测与评估」。
 
-三个仓库都是单仓库仓库内时间切分；所有测试正例都少于冻结门槛 20，结果只用于证明流程可运行，不是跨项目泛化，也不产生新的可选模型或默认模型。
+三个仓库都是仓库内时间切分；所有测试正例都少于冻结门槛 20，结果只用于证明流程可运行，不是跨项目泛化，也不产生新的可选模型或默认模型。
 
 ## 数据
 
-| 语言 | 仓库 | revision | 数据窗口 | 纳入样本 / 正例 | 成熟记录 / 正例 | 测试成员 / 正例 | 文本记录 / 截断 | 质量（完整性 / 一致性 / 准确性） |
+| 语言 | 仓库 | revision | 数据窗口 | 全部记录 / 正例 | 成熟记录 / 正例 | 测试成员 / 正例 | 文本记录 / 截断 | 质量（完整性 / 一致性 / 准确性） |
 | --- | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | Python | `pallets/flask` | `49943b5a94413a530761350f04e896f76e8d620e` | 2016-01-02–2024-11-27 | 1769 / 124 | 1731 / 124 | 265 / 15 | 1829 / 195 | problem / problem / problem |
-| JavaScript | `axios/axios` | `9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760` | 2024-01-02–2026-11-16 | 752 / 198 | 647 / 198 | 98 / 14 | 775 / 251 | problem / pass / problem |
-| Java | `apache/commons-lang` | `4ff050ac782cdb3e6280164f6d4667412f95f5ce` | 2022-01-30–2026-10-30 | 3330 / 170 | 2899 / 170 | 435 / 17 | 3473 / 447 | problem / pass / problem |
+| JavaScript | `axios/axios` | `9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760` | 2024-01-02–2026-11-16 | 752 / 198 | 647 / 192 | 98 / 14 | 775 / 251 | problem / pass / problem |
+| Java | `apache/commons-lang` | `4ff050ac782cdb3e6280164f6d4667412f95f5ce` | 2022-01-30–2026-10-30 | 3330 / 170 | 2899 / 158 | 435 / 17 | 3473 / 447 | problem / pass / problem |
+
+| 仓库 | 全部记录正例率 | 未成熟占全部记录 | 成熟记录正例率 |
+| --- | ---: | ---: | ---: |
+| pallets/flask | 7.01% | 38 / 1769（2.15%） | 7.16% |
+| axios/axios | 26.33% | 105 / 752（13.96%） | 29.68% |
+| apache/commons-lang | 5.11% | 431 / 3330（12.94%） | 5.45% |
+
+成熟正例只统计已满观察期的提交。Axios 和 Commons Lang 分别有 6 条和 12 条正例尚未成熟，未进入训练、验证或测试。
 
 ## 五种方法
 
@@ -43,21 +51,21 @@
 ## 失败与限制
 
 - Python：测试正例 15，低于冻结门槛 20；结果标为探索性
-- Python：单仓库仓库内时间切分，不能声明未见仓库泛化
+- Python：仓库内时间切分，不能声明未见仓库泛化
 - Python：JITLine 仅使用含可识别语言文本的 131 条测试成员，全量为 265 条
 - Python：文本旁车 1829 条，其中 195 条截断
 - JavaScript：测试正例 14，低于冻结门槛 20；结果标为探索性
-- JavaScript：单仓库仓库内时间切分，不能声明未见仓库泛化
+- JavaScript：仓库内时间切分，不能声明未见仓库泛化
 - JavaScript：构建窗口从 2024-01-02 开始；2022 起窗口在 600 秒用户任务时限内未完成
 - JavaScript：分支分析用 2024 起与 2026 起窗口均在 600 秒 SYNC_TIMEOUT；最终以 2026-06-01 起窗口完成
 - JavaScript：JITLine 仅使用含可识别语言文本的 51 条测试成员，全量为 98 条
 - JavaScript：文本旁车 775 条，其中 251 条截断
 - Java：测试正例 17，低于冻结门槛 20；结果标为探索性
-- Java：单仓库仓库内时间切分，不能声明未见仓库泛化
+- Java：仓库内时间切分，不能声明未见仓库泛化
 - Java：JITLine 仅使用含可识别语言文本的 278 条测试成员，全量为 435 条
 - Java：文本旁车 3473 条，其中 447 条截断
 - 端到端验证不产生新的可选模型，也不改变默认模型或用户模型选择。
-- 三个仓库都是单仓库仓库内时间切分；指标不能当作跨项目泛化。
+- 三个仓库都是仓库内时间切分；指标不能当作跨项目泛化。
 - 仓库构建在隔离进程中使用关键词兜底 SZZ，未查询 issue 元数据；正例率受采集降级影响。
 - 行级排序是研究排序，不是缺陷概率；未覆盖文件不表示为低风险。
 - `apache/commons-lang#1941` 当前是 draft 状态的开放 PR；记录的是该固定快照，不代表已合并。
@@ -86,7 +94,7 @@ $env:JIT_AUTHOR_MATERIAL_ROOT='<已校验的 backend 材料根>'
 
 ## 验证结果
 
-- `pytest backend/tests/test_collect.py backend/tests/test_multilanguage_api.py -q`：39 passed。
+- `pytest backend/tests/test_collect.py backend/tests/test_multilanguage_api.py -q`：40 passed。
 - `ruff check`（改动的后端文件）：All checks passed。
 - 前端 `tsc -b`、`oxlint`（0 error）、`check-styles.mjs`、`check-module-boundaries.mjs`：通过。
 - `vitest algorithmLibraryPage.test.tsx`：5 passed；`vitest src/features/docs src/components/shared/Markdown.test.tsx`：16 passed。

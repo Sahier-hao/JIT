@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from jit_baseline.api import create_app
@@ -16,6 +19,13 @@ def test_multilanguage_capabilities_are_read_only_and_expose_no_models(tmp_path)
     assert body["schema"] == "multilanguage-jit-capabilities-v1"
     assert body["modelSelection"] == "not-available"
     assert body["selectableModels"] == []
+    evidence = body["endToEndEvidence"]
+    directory = Path(__file__).resolve().parents[2] / "docs/evidence/add-multilanguage-end-to-end-evidence"
+    assert evidence == json.loads((directory / "end-to-end-evidence.json").read_text(encoding="utf-8"))
+    # 冻结标签旁车中已纳入且已成熟的正例，排除观察期不足的正例。
+    assert {repo["repository"]: repo["eligiblePositives"] for repo in evidence["repositories"]} == {
+        "pallets/flask": 124, "axios/axios": 192, "apache/commons-lang": 158,
+    }
     assert {item["id"] for item in body["languages"]} == {
         "java", "javascript", "typescript", "python", "c", "cpp", "go",
     }

@@ -337,13 +337,11 @@ def _bound_patch(lines):
         # 首文件或后续文件的 80 行片段超过字节配额时，保留配额内的确定性前缀，
         # 而不是清空整个提交；截断按 UTF-8 完整字符边界回退。
         truncated = True
-        if remaining > 0:
-            prefix = encoded[:remaining].decode("utf-8", "ignore")
-            if prefix:
-                kept.append(prefix)
-                used += separator + len(prefix.encode("utf-8"))
-        skipped.extend(rest["path"] for rest in files[index + 1:]
-                       if not any("Binary files" in line for line in rest["lines"]))
+        prefix = encoded[:max(remaining, 0)].decode("utf-8", "ignore")
+        if prefix:
+            kept.append(prefix)
+        # 配额耗尽时当前文件也没有写入，剩余文件均计入跳过清单。
+        skipped.extend(rest["path"] for rest in files[index + int(bool(prefix)):])
         break
     return "\n".join(kept), truncated, skipped
 

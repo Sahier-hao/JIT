@@ -450,6 +450,16 @@ def test_bound_patch_keeps_excerpt_when_first_file_exceeds_budget():
     assert len(diff.encode("utf-8")) <= collect_module.TEXT_MAX_BYTES_PER_COMMIT
 
 
+def test_bound_patch_counts_skipped_files_at_exact_byte_limit(monkeypatch):
+    from jit_baseline.ml import collect as collect_module
+
+    first = ["diff --git a/a b/a", "+中文"]
+    expected = "\n".join(first)
+    monkeypatch.setattr(collect_module, "TEXT_MAX_BYTES_PER_COMMIT", len(expected.encode("utf-8")))
+    lines = first + ["diff --git a/b b/b", "+b", "diff --git a/c b/c", "Binary files a/c and b/c differ"]
+    assert collect_module._bound_patch(lines) == (expected, True, ["b", "c"])
+
+
 def test_collect_repository_writes_text_sidecar_and_registers_it(tmp_path):
     import hashlib
     repo = _make_repo(tmp_path / "repo")
