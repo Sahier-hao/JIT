@@ -19,6 +19,10 @@ const RISK_LABELS: Record<AiSuggestionRisk, string> = {
   high: '高风险', medium: '中风险', low: '低风险',
 }
 
+function lineRange(start: number, end: number): string {
+  return start === end ? String(start) : `${start}–${end}`
+}
+
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : 'AI 建议暂时不可用'
 }
@@ -36,10 +40,12 @@ function RequestCard({ source, file, request, onAdd }: {
     </div>
     <p className="flex flex-wrap items-center gap-2 text-[11px] text-foreground-3">
       <span>{request.templateVersion}</span>
-      <span>行 {request.startLine === request.endLine ? request.startLine : `${request.startLine}–${request.endLine}`}</span>
+      <span>目标行 {lineRange(request.startLine, request.endLine)}</span>
+      {request.input.snippet ? <span>输入行 {lineRange(request.input.snippet.startLine, request.input.snippet.endLine)}</span> : null}
+      {request.input.snippet?.truncated ? <span className="text-amber-deep">输入截断，仅基于该片段</span> : null}
       {request.usage.totalTokens != null ? <span>tokens {request.usage.totalTokens}</span> : null}
       {request.isOldVersion ? <span className="rounded-sm bg-amber-soft px-1.5 py-0.5 text-amber-deep">基于旧版本</span> : null}
-      {request.droppedCount > 0 ? <span className="text-amber-deep">丢弃 {request.droppedCount} 条越界建议</span> : null}
+      {request.droppedCount > 0 ? <span className="text-amber-deep">丢弃 {request.droppedCount} 条未通过校验的建议</span> : null}
     </p>
     {request.errorCode ? <p className="text-xs text-rose-deep" role="alert">{request.errorMessage ?? request.errorCode}</p> : null}
     {request.status === 'running' ? <p className="text-xs text-foreground-3" role="status">DeepSeek 正在生成建议…</p> : null}
@@ -107,11 +113,16 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
   const running = busy || Boolean(requests.data?.requests.some(item => item.status === 'running'))
   const latest = requests.data?.requests[0]
   const previous = requests.data?.requests.slice(1) ?? []
-  const rangeInvalid = !Number.isInteger(rangeStart) || !Number.isInteger(rangeEnd)
-    || rangeStart < 1 || rangeEnd < rangeStart || rangeEnd - rangeStart > 500
+  const rangeOrderInvalid = !Number.isInteger(rangeStart) || !Number.isInteger(rangeEnd)
+    || rangeStart < 1 || rangeEnd < rangeStart
+  const rangeTooLong = Number.isInteger(rangeStart) && Number.isInteger(rangeEnd)
+    && rangeEnd - rangeStart >= 500
+  const rangeInvalid = rangeOrderInvalid || rangeTooLong
+  const listFailed = requests.isError
+  const cannotGenerate = running || rangeInvalid || listFailed || requests.isPending || context.isError
 
   async function generate() {
-    if (!availability?.eligible || running || rangeInvalid) return
+    if (!availability?.eligible || cannotGenerate) return
     setBusy(true)
     setError(null)
     try {
@@ -156,17 +167,23 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
           <Input className="h-8 w-20" aria-label="AI 建议结束行" type="number" min={1} value={rangeEnd}
             onChange={event => setRangeEnd(Number(event.target.value))}/>
         </label>
-        <Button size="sm" type="button" disabled={running || rangeInvalid} onClick={() => void generate()}>
+        <Button size="sm" type="button" disabled={cannotGenerate} onClick={() => void generate()}>
           {running ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}
           {latest ? '重新生成' : '生成建议'}
         </Button>
-        {rangeInvalid ? <span className="text-xs text-rose-deep" role="alert">行范围须在 1–500 行内</span> : null}
+        {rangeTooLong ? <span className="text-xs text-rose-deep" role="alert">一次最多选择 500 行</span>
+          : rangeOrderInvalid ? <span className="text-xs text-rose-deep" role="alert">起始行须为正整数，结束行不能小于起始行</span> : null}
       </div>
     </> : null}
     {error ? <p className="text-xs text-rose-deep" role="alert">{errorText(error)}</p> : null}
     {started && latest?.requestId !== started ? <p className="text-xs text-foreground-3" role="status">已提交新的生成请求，正在读取结果…</p> : null}
+    {requests.error ? <div className="grid gap-2 text-xs" role="alert">
+      <p className="text-rose-deep">{errorText(requests.error)}</p>
+      <Button size="xs" variant="outline" className="justify-self-start" type="button"
+        disabled={requests.isFetching} onClick={() => void requests.refetch()}>重试读取建议</Button>
+    </div> : null}
     {latest ? <RequestCard source={source} file={file} request={latest} onAdd={onAdd}/> : null}
-    {!latest && !requests.isPending && availability?.eligible ? <p className="text-xs text-foreground-3">尚无已保存建议。</p> : null}
+    {!latest && !requests.isPending && !listFailed && availability?.eligible ? <p className="text-xs text-foreground-3">尚无已保存建议。</p> : null}
     {previous.length ? <details className="rounded-sm border border-border-soft bg-card">
       <summary className="cursor-pointer px-3 py-2 text-xs text-foreground-2">历史生成 {previous.length}</summary>
       <div className="grid gap-2 border-t border-border-soft p-2">

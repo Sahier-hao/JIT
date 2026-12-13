@@ -5,7 +5,7 @@ import { PasswordField } from '@/components/shared/PasswordField'
 import { EmptyState, LoadingNotice } from '@/components/shared/Feedback'
 import { ApiError } from '@/lib/apiContract'
 import { CalendarDays, ChevronRight, Database, FlaskConical, KeyRound, Layers3, LoaderCircle, UserRound, X } from 'lucide-react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   changeUserPassword, linkUserGitHub, updateUserProfile, userExperiments, userModels, userProfile,
@@ -50,20 +50,22 @@ function modelReady(model: UserModel): boolean {
   return model.enabled && model.state === 'ready'
 }
 
-export function ProfileDialog({ open, onOpenChange, onLoginRequired, navigate }: {
+export function ProfileDialog({ open, onOpenChange, onLoginRequired, navigate, account }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   onLoginRequired: () => void
   navigate: (route: Route) => void
+  account: string
 }) {
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent aria-describedby={undefined} showCloseButton={false} className="max-h-[90vh] gap-0 overflow-y-auto p-0" style={{ width: 'min(92vw, 620px)', maxWidth: 'none' }}>
-      {open ? <ProfileSettings onLoginRequired={onLoginRequired} navigate={navigate} onClose={() => onOpenChange(false)}/> : null}
+      {open ? <ProfileSettings key={account} account={account} onLoginRequired={onLoginRequired} navigate={navigate} onClose={() => onOpenChange(false)}/> : null}
     </DialogContent>
   </Dialog>
 }
 
-function ProfileSettings({ onLoginRequired, navigate, onClose }: {
+function ProfileSettings({ account, onLoginRequired, navigate, onClose }: {
+  account: string
   onLoginRequired: () => void
   navigate: (route: Route) => void
   onClose: () => void
@@ -80,6 +82,8 @@ function ProfileSettings({ onLoginRequired, navigate, onClose }: {
   const [githubBusy, setGithubBusy] = useState(false)
   const [tab, setTab] = useState('overview')
   const [deepseek, setDeepseek] = useState<DeepSeekSettings | null>(null)
+  const [deepseekLoading, setDeepseekLoading] = useState(true)
+  const [deepseekLoadError, setDeepseekLoadError] = useState('')
   const [deepseekKey, setDeepseekKey] = useState('')
   const [deepseekModel, setDeepseekModel] = useState<DeepSeekModel>('deepseek-chat')
   const [deepseekBusy, setDeepseekBusy] = useState('')
@@ -87,9 +91,29 @@ function ProfileSettings({ onLoginRequired, navigate, onClose }: {
   const [deepseekError, setDeepseekError] = useState('')
   const [deepseekEditing, setDeepseekEditing] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const deepseekTicket = useRef(0)
+
+  const loadDeepseek = useCallback(async (signal?: AbortSignal) => {
+    const ticket = ++deepseekTicket.current
+    setDeepseekLoading(true)
+    setDeepseekLoadError('')
+    try {
+      const value = await deepseekSettings(undefined, signal)
+      if (signal?.aborted || ticket !== deepseekTicket.current) return
+      setDeepseek(value)
+      if (value.model) setDeepseekModel(value.model)
+    } catch (failure) {
+      if (signal?.aborted || ticket !== deepseekTicket.current) return
+      if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
+      else setDeepseekLoadError(failure instanceof Error ? failure.message : 'DeepSeek 接入状态读取失败')
+    } finally {
+      if (!signal?.aborted && ticket === deepseekTicket.current) setDeepseekLoading(false)
+    }
+  }, [onLoginRequired])
 
   useEffect(() => {
     const controller = new AbortController()
+    deepseekTicket.current += 1
     Promise.all([
       userProfile(controller.signal).then(value => {
         if (controller.signal.aborted) return null
@@ -99,20 +123,18 @@ function ProfileSettings({ onLoginRequired, navigate, onClose }: {
       }),
       userExperiments(controller.signal).catch(() => []),
       userModels(controller.signal).catch(() => []),
-      deepseekSettings(undefined, controller.signal).catch(() => null),
-    ]).then(([, experiments, ownedModels, deepseekValue]) => {
+    ]).then(([, experiments, ownedModels]) => {
       if (controller.signal.aborted) return
       setRecent(experiments.slice(0, 3))
       setModels(ownedModels)
-      setDeepseek(deepseekValue)
-      if (deepseekValue?.model) setDeepseekModel(deepseekValue.model)
     }).catch(failure => {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
       else setError(failure instanceof Error ? failure.message : '个人资料读取失败')
     })
+    void loadDeepseek(controller.signal)
     return () => controller.abort()
-  }, [onLoginRequired])
+  }, [account, loadDeepseek, onLoginRequired])
 
   async function saveName(event: FormEvent) {
     event.preventDefault()
@@ -308,7 +330,14 @@ function ProfileSettings({ onLoginRequired, navigate, onClose }: {
           </div>
         </TabsContent>
         <TabsContent value="deepseek" className="grid gap-5 pt-5">
-          {!deepseek ? <LoadingNotice label="正在读取 DeepSeek 接入状态"/> : <>
+          {deepseekLoadError ? <div className="grid gap-2 text-xs" role="alert">
+            <p className="text-rose">{deepseekLoadError}</p>
+            <Button type="button" size="sm" variant="outline" className="justify-self-start"
+              disabled={deepseekLoading} onClick={() => void loadDeepseek()}>
+              {deepseekLoading ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}重试读取接入状态
+            </Button>
+          </div> : null}
+          {!deepseek ? (deepseekLoading ? <LoadingNotice label="正在读取 DeepSeek 接入状态"/> : null) : <>
             <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border-soft bg-card px-3 py-3">
               <div className="grid min-w-0 gap-0.5">
                 <span className="text-sm font-medium text-foreground">DeepSeek 接入</span>

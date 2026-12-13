@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { adoptVersion, backupText, candidateQuestion, createWork, exportReview, hasLegacyWorks, legacyImportReceipt, legacyWorksHash, markLegacyImported, mergeBackup, parseBackup, parseBackupInfo, readLegacyWorks, readWorks, saveWork, setFileState, parsePatchLines } from '@/features/reviews/prReview'
+import { adoptVersion, aiSuggestionQuestion, backupText, candidateQuestion, createWork, evidenceURL, exportReview, hasLegacyWorks, legacyImportReceipt, legacyWorksHash, markLegacyImported, mergeBackup, parseBackup, parseBackupInfo, readLegacyWorks, readWorks, saveWork, setFileState, parsePatchLines } from '@/features/reviews/prReview'
 import { snapshot } from '@/features/reviews/prReview.fixture'
 import { getPRCandidates } from '@/features/reviews/prReviewClient'
 const ACCOUNT = 'alice'
@@ -121,6 +121,33 @@ it('exports a versioned backup with an account hint and still reads v1 backups',
   expect(legacy.work.key).toBe(work.key)
 })
 
+
+it('links fork PR evidence to the repository that holds each side', () => {
+  const source = snapshot()
+  source.headRepository = 'contributor/fork'
+  const file = source.files[0]
+  const suggestion = { line: 3, problem: '问题', suggestion: '建议', patch: null, risk: 'medium' }
+  const request = { requestId: 'request-1', model: 'deepseek-chat', templateVersion: 'fix-suggest-v1',
+    completedAt: null, baseSha: source.baseSha, headSha: source.headSha }
+  const head = aiSuggestionQuestion(source, file, suggestion, { ...request, side: 'head' }, 0)
+  expect(head.ai?.evidenceUrl).toBe(`https://github.com/contributor/fork/blob/${source.headSha}/src/token.py#L3`)
+  const base = aiSuggestionQuestion(source, file, suggestion, { ...request, side: 'base' }, 0)
+  expect(base.ai?.evidenceUrl).toBe(`https://github.com/example/project/blob/${source.baseSha}/src/token.py#L3`)
+  expect(evidenceURL(source, { snapshotId: 'v1', path: 'src/token.py', side: 'head', line: 3, blobSha: '', note: '' }))
+    .toBe(`https://github.com/contributor/fork/blob/${source.headSha}/src/token.py#L3`)
+  expect(evidenceURL(source, { snapshotId: 'v1', path: 'src/token.py', side: 'base', line: 3, blobSha: '', note: '' }))
+    .toBe(`https://github.com/example/project/blob/${source.baseSha}/src/token.py#L3`)
+})
+
+it('falls back to the base repository when a fork has no head repository', () => {
+  const source = snapshot()
+  source.headRepository = null
+  const head = aiSuggestionQuestion(source, source.files[0],
+    { line: 3, problem: '问题', suggestion: '建议', patch: null, risk: 'medium' },
+    { requestId: 'request-1', model: 'deepseek-chat', templateVersion: 'fix-suggest-v1',
+      completedAt: null, side: 'head', baseSha: source.baseSha, headSha: source.headSha }, 0)
+  expect(head.ai?.evidenceUrl).toBe(`https://github.com/example/project/blob/${source.headSha}/src/token.py#L3`)
+})
 
 it('keeps unsupported files separate from Java in a saved mixed-language snapshot', async () => {
   const java = { analyzerVersion: 'java-rules-v1', ruleVersion: '1', status: 'current', language: 'java' }

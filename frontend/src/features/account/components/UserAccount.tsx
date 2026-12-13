@@ -51,7 +51,8 @@ export function UserAccount({ session, onChange, navigate, route }: {
     return <>
       <AccountMenu username={session.username ?? '我的账户'} role="user"
         onProfile={() => setProfileOpen(true)} onLogout={() => void logout()}/>
-      <ProfileDialog key={session.username ?? ''} open={showProfile} onOpenChange={changeProfileOpen} onLoginRequired={requestLogin} navigate={navigate}/>
+      <ProfileDialog key={session.username ?? ''} open={showProfile} onOpenChange={changeProfileOpen}
+        onLoginRequired={requestLogin} navigate={navigate} account={session.username ?? ''}/>
     </>
   }
   return <Button className="max-w-[min(40vw,180px)] truncate" variant="ghost" size="sm" onClick={() => navigate({ name: 'login', role: 'user' })} type="button">登录 / 注册</Button>

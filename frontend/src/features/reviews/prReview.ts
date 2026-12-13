@@ -110,7 +110,10 @@ export function aiSuggestionQuestion(source: PRSnapshot, file: PRSnapshot['files
     side: 'base' | 'head'; baseSha: string; headSha: string },
   suggestionIndex: number): ReviewQuestion {
   const sha = request.side === 'base' ? request.baseSha : request.headSha
-  const evidenceUrl = githubLineUrl(source.baseRepository, sha, file.path, suggestion.line)
+  const repository = request.side === 'base'
+    ? source.baseRepository
+    : source.headRepository ?? source.baseRepository
+  const evidenceUrl = githubLineUrl(repository, sha, file.path, suggestion.line)
   const body = [
     `AI 生成 · DeepSeek · ${request.model} · 未验证`,
     `问题：${suggestion.problem}`,

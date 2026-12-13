@@ -108,7 +108,10 @@ describe('AiFixSuggestions', () => {
     expect(await screen.findByText('将把以上公开代码片段发送到 DeepSeek')).toBeVisible()
     expect(screen.getByText('AI 生成 · DeepSeek · deepseek-chat · 未验证')).toBeVisible()
     expect(screen.getByText('空 catch 忽略异常')).toBeVisible()
-    expect(screen.getByText('丢弃 1 条越界建议')).toBeVisible()
+    expect(screen.getByText('丢弃 1 条未通过校验的建议')).toBeVisible()
+    expect(screen.getByText('目标行 4')).toBeVisible()
+    expect(screen.getByText('输入行 1–6')).toBeVisible()
+    expect(screen.queryByText('输入截断，仅基于该片段')).not.toBeInTheDocument()
     expect(document.querySelector('img')).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: '加入问题草稿' }))
     const question = onAdd.mock.calls[0][0]
@@ -116,6 +119,54 @@ describe('AiFixSuggestions', () => {
     expect(question.ai.evidenceUrl).toBe('https://github.com/example/project/blob/' + 'b'.repeat(40)
       + '/src/main/java/demo/ReviewHandler.java#L4')
     expect(question.body).toContain('AI 生成 · DeepSeek · deepseek-chat · 未验证')
+  })
+
+  it('shows the actual truncated input range on the request card', async () => {
+    const base = aiRequest()
+    listValue = [aiRequest({
+      input: { ...base.input, snippet: { startLine: 2, endLine: 40, lineCount: 39, charCount: 12000, truncated: true } },
+    })]
+    render(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={4} endLine={4} onAdd={vi.fn()} onOpenProfile={vi.fn()}/>))
+    expect(await screen.findByText('输入行 2–40')).toBeVisible()
+    expect(screen.getByText('输入截断，仅基于该片段')).toBeVisible()
+  })
+
+  it('replaces the empty state with a retry when the suggestion list fails', async () => {
+    let failList = true
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+      const url = String(path)
+      if (url.includes('/api/v1/user/deepseek?')) return Response.json(settingsValue)
+      if (url.includes('/api/v1/user/ai-review-requests') && init?.method !== 'POST') {
+        if (failList) {
+          return new Response(JSON.stringify({ error: { code: 'INTERNAL', message: '建议列表读取失败', requestId: 'r-1' } }),
+            { status: 500, headers: { 'Content-Type': 'application/json' } })
+        }
+        return Response.json({ snapshotId: 'snap-1', requests: [], notice: '将把以上公开代码片段发送到 DeepSeek' })
+      }
+      return new Response('not found', { status: 404 })
+    })
+    const user = userEvent.setup()
+    render(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={4} endLine={4} onAdd={vi.fn()} onOpenProfile={vi.fn()}/>))
+    expect(await screen.findByText('建议列表读取失败')).toBeVisible()
+    expect(screen.queryByText('尚无已保存建议。')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '生成建议' })).toBeDisabled()
+    failList = false
+    await user.click(screen.getByRole('button', { name: '重试读取建议' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: '生成建议' })).toBeEnabled())
+    expect(screen.getByText('尚无已保存建议。')).toBeVisible()
+  })
+
+  it('accepts a 500-line selection and rejects 501 lines', async () => {
+    const view = render(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={1} endLine={500} onAdd={vi.fn()} onOpenProfile={vi.fn()}/>))
+    expect(await screen.findByRole('button', { name: '生成建议' })).toBeEnabled()
+    expect(screen.queryByText('一次最多选择 500 行')).not.toBeInTheDocument()
+    view.rerender(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={1} endLine={501} onAdd={vi.fn()} onOpenProfile={vi.fn()}/>))
+    expect(await screen.findByText('一次最多选择 500 行')).toBeVisible()
+    expect(screen.getByRole('button', { name: '生成建议' })).toBeDisabled()
   })
 
   it('generates a new request and keeps the selected range', async () => {

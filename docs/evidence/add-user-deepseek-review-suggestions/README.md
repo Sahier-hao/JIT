@@ -161,3 +161,11 @@ DeepSeek 项目使用 `httpx.MockTransport`；P6a 的 Java 规则与模板建议
 | [03-draft.png](03-draft.png) | 加入问题草稿 |
 | [04-key-deleted.png](04-key-deleted.png) | 删除密钥后建议仍保留 |
 | [05-390.png](05-390.png) | 390px 窄屏 |
+
+## 复核后的界面回归
+
+在 frontend 目录执行 `npm test -- --maxWorkers=4`，107 个文件、826 项通过。全量执行期间补充了分叉 PR 的版本抽屉操作和等待建议列表期间的按钮保护。最终以 `npx tsc -b` 核对类型，单独复跑 AiFixSuggestions、ProjectPRJourney、ProfileDialog 和 prReview 四个测试文件，29 项通过。
+
+- 建议列表读取失败时显示重试。列表未就绪时暂停生成，避免用户误以为没有历史建议而重复付费。切换账号后旧响应不能覆盖当前账号的密钥状态。
+- 分叉 PR 的目标侧草稿证据和“版本与说明”中的提交链接指向贡献者仓库，返回项目仍回到原仓库。
+- `npm run test:e2e:deepseek-ai` 在隔离端口和模拟服务下通过 1 项。[复验截图](02-suggestion.png) 显示目标第 14 行、输入第 1–44 行和截断提示，三个字段均已增加浏览器断言。加入草稿、删除测试密钥、回读历史建议与窄屏布局也通过。其余截图沿用前次模拟验收。

@@ -458,7 +458,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
         </dl>
         <details className="rounded-sm border border-border-soft" open>
           <summary className="cursor-pointer px-2.5 py-1.5 text-xs text-foreground-2">涉及提交（已加载 {live.commits.length}/{live.totalCommits}）</summary>
-          <ul className="grid gap-1 border-t border-border-soft p-2.5 text-xs">{live.commits.map(c => <li key={c.sha} className="flex gap-2"><a className="shrink-0 font-mono text-accent underline-offset-2 hover:underline" href={`https://github.com/${live.baseRepository}/commit/${c.sha}`} target="_blank" rel="noreferrer">{c.sha.slice(0, 12)}</a> <span className="min-w-0 truncate text-foreground-3">{c.message.split('\n')[0]}</span></li>)}</ul>
+          <ul className="grid gap-1 border-t border-border-soft p-2.5 text-xs">{live.commits.map(c => <li key={c.sha} className="flex gap-2"><a className="shrink-0 font-mono text-accent underline-offset-2 hover:underline" href={`https://github.com/${live.headRepository ?? live.baseRepository}/commit/${c.sha}`} target="_blank" rel="noreferrer">{c.sha.slice(0, 12)}</a> <span className="min-w-0 truncate text-foreground-3">{c.message.split('\n')[0]}</span></li>)}</ul>
           {!live.commitsComplete ? <p className="border-t border-border-soft p-2.5 text-xs text-amber-deep">提交列表未完整加载，请在 GitHub 核对其余提交；文件阅读不依赖模型。</p> : null}
         </details>
         <div className="flex flex-wrap gap-2">

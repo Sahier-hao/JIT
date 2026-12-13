@@ -46,6 +46,9 @@ test('个人中心接入 DeepSeek 并在公开 PR 生成、保存 AI 修复建�
   await expect(aiPanel.getByText('AI 生成 · DeepSeek · deepseek-chat · 未验证')).toBeVisible({ timeout: 30_000 })
   await expect(aiPanel.getByText('空 catch 块忽略了异常，失败不会留下可核对记录。')).toBeVisible()
   await expect(aiPanel.getByText('中风险')).toBeVisible()
+  await expect(aiPanel.getByText('目标行 14', { exact: true })).toBeVisible()
+  await expect(aiPanel.getByText('输入行 1–44', { exact: true })).toBeVisible()
+  await expect(aiPanel.getByText('输入截断，仅基于该片段')).toBeVisible()
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/deepseek-ai-suggestion-${info.project.name}.png`, fullPage: false })
 
   await aiPanel.getByRole('button', { name: '加入问题草稿' }).click()
