@@ -114,3 +114,24 @@ describe('review work server sync', () => {
     expect(localStorage.getItem(accountWorkKey('reviewer-b'))).toBeNull()
   })
 })
+
+describe('in-flight review work revision', () => {
+  it('keeps the new server revision on a queued change that arrived during push', async () => {
+    const work = localWork('第一次')
+    enqueueReviewWork('reviewer', work)
+    let finish: ((value: { body: unknown; status: number }) => void) | undefined
+    requestStatus.mockReturnValue(new Promise(resolve => { finish = resolve }))
+    const first = flushReviewOutbox('reviewer')
+    await Promise.resolve()
+    await Promise.resolve()
+    const second = { ...work, revision: work.revision + 1 }
+    enqueueReviewWork('reviewer', second)
+    finish?.({ status: 200, body: { revision: 1, savedAt: 'now', work } })
+    await first
+    expect(pendingReviewWorks('reviewer')).toHaveLength(1)
+    expect(pendingReviewWorks('reviewer')[0].baseRevision).toBe(1)
+    requestStatus.mockResolvedValue({ status: 200, body: { revision: 2, savedAt: 'now', work: second } })
+    await flushReviewOutbox('reviewer')
+    expect(pendingReviewWorks('reviewer')).toHaveLength(0)
+  })
+})

@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { LoaderCircle, ScanLine, TriangleAlert, X } from 'lucide-react'
+import { LoaderCircle, ScanLine, Sparkles, TriangleAlert, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -8,6 +8,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { CodeDiff } from '@/features/reviews/components/CodeDiff'
 import { PRLineEvidence } from '@/features/reviews/components/PRLineEvidence'
 import { PRModelLineEvidence } from '@/features/reviews/components/PRModelLineEvidence'
+import { AiFixSuggestions } from '@/features/reviews/components/AiFixSuggestions'
 import type { SnapshotAnalysis } from '@/features/projects/useSnapshotAnalyses'
 import { ReviewCandidates } from '@/features/reviews/components/ReviewCandidates'
 import { getPRContext, type PRCandidate, type PRCodeLocation, type PRContext, type PRFile, type PRSnapshot } from '@/features/reviews/prReviewClient'
@@ -18,12 +19,13 @@ import { usePRLineRanking } from '@/features/reviews/usePRLineRanking'
 import { cn } from '@/lib/utils'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 import type { PRCandidateChecks } from '@/features/reviews/usePRCandidateChecks'
+import type { ReviewQuestion } from '@/features/reviews/prReview'
 
 const errorMessage = (error: unknown) => error instanceof Error ? error.message : '暂时无法读取'
 
 type DiffView = 'unified' | 'split'
 
-export function ReviewCode({ source, file, checks, view, onViewChange, location, locationRequest = 0, onAnchor, onAdd, decisions, onDecision, actions, drafts, compactInspector = false, analyses = [], selectedCommit = null }: {
+export function ReviewCode({ source, file, checks, view, onViewChange, location, locationRequest = 0, onAnchor, onAdd, onAddAi, aiViewSyncId, onOpenProfile, decisions, onDecision, actions, drafts, compactInspector = false, analyses = [], selectedCommit = null }: {
   source: PRSnapshot
   file: PRFile
   checks: PRCandidateChecks
@@ -33,6 +35,9 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   locationRequest?: number
   onAnchor?: (side: PRCodeLocation['side'], line: number) => void
   onAdd: (candidate: PRCandidate) => void
+  onAddAi?: (question: ReviewQuestion) => void
+  aiViewSyncId?: string | null
+  onOpenProfile?: () => void
   decisions?: Record<string, CandidateDecision>
   onDecision?: (key: string, value: CandidateDecision) => void
   actions?: (readable: boolean) => ReactNode
@@ -45,13 +50,20 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   const code = useRef<HTMLDivElement>(null)
   const [codeView, setCodeView] = useState<'diff' | PRCodeLocation['side']>('diff')
   const [requestedSources, setRequestedSources] = useState(false)
-  const [inspector, setInspector] = useState<'drafts' | 'checks' | 'line-evidence'>(drafts ? 'drafts' : 'checks')
+  const [inspector, setInspector] = useState<'drafts' | 'checks' | 'line-evidence' | 'ai'>(drafts ? 'drafts' : 'checks')
+  const [aiTarget, setAiTarget] = useState<{ side: PRCodeLocation['side']; start: number; end: number }>({
+    side: location?.side ?? 'head', start: location?.line ?? 1, end: location?.line ?? 1,
+  })
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const inspectorId = useId()
 
-  function openInspector(panel: 'drafts' | 'checks' | 'line-evidence') {
+  function openInspector(panel: 'drafts' | 'checks' | 'line-evidence' | 'ai') {
     setInspector(panel)
     setInspectorOpen(true)
+  }
+  function openAi(side: PRCodeLocation['side'], line: number, end = line) {
+    setAiTarget({ side, start: line, end })
+    openInspector('ai')
   }
   const [manualViewAt, setManualViewAt] = useState<string>()
   const [selection, setSelection] = useState<{ location: PRCodeLocation; request: number }>()
@@ -158,6 +170,8 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         <div className="flex flex-wrap items-center gap-1.5">
           <Button type="button" size="sm" variant={inspectorOpen && inspector === 'line-evidence' ? 'default' : 'outline'}
             onClick={() => openInspector('line-evidence')}>行级排序</Button>
+          {onAddAi ? <Button type="button" size="sm" variant={inspectorOpen && inspector === 'ai' ? 'default' : 'outline'}
+            onClick={() => openAi(target?.side ?? 'head', target?.line ?? 1)}><Sparkles aria-hidden="true"/>AI 修复建议</Button> : null}
           <Button type="button" size="sm" onClick={() => { openInspector('checks'); checks.run(file.path) }} disabled={!checks.canCheck}>
             {result.label === '正在检查' ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : <ScanLine aria-hidden="true"/>}
             检查文件
@@ -229,12 +243,13 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
     <aside id={inspectorId} className={cn('min-h-0 min-w-0 border-t border-border-soft bg-card xl:border-t-0 xl:border-l',
       !inspectorOpen && 'hidden')} aria-label="审查侧栏">
       <Tabs className="min-h-0 gap-0 xl:h-full" value={inspector} onValueChange={value => {
-        if (value === 'drafts' || value === 'checks' || value === 'line-evidence') setInspector(value)
+        if (value === 'drafts' || value === 'checks' || value === 'line-evidence' || value === 'ai') setInspector(value)
       }}>
         <div className="flex items-center justify-between border-b border-border-soft pr-2">
           <TabsList variant="line" aria-label="审查侧栏" className="min-w-0 flex-1 justify-start px-2">
             <TabsTrigger value="checks" className="flex-none">规则命中</TabsTrigger>
             <TabsTrigger value="line-evidence" className="flex-none">行级排序</TabsTrigger>
+            {onAddAi ? <TabsTrigger value="ai" className="flex-none">AI 建议</TabsTrigger> : null}
             {drafts ? <TabsTrigger value="drafts" className="flex-none">问题草稿</TabsTrigger> : null}
           </TabsList>
           <Button type="button" variant="ghost" size="icon-xs" aria-label="关闭审查侧栏" onClick={() => setInspectorOpen(false)}>
@@ -245,17 +260,24 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
           {analysisError ? <p className="px-4 py-3 text-xs text-rose-deep" role="alert">{errorMessage(analysisError)}</p> : null}
           {result.candidates.length ? <ReviewCandidates candidates={result.candidates} ruleSet={result.ruleSet} target={target} onLocate={locate}
             onAdd={candidate => { onAdd(candidate); if (drafts) openInspector('drafts') }}
+            onAi={onAddAi ? openAi : undefined}
             decisionsByKey={decisions} onDecision={onDecision}/> :
             <p className="px-4 py-4 text-sm text-foreground-3" role="status">{result.reason ??
               (result.label === '无规则命中' ? '未发现当前规则命中' : result.label || '当前文件尚未检查')}</p>}
         </TabsContent>
         {drafts ? <TabsContent value="drafts" className="flex min-h-0 flex-col">{drafts}</TabsContent> : null}
+        {onAddAi ? <TabsContent value="ai" className="min-h-0 overflow-auto">
+          <AiFixSuggestions source={source} file={file} side={aiTarget.side}
+            startLine={aiTarget.start} endLine={aiTarget.end} viewSyncId={aiViewSyncId}
+            onAdd={onAddAi} onOpenProfile={onOpenProfile ?? (() => undefined)}/>
+        </TabsContent> : null}
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
           {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns}
             selectedCommit={focusedRankingLine?.commitId ?? selectedCommit}
             selectedRunId={rankingRun?.sync.syncId} onSelectRun={selectRankingRun}
             tierByLine={tierByLine} focusLine={focusedRankingLine?.line}
-            onLocate={locateSavedEvidence} onAdd={onAdd}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
+            onLocate={locateSavedEvidence} onAdd={onAdd}
+            onAi={onAddAi ? line => openAi('head', line) : undefined}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
               Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
             </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}
         </TabsContent>

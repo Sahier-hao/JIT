@@ -123,6 +123,21 @@ MESSAGES = {
     'CALIBRATION_INVALID': '概率校准器或校准结果无效，未创建模型',
     'CALIBRATION_ARTIFACT_CONFLICT': '校准产物位置已有不同运行，不能覆盖',
     'CALIBRATION_REPORT_INVALID': '校准报告的评价成员或预测数量不一致',
+    'DEEPSEEK_KEY_REQUIRED': '请先在个人中心接入自己的 DeepSeek API Key',
+    'DEEPSEEK_KEY_UNREADABLE': 'DeepSeek 密钥无法解密，请在个人中心重新填写',
+    'DEEPSEEK_KEY_INVALID': 'DeepSeek 密钥无效，请到个人中心更新',
+    'DEEPSEEK_BALANCE_INSUFFICIENT': 'DeepSeek 账户余额不足，费用由你的账户承担',
+    'DEEPSEEK_RATE_LIMITED': 'DeepSeek 触发限流，请稍后重试',
+    'DEEPSEEK_SERVICE_UNAVAILABLE': 'DeepSeek 服务不可用，请稍后重试',
+    'DEEPSEEK_REQUEST_REJECTED': 'DeepSeek 拒绝了本次请求，请检查模型或稍后重试',
+    'AI_PUBLIC_REPOSITORY_REQUIRED': 'AI 修复建议只对公开 GitHub 仓库开放',
+    'AI_PUBLIC_REPOSITORY_UNVERIFIED': '无法确认仓库公开状态，未发送任何代码',
+    'AI_INPUT_UNAVAILABLE': '该文件没有可发送的固定 Diff 片段',
+    'AI_TIMEOUT': 'DeepSeek 调用超时，未保存建议',
+    'AI_SERVICE_UNAVAILABLE': 'AI 建议生成失败，请稍后重试',
+    'AI_RESPONSE_INVALID': 'DeepSeek 返回的建议结构无效，未保存',
+    'AI_REQUEST_BUSY': '已有进行中的 DeepSeek 请求，请等待完成',
+    'AI_REQUEST_INTERRUPTED': '服务重启时 AI 请求未完成，请重新生成',
 }
 STATUS = {'NOT_FOUND': 404, 'TREND_SOURCE_CONFLICT': 409, 'TREND_SOURCE_UNAVAILABLE': 409,
           'AUTH_INVALID': 401, 'AUTH_REQUIRED': 401, 'RATE_LIMITED': 429, 'USERNAME_TAKEN': 409,
@@ -170,6 +185,15 @@ STATUS.update({'TRAINING_TIMEOUT': 504, 'TRAINING_INTERRUPTED': 503,
                'CALIBRATION_ARTIFACT_CONFLICT': 409,
                'DATASET_BUILD_TIMEOUT': 504, 'DATASET_BUILD_INTERRUPTED': 503,
                'DATASET_BUILD_WORKER_EXITED': 503, 'DATASET_BUILD_CANCELLED': 409})
+STATUS.update({'DEEPSEEK_KEY_REQUIRED': 409, 'DEEPSEEK_KEY_UNREADABLE': 409,
+               'DEEPSEEK_KEY_INVALID': 409, 'DEEPSEEK_BALANCE_INSUFFICIENT': 402,
+               'DEEPSEEK_RATE_LIMITED': 429, 'DEEPSEEK_SERVICE_UNAVAILABLE': 503,
+               'DEEPSEEK_REQUEST_REJECTED': 422,
+               'AI_PUBLIC_REPOSITORY_REQUIRED': 409,
+               'AI_PUBLIC_REPOSITORY_UNVERIFIED': 503,
+               'AI_INPUT_UNAVAILABLE': 422, 'AI_TIMEOUT': 504,
+               'AI_SERVICE_UNAVAILABLE': 503, 'AI_RESPONSE_INVALID': 422,
+               'AI_REQUEST_BUSY': 409, 'AI_REQUEST_INTERRUPTED': 409})
 
 
 class RequestError(BaselineError):

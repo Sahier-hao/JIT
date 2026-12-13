@@ -30,6 +30,7 @@ export default defineConfig({
     { name: 'guided-evidence', testMatch: 'guided-model-review-evidence.spec.ts' },
     { name: 'java-rules-suggestions', testMatch: 'java-rules-template-suggestions.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'line-ranking', testMatch: 'pr-line-ranking-highlight.spec.ts' },
+    { name: 'deepseek-ai', testMatch: 'deepseek-ai-suggestions.spec.ts', use: { viewport: { width: 1440, height: 900 } } },
     {
       name: 'shadcn',
       testMatch: 'shadcn-workspaces.spec.ts',

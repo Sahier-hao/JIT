@@ -10,6 +10,7 @@ import labelsAndMetrics from '../../../content/docs/articles/labels-and-metrics.
 import multilanguageCapabilities from '../../../content/docs/articles/multilanguage-capabilities.md?raw'
 import references from '../../../content/docs/articles/references.md?raw'
 import faq from '../../../content/docs/articles/faq.md?raw'
+import aiFixSuggestions from '../../../content/docs/articles/ai-fix-suggestions.md?raw'
 
 export type DocsGroupId = 'quick-start' | 'guides' | 'background' | 'faq'
 
@@ -77,11 +78,19 @@ export const DOC_ARTICLES: DocArticle[] = [
     body: dataQuality,
   },
   {
+    slug: 'ai-fix-suggestions',
+    title: 'AI 修复建议与自己的 DeepSeek 密钥',
+    summary: '接入自己的 DeepSeek 密钥，在公开 PR 手动生成并保存未经验证的修复建议。',
+    group: 'guides',
+    order: 6,
+    body: aiFixSuggestions,
+  },
+  {
     slug: 'vscode-commit-check',
     title: '在 VS Code 中检查提交',
     summary: '安装扩展、选择真实兼容模型，读取提交分数和代码候选。',
     group: 'guides',
-    order: 6,
+    order: 7,
     body: vscodeCommitCheck,
   },
   {

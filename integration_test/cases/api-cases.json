@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-12T19:24:43.728313+00:00",
+  "generatedAt": "2026-12-13T06:51:42.915637+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "eb90589676c9267a03905f2396594590bd749bc312b76511f53c96aebab75990",
+  "sourceSha256": "93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 139,
-  "businessOperationCount": 135,
+  "operationCount": 145,
+  "businessOperationCount": 141,
   "adminAuthOperationCount": 4,
-  "caseCount": 834,
+  "caseCount": 870,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -37014,6 +37014,632 @@
       "implementationStatus": "ready"
     },
     {
+      "caseId": "listUserAiReviewRequests-normal",
+      "operationId": "listUserAiReviewRequests",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "ai_review_list_contract",
+          "minimum": 1,
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserAiReviewRequests-missing_required",
+      "operationId": "listUserAiReviewRequests",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserAiReviewRequests-invalid_input",
+      "operationId": "listUserAiReviewRequests",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiMissingSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserAiReviewRequests-boundary",
+      "operationId": "listUserAiReviewRequests",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "not/covered.java"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "ai_review_list_contract",
+          "minimum": 0,
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": null
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserAiReviewRequests-business_assertion",
+      "operationId": "listUserAiReviewRequests",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "ai_review_list_contract",
+          "minimum": 1,
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserAiReviewRequests-concurrency_failure",
+      "operationId": "listUserAiReviewRequests",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "ai_review_list_contract",
+          "minimum": 1,
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true,
+          "tables": [
+            "ai_review_request",
+            "ai_review_suggestion",
+            "pr_latest",
+            "pr_snapshot",
+            "repository_public_state",
+            "user_deepseek_key"
+          ]
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "createUserAiReviewRequest-normal",
+      "operationId": "createUserAiReviewRequest",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}",
+          "side": "head",
+          "startLine": 4,
+          "endLine": 4
+        }
+      },
+      "expected": {
+        "status": 202,
+        "statuses": [
+          202
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 202,
+          "statuses": [
+            202
+          ]
+        },
+        {
+          "kind": "ai_review_contract",
+          "status": "running",
+          "path": "{{fixture:aiPath}}",
+          "startLine": 4,
+          "endLine": 4,
+          "templateVersion": "fix-suggest-v1",
+          "suggestions": false
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "createUserAiReviewRequest-missing_required",
+      "operationId": "createUserAiReviewRequest",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "path": "{{fixture:aiPath}}",
+          "side": "head",
+          "startLine": 4,
+          "endLine": 4
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "createUserAiReviewRequest-invalid_input",
+      "operationId": "createUserAiReviewRequest",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "not/covered.java",
+          "side": "head",
+          "startLine": 4,
+          "endLine": 4
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "createUserAiReviewRequest-boundary",
+      "operationId": "createUserAiReviewRequest",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "snapshotId": "{{fixture:aiPrivateSnapshotId}}",
+          "path": "{{fixture:aiPath}}",
+          "side": "head",
+          "startLine": 4,
+          "endLine": 4
+        }
+      },
+      "expected": {
+        "status": 409,
+        "statuses": [
+          409
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 409,
+          "statuses": [
+            409
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AI_PUBLIC_REPOSITORY_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "createUserAiReviewRequest-business_assertion",
+      "operationId": "createUserAiReviewRequest",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}",
+          "side": "head",
+          "startLine": 4,
+          "endLine": 4
+        }
+      },
+      "expected": {
+        "status": 202,
+        "statuses": [
+          202
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 202,
+          "statuses": [
+            202
+          ]
+        },
+        {
+          "kind": "ai_review_completed",
+          "line": 4,
+          "droppedCount": 1,
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "createUserAiReviewRequest-concurrency_failure",
+      "operationId": "createUserAiReviewRequest",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/user/ai-review-requests",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}",
+          "path": "{{fixture:aiPath}}",
+          "side": "head",
+          "startLine": 4,
+          "endLine": 4
+        }
+      },
+      "expected": {
+        "status": 202,
+        "statuses": [
+          202
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 202,
+          "statuses": [
+            202
+          ]
+        },
+        {
+          "kind": "ai_review_single_request"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
       "caseId": "getUserDatasetQualityReport-normal",
       "operationId": "getUserDatasetQualityReport",
       "scenario": "normal",
@@ -37741,6 +38367,1187 @@
         {
           "kind": "no_side_effect",
           "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "deleteUserDeepSeekKey-normal",
+      "operationId": "deleteUserDeepSeekKey",
+      "scenario": "normal",
+      "method": "DELETE",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_key_deleted"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "deleteUserDeepSeekKey-missing_required",
+      "operationId": "deleteUserDeepSeekKey",
+      "scenario": "missing_required",
+      "method": "DELETE",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "deleteUserDeepSeekKey-invalid_input",
+      "operationId": "deleteUserDeepSeekKey",
+      "scenario": "invalid_input",
+      "method": "DELETE",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "deleteUserDeepSeekKey-boundary",
+      "operationId": "deleteUserDeepSeekKey",
+      "scenario": "boundary",
+      "method": "DELETE",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_key_deleted"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "deleteUserDeepSeekKey-business_assertion",
+      "operationId": "deleteUserDeepSeekKey",
+      "scenario": "business_assertion",
+      "method": "DELETE",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_key_deleted",
+          "requireSuggestions": true
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "deleteUserDeepSeekKey-concurrency_failure",
+      "operationId": "deleteUserDeepSeekKey",
+      "scenario": "concurrency_failure",
+      "method": "DELETE",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_key_deleted"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDeepSeekSettings-normal",
+      "operationId": "getUserDeepSeekSettings",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_settings_contract",
+          "configured": true,
+          "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDeepSeekSettings-missing_required",
+      "operationId": "getUserDeepSeekSettings",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDeepSeekSettings-invalid_input",
+      "operationId": "getUserDeepSeekSettings",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiMissingSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "NOT_FOUND"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDeepSeekSettings-boundary",
+      "operationId": "getUserDeepSeekSettings",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPrivateSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_availability_contract",
+          "state": "private",
+          "eligible": false,
+          "reasonCode": "AI_PUBLIC_REPOSITORY_REQUIRED"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDeepSeekSettings-business_assertion",
+      "operationId": "getUserDeepSeekSettings",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_settings_contract",
+          "configured": true,
+          "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "deepseek_availability_contract",
+          "state": "public",
+          "eligible": true,
+          "reasonCode": null
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDeepSeekSettings-concurrency_failure",
+      "operationId": "getUserDeepSeekSettings",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {
+          "snapshotId": "{{fixture:aiPublicSnapshotId}}"
+        },
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true,
+          "tables": [
+            "ai_review_request",
+            "ai_review_suggestion",
+            "pr_latest",
+            "pr_snapshot",
+            "repository_public_state",
+            "user_deepseek_key"
+          ]
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserDeepSeekKey-normal",
+      "operationId": "saveUserDeepSeekKey",
+      "scenario": "normal",
+      "method": "PUT",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiTestKey}}",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_settings_contract",
+          "configured": true,
+          "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserDeepSeekKey-missing_required",
+      "operationId": "saveUserDeepSeekKey",
+      "scenario": "missing_required",
+      "method": "PUT",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserDeepSeekKey-invalid_input",
+      "operationId": "saveUserDeepSeekKey",
+      "scenario": "invalid_input",
+      "method": "PUT",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserDeepSeekKey-boundary",
+      "operationId": "saveUserDeepSeekKey",
+      "scenario": "boundary",
+      "method": "PUT",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiTestKey}}",
+          "model": "deepseek-unknown"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserDeepSeekKey-business_assertion",
+      "operationId": "saveUserDeepSeekKey",
+      "scenario": "business_assertion",
+      "method": "PUT",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiTestKey}}"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_settings_contract",
+          "configured": true,
+          "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "deepseek_key_persisted",
+          "key": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "saveUserDeepSeekKey-concurrency_failure",
+      "operationId": "saveUserDeepSeekKey",
+      "scenario": "concurrency_failure",
+      "method": "PUT",
+      "path": "/api/v1/user/deepseek",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiTestKey}}",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_settings_contract",
+          "configured": true,
+          "maskedSuffix": "{{fixture:aiTestKeyLast4}}",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "deepseek_key_single_row",
+          "key": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "testUserDeepSeekKey-normal",
+      "operationId": "testUserDeepSeekKey",
+      "scenario": "normal",
+      "method": "POST",
+      "path": "/api/v1/user/deepseek/test",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiTestKey}}",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_test_contract",
+          "status": "available",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "testUserDeepSeekKey-missing_required",
+      "operationId": "testUserDeepSeekKey",
+      "scenario": "missing_required",
+      "method": "POST",
+      "path": "/api/v1/user/deepseek/test",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "AUTH_REQUIRED"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "testUserDeepSeekKey-invalid_input",
+      "operationId": "testUserDeepSeekKey",
+      "scenario": "invalid_input",
+      "method": "POST",
+      "path": "/api/v1/user/deepseek/test",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "short",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 422,
+        "statuses": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 422,
+          "statuses": [
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        },
+        {
+          "kind": "error_code",
+          "value": "INPUT_INVALID"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "testUserDeepSeekKey-boundary",
+      "operationId": "testUserDeepSeekKey",
+      "scenario": "boundary",
+      "method": "POST",
+      "path": "/api/v1/user/deepseek/test",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiRateLimitedKey}}",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_test_contract",
+          "status": "rate-limited",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "testUserDeepSeekKey-business_assertion",
+      "operationId": "testUserDeepSeekKey",
+      "scenario": "business_assertion",
+      "method": "POST",
+      "path": "/api/v1/user/deepseek/test",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_test_contract",
+          "status": "available",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "deepseek_test_persisted"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "testUserDeepSeekKey-concurrency_failure",
+      "operationId": "testUserDeepSeekKey",
+      "scenario": "concurrency_failure",
+      "method": "POST",
+      "path": "/api/v1/user/deepseek/test",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": {
+          "apiKey": "{{fixture:aiTestKey}}",
+          "model": "deepseek-chat"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "deepseek_test_contract",
+          "status": "available",
+          "model": "deepseek-chat"
+        },
+        {
+          "kind": "no_plaintext_key",
+          "value": "{{fixture:aiTestKey}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
         }
       ],
       "parallelCalls": 2,

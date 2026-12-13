@@ -5,12 +5,13 @@ import type { PRCandidate, PRCodeLocation, PRRuleSet } from '@/features/reviews/
 
 const decisions = { confirmed: '确认', rejected: '驳回', deferred: '暂缓' } as const
 
-export function ReviewCandidates({ candidates, target, ruleSet, onLocate, onAdd, decisionsByKey, onDecision }: {
+export function ReviewCandidates({ candidates, target, ruleSet, onLocate, onAdd, onAi, decisionsByKey, onDecision }: {
   candidates: PRCandidate[]
   target?: PRCodeLocation
   ruleSet?: PRRuleSet | null
   onLocate: (location: PRCodeLocation) => void
   onAdd: (candidate: PRCandidate) => void
+  onAi?: (side: PRCodeLocation['side'], line: number) => void
   decisionsByKey?: Record<string, CandidateDecision>
   onDecision?: (key: string, value: CandidateDecision) => void
 }) {
@@ -27,14 +28,15 @@ export function ReviewCandidates({ candidates, target, ruleSet, onLocate, onAdd,
         onClick={() => onLocate(item)}>{item.line} 行</Button>)}
     </div>
     {!selected.length ? <p className="px-4 py-3 text-sm text-foreground-3">选择行号查看修复建议</p> : null}
-    {selected.map(item => <CandidateDetail key={candidateKey(item)} item={item} onAdd={onAdd}
+    {selected.map(item => <CandidateDetail key={candidateKey(item)} item={item} onAdd={onAdd} onAi={onAi}
       decision={decisionsByKey?.[candidateKey(item)]} onDecision={onDecision}/>)}
   </section>
 }
 
-function CandidateDetail({ item, onAdd, decision, onDecision }: {
+function CandidateDetail({ item, onAdd, onAi, decision, onDecision }: {
   item: PRCandidate
   onAdd: (candidate: PRCandidate) => void
+  onAi?: (side: PRCodeLocation['side'], line: number) => void
   decision?: CandidateDecision
   onDecision?: (key: string, value: CandidateDecision) => void
 }) {
@@ -45,7 +47,10 @@ function CandidateDetail({ item, onAdd, decision, onDecision }: {
     {item.suggestion ? <div className="grid gap-2">
       <h4 className="text-sm font-semibold text-foreground">{item.suggestion.title}</h4>
       {item.suggestion.rationale !== item.message ? <p className="text-foreground-3">{item.suggestion.rationale}</p> : null}
-      <Button size="sm" className="justify-self-start" type="button" onClick={() => onAdd(item)}>加入问题草稿</Button>
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" type="button" onClick={() => onAdd(item)}>加入问题草稿</Button>
+        {onAi ? <Button size="sm" type="button" variant="outline" onClick={() => onAi(item.side, item.line)}>AI 修复建议</Button> : null}
+      </div>
       {item.suggestion.example ? <div className="grid gap-1">
         {item.ruleId.startsWith('java-') ? <>
           <p className="text-foreground-3">修改前示例</p>
@@ -57,7 +62,10 @@ function CandidateDetail({ item, onAdd, decision, onDecision }: {
       {item.suggestion.manualChecks.length ? <ul className="list-disc pl-4 text-foreground-3">
         {item.suggestion.manualChecks.map(check => <li key={check}>{check}</li>)}
       </ul> : null}
-    </div> : <Button size="sm" className="justify-self-start" type="button" onClick={() => onAdd(item)}>加入问题草稿</Button>}
+    </div> : <div className="flex flex-wrap gap-2">
+      <Button size="sm" type="button" onClick={() => onAdd(item)}>加入问题草稿</Button>
+      {onAi ? <Button size="sm" type="button" variant="outline" onClick={() => onAi(item.side, item.line)}>AI 修复建议</Button> : null}
+    </div>}
     {onDecision ? <div className="flex flex-wrap items-center gap-2">
       <Input className="h-8 min-w-28 flex-1" aria-label="候选处理理由" placeholder="驳回或暂缓时填写理由"
         value={reason} onChange={event => onDecision(candidateKey(item), { status: decision?.status ?? 'deferred', reason: event.target.value })}/>

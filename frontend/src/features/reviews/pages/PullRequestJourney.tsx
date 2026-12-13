@@ -31,7 +31,8 @@ import { ReviewCommitTable } from '@/features/reviews/components/ReviewCommitTab
 import { DeliveryForm, FeedbackCases, QuestionEditor, WorkBackup } from '@/features/reviews/components/WorkPanels'
 import { displayTime } from '@/lib/domain'
 import { getPRSnapshot, refreshPR, type PRCandidate, samePRSource, type PRSnapshot } from '@/features/reviews/prReviewClient'
-import { reviewStatusLabels, adoptVersion, addCandidateToRound, clearRecovery, conclusionLabels, createWork, downloadText, exportReview, question, readRecovery, readStatusLabels as fileLabel, readWorks, remoteStateLabels as remoteLabel, saveRecovery, saveWork, setFileState, workKey, type Conclusion, type Evidence, type FileState, type PRWork, type ReviewQuestion } from '@/features/reviews/prReview'
+import { reviewStatusLabels, adoptVersion, addAiToRound, addCandidateToRound, clearRecovery, conclusionLabels, createWork, downloadText, exportReview, question, readRecovery, readStatusLabels as fileLabel, readWorks, remoteStateLabels as remoteLabel, saveRecovery, saveWork, setFileState, workKey, type Conclusion, type Evidence, type FileState, type PRWork, type ReviewQuestion } from '@/features/reviews/prReview'
+import { requestProfile } from '@/features/account/components/UserAccount'
 import { canWriteReview, useReviewAccount } from '@/features/reviews/reviewAccount'
 import { usePRCandidateChecks } from '@/features/reviews/usePRCandidateChecks'
 import { cn } from '@/lib/utils'
@@ -199,6 +200,11 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   }
   function addCandidate(item: PRCandidate) {
     const next = addCandidateToRound(current.current!.rounds[version], item)
+    changeRound(() => next)
+    setSelectedId(next.selectedQuestionId ?? '')
+  }
+  function addAiQuestion(question: ReviewQuestion) {
+    const next = addAiToRound(current.current!.rounds[version], question)
     changeRound(() => next)
     setSelectedId(next.selectedQuestionId ?? '')
   }
@@ -404,6 +410,8 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
           analyses={analysis.analyses} selectedCommit={selectedCommit}
           view={diffView} onViewChange={setDiffView} drafts={drafts} compactInspector
           location={round.location} locationRequest={locationRequest} onAnchor={anchor} onAdd={addCandidate}
+          onAddAi={addAiQuestion} aiViewSyncId={analysis.primary?.sync.syncId ?? null}
+          onOpenProfile={requestProfile}
           decisions={round.candidateDecisions}
           onDecision={(key, decision) => changeRound(r => ({ ...r, candidateDecisions: { ...r.candidateDecisions, [key]: decision } }))}
           actions={readable => <>
@@ -450,7 +458,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
         </dl>
         <details className="rounded-sm border border-border-soft" open>
           <summary className="cursor-pointer px-2.5 py-1.5 text-xs text-foreground-2">涉及提交（已加载 {live.commits.length}/{live.totalCommits}）</summary>
-          <ul className="grid gap-1 border-t border-border-soft p-2.5 text-xs">{live.commits.map(c => <li key={c.sha} className="flex gap-2"><a className="shrink-0 font-mono text-accent underline-offset-2 hover:underline" href={`https://github.com/${live.baseRepository}/commit/${c.sha}`} target="_blank" rel="noreferrer">{c.sha.slice(0, 12)}</a> <span className="min-w-0 truncate text-foreground-3">{c.message.split('\n')[0]}</span></li>)}</ul>
+          <ul className="grid gap-1 border-t border-border-soft p-2.5 text-xs">{live.commits.map(c => <li key={c.sha} className="flex gap-2"><a className="shrink-0 font-mono text-accent underline-offset-2 hover:underline" href={`https://github.com/${live.headRepository ?? live.baseRepository}/commit/${c.sha}`} target="_blank" rel="noreferrer">{c.sha.slice(0, 12)}</a> <span className="min-w-0 truncate text-foreground-3">{c.message.split('\n')[0]}</span></li>)}</ul>
           {!live.commitsComplete ? <p className="border-t border-border-soft p-2.5 text-xs text-amber-deep">提交列表未完整加载，请在 GitHub 核对其余提交；文件阅读不依赖模型。</p> : null}
         </details>
         <div className="flex flex-wrap gap-2">

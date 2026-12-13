@@ -98,13 +98,14 @@ async function readEvidence(source: PRSnapshot, path: string, runId: string, com
   }
 }
 
-export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLocate, onAdd, selectedRunId, onSelectRun, tierByLine, focusLine }: {
+export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLocate, onAdd, onAi, selectedRunId, onSelectRun, tierByLine, focusLine }: {
   source: PRSnapshot
   path: string
   runs: SnapshotAnalysis[]
   selectedCommit: string | null
   onLocate: (line: number) => void
   onAdd: (candidate: PRCandidate) => void
+  onAi?: (line: number) => void
   selectedRunId?: string
   onSelectRun?: (runId: string) => void
   tierByLine?: ReadonlyMap<number, PRLineRankingLine>
@@ -173,8 +174,9 @@ export function PRModelLineEvidence({ source, path, runs, selectedCommit, onLoca
               {line.mapped === null ? <p className="text-foreground-3">原始位置 <code>{line.revision.slice(0, 12)}:{line.path}:{line.line}</code></p> : null}
               {line.tokens.length ? <p className="break-all text-foreground-3">{line.tokens.map(token => `${token.token} ${token.weight.toFixed(5)}`).join(' · ')}</p> : null}
             </details>
-            {line.mapped !== null ? <div className="mt-1.5 flex gap-2">
+            {line.mapped !== null ? <div className="mt-1.5 flex flex-wrap gap-2">
               <Button size="xs" variant="outline" onClick={() => onLocate(line.mapped!)}>定位第 {line.mapped} 行</Button>
+              {onAi ? <Button size="xs" variant="outline" onClick={() => onAi(line.mapped!)}>AI 修复建议</Button> : null}
               {line.score !== null ? <Button size="xs" variant="ghost" onClick={() => onAdd({ side: 'head', path, line: line.mapped!,
                 ruleId: value.model.id, ruleVersion: runId, evidenceKind: 'model-line', message: `${value.model.name} · ${rankLabel}${tier ? ` · ${TIER_LABELS[tier.tier]}` : ''}`,
                 evidence: `${commit.sha} · ${path}:${line.mapped} · ${explanationLabels[value.kind]} ${line.score} · 权重 ${value.model.sha256}\n${line.source}` })}>加入审查记录</Button> : null}

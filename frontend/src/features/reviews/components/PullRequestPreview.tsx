@@ -18,7 +18,8 @@ import { Markdown } from '@/components/shared/Markdown'
 import { RepositoryExplanation } from '@/features/projects/components/RepositoryExplanation'
 import { HistoricRepairEvidence } from '@/features/projects/components/HistoricRepairEvidence'
 import type { PRCandidate, PRSnapshot } from '@/features/reviews/prReviewClient'
-import { addCandidateToRound, openReviewVersion, readWorks, saveWork, workKey, type PRWork } from '@/features/reviews/prReview'
+import { addAiToRound, addCandidateToRound, openReviewVersion, readWorks, saveWork, workKey, type PRWork, type ReviewQuestion } from '@/features/reviews/prReview'
+import { requestProfile } from '@/features/account/components/UserAccount'
 import { requireAccount, useReviewAccount } from '@/features/reviews/reviewAccount'
 import { usePRCandidateChecks } from '@/features/reviews/usePRCandidateChecks'
 import { useSnapshotAnalyses } from '@/features/projects/useSnapshotAnalyses'
@@ -53,6 +54,23 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
   const analysis = useSnapshotAnalyses(source.snapshotId, source.totalCommits)
   const { fileRisks, commitRisks } = analysis
   useEffect(() => { setSelectedCommit(''); setFilesOpen(false); setExplanationOpen(false); setCommitFilter(''); setPath(firstPath); setDraftError('') }, [source.snapshotId, firstPath])
+  function addAiQuestion(question: ReviewQuestion) {
+    try {
+      const account = requireAccount(reviewAccount)
+      const works = readWorks(account)
+      const existing = works.find(value => value.key === workKey(source.owner, source.name, source.number))
+      const work = openReviewVersion(existing, source)
+      const next = { ...work,
+        rounds: { ...work.rounds, [source.snapshotId]: addAiToRound(work.rounds[source.snapshotId], question) } }
+      if (onDraft) onDraft(next)
+      else {
+        saveWork(account, next)
+        navigate({ name: 'pr-work', repositoryId, owner: source.owner, repositoryName: source.name, number: source.number })
+      }
+    } catch (failure) {
+      setDraftError(failure instanceof Error ? failure.message : '保存草稿失败')
+    }
+  }
   function addCandidateQuestion(item: PRCandidate) {
     try {
       const account = requireAccount(reviewAccount)
@@ -202,7 +220,9 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
         </aside>
         <main className="flex min-h-0 min-w-0 flex-col">
           {file ? <ReviewCode key={JSON.stringify([source.snapshotId, file.path])} source={source} file={file} checks={checks}
-            view={diffView} onViewChange={setDiffView} onAdd={addCandidateQuestion} analyses={analysis.analyses} selectedCommit={selectedCommit}/>
+            view={diffView} onViewChange={setDiffView} onAdd={addCandidateQuestion}
+            onAddAi={addAiQuestion} aiViewSyncId={analysis.primary?.sync.syncId ?? null}
+            onOpenProfile={requestProfile} analyses={analysis.analyses} selectedCommit={selectedCommit}/>
             : <p className="p-4 text-xs text-foreground-3">这个 PR 没有可展示的文件。</p>}
           {draftError ? <p className="border-t border-border-soft px-3 py-2 text-xs text-rose-deep" role="alert">{draftError}</p> : null}
         </main>

@@ -4786,6 +4786,107 @@ paths:
           content:
             application/json:
               schema: {}
+  /api/v1/user/deepseek:
+    get:
+      summary: Deepseek Status
+      operationId: deepseek_status_api_v1_user_deepseek_get
+      parameters:
+      - name: snapshotId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Snapshotid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      summary: Save Deepseek Key
+      operationId: save_deepseek_key_api_v1_user_deepseek_put
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    delete:
+      summary: Delete Deepseek Key
+      operationId: delete_deepseek_key_api_v1_user_deepseek_delete
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/user/deepseek/test:
+    post:
+      summary: Test Deepseek Key
+      operationId: test_deepseek_key_api_v1_user_deepseek_test_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/user/ai-review-requests:
+    post:
+      summary: Create Ai Review Request
+      operationId: create_ai_review_request_api_v1_user_ai_review_requests_post
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    get:
+      summary: List Ai Review Requests
+      operationId: list_ai_review_requests_api_v1_user_ai_review_requests_get
+      parameters:
+      - name: snapshotId
+        in: query
+        required: true
+        schema:
+          type: string
+          title: Snapshotid
+      - name: path
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Path
+      - name: requestId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Requestid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/v1/research/line-models:
     get:
       summary: Line Model Catalog

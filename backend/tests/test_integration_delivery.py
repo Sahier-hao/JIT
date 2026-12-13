@@ -1,6 +1,6 @@
 """Hardened integration-test case catalog tests.
 
-[AI生成]: 7 条
+[AI生成]: 8 条
 [AI生成-人工修改]: 0 条
 [手写]: 0 条
 来源提示词: integration_test/provenance/prompts/integration-delivery.md
@@ -86,6 +86,7 @@ def test_generated_catalog_covers_current_openapi_and_four_admin_auth_operations
     _assert_line_ranking_contract_checks()
     _assert_review_suggestion_catalog(by_key)
     _assert_review_suggestion_contract_checks()
+    _assert_deepseek_save_catalog(by_key)
 
 
 def _assert_line_ranking_catalog(by_key):
@@ -335,11 +336,50 @@ def _assert_review_suggestion_catalog(by_key):
     )
     assert no_effect["tables"] == sorted(delivery.SIDE_EFFECT_TABLES)
     counts = dict.fromkeys(delivery.SIDE_EFFECT_TABLES, 3)
+    assert delivery.expected_side_effect_tables(
+        delivery.REVIEW_SUGGESTION_OPERATION_ID) == delivery.SIDE_EFFECT_TABLES
+    assert delivery.expected_side_effect_tables(
+        delivery.DEEPSEEK_SETTINGS_OPERATION_ID) == delivery.AI_REVIEW_TABLES
+    assert delivery.expected_side_effect_tables(
+        delivery.AI_REVIEW_LIST_OPERATION_ID) == delivery.AI_REVIEW_TABLES
+    assert delivery.expected_side_effect_tables("getPRLineRanking") == frozenset()
     assert delivery.same_review_reads(["a", "a"], counts, counts)
     assert not delivery.same_review_reads(["a", "b"], counts, counts)
     assert not delivery.same_review_reads(["a", "a"], {}, {})
     assert not delivery.same_review_reads(
         ["a", "a"], counts, {**counts, "repository_explanation": 4})
+    # 任意相等子集、额外表或缺失预期表都不能当作完整核对。
+    subset = {"repository_sync": 3}
+    assert not delivery.same_review_reads(["a", "a"], subset, subset)
+    oversized = {**counts, "unexpected_table": 3}
+    assert not delivery.same_review_reads(["a", "a"], oversized, oversized)
+    assert not delivery.same_review_reads(
+        ["a", "a"], counts, counts, {"repository_sync"})
+    # AI 只读操作按操作固定集合核对，不能沿用审查建议的三表集合。
+    ai_counts = dict.fromkeys(delivery.AI_REVIEW_TABLES, 2)
+    assert delivery.same_review_reads(
+        ["a", "a"], ai_counts, ai_counts, delivery.AI_REVIEW_TABLES)
+    assert not delivery.same_review_reads(["a", "a"], ai_counts, ai_counts)
+    assert not delivery.same_review_reads(
+        ["a", "a"], ai_counts, ai_counts, delivery.SIDE_EFFECT_TABLES)
+
+
+def _assert_deepseek_save_catalog(by_key):
+    """保存密钥的业务断言省略 model，验证默认模型落到响应与持久化行。"""
+    business = by_key[("saveUserDeepSeekKey", "business_assertion")]
+    assert business["request"]["json"] == {"apiKey": "{{fixture:aiTestKey}}"}
+    contract = next(
+        item for item in business["assertions"]
+        if item["kind"] == "deepseek_settings_contract"
+    )
+    assert contract["model"] == "deepseek-chat"
+    assert {
+        "kind": "deepseek_key_persisted", "key": "{{fixture:aiTestKey}}",
+    } in business["assertions"]
+    normal = by_key[("saveUserDeepSeekKey", "normal")]
+    assert normal["request"]["json"] == {
+        "apiKey": "{{fixture:aiTestKey}}", "model": "deepseek-chat",
+    }
 
 
 def _assert_review_suggestion_contract_checks():
@@ -503,6 +543,46 @@ def test_catalog_rejects_missing_scenario_not_applicable_and_weak_assertions():
     assert any("尚未实现" in problem for problem in delivery.validate_case_catalog(
         pending, DOCUMENT, require_ready=True,
     ))
+
+
+# [AI生成]
+def test_catalog_rejects_partial_missing_or_foreign_side_effect_tables():
+    catalog = delivery.build_case_skeleton(DOCUMENT)
+
+    def no_effect_case(target):
+        case = next(
+            item for item in target["cases"]
+            if item["operationId"] == delivery.REVIEW_SUGGESTION_OPERATION_ID
+            and item["scenario"] == "concurrency_failure"
+        )
+        return next(
+            item for item in case["assertions"]
+            if item["kind"] == "no_side_effect"
+        )
+
+    partial = deepcopy(catalog)
+    no_effect_case(partial)["tables"] = ["repository_sync"]
+    problems = delivery.validate_case_catalog(partial, DOCUMENT)
+    assert any("副作用核对表与操作固定集合不一致" in item for item in problems)
+
+    absent = deepcopy(catalog)
+    no_effect_case(absent).pop("tables")
+    problems = delivery.validate_case_catalog(absent, DOCUMENT)
+    assert any("只读操作缺少固定表集合" in item for item in problems)
+
+    foreign = deepcopy(catalog)
+    ai_case = next(
+        item for item in foreign["cases"]
+        if item["operationId"] == delivery.DEEPSEEK_SETTINGS_OPERATION_ID
+        and item["scenario"] == "concurrency_failure"
+    )
+    ai_no_effect = next(
+        item for item in ai_case["assertions"]
+        if item["kind"] == "no_side_effect"
+    )
+    ai_no_effect["tables"] = sorted(delivery.SIDE_EFFECT_TABLES)
+    problems = delivery.validate_case_catalog(foreign, DOCUMENT)
+    assert any("副作用核对表与操作固定集合不一致" in item for item in problems)
 
 
 # [AI生成]

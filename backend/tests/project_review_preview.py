@@ -30,6 +30,9 @@ from jit_baseline.dataset_builds import DatasetBuildService
 from jit_baseline.sync import SyncService
 
 URL = 'https://github.com/preview/project'
+# 预览服务只使用固定测试主密钥，密钥文件不写入仓库或正式存储。
+os.environ.setdefault('JIT_SECRET_KEY', base64.urlsafe_b64encode(
+    b'preview-p6b-master-key-0123456789').decode())
 
 
 def build_preview(parent):
@@ -450,6 +453,46 @@ def build_preview(parent):
     def seed_line_ranking():
         """只给隔离预览服务插入确定的行级排序夹具，供 UI 联动验收。"""
         return seed_ranking_snapshot()
+
+    @app.post('/__test/seed-deepseek')
+    def seed_deepseek():
+        """给隔离预览服务注入 MockTransport；测试不访问真实 DeepSeek。"""
+        import httpx
+
+        from jit_baseline.services.deepseek_client import DeepSeekClient
+
+        def handler(request: httpx.Request):
+            body = json.loads(request.content or b'{}')
+            messages = body.get('messages') or []
+            if len(messages) == 1 and messages[0].get('content') == 'ping':
+                return httpx.Response(200, json={
+                    'choices': [{'message': {'content': '{\"ok\":true}'}}],
+                })
+            prompt = messages[-1].get('content', '') if messages else ''
+            line = 4
+            if '\n' in prompt:
+                try:
+                    line = int(json.loads(prompt.split('\n', 1)[1])['target']['startLine'])
+                except (ValueError, KeyError, TypeError):
+                    line = 4
+            content = json.dumps({'suggestions': [{
+                'line': line,
+                'problem': '空 catch 块忽略了异常，失败不会留下可核对记录。',
+                'suggestion': '记录异常并重新抛出；如果确实可以忽略，补充说明理由。',
+                'patch': '@@ -1 +1 @@\n-        } catch (Exception error) {\n+        } catch (Exception error) {\n+            LOGGER.warning(\"ignored\", error);',
+                'risk': 'medium',
+            }]}, ensure_ascii=False)
+            return httpx.Response(200, json={
+                'choices': [{'message': {'content': content}}],
+                'usage': {'prompt_tokens': 120, 'completion_tokens': 80,
+                          'total_tokens': 200},
+            })
+
+        app.state.ai_review.client = DeepSeekClient(transport=httpx.MockTransport(handler))
+        app.state.ai_review.github_metadata = lambda owner, name: {
+            'private': False, 'visibility': 'public', 'full_name': f'{owner}/{name}',
+        }
+        return {'seeded': True}
 
     print(json.dumps(metadata, ensure_ascii=False), flush=True)
     return app, service

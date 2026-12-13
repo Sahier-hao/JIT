@@ -91,6 +91,18 @@ def test_pr_line_ranking_contract_is_documented():
     assert [item['name'] for item in path['parameters']] == ['snapshotId', 'syncId']
 
 
+def test_deepseek_key_save_allows_default_model():
+    path = document()['paths']['/api/v1/user/deepseek']['put']
+    assert path['operationId'] == 'saveUserDeepSeekKey'
+    schema = path['requestBody']['content']['application/json']['schema']
+    assert schema['required'] == ['apiKey']
+    assert 'model' in schema['properties']
+    assert schema['properties']['model']['enum'] == [
+        'deepseek-chat', 'deepseek-reasoner',
+    ]
+    assert schema['properties']['model']['default'] == 'deepseek-chat'
+
+
 def test_supported_explanation_matches_documented_schema(settings):
     from admin_support import AdminTestClient as TestClient
     from jit_baseline.api import create_app
