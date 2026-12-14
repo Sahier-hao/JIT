@@ -2,8 +2,8 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: JIT Review 产品接口文档
-  version: 1.7.0
-  description: 文档基线评审稿。API-01及提交／数据版本查询／数据来源、模型候选／登记／列表／schema／JSON预测／结果重开、仓库同步与仓库提交查询、仓库工作区视图、PR 批量分析批次、多项目实验报告只读查询、模型审查收益评估、用户自带 DeepSeek 密钥与 AI 修复建议已实现；其他操作仍是候选契约。字段例子为人工格式示例。当前API-01保持本机与既有响应；本文件不部署接口。全局错误码见../全局错误码表.md。
+  version: 1.8.0
+  description: 文档基线评审稿。API-01及提交／数据版本查询／数据来源、本人与共享数据版本、固定分析数据版本与导出、模型候选／登记／列表／schema／JSON预测／结果重开、仓库同步与仓库提交查询、仓库工作区视图、PR 批量分析批次、多项目实验报告只读查询、模型审查收益评估、用户自带 DeepSeek 密钥与 AI 修复建议已实现；其他操作仍是候选契约。字段例子为人工格式示例。当前API-01保持本机与既有响应；本文件不部署接口。全局错误码见../全局错误码表.md。
 tags:
 - name: 现有历史回放
 - name: 目标共享产品
@@ -3350,6 +3350,143 @@ paths:
           description: 项目已有其他进行中的分析
         '503':
           $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset:
+    get:
+      operationId: getProjectAnalysisDataset
+      summary: 读取固定成功分析引用的数据版本
+      description: 只读取该次分支分析登记的数据版本、来源、标签规则、观察事实与限制；不返回本机路径，不重新采集。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: repositoryId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: 数据版本公开投影。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectAnalysisDataset'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 指定分析未成功完成、不是分支分析或引用的数据版本不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz:
+    get:
+      operationId: getProjectAnalysisDatasetSzzFlow
+      summary: 读取固定分析数据版本的 SZZ 标签流程
+      description: 复用数据版本 SZZ 投影；访问范围先由固定分析授权，再按共享与本人版本合并比较来源。只读已保存证据，不重新运行 SZZ。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: repositoryId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 50, default: 10}
+      - name: type
+        in: query
+        required: false
+        schema: {type: [string, 'null']}
+        description: 按固定缺陷类型键过滤修复提交下钻。
+      - name: typeOffset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: typeLimit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: SZZ 运行摘要、流程步骤、缺失状态与分页证据。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetSzzFlow'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 指定分析未成功完成、不是分支分析或引用的数据版本不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}:
+    get:
+      operationId: exportProjectAnalysisDataset
+      summary: 下载固定分析数据版本
+      description: 只导出该次分析已校验的数据文件、描述与清单；`zip` 保留可移植描述，`xlsx` 为只读表格。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: repositoryId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema: {type: string}
+      - name: format
+        in: path
+        required: true
+        schema: {type: string, enum: [zip, xlsx]}
+      responses:
+        '200':
+          description: ZIP 或 XLSX 文件。
+          content:
+            application/zip:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 指定分析未成功完成、不是分支分析或数据文件不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/repositories/{repositoryId}:
     get:
       operationId: getRepository
@@ -4664,6 +4801,127 @@ paths:
                       additionalProperties: true
                 required: [pullRequests]
         '422': {$ref: '#/components/responses/InputInvalid'}
+  /api/v1/user/datasets:
+    get:
+      operationId: listUserDatasets
+      summary: 列出本人与可见共享的数据版本
+      description: 只返回本人登记、管理员显式开放且当前账户可见的版本；共享版本按数据集保留最新版本。`scope=mine` 只返回本人版本。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: scope
+        in: query
+        required: false
+        schema: {type: string, enum: [usable, mine], default: usable}
+      responses:
+        '200':
+          description: 可见数据版本与本人版本名额。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetList'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}:
+    get:
+      operationId: getUserDataset
+      summary: 读取数据版本详情
+      description: 复用与列表相同的版本视图；他人未共享的版本返回 403，未登记或不可见返回 404。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: 数据版本来源、字段、标签、完整性、清洗与时间事实。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataset'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 数据版本属于其他用户。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}/rows:
+    get:
+      operationId: getUserDatasetRows
+      summary: 分页读取数据版本明细
+      description: 只读原始 CSV 的列与行，按 50 行分页，单页最多 100 行；不改变数据版本或训练准入。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+      responses:
+        '200':
+          description: 表头、当前页行与总行数。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetRows'
+        '400':
+          description: 分页参数越界。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 数据版本属于其他用户。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/user/datasets/{version}/szz:
     get:
       operationId: getUserDatasetSzzFlow
@@ -13789,6 +14047,110 @@ components:
                  labelStatusCounts, labelAvailabilityCounts, thresholdPreview, confusion,
                  precision, recall, f1, limitations]
       additionalProperties: false
+    UserDataset:
+      type: object
+      additionalProperties: false
+      required: [version, dataset, schema, timeRange, quality, file, source, fieldCount,
+                 fieldNames, featureFields, labelRule, labelMaturity, labelObservations,
+                 defectTypes, limitations, curation, integrity, mine, shared, usage, timestamps]
+      properties:
+        version: {type: string}
+        dataset: {type: [string, 'null']}
+        schema: {type: [string, 'null']}
+        timeRange: {type: [object, 'null'], additionalProperties: true}
+        quality: {type: [object, 'null'], additionalProperties: true}
+        file:
+          type: object
+          additionalProperties: false
+          required: [name, sha256, bytes]
+          properties:
+            name: {type: string}
+            sha256: {type: [string, 'null']}
+            bytes: {type: [integer, 'null']}
+        source: {type: object, additionalProperties: true}
+        fieldCount: {type: integer, minimum: 0}
+        fieldNames: {type: array, items: {type: string}}
+        featureFields: {type: array, items: {type: string}}
+        labelRule: {type: [string, 'null']}
+        labelMaturity: {type: [object, 'null'], additionalProperties: true}
+        labelObservations: {type: [object, 'null'], additionalProperties: true}
+        defectTypes: {type: [object, 'null'], additionalProperties: true}
+        limitations: {type: array, items: {type: string}}
+        curation: {type: [object, 'null'], additionalProperties: true}
+        integrity:
+          type: object
+          additionalProperties: false
+          required: [manifestSha256, sourceSha256]
+          properties:
+            manifestSha256: {type: [string, 'null']}
+            sourceSha256: {type: [string, 'null']}
+        mine: {type: boolean}
+        shared: {type: boolean}
+        usage: {type: string}
+        timestamps:
+          type: object
+          additionalProperties: false
+          required: [registeredAt, importedAt, ownedAt, builtAt]
+          properties:
+            registeredAt: {type: [string, 'null']}
+            importedAt: {type: [string, 'null']}
+            ownedAt: {type: [string, 'null']}
+            builtAt: {type: [string, 'null']}
+    UserDatasetList:
+      type: object
+      additionalProperties: false
+      required: [datasets, limit]
+      properties:
+        datasets: {type: array, items: {$ref: '#/components/schemas/UserDataset'}}
+        limit: {type: integer, minimum: 1}
+    UserDatasetRows:
+      type: object
+      additionalProperties: false
+      required: [version, columns, rows, total, offset, limit]
+      properties:
+        version: {type: string}
+        columns: {type: array, items: {type: string}}
+        rows:
+          type: array
+          items: {type: array, items: {type: string}}
+        total: {type: integer, minimum: 0}
+        offset: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1}
+    ProjectAnalysisDataset:
+      type: object
+      additionalProperties: false
+      required: [syncId, datasetId, version, schema, timeRange, quality, file, source,
+                 labelRule, labeling, limitations]
+      properties:
+        syncId: {type: string}
+        datasetId: {type: [string, 'null']}
+        version: {type: string}
+        schema: {type: string}
+        timeRange: {type: [object, 'null'], additionalProperties: true}
+        quality: {type: [object, 'null'], additionalProperties: true}
+        file:
+          type: object
+          additionalProperties: false
+          required: [name, sha256, bytes]
+          properties:
+            name: {type: string}
+            sha256: {type: string}
+            bytes: {type: integer, minimum: 0}
+        source:
+          type: object
+          additionalProperties: false
+          required: [publisher, url, revision, citation, branch, head, window]
+          properties:
+            publisher: {type: [string, 'null']}
+            url: {type: [string, 'null']}
+            revision: {type: [string, 'null']}
+            citation: {type: [string, 'null']}
+            branch: {type: [string, 'null']}
+            head: {type: [string, 'null']}
+            window: {type: [object, 'null'], additionalProperties: true}
+        labelRule: {type: [string, 'null']}
+        labeling: {type: [object, 'null'], additionalProperties: true}
+        limitations: {type: array, items: {type: string}}
     DatasetQualityReport:
       type: object
       required: [reportId, datasetVersion, manifestSha256, generatedAt, schemaName, source, dimensions, checks, limitations]

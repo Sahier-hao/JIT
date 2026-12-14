@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-13T06:51:42.915637+00:00",
+  "generatedAt": "2026-12-14T14:22:17.466275+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11",
+  "sourceSha256": "23e56c3e47d1c385625dbba01622005e1c1c472de805f1a295954b525fcaf2f8",
   "scenarios": [
     "normal",
     "missing_required",
@@ -11,10 +11,10 @@
     "business_assertion",
     "concurrency_failure"
   ],
-  "operationCount": 145,
-  "businessOperationCount": 141,
+  "operationCount": 151,
+  "businessOperationCount": 147,
   "adminAuthOperationCount": 4,
-  "caseCount": 870,
+  "caseCount": 906,
   "cases": [
     {
       "caseId": "listPrunableDatasets-normal",
@@ -18231,6 +18231,966 @@
             "updatedAt",
             "url",
             "viewSyncId"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDataset-normal",
+      "operationId": "getProjectAnalysisDataset",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasetId",
+            "file",
+            "labelRule",
+            "labeling",
+            "limitations",
+            "quality",
+            "schema",
+            "source",
+            "syncId",
+            "timeRange",
+            "version"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDataset-missing_required",
+      "operationId": "getProjectAnalysisDataset",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "11111111-1111-4111-8111-111111111111",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDataset-invalid_input",
+      "operationId": "getProjectAnalysisDataset",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": [],
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDataset-boundary",
+      "operationId": "getProjectAnalysisDataset",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasetId",
+            "file",
+            "labelRule",
+            "labeling",
+            "limitations",
+            "quality",
+            "schema",
+            "source",
+            "syncId",
+            "timeRange",
+            "version"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDataset-business_assertion",
+      "operationId": "getProjectAnalysisDataset",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasetId",
+            "file",
+            "labelRule",
+            "labeling",
+            "limitations",
+            "quality",
+            "schema",
+            "source",
+            "syncId",
+            "timeRange",
+            "version"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDataset-concurrency_failure",
+      "operationId": "getProjectAnalysisDataset",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasetId",
+            "file",
+            "labelRule",
+            "labeling",
+            "limitations",
+            "quality",
+            "schema",
+            "source",
+            "syncId",
+            "timeRange",
+            "version"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportProjectAnalysisDataset-normal",
+      "operationId": "exportProjectAnalysisDataset",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}",
+          "format": "zip"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportProjectAnalysisDataset-missing_required",
+      "operationId": "exportProjectAnalysisDataset",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "11111111-1111-4111-8111-111111111111",
+          "syncId": "{{fixture:syncId}}",
+          "format": "zip"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportProjectAnalysisDataset-invalid_input",
+      "operationId": "exportProjectAnalysisDataset",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": [],
+          "syncId": "{{fixture:syncId}}",
+          "format": "zip"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportProjectAnalysisDataset-boundary",
+      "operationId": "exportProjectAnalysisDataset",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}",
+          "format": "zip"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportProjectAnalysisDataset-business_assertion",
+      "operationId": "exportProjectAnalysisDataset",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}",
+          "format": "zip"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "exportProjectAnalysisDataset-concurrency_failure",
+      "operationId": "exportProjectAnalysisDataset",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}",
+          "format": "zip"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDatasetSzzFlow-normal",
+      "operationId": "getProjectAnalysisDatasetSzzFlow",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "defectTypes",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDatasetSzzFlow-missing_required",
+      "operationId": "getProjectAnalysisDatasetSzzFlow",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "11111111-1111-4111-8111-111111111111",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDatasetSzzFlow-invalid_input",
+      "operationId": "getProjectAnalysisDatasetSzzFlow",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": [],
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404,
+          409,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404,
+            409,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDatasetSzzFlow-boundary",
+      "operationId": "getProjectAnalysisDatasetSzzFlow",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "defectTypes",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDatasetSzzFlow-business_assertion",
+      "operationId": "getProjectAnalysisDatasetSzzFlow",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "defectTypes",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getProjectAnalysisDatasetSzzFlow-concurrency_failure",
+      "operationId": "getProjectAnalysisDatasetSzzFlow",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz",
+      "role": "public",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": false
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "repositoryId": "{{fixture:repositoryId}}",
+          "syncId": "{{fixture:syncId}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "available",
+            "comparisons",
+            "defectTypes",
+            "evidence",
+            "flow",
+            "gaps",
+            "labelCounts",
+            "schema",
+            "signals",
+            "stats",
+            "version",
+            "windows"
           ]
         },
         {
@@ -37640,6 +38600,638 @@
       "implementationStatus": "ready"
     },
     {
+      "caseId": "listUserDatasets-normal",
+      "operationId": "listUserDatasets",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/datasets",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasets",
+            "limit"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserDatasets-missing_required",
+      "operationId": "listUserDatasets",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/datasets",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserDatasets-invalid_input",
+      "operationId": "listUserDatasets",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/datasets",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 401,
+        "statuses": [
+          401
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 401,
+          "statuses": [
+            401
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserDatasets-boundary",
+      "operationId": "listUserDatasets",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/datasets",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasets",
+            "limit"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserDatasets-business_assertion",
+      "operationId": "listUserDatasets",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/datasets",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasets",
+            "limit"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "listUserDatasets-concurrency_failure",
+      "operationId": "listUserDatasets",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/datasets",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": false,
+      "request": {
+        "pathParams": {},
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "datasets",
+            "limit"
+          ]
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDataset-normal",
+      "operationId": "getUserDataset",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "curation",
+            "dataset",
+            "defectTypes",
+            "featureFields",
+            "fieldCount",
+            "fieldNames",
+            "file",
+            "integrity",
+            "labelMaturity",
+            "labelObservations",
+            "labelRule",
+            "limitations",
+            "mine",
+            "quality",
+            "schema",
+            "shared",
+            "source",
+            "timeRange",
+            "timestamps",
+            "usage",
+            "version"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDataset-missing_required",
+      "operationId": "getUserDataset",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDataset-invalid_input",
+      "operationId": "getUserDataset",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 404,
+        "statuses": [
+          404
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 404,
+          "statuses": [
+            404
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDataset-boundary",
+      "operationId": "getUserDataset",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "curation",
+            "dataset",
+            "defectTypes",
+            "featureFields",
+            "fieldCount",
+            "fieldNames",
+            "file",
+            "integrity",
+            "labelMaturity",
+            "labelObservations",
+            "labelRule",
+            "limitations",
+            "mine",
+            "quality",
+            "schema",
+            "shared",
+            "source",
+            "timeRange",
+            "timestamps",
+            "usage",
+            "version"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDataset-business_assertion",
+      "operationId": "getUserDataset",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "curation",
+            "dataset",
+            "defectTypes",
+            "featureFields",
+            "fieldCount",
+            "fieldNames",
+            "file",
+            "integrity",
+            "labelMaturity",
+            "labelObservations",
+            "labelRule",
+            "limitations",
+            "mine",
+            "quality",
+            "schema",
+            "shared",
+            "source",
+            "timeRange",
+            "timestamps",
+            "usage",
+            "version"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDataset-concurrency_failure",
+      "operationId": "getUserDataset",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "curation",
+            "dataset",
+            "defectTypes",
+            "featureFields",
+            "fieldCount",
+            "fieldNames",
+            "file",
+            "integrity",
+            "labelMaturity",
+            "labelObservations",
+            "labelRule",
+            "limitations",
+            "mine",
+            "quality",
+            "schema",
+            "shared",
+            "source",
+            "timeRange",
+            "timestamps",
+            "usage",
+            "version"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
       "caseId": "getUserDatasetQualityReport-normal",
       "operationId": "getUserDatasetQualityReport",
       "scenario": "normal",
@@ -38027,6 +39619,318 @@
           "kind": "field_equals",
           "path": "datasetVersion",
           "value": "{{fixture:userQualityOwnVersion}}"
+        },
+        {
+          "kind": "parallel_requests",
+          "minimum": 2
+        },
+        {
+          "kind": "no_side_effect",
+          "forReadOnly": true
+        }
+      ],
+      "parallelCalls": 2,
+      "faultInjection": true,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetRows-normal",
+      "operationId": "getUserDatasetRows",
+      "scenario": "normal",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/rows",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "columns",
+            "limit",
+            "offset",
+            "rows",
+            "total",
+            "version"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetRows-missing_required",
+      "operationId": "getUserDatasetRows",
+      "scenario": "missing_required",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/rows",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "11111111-1111-4111-8111-111111111111"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 400,
+        "statuses": [
+          400,
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 400,
+          "statuses": [
+            400,
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetRows-invalid_input",
+      "operationId": "getUserDatasetRows",
+      "scenario": "invalid_input",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/rows",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": []
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 400,
+        "statuses": [
+          400,
+          404,
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 400,
+          "statuses": [
+            400,
+            404,
+            422
+          ]
+        },
+        {
+          "kind": "error_envelope",
+          "codePresent": true,
+          "requestIdMatches": true
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetRows-boundary",
+      "operationId": "getUserDatasetRows",
+      "scenario": "boundary",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/rows",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "columns",
+            "limit",
+            "offset",
+            "rows",
+            "total",
+            "version"
+          ]
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetRows-business_assertion",
+      "operationId": "getUserDatasetRows",
+      "scenario": "business_assertion",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/rows",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "columns",
+            "limit",
+            "offset",
+            "rows",
+            "total",
+            "version"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
+        }
+      ],
+      "parallelCalls": 1,
+      "faultInjection": false,
+      "implementationStatus": "ready"
+    },
+    {
+      "caseId": "getUserDatasetRows-concurrency_failure",
+      "operationId": "getUserDatasetRows",
+      "scenario": "concurrency_failure",
+      "method": "GET",
+      "path": "/api/v1/user/datasets/{version}/rows",
+      "role": "user",
+      "adminAuth": false,
+      "auth": {
+        "admin": false,
+        "user": true
+      },
+      "normalHasInput": true,
+      "request": {
+        "pathParams": {
+          "version": "{{fixture:datasetVersion}}"
+        },
+        "query": {},
+        "json": null
+      },
+      "expected": {
+        "status": 200,
+        "statuses": [
+          200
+        ]
+      },
+      "assertions": [
+        {
+          "kind": "status",
+          "expected": 200,
+          "statuses": [
+            200
+          ]
+        },
+        {
+          "kind": "schema_fields",
+          "fields": [
+            "columns",
+            "limit",
+            "offset",
+            "rows",
+            "total",
+            "version"
+          ]
+        },
+        {
+          "kind": "business_identity",
+          "source": "request"
         },
         {
           "kind": "parallel_requests",

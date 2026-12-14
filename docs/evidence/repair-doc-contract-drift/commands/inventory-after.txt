@@ -1,0 +1,7 @@
+$ python backend/scripts/openapi_operation_inventory.py
+{
+  "totalOperations": 151,
+  "businessOperations": 147,
+  "adminAuthOperations": 4,
+  "highRisk": 116
+}

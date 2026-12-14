@@ -1,0 +1,41 @@
+$ python -m pytest backend/tests/test_openapi.py::test_user_and_project_dataset_contracts_are_documented backend/tests/test_openapi_operation_inventory.py backend/tests/test_dataset_zip_import.py backend/tests/test_project_datasets.py backend/tests/test_szz_flow.py backend/tests/test_integration_delivery.py -q
+........................................                                 [100%]
+============================== warnings summary ===============================
+tests/test_integration_delivery.py::test_catalog_rejects_partial_missing_or_foreign_side_effect_tables
+  D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x000001A156E6F440>: None
+  
+  Traceback (most recent call last):
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "C:\Python314\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+  
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+tests/test_integration_delivery.py::test_catalog_rejects_partial_missing_or_foreign_side_effect_tables
+  D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x000001A156E6F140>: None
+  
+  Traceback (most recent call last):
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "C:\Python314\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "D:\code\jit-defect-prediction\backend\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+  
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+40 passed, 2 warnings in 69.20s (0:01:09)

@@ -1,0 +1,4 @@
+$ python backend/scripts/check_docs_links.py
+文档链接检查未通过（1 项）：
+- docs\项目文件索引.md:731: 目标不存在：../frontend/src/features/datasets/components/DatasetCurationDialog.tsx
+exit=1

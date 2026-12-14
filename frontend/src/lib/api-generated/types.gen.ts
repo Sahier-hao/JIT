@@ -4206,6 +4206,104 @@ export type UserPredictionEvaluation = {
     limitations: Array<string>;
 };
 
+export type UserDataset = {
+    version: string;
+    dataset: string | null;
+    schema: string | null;
+    timeRange: {
+        [key: string]: unknown;
+    } | null;
+    quality: {
+        [key: string]: unknown;
+    } | null;
+    file: {
+        name: string;
+        sha256: string | null;
+        bytes: number | null;
+    };
+    source: {
+        [key: string]: unknown;
+    };
+    fieldCount: number;
+    fieldNames: Array<string>;
+    featureFields: Array<string>;
+    labelRule: string | null;
+    labelMaturity: {
+        [key: string]: unknown;
+    } | null;
+    labelObservations: {
+        [key: string]: unknown;
+    } | null;
+    defectTypes: {
+        [key: string]: unknown;
+    } | null;
+    limitations: Array<string>;
+    curation: {
+        [key: string]: unknown;
+    } | null;
+    integrity: {
+        manifestSha256: string | null;
+        sourceSha256: string | null;
+    };
+    mine: boolean;
+    shared: boolean;
+    usage: string;
+    timestamps: {
+        registeredAt: string | null;
+        importedAt: string | null;
+        ownedAt: string | null;
+        builtAt: string | null;
+    };
+};
+
+export type UserDatasetList = {
+    datasets: Array<UserDataset>;
+    limit: number;
+};
+
+export type UserDatasetRows = {
+    version: string;
+    columns: Array<string>;
+    rows: Array<Array<string>>;
+    total: number;
+    offset: number;
+    limit: number;
+};
+
+export type ProjectAnalysisDataset = {
+    syncId: string;
+    datasetId: string | null;
+    version: string;
+    schema: string;
+    timeRange: {
+        [key: string]: unknown;
+    } | null;
+    quality: {
+        [key: string]: unknown;
+    } | null;
+    file: {
+        name: string;
+        sha256: string;
+        bytes: number;
+    };
+    source: {
+        publisher: string | null;
+        url: string | null;
+        revision: string | null;
+        citation: string | null;
+        branch: string | null;
+        head: string | null;
+        window: {
+            [key: string]: unknown;
+        } | null;
+    };
+    labelRule: string | null;
+    labeling: {
+        [key: string]: unknown;
+    } | null;
+    limitations: Array<string>;
+};
+
 export type DatasetQualityReport = {
     reportId: 'dataset-quality-v1';
     datasetVersion: string;
@@ -8015,6 +8113,136 @@ export type RefreshRepositoryResponses = {
 
 export type RefreshRepositoryResponse = RefreshRepositoryResponses[keyof RefreshRepositoryResponses];
 
+export type GetProjectAnalysisDatasetData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+        syncId: string;
+    };
+    query?: never;
+    url: '/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset';
+};
+
+export type GetProjectAnalysisDatasetErrors = {
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * 指定分析未成功完成、不是分支分析或引用的数据版本不可用。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetProjectAnalysisDatasetError = GetProjectAnalysisDatasetErrors[keyof GetProjectAnalysisDatasetErrors];
+
+export type GetProjectAnalysisDatasetResponses = {
+    /**
+     * 数据版本公开投影。
+     */
+    200: ProjectAnalysisDataset;
+};
+
+export type GetProjectAnalysisDatasetResponse = GetProjectAnalysisDatasetResponses[keyof GetProjectAnalysisDatasetResponses];
+
+export type GetProjectAnalysisDatasetSzzFlowData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+        syncId: string;
+    };
+    query?: {
+        offset?: number;
+        limit?: number;
+        /**
+         * 按固定缺陷类型键过滤修复提交下钻。
+         */
+        type?: string | null;
+        typeOffset?: number;
+        typeLimit?: number;
+    };
+    url: '/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz';
+};
+
+export type GetProjectAnalysisDatasetSzzFlowErrors = {
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * 指定分析未成功完成、不是分支分析或引用的数据版本不可用。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetProjectAnalysisDatasetSzzFlowError = GetProjectAnalysisDatasetSzzFlowErrors[keyof GetProjectAnalysisDatasetSzzFlowErrors];
+
+export type GetProjectAnalysisDatasetSzzFlowResponses = {
+    /**
+     * SZZ 运行摘要、流程步骤、缺失状态与分页证据。
+     */
+    200: DatasetSzzFlow;
+};
+
+export type GetProjectAnalysisDatasetSzzFlowResponse = GetProjectAnalysisDatasetSzzFlowResponses[keyof GetProjectAnalysisDatasetSzzFlowResponses];
+
+export type ExportProjectAnalysisDatasetData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+        syncId: string;
+        format: 'zip' | 'xlsx';
+    };
+    query?: never;
+    url: '/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}';
+};
+
+export type ExportProjectAnalysisDatasetErrors = {
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * 指定分析未成功完成、不是分支分析或数据文件不可用。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ExportProjectAnalysisDatasetError = ExportProjectAnalysisDatasetErrors[keyof ExportProjectAnalysisDatasetErrors];
+
+export type ExportProjectAnalysisDatasetResponses = {
+    /**
+     * ZIP 或 XLSX 文件。
+     */
+    200: Blob | File;
+};
+
+export type ExportProjectAnalysisDatasetResponse = ExportProjectAnalysisDatasetResponses[keyof ExportProjectAnalysisDatasetResponses];
+
 export type GetRepositoryData = {
     body?: never;
     path: {
@@ -9433,6 +9661,130 @@ export type ListSavedPullRequestSnapshotsResponses = {
 };
 
 export type ListSavedPullRequestSnapshotsResponse = ListSavedPullRequestSnapshotsResponses[keyof ListSavedPullRequestSnapshotsResponses];
+
+export type ListUserDatasetsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        scope?: 'usable' | 'mine';
+    };
+    url: '/api/v1/user/datasets';
+};
+
+export type ListUserDatasetsErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ListUserDatasetsError = ListUserDatasetsErrors[keyof ListUserDatasetsErrors];
+
+export type ListUserDatasetsResponses = {
+    /**
+     * 可见数据版本与本人版本名额。
+     */
+    200: UserDatasetList;
+};
+
+export type ListUserDatasetsResponse = ListUserDatasetsResponses[keyof ListUserDatasetsResponses];
+
+export type GetUserDatasetData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: never;
+    url: '/api/v1/user/datasets/{version}';
+};
+
+export type GetUserDatasetErrors = {
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 数据版本属于其他用户。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserDatasetError = GetUserDatasetErrors[keyof GetUserDatasetErrors];
+
+export type GetUserDatasetResponses = {
+    /**
+     * 数据版本来源、字段、标签、完整性、清洗与时间事实。
+     */
+    200: UserDataset;
+};
+
+export type GetUserDatasetResponse = GetUserDatasetResponses[keyof GetUserDatasetResponses];
+
+export type GetUserDatasetRowsData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: {
+        offset?: number;
+        limit?: number;
+    };
+    url: '/api/v1/user/datasets/{version}/rows';
+};
+
+export type GetUserDatasetRowsErrors = {
+    /**
+     * 分页参数越界。
+     */
+    400: SharedError;
+    /**
+     * 需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 数据版本属于其他用户。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserDatasetRowsError = GetUserDatasetRowsErrors[keyof GetUserDatasetRowsErrors];
+
+export type GetUserDatasetRowsResponses = {
+    /**
+     * 表头、当前页行与总行数。
+     */
+    200: UserDatasetRows;
+};
+
+export type GetUserDatasetRowsResponse = GetUserDatasetRowsResponses[keyof GetUserDatasetRowsResponses];
 
 export type GetUserDatasetSzzFlowData = {
     body?: never;

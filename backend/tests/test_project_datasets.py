@@ -103,6 +103,24 @@ def test_metadata_is_scoped_and_excludes_internal_paths(project_dataset):
     assert client.get('/api/v1/datasets').status_code == 401
 
 
+def test_project_dataset_responses_match_openapi_contract(project_dataset):
+    pytest.importorskip('yaml')
+    pytest.importorskip('jsonschema')
+    from test_openapi import contract_validator, document
+    client, project, _registry, _source, _registered = project_dataset
+    paths = document()['paths']
+    metadata = client.get(_metadata_url(project))
+    assert metadata.status_code == 200, metadata.text
+    schema = paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset'][
+        'get']['responses']['200']['content']['application/json']['schema']
+    contract_validator(schema).validate(metadata.json())
+    szz = client.get(_metadata_url(project).replace('/dataset', '/dataset/szz?limit=1'))
+    assert szz.status_code == 200, szz.text
+    schema = paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz'][
+        'get']['responses']['200']['content']['application/json']['schema']
+    contract_validator(schema).validate(szz.json())
+
+
 def test_cross_project_and_failed_analysis_are_rejected(project_dataset):
     client, project, _registry, _source, _registered = project_dataset
     wrong_project = client.get(
