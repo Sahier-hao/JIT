@@ -44,7 +44,9 @@ def _commit(repo, subject, files, moment):
 
 
 def test_taxonomy_and_rule_version():
-    assert defect_types.RULE == "defect-type-rules-v1"
+    assert defect_types.RULE == "defect-type-rules-v2"
+    assert defect_types.RULES == ("defect-type-rules-v1", "defect-type-rules-v2")
+    assert defect_types.RULE_V1 == "defect-type-rules-v1"
     assert len(defect_types.TAXONOMY) == 10
     assert [item["key"] for item in defect_types.TAXONOMY][-1] == "unclassified"
     assert set(defect_types.CLASSIFIABLE_KEYS) == {
@@ -297,3 +299,108 @@ def test_keyword_word_boundaries_apply_to_alternations():
     for subject in ("fix: xcaching", "fix: xlatencies", "fix: wasserting"):
         result = defect_types.classify_text(subject=subject)
         assert result["primary"] == "unclassified", subject
+
+
+def test_v1_keywords_are_frozen_prefix_of_v2():
+    for type_key in defect_types.CLASSIFIABLE_KEYS:
+        v1 = defect_types.KEYWORDS_V1[type_key]
+        v2 = defect_types.KEYWORDS_V2[type_key]
+        assert v2[:len(v1)] == v1
+    assert defect_types.KEYWORDS_BY_RULE[defect_types.RULE_V1] is defect_types.KEYWORDS_V1
+    assert defect_types.KEYWORDS_BY_RULE[defect_types.RULE_V2] is defect_types.KEYWORDS_V2
+
+
+def test_replay_rule_version_is_recorded():
+    v1 = defect_types.classify_text(subject="fix: NullPointerException",
+                                    rule=defect_types.RULE_V1)
+    v2 = defect_types.classify_text(subject="fix: NullPointerException")
+    assert v1["rule"] == defect_types.RULE_V1
+    assert v2["rule"] == defect_types.RULE_V2
+    assert v1["primary"] == v2["primary"] == "program-anomaly"
+    with pytest.raises(BaselineError) as error:
+        defect_types.classify_text(subject="fix", rule="defect-type-rules-v9")
+    assert error.value.code == "INPUT_INVALID"
+
+
+def test_v2_additions_cover_observed_defect_language_only():
+    generic = "Fixed the bugs with the default options and the option groups"
+    assert defect_types.classify_text(
+        subject=generic, rule=defect_types.RULE_V1)["primary"] == "unclassified"
+    assert defect_types.classify_text(subject=generic)["primary"] == "unclassified"
+
+    display = defect_types.classify_text(
+        subject="CLI-266: HelpFormatter.setOptionComparator(null) doesn't display the values")
+    assert display["primary"] == "program-anomaly"
+    consistency = defect_types.classify_text(
+        subject="Ensure the consistency of the fields initial values in OptionBuilder")
+    assert consistency["primary"] == "program-anomaly"
+    config = defect_types.classify_text(
+        subject="pom.xml: use commons.findbugs.version as maven-findbugs-plugin version")
+    assert config["primary"] == "configuration"
+    actions = defect_types.classify_text(subject="Fix GitHub action for Java 15-ea.")
+    assert actions["primary"] == "configuration"
+
+    # 维护性改动不属于固定体系，v2 不为了覆盖率把它们强行归类。
+    for subject in ("Fix JavaDoc warning", "Fix Checkstyle suppressions DTD link",
+                    "Fix typos", "Fix some obvious raw types", "Fix compiler warnings"):
+        assert defect_types.classify_text(subject=subject)["primary"] == "unclassified", subject
+
+
+def test_v2_never_changes_a_v1_classification():
+    gui = "fix: window does not display"
+    v1 = defect_types.classify_text(subject=gui, rule=defect_types.RULE_V1)
+    v2 = defect_types.classify_text(subject=gui)
+    assert v1["primary"] == v2["primary"] == "gui"
+    assert v1["confidence"] == v2["confidence"] == "low"
+
+    snapshots = [{"number": 1, "kind": "issue", "title": "crash",
+                  "labels": ["inconsistent"]}]
+    v1 = defect_types.classify_text(snapshots=snapshots, rule=defect_types.RULE_V1)
+    v2 = defect_types.classify_text(snapshots=snapshots)
+    assert v1["primary"] == v2["primary"] == "program-anomaly"
+    assert v1["confidence"] == v2["confidence"] == "medium"
+
+
+def test_generic_bug_word_is_not_a_type_signal():
+    result = defect_types.classify_text(
+        subject="fix: update wording",
+        snapshots=[{"number": 1, "kind": "issue", "title": "Bug in parser",
+                    "labels": ["bug"]}])
+    assert result["primary"] == "unclassified"
+    assert result["confidence"] == "none"
+    # 提交说明里的通用 bug 也留在未分类：它不能说明缺陷类型，
+    # 且会命中 SpotBugs 工具输出与 "bug fix release" 这类发布准备。
+    commit = defect_types.classify_text(subject="Fix a bug in the parser")
+    assert commit["primary"] == "unclassified"
+
+
+def test_summary_keeps_record_rule_version():
+    v1_records = [{"primary": "performance", "confidence": "low", "signals": [],
+                   "rule": defect_types.RULE_V1}]
+    assert defect_types.summary(v1_records)["rule"] == defect_types.RULE_V1
+    v2_records = [dict(v1_records[0], rule=defect_types.RULE_V2)]
+    assert defect_types.summary(v2_records)["rule"] == defect_types.RULE_V2
+    assert defect_types.summary([])["rule"] == defect_types.RULE
+    assert defect_types.rule_of(v1_records) == defect_types.RULE_V1
+    assert defect_types.rule_of([]) is None
+
+
+def test_old_v1_sidecar_displays_its_own_rule(tmp_path):
+    import hashlib
+    payload = json.dumps({
+        "fixCommit": "a" * 40, "subject": "fix: slow query", "primary": "database",
+        "types": ["database"], "confidence": "low", "signals": [],
+        "rule": defect_types.RULE_V1, "issueRefs": [], "issueMetadata": "unavailable",
+    }).encode("utf-8")
+    sidecar = tmp_path / "demo.defect-types.jsonl"
+    sidecar.write_bytes(payload)
+    manifest = {
+        "defectTypesFile": {"path": str(sidecar),
+                            "sha256": hashlib.sha256(payload).hexdigest(),
+                            "records": 1, "rule": defect_types.RULE_V1},
+        "label": {"rule": "szz-full-v1"},
+        "collection": {},
+    }
+    block = szz_flow.build_szz_flow(manifest, "demo")["defectTypes"]
+    assert block["rule"] == defect_types.RULE_V1
+    assert block["items"]["items"][0]["rule"] == defect_types.RULE_V1

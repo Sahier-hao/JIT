@@ -734,7 +734,9 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     szz_info = (line_result.stats() if line_result is not None else
                 {"rule": SZZ_RULE, "pattern": SZZ_PATTERN, "fixCommits": fix_commits,
                  "labeledCommits": len(labels), "unresolved": dict(skipped),
-                 "truncated": truncated, "defectTypeRule": defect_type_rules.RULE,
+                 "truncated": truncated,
+                 "defectTypeRule": (defect_type_rules.rule_of(defect_records)
+                                    or defect_type_rules.RULE),
                  "defectTypes": defect_summary})
     language_counts = {}
     file_language_counts = {}
@@ -1243,7 +1245,8 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
             defect_meta = {"path": _relative_backend(defect_path),
                            "sha256": hashlib.sha256(defect_bytes).hexdigest(),
                            "records": len(defect_records),
-                           "rule": defect_type_rules.RULE}
+                           "rule": (defect_type_rules.rule_of(defect_records)
+                                    or defect_type_rules.RULE)}
         status_meta, labeling = _status_sidecar(path, collected)
         result = {"kind": "repository-collected", "repository": str(repo),
                   "records": len(collected["records"]), "fixCommits": collected["fixCommits"],

@@ -155,8 +155,7 @@ function DefectTypeSection({ data, selected, onSelect, onPage }: {
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <h3 className="text-xs font-medium text-foreground-2">缺陷类型</h3>
       <span className="text-[11px] text-foreground-4">
-        {data.rule} · {data.source === 'csv' ? '记录' : '修复提交'} {data.total} · 已分类 {data.classified} · 未分类 {data.unclassified}
-        {data.source === 'csv' ? ' · 来自 CSV 列' : ''}
+        {data.source === 'csv' ? 'CSV 列记录' : `${data.rule} · 修复提交`} {data.total} · 已分类 {data.classified} · 未分类 {data.unclassified}
       </span>
     </div>
     <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">

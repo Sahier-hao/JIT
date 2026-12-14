@@ -360,6 +360,27 @@ def main():
     type_sample.add_argument("manifest", type=Path)
     type_sample.add_argument("--limit", type=int, default=60)
     type_sample.add_argument("--output", type=Path, required=True, help="抽样 CSV 输出路径")
+    type_split = commands.add_parser(
+        "defect-type-split",
+        help="冻结缺陷类型 v1 留出集；先划分再调整关键词")
+    type_split.add_argument("manifest", type=Path)
+    type_split.add_argument("--seed", type=int, default=20261214)
+    type_split.add_argument("--holdout-fraction", type=float, default=0.4)
+    type_split.add_argument("--output", type=Path, required=True, help="留出集 JSON 输出路径")
+    type_evaluate = commands.add_parser(
+        "defect-type-evaluate",
+        help="读取人工标注 CSV；只统计已标注行并报告样本数")
+    type_evaluate.add_argument("annotations", type=Path)
+    type_evaluate.add_argument("--rule", default=None, help="报告中标注的规则版本")
+    type_evaluate.add_argument("--output", type=Path, default=None, help="评估报告 JSON 输出路径")
+    type_compare = commands.add_parser(
+        "defect-type-compare",
+        help="在冻结留出集上对比 v1 与 v2；人工列全空时只报告覆盖率与一致性")
+    type_compare.add_argument("holdout", type=Path)
+    type_compare.add_argument("--repo", type=Path, required=True, help="固定 revision 的本地仓库")
+    type_compare.add_argument("--annotations", type=Path, default=None,
+                              help="可选：人工标注 CSV，只统计已标注的留出提交")
+    type_compare.add_argument("--output", type=Path, default=None, help="对比报告 JSON 输出路径")
     line_dataset = commands.add_parser("line-dataset")
     line_dataset.add_argument("manifest", type=Path)
     line_dataset.add_argument("--repo", default=None, help="本地仓库或缓存裸克隆；缺省读取数据集描述中的路径")
@@ -558,10 +579,66 @@ def main():
                 raise BaselineError(
                     "DATASET_INVALID",
                     f"没有可用的缺陷类型记录，无法抽样{('：' + detail) if detail else ''}")
+            collection = manifest.get("collection")
+            declared = (manifest.get("defectTypesFile")
+                        or (collection.get("defectTypesFile")
+                            if isinstance(collection, dict) else None)
+                        or {})
+            declared_rule = (declared.get("rule")
+                             if declared.get("rule") in defect_type_rules.RULES else None)
             rows = defect_type_rules.sample_rows(records, args.limit)
             target = defect_type_rules.write_sample_csv(rows, args.output)
             result = {'kind': 'defect-type-sample', 'rows': len(rows), 'output': str(target),
-                      'rule': defect_type_rules.RULE}
+                      'rule': (defect_type_rules.rule_of(records)
+                               or declared_rule or defect_type_rules.RULE)}
+        elif args.command == 'defect-type-split':
+            import json as json_module
+            from .ml import defect_type_holdout
+            from .services import szz_flow
+            try:
+                manifest = json_module.loads(Path(args.manifest).read_text(encoding='utf-8'))
+            except ValueError as exc:
+                raise BaselineError("INPUT_INVALID", "数据集描述文件不是有效 JSON") from exc
+            if not isinstance(manifest, dict):
+                raise BaselineError("INPUT_INVALID", "数据集描述文件必须是 JSON 对象")
+            records, _source, gaps = szz_flow._read_defect_types(manifest)
+            if not records:
+                detail = "；".join(gap.get("message") or gap.get("code", "") for gap in gaps)
+                raise BaselineError(
+                    "DATASET_INVALID",
+                    f"没有可用的缺陷类型记录，无法划分留出集{('：' + detail) if detail else ''}")
+            document = defect_type_holdout.split_document(
+                manifest, records, seed=args.seed,
+                holdout_fraction=args.holdout_fraction)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            write_json(args.output, document)
+            result = {
+                'kind': document['format'], 'output': str(args.output),
+                'rule': document['rule'], 'seed': document['seed'],
+                'holdoutFraction': document['holdoutFraction'],
+                'population': document['population'],
+                'dev': document['dev']['count'],
+                'holdout': document['holdout']['count'],
+            }
+        elif args.command == 'defect-type-evaluate':
+            from .ml import defect_type_evaluation
+            report = defect_type_evaluation.evaluate_annotations(
+                args.annotations, rule=args.rule)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, report)
+                report = {**report, 'output': str(args.output)}
+            result = report
+        elif args.command == 'defect-type-compare':
+            from .ml import defect_type_holdout
+            report = defect_type_holdout.compare_repository(
+                args.holdout, args.repo, annotations_path=args.annotations)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, report)
+                result = {**report, 'output': str(args.output)}
+            else:
+                result = report
         elif args.command == 'line-candidates':
             import json as json_module
             from . import line_candidates as candidates_module

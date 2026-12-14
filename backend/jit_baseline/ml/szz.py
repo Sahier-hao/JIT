@@ -133,7 +133,8 @@ class LineSzzResult:
             "budgetHits": dict(self.budget_hits),
             "fixSignals": dict(self.fix_signals),
             "issueLookup": dict(self.issue_lookup),
-            "defectTypeRule": defect_type_rules.RULE,
+            "defectTypeRule": (defect_type_rules.rule_of(self.defect_types)
+                               or defect_type_rules.RULE),
             "defectTypes": defect_type_rules.summary(self.defect_types),
         }
 

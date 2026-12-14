@@ -222,11 +222,15 @@ def _read_defect_types(manifest):
 def _defect_type_summary(manifest, records):
     collection = _dict(manifest.get("collection"))
     declared = _dict(manifest.get("defectTypes")) or _dict(collection.get("defectTypes"))
+    declared_rule = (declared.get("rule") if declared.get("rule") in defect_type_rules.RULES
+                     else None)
     if records:
-        summary = defect_type_rules.summary(records)
-    elif declared.get("available") is True or declared.get("rule") == defect_type_rules.RULE:
+        summary = defect_type_rules.summary(records, rule=declared_rule)
+    elif (declared.get("available") is True
+          or declared.get("rule") in defect_type_rules.RULES):
         summary = {
-            "rule": defect_type_rules.RULE,
+            "rule": (declared.get("rule") if declared.get("rule") in defect_type_rules.RULES
+                     else defect_type_rules.RULE),
             "counts": dict(declared.get("counts") or {}),
             "classified": _int(declared.get("classified")),
             "unclassified": _int(declared.get("unclassified")),
@@ -246,7 +250,7 @@ def _defect_type_summary(manifest, records):
     return summary
 
 
-def _defect_item(record):
+def _defect_item(record, rule=None):
     signals = []
     for item in _list(record.get("signals")):
         if not isinstance(item, dict):
@@ -270,7 +274,7 @@ def _defect_item(record):
         "issueRefs": [value for value in _list(record.get("issueRefs")) if isinstance(value, int)],
         "issueMetadata": _text(record.get("issueMetadata")),
         "fixTime": _text(record.get("fixTime")),
-        "rule": _text(record.get("rule")) or defect_type_rules.RULE,
+        "rule": _text(record.get("rule")) or rule or defect_type_rules.RULE,
     }
 
 
@@ -509,11 +513,12 @@ def _defect_type_block(manifest, records, source, gaps, type_filter, offset, lim
                     if record.get("primary") == type_filter
                     or type_filter in (record.get("types") or [])]
     type_total = len(filtered)
-    page = [_defect_item(record) for record in filtered[offset:offset + limit]]
+    block_rule = (summary or {}).get("rule")
+    page = [_defect_item(record, block_rule) for record in filtered[offset:offset + limit]]
     source_name = (declared.get("source") if summary is not None else None) or (
         "szz" if source == "file" else source)
     return {
-        "rule": defect_type_rules.RULE,
+        "rule": (summary or {}).get("rule") or defect_type_rules.RULE,
         "available": available,
         "reason": reason,
         "source": source_name,
