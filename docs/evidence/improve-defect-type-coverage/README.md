@@ -167,13 +167,18 @@ v2flag  defect-type-rules-v2 <sidecar> record rule: defect-type-rules-v2 primary
 ```bash
 python -m jit_baseline.cli defect-type-blind-sample <temp>/datasets/commons-csv/commons-csv-2019-02-09_2025-07-27.json \
   --exclude-split docs/evidence/improve-defect-type-coverage/history/holdout-split.json \
-  --exclude-subjects-manifest <commons-cli manifest> \
+  --exclude-subjects-manifest <temp>/datasets/kamei14-git-v2-commons-cli/kamei14-git-v2-commons-cli-2010-03-08_2024-12-27.json \
   --output docs/evidence/improve-defect-type-coverage/blind-sample.json
 python -m jit_baseline.cli defect-type-blind-compare docs/evidence/improve-defect-type-coverage/blind-sample.json \
   --repo <commons-csv bare repo> --output docs/evidence/improve-defect-type-coverage/blind-comparison.json
 ```
 
 样本在提交 `0905e382` 冻结（`blind-sample.json`，SHA-256 `f80b0c30be4c1d667ee4f986f5d6a6f07acd4cf46ccc74cd1281ec6494de757e`）；冻结后才运行对照，运行后未改动规则。
+
+`--exclude-subjects-manifest` 的文件名（`Path.name`）会写入样本的 `exclusions.excludedSubjectSource` 字段，因此该参数在本地使用的文件名会影响样本文件及其哈希，但不影响成员集合、排除计数和对照指标：
+
+- 完整文件名 `kamei14-git-v2-commons-cli-2010-03-08_2024-12-27.json` 复跑时，`blind-sample.json` 与已提交文件字节一致（SHA-256 `f80b0c30be4c1d667ee4f986f5d6a6f07acd4cf46ccc74cd1281ec6494de757e`），`blind-comparison.json` 也与已提交文件一致（SHA-256 `c6e3052a113863345ca783986ecfc3a0615a767cd68740cc666289508cf807a3`）。
+- 把同一份 Commons CLI 描述文件复制为简短名 `commons-cli.json` 再复跑时，只有 `exclusions.excludedSubjectSource` 从完整文件名变成 `commons-cli.json`，样本 SHA-256 变为 `8ea98b1a8aedf7dee31cc95da70e4dd39adea28ffa8c25f7cce3a8606505fb3d`；对照报告的 `source.exclusions.excludedSubjectSource` 与 `source.sampleSha256` 随样本字段变化，其余完全相同：成员 52、排除计数 90/79/0/12/4/0、v1 与 v2 均 20 已分类 / 32 未分类、v1→v2 新增/改判/转未分类 0/0/0、`changes` 为空、v1 重放 52/52。即使用简短名时成员和指标完全一致；需要复现冻结样本哈希或逐字节比对时保留完整文件名。
 
 | 项目 | 数值 |
 | --- | ---: |
@@ -221,10 +226,57 @@ python -m ruff check jit_baseline/ml/defect_types.py \
 ```bash
 cd frontend
 npx tsc --noEmit -p tsconfig.json
-npx vitest run src/features/datasets/mydata/SzzFlowPanel.test.tsx --reporter=dot
+npm test -- --reporter=dot --maxWorkers=2
 ```
 
-结果：类型检查通过；`SzzFlowPanel` 6 个测试通过；`npm run lint` 0 error（只有既有警示）。前端改动仅为公开文档文字与 e2e 规则版本断言（默认 v1）。
+结果：类型检查通过；完整 vitest 套件 `107 passed (107)` 个测试文件、`827 passed (827)` 个测试（668.91s）；`npm run lint` 0 error（仅既有 warning）。
+
+### 浏览器界面证据（SzzFlowPanel 规则版本与 CSV 列记录）
+
+在独立端口 `18875`（前端）与 `18874`（后端）、一次性目录库与夹具上运行，不改正式库或已登记数据；命令中的 Python 指向带 PyTorch 的后端虚拟环境：
+
+```bash
+cd frontend
+JIT_PYTHON=<backend python> JIT_FRONTEND_PORT=18875 JIT_SERVICE_PORT=18874 \
+  npx playwright test --project=issues-acceptance e2e/szz-acceptance.spec.ts --reporter=line
+```
+
+真实结果：`4 passed (3.2m)`，覆盖：
+
+1. 项目分析数据集对话框：SZZ 流程、证据分页与真实规则版本头部（夹具 `e2e-repo` 显示 `defect-type-rules-v1 · 修复提交 3 · 已分类 0 · 未分类 3`，与 `/dataset/szz` 返回的 `defectTypes.rule`、`total`、`classified`、`unclassified` 一致）。
+2. 仓库缺陷类型（夹具 `e2e-defect-types-repo`，4 个修复提交：程序异常 1、性能 1、网络 1、未分类 1）：头部显示 `defect-type-rules-v1 · 修复提交 4 · 已分类 3 · 未分类 1`；筛选「程序异常」后只剩 `fix: NullPointerException in parser`，筛选「安全」显示空状态；关闭对话框再重新打开后恢复全部 4 条记录。
+3. CSV 导入（通过「我的数据 → 导入数据集」上传带 `defect_type` 列的 `kamei14-git-v2` CSV，4 行：程序异常 2、安全 1、未分类 1）：导入任务完成后打开详情，缺陷类型头部显示 `CSV 列记录 4 · 已分类 3 · 未分类 1`，不显示 `defect-type-rules-*` 版本，也不渲染修复提交类型记录；筛选「程序异常」后离开并重新打开详情恢复「全部类型」。
+4. 正例提交详情的缺陷类型与后续修复证据。
+
+截图（Playwright 真实界面，仅测试数据；不含密钥、Cookie、私有仓库数据、数据库行或本机绝对路径）：
+
+**仓库修复提交**
+
+记录来源与真实规则版本：
+
+![仓库修复提交显示真实规则版本](ui/repository-rule-version.png)
+
+筛选「程序异常」后只保留 1 条修复提交：
+
+![仓库缺陷类型筛选为程序异常](ui/repository-filtered-program-anomaly.png)
+
+关闭后重新打开恢复全部类型（与默认视图一致）：
+
+![仓库重新打开恢复全部类型](ui/repository-reopened-all-types.png)
+
+**CSV 导入**
+
+导入后显示 `CSV 列记录`，不显示规则版本：
+
+![CSV 导入显示 CSV 列记录](ui/csv-import-column-records.png)
+
+筛选「程序异常」：
+
+![CSV 数据集筛选程序异常](ui/csv-filtered-program-anomaly.png)
+
+重新打开恢复全部类型（与默认视图一致）：
+
+![CSV 数据集重新打开恢复全部类型](ui/csv-reopened-all-types.png)
 
 ## 9. 边界与后续
 
