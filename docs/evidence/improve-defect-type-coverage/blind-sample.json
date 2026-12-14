@@ -1,352 +1,236 @@
 {
   "exclusions": {
+    "duplicateSubjects": 4,
     "duplicates": 0,
     "excludedShaList": 90,
     "excludedSource": "holdout-split.json",
-    "matchedHistorical": 0
+    "excludedSubjectList": 79,
+    "excludedSubjectSource": "kamei14-git-v2-commons-cli-2010-03-08_2024-12-27.json",
+    "matchedHistorical": 0,
+    "matchedHistoricalSubjects": 12
   },
   "format": "defect-type-blind-sample-v1",
   "items": [
     {
-      "sha": "0437c4d0095f30d638d9343eaa48c92a4b811422",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "078f8127e7f8d84c88c871244d0e6cb6dbcf7659",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "14f2dedee4f113d33f99552339c205cc527a3988",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "15420363ca0296b0df99b76cc0d7fa05e1fa17f3",
-      "v1Primary": "security"
-    },
-    {
-      "sha": "19d1cd831bac215a3ecc7e759abeaaa327e058b7",
-      "v1Primary": "program-anomaly"
-    },
-    {
-      "sha": "22444ec7821ffd32f4fdcd07efe0193a39ea4fbc",
-      "v1Primary": "program-anomaly"
-    },
-    {
-      "sha": "2337c038d703d6ecfdd18c164cd21dee0c32f0a5",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "23811ea2244bef413ec5d4f40131bf3aedd64f1c",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "23dac51810dcf12b75c0226b4f3b568ac760df99",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "2559593ad0cf37b43a6f4631c747d9b67dae8d5f",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "288b601b373c45fda4d933ddee3c79909ef05ae3",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "36b4a21f69bbb159f3459d523802f5bb55b96738",
+      "sha": "03550ab565e55f509def8995c3c852b8686e80b2",
       "v1Primary": "configuration"
     },
     {
-      "sha": "3b20214d09881203643239fdc709e0e27623d38b",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "4157f0c6fccf736e5cf72c127d8cd8de7a3d116b",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "4925de9308c519497305f42c21f6538f77c1c2b3",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "49b95ec16b864f0fe5acf9e1ba13883ce56ec9a0",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "547f6519c41164455f093a8eaba1db9c671cc661",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "5c958f2e2d1d00528bef13a406cc1e42d7106d73",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "5db1b3d4ac0e359b738d9e009e373689bc9ac305",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "5e19b37bc00618acdbe97affb40fbeacc8bfa9fd",
+      "sha": "03776bd6c634519b5d994bbc0b7c0139b54da6ec",
       "v1Primary": "test-code"
     },
     {
-      "sha": "65955b9afd63dfb318f526cb3219674e01c6c78c",
+      "sha": "0c82a1d5990131730e1dc5b5e54985cc642bb7ac",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "66a1705edeb2128ed08b05312876aa6cbe315df4",
+      "sha": "22df0e28c470e98b3eee74420d53dc686be4329c",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "67a343f016e3224fb064d3f261178a114c5a5300",
-      "v1Primary": "test-code"
-    },
-    {
-      "sha": "6a6faa4154600309b6eaaa5f13a07fd0a0b6872d",
+      "sha": "29a0464653561d0cb2a9a344b49b3c50fad5723f",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "6c7b310eab2ec8adc19dd0ae4e110f79ee5a61aa",
+      "sha": "2a6bcc1f73fc85ec2476ef35cd02f1989d8cc759",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "73fdb82e39552808a454ebf80685300c1ce903a3",
+      "sha": "2c83a308255d07295c761d7e61f10359b0687b01",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "75c39d68876237ac6fcb84024fc83fd8bf855bad",
+      "sha": "2d11aab73305cfa5fafbf6dd0bd88a7493f9ea0c",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "76d8110fae90092a542993d3c2d08c78ec693aae",
+      "sha": "2d2acc2fdec61a2b245c93590dab8675bb570f04",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "793680e3b7d7dc40d4f58f7ff84a6e265846e5cf",
+      "sha": "333f06b2b51559179b947ad70b35d4270ef664f2",
+      "v1Primary": "database"
+    },
+    {
+      "sha": "371a364ce0a45ba2e18f123fdef304f824476fff",
+      "v1Primary": "configuration"
+    },
+    {
+      "sha": "42696e197481aae559bd4dfa254129793f9ba7d9",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "798517451a9a54f82508103721e80449086a7dce",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "7b6f8fedb57341e75e0abb250959840a89c38561",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "807418d4ec1b6db0aaad07b7c60209e4b230ddbc",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "82ec3722b1161cfdc7ccb0c2a6c93f037e29cf9e",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "856de8f59f04c73adbae22b6038f59d7a85aebe1",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "885b27fba59a066dffd87d46502b44b8bf13767f",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "8b07e17402a7ca148aa6442c1c1e25a2f700c713",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "8b08c07626732b2b7778f60c4409fbe053fc2f3e",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "8b3a92a589685d0e5c3082e9ac435c89a2d3d3c7",
-      "v1Primary": "security"
-    },
-    {
-      "sha": "8c8155ddaaa0c0144143a80197088643afde61d6",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "8d8185bc3267fb0b9058a79157c902aa1240e9e6",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "92cd8ae9f3ad2a586c23b599d339907af20caa5b",
-      "v1Primary": "performance"
-    },
-    {
-      "sha": "947eb058942b3b332065057d82e683df627aaf19",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "9e414e3b1004d47647ce33468132520e793e9774",
-      "v1Primary": "permission-deprecation"
-    },
-    {
-      "sha": "9f4fdf0738dee332e691b06b56bbd73fad8ba22d",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "a2bcc4a269176211bd2e516429ed37d06a32d490",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "a32b1d2948c7b1b4a07eda8a72fb5cd5bdf2dd00",
-      "v1Primary": "permission-deprecation"
-    },
-    {
-      "sha": "a42a988da25110b81c97b310830142ac18449d6d",
+      "sha": "42ded1cf3a29f511264c76e5e3380006957f8921",
       "v1Primary": "program-anomaly"
     },
     {
-      "sha": "ad07efa10b4091ef3b9d1a9ee9ec0190726e8c55",
+      "sha": "480b90febb39d7a3dd6f55d6082434ef09eb0b5f",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "ad930224767a3e7b55981d81c208141c07d1ab17",
+      "sha": "50f4525614f5fb492a826be303f7bb8c23f3161b",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "5172fc8df8a3bb30c1cb7d682493284482ce3094",
       "v1Primary": "network"
     },
     {
-      "sha": "adb856624c4c9c621144abb392583656f6f2f25b",
+      "sha": "52a154b1bc4381a0d889737bba505b35d225e1db",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "af2e6b1b43b4b6cd8d864ad8699a9a3617f7d17c",
-      "v1Primary": "unclassified"
+      "sha": "550309e3278bdcea0ee6467b95f1f1487746f1d8",
+      "v1Primary": "database"
     },
     {
-      "sha": "b299b1cac6ffccb7613178e5311995e779a4091a",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "b2eaf6988d5ef1779240cca4ab4ed8e67a7c795b",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "b4930c1f556db2198f618cf7458a4bb95406da53",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "b94b583ead8e5404990bbbd5f6950aaea60d6f16",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "ba418e9b5bffda7058c2e090d1ee4f9512cc3466",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "bbf661aec404f6a1b82d3f8fcc4790c13c3ef5a9",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "bc1f6cb04ecb9924c4445a26f67412c652726785",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c0444da9380dff38142c6587a08767981b9c3afd",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c1be85b4f07df6c400b493d93edfee7159814739",
-      "v1Primary": "security"
-    },
-    {
-      "sha": "c379d452d3e2e13cdf414e8a08bc47fa278b7a47",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c38e7c7d2941eaa3efaa58e4e948df04993dacf4",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c4b2c2774b3d797df74a87418c4818aa6d0a8538",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c4e9af6e278b348f1c4a02a4a15b574a8a19a186",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c5b72573e7157a7a09fde4c8bf9fdc34f1087737",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "c70707e760f7df0cb62561c1d5df0a075bed1b37",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "cd9e70bac8975f904075ba873898517265f874a2",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "d4db798927a0660dade53508bc99c6431a19afad",
-      "v1Primary": "security"
-    },
-    {
-      "sha": "d81eb76f68d6797236ec7e95b37abf0bcc96b697",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "da897bbf9a78ceeebd583e0622809d53759682dd",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "dc137f12cc5b06949c942a2eff67bd1675a16a3a",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "df619a47f69dd073ef82921aacdedc604e470a9c",
+      "sha": "5591444148679d77107f108d0a40ac044076ba0d",
       "v1Primary": "test-code"
     },
     {
-      "sha": "e23407720918061fb8c1d30833ff31ea8ea37ffd",
+      "sha": "5722332c9a406760f4f886eaca262734357a483a",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "e29ecb7b640502f1899a17d37a46cee25f64b722",
+      "sha": "588aa4a6be048516c204341f7b9d7747a9c69f92",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "e62203377e8866046ad36efbda85b5caddddb0ca",
-      "v1Primary": "network"
-    },
-    {
-      "sha": "e6fa961cea101717f4f86dd1200f87c058be11cc",
+      "sha": "58dbdefaf27f9c4bd3c5beb2cd0ab4e7bcaa25da",
       "v1Primary": "unclassified"
     },
     {
-      "sha": "e9adb40fb58e8c0ccfb717fe7fdbed5093cd916e",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "ef28d14c73ff5c453b286ae254419aea679bd3c6",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "f40607a1689b96831212e73a3588187778e6dc2a",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "f9333fd4edc300c24a831fa92fdf2c985ba41a55",
-      "v1Primary": "unclassified"
-    },
-    {
-      "sha": "fe8b612a7c25d23707fb91e3cacc0bf467bc1a26",
+      "sha": "5b6cba06e49468cf669d5f1a9505658e9ac905ac",
       "v1Primary": "permission-deprecation"
     },
     {
-      "sha": "ffab903dd3ce06fc22686e989f8e6b68ac06b9bf",
+      "sha": "669a2ca2b036a6cd1368fec5740792df8529e028",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "680398e759ff9e0159a1e89a22f452c6b3590b06",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "6a11b896aa8601deceb119c3ee1fd32e2efe276c",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "8387f796b89cedbfbd0b5a30266702c682e22371",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "86eda8a691d59e511dc6c8cb838478f62cdafe4f",
+      "v1Primary": "network"
+    },
+    {
+      "sha": "8b6cfb21bba2d74ecfc160348ed7ff8c506fa1ab",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "8ecd4657efe32f37f6b2524f3b76444b22750a37",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "8f98cf634effa7a1b7600d45c58303a77610521f",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "93a9affacf54011487d26b453b7f1ad18990f61c",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "953a6de7224d0535f68f549cc1deefc7fa7d78c1",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "9de89e1b19d094e13b3e99e83bf2cc279697f3fe",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "a5e21efe8ff06f6ddf69e73dcbde2c335ed8bbe7",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "a6ca4165a8f8d156f0fbfe33627bac1509e7ae9c",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "a8500ed54d825366045cff6af442aaa3791a2350",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "ad11cd14d0e407e351d7de71018cbc25ccb4352f",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "afbeaed866ee158b0ac99521c4b43011772a3873",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "b7a9d4084e1c0225886de8e3dbee58178e0639b0",
+      "v1Primary": "database"
+    },
+    {
+      "sha": "bd9793b4ef16746aee81cf663e4910c311b9963b",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "be4c486f8e948e5e1b83172b55e8128b6f066308",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "c0759cd95c997bfbbbab5d0d3f5270960f40e033",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "c15a06eee95e227fbe5c61849dd12b7bf126016a",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "c6c7676b56040c8bc20ed7ef7a2a2cae55341988",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "d53998eed20e1068ead3591d34e2f4f962b55d7a",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "d6e494b44d85540923b39eb4956a704ecee295b1",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "dd2aa771c96f5cff3f20b72f0a64e5b4f90dba85",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "de8c231e0ca5569f7f35c8f28a94f488f3daa846",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "f1294a7a65b2a6472dfcac86de0e61483ef8735d",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "f4df5529272ba58d83e8dfdd3897e310b80257aa",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "fce94ea666f09f4c162cd1b67b86bd6e271a9558",
       "v1Primary": "unclassified"
     }
   ],
-  "population": 82,
+  "population": 52,
   "role": "blind-sample",
   "rule": "defect-type-rules-v1",
   "source": {
-    "repository": "https://github.com/apache/commons-text.git",
-    "revision": "9430a2848a2593ee3bce32750305c28c549cabf8",
+    "repository": "https://github.com/apache/commons-csv.git",
+    "revision": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
     "sampleWindow": {
-      "end": "2024-12-10T11:54:42Z",
-      "start": "2019-01-05T20:11:56Z"
+      "end": "2025-07-27T13:08:59Z",
+      "start": "2019-02-09T16:04:14Z"
     },
     "schema": "kamei14-git-v2"
   },
-  "strategy": "取固定 revision 下 v1 类型记录的修复提交；排除指定历史提交与重复 SHA；不按类型抽样，不参与规则调整"
+  "strategy": "取固定 revision 下 v1 类型记录的修复提交；排除指定历史提交 SHA、历史数据集出现过的提交说明与重复 SHA/说明；不按类型抽样，不参与规则调整"
 }

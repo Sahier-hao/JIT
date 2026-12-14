@@ -394,6 +394,9 @@ def main():
     type_blind_sample.add_argument("manifest", type=Path)
     type_blind_sample.add_argument("--exclude-split", type=Path, default=None,
                                    help="可选：历史划分文件，排除其中的全部提交")
+    type_blind_sample.add_argument(
+        "--exclude-subjects-manifest", type=Path, default=None,
+        help="可选：历史数据集描述文件，排除其类型记录中的提交说明")
     type_blind_sample.add_argument("--output", type=Path, required=True,
                                    help="盲测样本 JSON 输出路径")
     type_blind_compare = commands.add_parser(
@@ -688,8 +691,26 @@ def main():
                 excluded = defect_type_validation.split_shas(
                     defect_type_validation.load_split(args.exclude_split))
                 excluded_source = args.exclude_split.name
+            excluded_subjects, excluded_subject_source = [], None
+            if args.exclude_subjects_manifest is not None:
+                try:
+                    old_manifest = json_module.loads(
+                        Path(args.exclude_subjects_manifest).read_text(encoding='utf-8'))
+                except (OSError, ValueError) as exc:
+                    raise BaselineError("INPUT_INVALID", "历史数据集描述文件不可读") from exc
+                if not isinstance(old_manifest, dict):
+                    raise BaselineError("INPUT_INVALID", "历史数据集描述文件必须是 JSON 对象")
+                old_records, _old_source, _old_gaps = szz_flow._read_defect_types(old_manifest)
+                excluded_subjects = [
+                    record.get("subject") for record in old_records
+                    if isinstance(record.get("subject"), str) and record.get("subject").strip()
+                ]
+                excluded_subject_source = args.exclude_subjects_manifest.name
             document = defect_type_blind.build_sample(
-                manifest, records, excluded_shas=excluded, excluded_source=excluded_source)
+                manifest, records, excluded_shas=excluded,
+                excluded_subjects=excluded_subjects,
+                excluded_source=excluded_source,
+                excluded_subject_source=excluded_subject_source)
             args.output.parent.mkdir(parents=True, exist_ok=True)
             write_json(args.output, document)
             result = {

@@ -376,21 +376,32 @@ def test_compare_repository_uses_fixed_revision(tmp_path):
 
 def test_blind_sample_excludes_history_and_duplicates():
     records = [
-        {"fixCommit": "a" * 40, "primary": "unclassified", "rule": defect_types.RULE_V1},
-        {"fixCommit": "b" * 40, "primary": "program-anomaly", "rule": defect_types.RULE_V1},
-        {"fixCommit": "b" * 40, "primary": "program-anomaly", "rule": defect_types.RULE_V1},
-        {"fixCommit": "c" * 40, "primary": "configuration", "rule": defect_types.RULE_V1},
+        {"fixCommit": "a" * 40, "primary": "unclassified",
+         "rule": defect_types.RULE_V1, "subject": "Fix typos"},
+        {"fixCommit": "b" * 40, "primary": "program-anomaly",
+         "rule": defect_types.RULE_V1, "subject": "Fix crash"},
+        {"fixCommit": "b" * 40, "primary": "program-anomaly",
+         "rule": defect_types.RULE_V1, "subject": "Fix crash"},
+        {"fixCommit": "c" * 40, "primary": "configuration",
+         "rule": defect_types.RULE_V1, "subject": "Fix crash."},
+        {"fixCommit": "d" * 40, "primary": "configuration",
+         "rule": defect_types.RULE_V1, "subject": "Update docs"},
+        {"fixCommit": "e" * 40, "primary": "configuration",
+         "rule": defect_types.RULE_V1, "subject": "  FIX   typoS. "},
     ]
     sample = blind.build_sample(
         _manifest(), records, excluded_shas=["a" * 40, "f" * 40],
-        excluded_source="old-split.json")
+        excluded_subjects=["Fix Typos"], excluded_source="old-split.json",
+        excluded_subject_source="old-manifest.json")
     assert sample["format"] == blind.SAMPLE_FORMAT
     assert sample["role"] == blind.ROLE
     assert sample["population"] == 2
-    assert [item["sha"] for item in sample["items"]] == ["b" * 40, "c" * 40]
+    assert [item["sha"] for item in sample["items"]] == ["b" * 40, "d" * 40]
     assert sample["exclusions"] == {
         "excludedShaList": 2, "excludedSource": "old-split.json",
         "matchedHistorical": 1, "duplicates": 1,
+        "excludedSubjectList": 1, "excludedSubjectSource": "old-manifest.json",
+        "matchedHistoricalSubjects": 1, "duplicateSubjects": 1,
     }
     assert blind.verify_sample(sample) is sample
     with pytest.raises(BaselineError):

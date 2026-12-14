@@ -1,9 +1,10 @@
 """缺陷类型规则盲测样本：固定 revision 与成员，在未见样本上一次性对比 v1/v2。
 
 盲测样本在规则冻结后生成并提交：成员取自固定 revision 下 v1 旁车的全部修复提交，
-排除历史已用提交与重复 SHA，不按类型抽样。对照只重放修复提交说明，先核对 v1
-重放与冻结记录一致；报告覆盖率、类型分布、迁移与新增命中，不把覆盖率当准确率，
-也不伪造人工标注。运行后不得据结果回头调整规则。
+排除历史已用 SHA、历史数据集出现过的提交说明（规范化大小写、空白与句末句点）以及
+重复 SHA/重复说明，不按类型抽样。对照只重放修复提交说明，先核对 v1 重放与冻结记录
+一致；报告覆盖率、类型分布、迁移与新增命中，不把覆盖率当准确率，也不伪造人工标注。
+运行后不得据结果回头调整规则。
 """
 from __future__ import annotations
 
@@ -21,8 +22,8 @@ from .szz import commit_bodies
 SAMPLE_FORMAT = "defect-type-blind-sample-v1"
 COMPARISON_FORMAT = "defect-type-blind-comparison-v1"
 ROLE = "blind-sample"
-STRATEGY = ("取固定 revision 下 v1 类型记录的修复提交；排除指定历史提交与重复 SHA；"
-            "不按类型抽样，不参与规则调整")
+STRATEGY = ("取固定 revision 下 v1 类型记录的修复提交；排除指定历史提交 SHA、"
+            "历史数据集出现过的提交说明与重复 SHA/说明；不按类型抽样，不参与规则调整")
 SHA_PATTERN = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -35,8 +36,15 @@ def _sha(record):
     return value
 
 
-def build_sample(manifest, records, *, excluded_shas=(), excluded_source=None):
-    """从 v1 类型记录生成全量盲测样本；排除历史 SHA 与重复提交。"""
+def normalize_subject(text):
+    """规范化提交说明用于重复检测：大小写、连续空白与句末句点不敏感。"""
+    value = re.sub(r"\s+", " ", str(text or "").strip().lower())
+    return value.rstrip(".").strip()
+
+
+def build_sample(manifest, records, *, excluded_shas=(), excluded_subjects=(),
+                 excluded_source=None, excluded_subject_source=None):
+    """从 v1 类型记录生成全量盲测样本；排除历史 SHA、历史说明与重复项。"""
     if not records:
         raise BaselineError("DATA_INVALID", "没有可用于盲测的类型记录")
     for record in records:
@@ -55,24 +63,38 @@ def build_sample(manifest, records, *, excluded_shas=(), excluded_source=None):
         if not SHA_PATTERN.fullmatch(text):
             raise BaselineError("DATA_INVALID", f"排除列表含非 40 位提交 SHA：{text}")
         excluded.add(text)
-    seen, matched, duplicates = set(), 0, 0
-    items = []
+    excluded_messages = {normalize_subject(subject) for subject in excluded_subjects or ()}
+    excluded_messages.discard("")
+    unique, duplicates = {}, 0
     for record in records:
         sha = _sha(record)
         primary = record.get("primary")
         if primary not in defect_types.KEYS:
             raise BaselineError("DATA_INVALID", f"缺陷类型未登记：{primary}")
-        if sha in seen:
+        if sha in unique:
             duplicates += 1
             continue
-        seen.add(sha)
+        unique[sha] = record
+    seen_subjects = set()
+    matched = matched_subjects = duplicate_subjects = 0
+    items = []
+    for sha in sorted(unique):
+        record = unique[sha]
         if sha in excluded:
             matched += 1
             continue
-        items.append({"sha": sha, "v1Primary": primary})
+        subject = normalize_subject(record.get("subject"))
+        if subject and subject in excluded_messages:
+            matched_subjects += 1
+            continue
+        if subject and subject in seen_subjects:
+            duplicate_subjects += 1
+            continue
+        if subject:
+            seen_subjects.add(subject)
+        items.append({"sha": sha, "v1Primary": record["primary"]})
     if not items:
         raise BaselineError("DATA_INVALID", "盲测样本排除后没有可用修复提交")
-    items.sort(key=lambda item: item["sha"])
     window = (manifest or {}).get("timeRange") or {}
     return {
         "format": SAMPLE_FORMAT,
@@ -86,6 +108,10 @@ def build_sample(manifest, records, *, excluded_shas=(), excluded_source=None):
             "excludedSource": excluded_source,
             "matchedHistorical": matched,
             "duplicates": duplicates,
+            "excludedSubjectList": len(excluded_messages),
+            "excludedSubjectSource": excluded_subject_source,
+            "matchedHistoricalSubjects": matched_subjects,
+            "duplicateSubjects": duplicate_subjects,
         },
         "source": {
             "repository": url,
