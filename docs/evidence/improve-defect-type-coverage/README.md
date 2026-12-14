@@ -199,13 +199,14 @@ python -m ruff check jit_baseline/ml/defect_types.py jit_baseline/ml/defect_type
 
 结果：
 
-- 缺陷类型与评估：`32 passed`。
+- 缺陷类型与评估：`36 passed`。
 - SZZ / 数据集 / 质量 / 审查建议相关：`73 passed, 7 skipped`；7 项跳过均为仓库未提供 `openstack.csv` 的既有条件。
 - 集成交付：`8 passed`。
+- 复核修复后重跑上述全部相关套件：`117 passed, 7 skipped`。
 - 改动文件 `ruff check`：`All checks passed!`。
 - `cli.py` 的 E501/F823 与基线一致（`git show HEAD` 版本同样 13 条），没有新增 lint 问题。
 - `tests/test_model_policy.py` 在当前工作区因缺少 `backend/data/openstack/openstack.csv` 有 20 个 fixture 错误，属既有环境条件，与本次改动无关。
-- 使用带 PyTorch 的既有虚拟环境跑完整后端套件：`1226 passed, 33 failed, 19 skipped, 275 errors in 674.60s`。错误与失败中 301 条引用缺少 `backend/data/openstack/openstack.csv` 或模型产物，其余是同一缺失 fixture 引发的断言/KeyError 级联；没有缺陷类型、评估或留出集测试失败。该数据集与模型包未随工作区提供，属既有环境条件。
+- 使用带 PyTorch 的既有虚拟环境跑完整后端套件（复核修复前的基线运行）：`1226 passed, 33 failed, 19 skipped, 275 errors in 674.60s`；复核修复后已重跑全部相关套件（见上）。错误与失败中 301 条引用缺少 `backend/data/openstack/openstack.csv` 或模型产物，其余是同一缺失 fixture 引发的断言/KeyError 级联；没有缺陷类型、评估或留出集测试失败。该数据集与模型包未随工作区提供，属既有环境条件。
 
 ### 前端
 
