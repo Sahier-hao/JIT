@@ -4,7 +4,6 @@
 `repository_commit`，按 `risk DESC, epoch DESC, commit_id ASC` 预计算好顺序。
 失败只记录 `stage + errorCode`，已登记的数据集保留，用户可基于同一数据集重试。
 """
-import hashlib
 import json
 import logging
 import os
@@ -23,12 +22,10 @@ from .. import artifacts, collect, model_lineage, store
 from ..admission import maturity_status
 from ..algorithms import DEFAULT_ALGORITHM, check_method, get_algorithm
 from ..api_errors import RequestError
-from ..artifacts import Snapshot
 from ..catalog import ModelCatalog
 from ..catalog_storage import CatalogStorage, utc_now
-from ..config import BACKEND
-from ..data import parse_source
-from ..datasets import DATASETS, manifest_relative
+from ..config import BACKEND, env_positive_int
+from ..datasets import DATASETS
 from ..errors import BaselineError
 from ..label_maturity import apply_label_maturity, resolve_policy, status_counts
 from ..ml.catalog import (
@@ -39,7 +36,7 @@ from ..ml.catalog import (
     SCORING_SCHEMAS,
     SEMANTIC_PR_SCHEMA,
 )
-from ..model import predict_risks, temporal_split
+from ..model import predict_risks
 from ..multilang_languages import LANGUAGE_LABELS, header_language_hint, language_for_path
 from ..schemas import resolve
 from ..splits import resolve_preset, split_records
@@ -886,14 +883,15 @@ class SyncService:
     """同步作业编排：单 worker 顺序执行，同参数在途作业直接复用（RCL-08）。"""
 
     def __init__(self, storage=None, catalog=None, dataset_root=None, artifact_root=None,
-                 allow_local=False, timeout=SYNC_TIMEOUT, collect_fn=None,
+                 allow_local=False, timeout=None, collect_fn=None,
                  training_executor=None):
         self.sync = SyncStorage(storage)
         self.artifact_root = Path(artifact_root) if artifact_root is not None else BACKEND / "artifacts"
         self.catalog = catalog or ModelCatalog(self.sync.storage, self.artifact_root)
         self.dataset_root = Path(dataset_root) if dataset_root is not None else DATASETS
         self.allow_local = allow_local
-        self.timeout = timeout
+        self.timeout = (env_positive_int("JIT_SYNC_TIMEOUT", SYNC_TIMEOUT)
+                        if timeout is None else timeout)
         self.collect = collect_fn or collect.collect_repository
         self.training = training_executor or TrainingExecutor(self.catalog, self.artifact_root)
         self._isolated = collect_fn is None

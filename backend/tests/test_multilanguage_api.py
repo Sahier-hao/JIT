@@ -20,12 +20,16 @@ def test_multilanguage_capabilities_are_read_only_and_expose_no_models(tmp_path)
     assert body["modelSelection"] == "not-available"
     assert body["selectableModels"] == []
     evidence = body["endToEndEvidence"]
-    directory = Path(__file__).resolve().parents[2] / "docs/evidence/add-multilanguage-end-to-end-evidence"
+    directory = Path(__file__).resolve().parents[2] / "docs/evidence/improve-multilanguage-rigor"
     assert evidence == json.loads((directory / "end-to-end-evidence.json").read_text(encoding="utf-8"))
     # 冻结标签旁车中已纳入且已成熟的正例，排除观察期不足的正例。
     assert {repo["repository"]: repo["eligiblePositives"] for repo in evidence["repositories"]} == {
-        "pallets/flask": 124, "axios/axios": 192, "apache/commons-lang": 158,
+        "pallets/flask": 418, "axios/axios": 427, "apache/commons-lang": 573,
     }
+    assert all(repo["pr"]["scoredCommits"] == repo["pr"]["totalCommits"]
+               for repo in evidence["repositories"])
+    assert all(repo["rigor"]["bootstrap"]["runs"] == 1000
+               for repo in evidence["repositories"])
     assert {item["id"] for item in body["languages"]} == {
         "java", "javascript", "typescript", "python", "c", "cpp", "go",
     }
@@ -64,6 +68,100 @@ def _end_to_end_evidence(status="completed"):
             }],
         }],
     }
+
+
+def _rigor():
+    def interval(low, high):
+        return {"low": low, "high": high, "validRuns": 1000}
+
+    def comparison(delta, low, high, verdict="no-significant-difference"):
+        return {"delta": delta, "low": low, "high": high, "validRuns": 1000,
+                "verdict": verdict}
+
+    return {
+        "schema": "multilanguage-jit-rigor-v1",
+        "bootstrap": {"runs": 1000, "seed": 2026, "confidence": 0.95},
+        "intersection": {"members": 94, "positives": 11, "memberSha256": "a" * 64},
+        "methods": {
+            "logistic-regression-l2-v1": {
+                "metrics": {"averagePrecision": 0.4, "rocAuc": 0.7,
+                            "recall20Loc": 0.3, "popt": 0.6},
+                "intervals": {
+                    "averagePrecision": interval(0.3, 0.5),
+                    "rocAuc": interval(0.6, 0.8),
+                    "recall20Loc": interval(0.1, 0.5),
+                    "popt": interval(0.5, 0.7),
+                },
+                "comparisons": {
+                    "time": {name: comparison(0.01, -0.02, 0.04)
+                             for name in ("averagePrecision", "rocAuc",
+                                          "recall20Loc", "popt")},
+                    "random": {name: comparison(0.01, -0.02, 0.04)
+                               for name in ("averagePrecision", "rocAuc",
+                                            "recall20Loc", "popt")},
+                },
+                "comparisonSummary": "时间顺序：四项均无显著差异；随机顺序：四项均无显著差异",
+            },
+        },
+        "limitations": ["区间来自测试提交的有放回重采样"],
+    }
+
+
+def test_capabilities_accept_rigor(tmp_path):
+    import json
+
+    from jit_baseline.multilanguage import load_capabilities
+
+    evidence = _end_to_end_evidence()
+    evidence["repositories"][0]["rigor"] = _rigor()
+    source = tmp_path / "capabilities.json"
+    source.write_text(json.dumps({
+        "schema": "multilanguage-jit-capabilities-v1",
+        "languages": [], "methods": [], "selectableModels": [],
+        "endToEndEvidence": evidence,
+    }), encoding="utf-8")
+    value = load_capabilities(source)
+    rigor = value["endToEndEvidence"]["repositories"][0]["rigor"]
+    assert rigor["intersection"]["members"] == 94
+    assert rigor["methods"]["logistic-regression-l2-v1"]["intervals"][
+        "averagePrecision"]["low"] == 0.3
+
+
+def test_capabilities_reject_invalid_rigor(tmp_path):
+    import json
+
+    import pytest
+
+    from jit_baseline.data import BaselineError
+    from jit_baseline.multilanguage import load_capabilities
+
+    cases = []
+    value = _rigor()
+    value["bootstrap"]["runs"] = 999
+    cases.append(value)
+    value = _rigor()
+    value["intersection"]["positives"] = 94
+    cases.append(value)
+    value = _rigor()
+    value["methods"]["logistic-regression-l2-v1"]["intervals"][
+        "averagePrecision"] = {"low": 0.6, "high": 0.5, "validRuns": 1000}
+    cases.append(value)
+    value = _rigor()
+    value["methods"]["logistic-regression-l2-v1"]["comparisons"]["time"][
+        "averagePrecision"]["verdict"] = "significant"
+    cases.append(value)
+    for rigor in cases:
+        evidence = _end_to_end_evidence()
+        evidence["repositories"][0]["rigor"] = rigor
+        source = tmp_path / "capabilities.json"
+        source.write_text(json.dumps({
+            "schema": "multilanguage-jit-capabilities-v1",
+            "languages": [], "methods": [], "selectableModels": [],
+            "endToEndEvidence": evidence,
+        }), encoding="utf-8")
+        with pytest.raises(BaselineError) as caught:
+            load_capabilities(source)
+        assert caught.value.code == "MULTILANG_CAPABILITIES_INVALID"
 
 
 def test_capabilities_accept_end_to_end_evidence(tmp_path):
