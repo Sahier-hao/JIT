@@ -21,10 +21,11 @@
 - [x] 4.1 更新 `docs/缺陷类型分类.md`、`docs/当前产品.md` 与公开文档中的规则版本和评估口径。
 - [x] 4.2 记录 token 阻塞、复现命令、开发集分析、留出对比、评估空标注输出和测试结果到 `docs/evidence/improve-defect-type-coverage/`。
 - [x] 4.3 运行缺陷类型、SZZ、数据集、质量与审查建议相关后端测试，以及改动文件的 ruff 检查；记录通过数与既有环境跳过项。
-- [ ] 4.4 归档变更并同步主规格；推送分支并创建 PR，附证据链接与真实输出。
+- [x] 4.4 归档变更并同步主规格。
 
 ## Workflow follow-up
 
+- 推送分支并创建 PR，附证据链接与真实输出。
 - 组员填写 `docs/evidence/add-szz-defect-types/annotation-sample.csv` 的 `manualType` 后，运行 `defect-type-evaluate` 得到真实准确率；不要把未标注行计入。
 - 提供 `JIT_GITHUB_TOKEN` 后按 Q1 第 1 项在一次性目录重采同一 revision，对比有无 token 的 issue 确认率与类型分布；不得写入凭据。
 - 本 PR 不合并、不代签；等待项目负责人复核与真人签署。
