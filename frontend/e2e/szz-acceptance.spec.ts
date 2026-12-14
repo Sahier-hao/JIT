@@ -17,7 +17,7 @@ test('project dataset dialog shows the SZZ flow and paginated evidence', async (
   await expect(dialog.getByText('变更行回溯')).toBeVisible()
   await expect(dialog.getByText('方法口径对照')).toBeVisible()
   await expect(dialog.getByRole('heading', { name: '缺陷类型', exact: true })).toBeVisible()
-  await expect(dialog.getByText(/defect-type-rules-v2/)).toBeVisible()
+  await expect(dialog.getByText(/defect-type-rules-v1/)).toBeVisible()
   await expect(dialog.getByRole('button', { name: /全部类型/ })).toBeVisible()
   await expect(dialog.getByRole('button', { name: /未分类/ })).toBeVisible()
   await dialog.getByRole('heading', { name: '缺陷类型', exact: true }).scrollIntoViewIfNeeded()

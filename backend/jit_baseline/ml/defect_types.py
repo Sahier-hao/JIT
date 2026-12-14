@@ -6,8 +6,9 @@
 覆盖高置信信号。规则结果带主类型、全部命中类型、命中信号、命中词和置信档，供人工
 复核；它不是论文分类器的复现，也不是人工确认，未标注前不能计算准确率。
 
-v1 关键词表保持冻结；v2 只在 v1 之上追加经开发集样本核对的关键词。每条类型记录保存
-产生它的规则版本，旧 v1 旁车按原版本展示，不因默认版本升级而重算。
+v1 关键词表保持冻结，也是新采集的默认规则：在独立盲测证明 v2 有收益前不自动切换。
+v2 只在 v1 之上追加经开发集样本核对的关键词，需要显式选择才会用于新采集。每条类型
+记录保存产生它的规则版本，旧 v1 旁车按原版本展示，不重算。
 """
 from __future__ import annotations
 
@@ -20,7 +21,8 @@ from ..errors import BaselineError
 RULE_V1 = "defect-type-rules-v1"
 RULE_V2 = "defect-type-rules-v2"
 RULES = (RULE_V1, RULE_V2)
-RULE = RULE_V2
+# 默认保持 v1；v2 虽已实现，但在独立样本给出收益证据前不由采集自动切换。
+RULE = RULE_V1
 UNCLASSIFIED = "unclassified"
 
 # 顺序用于并列命中的确定性选择与前端展示；安全优先，其后按论文类别排列。
@@ -226,12 +228,18 @@ KEYWORDS_V1 = {
     ),
 }
 
-# v2 只追加，不删除也不改写 v1 词条。新增依据：只用固定留出集之外的开发集样本核对，
-# 逐条记录命中提交与类型归属；留出集不参与关键词选择。追加项留空表示该类型未扩充。
+# v2 只追加，不删除也不改写 v1 词条。新增依据：只用 Commons CLI 开发样本核对，
+# 逐条记录命中提交与类型归属；原 36 条开发验证集在剔除 `bug` 候选时被观察过，不再
+# 作为独立留出集。追加项留空表示该类型未扩充。
 # 开发集中的 Javadoc、拼写、Checkstyle、PMD、编译警告、raw types 等维护性改动不属于
 # 9 类体系，故意不追加关键词，避免用覆盖率冒充分类能力。通用词 `bug` 也不追加：
 # 它在 issue 标签层会覆盖标题里的具体类型，在提交说明层会命中工具输出（SpotBugs）
-# 和发布准备（bug fix release）；留出集核对见证据目录。
+# 和发布准备（bug fix release）；开发验证集核对见证据目录。
+#
+# 一致性词条必须直接修饰行为、字段、值、结果等对象：裸 `consistent`/`consistency`
+# 会把 “Keep documentation formatting consistent”“Improve consistency of Javadoc”
+# 这类文档维护误判为程序异常。因此拆成完整词条并限定对象，信号词与命中文本同形。
+_CONSISTENCY_OBJECTS = r"(?:behaviou?rs?|fields?|values?|results?|outputs?|returns?|states?)"
 KEYWORDS_V2_ADDITIONS = {
     "security": (),
     "performance": (),
@@ -239,14 +247,20 @@ KEYWORDS_V2_ADDITIONS = {
     "database": (),
     "configuration": (
         ("pom.xml", r"pom\.xml"),
-        ("GitHub Actions", r"github actions?"),
+        ("GitHub Actions", r"github actions"),
+        ("GitHub Action", r"github action"),
     ),
     "gui": (),
     "permission-deprecation": (),
     "test-code": (),
     "program-anomaly": (
-        ("does not display", r"does(?: not|n't) display|not displayed"),
-        ("inconsistent", r"(?:in)?consisten(?:cy|t)"),
+        ("does not display", r"does not display"),
+        ("doesn't display", r"doesn't display"),
+        ("not displayed", r"not displayed"),
+        ("inconsistent", rf"inconsistent\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+        ("inconsistency", rf"inconsistency\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+        ("consistency", rf"consistency\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+        ("consistent", rf"consistent\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
     ),
 }
 
@@ -586,12 +600,14 @@ def sample_rows(records, limit=60):
     for record in sample_records(records, limit):
         types = "、".join(type_label(key) for key in record.get("types") or [])
         confidence = confidence_label(record.get("confidence"))
+        record_rule = record.get("rule") if record.get("rule") in RULES else ""
         rows.append({
             "sha": record.get("fixCommit") or "",
             "title": record.get("subject") or "",
             "ruleResult": (f"{type_label(record.get('primary'))}（{confidence}）"
                            + (f"；全部命中：{types}" if types else "")),
             "manualType": "",
+            "rule": record_rule,
         })
     return rows
 
@@ -600,7 +616,8 @@ def write_sample_csv(rows, path):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["sha", "title", "ruleResult", "manualType"])
+        writer = csv.DictWriter(
+            handle, fieldnames=["sha", "title", "ruleResult", "manualType", "rule"])
         writer.writeheader()
         writer.writerows(rows)
     return target

@@ -1,9 +1,13 @@
 """缺陷类型人工标注评估：只统计已标注行，不把覆盖率当成准确率。
 
 输入是 `defect-type-sample` 导出的抽样 CSV（`sha`、`title`、`ruleResult`、
-`manualType`）。`manualType` 为空表示尚未标注，不计入准确率、每类指标和混淆矩阵；
-`ruleResult` 只用于取得规则主类型，未分类按一个类别参与评估。脚本不填写人工列，
-也不根据标题推断人工类型。
+`manualType`，新版另带 `rule`）。`manualType` 为空表示尚未标注，不计入准确率、
+每类指标和混淆矩阵；`ruleResult` 只用于取得规则主类型，未分类按一个类别参与评估。
+脚本不填写人工列，也不根据标题推断人工类型。
+
+规则来源区分「已核验」与「仅声明」：只有抽样 CSV 的 `rule` 列在全部行声明同一规则
+（且与可选 `--rule` 一致）时才记为已核验；旧 CSV 没有 `rule` 列时兼容读取，但
+`--rule` 只作为命令行声明，不改写未核验预测的规则标签；声明与已记录规则冲突时拒绝。
 """
 from __future__ import annotations
 
@@ -23,7 +27,14 @@ METRIC_NOTES = (
     "未分类按一个类别参与准确率、每类指标和混淆矩阵，不并入任何具体类型。",
     "人工类型为空的行不进入准确率、每类指标和混淆矩阵；样本总数与已标注数同时报告。",
     "未分类占比同时报告全部行与已标注行；覆盖率不是准确率。",
+    "rule 只在抽样 CSV 的 rule 列全部一致时才记为已核验；--rule 单独只算声明。",
 )
+PROVENANCE_NOTES = {
+    "verified": "规则版本来自标注 CSV 的 rule 列，所有行一致且与命令行声明（如有）一致。",
+    "declared": "标注 CSV 没有 rule 列；--rule 只是命令行声明，未核验规则预测来源，"
+                "旧 CSV 兼容读取时不把声明当作已核验标签。",
+    "unspecified": "未提供 --rule 且标注 CSV 没有 rule 列，规则来源未声明。",
+}
 
 
 def parse_rule_result(value):
@@ -50,6 +61,20 @@ def _manual_type(value, line):
     except BaselineError as exc:
         raise BaselineError(
             "DATA_INVALID", f"第 {line} 行 manualType 不受支持：{text}") from exc
+
+
+def _row_rule(raw, fields, line):
+    column = next((name for name in ("rule", "ruleVersion") if name in fields), None)
+    if column is None:
+        return None
+    value = raw.get(column)
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if text not in defect_types.RULES:
+        raise BaselineError(
+            "DATA_INVALID", f"第 {line} 行 {column} 不受支持：{text}")
+    return text
 
 
 def _rule_type(raw, fields, line):
@@ -105,9 +130,18 @@ def read_annotations(path):
                 "title": str(raw.get("title") or "").strip(),
                 "ruleType": _rule_type(raw, fields, line),
                 "manualType": _manual_type(raw.get("manualType"), line),
+                "rule": _row_rule(raw, fields, line),
             })
     if not rows:
         raise BaselineError("DATA_INVALID", "标注 CSV 没有数据行")
+    declared = [row["rule"] for row in rows if row.get("rule") is not None]
+    if declared and len(declared) != len(rows):
+        raise BaselineError(
+            "DATA_INVALID", "标注 CSV 的 rule 列只有部分行声明，无法核验规则来源")
+    distinct = sorted(set(declared))
+    if len(distinct) > 1:
+        raise BaselineError(
+            "DATA_INVALID", f"标注 CSV 的 rule 列包含多个规则版本：{'、'.join(distinct)}")
     return rows
 
 
@@ -121,7 +155,22 @@ def _mean(values):
     return sum(values) / len(values) if values else None
 
 
-def evaluate_pairs(rows, *, rule=None):
+def _provenance(*, rule=None, verified_rule=None, status=None, source=None,
+                csv_rule=None, note=None):
+    if status is None:
+        status = "verified" if verified_rule else "declared" if rule else "unspecified"
+    return {
+        "status": status,
+        "verified": status == "verified",
+        "verifiedRule": verified_rule,
+        "declaredRule": rule,
+        "csvRule": csv_rule,
+        "source": source,
+        "note": note or PROVENANCE_NOTES[status],
+    }
+
+
+def evaluate_pairs(rows, *, rule=None, provenance=None):
     """对 `{ruleType, manualType}` 行计算评估指标；只使用已标注行。"""
     labels = defect_types.KEYS
     valid = []
@@ -176,6 +225,7 @@ def evaluate_pairs(rows, *, rule=None):
     return {
         "format": REPORT_FORMAT,
         "rule": rule,
+        "ruleProvenance": provenance or _provenance(rule=rule),
         "sample": {
             "total": total,
             "annotated": len(annotated),
@@ -212,9 +262,32 @@ def evaluate_pairs(rows, *, rule=None):
 
 
 def evaluate_annotations(path, *, rule=None):
-    """读取 CSV 并返回评估报告；文件只记录名称，不写入本机绝对路径。"""
+    """读取 CSV 并返回评估报告；文件只记录名称，不写入本机绝对路径。
+
+    `rule` 是命令行声明；只有 CSV 全部行带一致的 `rule` 列时才成为已核验来源。
+    已知冲突（CSV 记录的规则与 --rule 不一致，或 CSV 内混用版本）直接拒绝。
+    """
     if rule is not None and rule not in defect_types.RULES:
         raise BaselineError("INPUT_INVALID", f"未登记的缺陷类型规则：{rule}")
-    report = evaluate_pairs(read_annotations(path), rule=rule)
+    rows = read_annotations(path)
+    csv_rule = rows[0].get("rule")
+    if csv_rule and rule is not None and csv_rule != rule:
+        raise BaselineError(
+            "DATA_INVALID",
+            f"标注 CSV 声明的规则 {csv_rule} 与 --rule 声明 {rule} 冲突")
+    if csv_rule:
+        provenance = _provenance(
+            rule=rule, verified_rule=csv_rule, status="verified",
+            source="csv-rule-column", csv_rule=csv_rule,
+            note=(PROVENANCE_NOTES["verified"]
+                  if rule is None else
+                  "规则版本来自标注 CSV 的 rule 列，所有行一致且与 --rule 声明一致。"))
+    elif rule is not None:
+        provenance = _provenance(
+            rule=rule, verified_rule=None, status="declared",
+            source="cli-declaration")
+    else:
+        provenance = _provenance(status="unspecified")
+    report = evaluate_pairs(rows, rule=csv_rule, provenance=provenance)
     report["source"] = Path(path).name
     return report

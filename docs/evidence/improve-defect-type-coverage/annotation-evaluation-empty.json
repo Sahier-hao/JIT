@@ -153,7 +153,8 @@
     "准确率 = 人工类型与规则主类型完全一致的行数 / 已标注行数。",
     "未分类按一个类别参与准确率、每类指标和混淆矩阵，不并入任何具体类型。",
     "人工类型为空的行不进入准确率、每类指标和混淆矩阵；样本总数与已标注数同时报告。",
-    "未分类占比同时报告全部行与已标注行；覆盖率不是准确率。"
+    "未分类占比同时报告全部行与已标注行；覆盖率不是准确率。",
+    "rule 只在抽样 CSV 的 rule 列全部一致时才记为已核验；--rule 单独只算声明。"
   ],
   "pairs": [],
   "perClass": {
@@ -269,7 +270,16 @@
     }
   },
   "reason": "no-manual-annotations",
-  "rule": "defect-type-rules-v1",
+  "rule": null,
+  "ruleProvenance": {
+    "csvRule": null,
+    "declaredRule": "defect-type-rules-v1",
+    "note": "标注 CSV 没有 rule 列；--rule 只是命令行声明，未核验规则预测来源，旧 CSV 兼容读取时不把声明当作已核验标签。",
+    "source": "cli-declaration",
+    "status": "declared",
+    "verified": false,
+    "verifiedRule": null
+  },
   "sample": {
     "annotated": 0,
     "total": 60,

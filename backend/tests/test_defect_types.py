@@ -3,6 +3,7 @@ import json
 import os
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -44,7 +45,7 @@ def _commit(repo, subject, files, moment):
 
 
 def test_taxonomy_and_rule_version():
-    assert defect_types.RULE == "defect-type-rules-v2"
+    assert defect_types.RULE == "defect-type-rules-v1"
     assert defect_types.RULES == ("defect-type-rules-v1", "defect-type-rules-v2")
     assert defect_types.RULE_V1 == "defect-type-rules-v1"
     assert len(defect_types.TAXONOMY) == 10
@@ -126,11 +127,13 @@ def test_summary_counts_cover_all_taxonomy_keys():
 def test_sample_rows_are_stratified_and_manual_type_blank():
     records = [{"fixCommit": f"{index:040x}", "subject": f"fix {index}",
                 "primary": defect_types.KEYS[index % 3], "types": [],
-                "confidence": "low", "fixTime": f"2024-01-{index + 1:02d}"}
+                "confidence": "low", "rule": defect_types.RULE_V1,
+                "fixTime": f"2024-01-{index + 1:02d}"}
                for index in range(30)]
     rows = defect_types.sample_rows(records, limit=12)
     assert len(rows) == 12
     assert all(row["manualType"] == "" for row in rows)
+    assert all(row["rule"] == defect_types.RULE_V1 for row in rows)
     assert {row["sha"] for row in rows} <= {record["fixCommit"] for record in records}
 
 
@@ -202,6 +205,39 @@ def test_szz_sidecar_and_flow_projection(tmp_path):
     assert set(flow["evidence"]["items"][0]["defectTypes"]) >= {"database", "performance"}
     secondary = szz_flow.build_szz_flow(manifest, manifest["version"], defect_type="performance")
     assert secondary["defectTypes"]["items"]["total"] == 1
+
+
+def test_collection_defaults_to_v1_and_v2_is_explicit(tmp_path):
+    repo, _fix = _build_szz_repo(tmp_path)
+    default_root = tmp_path / "default-datasets"
+    default_result = collect_repository(
+        repo, since="2024-01-01", until="2024-01-10",
+        output=tmp_path / "default.csv", register=True, root=default_root, szz="full")
+    default_manifest = datasets.load_manifest(
+        default_root / default_result["dataset"]["dataset"]
+        / f"{default_result['dataset']['version']}.json")
+    assert default_manifest["defectTypesFile"]["rule"] == defect_types.RULE_V1
+
+    v2_root = tmp_path / "v2-datasets"
+    v2_result = collect_repository(
+        repo, since="2024-01-01", until="2024-01-10",
+        output=tmp_path / "v2.csv", register=True, root=v2_root, szz="full",
+        defect_type_rule=defect_types.RULE_V2)
+    v2_manifest = datasets.load_manifest(
+        v2_root / v2_result["dataset"]["dataset"]
+        / f"{v2_result['dataset']['version']}.json")
+    assert v2_manifest["defectTypesFile"]["rule"] == defect_types.RULE_V2
+    sidecar_path = Path(v2_manifest["defectTypesFile"]["path"])
+    if not sidecar_path.is_absolute():
+        from jit_baseline.config import BACKEND as _BACKEND
+        sidecar_path = _BACKEND / sidecar_path
+    record = json.loads(sidecar_path.read_text(encoding="utf-8").splitlines()[0])
+    assert record["rule"] == defect_types.RULE_V2
+    with pytest.raises(BaselineError) as error:
+        collect_repository(repo, since="2024-01-01", until="2024-01-10",
+                           output=tmp_path / "bad.csv", szz="full",
+                           defect_type_rule="defect-type-rules-v9")
+    assert error.value.code == "INPUT_INVALID"
 
 
 def test_flow_old_dataset_has_no_type_information():
@@ -313,8 +349,11 @@ def test_v1_keywords_are_frozen_prefix_of_v2():
 def test_replay_rule_version_is_recorded():
     v1 = defect_types.classify_text(subject="fix: NullPointerException",
                                     rule=defect_types.RULE_V1)
-    v2 = defect_types.classify_text(subject="fix: NullPointerException")
+    default = defect_types.classify_text(subject="fix: NullPointerException")
+    v2 = defect_types.classify_text(subject="fix: NullPointerException",
+                                    rule=defect_types.RULE_V2)
     assert v1["rule"] == defect_types.RULE_V1
+    assert default["rule"] == defect_types.RULE_V1
     assert v2["rule"] == defect_types.RULE_V2
     assert v1["primary"] == v2["primary"] == "program-anomaly"
     with pytest.raises(BaselineError) as error:
@@ -323,42 +362,86 @@ def test_replay_rule_version_is_recorded():
 
 
 def test_v2_additions_cover_observed_defect_language_only():
+    v2 = defect_types.RULE_V2
     generic = "Fixed the bugs with the default options and the option groups"
     assert defect_types.classify_text(
         subject=generic, rule=defect_types.RULE_V1)["primary"] == "unclassified"
-    assert defect_types.classify_text(subject=generic)["primary"] == "unclassified"
+    assert defect_types.classify_text(subject=generic, rule=v2)["primary"] == "unclassified"
 
     display = defect_types.classify_text(
-        subject="CLI-266: HelpFormatter.setOptionComparator(null) doesn't display the values")
+        subject="CLI-266: HelpFormatter.setOptionComparator(null) doesn't display the values",
+        rule=v2)
     assert display["primary"] == "program-anomaly"
+    assert display["signals"][0]["word"] == "doesn't display"
+    assert display["signals"][0]["match"] == "doesn't display"
+    not_displayed = defect_types.classify_text(
+        subject="Option values are not displayed after parsing", rule=v2)
+    assert not_displayed["primary"] == "program-anomaly"
+    assert not_displayed["signals"][0]["word"] == "not displayed"
     consistency = defect_types.classify_text(
-        subject="Ensure the consistency of the fields initial values in OptionBuilder")
+        subject="Ensure the consistency of the fields initial values in OptionBuilder",
+        rule=v2)
     assert consistency["primary"] == "program-anomaly"
+    assert consistency["signals"][0]["word"] == "consistency"
+    assert consistency["signals"][0]["match"] == "consistency of the fields"
+    inconsistent = defect_types.classify_text(
+        subject="Inconsistent behaviour in key/value pairs", rule=v2)
+    assert inconsistent["primary"] == "program-anomaly"
+    assert inconsistent["signals"][0]["word"] == "inconsistent"
+    assert inconsistent["signals"][0]["match"] == "inconsistent behaviour"
     config = defect_types.classify_text(
-        subject="pom.xml: use commons.findbugs.version as maven-findbugs-plugin version")
+        subject="pom.xml: use commons.findbugs.version as maven-findbugs-plugin version",
+        rule=v2)
     assert config["primary"] == "configuration"
-    actions = defect_types.classify_text(subject="Fix GitHub action for Java 15-ea.")
+    assert config["signals"][0]["word"] == "pom.xml"
+    actions = defect_types.classify_text(subject="Fix GitHub action for Java 15-ea.", rule=v2)
     assert actions["primary"] == "configuration"
+    assert actions["signals"][0]["word"] == "GitHub Action"
+    plural_actions = defect_types.classify_text(
+        subject="Pin GitHub Actions versions", rule=v2)
+    assert plural_actions["primary"] == "configuration"
+    assert plural_actions["signals"][0]["word"] == "GitHub Actions"
 
     # 维护性改动不属于固定体系，v2 不为了覆盖率把它们强行归类。
     for subject in ("Fix JavaDoc warning", "Fix Checkstyle suppressions DTD link",
                     "Fix typos", "Fix some obvious raw types", "Fix compiler warnings"):
-        assert defect_types.classify_text(subject=subject)["primary"] == "unclassified", subject
+        assert defect_types.classify_text(subject=subject, rule=v2)["primary"] == "unclassified", subject
+
+
+def test_v2_consistency_terms_do_not_match_documentation_maintenance():
+    # 主控实测反例：文档格式一致性与 Javadoc 一致性不是缺陷类型信号。
+    for subject in ("Keep documentation formatting consistent",
+                    "Improve consistency of Javadoc",
+                    "Ensure consistent formatting of values",):
+        result = defect_types.classify_text(subject=subject, rule=defect_types.RULE_V2)
+        assert result["primary"] == "unclassified", subject
+        assert result["signals"] == []
+        assert result["rule"] == defect_types.RULE_V2
+    # 单独出现的 inconsistent 也不能覆盖报告/日期格式等维护性描述。
+    report = defect_types.classify_text(
+        subject="Inconsistent date format in changes report",
+        rule=defect_types.RULE_V2)
+    assert report["primary"] == "unclassified"
+    # v1 自身的关键词判定不受 v2 追加项影响。
+    assert defect_types.classify_text(
+        subject="Keep documentation formatting consistent",
+        rule=defect_types.RULE_V1)["primary"] == "unclassified"
 
 
 def test_v2_never_changes_a_v1_classification():
+    v2 = defect_types.RULE_V2
     gui = "fix: window does not display"
     v1 = defect_types.classify_text(subject=gui, rule=defect_types.RULE_V1)
-    v2 = defect_types.classify_text(subject=gui)
-    assert v1["primary"] == v2["primary"] == "gui"
-    assert v1["confidence"] == v2["confidence"] == "low"
+    changed = defect_types.classify_text(subject=gui, rule=v2)
+    assert v1["primary"] == changed["primary"] == "gui"
+    assert v1["confidence"] == changed["confidence"] == "low"
 
     snapshots = [{"number": 1, "kind": "issue", "title": "crash",
                   "labels": ["inconsistent"]}]
     v1 = defect_types.classify_text(snapshots=snapshots, rule=defect_types.RULE_V1)
-    v2 = defect_types.classify_text(snapshots=snapshots)
-    assert v1["primary"] == v2["primary"] == "program-anomaly"
-    assert v1["confidence"] == v2["confidence"] == "medium"
+    changed = defect_types.classify_text(snapshots=snapshots, rule=v2)
+    assert v1["primary"] == changed["primary"] == "program-anomaly"
+    assert v1["confidence"] == changed["confidence"] == "medium"
 
 
 def test_generic_bug_word_is_not_a_type_signal():
