@@ -1,0 +1,18 @@
+$ npm run check:api-types && npm run lint && npm test
+(check:api-types 通过；lint 通过，仅保留既有 react-hooks / set-state-in-effect 警告)
+
+ Test Files  1 failed | 106 passed (107)
+      Tests  2 failed | 825 passed (827)
+   Start at  01:03:15
+   Duration  676.83s (environment 51%, import 24%, tests 12%, setup 12%, transform 1%)
+
+Environment  jsdom was created 107 times · 663.90s total, 51% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+$ npx vitest run src/app/ProductWorkspace.test.tsx
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+  Duration  24.83s
+
+说明：全量并行测试在本机高负载下 ProductWorkspace.test.tsx 两个用例等待超时（1 failed / 106 passed 文件，2 failed / 825 passed 用例）；单独复跑该文件 8/8 通过。改动仅涉及生成类型文件，未修改任何前端运行时代码。

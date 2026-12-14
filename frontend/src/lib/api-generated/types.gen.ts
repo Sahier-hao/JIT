@@ -1512,7 +1512,7 @@ export type HistoricalBatch = {
 /**
  * 码名与HTTP／任务语义的唯一文字定义见../全局错误码表.md；枚举含当前HTTP、相关CLI及候选新接口。
  */
-export type GlobalErrorCode = 'ARTIFACT_UNAVAILABLE' | 'INTEGRITY_ERROR' | 'ARTIFACT_INVALID' | 'MODEL_INVALID' | 'INFERENCE_ERROR' | 'SOURCE_UNAVAILABLE' | 'DATA_INVALID' | 'OUTPUT_EXISTS' | 'SPLIT_INVALID' | 'FEATURES_INVALID' | 'MODEL_NOT_CONVERGED' | 'EVALUATION_INVALID' | 'REPRODUCTION_FAILED' | 'SCHEMA_UNKNOWN' | 'SCHEMA_FIELD_UNAVAILABLE' | 'ALGORITHM_UNKNOWN' | 'NOT_FOUND' | 'SOURCE_HASH_MISMATCH' | 'INPUT_SCHEMA_MISMATCH' | 'INPUT_INVALID' | 'INPUT_LIMIT_EXCEEDED' | 'CONTEXT_MISMATCH' | 'MODEL_NOT_READY' | 'MODEL_DISABLED' | 'DEFAULT_MODEL_REQUIRED' | 'RUN_NOT_READY' | 'EXPLANATION_FAILED' | 'STORAGE_UNAVAILABLE' | 'REPOSITORY_UNKNOWN' | 'REPOSITORY_ANALYSIS_UNKNOWN' | 'REPOSITORY_ANALYSIS_UNAVAILABLE' | 'SYNC_NOT_ACTIVE' | 'SYNC_SERVICE_STOPPING' | 'SYNC_CANCELLED' | 'SYNC_TIMEOUT' | 'SYNC_INTERRUPTED' | 'SYNC_WORKER_EXITED' | 'TREND_SOURCE_CONFLICT' | 'TREND_SOURCE_UNAVAILABLE' | 'PR_SOURCE_UNAVAILABLE' | 'PR_RATE_LIMITED - PR_PRIVATE_REPOSITORY - GITHUB_CONNECTION_REQUIRED' | 'PR_VERSION_CHANGED' | 'PR_SOURCE_TOO_LARGE' | 'PR_CONTENT_UNAVAILABLE' | 'REPOSITORY_UNAVAILABLE' | 'REPOSITORY_CHECK_TIMEOUT' | 'CONFLICT_ACTIVE_SYNC';
+export type GlobalErrorCode = 'AUTH_INVALID' | 'AUTH_REQUIRED' | 'RATE_LIMITED' | 'USERNAME_TAKEN' | 'QUOTA_EXCEEDED' | 'MODEL_FORBIDDEN' | 'DATASET_FORBIDDEN' | 'DATASET_OWNED' | 'DATASET_NOT_TRAINABLE' | 'DATASET_IN_USE' | 'TREND_SOURCE_CONFLICT' | 'TREND_SOURCE_UNAVAILABLE' | 'PR_SOURCE_UNAVAILABLE' | 'PR_RATE_LIMITED' | 'PR_PRIVATE_REPOSITORY' | 'GITHUB_CONNECTION_REQUIRED' | 'GITHUB_APP_UNAVAILABLE' | 'CHECK_PUBLICATION_FORBIDDEN' | 'CHECK_PUBLICATION_CONFIRM_REQUIRED' | 'CHECK_PUBLICATION_CONFLICT' | 'PR_VERSION_CHANGED' | 'PR_SOURCE_TOO_LARGE' | 'PR_CONTENT_UNAVAILABLE' | 'MULTILANG_CAPABILITIES_INVALID' | 'NOT_FOUND' | 'INPUT_INVALID' | 'INPUT_SCHEMA_MISMATCH' | 'FEATURES_INVALID' | 'ALGORITHM_UNKNOWN' | 'METHOD_DEPENDENCY_UNAVAILABLE' | 'METHOD_SCHEMA_MISMATCH' | 'METRIC_SET_UNKNOWN' | 'MODEL_NOT_CONVERGED' | 'INPUT_LIMIT_EXCEEDED' | 'CONTEXT_MISMATCH' | 'DATASET_INVALID' | 'DATASET_UNAVAILABLE' | 'DATASET_IMPORT_TOO_LARGE' | 'DATASET_IMPORT_INVALID' | 'DATASET_EXISTS' | 'DATASET_REGISTRY_EMPTY' | 'DATASET_INTEGRITY_ERROR' | 'DATASET_EXPORT_LIMIT_EXCEEDED' | 'PREDICTION_TOO_LARGE' | 'STORAGE_UNAVAILABLE' | 'ARTIFACT_UNAVAILABLE' | 'INTEGRITY_ERROR' | 'ARTIFACT_INVALID' | 'MODEL_INVALID' | 'MODEL_DEPENDENCY_UNAVAILABLE' | 'MODEL_NOT_READY' | 'MODEL_DISABLED' | 'MODEL_NOT_RELEASED' | 'MODEL_LIFECYCLE_UNSUPPORTED' | 'REPORT_REQUIRED' | 'RELEASE_UNQUALIFIED' | 'REVIEW_WORK_CONFLICT' | 'REVIEW_WORK_INVALID' | 'REVIEW_WORK_LIMIT' | 'EXPLANATION_METHOD_UNKNOWN' | 'EXPLANATION_METHOD_UNSUPPORTED' | 'DEFAULT_MODEL_REQUIRED' | 'INFERENCE_ERROR' | 'REPOSITORY_UNAVAILABLE' | 'REPOSITORY_CHECK_TIMEOUT' | 'SYNC_TIMEOUT' | 'SYNC_INTERRUPTED' | 'SPLIT_INVALID' | 'SPLIT_UNAVAILABLE' | 'SPLIT_POLICY_INVALID' | 'OUTPUT_EXISTS' | 'REPOSITORY_UNKNOWN' | 'REPOSITORY_ANALYSIS_UNKNOWN' | 'REPOSITORY_ANALYSIS_UNAVAILABLE' | 'CONFLICT_ACTIVE_SYNC' | 'SYNC_NOT_ACTIVE' | 'SYNC_SERVICE_STOPPING' | 'TRAINING_TIMEOUT' | 'TRAINING_INTERRUPTED' | 'TRAINING_WORKER_EXITED' | 'TRAINING_CANCELLED' | 'TASK_NOT_ACTIVE' | 'TASK_NOT_RETRYABLE' | 'PR_BATCH_NOT_CANCELLABLE' | 'TASK_SERVICE_STOPPING' | 'DATASET_BUILD_TIMEOUT' | 'DATASET_BUILD_INTERRUPTED' | 'DATASET_BUILD_WORKER_EXITED' | 'DATASET_BUILD_CANCELLED' | 'REPORT_NOT_FOUND' | 'REPORT_INVALID' | 'LINE_PREVIEW_UNAVAILABLE' | 'LINE_PREVIEW_LANGUAGE' | 'LINE_PREVIEW_TOO_LARGE' | 'LINE_PREVIEW_CONTEXT_REQUIRED' | 'LINE_PREVIEW_EMPTY' | 'LINE_RANKING_UNAVAILABLE' | 'LINE_RANKING_INVALID' | 'CALIBRATION_UNAVAILABLE' | 'CALIBRATION_INVALID' | 'CALIBRATION_ARTIFACT_CONFLICT' | 'CALIBRATION_REPORT_INVALID' | 'DEEPSEEK_KEY_REQUIRED' | 'DEEPSEEK_KEY_UNREADABLE' | 'DEEPSEEK_KEY_INVALID' | 'DEEPSEEK_BALANCE_INSUFFICIENT' | 'DEEPSEEK_RATE_LIMITED' | 'DEEPSEEK_SERVICE_UNAVAILABLE' | 'DEEPSEEK_REQUEST_REJECTED' | 'AI_PUBLIC_REPOSITORY_REQUIRED' | 'AI_PUBLIC_REPOSITORY_UNVERIFIED' | 'AI_INPUT_UNAVAILABLE' | 'AI_TIMEOUT' | 'AI_SERVICE_UNAVAILABLE' | 'AI_RESPONSE_INVALID' | 'AI_REQUEST_BUSY' | 'AI_REQUEST_INTERRUPTED' | 'SCHEMA_UNKNOWN' | 'TASK_NOT_READY' | 'EVIDENCE_UNKNOWN' | 'EVIDENCE_INVALID' | 'RUN_NOT_READY' | 'ACCESS_DENIED' | 'AUTH_ALREADY_CONFIGURED' | 'CLASS_POLICY_INVALID' | 'SPLIT_MEMBER_MISMATCH' | 'MATURITY_POLICY_INVALID' | 'AUTHOR_SAMPLE_INSUFFICIENT' | 'EVALUATION_INVALID' | 'REPRODUCTION_FAILED' | 'SOURCE_UNAVAILABLE' | 'SOURCE_HASH_MISMATCH' | 'EXPLANATION_FAILED';
 
 export type CurrentError = {
     error: {
@@ -1750,6 +1750,16 @@ export type DatasetQuality = {
         tooMuchChurn: number;
         tooManyFiles: number;
         missingRequiredField: number;
+    };
+    labelStatusCounts?: {
+        [key: string]: number;
+    };
+    defectType?: {
+        provided: number;
+        missing: number;
+        counts: {
+            [key: string]: number;
+        };
     };
 };
 
@@ -2600,12 +2610,8 @@ export type CalibrationEligibility = {
     calibrated: boolean;
     parentModelId: string | null;
     method: string | null;
-    validation: {
-        [key: string]: unknown;
-    } | null;
-    test: {
-        [key: string]: unknown;
-    } | null;
+    validation: CalibrationPartitionCounts | null;
+    test: CalibrationPartitionCounts | null;
 };
 
 export type ModelCalibrationResponse = {
@@ -3291,7 +3297,10 @@ export type ExperimentReport = {
     limitations: Array<string>;
 };
 
-export type SplitPreset = 'temporal-70-15-15' | 'temporal-80-10-10' | 'temporal-60-20-20';
+/**
+ * 注册的 UTC 时间切分预设或自定义比例标识（默认 temporal-70-15-15）。
+ */
+export type SplitPreset = 'temporal-70-15-15' | 'temporal-90-5-5' | 'temporal-80-5-15' | 'temporal-80-10-10' | 'temporal-70-10-20' | 'temporal-60-20-20' | 'temporal-60-15-25' | 'temporal-50-25-25' | string;
 
 export type SplitPolicy = {
     kind?: 'preset' | 'custom';
@@ -3321,9 +3330,10 @@ export type SplitPolicy = {
         };
     };
     memberSha256: string;
-    admission?: {
-        [key: string]: unknown;
-    };
+    /**
+     * 准入身份（SHA-256）或协议标识；旧运行可不记录。
+     */
+    admission?: string;
 };
 
 export type SplitPreview = {
@@ -3344,8 +3354,22 @@ export type SplitPreview = {
     eligibleRecords: number;
     maturityPolicy: 'mature-only' | 'include-immature';
     maturity: null | {
-        [key: string]: unknown;
+        requestedPolicy: 'mature-only' | 'include-immature';
+        /**
+         * 实际生效的成熟策略或协议，如 mature-only、include-immature、legacy-unrecorded、publisher-labels-v1、mature-observed-v1。
+         */
+        effectivePolicy: string;
+        releaseEligible: boolean;
+        inputRecords: number;
+        excludedImmature: number;
+        statusCounts: {
+            [key: string]: number;
+        };
+        observedThroughEpoch: number | null;
+        maturityDays: number | null;
+        excludedUnknown?: number;
     };
+    admission: DatasetAdmission;
     available: boolean;
     reason: null | {
         code: string;
@@ -3374,6 +3398,7 @@ export type DatasetBuildTaskCreate = {
     since?: string;
     until?: string;
     commitLimit?: number;
+    withText?: boolean;
 };
 
 export type DatasetBuildTaskView = {
@@ -3384,13 +3409,11 @@ export type DatasetBuildTaskView = {
     since: string | null;
     until: string | null;
     commitLimit: number;
+    withText: boolean;
     status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
     stage: 'queued' | 'collecting' | 'registering' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
-    error: null | {
-        code: string;
-        message: string;
-    };
-    parentTaskId: string | null;
+    error: ServiceErrorInfo | null;
+    parentTaskId: Uuid | null;
     createdBy: string;
     requestId: string | null;
     datasetName: string | null;
@@ -3438,10 +3461,7 @@ export type TrainingTaskView = {
     metricSet: string;
     status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted';
     stage: 'queued' | 'training' | 'encoding' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
-    error: null | {
-        code: string;
-        message: string;
-    };
+    error: ServiceErrorInfo | null;
     parentTaskId: string | null;
     createdBy: string;
     requestId: string | null;
@@ -3478,29 +3498,28 @@ export type TrainingTaskView = {
     trainingPerformance: {
         [key: string]: unknown;
     } | null;
-    /**
-     * 语义训练进行中的阶段与编码进度；旧任务或非语义任务为空。
-     */
-    progress?: {
+    experimentId: string | null;
+    ownerUserId: string | null;
+    parameters: {
+        [key: string]: unknown;
+    } | null;
+    trainingHistory: null | TrainingHistory | Array<DeepJitHistoryPoint>;
+    progress: null | {
         phase: string;
         done?: number;
         total?: number;
         elapsedSeconds?: number;
         etaSeconds?: number | null;
         scheme?: string | null;
-    } | null;
-    /**
-     * 语义训练的三方案并列结果；旧任务或非语义任务为空。
-     */
-    schemes?: {
+    };
+    schemes: {
         [key: string]: unknown;
     } | null;
-    /**
-     * 语义训练使用的固定编码器身份；旧任务或非语义任务为空。
-     */
-    encoder?: {
+    encoder: {
         [key: string]: unknown;
     } | null;
+    classPolicy: ClassPolicy | null;
+    classPolicySummary: ClassPolicySummary | null;
     createdAt: string;
     updatedAt: string;
     startedAt: string | null;
@@ -4532,6 +4551,885 @@ export type DatasetSzzGap = {
     label: string;
     count?: number | null;
     message: string;
+};
+
+/**
+ * 服务进程健康状态。
+ */
+export type HealthResponse = {
+    status: 'ok';
+};
+
+export type UserSessionState = {
+    authenticated: boolean;
+    username: string | null;
+};
+
+export type UserRegisterInput = {
+    username: string;
+    password: string;
+};
+
+export type UserLoginInput = {
+    username: string;
+    password: string;
+};
+
+export type UserPasswordChangeInput = {
+    currentPassword: string;
+    newPassword: string;
+};
+
+export type UserAuthSession = {
+    authenticated: true;
+    username: string;
+};
+
+export type UserProfile = {
+    username: string;
+    displayName: string | null;
+    /**
+     * 账户创建时间，UTC epoch 秒。
+     */
+    createdAt: number;
+    datasetCount: number;
+    modelCount: number;
+    experimentCount: number;
+    github: {
+        connected: boolean;
+        login: string | null;
+    };
+};
+
+export type UserProfileUpdate = {
+    /**
+     * 显示名称；省略或 null 时清空。
+     */
+    displayName?: string | null;
+};
+
+export type UserProfileUpdated = {
+    username: string;
+    displayName: string | null;
+};
+
+export type UserGithubLink = {
+    connected: true;
+    login: string;
+};
+
+export type CalibrationPartitionCounts = {
+    records: number;
+    positives: number;
+    negatives: number;
+};
+
+export type UserModel = {
+    modelId: Uuid;
+    name: string;
+    method: string;
+    featureSchemaVersion: string;
+    state: 'ready' | 'invalid';
+    enabled: boolean;
+    parameters: {
+        [key: string]: unknown;
+    } | null;
+    datasetVersion: string | null;
+    mine: boolean;
+    shared: boolean;
+    lifecycleState: 'trial' | 'candidate' | 'released';
+    lifecycleLabel: string;
+    research: boolean;
+    calibration: ModelCalibrationIdentity | null;
+    calibrationEligibility: CalibrationEligibility | null;
+    repositoryPredictionSupported: boolean;
+    prPredictionSupported: boolean;
+    usage: ModelUsage;
+    interface: ModelInterface;
+};
+
+export type UserModelList = {
+    models: Array<UserModel>;
+};
+
+/**
+ * 类别加权或过采样策略。
+ */
+export type ClassPolicy = {
+    kind: 'weights';
+    positiveWeight?: number;
+    negativeWeight?: number;
+} | {
+    kind: 'sample';
+    seed?: number;
+};
+
+export type ClassPolicyCounts = {
+    records: number;
+    positives: number;
+};
+
+export type ClassPolicySummary = {
+    kind: 'weights';
+    positiveWeight: number;
+    negativeWeight: number;
+    before: ClassPolicyCounts;
+    after: ClassPolicyCounts;
+} | {
+    kind: 'sample';
+    seed: number;
+    before: ClassPolicyCounts;
+    after: ClassPolicyCounts;
+};
+
+export type TrainingHistoryPoint = {
+    epoch: number;
+    trainLoss: number | null;
+    trainEvalLoss?: number | null;
+    validationLoss?: number | null;
+    seconds: number;
+};
+
+export type TrainingHistory = {
+    unit: string;
+    epochs: number;
+    complete: boolean;
+    method?: string | null;
+    entries: Array<TrainingHistoryPoint>;
+};
+
+export type DeepJitHistoryPoint = {
+    epoch: number;
+    loss: number;
+};
+
+/**
+ * 三个整数比例，合计必须为 100；与 splitPreset 只能提交其一。
+ */
+export type SplitRatios = {
+    train: number;
+    validation: number;
+    test: number;
+};
+
+export type TrainingExperimentMethod = {
+    method: 'logistic-regression-l2-v1' | 'decision-tree-v1' | 'random-forest-v1' | 'gaussian-naive-bayes-v1' | 'gradient-boosting-v1' | 'mlp-v1' | 'tabular-resnet-v1' | 'ft-transformer-v1' | 'wide-deep-v1' | 'jitline-user-train-v1' | 'deepjit-message-user-train-v1' | 'codebert-semantic-lr-user-train-v1' | 'codebert-semantic-mlp-user-train-v1';
+    /**
+     * 方法参数覆盖；研究方法当前不接受覆盖。
+     */
+    params?: {
+        [key: string]: number | string | boolean | null;
+    } | null;
+};
+
+/**
+ * 普通用户一次最多 4 个方法、同时最多 1 个活动实验。
+ */
+export type TrainingExperimentCreate = {
+    datasetVersion: string;
+    metricSet?: 'metric-set-v1' | 'metric-set-v2';
+    classPolicy?: ClassPolicy | null;
+    splitPreset?: SplitPreset;
+    splitRatios?: SplitRatios;
+    maturityPolicy?: 'mature-only' | 'include-immature';
+    methods: Array<TrainingExperimentMethod>;
+};
+
+export type TrainingExperiment = {
+    experimentId: string;
+    datasetVersion: string;
+    datasetManifest: string;
+    manifestSha256: string;
+    metricSet: string;
+    splitPreset: string;
+    maturityPolicy: 'mature-only' | 'include-immature' | 'legacy-unrecorded';
+    classPolicy: ClassPolicy | null;
+    seed: number;
+    requestId: string | null;
+    createdBy: string;
+    ownerUserId: string | null;
+    createdAt: string;
+    status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted' | 'partial' | 'empty';
+    statusCounts: {
+        queued: number;
+        running: number;
+        succeeded: number;
+        failed: number;
+        cancelled: number;
+        interrupted: number;
+    };
+    tasks: Array<TrainingTaskView>;
+};
+
+export type TrainingExperimentList = {
+    experiments: Array<TrainingExperiment>;
+    total: number;
+    limit: number;
+    offset: number;
+};
+
+export type TrainingExperimentMethodResult = {
+    taskId: string;
+    method: string;
+    methodName: string;
+    category: string;
+    parameters: {
+        [key: string]: unknown;
+    } | null;
+    status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted';
+    stage: string;
+    error: ServiceErrorInfo | null;
+    metrics: {
+        [key: string]: unknown;
+    } | null;
+    metricsByPartition: {
+        [key: string]: unknown;
+    } | null;
+    trainingSeconds: number | null;
+    runId: string | null;
+    artifactRunId: string | null;
+    modelId: string | null;
+    manifestSha256: string;
+    splitMemberSha256: string | null;
+    splitPreset: string;
+    maturityPolicy: 'mature-only' | 'include-immature' | 'legacy-unrecorded';
+    classPolicy: ClassPolicy | null;
+    metricSet: string;
+};
+
+export type TrainingExperimentComparison = {
+    format: 'training-experiment-comparison-v1';
+    experimentId: string;
+    datasetVersion: string;
+    manifestSha256: string;
+    metricSet: string;
+    splitPreset: string;
+    maturityPolicy: 'mature-only' | 'include-immature' | 'legacy-unrecorded';
+    classPolicy: ClassPolicy | null;
+    seed: number;
+    status: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled' | 'interrupted' | 'partial' | 'empty';
+    comparable: boolean;
+    notes: Array<string>;
+    methods: Array<TrainingExperimentMethodResult>;
+};
+
+export type ExperimentRegisterResearchItem = {
+    taskId: string;
+    status: 'registered' | 'reused';
+    modelId: Uuid;
+    runId: string | null;
+    artifactRunId: string | null;
+};
+
+export type ExperimentRegisterResearchFailure = {
+    taskId: string;
+    status: 'failed';
+    code: string;
+    message: string;
+};
+
+export type TrainingExperimentRegisterResult = {
+    items: Array<ExperimentPromotionItem | ExperimentRegisterResearchItem | ExperimentRegisterResearchFailure>;
+    registered: number;
+    failed: number;
+};
+
+export type ServiceErrorInfo = {
+    code: string;
+    message: string;
+};
+
+export type DatasetTimeRange = {
+    start: string;
+    end: string;
+    startEpoch: number;
+    endEpoch: number;
+};
+
+export type DatasetAdmission = {
+    protocol: string | null;
+    policy: string | null;
+    available: boolean | null;
+    restricted: boolean | null;
+    reason: {
+        code: string;
+        message: string;
+    } | null;
+    observedThrough: number | null;
+    observedThroughIso: string | null;
+    maturityDays: number | null;
+    sampleWindow: {
+        [key: string]: unknown;
+    } | null;
+    observationWindow: {
+        [key: string]: unknown;
+    } | null;
+    revision: string | null;
+    revisionEpoch: number | null;
+    historyStatus: string | null;
+    coverage: {
+        [key: string]: unknown;
+    } | null;
+    counts: {
+        originalRecords: number;
+        eligibleRecords: number;
+        excludedImmature: number;
+        excludedUnknown: number;
+        positivesOriginal: number;
+        positivesEligible: number;
+    };
+    identity: string | null;
+    statusRule: string;
+};
+
+export type DatasetImportVersion = {
+    version: string;
+    project: string | null;
+    dataset: string;
+    records: number;
+};
+
+export type DatasetImportTask = {
+    taskId: string;
+    filename: string;
+    format?: 'csv' | 'zip';
+    schema?: string | null;
+    status: 'queued' | 'running' | 'completed' | 'failed' | 'interrupted';
+    stage: 'queued' | 'validating' | 'importing' | 'registering' | 'completed';
+    processed: number;
+    total: number | null;
+    currentFile: string | null;
+    rowsTotal: number | null;
+    rowsWritten: number;
+    versions: Array<DatasetImportVersion>;
+    preferredVersion: string | null;
+    createdCount: number;
+    error: ServiceErrorInfo | null;
+    createdAt: string;
+    updatedAt: string;
+    legacy: boolean;
+};
+
+export type DatasetImportTaskList = {
+    tasks: Array<DatasetImportTask>;
+};
+
+export type DatasetZipImportResult = {
+    datasets: Array<UserDataset>;
+    createdCount: number;
+};
+
+export type UserDatasetDeleted = {
+    deleted: string;
+};
+
+export type UserDatasetBuildTaskCreate = {
+    /**
+     * 公开 HTTP(S) 仓库地址。
+     */
+    repositoryUrl: string;
+    branch?: string | null;
+    since?: string | null;
+    until?: string | null;
+    commitLimit?: number;
+    withText?: boolean;
+};
+
+export type DatasetCollection = {
+    kind?: string;
+    gitVersion?: string | null;
+    repository?: {
+        path?: string;
+        head: string;
+        branch: string;
+        resolvedBranch?: string | null;
+        revision?: string;
+        revisionEpoch?: number;
+        [key: string]: unknown;
+    };
+    window?: {
+        since: string | null;
+        until: string | null;
+        startEpoch?: number;
+        endEpoch?: number;
+        [key: string]: unknown;
+    };
+    observation?: {
+        [key: string]: unknown;
+    } | null;
+    label?: {
+        [key: string]: unknown;
+    } | null;
+    szz?: {
+        [key: string]: unknown;
+    } | null;
+    defectTypes?: {
+        [key: string]: unknown;
+    } | null;
+    featureSchema?: {
+        [key: string]: unknown;
+    } | null;
+    languages?: {
+        [key: string]: unknown;
+    } | null;
+    counts?: {
+        [key: string]: unknown;
+    } | null;
+    limitations?: Array<string>;
+    [key: string]: unknown;
+};
+
+export type UserDatasetBuildTaskView = {
+    taskId: Uuid;
+    repositoryId: Uuid | null;
+    repositoryUrl: string;
+    branch: string;
+    since: string | null;
+    until: string | null;
+    commitLimit: number;
+    withText: boolean;
+    status: 'queued' | 'running' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
+    stage: 'queued' | 'collecting' | 'registering' | 'completed' | 'failed' | 'cancelled' | 'interrupted';
+    error: ServiceErrorInfo | null;
+    parentTaskId: Uuid | null;
+    createdBy: string;
+    requestId: string | null;
+    datasetName: string | null;
+    datasetVersion: string | null;
+    datasetManifest: string | null;
+    manifestSha256: string | null;
+    quality: DatasetQuality | null;
+    collection: DatasetCollection | null;
+    reused: boolean;
+    headCommit: string | null;
+    createdAt: string;
+    updatedAt: string;
+    startedAt: string | null;
+    deadlineAt: string | null;
+    cancelRequestedAt: string | null;
+    completedAt: string | null;
+    queuePosition: number | null;
+};
+
+export type UserDatasetBuildTaskPage = {
+    tasks: Array<UserDatasetBuildTaskView>;
+    total: number;
+    limit: number;
+    offset: number;
+};
+
+export type CurationRule = {
+    id: 'drop-duplicates';
+} | {
+    id: 'drop-missing';
+    fields: Array<string>;
+} | {
+    id: 'max-value';
+    field: string;
+    value: number;
+} | {
+    id: 'min-value';
+    field: string;
+    value: number;
+} | (unknown & {
+    id: 'keep-range';
+    field: string;
+    min?: number;
+    max?: number;
+}) | {
+    id: 'quantile-range';
+    field: string;
+    lower: number;
+    upper: number;
+} | (unknown & {
+    id: 'keep-date';
+    start?: string;
+    end?: string;
+});
+
+export type CurationRecipe = {
+    version?: 1 | 2;
+    rules: Array<CurationRule>;
+};
+
+export type CurationExcludedItem = {
+    id: string;
+    reason: string;
+    time: string | null;
+    label: 0 | 1 | null;
+};
+
+export type CurationTimeRange = {
+    start: string;
+    end: string;
+};
+
+export type CurationStats = {
+    rawRows: number;
+    includedRows: number;
+    excludedRows: number;
+    positiveLabels: number;
+    timeRange: CurationTimeRange | null;
+    excluded: {
+        [key: string]: number;
+    };
+    sampleExcluded: Array<CurationExcludedItem>;
+};
+
+export type CurationFeatureStats = {
+    records: number;
+    present: number;
+    missing: number;
+    mean: number | null;
+    median: number | null;
+    min: number | null;
+    max: number | null;
+    bucketCounts: Array<number>;
+};
+
+export type CurationFeatureComparison = {
+    field: string;
+    bins: Array<{
+        start: number;
+        end: number;
+    }>;
+    before: CurationFeatureStats;
+    after: CurationFeatureStats;
+};
+
+export type CurationQuantileBounds = {
+    min: number;
+    max: number;
+    lower: number;
+    upper: number;
+};
+
+export type CurationStep = {
+    index: number;
+    rule: CurationRule;
+    details: {
+        [key: string]: CurationQuantileBounds;
+    };
+    beforeStats: CurationStats;
+    afterStats: CurationStats;
+    featureComparison: Array<CurationFeatureComparison>;
+};
+
+export type CurationPreview = {
+    sourceVersion: string;
+    recipe: CurationRecipe;
+    recipeSha256: Hash;
+    stats: CurationStats;
+    beforeStats: CurationStats;
+    featureComparison: Array<CurationFeatureComparison>;
+    steps: Array<CurationStep>;
+};
+
+export type DatasetRegistration = {
+    dataset: string;
+    version: string;
+    path: string;
+    sha256: Hash;
+    created: boolean;
+};
+
+export type CurationDerived = {
+    dataset: DatasetRegistration;
+    preview: CurationPreview;
+};
+
+export type CurationDecisions = {
+    rawRows: number;
+    includedRows: number;
+    excludedRows: number;
+    positiveLabels: number;
+    timeRange: CurationTimeRange | null;
+    excluded: {
+        [key: string]: number;
+    };
+    sampleExcluded: Array<CurationExcludedItem>;
+    beforeStats: CurationStats;
+    featureComparison: Array<CurationFeatureComparison>;
+    steps: Array<CurationStep>;
+};
+
+export type CurationCompareSide = {
+    version: string;
+    quality: DatasetQuality;
+    timeRange: DatasetTimeRange;
+};
+
+export type CurationCompare = {
+    source: CurationCompareSide;
+    derived: CurationCompareSide;
+    recipe: CurationRecipe | null;
+    recipeSha256: string | null;
+    decisions: CurationDecisions | null;
+};
+
+export type AdminCurationRequest = {
+    datasetVersion: string;
+    recipe: CurationRecipe;
+};
+
+export type UserCurationRequest = {
+    recipe: CurationRecipe;
+};
+
+export type LineModelAttribution = {
+    kind: 'log-odds';
+    label: string;
+    unit: 'logit';
+    available: boolean;
+};
+
+export type LineModelTrainingSummary = {
+    repos: Array<string>;
+    commits: number | null;
+    samples: number | null;
+    positives: number | null;
+};
+
+export type LineModelHoldoutSummary = {
+    repo: string | null;
+    commits: number | null;
+    samples: number | null;
+    positives: number | null;
+};
+
+export type LineModelHoldoutIdentity = {
+    repo: string | null;
+    repos: Array<string>;
+    commits: number | null;
+    samples: number | null;
+    positives: number | null;
+    kind: string | null;
+};
+
+export type LineModelMetrics = {
+    rocAuc: number | null;
+    prAuc: number | null;
+    brier: number | null;
+    randomPrAuc: number | null;
+};
+
+export type LineModelLocalization = {
+    proxy: boolean;
+    top5: number | null;
+    recallAt20PercentLines: number | null;
+};
+
+export type LineModelIdentity = {
+    id: string;
+    name: string;
+    shortName: string;
+    method: string;
+    version: string;
+    languages: Array<string>;
+    status: string;
+    evidence: string | null;
+    artifactSha256: Hash;
+    generatedAt: string | null;
+    training: LineModelTrainingSummary;
+    holdout: LineModelHoldoutIdentity;
+    metrics: LineModelMetrics;
+    localization: LineModelLocalization;
+    limitations: Array<string>;
+};
+
+export type LineModelConfig = {
+    type: string;
+    classWeight?: string | null;
+    threshold?: number | null;
+    repoBalance?: boolean;
+    positionFeatures?: boolean;
+    textFeatures?: boolean;
+    includeCommitFeatures?: boolean;
+};
+
+export type LineModelFeatures = {
+    language: Array<string> | null;
+    numeric: Array<string>;
+};
+
+export type LineModelLimits = {
+    maxLines: number;
+    maxCharacters: number;
+};
+
+export type ResearchLineModelMetadata = {
+    schema: 'line-preview-metadata-v1';
+    available: true;
+    languages: Array<string>;
+    identity: LineModelIdentity;
+    attribution: LineModelAttribution;
+    training: LineModelTrainingSummary;
+    holdout: LineModelHoldoutSummary;
+    metrics: LineModelMetrics;
+    localization: LineModelLocalization;
+    model: LineModelConfig;
+    features: LineModelFeatures;
+    coefficientCount: number;
+    artifactSha256: Hash;
+    generatedAt: string | null;
+    limitations: Array<string>;
+    caveats: Array<string>;
+    limits: LineModelLimits;
+};
+
+export type ResearchLineScoreRequest = {
+    code: string;
+    language: string;
+};
+
+export type LineScoreContribution = {
+    feature: string;
+    label: string;
+    value: number;
+    weight: number;
+    contribution: number;
+    direction: 'increases' | 'decreases';
+};
+
+export type LineScoreLine = {
+    line: number;
+    text: string;
+    score: number;
+    logit: number;
+    languageContribution: number;
+    contributions: Array<LineScoreContribution>;
+    contributionTotal: number;
+    otherContribution: number;
+    rank: number;
+};
+
+export type ResearchLineModelScore = {
+    schema: 'line-preview-score-v1';
+    language: 'javascript' | 'typescript' | 'java';
+    model: LineModelIdentity;
+    attribution: LineModelAttribution;
+    lines: Array<LineScoreLine>;
+    count: number;
+    skippedBlank: number;
+    intercept: number;
+    contributionUnit: 'logit';
+    contributionCaveat: string;
+    artifactSha256: Hash;
+    caveats: Array<string>;
+};
+
+export type PrCandidateAnalyzeRequest = {
+    /**
+     * 只分析指定文件；省略时分析当前快照前 20 个文件。
+     */
+    paths?: Array<string> | null;
+    side?: 'base' | 'head';
+};
+
+export type PrRuleSuggestionLocation = {
+    path: string;
+    line: number;
+    side: 'base' | 'head';
+};
+
+export type PrRuleSuggestionExample = {
+    before: string;
+    after: string;
+};
+
+export type PrRuleSuggestion = {
+    source: 'rule';
+    ruleId: string;
+    ruleVersion: string | null;
+    title: string;
+    rationale: string;
+    location: PrRuleSuggestionLocation;
+    manualChecks: Array<string>;
+    example: PrRuleSuggestionExample | null;
+};
+
+export type PrCandidate = {
+    side: 'base' | 'head';
+    path: string;
+    line: number;
+    ruleId: string;
+    ruleVersion: string;
+    message: string;
+    evidence: string;
+    suggestion: PrRuleSuggestion | null;
+};
+
+export type PrCandidateFileCoverage = {
+    path: string;
+    side: 'base' | 'head';
+    reason: string | null;
+    analyzerVersion: string;
+    ruleVersion: string | null;
+    status: 'current' | 'legacy';
+    language: 'python' | 'java' | null;
+};
+
+export type PrCandidateCoverage = {
+    files: Array<PrCandidateFileCoverage>;
+    side?: 'base' | 'head';
+};
+
+export type PrRuleSet = {
+    analyzerVersion: string;
+    ruleVersion: string | null;
+    status: 'current' | 'legacy';
+    language: 'python' | 'java' | null;
+};
+
+export type PrCandidates = {
+    snapshotId: Uuid;
+    coverage: PrCandidateCoverage | null;
+    candidates: Array<PrCandidate>;
+    ruleSets: Array<PrRuleSet>;
+};
+
+export type RepositoryProjectView = {
+    repositoryId: Uuid;
+    url: string;
+    displayName: string;
+    defaultBranch: string | null;
+    latestSyncId: string | null;
+    latestSyncAt: string | null;
+    viewSyncId: string | null;
+    headCommit: string | null;
+    commitCount: number;
+    distribution: RepositoryDistribution;
+    distributionRule: string | null;
+    ownerUserId: string | null;
+    publishCheck: boolean;
+    createdAt: string;
+    updatedAt: string;
+    latestSync: RepositorySyncView | null;
+};
+
+export type RepositoryRenameRequest = {
+    displayName: string;
+};
+
+export type RepositoryViewSelectRequest = {
+    viewSyncId: string;
+};
+
+export type RepositorySyncHistory = {
+    repositoryId: Uuid;
+    syncs: Array<RepositorySyncView>;
+    total: number;
+    limit: number;
+    offset: number;
+};
+
+export type DatasetSharingUpdate = {
+    shared: boolean;
+};
+
+export type DatasetSharingResponse = {
+    version: string;
+    shared: boolean;
 };
 
 export type ProjectRepositoryId = Uuid;
@@ -7641,6 +8539,45 @@ export type CreateRepositorySyncResponses = {
 
 export type CreateRepositorySyncResponse = CreateRepositorySyncResponses[keyof CreateRepositorySyncResponses];
 
+export type DeleteRepositorySyncData = {
+    body?: never;
+    path: {
+        syncId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/repository-syncs/{syncId}';
+};
+
+export type DeleteRepositorySyncErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * CONFLICT_ACTIVE_SYNC，分析仍在进行中。
+     */
+    409: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type DeleteRepositorySyncError = DeleteRepositorySyncErrors[keyof DeleteRepositorySyncErrors];
+
+export type DeleteRepositorySyncResponses = {
+    /**
+     * 分析记录已删除。
+     */
+    204: void;
+};
+
+export type DeleteRepositorySyncResponse = DeleteRepositorySyncResponses[keyof DeleteRepositorySyncResponses];
+
 export type GetRepositorySyncData = {
     body?: never;
     path: {
@@ -7856,11 +8793,11 @@ export type CreateRepositoryResponses = {
     /**
      * 同址项目已存在
      */
-    200: unknown;
+    200: RepositoryProjectView;
     /**
      * 已建立项目；异步更新状态由 updates 读取
      */
-    201: Repository;
+    201: RepositoryProjectView;
 };
 
 export type CreateRepositoryResponse = CreateRepositoryResponses[keyof CreateRepositoryResponses];
@@ -8243,6 +9180,45 @@ export type ExportProjectAnalysisDatasetResponses = {
 
 export type ExportProjectAnalysisDatasetResponse = ExportProjectAnalysisDatasetResponses[keyof ExportProjectAnalysisDatasetResponses];
 
+export type DeleteRepositoryData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/repositories/{repositoryId}';
+};
+
+export type DeleteRepositoryErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * CONFLICT_ACTIVE_SYNC，项目仍有进行中的任务。
+     */
+    409: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type DeleteRepositoryError = DeleteRepositoryErrors[keyof DeleteRepositoryErrors];
+
+export type DeleteRepositoryResponses = {
+    /**
+     * 项目及子记录已删除。
+     */
+    204: void;
+};
+
+export type DeleteRepositoryResponse = DeleteRepositoryResponses[keyof DeleteRepositoryResponses];
+
 export type GetRepositoryData = {
     body?: never;
     path: {
@@ -8286,6 +9262,49 @@ export type GetRepositoryResponses = {
 };
 
 export type GetRepositoryResponse = GetRepositoryResponses[keyof GetRepositoryResponses];
+
+export type UpdateRepositoryData = {
+    body: RepositoryRenameRequest | RepositoryViewSelectRequest;
+    path: {
+        repositoryId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/repositories/{repositoryId}';
+};
+
+export type UpdateRepositoryErrors = {
+    /**
+     * MODEL_FORBIDDEN，当前账户无权访问所请求或解析出的模型。
+     */
+    403: SharedError;
+    /**
+     * REPOSITORY_UNKNOWN 或 NOT_FOUND（所选分析不存在或不属于当前项目）。
+     */
+    404: SharedError;
+    /**
+     * CONFLICT_ACTIVE_SYNC（分析未完成）或 CONTEXT_MISMATCH（PR 分析不能设为项目当前结果）。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UpdateRepositoryError = UpdateRepositoryErrors[keyof UpdateRepositoryErrors];
+
+export type UpdateRepositoryResponses = {
+    /**
+     * 更新后的项目视图。
+     */
+    200: RepositoryProjectView;
+};
+
+export type UpdateRepositoryResponse = UpdateRepositoryResponses[keyof UpdateRepositoryResponses];
 
 export type ListRepositoryCommitsData = {
     body?: never;
@@ -9697,6 +10716,49 @@ export type ListUserDatasetsResponses = {
 
 export type ListUserDatasetsResponse = ListUserDatasetsResponses[keyof ListUserDatasetsResponses];
 
+export type DeleteUserDatasetData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: never;
+    url: '/api/v1/user/datasets/{version}';
+};
+
+export type DeleteUserDatasetErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN（共享或他人版本）或 ACCESS_DENIED。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * DATASET_IN_USE，版本仍被模型、分析或构建记录引用。
+     */
+    409: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type DeleteUserDatasetError = DeleteUserDatasetErrors[keyof DeleteUserDatasetErrors];
+
+export type DeleteUserDatasetResponses = {
+    /**
+     * 已删除的数据版本标识。
+     */
+    200: UserDatasetDeleted;
+};
+
+export type DeleteUserDatasetResponse = DeleteUserDatasetResponses[keyof DeleteUserDatasetResponses];
+
 export type GetUserDatasetData = {
     body?: never;
     path: {
@@ -10476,3 +11538,1761 @@ export type CreateUserAiReviewRequestResponses = {
 };
 
 export type CreateUserAiReviewRequestResponse = CreateUserAiReviewRequestResponses[keyof CreateUserAiReviewRequestResponses];
+
+export type GetHealthData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/health';
+};
+
+export type GetHealthResponses = {
+    /**
+     * 服务进程已就绪。
+     */
+    200: HealthResponse;
+};
+
+export type GetHealthResponse = GetHealthResponses[keyof GetHealthResponses];
+
+export type GetUserSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/user/session';
+};
+
+export type GetUserSessionResponses = {
+    /**
+     * 当前会话状态；匿名时为 authenticated=false、username=null。
+     */
+    200: UserSessionState;
+};
+
+export type GetUserSessionResponse = GetUserSessionResponses[keyof GetUserSessionResponses];
+
+export type RegisterUserData = {
+    body: UserRegisterInput;
+    path?: never;
+    query?: never;
+    url: '/api/user/register';
+};
+
+export type RegisterUserErrors = {
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * USERNAME_TAKEN，账户名已被使用。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type RegisterUserError = RegisterUserErrors[keyof RegisterUserErrors];
+
+export type RegisterUserResponses = {
+    /**
+     * 账户已创建并建立会话。
+     */
+    201: UserAuthSession;
+};
+
+export type RegisterUserResponse = RegisterUserResponses[keyof RegisterUserResponses];
+
+export type UserLoginData = {
+    body: UserLoginInput;
+    path?: never;
+    query?: never;
+    url: '/api/user/login';
+};
+
+export type UserLoginErrors = {
+    /**
+     * AUTH_INVALID，账户名或密码不正确。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * RATE_LIMITED，尝试过于频繁，请一分钟后重试。
+     */
+    429: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UserLoginError = UserLoginErrors[keyof UserLoginErrors];
+
+export type UserLoginResponses = {
+    /**
+     * 登录成功并建立会话。
+     */
+    200: UserAuthSession;
+};
+
+export type UserLoginResponse = UserLoginResponses[keyof UserLoginResponses];
+
+export type ChangeUserPasswordData = {
+    body: UserPasswordChangeInput;
+    path?: never;
+    query?: never;
+    url: '/api/user/password';
+};
+
+export type ChangeUserPasswordErrors = {
+    /**
+     * AUTH_REQUIRED 会话缺失，或 AUTH_INVALID 当前密码不正确。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ChangeUserPasswordError = ChangeUserPasswordErrors[keyof ChangeUserPasswordErrors];
+
+export type ChangeUserPasswordResponses = {
+    /**
+     * 密码已修改并签发新会话。
+     */
+    200: UserAuthSession;
+};
+
+export type ChangeUserPasswordResponse = ChangeUserPasswordResponses[keyof ChangeUserPasswordResponses];
+
+export type UserLogoutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/user/logout';
+};
+
+export type UserLogoutErrors = {
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UserLogoutError = UserLogoutErrors[keyof UserLogoutErrors];
+
+export type UserLogoutResponses = {
+    /**
+     * 会话已撤销并清除 cookie。
+     */
+    204: void;
+};
+
+export type UserLogoutResponse = UserLogoutResponses[keyof UserLogoutResponses];
+
+export type GetUserProfileData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/profile';
+};
+
+export type GetUserProfileErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserProfileError = GetUserProfileErrors[keyof GetUserProfileErrors];
+
+export type GetUserProfileResponses = {
+    /**
+     * 账户身份、创建时间、数据/模型/实验计数与 GitHub 关联状态。
+     */
+    200: UserProfile;
+};
+
+export type GetUserProfileResponse = GetUserProfileResponses[keyof GetUserProfileResponses];
+
+export type UpdateUserProfileData = {
+    body: UserProfileUpdate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/profile';
+};
+
+export type UpdateUserProfileErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UpdateUserProfileError = UpdateUserProfileErrors[keyof UpdateUserProfileErrors];
+
+export type UpdateUserProfileResponses = {
+    /**
+     * 已生效的用户名与显示名称。
+     */
+    200: UserProfileUpdated;
+};
+
+export type UpdateUserProfileResponse = UpdateUserProfileResponses[keyof UpdateUserProfileResponses];
+
+export type LinkUserGithubData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/github/link';
+};
+
+export type LinkUserGithubErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * GITHUB_CONNECTION_REQUIRED，未检测到服务端 GitHub 授权。
+     */
+    409: SharedError;
+    /**
+     * PR_SOURCE_TOO_LARGE，远端响应超过读取上限。
+     */
+    413: SharedError;
+    /**
+     * PR_RATE_LIMITED，GitHub 请求受限。
+     */
+    429: SharedError;
+    /**
+     * PR_SOURCE_UNAVAILABLE，无法读取 GitHub 账户。
+     */
+    502: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type LinkUserGithubError = LinkUserGithubErrors[keyof LinkUserGithubErrors];
+
+export type LinkUserGithubResponses = {
+    /**
+     * 已关联的 GitHub 登录名。
+     */
+    200: UserGithubLink;
+};
+
+export type LinkUserGithubResponse = LinkUserGithubResponses[keyof LinkUserGithubResponses];
+
+export type ListUserModelsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/models';
+};
+
+export type ListUserModelsErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ListUserModelsError = ListUserModelsErrors[keyof ListUserModelsErrors];
+
+export type ListUserModelsResponses = {
+    /**
+     * 当前账户可用模型及用途、兼容性与校准信息。
+     */
+    200: UserModelList;
+};
+
+export type ListUserModelsResponse = ListUserModelsResponses[keyof ListUserModelsResponses];
+
+export type ExportUserDatasetData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: never;
+    url: '/api/v1/user/datasets/{version}/export';
+};
+
+export type ExportUserDatasetErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN，数据版本属于其他用户。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * DATASET_EXPORT_LIMIT_EXCEEDED，数据集导出总大小超过 64 MiB 上限。
+     */
+    413: SharedError;
+    /**
+     * StorageUnavailable、DATASET_UNAVAILABLE 或 DATASET_INTEGRITY_ERROR。
+     */
+    503: SharedError;
+};
+
+export type ExportUserDatasetError = ExportUserDatasetErrors[keyof ExportUserDatasetErrors];
+
+export type ExportUserDatasetResponses = {
+    /**
+     * ZIP 下载包，文件名 <version>.zip。
+     */
+    200: Blob | File;
+};
+
+export type ExportUserDatasetResponse = ExportUserDatasetResponses[keyof ExportUserDatasetResponses];
+
+export type PreviewUserDatasetSplitData = {
+    body?: never;
+    path: {
+        version: string;
+    };
+    query?: {
+        /**
+         * 注册预设或 temporal-custom-<train>-<validation>-<test> 自定义比例标识。
+         */
+        preset?: SplitPreset;
+        /**
+         * 自定义训练比例；与 validation、test 同时提交。
+         */
+        train?: number;
+        /**
+         * 自定义验证比例；与 train、test 同时提交。
+         */
+        validation?: number;
+        /**
+         * 自定义测试比例；与 train、validation 同时提交。
+         */
+        test?: number;
+    };
+    url: '/api/v1/user/datasets/{version}/split-preview';
+};
+
+export type PreviewUserDatasetSplitErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN，数据版本属于其他用户。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type PreviewUserDatasetSplitError = PreviewUserDatasetSplitErrors[keyof PreviewUserDatasetSplitErrors];
+
+export type PreviewUserDatasetSplitResponses = {
+    /**
+     * 切分预览、准入事实、策略与分区或不可用原因。
+     */
+    200: SplitPreview;
+};
+
+export type PreviewUserDatasetSplitResponse = PreviewUserDatasetSplitResponses[keyof PreviewUserDatasetSplitResponses];
+
+export type PreviewUserDatasetCurationData = {
+    body: UserCurationRequest;
+    path: {
+        version: string;
+    };
+    query?: never;
+    url: '/api/v1/user/datasets/{version}/curation/preview';
+};
+
+export type PreviewUserDatasetCurationErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN 或 ACCESS_DENIED。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type PreviewUserDatasetCurationError = PreviewUserDatasetCurationErrors[keyof PreviewUserDatasetCurationErrors];
+
+export type PreviewUserDatasetCurationResponses = {
+    /**
+     * 清洗配方、统计、步骤与特征对比。
+     */
+    200: CurationPreview;
+};
+
+export type PreviewUserDatasetCurationResponse = PreviewUserDatasetCurationResponses[keyof PreviewUserDatasetCurationResponses];
+
+export type DeriveUserDatasetCurationData = {
+    body: UserCurationRequest;
+    path: {
+        version: string;
+    };
+    query?: never;
+    url: '/api/v1/user/datasets/{version}/curation/derive';
+};
+
+export type DeriveUserDatasetCurationErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN 或 ACCESS_DENIED。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * DATASET_EXISTS，派生版本或决策文件已存在且内容不同。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * QUOTA_EXCEEDED，个人数据版本名额已满。
+     */
+    429: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type DeriveUserDatasetCurationError = DeriveUserDatasetCurationErrors[keyof DeriveUserDatasetCurationErrors];
+
+export type DeriveUserDatasetCurationResponses = {
+    /**
+     * 派生版本登记摘要与清洗预览。
+     */
+    200: CurationDerived;
+};
+
+export type DeriveUserDatasetCurationResponse = DeriveUserDatasetCurationResponses[keyof DeriveUserDatasetCurationResponses];
+
+export type ImportUserDatasetCsvData = {
+    /**
+     * 原始 CSV 字节；上限 64 MiB。
+     */
+    body: Blob | File;
+    path?: never;
+    query?: {
+        /**
+         * 目标特征 schema 名称。
+         */
+        schema?: string;
+        /**
+         * 上传文件名，影响默认数据集名与版本命名。
+         */
+        filename?: string;
+        /**
+         * 显式数据集名；省略时按文件名或账户派生。
+         */
+        dataset?: string;
+    };
+    url: '/api/v1/user/datasets/import';
+};
+
+export type ImportUserDatasetCsvErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN 或 ACCESS_DENIED。
+     */
+    403: SharedError;
+    /**
+     * NOT_FOUND，未注册的特征 schema（SCHEMA_UNKNOWN 映射）。
+     */
+    404: SharedError;
+    /**
+     * DATASET_EXISTS，同内容版本已登记为共享版本或同名冲突。
+     */
+    409: SharedError;
+    /**
+     * DATASET_IMPORT_TOO_LARGE，上传文件超过 64 MiB 上限。
+     */
+    413: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * QUOTA_EXCEEDED，个人数据版本名额已满。
+     */
+    429: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ImportUserDatasetCsvError = ImportUserDatasetCsvErrors[keyof ImportUserDatasetCsvErrors];
+
+export type ImportUserDatasetCsvResponses = {
+    /**
+     * kamei14-2013-v1 同内容重复导入，复用既有版本。
+     */
+    200: UserDataset;
+    /**
+     * 新数据版本已登记并归属当前用户。
+     */
+    201: UserDataset;
+};
+
+export type ImportUserDatasetCsvResponse = ImportUserDatasetCsvResponses[keyof ImportUserDatasetCsvResponses];
+
+export type ImportUserDatasetZipData = {
+    /**
+     * ZIP 字节；上限 64 MiB。
+     */
+    body: Blob | File;
+    path?: never;
+    query?: {
+        /**
+         * 上传 ZIP 文件名。
+         */
+        filename?: string;
+    };
+    url: '/api/v1/user/datasets/import-zip';
+};
+
+export type ImportUserDatasetZipErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN 或 ACCESS_DENIED。
+     */
+    403: SharedError;
+    /**
+     * DATASET_EXISTS，同名版本内容冲突。
+     */
+    409: SharedError;
+    /**
+     * DATASET_IMPORT_TOO_LARGE，ZIP 项目数、解压量或行数超限。
+     */
+    413: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * QUOTA_EXCEEDED，个人数据版本名额已满。
+     */
+    429: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ImportUserDatasetZipError = ImportUserDatasetZipErrors[keyof ImportUserDatasetZipErrors];
+
+export type ImportUserDatasetZipResponses = {
+    /**
+     * 相同内容重复导入且未新增归属，复用既有版本。
+     */
+    200: DatasetZipImportResult;
+    /**
+     * 导入的 Kamei 2013 项目数据版本。
+     */
+    201: DatasetZipImportResult;
+};
+
+export type ImportUserDatasetZipResponse = ImportUserDatasetZipResponses[keyof ImportUserDatasetZipResponses];
+
+export type ListUserDatasetImportsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * 只返回 queued 或 running 任务。
+         */
+        activeOnly?: boolean;
+    };
+    url: '/api/v1/user/dataset-imports';
+};
+
+export type ListUserDatasetImportsErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ListUserDatasetImportsError = ListUserDatasetImportsErrors[keyof ListUserDatasetImportsErrors];
+
+export type ListUserDatasetImportsResponses = {
+    /**
+     * 按创建时间倒序的导入任务。
+     */
+    200: DatasetImportTaskList;
+};
+
+export type ListUserDatasetImportsResponse = ListUserDatasetImportsResponses[keyof ListUserDatasetImportsResponses];
+
+export type StartUserDatasetImportData = {
+    /**
+     * 上传文件字节；上限 64 MiB，Content-Type 必须与 format 匹配。
+     */
+    body: Blob | File;
+    path?: never;
+    query: {
+        format: 'csv' | 'zip';
+        filename?: string;
+        /**
+         * CSV 导入的目标 schema；ZIP 忽略。
+         */
+        schema?: string;
+        /**
+         * CSV 导入的显式数据集名；ZIP 忽略。
+         */
+        dataset?: string;
+    };
+    url: '/api/v1/user/dataset-imports';
+};
+
+export type StartUserDatasetImportErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * NOT_FOUND，未注册的特征 schema（SCHEMA_UNKNOWN 映射）。
+     */
+    404: SharedError;
+    /**
+     * DATASET_IMPORT_TOO_LARGE，上传文件超过 64 MiB 上限。
+     */
+    413: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * QUOTA_EXCEEDED，当前账户已有不同文件的导入任务或全局队列已满。
+     */
+    429: SharedError;
+    /**
+     * StorageUnavailable、TASK_SERVICE_STOPPING 或 DATASET_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type StartUserDatasetImportError = StartUserDatasetImportErrors[keyof StartUserDatasetImportErrors];
+
+export type StartUserDatasetImportResponses = {
+    /**
+     * 导入任务已创建或复用。
+     */
+    202: DatasetImportTask;
+};
+
+export type StartUserDatasetImportResponse = StartUserDatasetImportResponses[keyof StartUserDatasetImportResponses];
+
+export type GetUserDatasetImportData = {
+    body?: never;
+    path: {
+        /**
+         * 32 位十六进制任务标识或 legacy- 前缀历史标识。
+         */
+        taskId: string;
+    };
+    query?: never;
+    url: '/api/v1/user/dataset-imports/{taskId}';
+};
+
+export type GetUserDatasetImportErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserDatasetImportError = GetUserDatasetImportErrors[keyof GetUserDatasetImportErrors];
+
+export type GetUserDatasetImportResponses = {
+    /**
+     * 任务状态、阶段、进度、版本列表或失败原因。
+     */
+    200: DatasetImportTask;
+};
+
+export type GetUserDatasetImportResponse = GetUserDatasetImportResponses[keyof GetUserDatasetImportResponses];
+
+export type ListUserDatasetBuildsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        offset?: number;
+    };
+    url: '/api/v1/user/dataset-builds';
+};
+
+export type ListUserDatasetBuildsErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ListUserDatasetBuildsError = ListUserDatasetBuildsErrors[keyof ListUserDatasetBuildsErrors];
+
+export type ListUserDatasetBuildsResponses = {
+    /**
+     * 按创建时间倒序的构建任务分页。
+     */
+    200: UserDatasetBuildTaskPage;
+};
+
+export type ListUserDatasetBuildsResponse = ListUserDatasetBuildsResponses[keyof ListUserDatasetBuildsResponses];
+
+export type CreateUserDatasetBuildData = {
+    body: UserDatasetBuildTaskCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/dataset-builds';
+};
+
+export type CreateUserDatasetBuildErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * QUOTA_EXCEEDED，个人数据版本名额已满。
+     */
+    429: SharedError;
+    /**
+     * 仓库不可达、分支不存在或克隆失败；当前实现返回 502 REPOSITORY_UNAVAILABLE。
+     */
+    502: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type CreateUserDatasetBuildError = CreateUserDatasetBuildErrors[keyof CreateUserDatasetBuildErrors];
+
+export type CreateUserDatasetBuildResponses = {
+    /**
+     * 相同参数已有活动任务，复用该任务。
+     */
+    200: UserDatasetBuildTaskView;
+    /**
+     * 新构建任务已排队。
+     */
+    202: UserDatasetBuildTaskView;
+};
+
+export type CreateUserDatasetBuildResponse = CreateUserDatasetBuildResponses[keyof CreateUserDatasetBuildResponses];
+
+export type GetUserDatasetBuildData = {
+    body?: never;
+    path: {
+        taskId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/dataset-builds/{taskId}';
+};
+
+export type GetUserDatasetBuildErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserDatasetBuildError = GetUserDatasetBuildErrors[keyof GetUserDatasetBuildErrors];
+
+export type GetUserDatasetBuildResponses = {
+    /**
+     * 任务状态、阶段与冻结数据集结果。
+     */
+    200: UserDatasetBuildTaskView;
+};
+
+export type GetUserDatasetBuildResponse = GetUserDatasetBuildResponses[keyof GetUserDatasetBuildResponses];
+
+export type CancelUserDatasetBuildData = {
+    body?: never;
+    path: {
+        taskId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/dataset-builds/{taskId}/cancel';
+};
+
+export type CancelUserDatasetBuildErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * TASK_NOT_ACTIVE，任务已结束，不再接受取消。
+     */
+    409: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type CancelUserDatasetBuildError = CancelUserDatasetBuildErrors[keyof CancelUserDatasetBuildErrors];
+
+export type CancelUserDatasetBuildResponses = {
+    /**
+     * 取消后的任务状态；排队任务立即取消，运行任务保存取消请求。
+     */
+    200: UserDatasetBuildTaskView;
+};
+
+export type CancelUserDatasetBuildResponse = CancelUserDatasetBuildResponses[keyof CancelUserDatasetBuildResponses];
+
+export type RetryUserDatasetBuildData = {
+    body?: never;
+    path: {
+        taskId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/user/dataset-builds/{taskId}/retry';
+};
+
+export type RetryUserDatasetBuildErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * TASK_NOT_RETRYABLE，只有失败、取消或中断的任务可重试。
+     */
+    409: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type RetryUserDatasetBuildError = RetryUserDatasetBuildErrors[keyof RetryUserDatasetBuildErrors];
+
+export type RetryUserDatasetBuildResponses = {
+    /**
+     * 相同来源任务已重试，返回既有子任务。
+     */
+    200: UserDatasetBuildTaskView;
+    /**
+     * 新排队任务已创建，引用原任务为 parentTaskId。
+     */
+    202: UserDatasetBuildTaskView;
+};
+
+export type RetryUserDatasetBuildResponse = RetryUserDatasetBuildResponses[keyof RetryUserDatasetBuildResponses];
+
+export type ListUserTrainingExperimentsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        limit?: number;
+        offset?: number;
+    };
+    url: '/api/v1/user/training-experiments';
+};
+
+export type ListUserTrainingExperimentsErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ListUserTrainingExperimentsError = ListUserTrainingExperimentsErrors[keyof ListUserTrainingExperimentsErrors];
+
+export type ListUserTrainingExperimentsResponses = {
+    /**
+     * 按创建时间倒序的本人实验分页。
+     */
+    200: TrainingExperimentList;
+};
+
+export type ListUserTrainingExperimentsResponse = ListUserTrainingExperimentsResponses[keyof ListUserTrainingExperimentsResponses];
+
+export type CreateUserTrainingExperimentData = {
+    body: TrainingExperimentCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/training-experiments';
+};
+
+export type CreateUserTrainingExperimentErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * DATASET_FORBIDDEN 或 ACCESS_DENIED。
+     */
+    403: SharedError;
+    /**
+     * ALGORITHM_UNKNOWN、METRIC_SET_UNKNOWN 或数据版本未登记。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * QUOTA_EXCEEDED，超过方法数、参数规模或活动实验数限制。
+     */
+    429: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type CreateUserTrainingExperimentError = CreateUserTrainingExperimentErrors[keyof CreateUserTrainingExperimentErrors];
+
+export type CreateUserTrainingExperimentResponses = {
+    /**
+     * 相同身份已有活动实验，返回既有实验。
+     */
+    200: TrainingExperiment;
+    /**
+     * 实验已创建并进入训练队列。
+     */
+    202: TrainingExperiment;
+};
+
+export type CreateUserTrainingExperimentResponse = CreateUserTrainingExperimentResponses[keyof CreateUserTrainingExperimentResponses];
+
+export type GetUserTrainingExperimentData = {
+    body?: never;
+    path: {
+        experimentId: string;
+    };
+    query?: never;
+    url: '/api/v1/user/training-experiments/{experimentId}';
+};
+
+export type GetUserTrainingExperimentErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserTrainingExperimentError = GetUserTrainingExperimentErrors[keyof GetUserTrainingExperimentErrors];
+
+export type GetUserTrainingExperimentResponses = {
+    /**
+     * 实验身份、状态计数与逐子任务详情。
+     */
+    200: TrainingExperiment;
+};
+
+export type GetUserTrainingExperimentResponse = GetUserTrainingExperimentResponses[keyof GetUserTrainingExperimentResponses];
+
+export type GetUserTrainingExperimentComparisonData = {
+    body?: never;
+    path: {
+        experimentId: string;
+    };
+    query?: never;
+    url: '/api/v1/user/training-experiments/{experimentId}/comparison';
+};
+
+export type GetUserTrainingExperimentComparisonErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetUserTrainingExperimentComparisonError = GetUserTrainingExperimentComparisonErrors[keyof GetUserTrainingExperimentComparisonErrors];
+
+export type GetUserTrainingExperimentComparisonResponses = {
+    /**
+     * 固定口径的方法结果、可比性结论与说明。
+     */
+    200: TrainingExperimentComparison;
+};
+
+export type GetUserTrainingExperimentComparisonResponse = GetUserTrainingExperimentComparisonResponses[keyof GetUserTrainingExperimentComparisonResponses];
+
+export type RegisterUserTrainingExperimentData = {
+    body?: never;
+    path: {
+        experimentId: string;
+    };
+    query?: never;
+    url: '/api/v1/user/training-experiments/{experimentId}/register';
+};
+
+export type RegisterUserTrainingExperimentErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type RegisterUserTrainingExperimentError = RegisterUserTrainingExperimentErrors[keyof RegisterUserTrainingExperimentErrors];
+
+export type RegisterUserTrainingExperimentResponses = {
+    /**
+     * 逐方法登记结果与成功/失败计数。
+     */
+    200: TrainingExperimentRegisterResult;
+};
+
+export type RegisterUserTrainingExperimentResponse = RegisterUserTrainingExperimentResponses[keyof RegisterUserTrainingExperimentResponses];
+
+export type CancelUserTrainingTaskData = {
+    body?: never;
+    path: {
+        taskId: string;
+    };
+    query?: never;
+    url: '/api/v1/user/training-tasks/{taskId}/cancel';
+};
+
+export type CancelUserTrainingTaskErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * TASK_NOT_ACTIVE，训练任务已经结束。
+     */
+    409: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type CancelUserTrainingTaskError = CancelUserTrainingTaskErrors[keyof CancelUserTrainingTaskErrors];
+
+export type CancelUserTrainingTaskResponses = {
+    /**
+     * 取消后的训练任务视图。
+     */
+    200: TrainingTaskView;
+};
+
+export type CancelUserTrainingTaskResponse = CancelUserTrainingTaskResponses[keyof CancelUserTrainingTaskResponses];
+
+export type RetryUserTrainingTaskData = {
+    body?: never;
+    path: {
+        taskId: string;
+    };
+    query?: never;
+    url: '/api/v1/user/training-tasks/{taskId}/retry';
+};
+
+export type RetryUserTrainingTaskErrors = {
+    /**
+     * AUTH_REQUIRED，需要用户登录。
+     */
+    401: SharedError;
+    /**
+     * ACCESS_DENIED，跨源请求被拒绝。
+     */
+    403: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * TASK_NOT_RETRYABLE，只有失败、取消或中断的任务可以重试。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type RetryUserTrainingTaskError = RetryUserTrainingTaskErrors[keyof RetryUserTrainingTaskErrors];
+
+export type RetryUserTrainingTaskResponses = {
+    /**
+     * 相同来源任务已重试，返回既有子任务。
+     */
+    200: TrainingTaskView;
+    /**
+     * 已创建带 parentTaskId 的新排队任务。
+     */
+    202: TrainingTaskView;
+};
+
+export type RetryUserTrainingTaskResponse = RetryUserTrainingTaskResponses[keyof RetryUserTrainingTaskResponses];
+
+export type CreateTrainingExperimentData = {
+    body: TrainingExperimentCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/training-experiments';
+};
+
+export type CreateTrainingExperimentErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * ALGORITHM_UNKNOWN、METRIC_SET_UNKNOWN 或数据版本未登记。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type CreateTrainingExperimentError = CreateTrainingExperimentErrors[keyof CreateTrainingExperimentErrors];
+
+export type CreateTrainingExperimentResponses = {
+    /**
+     * 相同身份已有活动实验，返回既有实验。
+     */
+    200: TrainingExperiment;
+    /**
+     * 实验已创建并进入训练队列。
+     */
+    202: TrainingExperiment;
+};
+
+export type CreateTrainingExperimentResponse = CreateTrainingExperimentResponses[keyof CreateTrainingExperimentResponses];
+
+export type GetTrainingExperimentData = {
+    body?: never;
+    path: {
+        experimentId: string;
+    };
+    query?: never;
+    url: '/api/v1/training-experiments/{experimentId}';
+};
+
+export type GetTrainingExperimentErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetTrainingExperimentError = GetTrainingExperimentErrors[keyof GetTrainingExperimentErrors];
+
+export type GetTrainingExperimentResponses = {
+    /**
+     * 实验身份、状态计数与逐子任务详情。
+     */
+    200: TrainingExperiment;
+};
+
+export type GetTrainingExperimentResponse = GetTrainingExperimentResponses[keyof GetTrainingExperimentResponses];
+
+export type GetTrainingExperimentComparisonData = {
+    body?: never;
+    path: {
+        experimentId: string;
+    };
+    query?: never;
+    url: '/api/v1/training-experiments/{experimentId}/comparison';
+};
+
+export type GetTrainingExperimentComparisonErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetTrainingExperimentComparisonError = GetTrainingExperimentComparisonErrors[keyof GetTrainingExperimentComparisonErrors];
+
+export type GetTrainingExperimentComparisonResponses = {
+    /**
+     * 固定口径的方法结果、可比性结论与说明。
+     */
+    200: TrainingExperimentComparison;
+};
+
+export type GetTrainingExperimentComparisonResponse = GetTrainingExperimentComparisonResponses[keyof GetTrainingExperimentComparisonResponses];
+
+export type ListRepositorySyncHistoryData = {
+    body?: never;
+    path: {
+        repositoryId: Uuid;
+    };
+    query?: {
+        limit?: number;
+        offset?: number;
+    };
+    url: '/api/v1/repositories/{repositoryId}/syncs';
+};
+
+export type ListRepositorySyncHistoryErrors = {
+    /**
+     * 仓库标识不存在（`REPOSITORY_UNKNOWN`）。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ListRepositorySyncHistoryError = ListRepositorySyncHistoryErrors[keyof ListRepositorySyncHistoryErrors];
+
+export type ListRepositorySyncHistoryResponses = {
+    /**
+     * 项目分析历史分页。
+     */
+    200: RepositorySyncHistory;
+};
+
+export type ListRepositorySyncHistoryResponse = ListRepositorySyncHistoryResponses[keyof ListRepositorySyncHistoryResponses];
+
+export type GetPrCandidatesData = {
+    body?: never;
+    path: {
+        snapshotId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/pr-snapshots/{snapshotId}/candidates';
+};
+
+export type GetPrCandidatesErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type GetPrCandidatesError = GetPrCandidatesErrors[keyof GetPrCandidatesErrors];
+
+export type GetPrCandidatesResponses = {
+    /**
+     * 覆盖文件、规则版本、规则集合与候选。
+     */
+    200: PrCandidates;
+};
+
+export type GetPrCandidatesResponse = GetPrCandidatesResponses[keyof GetPrCandidatesResponses];
+
+export type AnalyzePrCandidatesData = {
+    body: PrCandidateAnalyzeRequest;
+    path: {
+        snapshotId: Uuid;
+    };
+    query?: never;
+    url: '/api/v1/pr-snapshots/{snapshotId}/candidates';
+};
+
+export type AnalyzePrCandidatesErrors = {
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type AnalyzePrCandidatesError = AnalyzePrCandidatesErrors[keyof AnalyzePrCandidatesErrors];
+
+export type AnalyzePrCandidatesResponses = {
+    /**
+     * 本次检查覆盖、规则集合与候选。
+     */
+    200: PrCandidates;
+};
+
+export type AnalyzePrCandidatesResponse = AnalyzePrCandidatesResponses[keyof AnalyzePrCandidatesResponses];
+
+export type GetResearchLineModelData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * 目标语言；省略时使用默认 JavaScript/TypeScript 模型，java 选择 Java 模型。
+         */
+        language?: string;
+    };
+    url: '/api/v1/research/line-model';
+};
+
+export type GetResearchLineModelErrors = {
+    /**
+     * LINE_PREVIEW_LANGUAGE，语言不在行级研究模型覆盖范围内。
+     */
+    422: SharedError;
+    /**
+     * LINE_PREVIEW_UNAVAILABLE，研究模型产物缺失或校验失败。
+     */
+    503: SharedError;
+};
+
+export type GetResearchLineModelError = GetResearchLineModelErrors[keyof GetResearchLineModelErrors];
+
+export type GetResearchLineModelResponses = {
+    /**
+     * 行级研究模型元数据。
+     */
+    200: ResearchLineModelMetadata;
+};
+
+export type GetResearchLineModelResponse = GetResearchLineModelResponses[keyof GetResearchLineModelResponses];
+
+export type ScoreResearchLineModelData = {
+    body: ResearchLineScoreRequest;
+    path?: never;
+    query?: never;
+    url: '/api/v1/research/line-model/score';
+};
+
+export type ScoreResearchLineModelErrors = {
+    /**
+     * LINE_PREVIEW_TOO_LARGE，代码行数、字符数或请求体超过上限。
+     */
+    413: SharedError;
+    /**
+     * INPUT_INVALID、LINE_PREVIEW_LANGUAGE 或 LINE_PREVIEW_EMPTY。
+     */
+    422: SharedError;
+    /**
+     * LINE_PREVIEW_UNAVAILABLE，研究模型产物缺失或校验失败。
+     */
+    503: SharedError;
+};
+
+export type ScoreResearchLineModelError = ScoreResearchLineModelErrors[keyof ScoreResearchLineModelErrors];
+
+export type ScoreResearchLineModelResponses = {
+    /**
+     * 逐行分数、log-odds 贡献与排序。
+     */
+    200: ResearchLineModelScore;
+};
+
+export type ScoreResearchLineModelResponse = ScoreResearchLineModelResponses[keyof ScoreResearchLineModelResponses];
+
+export type PreviewCurationVersionData = {
+    body: AdminCurationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/admin/curation/preview';
+};
+
+export type PreviewCurationVersionErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type PreviewCurationVersionError = PreviewCurationVersionErrors[keyof PreviewCurationVersionErrors];
+
+export type PreviewCurationVersionResponses = {
+    /**
+     * 清洗配方、统计、步骤与特征对比。
+     */
+    200: CurationPreview;
+};
+
+export type PreviewCurationVersionResponse = PreviewCurationVersionResponses[keyof PreviewCurationVersionResponses];
+
+export type DeriveCurationVersionData = {
+    body: AdminCurationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/admin/curation/derive';
+};
+
+export type DeriveCurationVersionErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * DATASET_EXISTS，派生版本或决策文件已存在且内容不同。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type DeriveCurationVersionError = DeriveCurationVersionErrors[keyof DeriveCurationVersionErrors];
+
+export type DeriveCurationVersionResponses = {
+    /**
+     * 派生版本登记摘要与清洗预览。
+     */
+    200: CurationDerived;
+};
+
+export type DeriveCurationVersionResponse = DeriveCurationVersionResponses[keyof DeriveCurationVersionResponses];
+
+export type CompareCurationVersionsData = {
+    body?: never;
+    path?: never;
+    query: {
+        source: string;
+        derived: string;
+    };
+    url: '/api/admin/curation/compare';
+};
+
+export type CompareCurationVersionsErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type CompareCurationVersionsError = CompareCurationVersionsErrors[keyof CompareCurationVersionsErrors];
+
+export type CompareCurationVersionsResponses = {
+    /**
+     * 来源与派生差异、配方与决策。
+     */
+    200: CurationCompare;
+};
+
+export type CompareCurationVersionsResponse = CompareCurationVersionsResponses[keyof CompareCurationVersionsResponses];
+
+export type ExportCurationVersionData = {
+    body?: never;
+    path?: never;
+    query: {
+        version: string;
+    };
+    url: '/api/admin/curation/export';
+};
+
+export type ExportCurationVersionErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type ExportCurationVersionError = ExportCurationVersionErrors[keyof ExportCurationVersionErrors];
+
+export type ExportCurationVersionResponses = {
+    /**
+     * ZIP 下载包，文件名 <version>.zip。
+     */
+    200: Blob | File;
+};
+
+export type ExportCurationVersionResponse = ExportCurationVersionResponses[keyof ExportCurationVersionResponses];
+
+export type UpdateDatasetSharingData = {
+    body: DatasetSharingUpdate;
+    path: {
+        datasetVersion: string;
+    };
+    query?: never;
+    url: '/api/admin/datasets/{datasetVersion}/sharing';
+};
+
+export type UpdateDatasetSharingErrors = {
+    /**
+     * 需要有效管理员会话；不返回维护数据。
+     */
+    401: SharedError;
+    /**
+     * 资源标识不存在。
+     */
+    404: SharedError;
+    /**
+     * DATASET_OWNED 或 DATASET_NOT_TRAINABLE。
+     */
+    409: SharedError;
+    /**
+     * 输入、hash、schema或数值不合法。
+     */
+    422: SharedError;
+    /**
+     * 数据目录未初始化或数据库不可用；当前实现返回 503 STORAGE_UNAVAILABLE。
+     */
+    503: SharedError;
+};
+
+export type UpdateDatasetSharingError = UpdateDatasetSharingErrors[keyof UpdateDatasetSharingErrors];
+
+export type UpdateDatasetSharingResponses = {
+    /**
+     * 已保存的共享状态。
+     */
+    200: DatasetSharingResponse;
+};
+
+export type UpdateDatasetSharingResponse = UpdateDatasetSharingResponses[keyof UpdateDatasetSharingResponses];
