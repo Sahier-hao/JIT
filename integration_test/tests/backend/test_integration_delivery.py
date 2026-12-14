@@ -1,6 +1,6 @@
 """Hardened integration-test case catalog tests.
 
-[AI生成]: 8 条
+[AI生成]: 9 条
 [AI生成-人工修改]: 0 条
 [手写]: 0 条
 来源提示词: integration_test/provenance/prompts/integration-delivery.md
@@ -508,6 +508,76 @@ def _assert_review_suggestion_contract_checks():
 
 
 # [AI生成]
+# [AI生成]
+def test_extended_operations_bind_real_fixtures_scenarios_and_business_assertions():
+    catalog = delivery.build_case_skeleton(DOCUMENT)
+    by_key = {(case["operationId"], case["scenario"]): case for case in catalog["cases"]}
+    extended = {
+        "userLogin", "userLogout", "registerUser", "changeUserPassword",
+        "getUserSession", "getUserProfile", "updateUserProfile",
+        "linkUserGithub", "listUserModels", "getHealth",
+        "deleteRepository", "updateRepository", "listRepositorySyncHistory",
+        "deleteRepositorySync", "getPRCandidates", "analyzePRCandidates",
+        "getResearchLineModel", "scoreResearchLineModel",
+        "previewCurationVersion", "deriveCurationVersion",
+        "compareCurationVersions", "exportCurationVersion",
+        "updateDatasetSharing", "previewUserDatasetCuration",
+        "deriveUserDatasetCuration", "exportUserDataset", "deleteUserDataset",
+        "previewUserDatasetSplit", "importUserDatasetCsv",
+        "importUserDatasetZip", "startUserDatasetImport",
+        "listUserDatasetImports", "getUserDatasetImport",
+        "listUserDatasetBuilds", "createUserDatasetBuild",
+        "getUserDatasetBuild", "cancelUserDatasetBuild", "retryUserDatasetBuild",
+        "listUserTrainingExperiments", "createUserTrainingExperiment",
+        "getUserTrainingExperiment", "getUserTrainingExperimentComparison",
+        "registerUserTrainingExperiment", "cancelUserTrainingTask",
+        "retryUserTrainingTask", "createTrainingExperiment",
+        "getTrainingExperiment", "getTrainingExperimentComparison",
+        "getUserDataset", "getUserDatasetRows", "listUserDatasets",
+        "getProjectAnalysisDataset", "exportProjectAnalysisDataset",
+        "getProjectAnalysisDatasetSzzFlow",
+    }
+    assert extended <= {case["operationId"] for case in catalog["cases"]}
+    for operation_id in extended:
+        for scenario in delivery.SCENARIOS:
+            case = by_key[(operation_id, scenario)]
+            serialized = json.dumps(case["request"], ensure_ascii=False)
+            assert '"fixture"' not in serialized, case["caseId"]
+            assert "{{fixture:uuid}}" not in serialized, case["caseId"]
+            assert case["expected"]["statuses"], case["caseId"]
+        business = by_key[(operation_id, "business_assertion")]
+        kinds = {item["kind"] for item in business["assertions"]}
+        assert kinds - {"status", "schema_fields", "error_envelope", "error_code",
+                        "state_transition"}, operation_id
+
+    assert by_key[("updateUserProfile", "missing_required")]["request"]["json"] == {}
+    assert by_key[("updateUserProfile", "missing_required")]["expected"]["statuses"] == [200]
+    assert by_key[("updateUserProfile", "missing_required")]["assertions"][2] == {
+        "kind": "field_equals", "path": "displayName", "value": None,
+    }
+    assert by_key[("linkUserGithub", "boundary")]["expected"]["statuses"] == [409]
+    assert {"kind": "error_code", "value": "GITHUB_CONNECTION_REQUIRED"} in by_key[
+        ("linkUserGithub", "boundary")]["assertions"]
+    issue = by_key[("previewCurationVersion", "invalid_input")]
+    assert issue["request"]["json"]["datasetVersion"] == {"invalid": True}
+    assert {"kind": "error_code", "value": "INPUT_INVALID"} in issue["assertions"]
+    export = by_key[("exportUserDataset", "business_assertion")]
+    contract = next(item for item in export["assertions"]
+                    if item["kind"] == "binary_zip_contract")
+    assert "SHA256SUMS" in contract["members"]
+    assert "{{fixture:curationSourceVersion}}.curation.jsonl" in contract[
+        "forbiddenMembers"]
+    start_import = by_key[("startUserDatasetImport", "normal")]
+    assert start_import["request"]["bodyFixture"] == "userImportTaskNormalCsvBytes"
+    assert start_import["request"]["contentType"] == "text/csv"
+    register = by_key[("registerUser", "concurrency_failure")]
+    assert {"kind": "single_user_account",
+            "username": "{{fixture:registerConcurrentUsername}}",
+            "createdStatus": 201, "conflictCode": "USERNAME_TAKEN"} in register["assertions"]
+    szz = by_key[("getProjectAnalysisDatasetSzzFlow", "invalid_input")]
+    assert {"kind": "error_code", "value": "INPUT_INVALID"} in szz["assertions"]
+
+
 def test_catalog_rejects_duplicate_unknown_and_shared_case_identities():
     catalog = delivery.build_case_skeleton(DOCUMENT)
     duplicate = deepcopy(catalog)

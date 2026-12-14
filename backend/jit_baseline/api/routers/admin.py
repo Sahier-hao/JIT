@@ -52,21 +52,26 @@ def install_admin_routes(app, *, storage, registry_root, dataset_root, dataset_m
     def get_evaluation_evidence(evidence_id: str):
         return evaluation_evidence.get(evidence_id)
 
-    @router.post('/curation/preview')
-    async def curation_preview(request: Request):
-        payload = await read_object(request)
+    def _curation_payload(payload):
         if not isinstance(payload, dict) or set(payload) - {'datasetVersion', 'recipe'}:
             raise RequestError('INPUT_INVALID')
-        return await run_in_threadpool(curation.preview, payload.get('datasetVersion'),
-                                       payload.get('recipe'), dataset_root)
+        version = payload.get('datasetVersion')
+        if not isinstance(version, str) or not version.strip():
+            raise RequestError('INPUT_INVALID', field='datasetVersion')
+        recipe = payload.get('recipe')
+        if not isinstance(recipe, dict):
+            raise RequestError('INPUT_INVALID', field='recipe')
+        return version.strip(), recipe
+
+    @router.post('/curation/preview')
+    async def curation_preview(request: Request):
+        version, recipe = _curation_payload(await read_object(request))
+        return await run_in_threadpool(curation.preview, version, recipe, dataset_root)
 
     @router.post('/curation/derive')
     async def curation_derive(request: Request):
-        payload = await read_object(request)
-        if not isinstance(payload, dict) or set(payload) - {'datasetVersion', 'recipe'}:
-            raise RequestError('INPUT_INVALID')
-        return await run_in_threadpool(curation.derive, payload.get('datasetVersion'),
-                                       payload.get('recipe'), dataset_root)
+        version, recipe = _curation_payload(await read_object(request))
+        return await run_in_threadpool(curation.derive, version, recipe, dataset_root)
 
     @router.get('/curation/compare')
     def curation_compare(source: str, derived: str):

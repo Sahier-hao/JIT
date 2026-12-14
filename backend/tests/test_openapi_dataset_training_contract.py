@@ -10,8 +10,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+from label_fixtures import register_labeled
+from openapi_contract_support import register_seed_dataset, validate_response
 
-from jit_baseline import collect, datasets
+from jit_baseline import collect
 from jit_baseline.api import create_app
 from jit_baseline.catalog_storage import CatalogStorage
 from jit_baseline.data import sha256
@@ -20,8 +22,6 @@ from jit_baseline.datasets import load_manifest
 from jit_baseline.schemas import resolve
 from jit_baseline.split_preview import validate_dataset_split
 from jit_baseline.training_tasks import TrainingTaskService
-from label_fixtures import register_labeled
-from openapi_contract_support import register_seed_dataset, validate_response
 
 
 def demonstration_csv(rows: int = 30) -> bytes:
@@ -149,6 +149,14 @@ def test_user_datasets_import_curation_export_and_admin_contracts(tmp_path):
                                  params={'version': admin_derived['dataset']['version']})
         validate_response(admin_export, '/api/admin/curation/export', binary=True)
         assert admin_export.content[:2] == b'PK'
+        for path in ('/api/admin/curation/preview', '/api/admin/curation/derive'):
+            invalid = admin.post(path, json={
+                'datasetVersion': {'invalid': True}, 'recipe': recipe})
+            validate_response(invalid, path, 'post', 422)
+            assert invalid.json()['error']['code'] == 'INPUT_INVALID'
+            missing = admin.post(path, json={'datasetVersion': version})
+            validate_response(missing, path, 'post', 422)
+            assert missing.json()['error']['code'] == 'INPUT_INVALID'
 
         names, records = mature_records()
         source = tmp_path / 'mature.csv'

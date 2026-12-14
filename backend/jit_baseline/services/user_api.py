@@ -35,6 +35,7 @@ DATASET_ROW_LIMIT = 100
 DATASET_TABLE_CACHE_BYTES = 32 * 1024 * 1024
 _TABLE_CACHE: dict[str, tuple[tuple[int, int], list[str], list[list[str]]]] = {}
 _TABLE_LOCK = threading.Lock()
+_DATASET_DELETE_LOCK = threading.Lock()
 
 
 def _table(csv_path):
@@ -427,6 +428,10 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.delete('/api/v1/user/datasets/{version}')
     def user_delete_dataset(version: str, request: Request):
+        with _DATASET_DELETE_LOCK:
+            return _delete_user_dataset(version, request)
+
+    def _delete_user_dataset(version: str, request: Request):
         username = _user(request)
         registry = _registry(root)
         manifest, owners = _visible(storage, version, username, registry)

@@ -121,6 +121,15 @@ def test_project_dataset_responses_match_openapi_contract(project_dataset):
     contract_validator(schema).validate(szz.json())
 
 
+def test_dataset_szz_invalid_offset_returns_error_envelope(project_dataset):
+    client, project, _registry, _source, _registered = project_dataset
+    response = client.get(
+        _metadata_url(project).replace('/dataset', '/dataset/szz?offset=-1'))
+    assert response.status_code == 422
+    assert response.json()['error']['code'] == 'INPUT_INVALID'
+    assert response.headers['X-Request-Id'] == response.json()['error']['requestId']
+
+
 def test_cross_project_and_failed_analysis_are_rejected(project_dataset):
     client, project, _registry, _source, _registered = project_dataset
     wrong_project = client.get(

@@ -1,0 +1,2 @@
+$ openspec validate product-documentation --strict
+Specification 'product-documentation' is valid

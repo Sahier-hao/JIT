@@ -68,3 +68,36 @@
 - `README.md` 数据库版本沿用第 57 版说明（本次无数据库迁移）。
 - 更新 `docs/当前产品.md`、`docs/README.md`、`docs/项目文件索引.md`、`integration_test/README.md` 的操作、案例计数与已知缺口状态。
 - 归档 OpenSpec 变更位于 `openspec/changes/archive/2026-12-15-complete-openapi-contract/`，主规格 PD-19、PD-20 已同步到 `openspec/specs/product-documentation/spec.md`。
+
+## 6. 集成案例真实执行修复（2026-12-15，基线 `b133488a`）
+
+PR #158 的 key CI（run `49346764734`、job `151856640101`）在 `Integration test delivery audit` 失败：`run-cases` 1194 条案例中 1085 通过、109 失败。失败覆盖 48 个 OpenAPI 新增操作以及 6 个前序文档修复新增操作（共 54 个，清单见 [operations-followup.txt](commands/operations-followup.txt)），同时暴露并修复了 4 处服务端缺陷：
+
+- `POST /api/admin/curation/preview`、`POST /api/admin/curation/derive`：非字符串 `datasetVersion` 会触发 `TypeError` 并返回 500；现在校验请求体并返回 422 `INPUT_INVALID`。
+- `GET /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz`：非法 `offset` 因 `RequestError` 构造参数错误返回 500；现在返回 422 `INPUT_INVALID`。
+- 并发导入内容相同的 CSV：发布、登记与归属写入存在竞态，第二个请求返回 503；现在串行发布并复用同一版本。
+- 并发删除同一用户数据版本：归属检查存在竞态，第二个请求返回 403；现在串行删除并返回 404。
+
+54 个新增操作的六场景补齐了专属夹具、状态隔离与业务断言：
+
+- 每次运行使用一次性 SQLite 目录库、复制后的临时数据集目录，以及受控本地 GitHub/DeepSeek/训练/同步/构建替身，不访问正式库、真实第三方账号或服务。
+- 账户、资料、密码、GitHub 关联按场景使用独立账户，校验响应字段、会话状态、PBKDF2 密码轮换与持久化；注册、登录、退出、改密、并发冲突分别验证具体状态与错误码。
+- 删除、清洗派生、共享、导入、构建、训练实验/任务使用独立夹具与独立场景状态，校验错误码、幂等复用、并发身份一致与终态；二进制下载校验媒体类型、附件名与 ZIP 必要/禁止成员。
+- 行级研究模型校验模型身份、排序与贡献结构；PR 候选校验规则命中、路径与持久化；固定分析数据集/SZZ/导出校验身份、字段、ZIP 成员与错误信封。
+- 未删除任何案例、未降低状态门槛、未用 `validate-cases` 代替执行。
+
+验证结果（基于本次工作区修改，结果绑定基线 `b133488a`）：
+
+| 命令 | 真实结果 | 输出 |
+| --- | --- | --- |
+| `python backend/scripts/integration_delivery.py validate-cases --require-ready` | passed=true，problems=[] | [cases-validate.txt](commands/cases-validate.txt) |
+| `python backend/scripts/integration_delivery.py validate-provenance --manifest integration_test/provenance/manifest.json` | passed=true，problems=[] | [cases-provenance.txt](commands/cases-provenance.txt) |
+| `python backend/scripts/integration_delivery.py run-cases --output integration_test/evidence/case-results.jsonl` | 1194 passed / 0 failed，exit=0（新增 54 操作共 324 条全通过） | [integration-cases-run.txt](commands/integration-cases-run.txt) |
+| `python backend/scripts/integration_delivery.py build-matrix --results integration_test/evidence/case-results.jsonl --output integration_test/evidence/matrix.json` | passed=true，199 操作 / 1194 案例，exit=0 | [integration-matrix.txt](commands/integration-matrix.txt) |
+| `python backend/scripts/integration_delivery.py report ...` | machineChecksPassed=true，machineProblems=0，humanReviewComplete=false，humanReviewProblems=54，exit=1（人工复核阻塞） | [integration-report.txt](commands/integration-report.txt) |
+| 受影响后端测试（OpenAPI 契约、项目数据集、操作清单、集成目录、ZIP 导入；排除缺 torch 的既有训练复放） | 62 passed，1 deselected，exit=0 | [retest-backend-tests.txt](commands/retest-backend-tests.txt) |
+| `openspec validate product-documentation --strict` | Specification 'product-documentation' is valid | [openspec-followup.txt](commands/openspec-followup.txt) |
+| `python backend/scripts/check_openapi_paths.py` | 通过（199 操作） | [openapi-paths.txt](commands/openapi-paths.txt) |
+| `python backend/scripts/check_docs_links.py` | 通过 | [docs-links.txt](commands/docs-links.txt) |
+
+人工复核阻塞：`integration_test/provenance/review/review-template.json` 仍保留 145 个既有操作的真人签署记录；本次新增的 54 个操作等待真人复核签署，未代签、未修改等待签字的复核记录。机器检查通过后，`report` 仍因 `humanReviewComplete=false`（54 个新增操作缺少复核结论）返回 exit=1，CI key 任务的完整通过仍需真人完成这 54 个操作的复核签署。主规格新增 PD-21 记录真实夹具执行、并发证据与签署边界要求。

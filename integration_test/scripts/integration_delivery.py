@@ -3,18 +3,24 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import hashlib
+import hmac
+import io
 import json
 import logging
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+import zipfile
+from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -240,10 +246,109 @@ def _effect_signature(value):
 def _value_at_path(value, path: str):
     current = value
     for part in path.split("."):
-        if not isinstance(current, dict) or part not in current:
+        if isinstance(current, dict) and part in current:
+            current = current[part]
+        elif isinstance(current, list) and part.isdigit():
+            index = int(part)
+            if index >= len(current):
+                return None
+            current = current[index]
+        else:
             return None
-        current = current[part]
     return current
+
+
+def _replace_response_tokens(value, body):
+    if isinstance(value, str):
+        def repl(match):
+            resolved = _value_at_path(body or {}, match.group(1))
+            if resolved is None:
+                return ""
+            if isinstance(resolved, bool):
+                return "true" if resolved else "false"
+            return str(resolved)
+        return re.sub(r"\{\{response:([^}]+)\}\}", repl, value)
+    if isinstance(value, list):
+        return [_replace_response_tokens(item, body) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: _replace_response_tokens(item, body)
+            for key, item in value.items()
+        }
+    return value
+
+
+def _resolve_with_response(value, body, case, fixtures):
+    resolved = _resolve_fixture(value, _case_fixtures(case, fixtures))
+    return _replace_response_tokens(resolved, body)
+
+
+def _followup_check_passes(check, fb, body):
+    op = check.get("op")
+    payload = fb.get("_body") if isinstance(fb.get("_body"), dict) else None
+    if op == "status":
+        return fb.get("status") in (check.get("statuses") or [])
+    if op == "field_equals":
+        return _value_at_path(body, check.get("path") or "") == check.get("value")
+    if op == "field_present":
+        paths = check.get("paths") or []
+        return bool(paths) and all(
+            _value_at_path(body, path) not in (None, "") for path in paths)
+    if op == "list_min_length":
+        value = _value_at_path(body, check.get("path") or "")
+        return isinstance(value, list) and len(value) >= check.get("minimum", 0)
+    if op == "list_length":
+        value = _value_at_path(body, check.get("path") or "")
+        return isinstance(value, list) and len(value) == check.get("value")
+    if op == "list_contains":
+        value = _value_at_path(body, check.get("path") or "")
+        if not isinstance(value, list):
+            return False
+        match = check.get("match") or {}
+        count = sum(
+            1 for item in value
+            if isinstance(item, dict)
+            and all(item.get(key) == expected for key, expected in match.items())
+        )
+        return count >= check.get("minimum", 1)
+    if op == "number_range":
+        value = _value_at_path(body, check.get("path") or "")
+        minimum = check.get("minimum")
+        maximum = check.get("maximum")
+        return (
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and (minimum is None or value >= minimum)
+            and (maximum is None or value <= maximum)
+        )
+    if op == "error_envelope":
+        return bool(
+            fb.get("errorCode") == check.get("code")
+            and fb.get("requestId")
+            and isinstance(payload, dict)
+            and isinstance(payload.get("error"), dict)
+        )
+    return False
+
+
+def _password_matches(salt_hex, expected_hash, password):
+    if not isinstance(password, str) or not salt_hex or not expected_hash:
+        return False
+    digest = hashlib.pbkdf2_hmac(
+        "sha256", password.encode(), bytes.fromhex(salt_hex), 600_000,
+    ).hex()
+    return hmac.compare_digest(digest, expected_hash)
+
+
+def _account_password_matches(storage, username, password):
+    with storage.connection() as db:
+        row = db.execute(
+            "SELECT salt,password_hash FROM user_account WHERE username=?",
+            (username,),
+        ).fetchone()
+    if row is None:
+        return False
+    return _password_matches(row[0], row[1], password)
 
 
 def _request_identities(case: dict, fixtures: dict) -> set[str]:
@@ -416,6 +521,15 @@ def _call(client, case: dict, fixtures: dict, *, suffix: str = ""):
     body = request.get("json")
     if body is not None:
         kwargs["json"] = body
+    body_fixture = request.get("bodyFixture")
+    if body_fixture:
+        payload = fixtures.get(body_fixture)
+        if not isinstance(payload, (bytes, bytearray)):
+            raise RuntimeError(f"unknown binary fixture: {body_fixture}")
+        kwargs["content"] = bytes(payload)
+        content_type = request.get("contentType")
+        if content_type:
+            kwargs["headers"] = {"Content-Type": str(content_type)}
     if case["operationId"] == "importDataset":
         descriptor = fixtures["importDescriptor"]
         payload = fixtures.get("datasetCsv", b"")
@@ -595,7 +709,8 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             minimum = assertion.get("minimum", 2)
             success_bodies = [
                 body for body, item in zip(bodies, errors)
-                if item.get("status") in (200, 201)
+                if isinstance(item.get("status"), int)
+                and 200 <= item.get("status") < 300
             ]
             signatures = [
                 tuple(_value_at_path(body, path) for path in paths)
@@ -725,6 +840,240 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             "ai_review_list_contract", "no_plaintext_key",
         }:
             passed = _ai_assertion(kind, assertion, actual, case, fixtures, client)
+        elif kind == "list_contains":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            value = _value_at_path(actual.get("_body"), resolved.get("path") or "")
+            match = resolved.get("match") or {}
+            count = sum(
+                1 for item in (value if isinstance(value, list) else [])
+                if isinstance(item, dict)
+                and all(item.get(key) == expected
+                        for key, expected in match.items())
+            ) if isinstance(value, list) else 0
+            passed = bool(match) and count >= resolved.get("minimum", 1)
+        elif kind == "list_length":
+            value = _value_at_path(actual.get("_body"), assertion.get("path") or "")
+            passed = isinstance(value, list) and len(value) == assertion.get("value")
+        elif kind == "followup":
+            path = _resolve_with_response(
+                assertion.get("path"), actual.get("_body"), case, fixtures,
+            )
+            query = _resolve_with_response(
+                assertion.get("query") or {}, actual.get("_body"), case, fixtures,
+            )
+            response_followup = client.request(
+                assertion.get("method") or "GET", path, params=query or None,
+            )
+            fb = _actual(response_followup)
+            checks = _resolve_with_response(
+                assertion.get("checks") or [], actual.get("_body"), case, fixtures,
+            )
+            passed = bool(checks) and all(
+                _followup_check_passes(check, fb, fb.get("_body"))
+                for check in checks
+            )
+            if not passed:
+                problems = [
+                    check for check in checks
+                    if not _followup_check_passes(check, fb, fb.get("_body"))
+                ]
+        elif kind == "binary_zip_contract":
+            disposition = actual.get("contentDisposition") or ""
+            content_type = actual.get("contentType") or ""
+            includes = assertion.get("dispositionIncludes") or []
+            if isinstance(includes, str):
+                includes = [includes]
+            includes = [
+                _resolve_with_response(item, actual.get("_body"), case, fixtures)
+                for item in includes
+            ]
+            members = [
+                _resolve_with_response(item, actual.get("_body"), case, fixtures)
+                for item in assertion.get("members") or []
+            ]
+            forbidden = [
+                _resolve_with_response(item, actual.get("_body"), case, fixtures)
+                for item in assertion.get("forbiddenMembers") or []
+            ]
+            passed = (
+                content_type.startswith("application/zip")
+                and all(str(item) in disposition for item in includes)
+            )
+            if passed:
+                try:
+                    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+                        names = set(archive.namelist())
+                except (zipfile.BadZipFile, ValueError, OSError):
+                    names = set()
+                passed = bool(names) and all(str(item) in names for item in members) \
+                    and not any(str(item) in names for item in forbidden)
+        elif kind == "password_state":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            storage = fixtures["_storage"]
+            old_ok = _account_password_matches(
+                storage, resolved["username"], resolved["oldPassword"])
+            new_ok = _account_password_matches(
+                storage, resolved["username"], resolved["newPassword"])
+            passed = (
+                old_ok is resolved.get("oldMatches")
+                and new_ok is resolved.get("newMatches")
+            )
+        elif kind == "parallel_password_change":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            statuses = actual.get("parallelStatuses") or []
+            storage = fixtures["_storage"]
+            old_ok = _account_password_matches(
+                storage, resolved["username"], resolved["oldPassword"])
+            new_ok = _account_password_matches(
+                storage, resolved["username"], resolved["newPassword"])
+            passed = (
+                bool(statuses)
+                and all(code in (200, 401) for code in statuses)
+                and any(code == 200 for code in statuses)
+                and old_ok is False and new_ok is True
+            )
+        elif kind == "single_user_account":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            username = resolved["username"]
+            with fixtures["_storage"].connection() as db:
+                count = db.execute(
+                    "SELECT COUNT(*) FROM user_account WHERE username=?",
+                    (username,),
+                ).fetchone()[0]
+            statuses = actual.get("parallelStatuses") or []
+            errors = actual.get("parallelErrors") or []
+            conflict = any(
+                item.get("status") == 409
+                and item.get("code") == resolved.get("conflictCode")
+                for item in errors
+            )
+            created = any(code == resolved.get("createdStatus", 201) for code in statuses)
+            passed = count == 1 and created and conflict
+        elif kind == "dataset_shared_state":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            passed = (
+                fixtures["_storage"].dataset_shared(resolved["version"])
+                is bool(resolved.get("shared"))
+            )
+        elif kind == "single_curated_dataset":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            from jit_baseline import datasets as dataset_registry
+            registry = dataset_registry.load_all(fixtures["_datasetRoot"])
+            matches = [
+                version for version, manifest in registry.items()
+                if (manifest.get("curation") or {}).get("sourceVersion")
+                == resolved["sourceVersion"]
+                and (manifest.get("curation") or {}).get("recipeSha256")
+                == resolved["recipeSha256"]
+            ]
+            expected_version = resolved.get("expectedVersion")
+            bodies = actual.get("_parallelBodies") or [actual.get("_body")]
+            statuses = actual.get("parallelStatuses") or [actual.get("status")]
+            versions = [
+                _value_at_path(body, "dataset.version")
+                for body, code in zip(bodies, statuses)
+                if 200 <= code < 300
+            ]
+            passed = (
+                len(matches) == 1
+                and matches[0] == expected_version
+                and bool(versions)
+                and all(version == expected_version for version in versions)
+            )
+        elif kind == "pr_candidates_contract":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            body = actual.get("_body")
+            candidates = body.get("candidates") if isinstance(body, dict) else None
+            coverage = body.get("coverage") if isinstance(body, dict) else None
+            files = coverage.get("files") if isinstance(coverage, dict) else None
+            passed = (
+                isinstance(body, dict)
+                and body.get("snapshotId") == resolved.get("snapshotId")
+                and isinstance(coverage, dict)
+                and (resolved.get("coverageSide") is None
+                     or coverage.get("side") == resolved.get("coverageSide"))
+                and isinstance(files, list)
+                and any(isinstance(item, dict)
+                        and item.get("path") == resolved.get("path")
+                        for item in files)
+                and isinstance(candidates, list)
+                and any(
+                    isinstance(item, dict)
+                    and item.get("path") == resolved.get("path")
+                    and item.get("ruleId") == resolved.get("ruleId")
+                    and item.get("line") == resolved.get("line")
+                    and item.get("ruleVersion") == resolved.get("ruleVersion")
+                    for item in candidates
+                )
+            )
+        elif kind == "line_score_contract":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            body = actual.get("_body")
+            lines = body.get("lines") if isinstance(body, dict) else None
+            model = body.get("model") if isinstance(body, dict) else None
+            ordered = sorted(
+                lines or [],
+                key=lambda item: (-item.get("score", 0), item.get("line", 0)),
+            )
+            ranks = [item.get("rank") for item in (lines or [])]
+            passed = (
+                isinstance(body, dict)
+                and body.get("schema") == "line-preview-score-v1"
+                and body.get("language") == resolved.get("language")
+                and body.get("count") == resolved.get("count")
+                and body.get("skippedBlank") == resolved.get("skippedBlank")
+                and body.get("contributionUnit") == "logit"
+                and isinstance(model, dict)
+                and model.get("id") == resolved.get("modelId")
+                and model.get("artifactSha256") == resolved.get("modelSha256")
+                and isinstance(lines, list)
+                and len(lines) == resolved.get("count")
+                and ranks == list(range(1, len(lines or []) + 1))
+                and all(
+                    isinstance(item.get("score"), (int, float))
+                    and 0 <= item.get("score") <= 1
+                    and isinstance(item.get("contributions"), list)
+                    for item in lines
+                )
+                and [item.get("line") for item in lines]
+                == [item.get("line") for item in ordered]
+            )
+        elif kind == "concurrent_delete":
+            resolved = _resolve_with_response(
+                assertion, actual.get("_body"), case, fixtures,
+            )
+            statuses = actual.get("parallelStatuses") or []
+            success = set(resolved.get("successStatuses") or [])
+            absent = set(resolved.get("absentStatuses") or [])
+            passed = (
+                bool(statuses)
+                and set(statuses) <= success | absent
+                and any(code in success for code in statuses)
+            )
+            if passed:
+                path = _resolve_with_response(
+                    resolved.get("followupPath"), actual.get("_body"), case, fixtures,
+                )
+                response_followup = client.get(path)
+                fb = _actual(response_followup)
+                passed = fb.get("status") in set(
+                    resolved.get("followupStatuses") or [])
         elif kind == "no_side_effect":
             signatures = actual.get("parallelBodySha256") or []
             business_signatures = actual.get("parallelBusinessSignatures") or []
@@ -771,6 +1120,17 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             summary["problems"] = problems[:10]
         if kind == "review_suggestion_contract" and not passed:
             summary["problems"] = problems[:10]
+        if kind == "followup" and not passed:
+            failed_checks = [
+                check for check in checks
+                if not _followup_check_passes(check, fb, fb.get("_body"))
+            ] if "checks" in locals() else []
+            summary["problems"] = [{
+                "status": fb.get("status"),
+                "errorCode": fb.get("errorCode"),
+                "bodyKeys": fb.get("bodyKeys"),
+                "failedChecks": failed_checks[:5],
+            }]
         if kind == "no_side_effect" and side_effect_tables:
             summary["storageCounts"] = {
                 "before": before_counts,
@@ -837,6 +1197,159 @@ def _ensure_sessions(client, case: dict) -> None:
         })
         if user_login.status_code not in (200, 201):
             raise RuntimeError(f"user login failed: {user_login.status_code} {user_login.text}")
+
+
+def _case_credentials(case: dict, fixtures: dict) -> tuple[str, str] | None:
+    operation = case["operationId"]
+    scenario = case["scenario"]
+    if operation == "changeUserPassword":
+        suffix = {
+            "normal": "Normal",
+            "business_assertion": "Business",
+            "concurrency_failure": "Concurrent",
+        }.get(scenario, "Shared")
+        return (
+            fixtures[f"changePassword{suffix}Username"],
+            fixtures[f"changePassword{suffix}OldPassword"],
+        )
+    if operation == "updateUserProfile":
+        suffix = {
+            "normal": "Normal",
+            "missing_required": "Missing",
+            "invalid_input": "Invalid",
+            "boundary": "Boundary",
+            "business_assertion": "Business",
+            "concurrency_failure": "Concurrent",
+        }[scenario]
+        return fixtures[f"profileUpdate{suffix}Username"], fixtures["profileUpdatePassword"]
+    if operation == "getUserProfile":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return None
+        return fixtures["profileUserUsername"], fixtures["profileUserPassword"]
+    if operation == "linkUserGithub":
+        if scenario in {"missing_required", "invalid_input"}:
+            return None
+        suffix = {
+            "normal": "Normal",
+            "boundary": "Boundary",
+            "business_assertion": "Business",
+            "concurrency_failure": "Concurrent",
+        }[scenario]
+        return fixtures[f"github{suffix}Username"], fixtures["githubUserPassword"]
+    if operation == "createUserTrainingExperiment":
+        suffix = {
+            "normal": "Normal",
+            "business_assertion": "Business",
+            "concurrency_failure": "Concurrent",
+        }.get(scenario)
+        if suffix:
+            return (
+                fixtures[f"userTraining{suffix}Username"],
+                fixtures["userTrainingPassword"],
+            )
+        return None
+    if operation == "registerUserTrainingExperiment":
+        suffix = {
+            "normal": "Normal",
+            "business_assertion": "Business",
+            "concurrency_failure": "Concurrent",
+            "boundary": "Boundary",
+        }.get(scenario)
+        if suffix:
+            return (
+                fixtures[f"registerExp{suffix}Username"],
+                fixtures["registerExpPassword"],
+            )
+        return None
+    return None
+
+
+def _apply_case_session(client, case: dict, fixtures: dict) -> None:
+    operation = case["operationId"]
+    scenario = case["scenario"]
+    if operation == "getUserSession":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            client.cookies.delete("jit_user_session")
+        if scenario == "invalid_input":
+            client.cookies.set("jit_user_session", "invalid-session-token", path="/api")
+        return
+    if operation == "userLogout" and scenario == "boundary":
+        client.cookies.delete("jit_user_session")
+        return
+    if operation == "getUserProfile" and scenario in {"missing_required", "invalid_input"}:
+        return
+    if operation == "getUserProfile" and scenario == "boundary":
+        client.cookies.delete("jit_user_session")
+        return
+    credentials = _case_credentials(case, fixtures)
+    if credentials is None:
+        return
+    response = client.post("/api/user/login", json={
+        "username": credentials[0], "password": credentials[1],
+    })
+    if response.status_code not in (200, 201):
+        raise RuntimeError(
+            f"case user login failed: {credentials[0]} "
+            f"{response.status_code} {response.text}"
+        )
+
+
+@contextmanager
+def _case_dependencies(app, case: dict, fixtures: dict):
+    operation = case["operationId"]
+    scenario = case["scenario"]
+    if operation == "linkUserGithub":
+        from jit_baseline.services import user_api
+        previous_token = user_api.github_token
+        previous_request = user_api.github_request
+        if scenario == "boundary":
+            def no_token():
+                return None
+            def unexpected(path):
+                raise RuntimeError(f"unexpected GitHub request: {path}")
+            user_api.github_token = no_token
+            user_api.github_request = unexpected
+        else:
+            login_key = {
+                "normal": "githubNormalLogin",
+                "business_assertion": "githubBusinessLogin",
+                "concurrency_failure": "githubConcurrentLogin",
+            }.get(scenario)
+            login = fixtures.get(login_key, "integration-link-default")
+            def fake_token():
+                return "integration-test-github-token"
+            def fake_request(path, selected=login):
+                if path == "/user":
+                    return {"login": selected}
+                raise RuntimeError(f"unexpected GitHub request: {path}")
+            user_api.github_token = fake_token
+            user_api.github_request = fake_request
+        try:
+            yield
+        finally:
+            user_api.github_token = previous_token
+            user_api.github_request = previous_request
+        return
+    if operation == "startUserDatasetImport" and scenario == "concurrency_failure":
+        imports = app.state.dataset_imports
+        previous = imports._worker
+
+        class _Deferred:
+            def submit(self, function, *args):
+                future = Future()
+                future.set_result(None)
+                return future
+
+            def shutdown(self, wait=True, **kwargs):
+                return None
+
+        imports._worker = _Deferred()
+        try:
+            yield
+        finally:
+            imports._worker = previous
+        return
+    yield
 
 
 def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -> dict:
@@ -1826,7 +2339,7 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
             future.set_result(function(*args))
             return future
 
-        def shutdown(self, wait=True):
+        def shutdown(self, wait=True, **kwargs):
             self.tasks.clear()
 
     class _DeferredExecutor:
@@ -1835,7 +2348,7 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
             future.set_result(None)
             return future
 
-        def shutdown(self, wait=True):
+        def shutdown(self, wait=True, **kwargs):
             return None
 
     from concurrent.futures import Future
@@ -1931,7 +2444,7 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
     training = app.state.training
     manifest = next(
         item for version, item in dataset_module.load_all(
-            BACKEND / "data" / "datasets"
+            fixtures.get("_datasetRoot", BACKEND / "data" / "datasets")
         ).items()
         if version == fixtures["trainingDatasetVersion"]
     )
@@ -2180,6 +2693,10 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
     app.state.sync._executor = _DeferredExecutor()
     app.state.dataset_builds._executor.shutdown(wait=True)
     app.state.dataset_builds._executor = _DeferredExecutor()
+    app.state.training._executor.shutdown(wait=True)
+    app.state.training._executor = _DeferredExecutor()
+    app.state.dataset_imports._worker.shutdown(wait=True, cancel_futures=True)
+    app.state.dataset_imports._worker = _Worker()
 
     # 生命周期与发布评价只对 PR 研究模型开放。集成测试不携带真实训练产物，
     # 因此登记一行结构完整的 PR 试跑模型夹具；API 行为（状态机、报告校验）
@@ -2499,6 +3016,764 @@ def _seed_ai_review_fixtures(app, fixtures: dict) -> None:
     fixtures.setdefault("_ai_calls", [])
 
 
+def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path,
+                                 artifact_root: Path) -> None:
+    from jit_baseline import admission, collect, datasets
+    from jit_baseline.data import parse_source, sha256
+    from jit_baseline.ml import curation
+    from jit_baseline.ml.artifacts import build_run
+    from jit_baseline.ml.split_preview import dataset_split_preview
+    from jit_baseline.research import line_preview
+    from jit_baseline.schemas import resolve
+    from jit_baseline.services.dataset_import_jobs import import_csv, import_projects
+
+    storage = app.state.storage
+    reader = fixtures["userUsername"]
+    outsider = "integration-outsider"
+    training = app.state.training
+    dataset_registry = datasets.load_all(dataset_root)
+
+    def create_user(username, password, *, display_name=None, github_login=None):
+        salt = os.urandom(16).hex()
+        digest = hashlib.pbkdf2_hmac(
+            "sha256", password.encode(), bytes.fromhex(salt), 600_000,
+        ).hex()
+        with storage.connection(write=True) as db:
+            existing = db.execute(
+                "SELECT 1 FROM user_account WHERE username=?", (username,),
+            ).fetchone()
+            if existing is None:
+                db.execute(
+                    "INSERT INTO user_account"
+                    "(username,salt,password_hash,created_at,display_name,github_login) "
+                    "VALUES (?,?,?,?,?,?)",
+                    (username, salt, digest, time.time(), display_name, github_login),
+                )
+        return username
+
+    fixtures.update({
+        "unknownRepositoryId": "11111111-1111-4111-8111-111111111111",
+        "unknownSyncId": "22222222-2222-4222-8222-222222222222",
+        "unknownSnapshotId": "33333333-3333-4333-8333-333333333333",
+        "unknownTaskId": "44444444-4444-4444-8444-444444444444",
+        "unknownExperimentId": "55555555-5555-4555-8555-555555555555",
+        "unknownBuildTaskId": "66666666-6666-4666-8666-666666666666",
+        "unknownImportTaskId": "ffffffffffffffffffffffffffffffff",
+    })
+
+    # ---- auth/profile fixtures -------------------------------------------
+    fixtures["loginUserUsername"] = create_user("fixture-login-user", "login-user-password")
+    fixtures["loginUserPassword"] = "login-user-password"
+    fixtures["profileUserUsername"] = create_user(
+        "fixture-profile-user", "profile-user-password", display_name="集成审阅者",
+    )
+    fixtures["profileUserPassword"] = "profile-user-password"
+    fixtures["profileDisplayName"] = "集成审阅者"
+    fixtures["profileDatasetCount"] = 1
+    fixtures["profileModelCount"] = 0
+    fixtures["profileExperimentCount"] = 0
+    fixtures["registerPassword"] = "register-password-1"
+    fixtures["registerNormalUsername"] = "fixture-register-user-normal"
+    fixtures["registerBusinessUsername"] = "fixture-register-user-business"
+    fixtures["registerConcurrentUsername"] = "fixture-register-user-concurrent"
+    fixtures["profileUpdatePassword"] = "profile-update-password"
+    for suffix, display in (
+        ("Normal", "正常初始"), ("Missing", "清除前名称"),
+        ("Invalid", "无效初始"), ("Boundary", "边界初始"),
+        ("Business", "业务初始"), ("Concurrent", "并发初始"),
+    ):
+        fixtures[f"profileUpdate{suffix}Username"] = create_user(
+            f"fixture-profile-update-{suffix.lower()}",
+            fixtures["profileUpdatePassword"], display_name=display,
+        )
+    fixtures["changePasswordSharedUsername"] = create_user(
+        "fixture-password-shared", "shared-old-password",
+    )
+    fixtures["changePasswordSharedOldPassword"] = "shared-old-password"
+    for suffix, old, new in (
+        ("Normal", "normal-old-password", "normal-new-password"),
+        ("Business", "business-old-password", "business-new-password"),
+        ("Concurrent", "concurrent-old-password", "concurrent-new-password"),
+    ):
+        username = f"fixture-password-{suffix.lower()}"
+        create_user(username, old)
+        fixtures[f"changePassword{suffix}Username"] = username
+        fixtures[f"changePassword{suffix}OldPassword"] = old
+        fixtures[f"changePassword{suffix}NewPassword"] = new
+    fixtures["githubUserPassword"] = "github-user-password"
+    for suffix, login in (
+        ("Normal", "integration-link-normal"),
+        ("Boundary", "integration-link-boundary"),
+        ("Business", "integration-link-business"),
+        ("Concurrent", "integration-link-concurrent"),
+    ):
+        fixtures[f"github{suffix}Username"] = create_user(
+            f"fixture-github-{suffix.lower()}", fixtures["githubUserPassword"],
+        )
+        fixtures[f"github{suffix}Login"] = login
+    fixtures["userTrainingPassword"] = "training-user-password"
+    for suffix in ("Normal", "Business", "Concurrent"):
+        fixtures[f"userTraining{suffix}Username"] = create_user(
+            f"fixture-training-{suffix.lower()}", fixtures["userTrainingPassword"],
+        )
+    fixtures["registerExpPassword"] = "register-exp-password"
+    for suffix in ("Normal", "Business", "Concurrent", "Boundary"):
+        fixtures[f"registerExp{suffix}Username"] = create_user(
+            f"fixture-register-exp-{suffix.lower()}", fixtures["registerExpPassword"],
+        )
+
+    # ---- CSV and ZIP import bodies --------------------------------------
+    def openstack_csv(dataset, rows=30, start_epoch=1_350_000_000, step=86_400 * 2):
+        seed = hashlib.sha1(dataset.encode()).hexdigest()[:8]
+        stream = io.StringIO()
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(["commit_id", "author_date", "bugcount",
+                        "ns", "nd", "nf", "ent", "la", "ld"])
+        for index in range(rows):
+            writer.writerow([
+                f"{seed}{index + 1:032x}",
+                str(start_epoch + index * step),
+                str(index % 2), "1", "2", "3", "0.5",
+                str(index + 1), "1",
+            ])
+        return stream.getvalue().encode("utf-8")
+
+    def expected_openstack_version(blob, dataset):
+        manifest, records = datasets.describe_source(
+            blob, Path(f"{dataset}.csv"), schema="openstack-six-v1", dataset=dataset,
+        )
+        return manifest["version"], len(records)
+
+    for key, dataset in (
+        ("userImportNormalCsvBytes", "fixture-import-normal"),
+        ("userImportBoundaryCsvBytes", "fixture-import-boundary"),
+        ("userImportBusinessCsvBytes", "fixture-import-business"),
+        ("userImportConcurrentCsvBytes", "fixture-import-concurrent"),
+    ):
+        blob = openstack_csv(dataset)
+        fixtures[key] = blob
+        version, _ = expected_openstack_version(blob, dataset)
+        suffix = {
+            "userImportNormalCsvBytes": "userImportNormalVersion",
+            "userImportBoundaryCsvBytes": "userImportBoundaryVersion",
+            "userImportBusinessCsvBytes": "userImportBusinessVersion",
+            "userImportConcurrentCsvBytes": "userImportConcurrentVersion",
+        }[key]
+        fixtures[suffix] = version
+    fixtures["userImportRowCount"] = 30
+    fixtures["emptyBytes"] = b""
+    boundary_manifests, _ = import_csv(
+        storage, dataset_root, reader, "boundary.csv",
+        fixtures["userImportBoundaryCsvBytes"], schema="openstack-six-v1",
+        dataset="fixture-import-boundary",
+    )
+    fixtures["userImportBoundaryVersion"] = boundary_manifests[0]["version"]
+    for key, dataset in (
+        ("userImportTaskNormalCsvBytes", "fixture-import-task-normal"),
+        ("userImportTaskBusinessCsvBytes", "fixture-import-task-business"),
+        ("userImportTaskConcurrentCsvBytes", "fixture-import-task-concurrent"),
+    ):
+        blob = openstack_csv(dataset)
+        fixtures[key] = blob
+        version, _ = expected_openstack_version(blob, dataset)
+        fixtures[{
+            "userImportTaskNormalCsvBytes": "userImportTaskNormalVersion",
+            "userImportTaskBusinessCsvBytes": "userImportTaskBusinessVersion",
+            "userImportTaskConcurrentCsvBytes": "userImportTaskConcurrentVersion",
+        }[key]] = version
+
+    def project_zip_bytes(project, marker):
+        stream = io.StringIO()
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(
+            "transactionid commitdate ns nm nf entropy la ld lt fix ndev pd npt "
+            "exp rexp sexp bug".split())
+        for number in range(1, 21):
+            writer.writerow((
+                number + marker, f"2001/1/{number} 12:00", 1, 2, 3, 0.4,
+                0.12, 0.2, 123.2, 0, 2, 50, 0.5, 3, 2.2, 1,
+                (number + marker) % 2,
+            ))
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+            bundle.writestr(f"{project}.csv", stream.getvalue())
+        return archive.getvalue()
+
+    fixtures["userZipNormalBytes"] = project_zip_bytes("bugzilla", 100)
+    fixtures["userZipBoundaryBytes"] = project_zip_bytes("bugzilla", 200)
+    fixtures["userZipBusinessBytes"] = project_zip_bytes("bugzilla", 300)
+    fixtures["userZipConcurrentBytes"] = project_zip_bytes("bugzilla", 400)
+    boundary_versions, _ = import_projects(
+        storage, dataset_root, reader, "boundary.zip",
+        fixtures["userZipBoundaryBytes"], zipped=True,
+    )
+    fixtures["userZipBoundaryVersion"] = boundary_versions[0]["version"]
+    fixtures["userZipRowCount"] = boundary_versions[0]["quality"]["includedRows"]
+
+    # ---- profile owned dataset ------------------------------------------
+    profile_blob = openstack_csv("fixture-profile-dataset", rows=12)
+    profile_manifests, _ = import_csv(
+        storage, dataset_root, fixtures["profileUserUsername"],
+        "profile.csv", profile_blob, schema="openstack-six-v1",
+        dataset="fixture-profile-dataset",
+    )
+    fixtures["profileDatasetVersion"] = profile_manifests[0]["version"]
+
+    # ---- curation source, recipes and derived fixtures ------------------
+    curation_dataset = "integration-curation-source"
+    curation_room = dataset_root / curation_dataset
+    curation_room.mkdir(parents=True, exist_ok=True)
+    curation_blob = openstack_csv(curation_dataset)
+    curation_csv = curation_room / f"{curation_dataset}.csv"
+    curation_csv.write_bytes(curation_blob)
+    registered = datasets.register(
+        curation_csv, schema="openstack-six-v1", dataset=curation_dataset,
+        root=dataset_root,
+        provenance={
+            "publisher": "integration-fixture", "revision": "0" * 40,
+            "url": "https://github.com/example/integration",
+            "citation": "integration curation fixture",
+        },
+    )
+    curation_version = registered["version"]
+    fixtures["curationSourceVersion"] = curation_version
+    fixtures["curationSourceCsvName"] = curation_csv.name
+    fixtures["curationSourceRecords"] = 30
+    with storage.connection(write=True) as db:
+        if db.execute(
+            "SELECT 1 FROM dataset_owner WHERE dataset_version=? AND username=?",
+            (curation_version, reader),
+        ).fetchone() is None:
+            db.execute(
+                "INSERT INTO dataset_owner VALUES (?,?,?)",
+                (curation_version, reader, delivery._now()),
+            )
+
+    def la_recipe(threshold):
+        return {"version": 2, "rules": [
+            {"id": "max-value", "field": "la", "value": threshold},
+        ]}
+
+    def curation_expectation(recipe):
+        result = curation.preview(curation_version, recipe, dataset_root)
+        manifest, csv_path = curation._manifest(curation_version, dataset_root)
+        records, _ = parse_source(
+            csv_path.read_bytes(), manifest["schemaName"], manifest["cohort"],
+        )
+        names = resolve(manifest["schemaName"]).in_model_names()
+        kept, excluded, _ = curation.apply_steps(records, result["recipe"], names)
+        kept = sorted(kept, key=lambda item: (item["time"], item["id"]))
+        days = [item["time"][:10] for item in kept]
+        derived = (
+            f"{manifest['dataset']}-{min(days)}_{max(days)}-"
+            f"{result['recipeSha256'][:8]}"
+        )
+        return {
+            "Recipe": recipe,
+            "Sha": result["recipeSha256"],
+            "Included": result["stats"]["includedRows"],
+            "Excluded": result["stats"]["excludedRows"],
+            "Version": derived,
+            "DerivedVersion": derived,
+        }
+
+    for prefix, threshold in (
+        ("curationUserPreviewNormal", 20),
+        ("curationUserPreviewBusiness", 15),
+        ("curationUserDeriveNormal", 18),
+        ("curationUserDeriveBusiness", 16),
+        ("curationUserDeriveConcurrent", 14),
+        ("curationAdminPreviewNormal", 22),
+        ("curationAdminPreviewBusiness", 24),
+        ("curationAdminDeriveNormal", 12),
+        ("curationAdminDeriveBusiness", 10),
+        ("curationAdminDeriveConcurrent", 8),
+        ("curationAdminCompare", 6),
+    ):
+        expectation = curation_expectation(la_recipe(threshold))
+        for suffix, value in expectation.items():
+            fixtures[prefix + suffix] = value
+    derived_result = curation.derive(
+        curation_version, fixtures["curationAdminCompareRecipe"], dataset_root,
+    )
+    if derived_result["dataset"]["version"] != fixtures["curationAdminCompareDerivedVersion"]:
+        raise RuntimeError("admin compare derived version mismatch")
+    fixtures["curationAdminCompareDerivedVersion"] = derived_result["dataset"]["version"]
+
+    # ---- labeled trainable dataset for sharing and split preview --------
+    def labeled_records(count=120, seed_prefix="sharing"):
+        names = resolve("kamei14-git-v2").in_model_names()
+        base = dict(ns=1, nd=2, nf=3, entropy=0.5, la=10, ld=1, lt=100,
+                    fix=0, ndev=2, age=3, nuc=2, exp=4, rexp=1, sexp=2)
+        records = []
+        start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+        prefix = hashlib.sha1(seed_prefix.encode()).hexdigest()[:8]
+        for index in range(count):
+            moment = start + timedelta(days=index)
+            records.append({
+                "id": f"{prefix}{index + 1:032x}",
+                "epoch": int(moment.timestamp()),
+                "time": moment.isoformat(timespec="seconds").replace("+00:00", "Z"),
+                "label": index % 2,
+                "metrics": dict(base),
+            })
+        return names, records
+
+    def register_labeled(dataset, seed_prefix):
+        names, records = labeled_records(seed_prefix=seed_prefix)
+        cohort = collect.cohort("2020-01-01", "2030-01-01")
+        room = dataset_root / dataset
+        room.mkdir(parents=True, exist_ok=True)
+        csv_path = room / f"{dataset}.csv"
+        csv_path.write_bytes(collect._csv_bytes(records, names))
+        observed = max(record["epoch"] for record in records) + 90 * 86_400
+        status = admission.build_status(records, observed, 90)
+        status_bytes = admission.status_bytes(status)
+        digest = hashlib.sha256(status_bytes).hexdigest()
+        status_path = room / f"{dataset}-label-status-{digest[:16]}.jsonl"
+        status_path.write_bytes(status_bytes)
+        status_meta = {
+            "path": datasets.manifest_relative(status_path),
+            "sha256": digest, "records": len(status),
+            "rule": admission.STATUS_RULE,
+        }
+        labeling = admission.declaration(
+            label_rule="szz-full-v1",
+            sample_window={"since": None, "until": None,
+                           "startEpoch": None, "endEpoch": None},
+            observation_window={"fromEpoch": None, "throughEpoch": observed,
+                                "through": None},
+            observed_through=observed, maturity_days=90,
+            revision="a" * 40, revision_epoch=observed,
+            history_status="complete",
+            coverage={"complete": True, "truncated": False,
+                      "historyBounded": False, "unresolvedRanges": 0,
+                      "reason": None},
+            entries=status, status_file=status_meta,
+        )
+        result = datasets.register(
+            csv_path, schema="kamei14-git-v2", dataset=dataset,
+            root=dataset_root, cohort=cohort,
+            extra={"labeling": labeling, "labelStatusFile": status_meta},
+        )
+        return result["version"]
+
+    fixtures["sharingFixtureVersion"] = register_labeled(
+        "integration-sharing-demo", "share")
+    fixtures["sharingOwnedVersion"] = register_labeled(
+        "integration-sharing-owned", "shar1")
+    with storage.connection(write=True) as db:
+        if db.execute(
+            "SELECT 1 FROM dataset_owner WHERE dataset_version=? AND username=?",
+            (fixtures["sharingOwnedVersion"], reader),
+        ).fetchone() is None:
+            db.execute(
+                "INSERT INTO dataset_owner VALUES (?,?,?)",
+                (fixtures["sharingOwnedVersion"], reader, delivery._now()),
+            )
+    default_preview = dataset_split_preview(dataset_root, fixtures["sharingFixtureVersion"])
+    if not default_preview.get("available"):
+        raise RuntimeError(f"sharing fixture split unavailable: {default_preview.get('reason')}")
+    fixtures["splitDatasetRecords"] = default_preview["datasetRecords"]
+    fixtures["splitEligibleRecords"] = default_preview["eligibleRecords"]
+    p80 = dataset_split_preview(
+        dataset_root, fixtures["sharingFixtureVersion"], "temporal-80-10-10",
+    )
+    if not p80.get("available"):
+        raise RuntimeError(f"80/10/10 split unavailable: {p80.get('reason')}")
+    fixtures["splitTrainRecords"] = p80["partitions"]["train"]["records"]
+    fixtures["splitValidationRecords"] = p80["partitions"]["validation"]["records"]
+    fixtures["splitTestRecords"] = p80["partitions"]["test"]["records"]
+
+    # ---- disposable user datasets ---------------------------------------
+    delete_versions = {}
+    for key, dataset in (
+        ("deleteOwnNormalVersion", "fixture-delete-normal"),
+        ("deleteOwnBusinessVersion", "fixture-delete-business"),
+        ("deleteOwnConcurrentVersion", "fixture-delete-concurrent"),
+    ):
+        blob = openstack_csv(dataset, rows=8)
+        manifests, _ = import_csv(
+            storage, dataset_root, reader, f"{dataset}.csv", blob,
+            schema="openstack-six-v1", dataset=dataset,
+        )
+        delete_versions[key] = manifests[0]["version"]
+    fixtures.update(delete_versions)
+
+    # ---- repository and sync fixtures -----------------------------------
+    def create_repository(url):
+        repo, _ = app.state.sync.create_repository({"repositoryUrl": url})
+        return repo["repositoryId"]
+
+    def seed_sync(repo_id, url, status, branch):
+        sync_id = str(uuid4())
+        now = delivery._now()
+        app.state.sync.sync.create({
+            "id": sync_id, "repository_url": url, "repository_id": repo_id,
+            "branch": branch, "since": "2013-11-01", "until": "2013-12-01",
+            "commit_limit": 10, "requested_strategy": "generic-model",
+            "status": status, "stage": status, "model_strategy": "generic-model",
+            "created_at": now, "updated_at": now,
+        })
+        if status in {"completed", "failed"}:
+            app.state.sync.sync.update(
+                sync_id, status=status, stage=status, completed_at=now,
+            )
+        return sync_id
+
+    fixtures["updateRepoNormalId"] = create_repository(
+        "https://github.com/example/update-repo-normal")
+    fixtures["updateRepoBoundaryId"] = create_repository(
+        "https://github.com/example/update-repo-boundary")
+    fixtures["updateRepoBusinessId"] = create_repository(
+        "https://github.com/example/update-repo-business")
+    fixtures["updateRepoConcurrentId"] = create_repository(
+        "https://github.com/example/update-repo-concurrent")
+    fixtures["updateRepoActiveSyncId"] = seed_sync(
+        fixtures["updateRepoBoundaryId"],
+        "https://github.com/example/update-repo-boundary", "queued", "active",
+    )
+    fixtures["deleteRepoNormalId"] = create_repository(
+        "https://github.com/example/delete-repo-normal")
+    fixtures["deleteRepoBoundaryId"] = create_repository(
+        "https://github.com/example/delete-repo-boundary")
+    fixtures["deleteRepoBusinessId"] = create_repository(
+        "https://github.com/example/delete-repo-business")
+    fixtures["deleteRepoConcurrentId"] = create_repository(
+        "https://github.com/example/delete-repo-concurrent")
+    seed_sync(
+        fixtures["deleteRepoBoundaryId"],
+        "https://github.com/example/delete-repo-boundary", "queued", "active",
+    )
+    fixtures["deleteRepoBusinessSyncId"] = seed_sync(
+        fixtures["deleteRepoBusinessId"],
+        "https://github.com/example/delete-repo-business", "completed", "main",
+    )
+    sync_repo_url = "https://github.com/example/sync-fixtures"
+    sync_repo_id = create_repository(sync_repo_url)
+    fixtures["deleteSyncNormalId"] = seed_sync(
+        sync_repo_id, sync_repo_url, "completed", "delete-normal")
+    fixtures["deleteSyncActiveId"] = seed_sync(
+        sync_repo_id, sync_repo_url, "queued", "delete-active")
+    fixtures["deleteSyncBusinessId"] = seed_sync(
+        sync_repo_id, sync_repo_url, "completed", "delete-business")
+    fixtures["deleteSyncConcurrentId"] = seed_sync(
+        sync_repo_id, sync_repo_url, "completed", "delete-concurrent")
+
+    # ---- PR candidate snapshots -----------------------------------------
+    candidate_path = "src/candidate_demo.py"
+    candidate_content = "try:\n    pass\nexcept:\n    pass\n"
+    candidate_patch = (
+        "@@ -0,0 +1,4 @@\n"
+        "+try:\n+    pass\n+except:\n+    pass\n"
+    )
+
+    def seed_candidate_snapshot(key, number, analyze=False):
+        snapshot_id = f"candidate-{key}-snapshot"
+        base = hashlib.sha256(f"base-{key}".encode()).hexdigest()[:40]
+        head = hashlib.sha256(f"head-{key}".encode()).hexdigest()[:40]
+        now = delivery._now()
+        payload = {
+            "snapshotId": snapshot_id,
+            "repositoryId": fixtures["repositoryId"],
+            "owner": "example", "name": "integration", "number": number,
+            "title": "Candidate fixture", "author": "integration-author",
+            "url": f"https://github.com/example/integration/pull/{number}",
+            "updatedAt": now, "draft": False, "remoteState": "open",
+            "baseSha": base, "headSha": head, "baseBranch": "main",
+            "headBranch": "feature",
+            "baseRepository": "example/integration",
+            "headRepository": "example/integration",
+            "capturedAt": now, "body": "",
+            "files": [{
+                "path": candidate_path, "previousPath": None,
+                "blobSha": "d" * 40, "status": "modified",
+                "additions": 4, "deletions": 0,
+                "patch": candidate_patch, "patchComplete": True,
+            }],
+            "totalFiles": 1, "filesComplete": True,
+            "commits": [{"sha": head, "message": "candidate fixture"}],
+            "totalCommits": 1, "commitsComplete": True,
+            "previousSnapshotId": None, "historyRelation": "first",
+        }
+        with storage.connection(write=True) as db:
+            db.execute(
+                "INSERT OR IGNORE INTO pr_snapshot"
+                "(id,repository_id,owner,name,number,base_sha,head_sha,payload_json,created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (snapshot_id, fixtures["repositoryId"], "example", "integration",
+                 number, base, head, json.dumps(payload, ensure_ascii=False), now),
+            )
+            for side, ref, text in (
+                ("base", base, "x = 1\n"),
+                ("head", head, candidate_content),
+            ):
+                content = {
+                    "snapshotId": snapshot_id, "path": candidate_path,
+                    "side": side, "ref": ref, "absent": False,
+                    "content": text, "totalLines": len(text.splitlines()),
+                    "complete": True,
+                }
+                db.execute(
+                    "INSERT OR REPLACE INTO pr_file_content"
+                    "(snapshot_id,path,side,payload_json) VALUES (?,?,?,?)",
+                    (snapshot_id, candidate_path, side,
+                     json.dumps(content, ensure_ascii=False)),
+                )
+        if analyze:
+            result = app.state.pr_review.candidates(snapshot_id, [candidate_path], "head")
+            if not result["candidates"]:
+                raise RuntimeError("candidate fixture did not produce any rule hit")
+            first = result["candidates"][0]
+            fixtures.update({
+                "candidatePath": first["path"],
+                "candidateRuleId": first["ruleId"],
+                "candidateLine": first["line"],
+                "candidateRuleVersion": first["ruleVersion"],
+            })
+        return snapshot_id
+
+    fixtures["candidateNormalSnapshotId"] = seed_candidate_snapshot(
+        "normal", 201, analyze=True)
+    fixtures["candidateBusinessSnapshotId"] = seed_candidate_snapshot(
+        "business", 202, analyze=True)
+    fixtures["candidateConcurrentSnapshotId"] = seed_candidate_snapshot(
+        "concurrent", 203, analyze=False)
+    fixtures["candidateEmptySnapshotId"] = seed_candidate_snapshot(
+        "empty", 204, analyze=False)
+
+    # ---- line research model identities ---------------------------------
+    for key, language in (("Default", "typescript"), ("Java", "java")):
+        model = line_preview.load_model(None, language)
+        identity = line_preview.model_identity(model)
+        fixtures[f"lineModel{key}Id"] = identity["id"]
+        fixtures[f"lineModel{key}Sha"] = (
+            identity.get("artifactSha256") or model.get("artifactSha256")
+        )
+
+    # ---- training experiment/task fixtures ------------------------------
+    manifest_path, digest, split_policy = training._prepare_dataset(
+        fixtures["trainingDatasetVersion"], "temporal-70-15-15", "mature-only",
+    )
+    created_at = delivery._now()
+
+    def seed_training_task(key, status, owner, method="logistic-regression-l2-v1"):
+        task_id, row = training._plan_task(
+            dataset_version=fixtures["trainingDatasetVersion"],
+            manifest_path=manifest_path, digest=digest,
+            method=method, metric_set="metric-set-v2",
+            created_by=owner, request_id=str(uuid4()),
+            split_preset="temporal-70-15-15", maturity_policy="mature-only",
+            owner_user_id=f"seed-{key}", split_policy=split_policy,
+        )
+        if row is None:
+            raise RuntimeError(f"training task fixture collision: {key}")
+        training.tasks.create(row)
+        stage = {
+            "queued": "queued", "failed": "failed",
+            "cancelled": "cancelled", "succeeded": "completed",
+        }[status]
+        fields = {"status": status, "stage": stage, "owner_user_id": owner}
+        if status in {"failed", "cancelled", "succeeded"}:
+            fields["completed_at"] = created_at
+        if status == "failed":
+            fields.update(error_code="TRAINING_WORKER_EXITED",
+                          error_message="integration fixture failure")
+        if status == "cancelled":
+            fields.update(error_code="TRAINING_CANCELLED",
+                          error_message="integration fixture cancelled")
+        training.tasks.update(task_id, **fields)
+        return task_id
+
+    fixtures["cancelUserTaskNormalId"] = seed_training_task(
+        "cancel-normal", "queued", reader, method="mlp-v1")
+    fixtures["cancelUserTaskBusinessId"] = seed_training_task(
+        "cancel-business", "queued", reader, method="tabular-resnet-v1")
+    fixtures["cancelUserTaskConcurrentId"] = seed_training_task(
+        "cancel-concurrent", "queued", reader, method="wide-deep-v1")
+    fixtures["cancelUserTaskCompletedId"] = seed_training_task(
+        "cancel-completed", "succeeded", reader)
+    fixtures["retryUserTaskNormalId"] = seed_training_task(
+        "retry-normal", "failed", reader, method="logistic-regression-l2-v1")
+    fixtures["retryUserTaskBusinessId"] = seed_training_task(
+        "retry-business", "cancelled", reader, method="decision-tree-v1")
+    fixtures["retryUserTaskConcurrentId"] = seed_training_task(
+        "retry-concurrent", "failed", reader, method="random-forest-v1")
+    fixtures["retryUserTaskBoundaryId"] = seed_training_task(
+        "retry-boundary", "succeeded", reader, method="gaussian-naive-bayes-v1")
+
+    def seed_experiment(key, owner, task_status, artifact_key=None, method="logistic-regression-l2-v1"):
+        experiment_id = str(uuid4())
+        task_id, row = training._plan_task(
+            dataset_version=fixtures["trainingDatasetVersion"],
+            manifest_path=manifest_path, digest=digest,
+            method=method, metric_set="metric-set-v2",
+            created_by=owner, request_id=str(uuid4()),
+            split_preset="temporal-70-15-15", maturity_policy="mature-only",
+            experiment_id=experiment_id,
+            owner_user_id=f"seed-{key}", split_policy=split_policy,
+        )
+        if row is None:
+            raise RuntimeError(f"experiment fixture task collision: {key}")
+        if artifact_key:
+            row["artifact_key"] = artifact_key
+        if task_status == "succeeded":
+            row.update(status="succeeded", stage="completed",
+                       completed_at=created_at)
+        else:
+            row.update(status="failed", stage="failed",
+                       completed_at=created_at,
+                       error_code="TRAINING_WORKER_EXITED",
+                       error_message="integration fixture failure")
+        row["owner_user_id"] = owner
+        training.tasks.experiment_create({
+            "id": experiment_id,
+            "dataset_version": fixtures["trainingDatasetVersion"],
+            "dataset_manifest": manifest_path,
+            "manifest_sha256": digest,
+            "metric_set": "metric-set-v2",
+            "split_preset": "temporal-70-15-15",
+            "class_policy_json": None,
+            "seed": 2026,
+            "signature": sha256(experiment_id.encode()),
+            "request_id": str(uuid4()),
+            "created_by": owner,
+            "created_at": created_at,
+            "owner_user_id": owner,
+        }, [(task_id, row)])
+        return experiment_id
+
+    for index, scenario in enumerate(("Normal", "Business", "Concurrent"), start=1):
+        artifact_key = f"fixture-register-{scenario.lower()}"
+        build_run(
+            BACKEND / "data/openstack", artifact_root / artifact_key,
+            algorithm="logistic-regression-l2-v1", params={"C": 1.0 + index / 10},
+        )
+        runs = app.state.catalog.experiment_runs(registration_state="unregistered")["runs"]
+        matched = next(
+            (item for item in runs if item.get("artifactKey") == artifact_key), None,
+        )
+        if matched is None:
+            matched = next(
+                (item for item in runs if item.get("displayName") == artifact_key), None)
+        if matched is None:
+            raise RuntimeError(
+                f"register experiment artifact missing: {artifact_key}; "
+                f"runs={[item.get('artifactKey') for item in runs]}; "
+                f"dirs={sorted(p.name for p in artifact_root.iterdir())}; "
+                f"root={app.state.catalog.root}"
+            )
+        candidate_id = matched.get("candidateId")
+        if not candidate_id:
+            candidate_id = app.state.catalog._candidate_id(artifact_key)
+        fixtures[f"registerExp{scenario}CandidateId"] = candidate_id
+        fixtures[f"registerExp{scenario}ArtifactKey"] = artifact_key
+        fixtures[f"registerExp{scenario}ExperimentId"] = seed_experiment(
+            f"register-{scenario.lower()}",
+            fixtures[f"registerExp{scenario}Username"],
+            "succeeded", artifact_key=artifact_key,
+        )
+    fixtures["registerExpBoundaryExperimentId"] = seed_experiment(
+        "register-boundary", fixtures["registerExpBoundaryUsername"], "failed",
+        method="gaussian-naive-bayes-v1",
+    )
+    fixtures["failedExperimentId"] = seed_experiment(
+        "admin-failed", fixtures["username"], "failed", method="decision-tree-v1",
+    )
+    fixtures["outsiderExperimentId"] = seed_experiment(
+        "outsider", outsider, "succeeded", method="random-forest-v1",
+    )
+
+    # ---- user dataset build task fixtures -------------------------------
+    def seed_build(key, status, owner, branch, dataset_version=None, **extra):
+        task_id = str(uuid4())
+        stage = {
+            "queued": "queued", "running": "collecting",
+            "failed": "failed", "cancelled": "cancelled",
+            "completed": "completed",
+        }[status]
+        row = {
+            "id": task_id,
+            "repository_id": fixtures["repositoryId"],
+            "repository_url": "https://github.com/example/integration",
+            "branch": branch, "since": None, "until": None,
+            "commit_limit": 100, "with_text": 0,
+            "status": status, "stage": stage,
+            "error_code": None, "error_message": None,
+            "created_by": owner, "request_id": str(uuid4()),
+            "dataset_name": "integration-build",
+            "dataset_version": dataset_version,
+            "reused": 0,
+            "created_at": created_at, "updated_at": created_at,
+            "completed_at": created_at if status in {
+                "failed", "cancelled", "completed"} else None,
+            "owner_user_id": owner,
+        }
+        if status == "failed":
+            row.update(error_code="DATASET_BUILD_WORKER_EXITED",
+                       error_message="integration fixture failure")
+        if status == "cancelled":
+            row.update(error_code="DATASET_BUILD_CANCELLED",
+                       error_message="integration fixture cancelled")
+        row.update(extra)
+        app.state.dataset_builds.tasks.create(row)
+        return task_id
+
+    manifest_relative_path = dataset_registry[fixtures["datasetVersion"]]["manifestPath"]
+    manifest_file = (manifest_relative_path
+                     if Path(manifest_relative_path).is_absolute()
+                     else BACKEND / manifest_relative_path)
+    openstack_digest = sha256(manifest_file.read_bytes())
+    fixtures["userBuildCompletedId"] = seed_build(
+        "user-build-completed", "completed", reader,
+        "fixture-build-completed", dataset_version=fixtures["datasetVersion"],
+        dataset_manifest=manifest_relative_path,
+        manifest_sha256=openstack_digest,
+        head_commit="f" * 40,
+    )
+    fixtures["userBuildForeignId"] = seed_build(
+        "user-build-foreign", "completed", outsider,
+        "fixture-build-foreign", dataset_version=fixtures["datasetVersion"],
+    )
+    fixtures["cancelUserBuildNormalId"] = seed_build(
+        "cancel-build-normal", "queued", reader, "cancel-build-normal")
+    fixtures["cancelUserBuildBusinessId"] = seed_build(
+        "cancel-build-business", "queued", reader, "cancel-build-business")
+    fixtures["cancelUserBuildConcurrentId"] = seed_build(
+        "cancel-build-concurrent", "queued", reader, "cancel-build-concurrent")
+    fixtures["cancelUserBuildCompletedId"] = seed_build(
+        "cancel-build-completed", "completed", reader, "cancel-build-completed")
+    fixtures["retryUserBuildNormalId"] = seed_build(
+        "retry-build-normal", "failed", reader, "retry-build-normal")
+    fixtures["retryUserBuildBusinessId"] = seed_build(
+        "retry-build-business", "cancelled", reader, "retry-build-business")
+    fixtures["retryUserBuildConcurrentId"] = seed_build(
+        "retry-build-concurrent", "failed", reader, "retry-build-concurrent")
+    fixtures["retryUserBuildBoundaryId"] = seed_build(
+        "retry-build-boundary", "completed", reader, "retry-build-boundary",
+        dataset_version=fixtures["datasetVersion"],
+    )
+
+    # ---- dataset import job fixtures ------------------------------------
+    imports = app.state.dataset_imports
+    seeded_blob = openstack_csv("fixture-import-seeded", rows=10)
+    seeded_task = imports.create(
+        reader, seeded_blob, filename="seeded-import.csv", kind="csv",
+        schema="openstack-six-v1", dataset="fixture-import-seeded",
+    )
+    fixtures["userImportCompletedTaskId"] = seeded_task["taskId"]
+    seeded_detail = imports.get(reader, seeded_task["taskId"])
+    if seeded_detail["status"] != "completed":
+        raise RuntimeError("seeded import task did not complete")
+    fixtures["userImportCompletedVersion"] = seeded_detail["preferredVersion"]
+    foreign_blob = openstack_csv("fixture-import-foreign", rows=10)
+    foreign_task = imports.create(
+        outsider, foreign_blob, filename="foreign-import.csv", kind="csv",
+        schema="openstack-six-v1", dataset="fixture-import-foreign",
+    )
+    fixtures["userImportForeignTaskId"] = foreign_task["taskId"]
+
+
 def _ensure_ai_request(app, fixtures: dict) -> str:
     if fixtures.get("aiRequestId"):
         return fixtures["aiRequestId"]
@@ -2734,7 +4009,8 @@ def _run_cases(
     database = temp_root / "catalog.sqlite3"
     artifact_root = temp_root / "artifacts"
     artifact_root.mkdir(parents=True)
-    dataset_root = ROOT / "backend" / "data" / "datasets"
+    dataset_root = temp_root / "datasets"
+    shutil.copytree(ROOT / "backend" / "data" / "datasets", dataset_root)
     report_root, evidence_root = _write_report_fixtures(temp_root)
     os.environ["JIT_MULTI_PROJECT_REPORT_ROOT"] = str(report_root)
     from jit_baseline.reports import evaluation_evidence
@@ -2802,6 +4078,8 @@ def _run_cases(
         )
         fixtures = _seed_core_fixtures(app, storage, dataset_root, artifact_root)
         fixtures["_storage"] = storage
+        fixtures["_datasetRoot"] = dataset_root
+        fixtures["_artifactRoot"] = artifact_root
         with TestClient(app) as client:
             credentials = {
                 "username": fixtures["username"],
@@ -2822,6 +4100,7 @@ def _run_cases(
             _seed_authenticated_fixtures(client, app, fixtures)
             _seed_extended_fixtures(client, app, fixtures)
             _seed_ai_review_fixtures(app, fixtures)
+            _seed_new_operation_fixtures(client, app, fixtures, dataset_root, artifact_root)
             from jit_baseline.services.deepseek_client import DeepSeekClient
             app.state.ai_review.client = DeepSeekClient(
                 transport=httpx.MockTransport(_deepseek_handler(fixtures)))
@@ -2860,7 +4139,9 @@ def _run_cases(
                     continue
                 _prepare_ai_case(app, case, fixtures)
                 _ensure_sessions(client, case)
-                results.append(_evaluate(client, case, fixtures, git_head))
+                _apply_case_session(client, case, fixtures)
+                with _case_dependencies(app, case, fixtures):
+                    results.append(_evaluate(client, case, fixtures, git_head))
     finally:
         shutil.rmtree(temp_root, ignore_errors=True)
     output.parent.mkdir(parents=True, exist_ok=True)
