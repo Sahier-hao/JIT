@@ -100,4 +100,14 @@ PR #158 的 key CI（run `49346764734`、job `151856640101`）在 `Integration t
 | `python backend/scripts/check_openapi_paths.py` | 通过（199 操作） | [openapi-paths.txt](commands/openapi-paths.txt) |
 | `python backend/scripts/check_docs_links.py` | 通过 | [docs-links.txt](commands/docs-links.txt) |
 
-人工复核阻塞：`integration_test/provenance/review/review-template.json` 仍保留 145 个既有操作的真人签署记录；本次新增的 54 个操作等待真人复核签署，未代签、未修改等待签字的复核记录。机器检查通过后，`report` 仍因 `humanReviewComplete=false`（54 个新增操作缺少复核结论）返回 exit=1，CI key 任务的完整通过仍需真人完成这 54 个操作的复核签署。主规格新增 PD-21 记录真实夹具执行、并发证据与签署边界要求。
+人工复核阻塞：`integration_test/provenance/review/review-template.json` 仍保留 145 个既有操作的真人签署记录；本次新增的 54 个操作等待真人复核签署，未代签、未修改等待签字的复核记录。机器检查通过后，`report` 仍因 `humanReviewComplete=false`（54 个新增操作缺少复核结论）返回 exit=1，CI key 任务的完整通过仍需真人完成这 54 个操作的复核签署。主规格新增 PD-22 记录真实夹具执行、并发证据与签署边界要求。
+
+## 7. 独立执行与待复核清单
+
+[54 个操作的空白复核清单](pending-review-54.json) 由 `generate-review` 生成，按操作 ID 排除原有的 145 项。清单包含 324 个待核对场景及预期断言，未填写任何审核人或结论。请勿用这份增量清单覆盖原始签署文件。
+
+在修复提交 `fd62e217` 上按第 6 节的命令独立执行，六类场景各 199 条通过，0 失败、0 缺失、0 跳过。交付包使用这一轮实际执行记录。签名在断言后转成 SHA-256 摘要，避免并发响应带入本机文件地址。逐条比对确认签名数量与去重数量不变，状态码、断言结果保持原值。重新构建矩阵后机器问题 0 项，待人工复核 54 项，报告退出码 1。仅缺少人工复核时仍保留该退出码。
+
+- 导出修正后执行 `python backend/scripts/integration_delivery.py run-cases --operation-id listDatasets --operation-id listUserDatasets --output <临时目录>/recheck.jsonl`，12 条通过。核查全部并发签名为 64 位十六进制摘要，未发现本机文件地址。
+- `python backend/scripts/integration_delivery.py verify-package` 返回 `{"passed": true, "problems": []}`。
+- 在 backend 目录执行 `python -m pytest tests/test_integration_delivery.py tests/test_openapi_dataset_training_contract.py tests/test_project_datasets.py tests/test_dataset_zip_import.py -q`，33 项通过，包含训练回放。单独复跑 XLSX 行数超限用例，响应为 413，openpyxl 关闭写入流时有警告。

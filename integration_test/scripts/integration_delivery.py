@@ -556,6 +556,18 @@ def _call(client, case: dict, fixtures: dict, *, suffix: str = ""):
     return response, elapsed_ms, path
 
 
+def _public_observation(actual: dict) -> dict:
+    """断言完成后仅保留并发签名摘要，避免把响应中的本地路径写入证据。"""
+    public = {key: value for key, value in actual.items()
+              if key not in {"_body", "bodySha256", "_parallelBodies"}}
+    for key in ("parallelBusinessSignatures", "parallelIdentitySignatures",
+                "parallelEffectSignatures"):
+        if key in public:
+            public[key] = [hashlib.sha256(value.encode("utf-8")).hexdigest()
+                           for value in public[key]]
+    return public
+
+
 def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
     side_effect_tables = sorted({
         table
@@ -1148,12 +1160,7 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
         "path": case["path"],
         "requestPath": request_path,
         "durationMs": elapsed_ms,
-        "actual": {
-            **{
-                key: value for key, value in actual.items()
-                if key not in {"_body", "bodySha256", "_parallelBodies"}
-            },
-        },
+        "actual": _public_observation(actual),
         "assertionSummary": assertion_summary,
         "status": status,
     }

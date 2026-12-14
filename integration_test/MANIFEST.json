@@ -1,8 +1,8 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "b133488a34ba77d2e51f35dfb5d98cb14b9419e2",
-  "generatedAt": "2026-12-14T21:21:41.899713+00:00",
-  "sourceRunId": "5e13eb81a8e6cb866561ed30ef3cec1ee6732a4021b404d447ca70de6ce0eb6d",
+  "gitHead": "fd62e217fc82dad7cacd6638c32fe6d035b4f6b7",
+  "generatedAt": "2026-12-14T21:48:55.418908+00:00",
+  "sourceRunId": "6fb4fa551f41e334a74aff0b18f1670dd08a696898bc5bc11640be9a53af6e62",
   "fileCount": 41,
   "files": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "evidence/case-results.jsonl",
-      "sha256": "07ddd5102bd8b7a9ea6f3b095bbfa2b0b98b532be6e3516ff2b9ab44001c3d07"
+      "sha256": "35f08cc21c7b779bb0d19efdb3a0512052657b0836782ece357b5c1f9b2e2fb0"
     },
     {
       "path": "evidence/guided-model-review-evidence.json",
@@ -51,11 +51,11 @@
     },
     {
       "path": "evidence/junit.xml",
-      "sha256": "69996fb9e2c9442dd472f8d33ffc55885f6fa265ca7e744ffc3b7f3031ee29e1"
+      "sha256": "b762914cab11ea5f88ed1dab2f5c016218d6b1f426462a56e7ebc57808af3129"
     },
     {
       "path": "evidence/matrix.json",
-      "sha256": "899e534491bfbc8eef3e02d39dfff7d2c040b096dad2862df6e3eceb0d0a15d0"
+      "sha256": "df6dc4e05bb5b938d9acd660ea89936b7a735c687812c93421ebc7de5283d8b1"
     },
     {
       "path": "evidence/network-manifest.json",
@@ -67,11 +67,11 @@
     },
     {
       "path": "evidence/report.json",
-      "sha256": "03a1eaf1062ee664dd5eae672c5710415b9e12e378a9847e577a2170a96b7b1a"
+      "sha256": "3087118f9263386112fb1770e01464b2665c82bf24ff06d021dd77d8ea44652b"
     },
     {
       "path": "evidence/report.md",
-      "sha256": "ac77ac679f9496802dcc52dbd441462b552de4632f3ed8e53134537d87e54c8d"
+      "sha256": "49e7fb2ee3db4d4e21da12ac50beb0638635dc9c7b83228bf80f0683fae9b6ae"
     },
     {
       "path": "evidence/run-cases.log",
@@ -139,7 +139,7 @@
     },
     {
       "path": "scripts/integration_delivery.py",
-      "sha256": "b6a8cb752d8e0538eeafe3744747c9c7807d0d7afe92c541a5d4ab92199410a4"
+      "sha256": "4a11c6b847b21e833ca59d3aa6397b2993293bcf4673eb4fc16a257a3ab6cbae"
     },
     {
       "path": "scripts/sanitize-network-evidence.mjs",
@@ -179,7 +179,7 @@
     {
       "source": "backend/scripts/integration_delivery.py",
       "destination": "scripts/integration_delivery.py",
-      "sha256": "b6a8cb752d8e0538eeafe3744747c9c7807d0d7afe92c541a5d4ab92199410a4"
+      "sha256": "4a11c6b847b21e833ca59d3aa6397b2993293bcf4673eb4fc16a257a3ab6cbae"
     },
     {
       "source": "backend/tests/test_integration_delivery.py",
