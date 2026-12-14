@@ -185,7 +185,7 @@
 
 - **WHEN** 用户阅读数据与标签分组
 - **THEN** 可见 Catolino et al. 2019 的题名、作者、出处、原文链接、本项目参考点与当前边界
-- **AND** 文章说明当前规则版本为 `defect-type-rules-v2`，`defect-type-rules-v1` 保留为旧数据的历史版本，未做人工标注前不提供准确率
+- **AND** 文章说明默认规则版本为 `defect-type-rules-v1`，`defect-type-rules-v2` 需显式选择，旧数据保留各自规则版本记录，未做人工标注前不提供准确率
 
 #### Scenario: 查看语义模型来源
 

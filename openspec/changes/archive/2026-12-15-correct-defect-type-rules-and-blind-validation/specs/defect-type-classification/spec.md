@@ -1,10 +1,15 @@
+## RENAMED Requirements
+
+- FROM: ### Requirement: DTC-06 人工标注评估与冻结留出集对比
+- TO: ### Requirement: DTC-06 人工标注评估、来源核验与独立盲测对照
+
 ## MODIFIED Requirements
 
 ### Requirement: DTC-01 固定缺陷类型体系与规则版本
 
 系统 SHALL 使用固定缺陷类型体系对修复提交分类：配置、数据库、GUI、网络、性能、权限/弃用、程序异常、安全、测试代码，另加未分类。体系、中英文名称、固定顺序、关键词表与规则版本 MUST 由代码与文档共同声明；新采集的默认规则版本 MUST 为 `defect-type-rules-v1`（冻结），`defect-type-rules-v2` MUST 保留为需显式选择的可用版本，只有在采集入口显式指定规则版本时才用于新采集；未获得独立盲测收益证据前 MUST NOT 自动把默认切换到 v2。v1 MUST 保留为可读的历史版本，旧记录 MUST NOT 被删除、改写或重算；v2 MUST 只在 v1 之上追加关键词，MUST NOT 删除或改写 v1 词条；v2 分类 MUST 先按 v1 判定，v1 已命中的文本 MUST 保持原主类型、全部命中类型、信号与置信档，只有 v1 未分类时才使用追加词条。v2 的一致性词条 MUST 仅在 `consistent`/`consistency`/`inconsistent`/`inconsistency` 直接修饰行为、字段、值、结果、输出、返回或状态时命中，MUST NOT 用裸词把文档格式或 Javadoc 维护判定为缺陷；信号词 MUST 与命中文本的对应词形一致。分类 MUST NOT 改变缺陷是否引入的二元标签。体系来源 MUST 引用 Catolino et al. 2019《Not all bugs are the same》，NOT 把规则分类表述为该论文分类器的复现或人工确认。
 
-#### Scenario: 查看默认类型体系
+#### Scenario: 查看类型体系
 
 - **WHEN** 用户查看新采集数据版本的类型分布或公开文档
 - **THEN** 可见 9 个固定类型与「未分类」，并显示默认规则版本 `defect-type-rules-v1`
@@ -65,12 +70,12 @@
 - **THEN** 报告顶层 `rule` 为 `defect-type-rules-v1` 且来源标记为已核验
 - **AND** 若同时传入 `--rule defect-type-rules-v2`，评估报错拒绝
 
-#### Scenario: 开发验证集对比
+#### Scenario: 留出集对比
 
-- **WHEN** 用户对开发验证集执行 v1/v2 对比
+- **WHEN** 用户对原留出集（现称开发验证集）执行 v1/v2 对比
 - **THEN** 报告标注开发验证角色、提交数、v1 与 v2 各类型计数与未分类占比、迁移矩阵和 v1 重放一致性，注明不是独立留出集且不是准确率
 
-#### Scenario: 开发验证集被污染或计数不一致
+#### Scenario: 留出集被污染或计数不一致
 
 - **WHEN** 开发验证集文件与开发集重叠、计数不符或缺少固定 revision
 - **THEN** 拒绝处理并说明具体原因，不输出部分指标

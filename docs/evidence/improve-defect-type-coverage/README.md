@@ -152,7 +152,46 @@ v2flag  defect-type-rules-v2 <sidecar> record rule: defect-type-rules-v2 primary
 
 ## 7. 独立盲测对照
 
-（规则冻结提交后执行并补充本节真实输出。）
+规则冻结提交：`19259eba`（`fix(defect-types): 收窄 v2 规则并区分评估来源与开发验证`）；此后 `backend/jit_baseline/ml/defect_types.py` 未再改动，盲测前后规则一致。
+
+### 7.1 首轮样本污染审计（不计入独立证据）
+
+首轮在 `apache/commons-text` 固定 revision `9430a2848a2593ee3bce32750305c28c549cabf8`、窗口 `2019-01-01` 至 `2024-12-10T11:59:58Z` 采集 v1 样本（82 个修复提交），样本冻结提交 `ef31bd32` 后运行一次对照：v1 17 已分类 / 65 未分类，v2 18 / 64，唯一新增分类是 `65955b9a` `Fix GitHub action for Java 15-ea.`（配置）。随后核对发现该仓库与原始 90 条有 13 条规范化提交说明重复，其中就包括这条与开发集 `fd519700` 完全相同的说明；按任务要求排除原 90 条和重复，首轮样本不合格，不能作为独立证据或 v2 收益。产物保留在 [history/commons-text-pilot-blind-sample.json](history/commons-text-pilot-blind-sample.json) 与 [history/commons-text-pilot-blind-comparison.json](history/commons-text-pilot-blind-comparison.json)。
+
+随后只修正盲测样本工具（规则文件未改）：`normalize_subject` 规范化大小写、空白与句末句点；`defect-type-blind-sample` 新增 `--exclude-subjects-manifest`，并排除样本内重复提交说明；单元测试覆盖。
+
+### 7.2 最终盲测样本与单次对照
+
+另行选择未见过的公开仓库 `apache/commons-csv`，固定 revision `e14ef86d34211f9d1b9b6040c5f6dbafc93ba907`（标签 `rel/commons-csv-1.14.1`），窗口 `2019-01-01` 至 `2025-07-29T12:39:37Z`，无 token 在一次性目录采集 1,401 条记录、68 个修复提交，类型旁车 68 条全部为 `defect-type-rules-v1`。
+
+```bash
+python -m jit_baseline.cli defect-type-blind-sample <temp>/datasets/commons-csv/commons-csv-2019-02-09_2025-07-27.json \
+  --exclude-split docs/evidence/improve-defect-type-coverage/history/holdout-split.json \
+  --exclude-subjects-manifest <commons-cli manifest> \
+  --output docs/evidence/improve-defect-type-coverage/blind-sample.json
+python -m jit_baseline.cli defect-type-blind-compare docs/evidence/improve-defect-type-coverage/blind-sample.json \
+  --repo <commons-csv bare repo> --output docs/evidence/improve-defect-type-coverage/blind-comparison.json
+```
+
+样本在提交 `0905e382` 冻结（`blind-sample.json`，SHA-256 `f80b0c30be4c1d667ee4f986f5d6a6f07acd4cf46ccc74cd1281ec6494de757e`）；冻结后才运行对照，运行后未改动规则。
+
+| 项目 | 数值 |
+| --- | ---: |
+| 盲测成员 | 52 |
+| 排除历史 SHA 列表 | 90（匹配 0） |
+| 排除历史提交说明（规范化唯一） | 79（匹配 12） |
+| 样本内重复提交说明 | 4 |
+| 重复 SHA | 0 |
+| v1 已分类 / 未分类 | 20 / 32（61.5%） |
+| v2 已分类 / 未分类 | 20 / 32（61.5%） |
+| v1→v2 新增分类 / 改判 / 转未分类 | 0 / 0 / 0 |
+| v1 重放一致 | 52/52 |
+
+- v1 分类分布：测试代码 11、数据库 3、网络 2、配置 2、程序异常 1、权限/弃用 1、未分类 32；v2 分布相同，`changes` 为空。
+- 报告 `source.sampleSha256` 与冻结样本一致，`datasetRole` 为 `blind-sample`，`annotations` 为 `null`，没有伪造人工标注。
+- 结论：修正后的 v2 在这个干净盲测样本上没有新增覆盖，也没有产生改判或转未分类；没有独立收益证据支持把默认规则切到 v2，因此默认保持 `defect-type-rules-v1`，v2 显式可选。该样本 52 条且无人工标注，不能给出准确率，也不能代表所有仓库。
+
+文件：[blind-sample.json](blind-sample.json)、[blind-comparison.json](blind-comparison.json)。
 
 ## 8. 验证命令与结果
 
@@ -173,7 +212,7 @@ python -m ruff check jit_baseline/ml/defect_types.py \
 
 结果：
 
-- 上述后端相关套件：`140 passed`。
+- 上述后端相关套件：`140 passed`（盲测工具去重修正后重跑）。
 - 改动文件 `ruff check`：`All checks passed!`。
 - `cli.py` 的 ruff 错误数与改动前基线一致（14 条：13 条既有 I001 与 1 条既有 F823；E501 12 条与基线一致），没有新增 lint 问题。
 
@@ -185,7 +224,7 @@ npx tsc --noEmit -p tsconfig.json
 npx vitest run src/features/datasets/mydata/SzzFlowPanel.test.tsx --reporter=dot
 ```
 
-结果：类型检查通过；`SzzFlowPanel` 6 个测试通过。前端改动仅为公开文档文字与 e2e 规则版本断言（默认 v1）。
+结果：类型检查通过；`SzzFlowPanel` 6 个测试通过；`npm run lint` 0 error（只有既有警示）。前端改动仅为公开文档文字与 e2e 规则版本断言（默认 v1）。
 
 ## 9. 边界与后续
 
