@@ -149,7 +149,7 @@ test('CSV import shows CSV column defect types and resets filter on reopen', asy
   await expect(distribution.getByRole('button', { name: /未分类/ })).toContainText('1')
   expect(await panel.getByText(/defect-type-rules-v/).count()).toBe(0)
   expect(await distribution.locator('ul[aria-label="修复提交类型记录"]').count()).toBe(0)
-  await expect(panel.getByText('这个版本来自 CSV 导入或旧数据，没有 Git 采集与 SZZ 流程记录。').first()).toBeVisible()
+  await expect(panel.getByText('这个版本来自 CSV 导入或旧数据，没有 Git 采集与 SZZ 流程记录。')).toBeVisible()
   // 导入完成后顶部活动任务入口会随任务列表刷新消失，截图与后续核对只保留稳定状态。
   await expect(page.getByRole('button', { name: /返回导入任务/ })).toHaveCount(0, { timeout: 15000 })
   const listed = await (await page.request.get('/api/v1/user/datasets')).json()

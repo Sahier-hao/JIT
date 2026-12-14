@@ -228,7 +228,7 @@ export function SzzFlowPanel({ version, repositoryId, syncId }: {
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground"><ListChecks aria-hidden="true" className="text-accent" size={16}/>SZZ 标签流程</h2>
-        <p className="mt-1 text-xs leading-5 text-foreground-3">{method ? method.summary : flow.reason?.message ?? '这个版本没有可还原的 SZZ 运行记录。'}</p>
+        {method || !flow.reason ? <p className="mt-1 text-xs leading-5 text-foreground-3">{method?.summary ?? '这个版本没有可还原的 SZZ 运行记录。'}</p> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {flow.rule ? <span className="rounded-sm bg-accent-soft px-2 py-1 font-mono text-[11px] text-accent">{flow.rule}</span> : null}

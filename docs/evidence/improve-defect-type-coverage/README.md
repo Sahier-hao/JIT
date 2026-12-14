@@ -284,3 +284,13 @@ JIT_PYTHON=<backend python> JIT_FRONTEND_PORT=18875 JIT_SERVICE_PORT=18874 \
 - 不写入任何 GitHub token；带 token 重采仍是阻塞项。
 - 人工标注完成前不提供准确率；开发验证集与盲测只能报告覆盖率、分布与规则一致性。
 - 后续：组员填写 `annotation-sample.csv`；提供 token 后按 Q1 第 1 项重采同一 revision；如继续调整 v2 规则，必须重新冻结新的独立样本，不能复用本次盲测或开发验证集。
+
+### CSV 状态提示复测
+
+CSV 数据没有可还原的 SZZ 流程时，缺失原因只在状态栏显示一次。组件测试检查文本数量，浏览器测试要求提示唯一且可见。上方三张 CSV 截图已更新为本轮结果。
+
+2026-12-15 在 frontend 目录执行，测试服务使用独立端口 18975 和 18974，后端使用项目虚拟环境。
+
+- `npm run test -- SzzFlowPanel` 通过 6 项。
+- `npm run typecheck` 通过，三个改动文件的 oxlint 无错误，保留已有的 React 警告。
+- `npx playwright test --project=issues-acceptance e2e/szz-acceptance.spec.ts --reporter=line` 通过 4 项，耗时 4.7 分钟。

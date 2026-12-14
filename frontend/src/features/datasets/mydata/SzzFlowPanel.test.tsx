@@ -164,7 +164,7 @@ it('shows an explicit missing state for imported CSV and still compares method d
     gaps: [], comparisons: [],
   })))
   render(<SzzFlowPanel version="imported-v1"/>)
-  expect((await screen.findAllByText(/没有 Git 采集与 SZZ 流程记录/)).length).toBeGreaterThanOrEqual(1)
+  expect(await screen.findAllByText(/没有 Git 采集与 SZZ 流程记录/)).toHaveLength(1)
   expect(screen.getByText('full 方法')).toBeVisible()
   expect(screen.getByText('只有一种运行记录；以下只比较流程差异')).toBeVisible()
   expect(screen.queryByText('引入与修复证据')).not.toBeInTheDocument()
