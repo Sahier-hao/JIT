@@ -46,6 +46,14 @@
 - [x] 8.1 运行受影响的后端测试、ruff、前端 typecheck/lint/check:styles/check:modules/vitest 和文档检查。
 - [x] 8.2 复核能力摘要 JSON、证据 JSON 与截图，确认所有链接为仓库相对路径，正式库与正式服务未被修改。
 
+## 9. 仓内复算 CLI 与只读核对
+
+- [x] 9.1 将统一交集复算流程整理为 `backend/scripts/evaluate_rigor.py`，参数化公开数据集 manifest、可信本地训练产物根目录、身份清单、仓库 id、输出目录、种子与 bootstrap 次数；不依赖临时账户、目录库或服务。
+- [x] 9.2 在 `reports/rigor_identity.py`、`reports/rigor_artifacts.py` 与 `reports/rigor_reproduction.py` 校验真实切分互斥与时间顺序、统一交集无训练/验证交集、模型身份/数据版本/成员哈希/文件摘要，并确保所有校验先于 `joblib.load`；缺失或不匹配明确拒绝，非空输出目录拒绝覆盖。
+- [x] 9.3 补小型合成数据集与五方法产物夹具的自动测试，覆盖成功复算、覆盖保护、模型哈希篡改、元数据/切分不匹配、缺失产物、身份缺损、路径穿越与切分交集/时间交叉。
+- [x] 9.4 使用既有隔离产物只读复算三仓 15 组方法 1000 次 bootstrap，逐项核对已提交指标区间与配对结果并保存 `recomputation-check.json` 与真实 CLI 输出，未覆盖既有实验。
+- [x] 9.5 更新证据 README、`docs/多语言JIT验证.md` 与 `docs/项目文件索引.md`，并将本轮 `product-documentation` 要求改为唯一 PD-21，同步归档 delta 与主规格。
+
 ## Workflow follow-up
 
 - 归档本变更并把 delta 同步到主规格。

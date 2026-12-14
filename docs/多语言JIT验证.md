@@ -370,6 +370,8 @@ JITLine 在两个此前未用于本版本训练或选型的外部 Java 仓库完
 
 完整候选 JSONL、模型权重、作者数据和本地缓存不进入 Git。冻结证据只提交脱敏摘要、哈希、指标、命令和验证日志。`multilang-evaluate` 会为每个方法语言组合生成或复用 `artifacts/multilang/runs/<language>/<method>/<runId>/`，失败运行也保留。
 
+三仓库普通用户端到端证据的统一交集复算使用仓内 CLI `backend/scripts/evaluate_rigor.py`：从公开数据集 manifest、可信本地训练产物根目录和身份清单只读复算，校验模型身份、数据版本、文件摘要和真实切分互斥后才加载模型，输出 `rigor.json` 与 `verification.json`，不依赖隔离账户、目录库或服务。命令与三仓只读核对结果见[多语言证据加强](evidence/improve-multilanguage-rigor/README.md)。
+
 ## 真实阻塞与下一任务
 
 1. 七种语言都缺少第二个满足测试正例和仓库数门槛的 fixed 仓库；Go `cobra` 只有 1 个测试正例，`gin` 首批也只有 1 个成熟正例。

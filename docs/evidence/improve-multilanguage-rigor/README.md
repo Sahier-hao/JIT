@@ -91,6 +91,8 @@ Commons Lang 基线：时间顺序 AP 0.0514、ROC-AUC 0.3840、Recall@20% 0.135
 
 ## 复跑
 
+完整重建隔离数据与训练五种方法时，可在隔离根启动服务和执行构建/训练流程：
+
 ```powershell
 # 1. 隔离服务（工作树 backend，独立数据库/数据/产物/端口）
 $env:JIT_CATALOG_DATABASE='<隔离根>/catalog.sqlite3'
@@ -106,11 +108,20 @@ $env:JIT_SZZ_MAX_LINES_PER_COMMIT='50000'
 $env:JIT_SZZ_AUTO_MAX_SECONDS='7200'
 $env:PYTHONPATH='<工作树>/backend'
 & '<已安装依赖的虚拟环境>/Scripts/python.exe' -m jit_baseline.cli serve --port 18893
+```
 
-# 2. 五种方法的统一交集评价（在隔离根执行）
-python scripts/evaluate_rigor.py --key python-flask --runs 1000 --seed 2026
-python scripts/evaluate_rigor.py --key js-axios --runs 1000 --seed 2026
-python scripts/evaluate_rigor.py --key java-commons-lang --runs 1000 --seed 2026
+五种方法的统一交集评价已整理为仓内 CLI，不需要启动服务、账户或目录库，只读公开数据集 manifest 与已训练的可信本地产物：
+
+```powershell
+# 2. 五种方法的统一交集评价（仓库根目录；--output 必须是新的输出目录）
+python backend/scripts/evaluate_rigor.py `
+  --manifest <隔离根>/datasets/<数据集目录>/<版本>.json `
+  --artifacts-root <隔离根>/artifacts `
+  --identity docs/evidence/improve-multilanguage-rigor/identities.json `
+  --repository python-flask `
+  --output <新的输出目录> `
+  --runs 1000 --seed 2026
+# 同一命令分别以 --repository js-axios、--repository java-commons-lang 复算另外两个仓库
 
 # 3. 校验证据结构与脱敏边界
 python docs/evidence/improve-multilanguage-rigor/verify_evidence.py `
@@ -118,7 +129,16 @@ python docs/evidence/improve-multilanguage-rigor/verify_evidence.py `
   --capabilities backend/jit_baseline/multilanguage_capabilities.json
 ```
 
-验收脚本、原始数据、模型权重、账户口令和数据库行不进入 Git；本目录只保留脱敏证据和复跑命令。
+`backend/scripts/evaluate_rigor.py` 从 `--identity` 指向的身份清单（schema `multilanguage-jit-q3-identities-v1`）读取仓库数据版本、manifest SHA-256、revision、仓库地址和每个方法的 `modelId`、`runId`、`artifactKey`、模型文件 SHA-256，并与 `--manifest` 的实际文件哈希、`--artifacts-root` 下的产物目录及嵌入缓存逐项核对。经典产物、JITLine 包和语义包都要核对数据版本、schema、切分成员哈希、来源声明与文件摘要，全部通过后才调用 `joblib.load`；缺失、哈希不匹配、切分有交集或不匹配、路径穿越或符号链接都会明确失败。CLI 写出 `rigor.json` 与 `verification.json`；输出目录非空时拒绝覆盖，已有实验保持不变。
+
+验收脚本、原始数据、模型权重、账户口令和数据库行不进入 Git；本目录只保留脱敏证据、真实 CLI 输出与复跑命令。
+
+## 仓内复算 CLI 与只读核对
+
+- 2026-12-15 使用 `backend/scripts/evaluate_rigor.py` 对既有隔离产物只读复算三个仓库的 15 组方法（`--runs 1000 --seed 2026`），未写入隔离根、正式库或正式服务，也未覆盖任何既有实验。
+- 逐项核对 `end-to-end-evidence.json` 中每个仓库的 5 个方法：60 个指标点估计、60 个 95% 区间（含 `validRuns`）、120 项配对比对（600 个比较字段）、`comparisonSummary`、时间/随机基线、交集成员哈希、模型身份与仓库元数据；除仅用于界面展示的 `labels` 映射外全部相等，差异数为 0。新 CLI 生成的 `rigor.json` 与隔离运行原始 rigor JSON 字节一致。
+- 核对摘要保存在 [recomputation-check.json](recomputation-check.json)，三仓真实终端摘要保存在 [recomputation-cli-output.txt](recomputation-cli-output.txt)。
+- 每个仓库的真实切分核对结果：训练/验证/测试两两无交集，统一交集与两类训练、验证分区均无交集，五个方法在统一交集上的评分覆盖均等于交集成员数。
 
 ## 身份清单
 
@@ -127,6 +147,7 @@ python docs/evidence/improve-multilanguage-rigor/verify_evidence.py `
 ## 验证结果
 
 - 后端受影响测试：`pytest tests/test_multilang_rigor.py tests/test_multilanguage_api.py tests/test_env_timeouts.py tests/test_dataset_builds.py tests/test_multilanguage.py -q` → 34 passed；加入 `tests/test_training_tasks.py` 后 67 passed。
+- 复算 CLI 测试：`pytest tests/test_rigor_reproduction.py -q` → 6 passed；与多语言相关测试合并运行 `pytest tests/test_rigor_reproduction.py tests/test_multilang_rigor.py tests/test_multilanguage_api.py tests/test_env_timeouts.py tests/test_dataset_builds.py tests/test_multilanguage.py -q` → 40 passed；复算核对 `recomputation-check.json` → 3 个仓库、15 组方法、60 个指标点估计与 60 个区间、120 项配对比较，差异数 0。
 - `ruff check`（改动的后端文件）→ All checks passed。
 - 前端：`tsc -b` → 通过；`oxlint` → 0 error（仅既有 warning）；`check-styles`、`check-module-boundaries` → 通过；`vitest algorithmLibraryPage.test.tsx` → 5 passed；`check:docs` → 16 passed；`npm run build` → 构建成功。
 - 证据校验：`verify_evidence.py` → `{"capabilitiesMatch": true, "intervals": 60, "methods": 15, "prComplete": 3, "repositories": 3}`。

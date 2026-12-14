@@ -10,6 +10,7 @@
 - `research/user_training.py` 的 JITLine 训练与 `research/semantic_training.py` 的语义训练都保存 `model.joblib`、包清单和冻结切分；`reports/evaluation_matrix.load_dataset` 可重建 CSV 记录、文本旁车由 `research/text_dataset.dataset_rows` 读取。
 - `multilanguage_capabilities.json` 是算法库只读证据源，`multilanguage.py` 校验结构，`MultilanguageCapabilityPanel` 展示端到端分区。
 - 隔离根可复用公开 Git 缓存副本，构建器在无 GitHub token 时只按关键词识别修复提交，不访问 issue API。
+- 首轮统一交集复算脚本留在隔离临时目录并依赖临时路径配置，检出仓库无法直接复跑；需要把核心流程整理为参数化 CLI，并把模型身份与数据版本核对、真实切分互斥和可信产物校验固化到仓库中。
 
 ## Goals / Non-Goals
 
@@ -64,6 +65,12 @@
 
 前端客户端解析可选 `rigor`，面板在端到端分区内增加紧凑的统一交集块：交集成员/正例、AP 与 Recall@20% 的 95% 区间、相对时间顺序和随机顺序的结论。原有七语言摘要、方法说明、训练入口和模型选择不变。
 
+### 7. 仓内复算 CLI 与可信产物校验
+
+`backend/scripts/evaluate_rigor.py` 接收公开数据集 manifest、可信本地产物根目录、身份清单（schema `multilanguage-jit-q3-identities-v1`）、可选仓库 id、新的输出目录以及 bootstrap 种子/次数/切分预设；不读取账户、目录库或服务配置，也不依赖隔离临时根路径。身份清单作为信任锚，记录数据集版本、manifest SHA-256、revision、仓库地址和五个方法的 `modelId`、`runId`、`artifactKey`、模型文件 SHA-256。
+
+`reports/rigor_identity.py` 负责读取身份清单与可信路径/摘要工具，`reports/rigor_artifacts.py` 在调用任何 `joblib.load` 前完成全部校验：各方法产物目录必须位于可信根目录内、不带路径穿越或符号链接；经典产物核对 manifest、release-report、split.json、source.json 与 summary 中的方法、数据版本、schema、指标口径、模型哈希与切分成员；JITLine 与语义产物核对包清单、源语言文本成员哈希、分区计数、文件摘要与嵌入表身份，并核对语义嵌入表与可训练记录集合一致。`reports/rigor_reproduction.py` 用 `split_records` 重算全量切分与 JITLine 文本过滤切分，确认训练/验证/测试两两无交集且时间边界不交叉，统一交集与两类训练/验证分区均无交集，评分覆盖必须精确等于交集成员；缺失、哈希不匹配、数据版本或切分不一致均明确失败。CLI 写出 `rigor.json` 与 `verification.json`，输出目录非空时拒绝覆盖；`reports/rigor_reproduction.py` 仅返回脱敏的事实摘要，不输出本机路径。测试用小型合成数据集与五类真实产物夹具覆盖成功复算、拒绝覆盖、模型损坏、元数据不匹配、缺失产物、身份缺损、路径穿越与切分交集/时间交叉。使用既有隔离产物只读复算三仓 15 组方法，60 个指标点估计与区间、120 项配对比较与已提交证据逐项一致，结果保存在 `docs/evidence/improve-multilanguage-rigor/recomputation-check.json`。
+
 ## Migration Plan
 
 无数据库迁移。正式库和正式服务不写入；隔离目录库由 `CatalogStorage.initialize()` 新建，证据目录为新增文件，旧证据和旧能力摘要字段保持可读。
@@ -75,3 +82,4 @@
 - 测试正例达到 30 仍只是单仓库仓库内证据，不能证明未见仓库泛化；文档继续标注限制。
 - 无 token 的 SZZ 使用关键词兜底，正例率可能偏离完整 issue 关联；该降级单独记录，不归因于方法失败。
 - 统一交集会比全量测试集小，方法指标与原始表不可直接逐项比较；报告并列展示两个口径和交集大小。
+- 复算 CLI 的信任锚是调用方提供的身份清单与可信本地产物根目录；哈希校验阻止加载不匹配或未列出的模型，但不对已经通过哈希锚定的可信产物提供沙箱隔离。身份清单缺失、重复方法或字段无效时直接拒绝。
