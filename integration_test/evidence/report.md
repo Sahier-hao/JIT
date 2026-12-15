@@ -1,6 +1,6 @@
 # 集成测试交付报告
 
-- 提交：`fd62e217fc82dad7cacd6638c32fe6d035b4f6b7`
+- 提交：`7f72e41f4e075aaf0ddd7e54aa3c76c7d4c3bf67`
 - OpenAPI SHA-256：`f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7`
 - 操作数：199
 - 业务操作：195

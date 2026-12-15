@@ -13,9 +13,9 @@
 
 ## 3. 集成测试、文档与证据
 
-- [ ] 3.1 反复执行 `deriveUserDatasetCuration` 六场景（含并发场景）确认全部通过，实际执行全量 1194 条集成案例、构建矩阵与报告；保持脱敏逻辑、机器检查与人工复核状态分离，不代签。
-- [ ] 3.2 更新 `docs/当前产品.md` 与 `docs/项目文件索引.md`，在 `docs/evidence/fix-concurrent-dataset-curation/` 保存修复前后复现、测试、集成案例、报告与交付包校验输出。
-- [ ] 3.3 校验 `integration_test/MANIFEST.json` 与交付包哈希，更新原 PR #158 并推送原分支，不合并、不代替真人签署。
+- [x] 3.1 反复执行 `deriveUserDatasetCuration` 六场景（含并发场景）确认全部通过，实际执行全量 1194 条集成案例、构建矩阵与报告；保持脱敏逻辑、机器检查与人工复核状态分离，不代签。
+- [x] 3.2 更新 `docs/当前产品.md` 与 `docs/项目文件索引.md`，在 `docs/evidence/fix-concurrent-dataset-curation/` 保存修复前后复现、测试、集成案例、报告与交付包校验输出。
+- [x] 3.3 校验 `integration_test/MANIFEST.json` 与交付包哈希，更新原 PR #158 并推送原分支，不合并、不代替真人签署。
 
 ## Workflow follow-up
 

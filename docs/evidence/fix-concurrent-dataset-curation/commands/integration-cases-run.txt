@@ -1,0 +1,11 @@
+$ python backend/scripts/integration_delivery.py run-cases --output integration_test/evidence/case-results.jsonl
+{
+  "summary": {
+    "cases": 1194,
+    "passed": 1194,
+    "failed": 0,
+    "failures": []
+  },
+  "output": "integration_test\\evidence\\case-results.jsonl"
+}
+exit=0

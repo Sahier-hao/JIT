@@ -1,0 +1,56 @@
+$ python backend/scripts/integration_delivery.py run-cases --operation-id deriveUserDatasetCuration --output <临时目录>/recheck.jsonl
+--- run 1 ---
+{
+  "summary": {
+    "cases": 6,
+    "passed": 6,
+    "failed": 0,
+    "failures": []
+  },
+  "output": "docs\\evidence\\fix-concurrent-dataset-curation\\_op-recheck.jsonl"
+}
+exit=0
+--- run 2 ---
+{
+  "summary": {
+    "cases": 6,
+    "passed": 6,
+    "failed": 0,
+    "failures": []
+  },
+  "output": "docs\\evidence\\fix-concurrent-dataset-curation\\_op-recheck.jsonl"
+}
+exit=0
+--- run 3 ---
+{
+  "summary": {
+    "cases": 6,
+    "passed": 6,
+    "failed": 0,
+    "failures": []
+  },
+  "output": "docs\\evidence\\fix-concurrent-dataset-curation\\_op-recheck.jsonl"
+}
+exit=0
+--- run 4 ---
+{
+  "summary": {
+    "cases": 6,
+    "passed": 6,
+    "failed": 0,
+    "failures": []
+  },
+  "output": "docs\\evidence\\fix-concurrent-dataset-curation\\_op-recheck.jsonl"
+}
+exit=0
+--- run 5 ---
+{
+  "summary": {
+    "cases": 6,
+    "passed": 6,
+    "failed": 0,
+    "failures": []
+  },
+  "output": "docs\\evidence\\fix-concurrent-dataset-curation\\_op-recheck.jsonl"
+}
+exit=0
