@@ -240,6 +240,7 @@ export type MultilanguageEvidenceRepository = {
     totalSeconds: number | null;
     methods: Array<MultilanguageEvidenceMethod>;
     limitations: Array<string>;
+    rigor?: MultilanguageRigor | null;
 };
 
 export type MultilanguageEvidenceMethod = {
@@ -255,6 +256,134 @@ export type MultilanguageEvidenceMethod = {
     records: number | null;
     positives: number | null;
     reason: string | null;
+};
+
+export type MultilanguageRigor = {
+    schema: 'multilanguage-jit-rigor-v1';
+    bootstrap: MultilanguageRigorBootstrap;
+    intersection: MultilanguageRigorIntersection;
+    methods: {
+        [key: string]: MultilanguageRigorMethod;
+    };
+    baselines: MultilanguageRigorBaselines;
+    limitations: Array<string>;
+    repository: MultilanguageRigorRepository;
+    methodsByIdentity: {
+        [key: string]: MultilanguageRigorMethodIdentity;
+    };
+    labels: MultilanguageRigorLabels;
+};
+
+export type MultilanguageRigorBootstrap = {
+    runs: 1000;
+    seed: number;
+    confidence: 0.95;
+    unit: 'commit';
+    resampling: 'with-replacement';
+    randomBaselineSeed: 2026;
+};
+
+export type MultilanguageRigorIntersection = {
+    members: number;
+    positives: number;
+    negatives: number;
+    memberSha256: string;
+    methods: Array<string>;
+    ordering: 'epoch-asc,id-asc';
+};
+
+export type MultilanguageRigorMetrics = {
+    averagePrecision: number | null;
+    rocAuc: number | null;
+    recall20Loc: number | null;
+    popt: number | null;
+};
+
+export type MultilanguageRigorInterval = {
+    low: number | null;
+    high: number | null;
+    validRuns: number;
+};
+
+export type MultilanguageRigorIntervals = {
+    averagePrecision: MultilanguageRigorInterval;
+    rocAuc: MultilanguageRigorInterval;
+    recall20Loc: MultilanguageRigorInterval;
+    popt: MultilanguageRigorInterval;
+};
+
+export type MultilanguageRigorComparison = {
+    delta: number | null;
+    low: number | null;
+    high: number | null;
+    validRuns: number;
+    verdict: 'better' | 'worse' | 'no-significant-difference' | 'insufficient-evidence';
+};
+
+export type MultilanguageRigorComparisonSet = {
+    averagePrecision: MultilanguageRigorComparison;
+    rocAuc: MultilanguageRigorComparison;
+    recall20Loc: MultilanguageRigorComparison;
+    popt: MultilanguageRigorComparison;
+};
+
+export type MultilanguageRigorComparisons = {
+    time: MultilanguageRigorComparisonSet;
+    random: MultilanguageRigorComparisonSet;
+};
+
+export type MultilanguageRigorBaseline = {
+    metrics: MultilanguageRigorMetrics;
+    intervals: MultilanguageRigorIntervals;
+};
+
+export type MultilanguageRigorBaselines = {
+    time: MultilanguageRigorBaseline;
+    random: MultilanguageRigorBaseline;
+};
+
+export type MultilanguageRigorMethod = {
+    label: string;
+    metrics: MultilanguageRigorMetrics;
+    intervals: MultilanguageRigorIntervals;
+    comparisons: MultilanguageRigorComparisons;
+    comparisonSummary: string;
+};
+
+export type MultilanguageRigorRepository = {
+    id: string;
+    language: string;
+    repository: string;
+    revision: string;
+    datasetVersion: string;
+    window: string;
+    manifestSha256: string;
+    fullTestMembers: number;
+    jitlineTestMembers: number;
+    jitlineMeta: {
+        filteredRecords: number;
+        missingText: number;
+        splitTest: number;
+    };
+    axisTestOnly: number;
+    jitlineTestOnly: number;
+};
+
+export type MultilanguageRigorMethodIdentity = {
+    modelId: string;
+    runId: string;
+    artifactKey: string;
+};
+
+export type MultilanguageRigorLabels = {
+    averagePrecision: string;
+    rocAuc: string;
+    recall20Loc: string;
+    popt: string;
+    better: string;
+    worse: string;
+    'no-significant-difference': string;
+    'insufficient-evidence': string;
 };
 
 export type TrainingThresholdSelection = {

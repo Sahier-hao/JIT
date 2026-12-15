@@ -71,6 +71,12 @@
 
 `reports/rigor_identity.py` 负责读取身份清单与可信路径/摘要工具，`reports/rigor_artifacts.py` 在调用任何 `joblib.load` 前完成全部校验：各方法产物目录必须位于可信根目录内、不带路径穿越或符号链接；经典产物核对 manifest、release-report、split.json、source.json 与 summary 中的方法、数据版本、schema、指标口径、模型哈希与切分成员；JITLine 与语义产物核对包清单、源语言文本成员哈希、分区计数、文件摘要与嵌入表身份，并核对语义嵌入表与可训练记录集合一致。`reports/rigor_reproduction.py` 用 `split_records` 重算全量切分与 JITLine 文本过滤切分，确认训练/验证/测试两两无交集且时间边界不交叉，统一交集与两类训练/验证分区均无交集，评分覆盖必须精确等于交集成员；缺失、哈希不匹配、数据版本或切分不一致均明确失败。CLI 写出 `rigor.json` 与 `verification.json`，输出目录非空时拒绝覆盖；`reports/rigor_reproduction.py` 仅返回脱敏的事实摘要，不输出本机路径。测试用小型合成数据集与五类真实产物夹具覆盖成功复算、拒绝覆盖、模型损坏、元数据不匹配、缺失产物、身份缺损、路径穿越与切分交集/时间交叉。使用既有隔离产物只读复算三仓 15 组方法，60 个指标点估计与区间、120 项配对比较与已提交证据逐项一致，结果保存在 `docs/evidence/improve-multilanguage-rigor/recomputation-check.json`。
 
+### 8. 人工 OpenAPI 严格契约与旧报告兼容
+
+`docs/api/openapi.yaml` 是人工维护的严格公共响应契约；此前 `MultilanguageEvidenceRepository` 只声明到 `limitations`，缺少真实响应中的可选 `rigor` 对象。现在为仓库证据增加可选可空的 `rigor` 引用，并完整声明 `multilanguage-jit-rigor-v1` 的 bootstrap 设置、统一交集计数与成员哈希、逐方法指标/区间/时间与随机顺序配对比较/摘要、时间与随机顺序基线、仓库元数据、模型身份映射与标签映射。所有层级对象均设置 `additionalProperties: false`，不修改证据 JSON 或能力摘要数据，不伪造或删减区间与结论。
+
+旧报告缺少 `rigor` 或显式写为 `null` 时保持兼容；新增的契约测试使用独立 JSON Schema 校验逻辑，对真实 HTTP 响应和当前证据做正向校验，并覆盖额外字段、缺失必填嵌套字段、非法结论、越界指标和错误 bootstrap 设置等反例。前端生成类型从人工契约重新生成；规格同步到归档 delta 与主规格。
+
 ## Migration Plan
 
 无数据库迁移。正式库和正式服务不写入；隔离目录库由 `CatalogStorage.initialize()` 新建，证据目录为新增文件，旧证据和旧能力摘要字段保持可读。

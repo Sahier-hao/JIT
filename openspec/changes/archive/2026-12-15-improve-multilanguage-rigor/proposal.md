@@ -13,6 +13,7 @@
 - 修复长窗口数据集构建的时限阻塞：构建与分支分析的执行时限支持环境变量覆盖，默认仍为 600 秒；隔离验收使用更长的显式时限，正式部署行为不变。
 - 更新算法库「多语言证据」、公开《多语言能力与证据》和《多语言 JIT 验证》，展示统一交集、区间、配对结论和完整 PR 覆盖；正式库已登记的 15 个模型、`selectableModels=[]` 和默认模型保持不变。
 - 将隔离根中的统一交集复算流程整理为仓内 CLI，参数化公开数据集 manifest、可信本地训练产物根目录、身份清单和输出目录；校验真实切分互斥、模型与数据身份、文件摘要后才加载模型，输出 `rigor.json` 与 `verification.json`，并对非空输出目录拒绝覆盖；使用既有隔离产物只读复算三仓 15 组方法并逐项核对已提交证据。
+- 在人工 `docs/api/openapi.yaml` 中严格完整声明可选 `rigor` 的嵌套指标、交集、bootstrap、基线配对、仓库元数据与模型身份结构，保留旧报告兼容；补真实响应契约测试与反例，同步前端生成类型、规格与证据。
 
 ## Capabilities
 
@@ -29,7 +30,8 @@
 ## Impact
 
 - 后端：`multilang_rigor.py` 新增纯函数评价模块与单元测试；`reports/rigor_identity.py`、`reports/rigor_artifacts.py` 与 `reports/rigor_reproduction.py` 实现身份/产物校验与复算，`backend/scripts/evaluate_rigor.py` 提供 CLI 与测试；`DatasetBuildService` 与 `SyncService` 的执行时限支持环境变量覆盖；能力摘要校验接受可选的 `rigor` 字段。
-- 前端：多语言证据客户端解析可选的统一交集与区间字段，面板增加紧凑的统一交集分区；不改变方法、训练或模型选择入口。
+- 前端：多语言证据客户端解析可选的统一交集与区间字段，面板增加紧凑的统一交集分区；不改变方法、训练或模型选择入口。`docs/api/openapi.yaml` 的严格 `rigor` 契约同步生成前端 API 类型。
+- 契约：`docs/api/openapi.yaml` 严格声明 `rigor` 全嵌套结构且不放开额外字段，旧报告缺少或 `null` 保持兼容；`backend/tests/test_multilanguage_openapi_contract.py` 覆盖真实响应与反例。
 - 数据与模型：全部运行在一次性隔离根中进行；正式库、正式服务、其他工作区和用户数据不写入。正式 client 已登记的 15 个模型保持不变。
 - 文档与证据：更新 `docs/多语言JIT验证.md`、`docs/当前产品.md`、公开文章、`docs/项目文件索引.md` 和 `docs/evidence/improve-multilanguage-rigor/`；证据不含密钥、数据库行、模型权重或本机绝对路径。
 - 限制：三个仓库仍是单仓库仓库内时间切分，不能声明未见仓库泛化；SZZ 无 GitHub token 时仍按关键词兜底，正例率受采集降级影响。

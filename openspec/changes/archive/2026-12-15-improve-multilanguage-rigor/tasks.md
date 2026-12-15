@@ -54,6 +54,12 @@
 - [x] 9.4 使用既有隔离产物只读复算三仓 15 组方法 1000 次 bootstrap，逐项核对已提交指标区间与配对结果并保存 `recomputation-check.json` 与真实 CLI 输出，未覆盖既有实验。
 - [x] 9.5 更新证据 README、`docs/多语言JIT验证.md` 与 `docs/项目文件索引.md`，并将本轮 `product-documentation` 要求改为唯一 PD-21，同步归档 delta 与主规格。
 
+## 10. 合并前 OpenAPI 严格契约修正
+
+- [x] 10.1 在 `docs/api/openapi.yaml` 为 `MultilanguageEvidenceRepository` 增加可选可空的 `rigor` 引用，并完整声明 bootstrap、交集、逐方法指标/区间/配对比较/摘要、时间与随机顺序基线、仓库元数据、模型身份与标签的严格 schema；所有层级对象 `additionalProperties: false`，旧报告缺少或 `null` 保持兼容。
+- [x] 10.2 新增 `backend/tests/test_multilanguage_openapi_contract.py`，使用不依赖其他分支的独立 helper 校验真实 HTTP 响应、当前证据与旧报告，并覆盖额外字段、缺失必填嵌套字段、非法结论、越界指标和错误 bootstrap 等反例。
+- [x] 10.3 从人工契约重新生成前端 API 类型，同步归档 delta、主规格、验证文档与独立证据；验证本分支以及模拟叠加 #158 后的 OpenAPI、生成类型、后端集成、OpenAPI SHA 影响与生成文件冲突。
+
 ## Workflow follow-up
 
 - 归档本变更并把 delta 同步到主规格。
