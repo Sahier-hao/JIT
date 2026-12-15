@@ -174,6 +174,8 @@ $ python docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py
 
 退出码：0。真实 `GET /api/v1/capabilities/multilanguage` 响应、当前证据与旧报告均通过；额外字段、缺失基线与非法结论、越界指标四个反例全部被拒绝。
 
+换行说明：Git 仓库内为该文本保存 LF；本机 `core.autocrlf=true`，工作区检出为 CRLF。`verify_openapi_contract.py` 按实际读取文件的字节计算 SHA，因此上面的基线临时文件（`git show` 导出的 LF）为 `b508964d…`，当前工作区（CRLF）为 `4f3353a2…`。同一内容按 Git LF 内容哈希为 `b508964d…` → `0d48af7d…`，按 Windows 工作区 CRLF 字节为 `073575b3…` → `4f3353a2…`；两种口径都表明本次契约内容 SHA 已变化。
+
 ## 相关检查
 
 ```text

@@ -183,7 +183,9 @@ openspec validate multilanguage-jit-validation --type spec --strict
 Specification 'multilanguage-jit-validation' is valid
 ```
 
-`verify_openapi_contract.py` 在修正前基线契约上返回 1，三个仓库均报 `Additional properties are not allowed ('rigor' was unexpected)`；修正后返回 0，真实响应 `httpStatus=200`、`repositories=3`、`rigorMethods=15`、`rigorBaselines=6`，当前证据与旧报告均有效，4 个反例全部被拒绝。OpenAPI SHA-256 从基线 `b508964d…` 变为 `4f3353a2…`（完整值见输出文件）。
+`verify_openapi_contract.py` 在修正前基线契约上返回 1，三个仓库均报 `Additional properties are not allowed ('rigor' was unexpected)`；修正后返回 0，真实响应 `httpStatus=200`、`repositories=3`、`rigorMethods=15`、`rigorBaselines=6`，当前证据与旧报告均有效，4 个反例全部被拒绝。OpenAPI SHA-256 按 Git LF 内容从 `b508964d…` 变为 `0d48af7d…`，按 Windows 工作区 CRLF 字节从 `073575b3…` 变为 `4f3353a2…`（完整值见输出文件）。
+
+模拟叠加 #158 后唯一冲突是单行生成的 `frontend/src/lib/api-generated/index.ts`；从合并后的 OpenAPI 重新生成类型后 `check:api-types`、`typecheck` 通过，全量 1194 个集成案例通过，机器检查 0 问题，54 个待人工复核操作保持不变（未代签）。#158 案例/矩阵/报告记录的 `sourceSha256` 不再等于合并后的契约 SHA，集成注意点见上述合并检查文件。
 
 ## 截图
 
