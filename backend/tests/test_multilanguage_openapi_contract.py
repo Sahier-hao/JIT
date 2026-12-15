@@ -45,6 +45,34 @@ def response_schema() -> dict:
         "responses"]["200"]["content"]["application/json"]["schema"]
 
 
+def test_rigor_component_schemas_are_strict_objects():
+    schemas = document()["components"]["schemas"]
+    names = [name for name in schemas if name.startswith("MultilanguageRigor")]
+    assert set(names) == {
+        "MultilanguageRigor",
+        "MultilanguageRigorBootstrap",
+        "MultilanguageRigorIntersection",
+        "MultilanguageRigorMetrics",
+        "MultilanguageRigorInterval",
+        "MultilanguageRigorIntervals",
+        "MultilanguageRigorComparison",
+        "MultilanguageRigorComparisonSet",
+        "MultilanguageRigorComparisons",
+        "MultilanguageRigorBaseline",
+        "MultilanguageRigorBaselines",
+        "MultilanguageRigorMethod",
+        "MultilanguageRigorRepository",
+        "MultilanguageRigorMethodIdentity",
+        "MultilanguageRigorLabels",
+    }
+    for name in names:
+        schema = schemas[name]
+        jsonschema.Draft202012Validator.check_schema(schema)
+        assert schema["type"] == "object", name
+        assert schema["additionalProperties"] is False, name
+        assert schema["required"], name
+
+
 def test_multilanguage_capabilities_response_matches_strict_openapi_contract(tmp_path):
     storage = CatalogStorage(tmp_path / "catalog.sqlite3")
     storage.initialize()

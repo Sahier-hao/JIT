@@ -153,6 +153,38 @@ python docs/evidence/improve-multilanguage-rigor/verify_evidence.py `
 - 证据校验：`verify_evidence.py` → `{"capabilitiesMatch": true, "intervals": 60, "methods": 15, "prComplete": 3, "repositories": 3}`。
 - 能力接口：`GET /api/v1/capabilities/multilanguage` → `modelSelection=not-available`、`selectableModels=[]`、端到端证据 3 个仓库；三仓统一交集分别为 254/30、95/37、550/37，PR 提交评分均为 1/1。
 
+## 严格 OpenAPI 契约与旧报告兼容
+
+人工 `docs/api/openapi.yaml` 此前只声明了 `MultilanguageEvidenceRepository` 到 `limitations` 的字段，真实能力响应中的 `rigor` 被严格契约拒绝（`Additional properties are not allowed ('rigor' was unexpected)`）。现已在 `rigor` 属性上使用可选可空的严格引用，并完整声明 `multilanguage-jit-rigor-v1` 的 bootstrap、统一交集、逐方法指标/区间/配对比较/摘要、时间与随机顺序基线、仓库元数据、模型身份与标签；所有层级对象均为 `additionalProperties: false`。未改动证据 JSON 或能力摘要数据，旧 2026-12-13 报告缺少 `rigor` 及显式 `null` 均保持兼容。
+
+- [修正前后真实输出与检查](openapi-contract-check.txt)
+- [模拟叠加 #158 的 OpenAPI、生成类型、后端集成与 SHA 影响](openapi-158-merge-check.txt)
+- 契约测试：`backend/tests/test_multilanguage_openapi_contract.py` 使用独立 JSON Schema helper，校验真实 `GET /api/v1/capabilities/multilanguage` 响应、当前证据与旧报告，并覆盖 22 个反例（额外字段、缺失必填嵌套字段、非法结论、越界指标和错误 bootstrap 设置等）；另断言全部 15 个 `MultilanguageRigor*` 组件均为 `additionalProperties: false` 的严格对象。
+
+本分支验证结果：
+
+```text
+pytest backend/tests/test_multilanguage_openapi_contract.py tests/test_multilanguage_api.py tests/test_multilang_rigor.py tests/test_rigor_reproduction.py -q
+26 passed
+
+pytest backend/tests/test_openapi_operation_inventory.py tests/test_multilanguage.py -q
+12 passed
+
+python -m ruff check backend/tests/test_multilanguage_openapi_contract.py docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py
+All checks passed!
+
+python backend/scripts/check_openapi_paths.py
+OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。
+
+cd frontend && npm run check:api-types && npm run typecheck
+OpenAPI 生成类型与 docs/api/openapi.yaml 一致。
+
+openspec validate multilanguage-jit-validation --type spec --strict
+Specification 'multilanguage-jit-validation' is valid
+```
+
+`verify_openapi_contract.py` 在修正前基线契约上返回 1，三个仓库均报 `Additional properties are not allowed ('rigor' was unexpected)`；修正后返回 0，真实响应 `httpStatus=200`、`repositories=3`、`rigorMethods=15`、`rigorBaselines=6`，当前证据与旧报告均有效，4 个反例全部被拒绝。OpenAPI SHA-256 从基线 `b508964d…` 变为 `4f3353a2…`（完整值见输出文件）。
+
 ## 截图
 
 - `screenshots/algorithms-rigor-concrete.png`：浅色主题算法库「端到端验证」统一交集分区。

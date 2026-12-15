@@ -372,6 +372,8 @@ JITLine 在两个此前未用于本版本训练或选型的外部 Java 仓库完
 
 三仓库普通用户端到端证据的统一交集复算使用仓内 CLI `backend/scripts/evaluate_rigor.py`：从公开数据集 manifest、可信本地训练产物根目录和身份清单只读复算，校验模型身份、数据版本、文件摘要和真实切分互斥后才加载模型，输出 `rigor.json` 与 `verification.json`，不依赖隔离账户、目录库或服务。命令与三仓只读核对结果见[多语言证据加强](evidence/improve-multilanguage-rigor/README.md)。
 
+多语言能力响应的严格 OpenAPI 契约完整声明可选 `rigor` 的 bootstrap、统一交集、逐方法指标/区间/配对比较、时间与随机顺序基线、仓库元数据、模型身份与标签映射，所有层级对象拒绝额外字段；旧报告缺少 `rigor` 或显式写为 `null` 仍兼容。真实响应契约测试、反例与模拟叠加 #158 的合并检查结果见[多语言证据加强](evidence/improve-multilanguage-rigor/README.md)。
+
 ## 真实阻塞与下一任务
 
 1. 七种语言都缺少第二个满足测试正例和仓库数门槛的 fixed 仓库；Go `cobra` 只有 1 个测试正例，`gin` 首批也只有 1 个成熟正例。

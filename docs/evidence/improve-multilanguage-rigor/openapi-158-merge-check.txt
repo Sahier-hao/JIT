@@ -1,0 +1,109 @@
+# 模拟叠加 #158 的 OpenAPI、生成类型与后端集成检查（2026-12-16）
+
+基线：当前分支修正提交 `997b3c17`，模拟叠加 `#158`（`4ecc9076`，分支 `docs-q4-doc-001-003`）。未合并或修改任何其他分支、工作区、正式库或正式服务；以下检查在临时导出的合并副本中进行。
+
+## 1. 合并冲突识别
+
+```text
+$ git merge-tree --write-tree --messages 4ecc9076 HEAD
+3abe0c92379e8399da34798fce34ec061480b228
+Auto-merging docs/api/openapi.yaml
+Auto-merging docs/当前产品.md
+Auto-merging frontend/src/lib/api-generated/index.ts
+CONFLICT (content): Merge conflict in frontend/src/lib/api-generated/index.ts
+Auto-merging frontend/src/lib/api-generated/types.gen.ts
+Auto-merging docs/项目文件索引.md
+Auto-merging openspec/specs/product-documentation/spec.md
+exit=1
+```
+
+- 唯一冲突文件：`frontend/src/lib/api-generated/index.ts`（单行自动生成导出清单，两侧分别新增导出；自动结果含冲突标记，63826 字节）。
+- `docs/api/openapi.yaml`、`frontend/src/lib/api-generated/types.gen.ts` 及文档/规格均自动合并，无冲突。
+- 在临时合并副本中执行 `npm run types:api` 从合并后的 `docs/api/openapi.yaml` 重新生成：生成的 `types.gen.ts` 与自动合并结果逐字节一致；`index.ts` 采用重新生成结果（36961 字节，SHA-256 `690e4c2547d05edc040a3be1e1fe554a4956b1a73991df5a97f6b7fb111dd16d`）。
+
+## 2. 合并副本的 OpenAPI 与前端类型
+
+```text
+merged docs/api/openapi.yaml SHA-256: 32ea9aefe3bf508a6e151283a29155f057d1902e94f9988d780eeef11ef27000
+version: 1.8.0, paths: 174, schemas: 368, operations: 199（业务 195、admin 认证 4，高风险 158）
+#158 docs/api/openapi.yaml SHA-256: f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7
+本分支 docs/api/openapi.yaml SHA-256: 4f3353a2dd0c9b8c467227dafde5dfb902b20c15285047304fac634d13adef1e
+
+$ python backend/scripts/check_openapi_paths.py
+OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。
+
+$ python backend/scripts/openapi_operation_inventory.py
+{"totalOperations": 199, "businessOperations": 195, "adminAuthOperations": 4, "highRisk": 158}
+
+$ python backend/scripts/check_docs_links.py
+文档链接检查通过：README、AGENTS 与 docs 的相对链接均可解析。
+
+$ cd frontend && npm run check:api-types && npm run typecheck
+OpenAPI 生成类型与 docs/api/openapi.yaml 一致。typecheck exit=0
+
+$ cd frontend && npm run lint
+exit=0（仅既有 warning）
+```
+
+合并副本中 FastAPI 导出的 `docs/api/openapi.generated.yaml` 与重新导出的结果逐字节一致。
+
+## 3. 合并副本的契约测试与集成检查
+
+```text
+$ python docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py
+openapiSha256=32ea9aefe3bf508a6e151283a29155f057d1902e94f9988d780eeef11ef27000
+httpStatus=200, repositories=3, rigorMethods=15, rigorBaselines=6
+currentEvidenceValid=true, legacyEvidenceValid=true
+negativeCases=4, negativeCasesRejected=4
+exit=0
+
+$ cd backend && python -m pytest tests/test_multilanguage_openapi_contract.py tests/test_multilanguage_api.py tests/test_openapi_operation_inventory.py -q --basetemp=<临时目录>
+14 passed in 17.14s
+
+$ cd backend && python -m pytest tests/test_openapi.py -q --basetemp=<临时目录>
+23 passed in 37.36s
+
+$ cd backend && python -m pytest tests/test_openapi_completed_contract.py tests/test_openapi_dataset_training_contract.py tests/test_integration_delivery.py -q --basetemp=<临时目录>
+15 passed in 21.74s
+
+$ python backend/scripts/integration_delivery.py validate-cases --require-ready
+{"passed": true, "problems": []}
+
+$ python backend/scripts/integration_delivery.py validate-provenance --manifest integration_test/provenance/manifest.json
+{"passed": true, "problems": []}
+
+$ python backend/scripts/integration_delivery.py verify-package
+{"passed": true, "problems": []}
+
+$ python backend/scripts/integration_delivery.py run-cases --operation-id getMultilanguageCapabilities --output <临时文件>
+cases=6, passed=6, failed=0, HTTP statuses=[200]
+exit=0
+
+$ openspec validate multilanguage-jit-validation --type spec --strict
+Specification 'multilanguage-jit-validation' is valid
+
+$ openspec validate product-documentation --type spec --strict
+Specification 'product-documentation' is valid
+```
+
+说明：模拟副本从主工作区只读复制被 `.gitignore` 忽略的 OpenStack 夹具，并复制三个集成夹具产物目录用于运行测试；不写入正式库或原工作区。测试使用项目后端虚拟环境与临时目录。
+
+## 4. OpenAPI SHA 对 #158 证据与签署的影响
+
+```text
+catalog_sourceSha256= f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7 (integration_test/cases/api-cases.json)
+report_sourceSha256 = f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7 (integration_test/evidence/report.json)
+matrix_sourceSha256 = f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7 (integration_test/evidence/matrix.json)
+catalog_sourceSha_matches_current= false（当前合并后 SHA-256 为 32ea9aef...）
+skeleton_equal_except_generatedAt_and_sourceSha256= true
+validate_saved_catalog_problems= []
+review_problems_count= 54（均为“复核缺少操作”，即 #158 新增的 54 个待人工复核操作）
+review_has_multilanguage_signed_accepted= true
+```
+
+结论与集成注意点：
+
+- `#158` 的案例目录、矩阵与报告记录了其冻结 OpenAPI（SHA-256 `f29b7d0f…`）；叠加本分支后人工契约 SHA 变为 `32ea9aef…`，这些已提交文件中的 `sourceSha256` 不再等于当前契约。改写 `sourceSha256` 需要重新生成案例/构建矩阵或运行报告，本次不改 `#158` 文件。
+- 当前 OpenAPI 操作集合、操作数、请求模板、响应必填顶层字段与 #158 案例骨架一致（仅 `generatedAt` 与 `sourceSha256` 元数据不同），`validate-cases --require-ready` 仍通过；`getMultilanguageCapabilities` 六个集成案例均通过。
+- 人工复核记录按 `operationId` 与场景校验，不绑定 OpenAPI SHA；`getMultilanguageCapabilities` 属原已签署操作且复审结果仍为 accepted，54 个待复核操作不变，未代签、未修改签署文件。但该操作的嵌套 `rigor` 响应契约在 #158 签署后变得更完整，后续维护者需知晓该差异，必要时由真人补充复核。
+- 合并时应自动解决 `index.ts` 冲突后运行 `npm run types:api` 重新生成并提交前端类型；`openapi.generated.yaml` 来自 FastAPI 导出且与当前一致，不因人工契约补充而改变。

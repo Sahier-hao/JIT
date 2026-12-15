@@ -184,7 +184,7 @@ $ python backend/scripts/check_openapi_paths.py
 OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。
 
 $ cd backend && python -m pytest tests/test_multilanguage_openapi_contract.py tests/test_multilanguage_api.py tests/test_multilang_rigor.py tests/test_rigor_reproduction.py -q --basetemp=<临时目录>
-25 passed, 2 warnings in 18.27s
+26 passed, 2 warnings in 15.09s
 
 $ cd frontend && npm run check:api-types && npm run typecheck
 OpenAPI 生成类型与 docs/api/openapi.yaml 一致。
