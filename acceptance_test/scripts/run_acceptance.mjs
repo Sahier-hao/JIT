@@ -15,8 +15,8 @@
  */
 import { spawn } from 'node:child_process'
 import { createServer } from 'node:net'
-import { mkdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { existsSync, lstatSync, mkdirSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const root = resolve(import.meta.dirname, '..', '..')
@@ -33,17 +33,31 @@ const skipBuild = args.includes('--skip-build')
 const onlyIndex = args.indexOf('--only')
 const only = onlyIndex >= 0 ? args[onlyIndex + 1] : null
 
+function removePath(target) {
+  if (!existsSync(target)) return
+  const stats = lstatSync(target)
+  if (stats.isDirectory()) {
+    for (const name of readdirSync(target)) removePath(join(target, name))
+    rmdirSync(target)
+  } else {
+    unlinkSync(target)
+  }
+}
+
 mkdirSync(runtime, { recursive: true })
 mkdirSync(records, { recursive: true })
 if (!only) {
   // 完整重跑先生成新的执行记录；定向调试（--only）保留其他用例证据。
+  // 不使用 rmSync(recursive)：本机 Node 24/Windows 下它对目录静默不删除，会残留旧下载与旧夹具。
   for (const name of ['traces', 'screenshots', 'downloads', 'network', 'metrics', 'docs', 'functional', 'data', 'ui']) {
-    rmSync(resolve(records, name), { recursive: true, force: true })
+    removePath(resolve(records, name))
   }
-  rmSync(resolve(records, 'playwright-results.json'), { force: true })
-  rmSync(resolve(records, 'run-summary.json'), { force: true })
+  removePath(resolve(records, 'playwright-results.json'))
+  removePath(resolve(records, 'run-summary.json'))
   mkdirSync(records, { recursive: true })
 }
+// 每次运行前清掉 e2e 共享夹具，避免上次运行的 Git 仓库残留让固定日期提交失败。
+removePath(resolve(root, 'docs/evidence/_run/fixtures'))
 
 const env = {
   ...process.env,
