@@ -1,4 +1,5 @@
 import { ApiError, type ApiErrorDetail, CancelledError, CONTRACT_MESSAGE, ContractError, NetworkError, record, text } from '@/lib/apiContract'
+import { takeBootPrefetch } from '@/lib/bootPrefetch'
 
 export interface ApiRequest {
   path: string
@@ -56,35 +57,6 @@ async function failure(response: Response): Promise<ApiError> {
   }
 }
 
-declare global {
-  interface Window {
-    /** 入口 HTML 在首屏前发起的 GET 响应预取，按请求路径消费一次。 */
-    __jitProbes?: Record<string, Promise<Response | null>>
-  }
-}
-
-function takePrefetched(request: ApiRequest): Promise<Response | null> | null {
-  if (request.method !== 'GET' || typeof window === 'undefined') return null
-  const probes = window.__jitProbes
-  if (!probes || !Object.prototype.hasOwnProperty.call(probes, request.path)) return null
-  const pending = probes[request.path]
-  delete probes[request.path]
-  if (!request.signal) return pending
-  const signal = request.signal
-  return new Promise<Response | null>((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new CancelledError())
-      return
-    }
-    const abort = () => reject(new CancelledError())
-    signal.addEventListener('abort', abort, { once: true })
-    pending.then(
-      value => { signal.removeEventListener('abort', abort); resolve(value) },
-      error => { signal.removeEventListener('abort', abort); reject(error) },
-    )
-  })
-}
-
 async function send(request: ApiRequest): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   let init: RequestInit = { method: request.method, headers, signal: request.signal ?? null }
@@ -97,8 +69,8 @@ async function send(request: ApiRequest): Promise<Response> {
   }
   let response: Response | null = null
   try {
-    const probe = takePrefetched(request)
-    response = probe ? await probe : null
+    const probe = request.method === 'GET' ? takeBootPrefetch(request.path, request.signal) : null
+    if (probe) response = await probe
     if (!response) response = await fetch(request.path, init)
   } catch (error) {
     if (request.signal?.aborted) throw new CancelledError()

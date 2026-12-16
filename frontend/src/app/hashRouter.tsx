@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { invalidateBootPrefetch } from '@/lib/bootPrefetch'
 
 export interface HashLocation {
   pathname: string
@@ -19,6 +20,10 @@ function readLocation(): HashLocation {
   return { pathname: path.startsWith('/') ? path : `/${path}`, search }
 }
 
+function sameLocation(left: HashLocation, right: HashLocation): boolean {
+  return left.pathname === right.pathname && left.search === right.search
+}
+
 const HashRouterContext = createContext<HashRouterValue>({
   location: { pathname: '/', search: '' },
   navigate: () => {},
@@ -27,22 +32,28 @@ const HashRouterContext = createContext<HashRouterValue>({
 /**
  * 轻量哈希路由：应用只使用历史地点读取与 push/replace 导航，
  * 以原生 history + hashchange/popstate 替代完整路由库，减少首屏脚本体积与执行时间。
+ * 任何实际的路由地点变化（导航、前进后退、外部 hash 变更）都会结束首屏预取生命周期。
  */
 export function HashRouterProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<HashLocation>(readLocation)
+  const locationRef = useRef(location)
+
+  const apply = useCallback((next: HashLocation) => {
+    if (sameLocation(locationRef.current, next)) return
+    locationRef.current = next
+    invalidateBootPrefetch()
+    setLocation(next)
+  }, [])
 
   useEffect(() => {
-    const sync = () => {
-      const next = readLocation()
-      setLocation(previous => previous.pathname === next.pathname && previous.search === next.search ? previous : next)
-    }
+    const sync = () => apply(readLocation())
     window.addEventListener('hashchange', sync)
     window.addEventListener('popstate', sync)
     return () => {
       window.removeEventListener('hashchange', sync)
       window.removeEventListener('popstate', sync)
     }
-  }, [])
+  }, [apply])
 
   const navigate = useCallback((to: string, options?: { replace?: boolean }) => {
     const target = to.startsWith('/') ? to : `/${to}`
@@ -53,9 +64,8 @@ export function HashRouterProvider({ children }: { children: ReactNode }) {
     } catch {
       window.location.hash = target
     }
-    const next = readLocation()
-    setLocation(previous => previous.pathname === next.pathname && previous.search === next.search ? previous : next)
-  }, [])
+    apply(readLocation())
+  }, [apply])
 
   return <HashRouterContext.Provider value={{ location, navigate }}>{children}</HashRouterContext.Provider>
 }

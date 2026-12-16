@@ -4,7 +4,8 @@ import { Input } from '@/components/ui/input'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/light-tabs'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError } from '@/lib/apiContract'
-import { markCriticalContentReady, useAfterFirstPaint, useCriticalContentReady } from '@/lib/contentPriority'
+import { activateWebFont } from '@/lib/fontLoader'
+import { markCriticalContentReady, useCriticalContentReady, usePaintedAfter } from '@/lib/contentPriority'
 import {
   deleteUserDataset, exportDataset, splitPreview,
   userDatasets, type UserDataset, type UserSplitPreview,
@@ -41,8 +42,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   importHistory?: boolean
   importTaskId?: string
 }) {
-  const pageReady = useCriticalContentReady('my-data', true)
-  const afterPaint = useAfterFirstPaint()
+  const contentReady = useCriticalContentReady('my-data', true)
   const [importState, setImportState] = useState<{ loaded: boolean; latestImported?: string; backendTooOld: boolean }>({ loaded: false, backendTooOld: false })
   const lastImportTask = useRef<string | null>(null)
   const latestImported = importState.latestImported
@@ -72,12 +72,16 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   const tabInitialized = useRef(false)
   const viewingDatasets = tab !== 'builds' || Boolean(initialDatasetVersion && !initialTab)
 
+  const contentSettled = !viewingDatasets || datasets !== null || error !== ''
+  const contentPainted = usePaintedAfter(contentSettled)
   useEffect(() => {
-    if (afterPaint && (!viewingDatasets || datasets !== null || error !== '')) markCriticalContentReady('my-data')
-  }, [afterPaint, viewingDatasets, datasets, error])
+    if (!contentPainted) return
+    markCriticalContentReady('my-data')
+    activateWebFont()
+  }, [contentPainted])
 
   useEffect(() => {
-    if (!pageReady || !importState.loaded) return
+    if (!contentReady || !importState.loaded) return
     const current = latestImported ?? ''
     if (lastImportTask.current === null) {
       lastImportTask.current = current
@@ -87,7 +91,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       lastImportTask.current = current
       setReload(value => value + 1)
     }
-  }, [pageReady, importState.loaded, latestImported])
+  }, [contentReady, importState.loaded, latestImported])
 
   useEffect(() => {
     if (!viewingDatasets) return
@@ -146,7 +150,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   }, [initialTaskId, buildProjectId])
 
   useEffect(() => {
-    if (!pageReady) return
+    if (!contentReady) return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | null = null
     async function load() {
@@ -175,7 +179,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       controller.abort()
       if (timer) clearTimeout(timer)
     }
-  }, [onLoginRequired, pageReady, reload, taskRevision, userRevision])
+  }, [onLoginRequired, contentReady, reload, taskRevision, userRevision])
 
   const current = useMemo(() => datasets?.find(item => item.version === (preferred?.version ?? initialDatasetVersion ?? selected)) ?? null,
     [datasets, initialDatasetVersion, preferred?.version, selected])
@@ -186,11 +190,9 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
     .filter(item => matchesQuery(item, normalizedQuery)), [mine, normalizedQuery, shared, tab])
 
   useEffect(() => {
-    if (!current || tab === 'builds' || !pageReady) {
-      if (!current || tab === 'builds') {
-        setPreview(null)
-        setPreviewError('')
-      }
+    if (!current || tab === 'builds') {
+      setPreview(null)
+      setPreviewError('')
       return
     }
     const controller = new AbortController()
@@ -202,7 +204,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       if (!controller.signal.aborted) setPreviewError(failure instanceof Error ? failure.message : '训练准入读取失败')
     })
     return () => controller.abort()
-  }, [current?.version, pageReady, tab])
+  }, [current?.version, tab])
 
   function changeTab(next: DatasetTab) {
     tabInitialized.current = true
@@ -370,7 +372,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
         </div>
       </aside>
       <div className="mx-auto grid min-h-0 min-w-0 w-full max-w-[76rem] auto-rows-max content-start gap-4 overflow-x-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable]" data-scroll-region="dataset-detail" tabIndex={0} role="region" aria-label={tab === 'builds' ? '构建任务' : '数据详情'}>
-        {tab === 'builds' ? <EmptyState title="构建任务" description="选择任务查看进度、重试或打开已生成的数据。"/> : current ? <DatasetDetail dataset={current} preview={preview} previewError={previewError} busy={busy} contentReady={pageReady} actions={{
+        {tab === 'builds' ? <EmptyState title="构建任务" description="选择任务查看进度、重试或打开已生成的数据。"/> : current ? <DatasetDetail dataset={current} belowDataset={contentPainted ? current : null} preview={preview} previewError={previewError} busy={busy} actions={{
           onTrain: () => navigate({ name: 'my-training', datasetVersion: current.version }),
           onHistory: () => navigate({ name: 'my-training', historyDatasetVersion: current.version }),
           onPredict: () => navigate({ name: 'my-predictions', datasetVersion: current.version }),
@@ -398,7 +400,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       onChooseFile={() => { navigate({ name: 'my-data' }, true); setImportOpen(true) }}
       onViewVersion={openImportedVersion}/></WithQuery> : null}
     {buildDialog}
-    {pageReady ? <WithQuery><DatasetImportJobsWatcher account={account} onChange={setImportState}/></WithQuery> : null}
+    {contentReady ? <WithQuery><DatasetImportJobsWatcher account={account} onChange={setImportState}/></WithQuery> : null}
     {confirmDelete ? <Suspense fallback={null}><DatasetDeleteDialog busy={busy} onCancel={() => setConfirmDelete(false)} onConfirm={() => void removeVersion()}/></Suspense> : null}
   </section>
 }

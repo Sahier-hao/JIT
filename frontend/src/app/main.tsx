@@ -4,13 +4,11 @@ import '../index.css'
 import App from '@/app/App'
 import { parseHash } from '@/app/navigation'
 import { preloadRoutePage } from '@/app/routePages'
-import { startLcpSettlement } from '@/lib/lcp'
-import { startWebFontActivation } from '@/lib/fontLoader'
+import { adoptBootPrefetch } from '@/lib/bootPrefetch'
 
-// 入口脚本执行时立即预取当前地址对应的页面分块，与登录校验并行。
+// 先接管入口 HTML 的首屏预取，再并行加载当前路由页面分块与渲染应用。
+adoptBootPrefetch()
 preloadRoutePage(parseHash(window.location.hash || '#/').name)
-startLcpSettlement()
-startWebFontActivation()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

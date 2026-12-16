@@ -1,0 +1,878 @@
+[
+  {
+    "scenario": "login",
+    "preset": "mobile",
+    "url": "http://127.0.0.1:4176/#/login?role=user",
+    "authenticated": false,
+    "lighthouseVersion": "13.7.0",
+    "fetchTime": "2026-12-16T19:57:04.203Z",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "cpuSlowdownMultiplier": 4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.56,
+      "uploadThroughputKbps": 675
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "metrics": {
+      "firstContentfulPaintMs": 919.73,
+      "largestContentfulPaintMs": 3172.59,
+      "totalBlockingTimeMs": 118,
+      "cumulativeLayoutShift": 0,
+      "timeToFirstByteMs": 2,
+      "speedIndexMs": 1094.96,
+      "observedLoadMs": 115,
+      "observedDomContentLoadedMs": 114,
+      "interactiveMs": 3172.59,
+      "totalByteWeight": 308721,
+      "performanceScore": 0.92
+    },
+    "lcpElement": null,
+    "requests": {
+      "count": 25,
+      "byType": {
+        "Document": {
+          "requests": 1,
+          "bytes": 1267
+        },
+        "Script": {
+          "requests": 20,
+          "bytes": 235703
+        },
+        "Stylesheet": {
+          "requests": 1,
+          "bytes": 22744
+        },
+        "Font": {
+          "requests": 1,
+          "bytes": 48576
+        },
+        "Fetch": {
+          "requests": 1,
+          "bytes": 274
+        },
+        "Other": {
+          "requests": 1,
+          "bytes": 157
+        }
+      },
+      "apiCount": 1,
+      "apiOverOneSecond": [],
+      "api": [
+        {
+          "url": "http://127.0.0.1:4176/api/user/session",
+          "status": 200,
+          "startMs": 182.82900002598763,
+          "endMs": 190.74300000071526,
+          "durationMs": 7.913999974727631,
+          "transferBytes": 274
+        }
+      ]
+    },
+    "failed": null,
+    "contentCheck": {
+      "pass": true,
+      "matched": [
+        "登录工作区",
+        "账户名",
+        "密码"
+      ],
+      "missing": [],
+      "sidebarReady": true,
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+    }
+  },
+  {
+    "scenario": "login",
+    "preset": "desktop",
+    "url": "http://127.0.0.1:4176/#/login?role=user",
+    "authenticated": false,
+    "lighthouseVersion": "13.7.0",
+    "fetchTime": "2026-12-16T19:57:12.752Z",
+    "throttling": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "cpuSlowdownMultiplier": 1,
+      "requestLatencyMs": 0,
+      "downloadThroughputKbps": 0,
+      "uploadThroughputKbps": 0
+    },
+    "screenEmulation": {
+      "mobile": false,
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "disabled": false
+    },
+    "metrics": {
+      "firstContentfulPaintMs": 255.58,
+      "largestContentfulPaintMs": 739.37,
+      "totalBlockingTimeMs": 0,
+      "cumulativeLayoutShift": 0,
+      "timeToFirstByteMs": 3,
+      "speedIndexMs": 463.49,
+      "observedLoadMs": 156,
+      "observedDomContentLoadedMs": 156,
+      "interactiveMs": 739.37,
+      "totalByteWeight": 308721,
+      "performanceScore": 1
+    },
+    "lcpElement": null,
+    "requests": {
+      "count": 25,
+      "byType": {
+        "Document": {
+          "requests": 1,
+          "bytes": 1267
+        },
+        "Script": {
+          "requests": 20,
+          "bytes": 235703
+        },
+        "Stylesheet": {
+          "requests": 1,
+          "bytes": 22744
+        },
+        "Font": {
+          "requests": 1,
+          "bytes": 48576
+        },
+        "Fetch": {
+          "requests": 1,
+          "bytes": 274
+        },
+        "Other": {
+          "requests": 1,
+          "bytes": 157
+        }
+      },
+      "apiCount": 1,
+      "apiOverOneSecond": [],
+      "api": [
+        {
+          "url": "http://127.0.0.1:4176/api/user/session",
+          "status": 200,
+          "startMs": 228.5920000076294,
+          "endMs": 235.6050000190735,
+          "durationMs": 7.013000011444092,
+          "transferBytes": 274
+        }
+      ]
+    },
+    "failed": null,
+    "contentCheck": {
+      "pass": true,
+      "matched": [
+        "登录工作区",
+        "账户名",
+        "密码"
+      ],
+      "missing": [],
+      "sidebarReady": true,
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+    }
+  },
+  {
+    "scenario": "data",
+    "preset": "mobile",
+    "url": "http://127.0.0.1:4176/#/my-data",
+    "authenticated": true,
+    "lighthouseVersion": "13.7.0",
+    "fetchTime": "2026-12-16T19:57:22.208Z",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "cpuSlowdownMultiplier": 4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.56,
+      "uploadThroughputKbps": 675
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "metrics": {
+      "firstContentfulPaintMs": 926.33,
+      "largestContentfulPaintMs": 4742.5,
+      "totalBlockingTimeMs": 653,
+      "cumulativeLayoutShift": 0,
+      "timeToFirstByteMs": 2,
+      "speedIndexMs": 1245.2,
+      "observedLoadMs": 161,
+      "observedDomContentLoadedMs": 161,
+      "interactiveMs": 4742.5,
+      "totalByteWeight": 418375,
+      "performanceScore": 0.67
+    },
+    "lcpElement": null,
+    "requests": {
+      "count": 57,
+      "byType": {
+        "Document": {
+          "requests": 1,
+          "bytes": 1267
+        },
+        "Script": {
+          "requests": 41,
+          "bytes": 309750
+        },
+        "Stylesheet": {
+          "requests": 1,
+          "bytes": 22744
+        },
+        "Fetch": {
+          "requests": 12,
+          "bytes": 35881
+        },
+        "Other": {
+          "requests": 1,
+          "bytes": 157
+        },
+        "Font": {
+          "requests": 1,
+          "bytes": 48576
+        }
+      },
+      "apiCount": 12,
+      "apiOverOneSecond": [],
+      "api": [
+        {
+          "url": "http://127.0.0.1:4176/api/user/session",
+          "status": 200,
+          "startMs": 190.88600000739098,
+          "endMs": 204.4030000269413,
+          "durationMs": 13.517000019550323,
+          "transferBytes": 282
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/reminder-reads",
+          "status": 200,
+          "startMs": 287.699000030756,
+          "endMs": 384.36800000071526,
+          "durationMs": 96.66899996995926,
+          "transferBytes": 250
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/project-events?limit=20&offset=0",
+          "status": 200,
+          "startMs": 290.15000000596046,
+          "endMs": 395.813000023365,
+          "durationMs": 105.66300001740456,
+          "transferBytes": 280
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-imports",
+          "status": 200,
+          "startMs": 295.2030000090599,
+          "endMs": 396.5949999988079,
+          "durationMs": 101.391999989748,
+          "transferBytes": 816
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+          "status": 200,
+          "startMs": 298.699000030756,
+          "endMs": 420.33600002527237,
+          "durationMs": 121.63699999451637,
+          "transferBytes": 279
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/training-experiments",
+          "status": 200,
+          "startMs": 300.27300000190735,
+          "endMs": 400.86400002241135,
+          "durationMs": 100.591000020504,
+          "transferBytes": 285
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/repositories?limit=100&offset=0",
+          "status": 200,
+          "startMs": 305.2549999952316,
+          "endMs": 411.54100000858307,
+          "durationMs": 106.28600001335144,
+          "transferBytes": 287
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets?scope=usable",
+          "status": 200,
+          "startMs": 429.972000002861,
+          "endMs": 529.1900000274181,
+          "durationMs": 99.21800002455711,
+          "transferBytes": 2151
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+          "status": 200,
+          "startMs": 432.5470000207424,
+          "endMs": 505.77099999785423,
+          "durationMs": 73.22399997711182,
+          "transferBytes": 279
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/quality-report",
+          "status": 200,
+          "startMs": 554.130000025034,
+          "endMs": 594.0600000023842,
+          "durationMs": 39.929999977350235,
+          "transferBytes": 24278
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/szz?offset=0&limit=10&typeOffset=0&typeLimit=20",
+          "status": 200,
+          "startMs": 556.7560000121593,
+          "endMs": 644.1040000319481,
+          "durationMs": 87.34800001978874,
+          "transferBytes": 4320
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/split-preview?preset=temporal-70-15-15",
+          "status": 200,
+          "startMs": 559.5439999997616,
+          "endMs": 637.2690000236034,
+          "durationMs": 77.72500002384186,
+          "transferBytes": 2374
+        }
+      ]
+    },
+    "failed": null,
+    "contentCheck": {
+      "pass": true,
+      "matched": [
+        "我的数据",
+        "导入数据集",
+        "perf-history-1853-u1",
+        "可用于训练",
+        "来源与元数据",
+        "数据质量",
+        "标签与限制",
+        "文件与谱系",
+        "质量评价",
+        "标签冲突",
+        "SZZ 标签流程",
+        "这个版本来自 CSV 导入或旧数据"
+      ],
+      "missing": [],
+      "sidebarReady": true,
+      "finalUrl": "http://127.0.0.1:4176/#/my-data"
+    }
+  },
+  {
+    "scenario": "data",
+    "preset": "desktop",
+    "url": "http://127.0.0.1:4176/#/my-data",
+    "authenticated": true,
+    "lighthouseVersion": "13.7.0",
+    "fetchTime": "2026-12-16T19:57:31.451Z",
+    "throttling": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "cpuSlowdownMultiplier": 1,
+      "requestLatencyMs": 0,
+      "downloadThroughputKbps": 0,
+      "uploadThroughputKbps": 0
+    },
+    "screenEmulation": {
+      "mobile": false,
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "disabled": false
+    },
+    "metrics": {
+      "firstContentfulPaintMs": 272.37,
+      "largestContentfulPaintMs": 1251.65,
+      "totalBlockingTimeMs": 0,
+      "cumulativeLayoutShift": 0,
+      "timeToFirstByteMs": 4,
+      "speedIndexMs": 415.32,
+      "observedLoadMs": 131,
+      "observedDomContentLoadedMs": 130,
+      "interactiveMs": 1251.65,
+      "totalByteWeight": 418375,
+      "performanceScore": 0.97
+    },
+    "lcpElement": null,
+    "requests": {
+      "count": 58,
+      "byType": {
+        "Document": {
+          "requests": 1,
+          "bytes": 1267
+        },
+        "Script": {
+          "requests": 41,
+          "bytes": 309750
+        },
+        "Stylesheet": {
+          "requests": 1,
+          "bytes": 22744
+        },
+        "Fetch": {
+          "requests": 13,
+          "bytes": 35881
+        },
+        "Other": {
+          "requests": 1,
+          "bytes": 157
+        },
+        "Font": {
+          "requests": 1,
+          "bytes": 48576
+        }
+      },
+      "apiCount": 13,
+      "apiOverOneSecond": [],
+      "api": [
+        {
+          "url": "http://127.0.0.1:4176/api/user/session",
+          "status": 200,
+          "startMs": 154.34900000691414,
+          "endMs": 171.50300002098083,
+          "durationMs": 17.154000014066696,
+          "transferBytes": 282
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/reminder-reads",
+          "status": 200,
+          "startMs": 199.0150000154972,
+          "endMs": 322.2310000061989,
+          "durationMs": 123.21599999070168,
+          "transferBytes": 250
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/project-events?limit=20&offset=0",
+          "status": 200,
+          "startMs": 199.29499998688698,
+          "endMs": 320.56600001454353,
+          "durationMs": 121.27100002765656,
+          "transferBytes": 280
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-imports",
+          "status": 200,
+          "startMs": 199.55099999904633,
+          "endMs": 330.1400000154972,
+          "durationMs": 130.58900001645088,
+          "transferBytes": 816
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+          "status": 200,
+          "startMs": 199.8329999744892,
+          "endMs": 337.141999989748,
+          "durationMs": 137.3090000152588,
+          "transferBytes": 279
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/training-experiments",
+          "status": 200,
+          "startMs": 200.33799999952316,
+          "endMs": 330.8289999961853,
+          "durationMs": 130.49099999666214,
+          "transferBytes": 285
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/repositories?limit=100&offset=0",
+          "status": 200,
+          "startMs": 201.53799998760223,
+          "endMs": 326.78700000047684,
+          "durationMs": 125.2490000128746,
+          "transferBytes": 287
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets?scope=usable",
+          "status": -1,
+          "startMs": 336.2849999964237,
+          "endMs": 373.794999986887,
+          "durationMs": 37.50999999046326,
+          "transferBytes": 0
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+          "status": 200,
+          "startMs": 340.3799999952316,
+          "endMs": 387.8109999895096,
+          "durationMs": 47.430999994277954,
+          "transferBytes": 279
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets?scope=usable",
+          "status": 200,
+          "startMs": 372.6670000255108,
+          "endMs": 476.97499999403954,
+          "durationMs": 104.30799996852875,
+          "transferBytes": 2151
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/quality-report",
+          "status": 200,
+          "startMs": 499.4320000112057,
+          "endMs": 530.033999979496,
+          "durationMs": 30.60199996829033,
+          "transferBytes": 24278
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/szz?offset=0&limit=10&typeOffset=0&typeLimit=20",
+          "status": 200,
+          "startMs": 501.7950000166893,
+          "endMs": 607.6340000033379,
+          "durationMs": 105.83899998664856,
+          "transferBytes": 4320
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/split-preview?preset=temporal-70-15-15",
+          "status": 200,
+          "startMs": 503.2820000052452,
+          "endMs": 609.9189999997616,
+          "durationMs": 106.63699999451637,
+          "transferBytes": 2374
+        }
+      ]
+    },
+    "failed": null,
+    "contentCheck": {
+      "pass": true,
+      "matched": [
+        "我的数据",
+        "导入数据集",
+        "perf-history-1853-u1",
+        "可用于训练",
+        "来源与元数据",
+        "数据质量",
+        "标签与限制",
+        "文件与谱系",
+        "质量评价",
+        "标签冲突",
+        "SZZ 标签流程",
+        "这个版本来自 CSV 导入或旧数据"
+      ],
+      "missing": [],
+      "sidebarReady": true,
+      "finalUrl": "http://127.0.0.1:4176/#/my-data"
+    }
+  },
+  {
+    "scenario": "results",
+    "preset": "mobile",
+    "url": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd",
+    "authenticated": true,
+    "lighthouseVersion": "13.7.0",
+    "fetchTime": "2026-12-16T19:57:40.346Z",
+    "throttling": {
+      "rttMs": 150,
+      "throughputKbps": 1638.4,
+      "cpuSlowdownMultiplier": 4,
+      "requestLatencyMs": 562.5,
+      "downloadThroughputKbps": 1474.56,
+      "uploadThroughputKbps": 675
+    },
+    "screenEmulation": {
+      "mobile": true,
+      "width": 412,
+      "height": 823,
+      "deviceScaleFactor": 1.75,
+      "disabled": false
+    },
+    "metrics": {
+      "firstContentfulPaintMs": 919.15,
+      "largestContentfulPaintMs": 4535.45,
+      "totalBlockingTimeMs": 626,
+      "cumulativeLayoutShift": 0,
+      "timeToFirstByteMs": 3,
+      "speedIndexMs": 1433.28,
+      "observedLoadMs": 123,
+      "observedDomContentLoadedMs": 122,
+      "interactiveMs": 4535.45,
+      "totalByteWeight": 391657,
+      "performanceScore": 0.68
+    },
+    "lcpElement": null,
+    "requests": {
+      "count": 47,
+      "byType": {
+        "Document": {
+          "requests": 1,
+          "bytes": 1267
+        },
+        "Script": {
+          "requests": 34,
+          "bytes": 272369
+        },
+        "Stylesheet": {
+          "requests": 1,
+          "bytes": 22744
+        },
+        "Fetch": {
+          "requests": 9,
+          "bytes": 46544
+        },
+        "Other": {
+          "requests": 1,
+          "bytes": 157
+        },
+        "Font": {
+          "requests": 1,
+          "bytes": 48576
+        }
+      },
+      "apiCount": 9,
+      "apiOverOneSecond": [],
+      "api": [
+        {
+          "url": "http://127.0.0.1:4176/api/user/session",
+          "status": 200,
+          "startMs": 159.86300003528595,
+          "endMs": 189.74200004339218,
+          "durationMs": 29.87900000810623,
+          "transferBytes": 282
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/reminder-reads",
+          "status": 200,
+          "startMs": 254.09900003671646,
+          "endMs": 377.205000013113,
+          "durationMs": 123.10599997639656,
+          "transferBytes": 250
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/project-events?limit=20&offset=0",
+          "status": 200,
+          "startMs": 257.04900002479553,
+          "endMs": 375.56800001859665,
+          "durationMs": 118.51899999380112,
+          "transferBytes": 280
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-imports",
+          "status": 200,
+          "startMs": 262.0100000202656,
+          "endMs": 353.77300003170967,
+          "durationMs": 91.76300001144409,
+          "transferBytes": 816
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+          "status": 200,
+          "startMs": 265.77300000190735,
+          "endMs": 401.1350000202656,
+          "durationMs": 135.36200001835823,
+          "transferBytes": 279
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/training-experiments",
+          "status": 200,
+          "startMs": 267.3420000076294,
+          "endMs": 380.4839999973774,
+          "durationMs": 113.141999989748,
+          "transferBytes": 285
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/repositories?limit=100&offset=0",
+          "status": 200,
+          "startMs": 272.7790000140667,
+          "endMs": 331.96100002527237,
+          "durationMs": 59.18200001120567,
+          "transferBytes": 287
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/prediction-batches/f0349121-ff63-4ab4-903c-875ea57e9dcd?limit=50&offset=0&sort=risk",
+          "status": 200,
+          "startMs": 354.22300001978874,
+          "endMs": 432.85000002384186,
+          "durationMs": 78.62700000405312,
+          "transferBytes": 40843
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/prediction-batches?limit=30",
+          "status": 200,
+          "startMs": 356.73700001835823,
+          "endMs": 397.2660000324249,
+          "durationMs": 40.529000014066696,
+          "transferBytes": 3222
+        }
+      ]
+    },
+    "failed": null,
+    "contentCheck": {
+      "pass": true,
+      "matched": [
+        "预测记录",
+        "perf-history-1853-u1",
+        "结果边界",
+        "1–50 / 1,853"
+      ],
+      "missing": [],
+      "rows": 50,
+      "rowsPass": true,
+      "sidebarReady": true,
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+    }
+  },
+  {
+    "scenario": "results",
+    "preset": "desktop",
+    "url": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd",
+    "authenticated": true,
+    "lighthouseVersion": "13.7.0",
+    "fetchTime": "2026-12-16T19:57:48.935Z",
+    "throttling": {
+      "rttMs": 40,
+      "throughputKbps": 10240,
+      "cpuSlowdownMultiplier": 1,
+      "requestLatencyMs": 0,
+      "downloadThroughputKbps": 0,
+      "uploadThroughputKbps": 0
+    },
+    "screenEmulation": {
+      "mobile": false,
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "disabled": false
+    },
+    "metrics": {
+      "firstContentfulPaintMs": 266.36,
+      "largestContentfulPaintMs": 1079.09,
+      "totalBlockingTimeMs": 26,
+      "cumulativeLayoutShift": 0,
+      "timeToFirstByteMs": 3,
+      "speedIndexMs": 560.96,
+      "observedLoadMs": 153,
+      "observedDomContentLoadedMs": 153,
+      "interactiveMs": 1079.09,
+      "totalByteWeight": 391657,
+      "performanceScore": 0.98
+    },
+    "lcpElement": null,
+    "requests": {
+      "count": 47,
+      "byType": {
+        "Document": {
+          "requests": 1,
+          "bytes": 1267
+        },
+        "Script": {
+          "requests": 34,
+          "bytes": 272369
+        },
+        "Stylesheet": {
+          "requests": 1,
+          "bytes": 22744
+        },
+        "Font": {
+          "requests": 1,
+          "bytes": 48576
+        },
+        "Fetch": {
+          "requests": 9,
+          "bytes": 46544
+        },
+        "Other": {
+          "requests": 1,
+          "bytes": 157
+        }
+      },
+      "apiCount": 9,
+      "apiOverOneSecond": [],
+      "api": [
+        {
+          "url": "http://127.0.0.1:4176/api/user/session",
+          "status": 200,
+          "startMs": 217.61500000953674,
+          "endMs": 236.9690000116825,
+          "durationMs": 19.354000002145767,
+          "transferBytes": 282
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/reminder-reads",
+          "status": 200,
+          "startMs": 287.30799999833107,
+          "endMs": 440.39900001883507,
+          "durationMs": 153.091000020504,
+          "transferBytes": 250
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/project-events?limit=20&offset=0",
+          "status": 200,
+          "startMs": 288.1230000257492,
+          "endMs": 445.6660000383854,
+          "durationMs": 157.54300001263618,
+          "transferBytes": 280
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-imports",
+          "status": 200,
+          "startMs": 290.53500002622604,
+          "endMs": 459.8110000193119,
+          "durationMs": 169.27599999308586,
+          "transferBytes": 816
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+          "status": 200,
+          "startMs": 293.3729999959469,
+          "endMs": 475.5489999949932,
+          "durationMs": 182.17599999904633,
+          "transferBytes": 279
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/training-experiments",
+          "status": 200,
+          "startMs": 293.69100001454353,
+          "endMs": 464.0090000331402,
+          "durationMs": 170.31800001859665,
+          "transferBytes": 285
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/repositories?limit=100&offset=0",
+          "status": 200,
+          "startMs": 296.6270000040531,
+          "endMs": 463.80000001192093,
+          "durationMs": 167.1730000078678,
+          "transferBytes": 287
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/prediction-batches/f0349121-ff63-4ab4-903c-875ea57e9dcd?limit=50&offset=0&sort=risk",
+          "status": 200,
+          "startMs": 478.4300000369549,
+          "endMs": 554.8180000185966,
+          "durationMs": 76.38799998164177,
+          "transferBytes": 40843
+        },
+        {
+          "url": "http://127.0.0.1:4176/api/v1/user/prediction-batches?limit=30",
+          "status": 200,
+          "startMs": 480.91600000858307,
+          "endMs": 526.3110000193119,
+          "durationMs": 45.395000010728836,
+          "transferBytes": 3222
+        }
+      ]
+    },
+    "failed": null,
+    "contentCheck": {
+      "pass": true,
+      "matched": [
+        "预测记录",
+        "perf-history-1853-u1",
+        "结果边界",
+        "1–50 / 1,853"
+      ],
+      "missing": [],
+      "rows": 50,
+      "rowsPass": true,
+      "sidebarReady": true,
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+    }
+  }
+]

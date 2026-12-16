@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiRequest } from '@/lib/apiClient'
 import { record, textOrNull } from '@/lib/apiContract'
+import { confirmBootIdentity, invalidateBootPrefetch } from '@/lib/bootPrefetch'
 
 export interface UserSession {
   authenticated: boolean
@@ -9,6 +10,7 @@ export interface UserSession {
 }
 export const SESSION_EPOCH_KEY = 'jit:user-session-epoch'
 function markSessionChanged() {
+  invalidateBootPrefetch()
   try { localStorage.setItem(SESSION_EPOCH_KEY, String(Date.now())) } catch { /* 存储不可用时仍由服务端会话决定 */ }
 }
 function activeSession(username: string | null, authenticated: boolean): UserSession {
@@ -17,22 +19,27 @@ function activeSession(username: string | null, authenticated: boolean): UserSes
 }
 export async function userSession(signal?: AbortSignal): Promise<UserSession> {
   const body = record(await apiRequest({ path: '/api/user/session', method: 'GET', signal }))
-  return activeSession(textOrNull(body.username), body.authenticated === true)
+  const session = activeSession(textOrNull(body.username), body.authenticated === true)
+  confirmBootIdentity(session.authenticated, session.username)
+  return session
 }
 
 export async function userRegister(username: string, password: string): Promise<UserSession> {
+  invalidateBootPrefetch()
   const body = record(await apiRequest({ path: '/api/user/register', method: 'POST', body: { username, password } }))
   markSessionChanged()
   return activeSession(textOrNull(body.username), body.authenticated === true)
 }
 
 export async function userLogin(username: string, password: string): Promise<UserSession> {
+  invalidateBootPrefetch()
   const body = record(await apiRequest({ path: '/api/user/login', method: 'POST', body: { username, password } }))
   markSessionChanged()
   return activeSession(textOrNull(body.username), body.authenticated === true)
 }
 
 export async function userLogout(): Promise<void> {
+  invalidateBootPrefetch()
   await apiRequest({ path: '/api/user/logout', method: 'POST' })
   markSessionChanged()
 }
@@ -48,25 +55,29 @@ export function useUserSession() {
       .catch(() => setSession({ authenticated: false, username: null, status: 'failed' }))
       .finally(() => { setVerifying(false); setGeneration(value => value + 1) })
   }, [])
+  const refresh = useCallback(() => {
+    // 会话复核可能跨账号或跨登录态，先作废尚未消费的首屏私有预取再重新校验。
+    invalidateBootPrefetch()
+    verify()
+  }, [verify])
   useEffect(() => {
     verify()
-    const bump = () => verify()
     const storage = (event: StorageEvent) => {
-      if (event.key === SESSION_EPOCH_KEY || event.key === null || (event.key ?? '').startsWith('jit:pr-review:')) bump()
+      if (event.key === SESSION_EPOCH_KEY || event.key === null || (event.key ?? '').startsWith('jit:pr-review:')) refresh()
     }
-    const focus = () => { if (document.visibilityState !== 'hidden') verify() }
-    window.addEventListener(USER_CHANGED, bump)
+    const focus = () => { if (document.visibilityState !== 'hidden') refresh() }
+    window.addEventListener(USER_CHANGED, refresh)
     window.addEventListener('storage', storage)
     window.addEventListener('focus', focus)
     document.addEventListener('visibilitychange', focus)
     return () => {
-      window.removeEventListener(USER_CHANGED, bump)
+      window.removeEventListener(USER_CHANGED, refresh)
       window.removeEventListener('storage', storage)
       window.removeEventListener('focus', focus)
       document.removeEventListener('visibilitychange', focus)
     }
-  }, [verify])
-  return { session, setSession, reload: verify, generation, verifying }
+  }, [verify, refresh])
+  return { session, setSession, reload: refresh, generation, verifying }
 }
 
 
@@ -81,4 +92,3 @@ export function useUserRevision() {
   }, [])
   return revision
 }
-

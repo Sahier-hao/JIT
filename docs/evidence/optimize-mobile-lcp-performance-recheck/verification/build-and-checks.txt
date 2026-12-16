@@ -1,0 +1,187 @@
+$ npm run build (tsc -b && vite build)
+> jit-review-workbench@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 4218 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         3.65 kB │ gzip:   1.65 kB
+dist/assets/PullRequestJourney-legcy4jI.css             3.48 kB │ gzip:   0.75 kB
+dist/assets/index-DiYDaI0u.css                        129.08 kB │ gzip:  22.57 kB
+dist/assets/dist-D8Wfxh48.js                            0.15 kB │ gzip:   0.15 kB
+dist/assets/QueryProvider-D1HTBg4d.js                   0.24 kB │ gzip:   0.18 kB
+dist/assets/ActiveJobsSlot-ohfyU2pO.js                  0.25 kB │ gzip:   0.20 kB
+dist/assets/queryKeys-BbhGsyh5.js                       0.26 kB │ gzip:   0.17 kB
+dist/assets/datasetLabel-_hl3hpo4.js                    0.38 kB │ gzip:   0.27 kB
+dist/assets/thresholdMetrics-DF94U9ya.js                0.39 kB │ gzip:   0.27 kB
+dist/assets/featureLabels-CGripgh7.js                   0.39 kB │ gzip:   0.29 kB
+dist/assets/QueryClientProvider-BKOFM6dl.js             0.41 kB │ gzip:   0.29 kB
+dist/assets/repositoryApiClient-e6xuNHGO.js             0.50 kB │ gzip:   0.28 kB
+dist/assets/DatasetImportJobsWatcher-7G9V0p7I.js        0.51 kB │ gzip:   0.36 kB
+dist/assets/projectStatus-C16RVb7c.js                   0.58 kB │ gzip:   0.35 kB
+dist/assets/datasetMaturity-BdXm8WKa.js                 0.60 kB │ gzip:   0.42 kB
+dist/assets/syncProgress-fEgBV1II.js                    0.66 kB │ gzip:   0.37 kB
+dist/assets/common-Bev6zC8a.js                          0.67 kB │ gzip:   0.41 kB
+dist/assets/WorkspacePageHeader-DJP5i2rR.js             0.68 kB │ gzip:   0.36 kB
+dist/assets/textarea-D5v0H5VU.js                        0.71 kB │ gzip:   0.43 kB
+dist/assets/analysisJobs-Tinw8c_K.js                    0.72 kB │ gzip:   0.42 kB
+dist/assets/dist-Bfz7COzV.js                            0.78 kB │ gzip:   0.47 kB
+dist/assets/DatasetDeleteDialog-xyDcQaEK.js             0.97 kB │ gzip:   0.66 kB
+dist/assets/CopyIdentifier-BYcQnXlj.js                  0.98 kB │ gzip:   0.61 kB
+dist/assets/DatasetRowsDialog-BEqc8dTN.js               0.98 kB │ gzip:   0.57 kB
+dist/assets/LegacySync-DSDDaejE.js                      0.98 kB │ gzip:   0.68 kB
+dist/assets/WorkspaceNavigation-34JVMzRq.js             1.01 kB │ gzip:   0.62 kB
+dist/assets/jsx-runtime-Cx0BB4qO.js                     1.08 kB │ gzip:   0.61 kB
+dist/assets/ModelCardDialog-BEVGF-KB.js                 1.13 kB │ gzip:   0.69 kB
+dist/assets/ProjectBuildDialog-DuxQ95zr.js              1.18 kB │ gzip:   0.65 kB
+dist/assets/CommitEvidenceBadge-CV-xj7_c.js             1.25 kB │ gzip:   0.74 kB
+dist/assets/table-JPJvSVG0.js                           1.35 kB │ gzip:   0.54 kB
+dist/assets/DatasetPresentation-D6Nue4b_.js             1.36 kB │ gzip:   0.56 kB
+dist/assets/trainingPresentation-BiNqbgMS.js            1.36 kB │ gzip:   0.72 kB
+dist/assets/native-select-43BhvZE3.js                   1.37 kB │ gzip:   0.68 kB
+dist/assets/badge-BQQvB8bx.js                           1.38 kB │ gzip:   0.66 kB
+dist/assets/apiContract-C_XUTYhg.js                     1.55 kB │ gzip:   0.75 kB
+dist/assets/RecentProjects-BQVLUP93.js                  1.59 kB │ gzip:   0.81 kB
+dist/assets/modelUsage-DeVsBOJU.js                      1.80 kB │ gzip:   1.08 kB
+dist/assets/deepseekClient-C7cWC-4p.js                  1.87 kB │ gzip:   0.90 kB
+dist/assets/datasetImportClient-hOS_xMyD.js             2.07 kB │ gzip:   1.09 kB
+dist/assets/datasetImportFormats-DZcbE452.js            2.16 kB │ gzip:   1.15 kB
+dist/assets/projectClient-BvZMxac8.js                   2.30 kB │ gzip:   1.11 kB
+dist/assets/AccountMenu-sUVoStc5.js                     2.32 kB │ gzip:   1.00 kB
+dist/assets/bootPrefetch-swjhQ-Dm.js                    2.34 kB │ gzip:   1.03 kB
+dist/assets/datasetBuildClient-CRkZzq1B.js              2.44 kB │ gzip:   0.95 kB
+dist/assets/progress-zHnnq3Vg.js                        2.48 kB │ gzip:   1.18 kB
+dist/assets/datasetClient-CxlxI-U_.js                   2.60 kB │ gzip:   1.13 kB
+dist/assets/format-8_Z6M0b5.js                          2.60 kB │ gzip:   1.42 kB
+dist/assets/JobProgress-e8CKap_P.js                     2.68 kB │ gzip:   1.24 kB
+dist/assets/calibration-pBKqm3pN.js                     2.70 kB │ gzip:   1.13 kB
+dist/assets/dialog-CdHr68bR.js                          2.85 kB │ gzip:   1.08 kB
+dist/assets/modelClient-BNcWcGrR.js                     2.89 kB │ gzip:   1.22 kB
+dist/assets/ActiveJobsIndicator-Cn6bB3I_.js             3.04 kB │ gzip:   1.15 kB
+dist/assets/ReviewSyncNotice-BF4dQRYV.js                3.12 kB │ gzip:   1.34 kB
+dist/assets/DocsHelpLink-D_2vdQ9X.js                    3.18 kB │ gzip:   1.39 kB
+dist/assets/trainingComparison-DWb6S6em.js              3.37 kB │ gzip:   1.57 kB
+dist/assets/qualityContract-BzDVHdig.js                 3.41 kB │ gzip:   1.37 kB
+dist/assets/mutation-6lmrQcOx.js                        3.44 kB │ gzip:   1.13 kB
+dist/assets/BenchmarkFieldsDialog-CRa3Vdv0.js           3.52 kB │ gzip:   1.47 kB
+dist/assets/dist-VoWBB7Iy.js                            4.30 kB │ gzip:   1.90 kB
+dist/assets/multiProjectReportContracts-BV5nRmNm.js     4.34 kB │ gzip:   1.66 kB
+dist/assets/PredictionResultsTable-DaNRA7Z9.js          4.36 kB │ gzip:   1.78 kB
+dist/assets/alert-dialog-Bzpyjkdo.js                    4.37 kB │ gzip:   1.40 kB
+dist/assets/activeJobs-But8CeMx.js                      4.44 kB │ gzip:   2.02 kB
+dist/assets/DatasetRowsTable-B9ckfMCG.js                4.54 kB │ gzip:   1.89 kB
+dist/assets/switch-4k9m0t9w.js                          4.73 kB │ gzip:   1.97 kB
+dist/assets/checkbox-DDr0dS0K.js                        4.90 kB │ gzip:   2.05 kB
+dist/assets/DatasetImportStatusDialog-DfDqELxl.js       4.95 kB │ gzip:   1.93 kB
+dist/assets/dist-s-yJJCv7.js                            4.97 kB │ gzip:   2.08 kB
+dist/assets/toggle-group-CmRZktUO.js                    4.99 kB │ gzip:   1.93 kB
+dist/assets/TrainingLossChart-D7yPKze_.js               5.12 kB │ gzip:   2.16 kB
+dist/assets/AdminComparisonPage-DCHX78l1.js             5.33 kB │ gzip:   2.00 kB
+dist/assets/tabs-DRLSd_gn.js                            5.42 kB │ gzip:   1.97 kB
+dist/assets/useOverlayFocus-ZXnakB8j.js                 5.57 kB │ gzip:   2.05 kB
+dist/assets/repositoryContract-kb4u5E8R.js              5.68 kB │ gzip:   2.44 kB
+dist/assets/prReviewClient-CFnTVTjm.js                  5.96 kB │ gzip:   2.34 kB
+dist/assets/popover-Ctz-i1Rr.js                         6.02 kB │ gzip:   2.30 kB
+dist/assets/reviewSync-CnE-aXu8.js                      6.06 kB │ gzip:   2.39 kB
+dist/assets/AdminExperimentsPage-B0rxVqj1.js            6.12 kB │ gzip:   2.13 kB
+dist/assets/AppearanceControl-7THQNNht.js               6.61 kB │ gzip:   2.04 kB
+dist/assets/LandingPage-BDE7bhsK.js                     6.82 kB │ gzip:   2.29 kB
+dist/assets/DatasetImportDialog-DFBM5oTM.js             6.89 kB │ gzip:   2.94 kB
+dist/assets/ProjectDatasetDialog-hSDdZKfL.js            7.05 kB │ gzip:   2.35 kB
+dist/assets/queryClient-mNxCElv3.js                     7.08 kB │ gzip:   2.23 kB
+dist/assets/Skeletons-CrTai9xI.js                       7.58 kB │ gzip:   1.19 kB
+dist/assets/useQuery-DoHlH786.js                        8.05 kB │ gzip:   2.97 kB
+dist/assets/PredictionExplanationOverlay-C2x0dBZF.js    8.44 kB │ gzip:   3.40 kB
+dist/assets/dist-DBxD6vgG.js                            8.69 kB │ gzip:   3.06 kB
+dist/assets/repositoryWorkspace-BuW6C1ON.js             8.70 kB │ gzip:   3.47 kB
+dist/assets/domain-GLbIYqLv.js                          8.89 kB │ gzip:   3.66 kB
+dist/assets/VSCodePluginPage-C63a_9sb.js                9.35 kB │ gzip:   3.65 kB
+dist/assets/AnalysisComparison-B7uHA0Bk.js              9.42 kB │ gzip:   3.83 kB
+dist/assets/projectActivityClient-YEocLWqJ.js           9.43 kB │ gzip:   3.39 kB
+dist/assets/DatasetMetadata-DV6drGLO.js                 9.67 kB │ gzip:   3.09 kB
+dist/assets/icons-B8e_YGXs.js                          10.26 kB │ gzip:   3.36 kB
+dist/assets/MyEvaluationPage-DqOWCTrK.js               10.40 kB │ gzip:   3.52 kB
+dist/assets/PersonalWorks-DB8UCv4f.js                  10.58 kB │ gzip:   4.25 kB
+dist/assets/predictionClient-CK49efOE.js               11.02 kB │ gzip:   3.64 kB
+dist/assets/slider-0kybCHRG.js                         11.28 kB │ gzip:   4.42 kB
+dist/assets/CurationPreviewPanel-CjDrOzbL.js           11.85 kB │ gzip:   3.17 kB
+dist/assets/RepositoryDatasetBuildDialog-C7WJNs21.js   11.87 kB │ gzip:   4.34 kB
+dist/assets/DatasetQualityPanel-DJMuwmuf.js            12.03 kB │ gzip:   3.86 kB
+dist/assets/CommitDetail-BFOG5KVw.js                   12.49 kB │ gzip:   3.88 kB
+dist/assets/userClient-CrFl7L7Q.js                     12.70 kB │ gzip:   3.67 kB
+dist/assets/ProjectActivity-pBvBi31z.js                12.72 kB │ gzip:   4.50 kB
+dist/assets/LineResearchPage-DgFm8w_b.js               12.88 kB │ gzip:   4.68 kB
+dist/assets/MyPredictionsPage-BcuSpyfU.js              13.96 kB │ gzip:   4.84 kB
+dist/assets/dropdown-menu-CnJgij8-.js                  14.09 kB │ gzip:   4.86 kB
+dist/assets/AdminExperimentDetailPage-Rl7INMd-.js      14.21 kB │ gzip:   4.11 kB
+dist/assets/query-DdhpOBns.js                          14.59 kB │ gzip:   4.98 kB
+dist/assets/ReviewWorkbench-zJ1o3WMz.js                15.42 kB │ gzip:   5.27 kB
+dist/assets/ProfileDialog-DxzKf0ZQ.js                  16.06 kB │ gzip:   4.70 kB
+dist/assets/DocsPage-0YIC7b8T.js                       16.75 kB │ gzip:   5.97 kB
+dist/assets/prReview-DVRs0NZF.js                       16.85 kB │ gzip:   6.38 kB
+dist/assets/MyModelsPage-BpkyA2XD.js                   17.38 kB │ gzip:   5.36 kB
+dist/assets/ModelEvaluationPage-DaRP3gKj.js            17.59 kB │ gzip:   5.34 kB
+dist/assets/icons-core-BEUUoESM.js                     22.07 kB │ gzip:   8.18 kB
+dist/assets/PredictionSetup-V_HTY4Ik.js                23.79 kB │ gzip:   6.32 kB
+dist/assets/select-P6d8PwmT.js                         24.06 kB │ gzip:   8.03 kB
+dist/assets/MyDataPage-Dat8eSwh.js                     24.54 kB │ gzip:   7.75 kB
+dist/assets/es2015-D-_Ikqbh.js                         26.36 kB │ gzip:   9.36 kB
+dist/assets/dist-D3kOy5o6.js                           26.73 kB │ gzip:  10.33 kB
+dist/assets/SzzFlowPanel-BSaBGi1t.js                   27.18 kB │ gzip:   6.83 kB
+dist/assets/utils-D0T3A-kS.js                          27.56 kB │ gzip:   8.73 kB
+dist/assets/AlgorithmLibraryPage-B-UXOrpV.js           35.27 kB │ gzip:   8.23 kB
+dist/assets/CurationPage-IFU1WmM6.js                   36.83 kB │ gzip:  11.10 kB
+dist/assets/ModelCardView-Lnmgey_O.js                  40.62 kB │ gzip:   9.55 kB
+dist/assets/VerificationReport-BfEOVGws.js             41.34 kB │ gzip:  12.28 kB
+dist/assets/ProjectsPage-DhMlM_Ya.js                   43.03 kB │ gzip:  15.38 kB
+dist/assets/MyTrainingPage-CavAV3rf.js                 47.59 kB │ gzip:  12.95 kB
+dist/assets/HistoricRepairEvidence-BIbWAeMb.js         54.60 kB │ gzip:  16.46 kB
+dist/assets/date-picker-HY9AHPoQ.js                    76.95 kB │ gzip:  22.72 kB
+dist/assets/catalog-B06mXWnH.js                        89.59 kB │ gzip:  35.61 kB
+dist/assets/ProjectPage-utNWOeu2.js                   133.63 kB │ gzip:  36.97 kB
+dist/assets/AdminWorkspace-8h1GDBPu.js                165.28 kB │ gzip:  42.34 kB
+dist/assets/Markdown-DB9EKG0r.js                      165.64 kB │ gzip:  49.87 kB
+dist/assets/PullRequestJourney-Dz4PLvrd.js            283.51 kB │ gzip:  89.44 kB
+dist/assets/index-Q6hrqMgJ.js                         292.19 kB │ gzip:  89.44 kB
+dist/assets/EChartCanvas-4oA92BCG.js                  588.16 kB │ gzip: 199.62 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 12.12s[39m
+[33m[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 4.2s of this 12.1s build (35%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin vite:css transform (14%, 1.7s, 2 calls)
+  - plugin vite:css-post renderChunk (10%, 1.2s, 136 calls)
+  - plugin @tailwindcss/vite:generate:build transform (8%, 1.0s, 2 calls)
+Additional callback time came from the callbacks below and from callbacks under 1s.
+1 callback is listed without a time. Its calls overlapped, so the time inside one call includes work from other calls. To find its cost, profile the build with `node --cpu-prof`:
+  - plugin vite:asset load (13 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+[39m
+
+$ npx tsc -b
+exit 0
+
+$ npm run check:styles
+> jit-review-workbench@0.0.0 check:styles
+> node scripts/check-styles.mjs
+
+样式来源检查通过：4 个样式表、3 个入口导入、0 个待迁移 Mantine 引用。
+
+$ npm run check:modules
+> jit-review-workbench@0.0.0 check:modules
+> node scripts/check-module-boundaries.mjs
+
+模块边界检查通过：396 个源码文件、1 个应用入口、基础层无业务反向依赖。
+
+$ npm run lint
+exit 0; warnings 159 (既有/拆分文件), errors 0
+
+src/features/projects/components/ProjectTrends.tsx:54:20: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/features/projects/components/ProjectTrends.tsx:302:63: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/features/projects/components/ProjectPullRequests.tsx:141:47: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.

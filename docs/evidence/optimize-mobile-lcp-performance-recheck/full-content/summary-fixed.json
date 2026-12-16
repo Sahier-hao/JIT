@@ -1,0 +1,630 @@
+{
+  "kind": "frontend-full-content-real-browser",
+  "label": "fixed",
+  "measuredAt": "2026-12-16T21:19:26.783Z",
+  "baseUrl": "http://127.0.0.1:4176",
+  "note": "Playwright 驱动本机真实 Google Chrome，无 Lighthouse 模拟网络/CPU 限速；测量完整内容可见与主要控件可交互时间，并实际执行结果分页下一页/数据明细/登录输入交互。",
+  "runs": 3,
+  "results": [
+    {
+      "label": "fixed",
+      "run": 1,
+      "scenario": "login",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 288.8,
+        "interactiveReadyMs": 288.8,
+        "fullContentInteractiveMs": 288.8,
+        "domContentLoadedMs": 88.1,
+        "loadMs": 91.7
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 3
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "fill-username",
+        "pass": true
+      },
+      "resources": {
+        "count": 9,
+        "transferBytes": 132982
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user",
+      "screenshot": "screenshots/fixed-login-mobile-run1.png"
+    },
+    {
+      "label": "fixed",
+      "run": 1,
+      "scenario": "login",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 202.7,
+        "interactiveReadyMs": 202.7,
+        "fullContentInteractiveMs": 202.7,
+        "domContentLoadedMs": 111.7,
+        "loadMs": 112.2
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 3
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "fill-username",
+        "pass": true
+      },
+      "resources": {
+        "count": 8,
+        "transferBytes": 132682
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user",
+      "screenshot": "screenshots/fixed-login-desktop-run1.png"
+    },
+    {
+      "label": "fixed",
+      "run": 1,
+      "scenario": "data",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 1234,
+        "interactiveReadyMs": 715.2,
+        "fullContentInteractiveMs": 1234,
+        "domContentLoadedMs": 124.3,
+        "loadMs": 125
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 12
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "open-dataset-rows",
+        "pass": true
+      },
+      "resources": {
+        "count": 75,
+        "transferBytes": 363259
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-data",
+      "screenshot": "screenshots/fixed-data-mobile-run1.png"
+    },
+    {
+      "label": "fixed",
+      "run": 1,
+      "scenario": "data",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 1285.2,
+        "interactiveReadyMs": 752.1,
+        "fullContentInteractiveMs": 1285.2,
+        "domContentLoadedMs": 110.6,
+        "loadMs": 111.3
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 12
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "open-dataset-rows",
+        "pass": true
+      },
+      "resources": {
+        "count": 75,
+        "transferBytes": 363259
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-data",
+      "screenshot": "screenshots/fixed-data-desktop-run1.png"
+    },
+    {
+      "label": "fixed",
+      "run": 1,
+      "scenario": "results",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 902.2,
+        "interactiveReadyMs": 902.2,
+        "fullContentInteractiveMs": 902.2,
+        "domContentLoadedMs": 122,
+        "loadMs": 122.7
+      },
+      "probeDetails": {
+        "rowCount": 50,
+        "markersMatched": 4
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "next-result-page",
+        "pass": true
+      },
+      "resources": {
+        "count": 64,
+        "transferBytes": 359770
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd",
+      "screenshot": "screenshots/fixed-results-mobile-run1.png"
+    },
+    {
+      "label": "fixed",
+      "run": 1,
+      "scenario": "results",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 893.2,
+        "interactiveReadyMs": 893.2,
+        "fullContentInteractiveMs": 893.2,
+        "domContentLoadedMs": 100.9,
+        "loadMs": 101.5
+      },
+      "probeDetails": {
+        "rowCount": 50,
+        "markersMatched": 4
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "next-result-page",
+        "pass": true
+      },
+      "resources": {
+        "count": 62,
+        "transferBytes": 354905
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd",
+      "screenshot": "screenshots/fixed-results-desktop-run1.png"
+    },
+    {
+      "label": "fixed",
+      "run": 2,
+      "scenario": "login",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 182.2,
+        "interactiveReadyMs": 182.2,
+        "fullContentInteractiveMs": 182.2,
+        "domContentLoadedMs": 108.2,
+        "loadMs": 108.4
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 3
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "fill-username",
+        "pass": true
+      },
+      "resources": {
+        "count": 8,
+        "transferBytes": 132682
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+    },
+    {
+      "label": "fixed",
+      "run": 2,
+      "scenario": "login",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 224.8,
+        "interactiveReadyMs": 224.8,
+        "fullContentInteractiveMs": 224.8,
+        "domContentLoadedMs": 117.9,
+        "loadMs": 118.3
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 3
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "fill-username",
+        "pass": true
+      },
+      "resources": {
+        "count": 8,
+        "transferBytes": 132682
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+    },
+    {
+      "label": "fixed",
+      "run": 2,
+      "scenario": "data",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 1228,
+        "interactiveReadyMs": 741.1,
+        "fullContentInteractiveMs": 1228,
+        "domContentLoadedMs": 114.1,
+        "loadMs": 114.8
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 12
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "open-dataset-rows",
+        "pass": true
+      },
+      "resources": {
+        "count": 75,
+        "transferBytes": 363259
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-data"
+    },
+    {
+      "label": "fixed",
+      "run": 2,
+      "scenario": "data",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 1269.4,
+        "interactiveReadyMs": 708.6,
+        "fullContentInteractiveMs": 1269.5,
+        "domContentLoadedMs": 111.6,
+        "loadMs": 112.2
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 12
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "open-dataset-rows",
+        "pass": true
+      },
+      "resources": {
+        "count": 75,
+        "transferBytes": 363259
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-data"
+    },
+    {
+      "label": "fixed",
+      "run": 2,
+      "scenario": "results",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 876.2,
+        "interactiveReadyMs": 876.2,
+        "fullContentInteractiveMs": 876.2,
+        "domContentLoadedMs": 124.7,
+        "loadMs": 125.3
+      },
+      "probeDetails": {
+        "rowCount": 50,
+        "markersMatched": 4
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "next-result-page",
+        "pass": true
+      },
+      "resources": {
+        "count": 64,
+        "transferBytes": 359770
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+    },
+    {
+      "label": "fixed",
+      "run": 2,
+      "scenario": "results",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 887.2,
+        "interactiveReadyMs": 887.2,
+        "fullContentInteractiveMs": 887.2,
+        "domContentLoadedMs": 114.4,
+        "loadMs": 114.9
+      },
+      "probeDetails": {
+        "rowCount": 50,
+        "markersMatched": 4
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "next-result-page",
+        "pass": true
+      },
+      "resources": {
+        "count": 62,
+        "transferBytes": 354905
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+    },
+    {
+      "label": "fixed",
+      "run": 3,
+      "scenario": "login",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 218.1,
+        "interactiveReadyMs": 218.1,
+        "fullContentInteractiveMs": 218.1,
+        "domContentLoadedMs": 112.5,
+        "loadMs": 113
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 3
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "fill-username",
+        "pass": true
+      },
+      "resources": {
+        "count": 8,
+        "transferBytes": 132682
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+    },
+    {
+      "label": "fixed",
+      "run": 3,
+      "scenario": "login",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 207.7,
+        "interactiveReadyMs": 207.7,
+        "fullContentInteractiveMs": 207.7,
+        "domContentLoadedMs": 104.2,
+        "loadMs": 104.6
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 3
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "fill-username",
+        "pass": true
+      },
+      "resources": {
+        "count": 8,
+        "transferBytes": 132682
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+    },
+    {
+      "label": "fixed",
+      "run": 3,
+      "scenario": "data",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 969,
+        "interactiveReadyMs": 717.7,
+        "fullContentInteractiveMs": 969,
+        "domContentLoadedMs": 103.3,
+        "loadMs": 103.9
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 12
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "open-dataset-rows",
+        "pass": true
+      },
+      "resources": {
+        "count": 69,
+        "transferBytes": 360673
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-data"
+    },
+    {
+      "label": "fixed",
+      "run": 3,
+      "scenario": "data",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 1235.4,
+        "interactiveReadyMs": 734.5,
+        "fullContentInteractiveMs": 1235.5,
+        "domContentLoadedMs": 111.9,
+        "loadMs": 112.6
+      },
+      "probeDetails": {
+        "rowCount": 0,
+        "markersMatched": 12
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "open-dataset-rows",
+        "pass": true
+      },
+      "resources": {
+        "count": 75,
+        "transferBytes": 363259
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-data"
+    },
+    {
+      "label": "fixed",
+      "run": 3,
+      "scenario": "results",
+      "preset": "mobile",
+      "viewport": {
+        "width": 412,
+        "height": 823
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 854.2,
+        "interactiveReadyMs": 854.2,
+        "fullContentInteractiveMs": 854.2,
+        "domContentLoadedMs": 110,
+        "loadMs": 110.6
+      },
+      "probeDetails": {
+        "rowCount": 50,
+        "markersMatched": 4
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "next-result-page",
+        "pass": true
+      },
+      "resources": {
+        "count": 62,
+        "transferBytes": 354905
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+    },
+    {
+      "label": "fixed",
+      "run": 3,
+      "scenario": "results",
+      "preset": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mode": "real-browser-playwright-chrome",
+      "throttling": null,
+      "metrics": {
+        "contentVisibleMs": 915.3,
+        "interactiveReadyMs": 915.3,
+        "fullContentInteractiveMs": 915.3,
+        "domContentLoadedMs": 109.1,
+        "loadMs": 109.7
+      },
+      "probeDetails": {
+        "rowCount": 50,
+        "markersMatched": 4
+      },
+      "timeout": false,
+      "interactionCheck": {
+        "action": "next-result-page",
+        "pass": true
+      },
+      "resources": {
+        "count": 62,
+        "transferBytes": 354905
+      },
+      "consoleErrors": [],
+      "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+    }
+  ]
+}

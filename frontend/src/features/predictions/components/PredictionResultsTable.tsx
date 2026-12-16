@@ -10,7 +10,7 @@ import { formatDate } from '@/features/admin/adminContracts'
 import type { PredictionBatchDetail, PredictionRecord } from '@/features/predictions/predictionClient'
 import { LABEL_STATUS, PAGE_SIZE, countText, scoreText } from '@/features/predictions/predictionText'
 
-/** 结果表区块：在 LCP 稳定后才加载和渲染，避免表格运行时与行布局进入首屏依赖图。 */
+/** 结果表区块：完整结果数据与当前分页行就绪后直接渲染。 */
 export function PredictionResultsTable({
   detail, scoreLabel, tick, onTickChange, sort, onSortChange,
   searchInput, onSearchInputChange, onSearch, offset, onOffsetChange, onExplain, onReady,

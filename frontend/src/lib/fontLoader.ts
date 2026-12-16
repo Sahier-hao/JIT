@@ -1,9 +1,11 @@
-import { onLcpSettled } from '@/lib/lcp'
+/**
+ * 仓库内置 Inter 字体属于非关键资源：首屏使用系统字族完成内容绘制，
+ * 页面主要内容就绪并绘制后（不由任何性能观察指标触发）再启用内置字体。
+ */
+let activated = false
 
-/** LCP 稳定后再启用仓库内置 Inter，字体下载不进入首屏关键依赖图。 */
-export function startWebFontActivation(): void {
-  if (typeof document === 'undefined') return
-  onLcpSettled(() => {
-    window.setTimeout(() => { document.documentElement.classList.add('jit-fonts-ready') }, 16)
-  })
+export function activateWebFont(): void {
+  if (activated || typeof document === 'undefined') return
+  activated = true
+  document.documentElement.classList.add('jit-fonts-ready')
 }

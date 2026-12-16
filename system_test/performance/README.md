@@ -136,14 +136,17 @@ python system_test/performance/scripts/build_reports.py
 | 结果 | 桌面 | 263 | 935 | 0 | 0 | 3 | 68 | 0.99 |
 | 结果 | 移动 | 928 | 4,119 | 280 | 0 | 2 | 106 | 0.81 |
 
-以上为 Sprint 3 基线：移动端三页 LCP 均超过 2.5 秒，CLS 全部为 0。后续首屏优化（2026-12-17）按同口径三次复测，移动 LCP 中位数为登录 935.65 ms、数据 2,213.55 ms、结果 2,057.41 ms，原始 CLS 最大 0.00137（远低于 0.1）；桌面中位数 265.11 / 633.23 / 810.58 ms；交互回归上传确认到完成中位 2,094 ms、开始预测到结果可见中位 1,465 ms。原始指标、中位数、Lighthouse 报告、截图与命令见 `docs/evidence/optimize-mobile-lcp-performance/`。
+以上为 Sprint 3 基线：移动端三页 LCP 均超过 2.5 秒，CLS 全部为 0。后续首屏优化经复核修订（2026-12-17）在相同隔离环境重新实测基线与修订版生产构建：移动 LCP 中位数为登录 933.89 ms、数据 2,254.12 ms、结果 2,392.30 ms，原始 CLS 全部为 0；桌面中位数 259.15 / 612.20 / 637.11 ms；`contentCheck` 加强为校验数据/结果页完整明细与 50 行分页后全部通过。真实浏览器（非 Lighthouse 模拟限速）完整内容可交互中位时间：登录 218.1/207.7 ms（移动/桌面）、数据 1,228.0/1,269.5 ms、结果 876.2/893.2 ms（数据/结果较基线慢约 0.17–0.5 秒，因自然分块与绘制后挂载下方详情；主要控件可交互 717.7–893.2 ms）。交互回归上传确认到完成中位 2,113 ms、开始预测到结果可见中位 793 ms。原始指标、中位数、Lighthouse 报告、真实浏览器结果、截图与命令见 `docs/evidence/optimize-mobile-lcp-performance-recheck/`；上一版 v1 证据保留在 `docs/evidence/optimize-mobile-lcp-performance/` 并已标记被替代。
 
 重复测量命令（保持原预设与门槛）：
 
 ```bash
 node system_test/performance/scripts/frontend_repeat.mjs --base-url http://127.0.0.1:4175 \
-  --context D:/tmp/jit-perf-env/context.json --tool-node D:/tmp/jit-perf-env/node \
-  --frontend frontend --out system_test/performance/results/frontend-lcp-after --runs 3
+  --context <PERF_ROOT>/context.json --tool-node <PERF_ROOT>/node \
+  --frontend frontend --out system_test/performance/results/frontend-lcp-recheck --runs 3
+node system_test/performance/scripts/frontend_full_content.mjs --base-url http://127.0.0.1:4175 \
+  --context <PERF_ROOT>/context.json --frontend frontend \
+  --out system_test/performance/results/full-content-fixed --label fixed --runs 3
 ```
 
 基线详见 `results/frontend/`（Lighthouse HTML/JSON、页面截图、瀑布、交互耗时、CDP trace）与 `reports/前端性能测试报告.html`；脱敏副本在 `docs/evidence/sprint3-performance-20261208/`。

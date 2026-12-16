@@ -3,8 +3,10 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary'
 import { LoadingNotice } from '@/components/shared/Feedback'
 import { useRoute } from '@/app/navigation'
 import { useUserSession } from '@/features/account/sessionClient'
-import { LoginPage } from '@/features/account/pages/LoginPage'
 import { HashRouterProvider } from '@/app/hashRouter'
+import { LoginPage } from '@/features/account/pages/LoginPage'
+import { usePaintedAfter } from '@/lib/contentPriority'
+import { activateWebFont } from '@/lib/fontLoader'
 import { WithQuery } from '@/app/WithQuery'
 import { WorkspaceRoutes } from '@/app/WorkspaceRoutes'
 import {
@@ -19,6 +21,8 @@ function Workspace() {
   const { route, navigate } = useRoute()
   const { session, setSession, generation } = useUserSession()
   useEffect(() => { preloadRoutePage(route.name) }, [route.name])
+  const fontReady = usePaintedAfter(route.name !== 'my-data' && route.name !== 'my-predictions')
+  useEffect(() => { if (fontReady) activateWebFont() }, [fontReady])
 
   if (route.name === 'landing') {
     return <ErrorBoundary><WithQuery fallback={<LoadingNotice label="正在加载页面"/>}><LandingPage navigate={navigate} session={session}/></WithQuery></ErrorBoundary>

@@ -4,18 +4,18 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/light-tabs'
 import { LoadingNotice } from '@/components/shared/Feedback'
 import { ApiError } from '@/lib/apiContract'
+import { activateWebFont } from '@/lib/fontLoader'
 import { cn } from '@/lib/utils'
 import { Download, RefreshCw, ShieldAlert } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import type { Route } from '@/app/navigation'
-import { markCriticalContentReady, useAfterFirstPaint, useCriticalContentReady } from '@/lib/contentPriority'
-import { useLcpSettled } from '@/lib/lcp'
+import { markCriticalContentReady, usePaintedAfter } from '@/lib/contentPriority'
 import { WithQuery } from '@/app/WithQuery'
 import type { UserDataset } from '@/features/account/datasetClient'
 import { formatDate } from '@/features/admin/adminContracts'
 import {
-  predictionBatch, predictionBatches,
-  type PredictionBatch, type PredictionBatchDetail, type PredictionRecord,
+  parsePredictionRecords, predictionBatchOverview, predictionBatches,
+  type PredictionBatch, type PredictionBatchDetail, type PredictionBatchOverview, type PredictionRecord,
 } from '@/features/predictions/predictionClient'
 import { thresholdMetrics } from '@/features/predictions/thresholdMetrics'
 import { PAGE_SIZE, PARTITION_LABEL, countText, errorMessage } from '@/features/predictions/predictionText'
@@ -23,7 +23,8 @@ import { PAGE_SIZE, PARTITION_LABEL, countText, errorMessage } from '@/features/
 const PredictionExplanationOverlay = lazy(() => import('@/features/predictions/components/PredictionExplanationOverlay').then(module => ({ default: module.PredictionExplanationOverlay })))
 const BatchPredictionSetup = lazy(() => import('@/features/predictions/components/PredictionSetup').then(module => ({ default: module.BatchPredictionSetup })))
 const SinglePredictionSetup = lazy(() => import('@/features/predictions/components/PredictionSetup').then(module => ({ default: module.SinglePredictionSetup })))
-const PredictionResultsTable = lazy(() => import('@/features/predictions/components/PredictionResultsTable').then(module => ({ default: module.PredictionResultsTable })))
+const loadPredictionResultsTable = () => import('@/features/predictions/components/PredictionResultsTable')
+const PredictionResultsTable = lazy(() => loadPredictionResultsTable().then(module => ({ default: module.PredictionResultsTable })))
 
 
 export function MyPredictionsPage({ batchId, initialDatasetVersion, navigate, onLoginRequired }: {
@@ -38,20 +39,21 @@ export function MyPredictionsPage({ batchId, initialDatasetVersion, navigate, on
   const [error, setError] = useState('')
   const [historyError, setHistoryError] = useState('')
   const [revision, setRevision] = useState(0)
-  const [detailReady, setDetailReady] = useState(false)
-  const markDetailReady = useCallback(() => setDetailReady(true), [])
-  const historyReady = useCriticalContentReady('my-predictions', Boolean(batchId))
-  const afterPaint = useAfterFirstPaint()
+  const [readyBatch, setReadyBatch] = useState<string | null>(null)
+  const [paintedBatch, setPaintedBatch] = useState<string | null>(null)
+  const listPainted = usePaintedAfter(!batchId)
+  const markBatchReady = useCallback(() => setReadyBatch(batchId ?? null), [batchId])
+  const markBatchPainted = useCallback(() => setPaintedBatch(batchId ?? null), [batchId])
 
   useEffect(() => {
-    if (!batchId && afterPaint) markCriticalContentReady('my-predictions')
-    if (!batchId) setDetailReady(false)
-  }, [afterPaint, batchId])
+    if (batchId || !listPainted) return
+    markCriticalContentReady('my-predictions')
+    activateWebFont()
+  }, [listPainted, batchId])
 
-  useEffect(() => { setDetailReady(false) }, [batchId])
-
+  const historyAllowed = !batchId || paintedBatch === batchId
   useEffect(() => {
-    if (!historyReady) return
+    if (!historyAllowed) return
     const controller = new AbortController()
     setHistoryError('')
     predictionBatches(controller.signal).then((items) => {
@@ -62,7 +64,7 @@ export function MyPredictionsPage({ batchId, initialDatasetVersion, navigate, on
       else setHistoryError(errorMessage(failure, '预测记录读取失败'))
     })
     return () => controller.abort()
-  }, [historyReady, onLoginRequired, revision])
+  }, [historyAllowed, onLoginRequired, revision])
 
   useEffect(() => {
     if (batchId) return
@@ -99,7 +101,7 @@ export function MyPredictionsPage({ batchId, initialDatasetVersion, navigate, on
         <span>{error}</span>
         <Button size="sm" variant="outline" type="button" onClick={() => setRevision(value => value + 1)}>重试</Button>
       </div> : null}
-      {batchId ? <PredictionDetail batchId={batchId} navigate={navigate} onLoginRequired={onLoginRequired} onTableReady={markDetailReady} />
+      {batchId ? <PredictionDetail key={batchId} batchId={batchId} navigate={navigate} onLoginRequired={onLoginRequired} onReady={markBatchReady} onHeroPainted={markBatchPainted} />
         : <Tabs value={tab} onValueChange={value => setTab(value as 'single' | 'batch')}>
           <TabsList variant="line" aria-label="预测方式">
             <TabsTrigger value="batch">批量预测</TabsTrigger>
@@ -129,7 +131,7 @@ export function MyPredictionsPage({ batchId, initialDatasetVersion, navigate, on
           </TabsContent>
         </Tabs>}
     </div>
-    {(!batchId || detailReady) ? <PredictionHistory
+    {(!batchId || readyBatch === batchId) ? <PredictionHistory
       batches={batches}
       activeBatchId={batchId}
       loading={batches === null && !historyError}
@@ -182,13 +184,16 @@ function PredictionHistory({ batches, activeBatchId, loading, error, onRefresh, 
   </aside>
 }
 
-function PredictionDetail({ batchId, navigate, onLoginRequired, onTableReady }: {
+function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroPainted }: {
   batchId: string
   navigate: (route: Route) => void
   onLoginRequired: () => void
-  onTableReady?: () => void
+  onReady?: () => void
+  onHeroPainted?: () => void
 }) {
+  const [overview, setOverview] = useState<PredictionBatchOverview | null>(null)
   const [detail, setDetail] = useState<PredictionBatchDetail | null>(null)
+  const rawRecords = useRef<Record<string, unknown>[]>([])
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [tick, setTick] = useState(50)
@@ -198,23 +203,30 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onTableReady }: 
   const [search, setSearch] = useState('')
   const [offset, setOffset] = useState(0)
   const [activeExplanation, setActiveExplanation] = useState<PredictionRecord | null>(null)
-  const [fullReady, setFullReady] = useState(false)
-  const afterPaint = useAfterFirstPaint()
-  const lcpSettled = useLcpSettled()
-  const loadedDetail = useRef<PredictionBatchDetail | null>(null)
-  const tableReady = fullReady && lcpSettled
+  const primarySettled = overview !== null || error !== ''
+  const contentPainted = usePaintedAfter(primarySettled)
+
+  // 完整结果请求随页面立即开始；结果表分块与逐行解析在首屏批次摘要实际绘制后再执行。
+  useEffect(() => {
+    if (!contentPainted || !overview) return
+    void loadPredictionResultsTable().catch(() => {
+      // 预加载失败不影响后续 Suspense 渲染时再次加载并呈现错误边界。
+    })
+    try {
+      setDetail({ ...overview, records: parsePredictionRecords(rawRecords.current) })
+    } catch (failure) {
+      setError(errorMessage(failure, '预测结果读取失败'))
+    }
+  }, [contentPainted, overview])
 
   useEffect(() => {
     const controller = new AbortController()
     setError('')
-    const keepHero = lcpSettled && !fullReady && loadedDetail.current?.batchId === batchId
-    if (!keepHero) setDetail(null)
-    predictionBatch(batchId, { limit: lcpSettled ? PAGE_SIZE : 1, offset, sort, search }, controller.signal)
+    predictionBatchOverview(batchId, { limit: PAGE_SIZE, offset, sort, search }, controller.signal)
       .then(value => {
         if (controller.signal.aborted) return
-        loadedDetail.current = value
-        setDetail(value)
-        if (lcpSettled) setFullReady(true)
+        rawRecords.current = value.rawRecords
+        setOverview(value)
       })
       .catch(failure => {
         if (controller.signal.aborted) return
@@ -222,43 +234,43 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onTableReady }: 
         else setError(errorMessage(failure, '预测结果读取失败'))
       })
     return () => controller.abort()
-  }, [attempt, batchId, offset, onLoginRequired, search, sort, lcpSettled])
-
-  useEffect(() => { setOffset(0); setSearch(''); setSearchInput(''); setActiveExplanation(null); setFullReady(false); loadedDetail.current = null }, [batchId])
-
+  }, [attempt, batchId, offset, onLoginRequired, search, sort])
 
   useEffect(() => {
-    if (afterPaint && detail) markCriticalContentReady('my-predictions')
-  }, [afterPaint, detail])
+    if (!contentPainted) return
+    markCriticalContentReady('my-predictions')
+    activateWebFont()
+    onHeroPainted?.()
+  }, [contentPainted, onHeroPainted])
 
   useEffect(() => {
-    if (afterPaint && error) markCriticalContentReady('my-predictions')
-  }, [afterPaint, error])
+    if (error) onReady?.()
+  }, [error, onReady])
 
   useEffect(() => {
-    if (detail && detail.batchId !== tickBatchId) {
-      setTick(Math.round(detail.threshold * 100))
-      setTickBatchId(detail.batchId)
+    if (overview && overview.batchId !== tickBatchId) {
+      setTick(Math.round(overview.threshold * 100))
+      setTickBatchId(overview.batchId)
     }
-  }, [detail, tickBatchId])
+  }, [overview, tickBatchId])
 
   if (error) return <div className="rounded-lg border border-rose/20 bg-rose-soft px-3 py-2 text-xs text-rose-deep" role="alert">
     {error} <Button size="sm" variant="outline" type="button" onClick={() => setAttempt(value => value + 1)}>重试读取</Button>
   </div>
-  if (detail === null) return <LoadingNotice label="正在读取预测结果"/>
+  if (overview === null) return <LoadingNotice label="正在读取预测结果"/>
 
-  const calibration = detail.model.calibration
+  const calibration = overview.model.calibration
   const scoreLabel = calibration
     ? ['校准后概率', calibration.methodLabel].filter(Boolean).join(' · ')
     : '模型分数（未校准）'
-  const metrics = thresholdMetrics(detail.thresholdPreview, tick)
-  const evaluationRoute: Route | null = detail.evaluationEligible ? {
+  const metrics = thresholdMetrics(overview.thresholdPreview, tick)
+  const evaluationRoute: Route | null = overview.evaluationEligible ? {
     name: 'my-evaluation',
-    batchId: detail.batchId,
-    modelId: detail.model.modelId,
-    ...(detail.datasetVersion ? { datasetVersion: detail.datasetVersion } : {}),
-    ...(detail.partition ? { partition: detail.partition } : {}),
-    ...(detail.splitPreset ? { splitPreset: detail.splitPreset } : {}),
+    batchId: overview.batchId,
+    modelId: overview.model.modelId,
+    ...(overview.datasetVersion ? { datasetVersion: overview.datasetVersion } : {}),
+    ...(overview.partition ? { partition: overview.partition } : {}),
+    ...(overview.splitPreset ? { splitPreset: overview.splitPreset } : {}),
   } : null
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
@@ -266,44 +278,44 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onTableReady }: 
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline">{detail.mode === 'single' ? '单条预测' : '批量预测'}</Badge>
-              <span className="text-xs text-foreground-3">{detail.source.label}</span>
+              <Badge variant="outline">{overview.mode === 'single' ? '单条预测' : '批量预测'}</Badge>
+              <span className="text-xs text-foreground-3">{overview.source.label}</span>
             </div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{detail.dataset}</h2>
-            {detail.datasetVersion ? <code className="mt-1 block break-all font-mono text-[11px] text-foreground-4">{detail.datasetVersion}</code> : null}
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{overview.dataset}</h2>
+            {overview.datasetVersion ? <code className="mt-1 block break-all font-mono text-[11px] text-foreground-4">{overview.datasetVersion}</code> : null}
           </div>
           <div className="text-right text-xs text-foreground-3">
-            <strong className="block text-sm text-foreground">{detail.model.name}</strong>
-            <span>{detail.model.method ?? '方法未提供'}</span>
-            <span className="mt-1 block">{formatDate(detail.createdAt)}</span>
+            <strong className="block text-sm text-foreground">{overview.model.name}</strong>
+            <span>{overview.model.method ?? '方法未提供'}</span>
+            <span className="mt-1 block">{formatDate(overview.createdAt)}</span>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-foreground-4">
-          <span>schema <code className="font-mono">{detail.model.featureSchemaVersion}</code></span>
-          <span>运行 <code className="font-mono">{detail.model.runId?.slice(0, 12) ?? '未提供'}</code></span>
-          {detail.partition ? <span>分区 {PARTITION_LABEL[detail.partition]}</span> : null}
-          {detail.splitPreset ? <span>预设 {detail.splitPreset}</span> : null}
-          {detail.memberSha256 ? <span>成员 {detail.memberSha256.slice(0, 16)}</span> : null}
+          <span>schema <code className="font-mono">{overview.model.featureSchemaVersion}</code></span>
+          <span>运行 <code className="font-mono">{overview.model.runId?.slice(0, 12) ?? '未提供'}</code></span>
+          {overview.partition ? <span>分区 {PARTITION_LABEL[overview.partition]}</span> : null}
+          {overview.splitPreset ? <span>预设 {overview.splitPreset}</span> : null}
+          {overview.memberSha256 ? <span>成员 {overview.memberSha256.slice(0, 16)}</span> : null}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" asChild>
-            <a href={`/api/v1/user/prediction-batches/${encodeURIComponent(detail.batchId)}/export`} download>
+            <a href={`/api/v1/user/prediction-batches/${encodeURIComponent(overview.batchId)}/export`} download>
               <Download aria-hidden="true"/>导出 CSV
             </a>
           </Button>
           {evaluationRoute ? <Button size="sm" type="button" onClick={() => navigate(evaluationRoute)}>去评估</Button> : null}
         </div>
-        {!detail.evaluationEligible ? <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-foreground-3">{detail.evaluationReason}；可直接查看或导出。</p> : null}
+        {!overview.evaluationEligible ? <p className="rounded-lg bg-sunken px-3 py-2 text-xs text-foreground-3">{overview.evaluationReason}；可直接查看或导出。</p> : null}
       </div>
       <dl className="grid grid-cols-2 divide-x divide-y divide-border-soft border-t border-border-soft sm:grid-cols-4 sm:divide-y-0">
-        <MetricCell label="预测记录" value={countText(detail.counts.records)}/>
-        <MetricCell label="可用真实标签" value={countText(detail.counts.labeledAvailable)}/>
+        <MetricCell label="预测记录" value={countText(overview.counts.records)}/>
+        <MetricCell label="可用真实标签" value={countText(overview.counts.labeledAvailable)}/>
         <MetricCell label="当前阈值告警" value={countText(metrics.flagged)}/>
-        <MetricCell label="无标签记录" value={countText(detail.counts.unavailable)}/>
+        <MetricCell label="无标签记录" value={countText(overview.counts.unavailable)}/>
       </dl>
     </section>
 
-    {tableReady ? <Suspense fallback={null}>
+    {contentPainted && detail ? <Suspense fallback={null}>
       <PredictionResultsTable
         detail={detail}
         scoreLabel={scoreLabel}
@@ -317,7 +329,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onTableReady }: 
         offset={offset}
         onOffsetChange={setOffset}
         onExplain={setActiveExplanation}
-        onReady={onTableReady}
+        onReady={onReady}
       />
       <section className="rounded-xl border border-amber/20 bg-amber-soft p-4">
         <div className="flex items-center gap-2 text-xs font-semibold text-amber-deep"><ShieldAlert aria-hidden="true" size={15}/>结果边界</div>
@@ -328,7 +340,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onTableReady }: 
     </Suspense> : null}
 
     {activeExplanation ? <Suspense fallback={null}>
-      <PredictionExplanationOverlay batchId={detail.batchId} record={activeExplanation} scoreLabel={scoreLabel} onClose={() => setActiveExplanation(null)}/>
+      <PredictionExplanationOverlay batchId={overview.batchId} record={activeExplanation} scoreLabel={scoreLabel} onClose={() => setActiveExplanation(null)}/>
     </Suspense> : null}
   </>
 }

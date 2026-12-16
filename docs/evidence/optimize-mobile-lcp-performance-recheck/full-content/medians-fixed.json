@@ -1,0 +1,205 @@
+{
+  "kind": "frontend-full-content-real-browser-medians",
+  "label": "fixed",
+  "measuredAt": "2026-12-16T21:19:26.786Z",
+  "medians": [
+    {
+      "scenario": "login",
+      "preset": "mobile",
+      "runs": 3,
+      "allTimedOut": false,
+      "allInteractionsPassed": true,
+      "contentVisibleMedianMs": 218.1,
+      "interactiveReadyMedianMs": 218.1,
+      "fullContentInteractiveMedianMs": 218.1,
+      "raw": [
+        {
+          "run": 1,
+          "contentVisibleMs": 288.8,
+          "interactiveReadyMs": 288.8,
+          "fullContentInteractiveMs": 288.8,
+          "interactionPassed": true
+        },
+        {
+          "run": 2,
+          "contentVisibleMs": 182.2,
+          "interactiveReadyMs": 182.2,
+          "fullContentInteractiveMs": 182.2,
+          "interactionPassed": true
+        },
+        {
+          "run": 3,
+          "contentVisibleMs": 218.1,
+          "interactiveReadyMs": 218.1,
+          "fullContentInteractiveMs": 218.1,
+          "interactionPassed": true
+        }
+      ]
+    },
+    {
+      "scenario": "login",
+      "preset": "desktop",
+      "runs": 3,
+      "allTimedOut": false,
+      "allInteractionsPassed": true,
+      "contentVisibleMedianMs": 207.7,
+      "interactiveReadyMedianMs": 207.7,
+      "fullContentInteractiveMedianMs": 207.7,
+      "raw": [
+        {
+          "run": 1,
+          "contentVisibleMs": 202.7,
+          "interactiveReadyMs": 202.7,
+          "fullContentInteractiveMs": 202.7,
+          "interactionPassed": true
+        },
+        {
+          "run": 2,
+          "contentVisibleMs": 224.8,
+          "interactiveReadyMs": 224.8,
+          "fullContentInteractiveMs": 224.8,
+          "interactionPassed": true
+        },
+        {
+          "run": 3,
+          "contentVisibleMs": 207.7,
+          "interactiveReadyMs": 207.7,
+          "fullContentInteractiveMs": 207.7,
+          "interactionPassed": true
+        }
+      ]
+    },
+    {
+      "scenario": "data",
+      "preset": "mobile",
+      "runs": 3,
+      "allTimedOut": false,
+      "allInteractionsPassed": true,
+      "contentVisibleMedianMs": 1228,
+      "interactiveReadyMedianMs": 717.7,
+      "fullContentInteractiveMedianMs": 1228,
+      "raw": [
+        {
+          "run": 1,
+          "contentVisibleMs": 1234,
+          "interactiveReadyMs": 715.2,
+          "fullContentInteractiveMs": 1234,
+          "interactionPassed": true
+        },
+        {
+          "run": 2,
+          "contentVisibleMs": 1228,
+          "interactiveReadyMs": 741.1,
+          "fullContentInteractiveMs": 1228,
+          "interactionPassed": true
+        },
+        {
+          "run": 3,
+          "contentVisibleMs": 969,
+          "interactiveReadyMs": 717.7,
+          "fullContentInteractiveMs": 969,
+          "interactionPassed": true
+        }
+      ]
+    },
+    {
+      "scenario": "data",
+      "preset": "desktop",
+      "runs": 3,
+      "allTimedOut": false,
+      "allInteractionsPassed": true,
+      "contentVisibleMedianMs": 1269.4,
+      "interactiveReadyMedianMs": 734.5,
+      "fullContentInteractiveMedianMs": 1269.5,
+      "raw": [
+        {
+          "run": 1,
+          "contentVisibleMs": 1285.2,
+          "interactiveReadyMs": 752.1,
+          "fullContentInteractiveMs": 1285.2,
+          "interactionPassed": true
+        },
+        {
+          "run": 2,
+          "contentVisibleMs": 1269.4,
+          "interactiveReadyMs": 708.6,
+          "fullContentInteractiveMs": 1269.5,
+          "interactionPassed": true
+        },
+        {
+          "run": 3,
+          "contentVisibleMs": 1235.4,
+          "interactiveReadyMs": 734.5,
+          "fullContentInteractiveMs": 1235.5,
+          "interactionPassed": true
+        }
+      ]
+    },
+    {
+      "scenario": "results",
+      "preset": "mobile",
+      "runs": 3,
+      "allTimedOut": false,
+      "allInteractionsPassed": true,
+      "contentVisibleMedianMs": 876.2,
+      "interactiveReadyMedianMs": 876.2,
+      "fullContentInteractiveMedianMs": 876.2,
+      "raw": [
+        {
+          "run": 1,
+          "contentVisibleMs": 902.2,
+          "interactiveReadyMs": 902.2,
+          "fullContentInteractiveMs": 902.2,
+          "interactionPassed": true
+        },
+        {
+          "run": 2,
+          "contentVisibleMs": 876.2,
+          "interactiveReadyMs": 876.2,
+          "fullContentInteractiveMs": 876.2,
+          "interactionPassed": true
+        },
+        {
+          "run": 3,
+          "contentVisibleMs": 854.2,
+          "interactiveReadyMs": 854.2,
+          "fullContentInteractiveMs": 854.2,
+          "interactionPassed": true
+        }
+      ]
+    },
+    {
+      "scenario": "results",
+      "preset": "desktop",
+      "runs": 3,
+      "allTimedOut": false,
+      "allInteractionsPassed": true,
+      "contentVisibleMedianMs": 893.2,
+      "interactiveReadyMedianMs": 893.2,
+      "fullContentInteractiveMedianMs": 893.2,
+      "raw": [
+        {
+          "run": 1,
+          "contentVisibleMs": 893.2,
+          "interactiveReadyMs": 893.2,
+          "fullContentInteractiveMs": 893.2,
+          "interactionPassed": true
+        },
+        {
+          "run": 2,
+          "contentVisibleMs": 887.2,
+          "interactiveReadyMs": 887.2,
+          "fullContentInteractiveMs": 887.2,
+          "interactionPassed": true
+        },
+        {
+          "run": 3,
+          "contentVisibleMs": 915.3,
+          "interactiveReadyMs": 915.3,
+          "fullContentInteractiveMs": 915.3,
+          "interactionPassed": true
+        }
+      ]
+    }
+  ]
+}

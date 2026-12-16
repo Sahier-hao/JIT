@@ -1,11 +1,11 @@
 import { useEffect, useReducer, useState } from 'react'
-import { useLcpSettled } from '@/lib/lcp'
 
 /**
- * 首屏关键内容就绪信号：页面在核心数据渲染完成后标记，页面外设（全局导航、
- * 项目列表、后台任务、通知等）再开始发起非关键请求，避免与 LCP 内容争抢带宽与主线程。
+ * 首屏内容就绪信号：页面在核心数据完成渲染并绘制后标记，页面外设（全局导航、
+ * 项目列表、后台任务、通知等）再开始挂载并发起非关键请求，避免与首屏内容争抢带宽与主线程。
  *
- * 只保存已完成的作用域名称；同一路由后续再次进入时直接视为就绪。
+ * 该信号只依据实际内容是否就绪与是否完成绘制，不依赖任何性能观察指标；
+ * 同一作用域完成后再次进入直接视为就绪。
  */
 const readyScopes = new Set<string>()
 const listeners = new Set<() => void>()
@@ -28,65 +28,11 @@ export function resetCriticalContentReady(scope?: string): void {
 }
 
 /**
- * 等首屏内容真正绘制一帧后再挂载下方重型区域：第一次提交只渲染首屏关键内容，
- * 通过两帧 rAF 确保浏览器完成一次绘制，再把列表/详情/表格加入主线程。
- */
-export function useDeferredMount(enabled = true): boolean {
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    if (!enabled) {
-      setMounted(false)
-      return
-    }
-    let first = 0
-    let second = 0
-    let timer = 0
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      first = window.requestAnimationFrame(() => {
-        second = window.requestAnimationFrame(() => setMounted(true))
-      })
-    } else {
-      timer = window.setTimeout(() => setMounted(true), 0)
-    }
-    return () => {
-      if (first) window.cancelAnimationFrame(first)
-      if (second) window.cancelAnimationFrame(second)
-      if (timer) window.clearTimeout(timer)
-    }
-  }, [enabled])
-  return enabled && mounted
-}
-
-/**
- * 在一帧实际绘制之后再返回 true：首屏只提交关键内容，重型列表与下方详情
- * 在浏览器完成第一次绘制后挂载，不阻塞 LCP 的渲染与布局。
- */
-export function useAfterFirstPaint(): boolean {
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    let frame = 0
-    let timer = 0
-    const finish = () => setReady(true)
-    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-      frame = window.requestAnimationFrame(() => { timer = window.setTimeout(finish, 0) })
-    } else {
-      timer = window.setTimeout(finish, 0)
-    }
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame)
-      if (timer) window.clearTimeout(timer)
-    }
-  }, [])
-  return ready
-}
-
-/**
  * 当 deferred 为 false 时立即返回 true；为 true 时等待对应作用域标记就绪。
  * 使用外部 store + 订阅，避免在等待期间依赖定时器。
  */
 export function useCriticalContentReady(scope: string, deferred: boolean): boolean {
   const [, forceRender] = useReducer((value: number) => value + 1, 0)
-  const lcpSettled = useLcpSettled()
   useEffect(() => {
     if (!deferred || readyScopes.has(scope)) return
     const listener = () => forceRender()
@@ -95,5 +41,54 @@ export function useCriticalContentReady(scope: string, deferred: boolean): boole
       listeners.delete(listener)
     }
   }, [scope, deferred])
-  return !deferred || (readyScopes.has(scope) && lcpSettled)
+  return !deferred || readyScopes.has(scope)
+}
+
+/**
+ * 在 `ready` 变为 true 并完成实际绘制后，等浏览器进入空闲阶段再返回 true。
+ * 用于把首屏之外的外设、下方详情与按需分块排在内容绘制之后；不依赖任何性能观察指标，
+ * 也不延迟首屏主要内容的提交与绘制。
+ */
+export function usePaintedAfter(ready: boolean): boolean {
+  const [painted, setPainted] = useState(false)
+  useEffect(() => {
+    if (!ready || painted) return
+    let cancelled = false
+    let frame = 0
+    let idleId: number | null = null
+    let timer = 0
+    const finish = () => { if (!cancelled) setPainted(true) }
+    const scheduleIdle = () => {
+      if (cancelled) return
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(finish, { timeout: 200 })
+      } else {
+        timer = window.setTimeout(finish, 0)
+      }
+    }
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      // 连续三帧 rAF 确保包含当前内容的那一帧已经完成绘制并呈现，再在空闲阶段调用次级工作。
+      frame = window.requestAnimationFrame(() => {
+        if (cancelled) return
+        frame = window.requestAnimationFrame(() => {
+          if (cancelled) return
+          frame = window.requestAnimationFrame(() => {
+            if (cancelled) return
+            timer = window.setTimeout(scheduleIdle, 0)
+          })
+        })
+      })
+    } else {
+      timer = window.setTimeout(scheduleIdle, 0)
+    }
+    return () => {
+      cancelled = true
+      if (frame) window.cancelAnimationFrame(frame)
+      if (idleId !== null && typeof window !== 'undefined' && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId)
+      }
+      if (timer) window.clearTimeout(timer)
+    }
+  }, [ready, painted])
+  return painted
 }
