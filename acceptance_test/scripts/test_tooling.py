@@ -8,7 +8,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import compare_doc_gates as gates
 from deliverable_checks import (
     LocalTree,
     evaluate_acceptance_cases,
@@ -32,6 +34,20 @@ def write_xlsx(path, rows):
     buffer = io.BytesIO()
     workbook.save(buffer)
     path.write_bytes(buffer.getvalue())
+
+
+class DocumentExecutionTest(unittest.TestCase):
+    def test_execution_failure_blocks_static_pass(self):
+        snapshot = {"passed": True, "generatedOperations": 1, "curatedOperations": 1,
+                        "allowlistedOperations": 0, "missing": [], "staleAllowlist": []}
+        with patch.object(gates, "check_openapi_snapshot", return_value=snapshot), \
+                patch.object(gates, "check_markdown_links", return_value=[]):
+            for check in (gates.document_002, gates.document_003):
+                with self.subTest(check=check.__name__):
+                    self.assertTrue(check(None)["passed"])
+                    self.assertTrue(check(None, {"exitCode": 0})["passed"])
+                    self.assertFalse(check(None, {"exitCode": 1})["passed"])
+                    self.assertFalse(check(None, {})["passed"])
 
 
 class FunctionalClassificationTest(unittest.TestCase):
@@ -156,7 +172,7 @@ class SecurityClassificationTest(unittest.TestCase):
     def test_report_without_provenance_is_pending(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            report, _, provenance = self._make_valid(root)
+            _report, _, provenance = self._make_valid(root)
             provenance.unlink()
             outcome = evaluate_security(LocalTree(root), "sonarqube")
             self.assertEqual(outcome["status"], "pending-signature", outcome)

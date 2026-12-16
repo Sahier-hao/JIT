@@ -19,14 +19,14 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from deliverable_checks import (  # noqa: E402
+from deliverable_checks import (
     GitTree,
     LocalTree,
     check_markdown_links,
     check_openapi_snapshot,
     detect_version,
 )
-from inventory_deliverables import build_report  # noqa: E402
+from inventory_deliverables import build_report
 
 DEFAULT_TARGETS = (
     ("#158 abd22927", "abd22927"),
@@ -35,7 +35,7 @@ DEFAULT_TARGETS = (
 
 
 def _git(repo, args):
-    return subprocess.run(["git", *args], cwd=str(repo), capture_output=True, timeout=120)
+    return subprocess.run(["git", *args], check=False, cwd=str(repo), capture_output=True, timeout=120)
 
 
 def resolve_commit(repo, ref):
@@ -114,6 +114,7 @@ def document_002(tree, executed=None):
         "staleAllowlist": snapshot["staleAllowlist"],
     }
     if executed is not None:
+        result["passed"] = result["passed"] and executed.get("exitCode") == 0
         result["executed"] = {
             "exitCode": executed.get("exitCode"),
             "passed": executed.get("exitCode") == 0,
@@ -133,6 +134,7 @@ def document_003(tree, executed=None):
         "problems": problems[:20],
     }
     if executed is not None:
+        result["passed"] = result["passed"] and executed.get("exitCode") == 0
         result["executed"] = {
             "exitCode": executed.get("exitCode"),
             "passed": executed.get("exitCode") == 0,
