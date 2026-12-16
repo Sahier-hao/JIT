@@ -1,0 +1,15 @@
+安全材料离线核验（仅读取现有文件，不执行扫描）
+[sonarqube] 缺失 (missing)
+  报告: system_test/security/sonarqube-report.pdf
+  证据目录: docs/evidence/security/sonarqube
+  来源绑定: docs/evidence/security/sonarqube/provenance.json
+  问题: report_missing, evidence_dir_missing, provenance_missing
+[zap] 缺失 (missing)
+  报告: system_test/security/zap-report.html
+  证据目录: docs/evidence/security/zap
+  来源绑定: docs/evidence/security/zap/provenance.json
+  问题: report_missing, evidence_dir_missing, provenance_missing
+[整改台账] system_test/security/remediation-ledger.json: 0 条, open=0, 支持=0, 问题=0
+  空台账不代表无问题；需从已核实报告导入发现项。
+ready: false
+exit_code=1
