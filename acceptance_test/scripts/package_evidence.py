@@ -119,6 +119,33 @@ def playwright_case_statuses(path):
     return statuses
 
 
+def metrics_case_result(target):
+    path = target / "metrics/recomputation.json"
+    if not path.is_file():
+        return "未执行", {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError:
+        return "不通过", {"error": "recomputation_unreadable"}
+    comparison = payload.get("comparison") or {}
+    api_evaluation = payload.get("apiEvaluation") or {}
+    reference_diff = comparison.get("referencePredictionMaxAbsDiff")
+    metric_diff = comparison.get("metricMaxAbsDiff")
+    detail = {
+        "referencePredictionMaxAbsDiff": reference_diff,
+        "metricMaxAbsDiff": metric_diff,
+        "apiMatchesRecomputation": api_evaluation.get("matchesRecomputation"),
+        "apiAccuracyMatches": api_evaluation.get("accuracyMatches"),
+    }
+    passed = (
+        isinstance(reference_diff, (int, float)) and abs(reference_diff) <= 1e-12
+        and isinstance(metric_diff, (int, float)) and abs(metric_diff) <= 1e-12
+        and api_evaluation.get("matchesRecomputation") is True
+        and api_evaluation.get("accuracyMatches") is True
+    )
+    return "通过" if passed else "不通过", detail
+
+
 def write_verification(target, copied):
     docs_commands = json.loads((target / "docs/docs-commands.json").read_text(encoding="utf-8"))
     openapi = json.loads((target / "docs/openapi-paths.json").read_text(encoding="utf-8"))
@@ -132,6 +159,20 @@ def write_verification(target, copied):
     checks = []
     for case_id, category, name, evidence in BROWSER_CASES:
         missing = [item for item in evidence if not (target / item).is_file()]
+        if case_id == "AC-M-01":
+            metrics_status, metrics_detail = metrics_case_result(target)
+            passed = metrics_status == "通过" and not missing
+            checks.append({
+                "id": case_id,
+                "category": category,
+                "name": name,
+                "result": "通过" if passed else ("未执行" if metrics_status == "未执行" else "不通过"),
+                "metricsStatus": metrics_status,
+                "metricsCheck": metrics_detail,
+                "evidence": evidence,
+                "missingEvidence": missing,
+            })
+            continue
         status = playwright.get(case_id, "未执行")
         passed = status == "通过" and not missing
         checks.append({
@@ -252,9 +293,6 @@ def main():
 
     run_summary, inventory, comparison = write_verification(target, copied)
 
-    manifest = {relative: digest(target / relative) for relative in sorted(copied)}
-    (target / "MANIFEST.sha256").write_text(
-        "".join(f"{value}  {name}\n" for name, value in manifest.items()), encoding="ascii")
     commit = run_summary.get("candidateCommit") or ""
     branch = run_summary.get("candidateBranch") or ""
     generated = evidence_date(target) or (run_summary.get("generatedAt") or "")[:10]
@@ -312,6 +350,10 @@ def main():
         "",
     ]
     (target / "README.md").write_text("\n".join(readme_lines), encoding="utf-8")
+    copied.append("README.md")
+    manifest = {relative: digest(target / relative) for relative in sorted(copied)}
+    (target / "MANIFEST.sha256").write_text(
+        "".join(f"{value}  {name}\n" for name, value in manifest.items()), encoding="ascii")
     print(json.dumps({"target": str(target.relative_to(ROOT)), **summary}, ensure_ascii=False, indent=2))
 
 

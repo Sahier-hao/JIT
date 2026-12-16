@@ -1,0 +1,481 @@
+{
+  "kind": "acceptance-verification",
+  "candidateCommit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+  "candidateBranch": "acceptance-stage2-tooling-docs-regression",
+  "generatedAt": "2026-12-17",
+  "summary": {
+    "total": 24,
+    "passed": 21,
+    "failed": 3,
+    "notExecuted": 0
+  },
+  "checks": [
+    {
+      "id": "AC-F-01",
+      "category": "功能",
+      "name": "登录、注册与错误密码恢复",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/login.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-02",
+      "category": "功能",
+      "name": "数据导入与无效表头恢复",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/import-dataset.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-03",
+      "category": "功能",
+      "name": "选择真实兼容模型执行批量预测",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/prediction-batch.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-04",
+      "category": "功能",
+      "name": "单条与批量同分",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/single-prediction.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-05",
+      "category": "功能",
+      "name": "刷新与历史重开",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/reopen.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-06",
+      "category": "功能",
+      "name": "导出 CSV 对账",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/export.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-07",
+      "category": "功能",
+      "name": "无标签 CSV 与缺字段恢复",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/unlabeled.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-08",
+      "category": "功能",
+      "name": "非默认模型身份不被替换",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/model-identity.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-09",
+      "category": "功能",
+      "name": "项目登记与分支分析",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/project-analysis.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-F-10",
+      "category": "功能",
+      "name": "用户训练与模型登记",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "functional/training-registration.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-D-01",
+      "category": "数据",
+      "name": "上传数据行数、标签与哈希对账",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "data/upload-reconciliation.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-D-02",
+      "category": "数据",
+      "name": "界面、API 与导出逐条一致",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "data/consistency.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-D-03",
+      "category": "数据",
+      "name": "冻结测试分区与评估计数",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "data/frozen-partition.json",
+        "metrics/api-evaluation.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-D-04",
+      "category": "数据",
+      "name": "账户数据隔离",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "data/cross-account.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-U-01",
+      "category": "界面",
+      "name": "桌面页面完整性",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "ui/desktop-pages.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-U-02",
+      "category": "界面",
+      "name": "窄屏可用性",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "ui/narrow-pages.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-U-03",
+      "category": "界面",
+      "name": "空状态与失败恢复",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "ui/failure-recovery.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-U-04",
+      "category": "界面",
+      "name": "键盘可达性",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "ui/keyboard.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-U-05",
+      "category": "界面",
+      "name": "文档中心与上下文帮助",
+      "result": "通过",
+      "playwrightStatus": "通过",
+      "evidence": [
+        "ui/docs.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-M-01",
+      "category": "指标复算",
+      "name": "冻结测试分区独立复算",
+      "result": "通过",
+      "metricsStatus": "通过",
+      "metricsCheck": {
+        "referencePredictionMaxAbsDiff": 0.0,
+        "metricMaxAbsDiff": 0.0,
+        "apiMatchesRecomputation": true,
+        "apiAccuracyMatches": true
+      },
+      "evidence": [
+        "metrics/recomputation.json"
+      ],
+      "missingEvidence": []
+    },
+    {
+      "id": "AC-DOC-01",
+      "category": "文档",
+      "name": "部署说明可执行",
+      "result": "不通过",
+      "evidence": [
+        "docs/docs-commands.json"
+      ],
+      "failedChecks": [
+        "AC-DOC-01-e"
+      ],
+      "subchecks": {
+        "AC-DOC-01-a": true,
+        "AC-DOC-01-b": true,
+        "AC-DOC-01-c": true,
+        "AC-DOC-01-d": true,
+        "AC-DOC-01-e": false,
+        "AC-DOC-01-f": true
+      },
+      "actualVersion": 57,
+      "declared": "- 数据库迁移：第 41 版（`041_dataset_sharing.sql` 增加管理员显式共享表）。"
+    },
+    {
+      "id": "AC-DOC-02",
+      "category": "文档",
+      "name": "OpenAPI 与真实路由一致",
+      "result": "通过",
+      "evidence": [
+        "docs/openapi-paths.json"
+      ],
+      "exitCode": 0,
+      "output": "OpenAPI ·�����ͨ�������� 199 �����������˹���Լ����֪ȱ���嵥�С�"
+    },
+    {
+      "id": "AC-DOC-03",
+      "category": "文档",
+      "name": "文档链接可解析",
+      "result": "不通过",
+      "evidence": [
+        "docs/docs-links.json"
+      ],
+      "exitCode": 1,
+      "output": "�ĵ����Ӽ��δͨ����1 ���\r\n- docs\\��Ŀ�ļ�����.md:731: Ŀ�겻���ڣ�../frontend/src/features/datasets/components/DatasetCurationDialog.tsx"
+    },
+    {
+      "id": "AC-DOC-04",
+      "category": "文档",
+      "name": "四类测试交付物齐备",
+      "result": "不通过",
+      "evidence": [
+        "docs/deliverables-inventory.json"
+      ],
+      "gate": {
+        "id": "DOC-004",
+        "passed": false,
+        "deliverablesPresent": 9,
+        "deliverablesTotal": 26,
+        "notPresent": 17,
+        "manualComplete": false
+      },
+      "statusCounts": {
+        "present": 9,
+        "historical": 7,
+        "unmerged-branch": 3,
+        "pending-signature": 2,
+        "missing": 5
+      },
+      "manualSummary": {
+        "missing": 4,
+        "pending-signature": 3,
+        "unmerged-branch": 1,
+        "historical": 1
+      },
+      "notPresent": [
+        {
+          "item": "覆盖率报告",
+          "status": "historical",
+          "problems": [
+            "bound_to_other_commit:420696fa4d9a"
+          ]
+        },
+        {
+          "item": "单元测试说明与来源统计",
+          "status": "historical",
+          "problems": [
+            "bound_to_other_commit:420696fa4d9a"
+          ]
+        },
+        {
+          "item": "接口测试用例集/脚本",
+          "status": "historical",
+          "problems": [
+            "cases_not_bound_to_current_openapi"
+          ]
+        },
+        {
+          "item": "接口测试报告",
+          "status": "historical",
+          "problems": [
+            "report_not_bound_to_current_openapi"
+          ]
+        },
+        {
+          "item": "前后端联调截图/网络记录",
+          "status": "historical",
+          "problems": [
+            "bound_to_other_commit:bf2f42eaec0b"
+          ]
+        },
+        {
+          "item": "系统功能测试用例（含来源列）",
+          "status": "unmerged-branch",
+          "problems": []
+        },
+        {
+          "item": "系统功能执行记录",
+          "status": "unmerged-branch",
+          "problems": []
+        },
+        {
+          "item": "系统功能补充测试记录（functional_supplement）",
+          "status": "unmerged-branch",
+          "problems": []
+        },
+        {
+          "item": "Bug 清单（含来源列）",
+          "status": "pending-signature",
+          "problems": [
+            "missing_source_column"
+          ]
+        },
+        {
+          "item": "服务端性能测试报告",
+          "status": "historical",
+          "problems": [
+            "bound_to_other_commit:02d4ac8"
+          ]
+        },
+        {
+          "item": "前端性能测试报告",
+          "status": "historical",
+          "problems": [
+            "bound_to_other_commit:02d4ac8"
+          ]
+        },
+        {
+          "item": "SonarQube 静态扫描报告",
+          "status": "missing",
+          "problems": []
+        },
+        {
+          "item": "OWASP ZAP 动态扫描报告",
+          "status": "missing",
+          "problems": []
+        },
+        {
+          "item": "系统测试总结报告（人工撰写）",
+          "status": "missing",
+          "problems": []
+        },
+        {
+          "item": "验收方案（人工撰写）",
+          "status": "missing",
+          "problems": []
+        },
+        {
+          "item": "验收用例（含来源列）",
+          "status": "pending-signature",
+          "problems": [
+            "pending_human_review"
+          ]
+        },
+        {
+          "item": "验收总结报告（人工撰写）",
+          "status": "missing",
+          "problems": []
+        }
+      ],
+      "unmergedBranches": [
+        {
+          "ref": "fix/prediction-input-error-contract",
+          "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+          "subject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+          "items": [
+            "系统功能测试用例（含来源列）",
+            "系统功能执行记录"
+          ]
+        },
+        {
+          "ref": "functional-supplement-test-gaps",
+          "commit": "a02c9e381c3170601bc3b12072f742a3f6d77548",
+          "subject": "test(functional): 增加第二阶段功能测试补充套件与证据",
+          "items": [
+            "系统功能补充测试记录（functional_supplement）"
+          ]
+        }
+      ]
+    }
+  ],
+  "docGateVersionComparison": [
+    {
+      "label": "current",
+      "commit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+      "unmerged": false,
+      "mergedIntoHead": true,
+      "claimComplete": false,
+      "summary": {
+        "DOC-001": "不通过",
+        "DOC-002": "通过",
+        "DOC-003": "不通过",
+        "DOC-004": "不通过"
+      }
+    },
+    {
+      "label": "#158 abd22927",
+      "commit": "abd22927bc44f10ac678b5e9eb0e4672313a97af",
+      "unmerged": true,
+      "mergedIntoHead": false,
+      "claimComplete": false,
+      "summary": {
+        "DOC-001": "通过",
+        "DOC-002": "通过",
+        "DOC-003": "通过",
+        "DOC-004": "不通过"
+      }
+    },
+    {
+      "label": "#161 c8d57841",
+      "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+      "unmerged": true,
+      "mergedIntoHead": false,
+      "claimComplete": false,
+      "summary": {
+        "DOC-001": "不通过",
+        "DOC-002": "通过",
+        "DOC-003": "不通过",
+        "DOC-004": "不通过"
+      }
+    }
+  ],
+  "humanReview": "待组员逐条审核；核心断言需按 AI-R4 复核；验收方案与结论必须人工撰写，AI 不代写、不代签"
+}

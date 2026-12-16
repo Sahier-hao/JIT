@@ -1,0 +1,61 @@
+{
+  "format": "acceptance-docs-commands-v1",
+  "checks": [
+    {
+      "id": "AC-DOC-01-a",
+      "name": "CLI 帮助列出 catalog-init 与 serve",
+      "passed": true,
+      "result": {
+        "command": "<python> -m jit_baseline.cli --help",
+        "exitCode": 0,
+        "stdout": "usage: python.exe -m jit_baseline.cli [-h]\n                                      {fetch,author-catalog,author-prepare,author-run,author-report,author-line-identity,author-line-score,author-line-compare,multilang-inventory,multilang-evaluate,multilang-compare,run,verify,compare,compare-methods,run-suite,import-benchmark,build-embeddings,compare-schemes,compare-projects,run-multi-project,run-evaluation-matrix,run-review-benefit,evaluate-benefit,qualify-release,run-current-schema-baseline,finalize-current-schema-baseline,approve-release-default,diagnose-model,pr-check-export,pr-check-report,pr-check-analyze,pr-check-models,serve,catalog-init,admin-reset-password,register-model,export-models,import-models,register-dataset,import-dataset,collect-repository,collect-batch,freeze-evidence,check-evidence,szz-sample,defect-type-sample,line-dataset,line-candidates,evaluate-line-candidates,evaluate-line-shadow,line-train} ...\n\nOpenStack 回顾性基线与具名方法\n\npositional argument<abs-path>  {fetch,author-catalog,author-prepare,author-run,author-report,author-line-identity,author-line-score,author-line-compare,multilang-inventory,multilang-evaluate,multilang-compare,run,verify,compare,compare-methods,run-suite,import-benchmark,build-embeddings,compare-schemes,compare-projects,run-multi-project,run-evaluation-matrix,run-review-benefit,evaluate-benefit,qualify-release,run-current-schema-baseline,finalize-current-schema-baseline,approve-release-default,diagnose-model,pr-check-export,pr-check-report,pr-check-analyze,pr-check-models,serve,catalog-init,admin-reset-password,register-model,export-models,import-models,register-dataset,import-dataset,collect-repository,collect-batch,freeze-evidence,check-evidence,szz-sample,defect-type-sample,line-dataset,line-candidates,evaluate-line-candidates,evaluate-line-shadow,line-train}\n    author-catalog      Show fixed sources and materials for five public\n                        methods\n    author-prepare      Verify source, data and model materials for one author\n                        method\n    author-run          Run an author-method reproduction entry\n    author-report       Read a saved author reproduction run\n    author-line-identity\n                        Map author line indices to real Git new-side line\n                        numbers\n    author-line-score   Emit unified commit/path/line/score/label rows from an\n                        identity output\n    author-line-compare\n                        Compare author line scores on the exact common line\n                        keys\n    multilang-inventory\n                        Inspect fixed seven-language JIT inputs\n    multilang-evaluate  Evaluate available seven-language baselines\n    multilang-compare   Compare local method runs on identical members and\n                        labels\n    run-evaluation-matrix\n                        固定协议的多模型时间外与留一仓库评价\n    run-review-benefit  review-benefit-v3 数据级时间外审查收益评价\n    evaluate-benefit    用冻结测试分区比较模型、时间与随机检查顺序\n    qualify-release     生成模型发布资格报告\n    run-current-schema-baseline\n                        训练并发布当前 14 维 schema 模型基线\n    finalize-current-schema-baseline\n                        批准默认候选并为既有发布基线打包\n    approve-release-default\n                        记录人工批准的发布默认候选\n    diagnose-model      从既有产物生成三档冻结诊断报告\n    pr-check-export     从固定 PR 分析导出离线检查包\n    pr-check-report     从离线检查包生成 JSON 或 Markdown 报告\n    pr-check-analyze    从本地 Git 提交范围执行采集、推理与报告\n    pr-check-models     列出可由提交检查直接使用的已登记模型\n    admin-reset-password\n                        在本机重置管理员密码并撤销其全部会话\n    collect-batch       多仓库采集批处理：创建、续跑、取消或查看状态\n    defect-type-sample  按缺陷类型分层导出修复提交抽样，manualType 留空供人工标注\n    line-candidates     导出完整候选集（全部新增/修改代码行）\n    evaluate-line-candidates\n                        在完整候选总体上评价固定启发式与随机基线\n    evaluate-line-shadow\n                        Evaluate the frozen line research model on complete\n                        candidate JSONL files\n\noption<abs-path>  -h, --help            show this help message and exit",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "AC-DOC-01-b",
+      "name": "catalog-init 可在独立目录完成",
+      "passed": true,
+      "databaseCreated": true,
+      "catalogVersion": 57,
+      "bundledStatus": "completed",
+      "currentSchemaStatus": "completed",
+      "packageCounts": {
+        "currentSchemaModels": 8,
+        "bundledModels": 9
+      },
+      "result": {
+        "command": "<python> -m jit_baseline.cli catalog-init --database <runtime>\\docs.sqlite3 --artifact-root <runtime>\\artifacts",
+        "exitCode": 0,
+        "stdout": "{\n  \"kind\": \"catalog-initialized\",\n  \"version\": 57,\n  \"currentSchemaPackage\": {\n    \"importId\": \"176399df-c34e-48cb-bdbe-a89d2d83e4ea\",\n    \"packageSha256\": \"f90e8f4d7d6b04518a44654d50a3da40b9d83f2f1c042a2cf4357ec91ab81972\",\n    \"packageVersion\": 1,\n    \"packageName\": \"jit-current-v2-models-v1.zip\",\n    \"status\": \"completed\",\n    \"modelCount\": 8,\n    \"registeredCount\": 8,\n    \"reusedCount\": 0,\n    \"alreadyRegisteredCount\": 0,\n    \"conflictCount\": 0,\n    \"failedCount\": 0,\n    \"code\": null,\n    \"message\": null,\n    \"createdAt\": \"2026-12-16T17:28:47.448296Z\",\n    \"items\": [\n      {\n        \"artifactRunId\": \"45f418b71d0b1a77cde3addca9c335d0a64810aab9acc16990d483ffe38395e1\",\n        \"sourceModelId\": \"cbc89403-33a8-4643-90ab-40f9938e2dcd\",\n        \"artifactKey\": \"jit-current-v2-pooled-logistic-regression-l2-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"cbc89403-33a8-4643-90ab-40f9938e2dcd\",\n        \"runId\": \"a0d9c8ab-2017-48c7-ad0f-adbdc06631a1\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"ea0f1435431f42e8484b4e3f5bf24d19af6bfc637ee2ec0ba0203bb67dd19a1b\",\n        \"sourceModelId\": \"7fb1252c-ab1f-42ed-a501-98690a0a1a04\",\n        \"artifactKey\": \"jit-current-v2-pooled-decision-tree-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"7fb1252c-ab1f-42ed-a501-98690a0a1a04\",\n        \"runId\": \"2ee16334-cd4e-4524-aec1-14bc2bd4dc9d\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"f475f3e5923f1d9f82116f33839fec16f3c7f35c9d901880bdfb806b29be0ca4\",\n        \"sourceModelId\": \"c6016ed4-5b27-445f-9b41-a6e675916c14\",\n        \"artifactKey\": \"jit-current-v2-pooled-random-forest-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"c6016ed4-5b27-445f-9b41-a6e675916c14\",\n        \"runId\": \"3c1efc73-269a-43b3-8af5-969535138780\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"d119cd2e16612d25038ebb0798463b5d1d3a65a28f34481a03d427da6eea64ed\",\n        \"sourceModelId\": \"72a0b0a5-68ad-488b-a397-9307e9c9e97e\",\n        \"artifactKey\": \"jit-current-v2-pooled-gradient-boosting-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"72a0b0a5-68ad-488b-a397-9307e9c9e97e\",\n        \"runId\": \"38f2f7ca-7a56-47cd-982a-3e01a4be1ecc\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"9d63a121af57cb2a9f811a66c57e18e30cac1e0fbdf8e5a63ffda5cce8c48dd9\",\n        \"sourceModelId\": \"31984905-224c-42d9-8efd-f7ea675d7ce6\",\n        \"artifactKey\": \"jit-current-v2-pooled-mlp-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"31984905-224c-42d9-8efd-f7ea675d7ce6\",\n        \"runId\": \"b3989b59-98aa-4e39-9c1a-a9d5d837c59f\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"91ce294b2a2ea8a22be29c95659e0096bf181699d64cb0484b4a88e7693b205d\",\n        \"sourceModelId\": \"3a28d18e-986a-4749-99ab-bb7d0c765617\",\n        \"artifactKey\": \"jit-current-v2-pooled-tabular-resnet-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"3a28d18e-986a-4749-99ab-bb7d0c765617\",\n        \"runId\": \"c48c7fb8-d018-4e1f-9739-4db069f9d13c\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"a3a5b52dffde3a63072c75fcc4769fd84397928cd138c7935dc2f1b1967cb6d1\",\n        \"sourceModelId\": \"086d8f50-d2ea-4e40-997e-96a0f8ddf56b\",\n        \"artifactKey\": \"jit-current-v2-pooled-ft-transformer-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"086d8f50-d2ea-4e40-997e-96a0f8ddf56b\",\n        \"runId\": \"ec8efc9d-49a9-432a-94a1-c241d9ef618e\",\n        \"code\": null,\n        \"message\": null\n      },\n      {\n        \"artifactRunId\": \"8dc3768c37d82a45c16ab2806242f961cb66623a15492e7bd826b5089a2210f0\",\n        \"sourceModelId\": \"a93c71c1-cc31-40af-acb6-0cc15528dd59\",\n        \"artifactKey\": \"jit-current-v2-pooled-wide-deep-v1\",\n        \"status\": \"registered\",\n        \"modelId\": \"a93c71c1-cc31-40af-acb6-0cc15528dd59\",\n        \"runId\": \"bd300410-3d47-4205-9367-666a31a3816e\",\n    ",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "AC-DOC-01-c",
+      "name": "serve 启动后 /api/health 可访问",
+      "passed": true,
+      "port": 4299,
+      "health": "{\"status\":\"ok\"}"
+    },
+    {
+      "id": "AC-DOC-01-d",
+      "name": "README 提供的一键开发脚本存在且包含前后端启动",
+      "passed": true,
+      "script": "scripts/dev.cmd -> scripts/dev.py"
+    },
+    {
+      "id": "AC-DOC-01-e",
+      "name": "README 声明的数据库迁移版本与代码一致",
+      "passed": false,
+      "declared": "- 数据库迁移：第 41 版（`041_dataset_sharing.sql` 增加管理员显式共享表）。",
+      "actual": 57
+    },
+    {
+      "id": "AC-DOC-01-f",
+      "name": "README 包含 catalog-init 与一键开发入口说明",
+      "passed": true
+    }
+  ],
+  "passed": false
+}
