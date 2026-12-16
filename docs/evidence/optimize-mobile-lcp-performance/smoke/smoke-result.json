@@ -1,0 +1,13 @@
+{
+  "datasetHeading": true,
+  "qualityVisible": true,
+  "szzVisible": true,
+  "rowCount": 50,
+  "pagination": true,
+  "boundary": true,
+  "historyVisible": true,
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "note": "唯一 404 为既有 /favicon.ico 缺失"
+}

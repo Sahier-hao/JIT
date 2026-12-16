@@ -1,0 +1,46 @@
+{
+  "uploads": [
+    {
+      "index": 1,
+      "acceptedMs": 66,
+      "elapsedMs": 2094,
+      "status": 202
+    },
+    {
+      "index": 2,
+      "acceptedMs": 53,
+      "elapsedMs": 2084,
+      "status": 202
+    },
+    {
+      "index": 3,
+      "acceptedMs": 60,
+      "elapsedMs": 2097,
+      "status": 202
+    }
+  ],
+  "uploadAcceptedMedianMs": 60,
+  "uploadCompleteMedianMs": 2094,
+  "predictions": [
+    {
+      "index": 1,
+      "createdMs": 1377,
+      "elapsedMs": 1493,
+      "status": 201
+    },
+    {
+      "index": 2,
+      "createdMs": 1297,
+      "elapsedMs": 1465,
+      "status": 201
+    },
+    {
+      "index": 3,
+      "createdMs": 1149,
+      "elapsedMs": 1296,
+      "status": 201
+    }
+  ],
+  "predictionCreatedMedianMs": 1297,
+  "predictionVisibleMedianMs": 1465
+}

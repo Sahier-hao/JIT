@@ -3,6 +3,7 @@
 本目录保存**已冻结、可复核**的结论、清单与少量关键产物。代码与测试引用的证据目录继续保留：
 
 - `model-diagnostics/`：九个历史模型的三档诊断报告。
+- `optimize-mobile-lcp-performance/`：三页移动/桌面 LCP 优化前后三次原始指标与中位数、截图、交互回归及 NFR-01/并发补测核验。
 - `model-card-benefits/`：与当前模型包身份绑定的审查收益报告。
 - `evaluation-matrix/`：多模型评价矩阵。
 - `add-author-method-reproduction/`：五套公开方法的作者输入、预测、指标与阻塞。

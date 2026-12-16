@@ -1,6 +1,6 @@
 import { useCallback, type MouseEvent } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { routeFromLocation } from '@/app/routeTable'
+import { useHashRouter } from '@/app/hashRouter'
 
 export type Route =
   | { name: 'landing' }
@@ -330,8 +330,7 @@ export function linkTo(route: Route, navigate: (route: Route) => void) {
   }
 }
 export function useRoute() {
-  const location = useLocation()
-  const navigate = useNavigate()
+  const { location, navigate } = useHashRouter()
   // 规范路径由结构化 route table 匹配；兼容别名、退役与未知地址回退到 parseHash。
   const route = routeFromLocation(location) ?? parseHash(`#${location.pathname}${location.search}`)
   const go = useCallback((next: Route, replace = false) => {

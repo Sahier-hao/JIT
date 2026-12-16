@@ -21,6 +21,30 @@
         }
       })()
     </script>
+    <script>
+      // 与入口脚本并行预取当前首屏必需的数据；应用内首次同路径 GET 会消费并删除该响应，
+      // 非 200 或网络失败时由常规请求路径处理，服务端鉴权与参数校验保持不变。
+      (function () {
+        var probes = window.__jitProbes = window.__jitProbes || {}
+        function probe(path) {
+          if (probes[path]) return
+          probes[path] = fetch(path, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' }
+          }).catch(function () { return null })
+        }
+        probe('/api/user/session')
+        var hash = window.location.hash || ''
+        if (/^#\/my-data(?:\?|$)/.test(hash)) probe('/api/v1/user/datasets?scope=usable')
+        var match = /^#\/(?:my-predictions|defect-predictions)\/([^/?]+)/.exec(hash)
+        if (match) {
+          try {
+            var id = decodeURIComponent(match[1])
+            probe('/api/v1/user/prediction-batches/' + encodeURIComponent(id) + '?limit=1&offset=0&sort=risk')
+          } catch (error) {}
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

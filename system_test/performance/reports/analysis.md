@@ -73,7 +73,7 @@
 - 失败：0；排队：单并发下无排队。
 - 解释耗时（30 次/模型，进程内）：逻辑回归推理平均 8.6 ms、遮挡解释 20.3 ms、带解释保存 107.5 ms、关闭解释保存 66.4 ms，解释开销约 41.1 ms；FT-Transformer 推理 3.7 ms、解释 22.5 ms、带解释保存 97.3 ms、关闭 53.2 ms，开销约 44.1 ms。解释不是本轮 2 秒目标的主要瓶颈，v2 的主要成本是基线查询。
 
-（最终数字以 `results/nfr01/models.json` 为准。）
+（Sprint 3 基线数字以 `results/nfr01/models.json` 为准。后续 PR #141 修复后补测已完成：8 个 v2 模型各 200 次，P95 103.57–422.88 ms，8/8 通过、失败 0；10/20 并发 9.10/16.31 req/s；2026-12-17 核验原始补测文件与已提交证据逐项一致，见 `docs/evidence/fix-nfr01-single-prediction-latency/` 与 `docs/evidence/optimize-mobile-lcp-performance/performance-followup/verification.json`。）
 
 ### 5.2 1,853 条列表
 
@@ -112,6 +112,10 @@
 3. **降低样式与布局成本**：数据页移动端样式布局约 1 秒；对长列表/卡片使用虚拟化或 `content-visibility`，避免首屏一次布局全部数据。
 4. **登录页移动 LCP**：内联关键 CSS、预加载字体并延迟非登录壳代码，目标把 2.67 秒降到 2.5 秒以下。
 5. **去除重复请求**：合并数据页两次 `dataset-builds` 调用；把 `split-preview` 延后到用户展开训练/切分区域时再取。
+
+### 后续落地与复测（2026-12-17）
+
+`optimize-mobile-lcp-performance` 已落地上述方向：入口与工作区运行时拆分、轻量哈希路由与选项卡、首屏数据并行预取、结果页两阶段加载、LCP 稳定后再启用内置字体与挂载下方内容/后台入口/对话框。按同一生产构建与同一预设三次复测中位数：登录移动 LCP 935.65 ms、数据 2,213.55 ms、结果 2,057.41 ms；桌面 265.11 / 633.23 / 810.58 ms；原始 CLS 最大 0.00137（远低于 0.1）。原始指标、中位数、截图与回归命令见 `docs/evidence/optimize-mobile-lcp-performance/`。
 
 ## 7. 结论边界
 

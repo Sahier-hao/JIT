@@ -120,7 +120,7 @@ python system_test/performance/scripts/build_reports.py
 
 - 瞬时并发：8 个同文件导入复用 1 个任务（7 次复用），终态全部完成；同账号 20 次单条全部 201、20 个不同批次、每批 1 条；4 账号 20 次无跨账号读取（本人 200、他人 404）。详见 `results/burst/report.json`。
 - 异步导入（4 账户 × 2 轮，产品全局上限 4）：受理 P95 219 ms，到终态 P95 1,840 ms，全部完成、每任务 1,853 行。6 账户同时提交时 2 个返回 `QUOTA_EXCEEDED`，属产品队列上限。详见 `results/import-load/report.json`。
-- NFR-01 单模型：9 个 `openstack-six-v1` 模型各 200 次，失败 0，P95 144–321 ms，全部 ≤2 秒；冷启动 183–4,719 ms 单列。8 个 `kamei14-git-v2` 模型各采 20 次，P95 4,652–5,625 ms，超过 2 秒，原因是每次请求重算训练分区基线（当前分块查询约 2.2 秒，单次聚合 192 ms）；200 次/模型预计 >2 小时，作为 `PERF-DEF-02` 阻塞项记录。详见 `results/nfr01/models.json`。
+- NFR-01 单模型：9 个 `openstack-six-v1` 模型各 200 次，失败 0，P95 144–321 ms，全部 ≤2 秒；冷启动 183–4,719 ms 单列。8 个 `kamei14-git-v2` 模型在 Sprint 3 各采 20 次，P95 4,652–5,625 ms，原因是每次请求重算训练分区基线，作为 `PERF-DEF-02` 记录在 `results/nfr01/models.json`。后续 PR #141 修复后已完成 v2 八模型各 200 次补测：P95 103.57–422.88 ms，8/8 通过、失败 0；2026-12-17 核验原始补测文件与已提交证据一致，见 `docs/evidence/fix-nfr01-single-prediction-latency/` 与 `docs/evidence/optimize-mobile-lcp-performance/performance-followup/verification.json`。
 - NFR-01 列表与解释：`results/nfr01/history.json`、`explanation.json`；LAN 四客户端与两视口待补测。
 
 ### 5.4 前端
@@ -136,9 +136,19 @@ python system_test/performance/scripts/build_reports.py
 | 结果 | 桌面 | 263 | 935 | 0 | 0 | 3 | 68 | 0.99 |
 | 结果 | 移动 | 928 | 4,119 | 280 | 0 | 2 | 106 | 0.81 |
 
-移动端三页 LCP 均超过 2.5 秒，CLS 全部为 0。上传确认到导入完成中位 2,073 ms；开始预测到结果可见中位 1,517 ms。详见 `results/frontend/`（Lighthouse HTML/JSON、页面截图、瀑布、交互耗时、CDP trace）与 `reports/前端性能测试报告.html`。
+以上为 Sprint 3 基线：移动端三页 LCP 均超过 2.5 秒，CLS 全部为 0。后续首屏优化（2026-12-17）按同口径三次复测，移动 LCP 中位数为登录 935.65 ms、数据 2,213.55 ms、结果 2,057.41 ms，原始 CLS 最大 0.00137（远低于 0.1）；桌面中位数 265.11 / 633.23 / 810.58 ms；交互回归上传确认到完成中位 2,094 ms、开始预测到结果可见中位 1,465 ms。原始指标、中位数、Lighthouse 报告、截图与命令见 `docs/evidence/optimize-mobile-lcp-performance/`。
 
-脱敏副本在 `docs/evidence/sprint3-performance-20261208/`。
+重复测量命令（保持原预设与门槛）：
+
+```bash
+node system_test/performance/scripts/frontend_repeat.mjs --base-url http://127.0.0.1:4175 \
+  --context D:/tmp/jit-perf-env/context.json --tool-node D:/tmp/jit-perf-env/node \
+  --frontend frontend --out system_test/performance/results/frontend-lcp-after --runs 3
+```
+
+基线详见 `results/frontend/`（Lighthouse HTML/JSON、页面截图、瀑布、交互耗时、CDP trace）与 `reports/前端性能测试报告.html`；脱敏副本在 `docs/evidence/sprint3-performance-20261208/`。
+
+脱敏副本在 `docs/evidence/sprint3-performance-20261208/`（Sprint 3 历史基线保留）。
 
 ## 6. AI 与人工边界
 

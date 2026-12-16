@@ -1,0 +1,39 @@
+{
+  "kind": "performance-followup-verification",
+  "checkedAt": "2026-12-17",
+  "source": "main checkout untracked results compared against docs/evidence/fix-nfr01-single-prediction-latency/ committed evidence",
+  "modelsV2Full": {
+    "models": 8,
+    "samplesPerModel": 200,
+    "passed": 8,
+    "failed": 0,
+    "totalRequests": 1600,
+    "p95RangeMs": [
+      103.57,
+      422.88
+    ],
+    "matchesCommittedEvidence": true
+  },
+  "loadAfter": {
+    "after2-load-10": {
+      "samples": 1088,
+      "errors": 0,
+      "throughputRps": 9.1,
+      "p95Ms": 220.0,
+      "matchesCommitted": true
+    },
+    "after2-load-20": {
+      "samples": 1949,
+      "errors": 0,
+      "throughputRps": 16.31,
+      "p95Ms": 500.0,
+      "matchesCommitted": true
+    }
+  },
+  "note": "after-load-10/after-load-20/after-warmup/smoke 是正式 after2 之前的中间运行；已提交证据采用 after2-load-10/20 的最终值。",
+  "remainingManualGaps": [
+    "真实 LAN 四客户端 + 桌面/移动两视口 1,853 条历史列表加载待组员补测",
+    "Chrome DevTools Performance 面板人工截图待组员采集",
+    "课程系统测试计划/总结、Bug 截图与核心断言人工复核待组员完成"
+  ]
+}

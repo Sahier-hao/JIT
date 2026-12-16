@@ -1,0 +1,89 @@
+{
+  "scenario": "login",
+  "preset": "mobile",
+  "url": "http://127.0.0.1:4175/#/login?role=user",
+  "authenticated": false,
+  "lighthouseVersion": "13.7.0",
+  "fetchTime": "2026-12-16T18:35:47.377Z",
+  "throttling": {
+    "rttMs": 150,
+    "throughputKbps": 1638.4,
+    "cpuSlowdownMultiplier": 4,
+    "requestLatencyMs": 562.5,
+    "downloadThroughputKbps": 1474.56,
+    "uploadThroughputKbps": 675
+  },
+  "screenEmulation": {
+    "mobile": true,
+    "width": 412,
+    "height": 823,
+    "deviceScaleFactor": 1.75,
+    "disabled": false
+  },
+  "metrics": {
+    "firstContentfulPaintMs": 941.2,
+    "largestContentfulPaintMs": 941.2,
+    "totalBlockingTimeMs": 60.5,
+    "cumulativeLayoutShift": 0,
+    "timeToFirstByteMs": 9,
+    "speedIndexMs": 941.2,
+    "observedLoadMs": 144,
+    "observedDomContentLoadedMs": 144,
+    "interactiveMs": 2459.15,
+    "totalByteWeight": 184873,
+    "performanceScore": 1
+  },
+  "lcpElement": null,
+  "requests": {
+    "count": 9,
+    "byType": {
+      "Document": {
+        "requests": 1,
+        "bytes": 1610
+      },
+      "Script": {
+        "requests": 4,
+        "bytes": 111454
+      },
+      "Stylesheet": {
+        "requests": 1,
+        "bytes": 22802
+      },
+      "Fetch": {
+        "requests": 1,
+        "bytes": 274
+      },
+      "Other": {
+        "requests": 1,
+        "bytes": 157
+      },
+      "Font": {
+        "requests": 1,
+        "bytes": 48576
+      }
+    },
+    "apiCount": 1,
+    "apiOverOneSecond": [],
+    "api": [
+      {
+        "url": "http://127.0.0.1:4175/api/user/session",
+        "status": 200,
+        "startMs": 69.79600003361702,
+        "endMs": 94.72600001096725,
+        "durationMs": 24.929999977350235,
+        "transferBytes": 274
+      }
+    ]
+  },
+  "failed": null,
+  "contentCheck": {
+    "pass": true,
+    "matched": [
+      "登录工作区",
+      "账户名",
+      "密码"
+    ],
+    "missing": [],
+    "finalUrl": "http://127.0.0.1:4175/#/login?role=user"
+  }
+}

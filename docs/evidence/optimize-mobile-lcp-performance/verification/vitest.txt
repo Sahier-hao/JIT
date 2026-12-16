@@ -1,0 +1,17 @@
+Command: npm test (vitest run)
+
+ ✓ src/components/layout/navActive.test.ts (21 tests) 11ms
+ ✓ src/features/reviews/lineRisk.test.ts (3 tests) 8ms
+ ✓ src/features/models/modelCompatibility.test.ts (2 tests) 3ms
+ ✓ src/features/datasets/mydata/DatasetDetail.test.ts (2 tests) 3ms
+
+ Test Files  107 passed (107)
+      Tests  827 passed (827)
+   Start at  02:42:39
+   Duration  566.34s (environment 55%, import 20%, setup 12%, tests 11%, transform 1%)
+
+Environment  jsdom was created 107 times · 601.33s total, 55% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JSON report written to <REPO>/docs/evidence/_run/unit-results.json

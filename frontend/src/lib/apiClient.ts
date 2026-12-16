@@ -1,5 +1,4 @@
 import { ApiError, type ApiErrorDetail, CancelledError, CONTRACT_MESSAGE, ContractError, NetworkError, record, text } from '@/lib/apiContract'
-import { parseSync, parseSyncPage, parseSyncCommitPage, syncBody, type SyncCommitPage, type SyncPage, type SyncView, type SyncStrategy } from '@/features/projects/repositoryContract'
 
 export interface ApiRequest {
   path: string
@@ -57,6 +56,35 @@ async function failure(response: Response): Promise<ApiError> {
   }
 }
 
+declare global {
+  interface Window {
+    /** 入口 HTML 在首屏前发起的 GET 响应预取，按请求路径消费一次。 */
+    __jitProbes?: Record<string, Promise<Response | null>>
+  }
+}
+
+function takePrefetched(request: ApiRequest): Promise<Response | null> | null {
+  if (request.method !== 'GET' || typeof window === 'undefined') return null
+  const probes = window.__jitProbes
+  if (!probes || !Object.prototype.hasOwnProperty.call(probes, request.path)) return null
+  const pending = probes[request.path]
+  delete probes[request.path]
+  if (!request.signal) return pending
+  const signal = request.signal
+  return new Promise<Response | null>((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new CancelledError())
+      return
+    }
+    const abort = () => reject(new CancelledError())
+    signal.addEventListener('abort', abort, { once: true })
+    pending.then(
+      value => { signal.removeEventListener('abort', abort); resolve(value) },
+      error => { signal.removeEventListener('abort', abort); reject(error) },
+    )
+  })
+}
+
 async function send(request: ApiRequest): Promise<Response> {
   const headers: Record<string, string> = { Accept: 'application/json' }
   let init: RequestInit = { method: request.method, headers, signal: request.signal ?? null }
@@ -67,12 +95,15 @@ async function send(request: ApiRequest): Promise<Response> {
     headers['Content-Type'] = 'application/json'
     init = { ...init, body: JSON.stringify(request.body) }
   }
-  let response: Response
+  let response: Response | null = null
   try {
-    response = await fetch(request.path, init)
+    const probe = takePrefetched(request)
+    response = probe ? await probe : null
+    if (!response) response = await fetch(request.path, init)
   } catch (error) {
     if (request.signal?.aborted) throw new CancelledError()
     if (error instanceof ApiError) throw error
+    if (error instanceof CancelledError) throw error
     throw new NetworkError()
   }
   if (!response.ok) throw await failure(response)
@@ -149,60 +180,4 @@ export async function saveDownload(path: string, signal?: AbortSignal): Promise<
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-export interface SyncForm {
-  modelId?: string
-  algorithm?: string
-  repositoryUrl: string
-  branch: string
-  /** 留空表示全部历史；服务端不再按固定 90 天截断。 */
-  since?: string
-  until?: string
-  commitLimit?: string
-  strategy: SyncStrategy
-  splitPreset?: string
-  maturityPolicy?: 'mature-only' | 'include-immature'
-}
-
-export function createRepositorySync(
-  form: SyncForm,
-  signal?: AbortSignal,
-): Promise<SyncView> {
-  return apiRequest({ path: '/api/v1/repository-syncs', method: 'POST', signal, body: syncBody(form) })
-    .then(parseSync)
-}
-
-export function fetchRepositorySyncs(
-  limit = 20,
-  offset = 0,
-  signal?: AbortSignal,
-): Promise<SyncPage> {
-  return apiRequest({
-    path: `/api/v1/repository-syncs?limit=${limit}&offset=${offset}`,
-    method: 'GET',
-    signal,
-  }).then(parseSyncPage)
-}
-
-export function fetchRepositorySync(syncId: string, signal?: AbortSignal): Promise<SyncView> {
-  return apiRequest({
-    path: `/api/v1/repository-syncs/${encodeURIComponent(syncId)}`,
-    method: 'GET',
-    signal,
-  }).then(parseSync)
-}
-
-/** 一页最多 200 条；工作台首屏只取一页，并在界面上如实给出"已显示/共多少"。 */
-export function fetchRepositorySyncCommits(
-  syncId: string,
-  limit = 200,
-  offset = 0,
-  signal?: AbortSignal,
-): Promise<SyncCommitPage> {
-  return apiRequest({
-    path: `/api/v1/repository-syncs/${encodeURIComponent(syncId)}/commits?limit=${limit}&offset=${offset}`,
-    method: 'GET',
-    signal,
-  }).then(parseSyncCommitPage)
 }

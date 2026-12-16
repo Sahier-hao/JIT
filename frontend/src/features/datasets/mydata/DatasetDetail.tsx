@@ -5,23 +5,26 @@ import {
   Gauge, GitBranch, ShieldAlert, Table2, Trash2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { useState } from 'react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import type { CSSProperties, ReactNode } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { DatasetFact as Fact, DatasetMetric as HeroMetric } from '@/features/datasets/DatasetPresentation'
 import { formatDate, valueLabel } from '@/features/admin/adminContracts'
 import type { UserDataset, UserSplitPreview } from '@/features/account/userClient'
 import { labelMaturityItems } from '@/lib/datasetMaturity'
-import { BenchmarkFieldsDialog } from '@/features/datasets/components/BenchmarkFieldsDialog'
 import { KAMEI_2013_SCHEMA } from '@/features/datasets/components/datasetImportFormats'
-import { DatasetRowsTable } from '@/features/datasets/mydata/DatasetRowsTable'
-import { DatasetQualityPanel } from '@/features/datasets/mydata/DatasetQualityPanel'
-import { SzzFlowPanel } from '@/features/datasets/mydata/SzzFlowPanel'
+import { useDeferredMount } from '@/lib/contentPriority'
 import type { CurationRule } from '@/features/datasets/curationContract'
 import {
   EXCLUSION_LABELS, asRow, bytesText, commitText, numeric, numberText,
   datasetTitle, ratioText, usageLabel,
 } from '@/features/datasets/mydata/format'
+
+const BenchmarkFieldsDialog = lazy(() => import('@/features/datasets/components/BenchmarkFieldsDialog').then(module => ({ default: module.BenchmarkFieldsDialog })))
+const DatasetRowsDialog = lazy(() => import('@/features/datasets/mydata/DatasetRowsDialog').then(module => ({ default: module.DatasetRowsDialog })))
+const DatasetQualityPanel = lazy(() => import('@/features/datasets/mydata/DatasetQualityPanel').then(module => ({ default: module.DatasetQualityPanel })))
+const SzzFlowPanel = lazy(() => import('@/features/datasets/mydata/SzzFlowPanel').then(module => ({ default: module.SzzFlowPanel })))
+
+const belowFoldStyle: CSSProperties = { contentVisibility: 'auto', containIntrinsicSize: 'auto 720px' }
 
 const REBUILD_REASON_CODES = new Set([
   'LABEL_OBSERVATION_UNKNOWN',
@@ -46,11 +49,12 @@ function MetaBlock({ title, icon: Icon, children }: { title: string; icon: Lucid
 }
 
 /** 单个数据版本的可读详情：来源、质量、标签、文件谱系与训练准入。 */
-export function DatasetDetail({ dataset, preview, previewError, busy, actions }: {
+export function DatasetDetail({ dataset, preview, previewError, busy, contentReady = true, actions }: {
   dataset: UserDataset
   preview: UserSplitPreview | null
   previewError: string
   busy: boolean
+  contentReady?: boolean
   actions: {
     onTrain: () => void
     onHistory?: () => void
@@ -101,6 +105,8 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
   const inclusionPercent = includedRows != null && rawRows != null && rawRows > 0
     ? Math.max(0, Math.min(100, includedRows / rawRows * 100)) : 0
   const [rowsOpen, setRowsOpen] = useState(false)
+  const mounted = useDeferredMount()
+  const belowReady = contentReady && mounted
 
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
@@ -143,7 +149,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
         : preview && !preview.available ? <div className="flex items-start gap-2 border-t border-rose/20 bg-rose-soft px-5 py-3 text-xs text-rose-deep" role="status"><AlertTriangle aria-hidden="true" className="mt-0.5 shrink-0" size={14}/><div className="min-w-0"><span>{preview.reason?.message ?? '训练准入未通过'}</span>{needsRebuild && /^https?:\/\//.test(sourceUrl) ? <div className="mt-2"><Button size="sm" variant="outline" type="button" onClick={() => actions.onRebuild(sourceUrl, branch || 'HEAD')}>重新构建</Button></div> : null}</div></div> : null}
     </section>
 
-    <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="来源与元数据">
+    {belowReady ? <section className="min-w-0 overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm" aria-label="来源与元数据" style={belowFoldStyle}>
       <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3.5">
         <FileArchive aria-hidden="true" className="text-accent" size={16} strokeWidth={1.6}/>
         <h2 className="text-sm font-semibold text-foreground">来源与元数据</h2>
@@ -211,7 +217,7 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
               <span className="flex flex-wrap gap-1.5">{statusItems.map(item => <span key={item.label} className="rounded-md bg-soft px-2 py-1 text-[11px] text-foreground-2">{item.label} {numberText(item.value)}</span>)}</span>
             </Fact> : null}
           </dl>
-          {dataset.schema === KAMEI_2013_SCHEMA ? <div className="mt-3"><BenchmarkFieldsDialog/></div> : null}
+          {dataset.schema === KAMEI_2013_SCHEMA ? <div className="mt-3"><Suspense fallback={null}><BenchmarkFieldsDialog/></Suspense></div> : null}
           <div className="mt-4 rounded-lg bg-sunken p-3">
             <div className="flex items-center gap-1.5 text-xs font-medium text-foreground-3"><ShieldAlert aria-hidden="true" size={13}/>限制</div>
             {dataset.limitations.length ? <ul className="mt-2 grid gap-2 text-xs leading-relaxed text-foreground-2">
@@ -232,24 +238,14 @@ export function DatasetDetail({ dataset, preview, previewError, busy, actions }:
           </dl>
         </MetaBlock>
       </div>
-    </section>
+    </section> : null}
 
-    <DatasetQualityPanel version={dataset.version} sourceVersion={curationSource || null}
-      onClean={actions.onCleanWithRecipe}/>
+    {belowReady ? <Suspense fallback={null}>
+      <DatasetQualityPanel version={dataset.version} sourceVersion={curationSource || null}
+        onClean={actions.onCleanWithRecipe}/>
+      <SzzFlowPanel version={dataset.version}/>
+    </Suspense> : null}
 
-    <SzzFlowPanel version={dataset.version}/>
-
-    <Dialog open={rowsOpen} onOpenChange={setRowsOpen}>
-      <DialogContent aria-describedby={undefined} className="max-h-[92dvh] grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0"
-        style={{ width: 'min(96vw, 1240px)', maxWidth: 'none' }}>
-        <DialogHeader className="border-b border-border-soft px-5 py-4 pr-12">
-          <DialogTitle className="text-base">数据明细</DialogTitle>
-          <p className="mt-1 min-w-0 truncate text-xs text-foreground-3" title={dataset.version}>
-            {datasetTitle(dataset)} · <code className="font-mono text-[11px]">{dataset.version}</code>
-          </p>
-        </DialogHeader>
-        <div className="min-h-0 overflow-hidden p-5"><DatasetRowsTable version={dataset.version} expanded/></div>
-      </DialogContent>
-    </Dialog>
+    {rowsOpen ? <Suspense fallback={null}><DatasetRowsDialog dataset={dataset} onClose={() => setRowsOpen(false)}/></Suspense> : null}
   </>
 }

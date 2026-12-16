@@ -1,0 +1,41 @@
+$ npm run build
+
+> jit-review-workbench@0.0.0 build
+> tsc -b && vite build
+
+[36mvite v8.3.4 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 4217 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/index-DiYDaI0u.css                        129.08 kB │ gzip:  22.57 kB
+dist/assets/index-Cr8Qxf37.js                         321.01 kB │ gzip:  98.33 kB
+
+[33m[plugin builtin:vite-reporter] 
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 2.57s[39m
+
+
+$ npm run check:styles
+
+> jit-review-workbench@0.0.0 check:styles
+> node scripts/check-styles.mjs
+
+样式来源检查通过：4 个样式表、3 个入口导入、0 个待迁移 Mantine 引用。
+
+$ npm run check:modules
+
+> jit-review-workbench@0.0.0 check:modules
+> node scripts/check-module-boundaries.mjs
+
+模块边界检查通过：390 个源码文件、1 个应用入口、基础层无业务反向依赖。
+
+$ npm run lint
+src/features/predictions/components/PredictionSetup.tsx:499:5: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/features/predictions/components/PredictionSetup.tsx:507:21: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/features/predictions/components/PredictionSetup.tsx:557:26: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/features/predictions/components/PredictionSetup.tsx:567:20: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/features/projects/components/ProjectPullRequests.tsx:141:47: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+lint exit: 0

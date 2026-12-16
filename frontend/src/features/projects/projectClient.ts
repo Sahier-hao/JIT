@@ -5,7 +5,8 @@
  * 契约立场与其它请求层一致：形状不符不猜测，删除只接受服务端的成功语义（204）。
  */
 import { useCallback, useEffect, useState } from 'react'
-import { apiRequest, apiRequestWithStatus, fetchRepositorySyncs } from '@/lib/apiClient'
+import { apiRequest, apiRequestWithStatus } from '@/lib/apiClient'
+import { fetchRepositorySyncs } from '@/lib/repositoryApiClient'
 import { parseRepositorySyncPage, parseSync, parseSyncPage, type RepositorySyncPage, type SyncView } from '@/features/projects/repositoryContract'
 import { contractFailed } from '@/lib/apiContract'
 import { parseRepositoryView, type RepositoryView } from '@/features/projects/repositoryWorkspace'

@@ -13,6 +13,18 @@ const apiTarget = process.env.JIT_API_PROXY_TARGET ?? 'http://127.0.0.1:8000'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  build: {
+    rolldownOptions: {
+      output: {
+        // 图标按单个文件拆包会产生几十个 200B 请求，在慢网下放大了延迟；合并为一个图标分块。
+        codeSplitting: {
+          groups: [
+            { name: 'icons', test: /node_modules[\\/]lucide-react/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
   server: { host: '127.0.0.1', port, strictPort: true, proxy: { '/api': apiTarget } },
   preview: { host: '127.0.0.1', port, strictPort: true, proxy: { '/api': apiTarget } },
 })

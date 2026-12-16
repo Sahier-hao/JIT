@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from 'react'
 import { apiRequest } from '@/lib/apiClient'
 import { record, recordList, text, textOrNull, finiteNumber, textList } from '@/lib/apiContract'
 import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
@@ -24,46 +23,16 @@ export type {
   CurationStats as UserCurationStats,
 } from '@/features/datasets/curationContract'
 
-export interface UserSession {
-  authenticated: boolean
-  username: string | null
-  status: 'authenticated' | 'anonymous' | 'failed'
-}
-export const SESSION_EPOCH_KEY = 'jit:user-session-epoch'
-function markSessionChanged() {
-  try { localStorage.setItem(SESSION_EPOCH_KEY, String(Date.now())) } catch { /* 存储不可用时仍由服务端会话决定 */ }
-}
-function activeSession(username: string | null, authenticated: boolean): UserSession {
-  return { authenticated: authenticated && Boolean(username), username,
-           status: authenticated && username ? 'authenticated' : 'anonymous' }
-}
-export interface UserDataset {
-  version: string
-  dataset: string
-  schema: string
-  timeRange: Row
-  quality: Row
-  file: Row
-  source: Row
-  fieldCount: number | null
-  fieldNames: string[]
-  featureFields: string[]
-  labelRule: string | null
-  labelMaturity: Row | null
-  labelObservations: Row | null
-  limitations: string[]
-  curation: Row | null
-  integrity: Row
-  mine: boolean
-  shared: boolean
-  usage: string
-  timestamps: {
-    registeredAt: string | null
-    importedAt: string | null
-    ownedAt: string | null
-    builtAt: string | null
-  }
-}
+export {
+  SESSION_EPOCH_KEY, USER_CHANGED, notifyUserChanged, useUserRevision, useUserSession,
+  userLogin, userLogout, userRegister, userSession,
+} from '@/features/account/sessionClient'
+export type { UserSession } from '@/features/account/sessionClient'
+export {
+  deleteUserDataset, exportDataset, splitPreview, userDatasets,
+} from '@/features/account/datasetClient'
+export type { UserDataset, UserSplitPreview } from '@/features/account/datasetClient'
+
 export interface CalibrationEligibility {
   available: boolean
   code: string | null
@@ -97,89 +66,9 @@ export interface UserModel {
   calibrationEligibility: CalibrationEligibility | null
 }
 
-export interface UserSplitPreview {
-  available: boolean
-  reason: { code: string; message: string } | null
-  eligibleRecords: number
-  admission: Row | null
-  policy: {
-    id: string
-    kind: 'preset' | 'custom'
-    ratios: { train: number; validation: number; test: number }
-    timezone: string
-    memberSha256: string | null
-  } | null
-  partitions: Record<'train' | 'validation' | 'test', {
-    records: number
-    positives: number
-    start: string
-    end: string
-  }> | null
-}
-
 export interface UserCurationDerived {
   version: string
   preview: CurationPreview
-}
-
-function userDataset(raw: unknown): UserDataset {
-  const value = record(raw)
-  const timestamps = value.timestamps == null ? null : record(value.timestamps)
-  return {
-    version: text(value.version), dataset: text(value.dataset), schema: text(value.schema),
-    timeRange: record(value.timeRange), quality: record(value.quality), file: record(value.file),
-    source: record(value.source),
-    fieldCount: typeof value.fieldCount === 'number' && Number.isInteger(value.fieldCount) && value.fieldCount >= 0
-      ? value.fieldCount : null,
-    fieldNames: value.fieldNames == null ? [] : textList(value.fieldNames),
-    featureFields: value.featureFields == null ? [] : textList(value.featureFields),
-    labelRule: textOrNull(value.labelRule),
-    labelMaturity: value.labelMaturity == null ? null : record(value.labelMaturity),
-    labelObservations: value.labelObservations == null ? null : record(value.labelObservations),
-    limitations: textList(value.limitations), mine: value.mine === true, shared: value.shared === true,
-    curation: value.curation == null ? null : record(value.curation),
-    integrity: value.integrity == null ? {} : record(value.integrity),
-    usage: textOrNull(value.usage) ?? 'branch',
-    timestamps: {
-      registeredAt: timestamps ? textOrNull(timestamps.registeredAt) : null,
-      importedAt: timestamps ? textOrNull(timestamps.importedAt) : null,
-      ownedAt: timestamps ? textOrNull(timestamps.ownedAt) : null,
-      builtAt: timestamps ? textOrNull(timestamps.builtAt) : null,
-    },
-  }
-}
-
-export async function userSession(signal?: AbortSignal): Promise<UserSession> {
-  const body = record(await apiRequest({ path: '/api/user/session', method: 'GET', signal }))
-  return activeSession(textOrNull(body.username), body.authenticated === true)
-}
-
-export async function userRegister(username: string, password: string): Promise<UserSession> {
-  const body = record(await apiRequest({ path: '/api/user/register', method: 'POST', body: { username, password } }))
-  markSessionChanged()
-  return activeSession(textOrNull(body.username), body.authenticated === true)
-}
-
-export async function userLogin(username: string, password: string): Promise<UserSession> {
-  const body = record(await apiRequest({ path: '/api/user/login', method: 'POST', body: { username, password } }))
-  markSessionChanged()
-  return activeSession(textOrNull(body.username), body.authenticated === true)
-}
-
-export async function userLogout(): Promise<void> {
-  await apiRequest({ path: '/api/user/logout', method: 'POST' })
-  markSessionChanged()
-}
-
-export async function userDatasets(scope: 'mine' | 'usable' = 'usable', signal?: AbortSignal): Promise<{
-  datasets: UserDataset[]
-  limit: number | null
-}> {
-  const body = record(await apiRequest({ path: `/api/v1/user/datasets?scope=${scope}`, method: 'GET', signal }))
-  return {
-    datasets: recordList(body.datasets).map(userDataset),
-    limit: body.limit == null ? null : finiteNumber(body.limit),
-  }
 }
 
 function countOrNull(value: unknown): number | null {
@@ -240,64 +129,6 @@ export async function calibrateUserModel(modelId: string): Promise<{ modelId: st
   }))
   const model = record(body.model)
   return { modelId: text(model.modelId), created: body.created === true }
-}
-
-export async function deleteUserDataset(version: string) {
-  return record(await apiRequest({ path: `/api/v1/user/datasets/${encodeURIComponent(version)}`, method: 'DELETE', expectEmpty: false }))
-}
-
-export function exportDataset(version: string): void {
-  window.location.href = `/api/v1/user/datasets/${encodeURIComponent(version)}/export`
-}
-
-export async function splitPreview(
-  version: string,
-  selection: string | { ratios: { train: number; validation: number; test: number } },
-  signal?: AbortSignal,
-): Promise<UserSplitPreview> {
-  const query = typeof selection === 'string'
-    ? new URLSearchParams({ preset: selection })
-    : new URLSearchParams(Object.entries(selection.ratios).map(([key, value]) => [key, String(value)]))
-  const body = record(await apiRequest({
-    path: `/api/v1/user/datasets/${encodeURIComponent(version)}/split-preview?${query}`,
-    method: 'GET', signal,
-  }))
-  const reason = body.reason == null ? null : record(body.reason)
-  const parts = body.partitions == null ? null : record(body.partitions)
-  const profile = record(body.preset)
-  const ratios = record(profile.ratios)
-  const policy = body.policy == null ? null : record(body.policy)
-  const partition = (raw: unknown) => {
-    const value = record(raw)
-    return {
-      records: finiteNumber(value.records),
-      positives: finiteNumber(value.positives),
-      start: textOrNull(value.start) ?? '',
-      end: textOrNull(value.end) ?? '',
-    }
-  }
-  return {
-    available: body.available === true,
-    reason: reason ? { code: text(reason.code), message: text(reason.message) } : null,
-    eligibleRecords: finiteNumber(body.eligibleRecords ?? body.datasetRecords),
-    admission: body.admission == null ? null : record(body.admission),
-    policy: {
-      id: text(profile.id),
-      kind: profile.kind === 'custom' ? 'custom' : 'preset',
-      ratios: {
-        train: finiteNumber(ratios.train),
-        validation: finiteNumber(ratios.validation),
-        test: finiteNumber(ratios.test),
-      },
-      timezone: text(profile.timezone),
-      memberSha256: policy ? textOrNull(policy.memberSha256) : null,
-    },
-    partitions: parts == null ? null : {
-      train: partition(parts.train),
-      validation: partition(parts.validation),
-      test: partition(parts.test),
-    },
-  }
 }
 
 export async function previewCuration(version: string, recipe: unknown) {
@@ -382,51 +213,6 @@ export async function cancelUserTask(taskId: string): Promise<TrainingTask> {
 
 export async function retryUserTask(taskId: string): Promise<TrainingTask> {
   return trainingTask(await apiRequest({ path: `/api/v1/user/training-tasks/${encodeURIComponent(taskId)}/retry`, method: 'POST', body: {}, timeoutMs: 45_000 }))
-}
-
-export function useUserSession() {
-  const [session, setSession] = useState<UserSession | null>(null)
-  const [generation, setGeneration] = useState(0)
-  const [verifying, setVerifying] = useState(true)
-  const verify = useCallback(() => {
-    setVerifying(true)
-    userSession()
-      .then(value => setSession(value))
-      .catch(() => setSession({ authenticated: false, username: null, status: 'failed' }))
-      .finally(() => { setVerifying(false); setGeneration(value => value + 1) })
-  }, [])
-  useEffect(() => {
-    verify()
-    const bump = () => verify()
-    const storage = (event: StorageEvent) => {
-      if (event.key === SESSION_EPOCH_KEY || event.key === null || (event.key ?? '').startsWith('jit:pr-review:')) bump()
-    }
-    const focus = () => { if (document.visibilityState !== 'hidden') verify() }
-    window.addEventListener(USER_CHANGED, bump)
-    window.addEventListener('storage', storage)
-    window.addEventListener('focus', focus)
-    document.addEventListener('visibilitychange', focus)
-    return () => {
-      window.removeEventListener(USER_CHANGED, bump)
-      window.removeEventListener('storage', storage)
-      window.removeEventListener('focus', focus)
-      document.removeEventListener('visibilitychange', focus)
-    }
-  }, [verify])
-  return { session, setSession, reload: verify, generation, verifying }
-}
-
-
-export const USER_CHANGED = 'jit:user-changed'
-export function notifyUserChanged() { window.dispatchEvent(new Event(USER_CHANGED)) }
-export function useUserRevision() {
-  const [revision, setRevision] = useState(0)
-  useEffect(() => {
-    const bump = () => setRevision(value => value + 1)
-    window.addEventListener(USER_CHANGED, bump)
-    return () => window.removeEventListener(USER_CHANGED, bump)
-  }, [])
-  return revision
 }
 
 export interface UserProfile {
