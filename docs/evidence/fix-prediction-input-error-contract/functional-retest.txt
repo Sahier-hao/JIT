@@ -1,0 +1,11 @@
+JIT 功能测试复跑摘要（修复后）
+测试时间: 2026-12-16T11:36:46.284Z
+合计: 45 条; Pass 45; Failed 0; 通过率 100.0%
+按类型: {"功能点测试": {"total": 27, "passed": 27, "failed": 0}, "功能组合测试": {"total": 1, "passed": 1, "failed": 0}, "业务流测试": {"total": 4, "passed": 4, "failed": 0}, "场景测试": {"total": 4, "passed": 4, "failed": 0}, "异常处理及容错性测试": {"total": 9, "passed": 9, "failed": 0}}
+
+缺陷修复关键复测用例:
+- FT-35 单条预测缺少入模字段时被拒绝且不保存批次 [Passed]: 请求被拒绝（HTTP 422，INPUT_SCHEMA_MISMATCH），消息「第 1 条记录 缺少入模字段：nd, nf, ent, la, ld」；批次总数保持 0 不变。
+- FT-36 客户端特征输入错误的 HTTP 状态码契约 [Passed]: 实际返回 HTTP 422 INPUT_SCHEMA_MISMATCH：第 1 条记录 缺少入模字段：nd, nf, ent, la, ld；预测批次总数保持 0（提交后 0）。
+- FT-43 单条预测非数值特征被拒绝且不保存批次 [Passed]: 非数值特征请求被拒绝（HTTP 422，INPUT_SCHEMA_MISMATCH「第 1 条记录 的字段 ns 不是数值」）；批次总数保持 0 不变。
+
+首轮缺陷记录与修复说明见 system_test/functional/defects.md 与 docs/缺陷记录.md D-006。

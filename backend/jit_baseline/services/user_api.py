@@ -976,7 +976,7 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
                 raise BaselineError('NOT_FOUND', '项目分析中没有该提交')
             features = record.get('features')
             if not isinstance(features, dict) or not features:
-                raise BaselineError('FEATURES_INVALID', '项目分析没有保存该提交的入模特征')
+                raise BaselineError('INPUT_INVALID', '项目分析没有保存该提交的入模特征')
             project = sync_service.repository(repository_id.strip())
             project_source = {
                 'kind': 'single-project',
