@@ -312,6 +312,102 @@ def test_quota_refusal_publishes_nothing_and_retry_recovers(tmp_path):
     assert source_manifest.read_bytes() == source_manifest_bytes
 
 
+def test_quota_race_between_guard_and_attach_leaves_no_ownerless_version(tmp_path, monkeypatch):
+    root, source_version, storage, app = _workspace(tmp_path)
+    source_csv = tmp_path / 'source.csv'
+    source_manifest = root / 'demo' / f'{source_version}.json'
+    source_status = next(root.glob('demo-label-status-*.jsonl'))
+    originals = {
+        source_csv: source_csv.read_bytes(),
+        source_manifest: source_manifest.read_bytes(),
+        source_status: source_status.read_bytes(),
+    }
+    existing_recipe = _recipe(180)
+    race_recipe = _recipe(160)
+
+    with TestClient(app) as client:
+        assert client.post('/api/user/register', json={
+            'username': 'alice', 'password': '{{SECRET_4v8m2q9r}}'}).status_code == 201
+        storage.add_dataset_owner(source_version, 'alice')
+        existing = _post_derive(client, source_version, existing_recipe)
+        assert existing.status_code == 200, existing.text
+        existing_version = existing.json()['dataset']['version']
+        assert existing.json()['dataset']['created'] is True
+
+        for index in range(USER_DATASET_LIMIT - 3):
+            storage.add_dataset_owner(f'filler-{index}', 'alice')
+        assert storage.dataset_owner_count('alice') == USER_DATASET_LIMIT - 1
+
+        preview = client.post(
+            f'/api/v1/user/datasets/{source_version}/curation/preview',
+            json={'recipe': race_recipe})
+        assert preview.status_code == 200, preview.text
+        preview_body = preview.json()
+        start = preview_body['stats']['timeRange']['start'][:10]
+        end = preview_body['stats']['timeRange']['end'][:10]
+        raced_version = f"demo-{start}_{end}-{preview_body['recipeSha256'][:8]}"
+        before_race = {
+            path: path.read_bytes()
+            for path in root.rglob('*') if path.is_file()
+        }
+
+        original_add = CatalogStorage.add_dataset_owner
+        stolen = {'done': False}
+
+        def racing_add(self, version, username, *, limit=None, connection=None, exclusive=False):
+            if (not stolen['done'] and username == 'alice'
+                    and version == raced_version and exclusive):
+                stolen['done'] = True
+                # 模拟其他导入或构建在 guard 通过后占用最后一个名额。
+                original_add(self, 'competing-import', 'alice', limit=limit)
+            return original_add(self, version, username, limit=limit,
+                                connection=connection, exclusive=exclusive)
+
+        monkeypatch.setattr(CatalogStorage, 'add_dataset_owner', racing_add)
+        refused = _post_derive(client, source_version, race_recipe)
+        monkeypatch.undo()
+        assert stolen['done'] is True
+        assert refused.status_code == 429, refused.text
+        assert refused.json()['error']['code'] == 'QUOTA_EXCEEDED'
+        assert storage.dataset_owner_count('alice') == USER_DATASET_LIMIT
+        assert storage.dataset_owners(raced_version) == []
+        assert client.get(f'/api/v1/user/datasets/{raced_version}').status_code == 404
+        registry = datasets.load_all(root)
+        assert set(registry) == {source_version, existing_version}
+        assert not list(root.rglob('*.tmp'))
+        assert {
+            path: path.read_bytes()
+            for path in root.rglob('*') if path.is_file()
+        } == before_race
+
+        replay_existing = _post_derive(client, source_version, existing_recipe)
+        assert replay_existing.status_code == 200, replay_existing.text
+        assert replay_existing.json()['dataset']['version'] == existing_version
+        assert replay_existing.json()['dataset']['created'] is False
+        assert storage.dataset_owner_count('alice') == USER_DATASET_LIMIT
+
+        storage.remove_dataset_owner('competing-import', 'alice')
+        retried = _post_derive(client, source_version, race_recipe)
+        assert retried.status_code == 200, retried.text
+        assert retried.json()['dataset']['version'] == raced_version
+        assert retried.json()['dataset']['created'] is True
+        assert storage.dataset_owners(raced_version) == ['alice']
+        assert storage.dataset_owner_count('alice') == USER_DATASET_LIMIT
+        assert raced_version in datasets.load_all(root)
+        assert not list(root.rglob('*.tmp'))
+
+        replay = _post_derive(client, source_version, race_recipe)
+        assert replay.status_code == 200, replay.text
+        assert replay.json()['dataset']['version'] == raced_version
+        assert replay.json()['dataset']['created'] is False
+        assert storage.dataset_owner_count('alice') == USER_DATASET_LIMIT
+
+    for path, original in originals.items():
+        assert path.read_bytes() == original, f'来源文件被改写：{path.name}'
+    for path, original in before_race.items():
+        assert path.read_bytes() == original, f'既有文件被改写：{path.name}'
+
+
 def test_concurrent_register_publishes_single_manifest_without_temp_files(tmp_path):
     root = tmp_path / 'datasets'
     source = tmp_path / 'source.csv'
