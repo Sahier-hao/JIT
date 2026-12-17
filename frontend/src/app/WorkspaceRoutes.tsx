@@ -24,16 +24,17 @@ const DEFERRED_ROUTES = new Set<string>(['my-data', 'my-predictions'])
  * 登录后的工作区外壳：拆到独立分块，公共入口与登录页无需下载应用壳、
  * 下拉菜单、通知与个人中心等仅工作区使用的代码。
  */
-export function WorkspaceRoutes({ route, navigate, session, setSession, generation }: {
+export function WorkspaceRoutes({ route, navigate, session, setSession, generation, verifying }: {
   route: Route
   navigate: (route: Route, replace?: boolean) => void
   session: UserSession | null
   setSession: (session: UserSession) => void
   generation: number
+  verifying: boolean
 }) {
   const backgroundReady = useCriticalContentReady(route.name, DEFERRED_ROUTES.has(route.name))
   const account = session?.authenticated ? session.username : null
-  const accountStatus: ReviewAccountStatus = session === null ? 'verifying' : session.status
+  const accountStatus: ReviewAccountStatus = session === null || verifying ? 'verifying' : session.status
   const accountValue = { status: accountStatus, account, generation }
   const [drafts] = useState(() => new Map<string, ReviewDraft>())
   const stateKey = route.name === 'analysis' ? `${account ?? ''}:${route.repositoryId}:${route.viewSyncId}` : ''

@@ -82,6 +82,24 @@ class FunctionalClassificationTest(unittest.TestCase):
         self.assertEqual(details["results"]["total"], 2)
         self.assertEqual(details["screenshots"], 1)
 
+    def test_execution_without_report_is_incomplete(self):
+        base = self.root / "system_test/functional"
+        write_xlsx(base / "功能测试用例.xlsx", [
+            ["序号", "用例编号", "用例名称", "来源"],
+            [1, "FT-01", "注册", "[AI生成]"],
+            [2, "FT-02", "登录", "[手写]"],
+        ])
+        (base / "功能测试报告.md").unlink()
+        (base / "README.md").write_text("测试说明和使用方法。" * 40, encoding="utf-8")
+        outcome = evaluate_functional(self.tree)
+        self.assertEqual(outcome["status"], "pending-signature", outcome)
+        self.assertIn("missing_report", outcome["problems"])
+
+    def test_execution_without_cases_is_incomplete(self):
+        outcome = evaluate_functional(self.tree)
+        self.assertEqual(outcome["status"], "pending-signature", outcome)
+        self.assertIn("missing_case_document", outcome["problems"])
+
     def test_missing_source_column_is_pending_signature(self):
         write_xlsx(self.root / "system_test/functional/功能测试用例.xlsx", [
             ["序号", "用例编号", "用例名称", "执行结果"],

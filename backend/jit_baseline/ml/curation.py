@@ -3,6 +3,7 @@ import csv
 import hashlib
 import io
 import json
+import logging
 import math
 import os
 import threading
@@ -18,6 +19,7 @@ from . import admission, datasets
 
 # 同一进程内的派生发布串行化：并发相同请求共享一个派生版本，不争用临时文件。
 _DERIVE_LOCK = threading.RLock()
+logger = logging.getLogger(__name__)
 
 
 def _publish_file(path, blob, conflict_message):
@@ -403,8 +405,13 @@ def preview(dataset_version, recipe, root=None):
             "steps": steps}
 
 
-def derive(dataset_version, recipe, root=None, *, guard=None, attach=None):
-    """生成或复用派生版本；guard/attach 在发布锁内分别于写入前和登记后执行。"""
+def derive(dataset_version, recipe, root=None, *, guard=None, attach=None, detach=None):
+    """生成或复用派生版本。
+
+    guard/attach 在发布锁内、写入任何派生文件前执行：guard 负责名额等前置核对，
+    attach 负责确认归属并返回是否新增归属。发布或登记失败时仅在本次新增归属时
+    调用 detach 回滚，保证归属确认前不会发布可见的派生版本或描述文件。
+    """
     manifest, csv_path = _manifest(dataset_version, root)
     result = preview(dataset_version, recipe, root)
     normalized = result["recipe"]
@@ -426,31 +433,38 @@ def derive(dataset_version, recipe, root=None, *, guard=None, attach=None):
     with _DERIVE_LOCK:
         if guard is not None:
             guard(version)
-        room.mkdir(parents=True, exist_ok=True)
-        _publish_file(target, derived_bytes, "派生版本已存在且内容不同，不覆盖")
-        if decisions_bytes:
-            _publish_file(decisions_path, decisions_bytes, "派生决策文件已存在且内容不同，不覆盖")
-        registered = datasets.register(
-            target, schema=manifest["schemaName"], dataset=manifest["dataset"], version=version,
-            root=root, cohort=manifest["cohort"],
-            provenance={"publisher": "curated", "revision": manifest["revision"],
-                        "url": manifest["url"], "citation": "由已登记数据集清洗生成"},
-            extra={"curation": {"sourceVersion": dataset_version, "recipe": normalized,
-                                "recipeSha256": result["recipeSha256"],
-                                "decisions": {
-                                    **_stats(kept, excluded, len(records)),
-                                    "beforeStats": result["beforeStats"],
-                                    "featureComparison": result["featureComparison"],
-                                    "steps": steps,
-                                },
-                                "decisionsFile": ({"path": datasets.manifest_relative(decisions_path),
-                                                   "sha256": hashlib.sha256(decisions_bytes).hexdigest(),
-                                                   "records": len(excluded)} if decisions_bytes else None)},
-                   **{key: manifest[key] for key in ("benchmark", "label")
-                      if manifest.get("benchmark") and key in manifest},
-                   **_derived_labeling(manifest, room, kept)})
-        if attach is not None:
-            attach(registered)
+        attached = bool(attach(version)) if attach is not None else False
+        try:
+            room.mkdir(parents=True, exist_ok=True)
+            _publish_file(target, derived_bytes, "派生版本已存在且内容不同，不覆盖")
+            if decisions_bytes:
+                _publish_file(decisions_path, decisions_bytes, "派生决策文件已存在且内容不同，不覆盖")
+            registered = datasets.register(
+                target, schema=manifest["schemaName"], dataset=manifest["dataset"], version=version,
+                root=root, cohort=manifest["cohort"],
+                provenance={"publisher": "curated", "revision": manifest["revision"],
+                            "url": manifest["url"], "citation": "由已登记数据集清洗生成"},
+                extra={"curation": {"sourceVersion": dataset_version, "recipe": normalized,
+                                    "recipeSha256": result["recipeSha256"],
+                                    "decisions": {
+                                        **_stats(kept, excluded, len(records)),
+                                        "beforeStats": result["beforeStats"],
+                                        "featureComparison": result["featureComparison"],
+                                        "steps": steps,
+                                    },
+                                    "decisionsFile": ({"path": datasets.manifest_relative(decisions_path),
+                                                       "sha256": hashlib.sha256(decisions_bytes).hexdigest(),
+                                                       "records": len(excluded)} if decisions_bytes else None)},
+                       **{key: manifest[key] for key in ("benchmark", "label")
+                          if manifest.get("benchmark") and key in manifest},
+                       **_derived_labeling(manifest, room, kept)})
+        except BaseException:
+            if attached and detach is not None:
+                try:
+                    detach(version)
+                except Exception:
+                    logger.exception("派生发布失败后回滚归属失败：%s", version)
+            raise
     return {"dataset": registered, "preview": result}
 
 

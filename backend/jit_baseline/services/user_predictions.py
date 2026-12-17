@@ -24,6 +24,9 @@ MAX_UPLOAD_BYTES = 16 * 1024 * 1024
 EXPLANATION_LIMIT = 10
 PARTITIONS = ("train", "validation", "test")
 AVAILABLE_LABEL_STATUSES = frozenset(("positive", "unobserved"))
+INPUT_FEATURE_ERRORS = frozenset((
+    "FEATURES_INVALID", "INPUT_INVALID", "INPUT_SCHEMA_MISMATCH",
+))
 UNLABELED_META_COLUMNS = {
     "recordid", "commitid", "id", "authortime", "recordtime", "source",
 }
@@ -1089,6 +1092,8 @@ class UserPredictionService:
         try:
             risks = predict_risks(snapshot.model, prepared, snapshot.schema)
         except BaselineError as exc:
+            if exc.code not in INPUT_FEATURE_ERRORS:
+                raise
             raise BaselineError(
                 "INPUT_INVALID",
                 f"模型无法使用整批特征：{exc}",

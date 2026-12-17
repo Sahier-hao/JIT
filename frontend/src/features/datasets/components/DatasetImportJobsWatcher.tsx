@@ -1,10 +1,11 @@
 import { ApiError } from '@/lib/apiContract'
 import { useDatasetImportJobs } from '@/features/datasets/datasetImportClient'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 
 export interface DatasetImportJobsState {
   loaded: boolean
   latestImported?: string
+  latestImportedVersions: string[]
   backendTooOld: boolean
 }
 
@@ -14,11 +15,18 @@ export function DatasetImportJobsWatcher({ account, onChange }: {
   onChange: (state: DatasetImportJobsState) => void
 }) {
   const importJobs = useDatasetImportJobs(account)
-  const latestImported = importJobs.data?.find(task => task.status === 'completed')?.taskId
+  const completed = importJobs.data?.find(task => task.status === 'completed')
+  const latestImported = completed?.taskId
+  const latestImportedVersions = useMemo(() => completed
+    ? Array.from(new Set([
+      ...(completed.preferredVersion ? [completed.preferredVersion] : []),
+      ...completed.versions.map(item => item.version),
+    ]))
+    : [], [completed])
   const backendTooOld = importJobs.error instanceof ApiError && [404, 405].includes(importJobs.error.status)
   const loaded = Boolean(importJobs.data) || Boolean(importJobs.error)
   useEffect(() => {
-    onChange({ loaded, latestImported, backendTooOld })
-  }, [loaded, latestImported, backendTooOld, onChange])
+    onChange({ loaded, latestImported, latestImportedVersions, backendTooOld })
+  }, [loaded, latestImported, latestImportedVersions, backendTooOld, onChange])
   return null
 }

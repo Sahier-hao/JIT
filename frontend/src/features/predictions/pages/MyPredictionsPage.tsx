@@ -15,7 +15,7 @@ import type { UserDataset } from '@/features/account/datasetClient'
 import { formatDate } from '@/features/admin/adminContracts'
 import {
   parsePredictionRecords, predictionBatchOverview, predictionBatches,
-  type PredictionBatch, type PredictionBatchDetail, type PredictionBatchOverview, type PredictionRecord,
+  type PredictionBatch, type PredictionBatchDetail, type PredictionBatchOverview, type PredictionBatchPage, type PredictionRecord,
 } from '@/features/predictions/predictionClient'
 import { thresholdMetrics } from '@/features/predictions/thresholdMetrics'
 import { PAGE_SIZE, PARTITION_LABEL, countText, errorMessage } from '@/features/predictions/predictionText'
@@ -191,10 +191,10 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroP
   onReady?: () => void
   onHeroPainted?: () => void
 }) {
-  const [overview, setOverview] = useState<PredictionBatchOverview | null>(null)
-  const [detail, setDetail] = useState<PredictionBatchDetail | null>(null)
-  const rawRecords = useRef<Record<string, unknown>[]>([])
-  const [error, setError] = useState('')
+  const [result, setResult] = useState<{ queryId: string; overview: PredictionBatchOverview; detail: PredictionBatchDetail | null } | null>(null)
+  const [failure, setFailure] = useState<{ queryId: string; message: string } | null>(null)
+  const [pendingId, setPendingId] = useState<string | null>(null)
+  const requestSeq = useRef(0)
   const [attempt, setAttempt] = useState(0)
   const [tick, setTick] = useState(50)
   const [tickBatchId, setTickBatchId] = useState('')
@@ -203,38 +203,60 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroP
   const [search, setSearch] = useState('')
   const [offset, setOffset] = useState(0)
   const [activeExplanation, setActiveExplanation] = useState<PredictionRecord | null>(null)
+  const normalizedSearch = search.trim()
+  const queryId = JSON.stringify([batchId, offset, sort, normalizedSearch])
+  const currentResult = result?.queryId === queryId && pendingId === null ? result : null
+  const overview = result?.overview.batchId === batchId ? result.overview : null
+  const detail = currentResult?.detail ?? null
+  const error = failure?.queryId === queryId ? failure.message : ''
   const primarySettled = overview !== null || error !== ''
   const contentPainted = usePaintedAfter(primarySettled)
 
   // 完整结果请求随页面立即开始；结果表分块与逐行解析在首屏批次摘要实际绘制后再执行。
   useEffect(() => {
-    if (!contentPainted || !overview) return
+    if (!contentPainted || !currentResult || currentResult.detail) return
     void loadPredictionResultsTable().catch(() => {
       // 预加载失败不影响后续 Suspense 渲染时再次加载并呈现错误边界。
     })
     try {
-      setDetail({ ...overview, records: parsePredictionRecords(rawRecords.current) })
-    } catch (failure) {
-      setError(errorMessage(failure, '预测结果读取失败'))
+      const parsed = parsePredictionRecords(currentResult.overview.rawRecords)
+      setResult(current => current === currentResult
+        ? { ...currentResult, detail: { ...currentResult.overview, records: parsed } }
+        : current)
+    } catch (parseFailure) {
+      setFailure({ queryId: currentResult.queryId, message: errorMessage(parseFailure, '预测结果读取失败') })
     }
-  }, [contentPainted, overview])
+  }, [contentPainted, currentResult])
 
   useEffect(() => {
     const controller = new AbortController()
-    setError('')
-    predictionBatchOverview(batchId, { limit: PAGE_SIZE, offset, sort, search }, controller.signal)
+    const requestId = ++requestSeq.current
+    setPendingId(queryId)
+    setFailure(null)
+    setActiveExplanation(null)
+    const requested = { batchId, offset, sort, search: normalizedSearch }
+    predictionBatchOverview(batchId, { limit: PAGE_SIZE, offset, sort, search: normalizedSearch }, controller.signal)
       .then(value => {
-        if (controller.signal.aborted) return
-        rawRecords.current = value.rawRecords
-        setOverview(value)
+        if (controller.signal.aborted || requestSeq.current !== requestId) return
+        if (value.batchId !== requested.batchId || value.limit !== PAGE_SIZE
+          || value.offset !== requested.offset || value.sort !== requested.sort
+          || (value.search ?? '') !== requested.search) {
+          throw new Error('预测结果与当前查询不一致，未展示结果')
+        }
+        setResult({ queryId, overview: value, detail: null })
+        setPendingId(null)
       })
-      .catch(failure => {
-        if (controller.signal.aborted) return
-        if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
-        else setError(errorMessage(failure, '预测结果读取失败'))
+      .catch(requestFailure => {
+        if (controller.signal.aborted || requestSeq.current !== requestId) return
+        setPendingId(null)
+        if (requestFailure instanceof ApiError && requestFailure.status === 401) {
+          onLoginRequired()
+          return
+        }
+        setFailure({ queryId, message: errorMessage(requestFailure, '预测结果读取失败') })
       })
     return () => controller.abort()
-  }, [attempt, batchId, offset, onLoginRequired, search, sort])
+  }, [attempt, batchId, normalizedSearch, offset, onLoginRequired, queryId, sort])
 
   useEffect(() => {
     if (!contentPainted) return
@@ -255,7 +277,7 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroP
   }, [overview, tickBatchId])
 
   if (error) return <div className="rounded-lg border border-rose/20 bg-rose-soft px-3 py-2 text-xs text-rose-deep" role="alert">
-    {error} <Button size="sm" variant="outline" type="button" onClick={() => setAttempt(value => value + 1)}>重试读取</Button>
+    {error} <Button size="sm" variant="outline" type="button" onClick={() => { setFailure(null); setPendingId(queryId); setAttempt(value => value + 1) }}>重试读取</Button>
   </div>
   if (overview === null) return <LoadingNotice label="正在读取预测结果"/>
 
@@ -272,6 +294,14 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroP
     ...(overview.partition ? { partition: overview.partition } : {}),
     ...(overview.splitPreset ? { splitPreset: overview.splitPreset } : {}),
   } : null
+  const tableDetail: PredictionBatchDetail = {
+    ...withoutRawRecords(overview),
+    records: detail?.records ?? [],
+    limit: PAGE_SIZE,
+    offset,
+    sort,
+    search: normalizedSearch || null,
+  }
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
       <div className="grid gap-3 px-4 py-4 sm:px-5">
@@ -315,9 +345,10 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroP
       </dl>
     </section>
 
-    {contentPainted && detail ? <Suspense fallback={null}>
+    {contentPainted ? <Suspense fallback={null}>
       <PredictionResultsTable
-        detail={detail}
+        detail={tableDetail}
+        loading={detail === null}
         scoreLabel={scoreLabel}
         tick={tick}
         onTickChange={setTick}
@@ -331,18 +362,23 @@ function PredictionDetail({ batchId, navigate, onLoginRequired, onReady, onHeroP
         onExplain={setActiveExplanation}
         onReady={onReady}
       />
-      <section className="rounded-xl border border-amber/20 bg-amber-soft p-4">
+      {detail ? <section className="rounded-xl border border-amber/20 bg-amber-soft p-4">
         <div className="flex items-center gap-2 text-xs font-semibold text-amber-deep"><ShieldAlert aria-hidden="true" size={15}/>结果边界</div>
         <ul className="mt-2 grid gap-1.5 text-xs leading-5 text-amber-deep/90">
           {detail.limitations.map(item => <li key={item} className="flex gap-2"><span className="mt-2 size-1 shrink-0 rounded-full bg-amber"/><span>{item}</span></li>)}
         </ul>
-      </section>
+      </section> : null}
     </Suspense> : null}
 
     {activeExplanation ? <Suspense fallback={null}>
       <PredictionExplanationOverlay batchId={overview.batchId} record={activeExplanation} scoreLabel={scoreLabel} onClose={() => setActiveExplanation(null)}/>
     </Suspense> : null}
   </>
+}
+
+function withoutRawRecords({ rawRecords, ...page }: PredictionBatchOverview): PredictionBatchPage {
+  void rawRecords
+  return page
 }
 
 function MetricCell({ label, value }: { label: string; value: string }) {

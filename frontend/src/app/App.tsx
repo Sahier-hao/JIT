@@ -19,7 +19,7 @@ export default function App() {
 
 function Workspace() {
   const { route, navigate } = useRoute()
-  const { session, setSession, generation } = useUserSession()
+  const { session, setSession, generation, verifying } = useUserSession()
   useEffect(() => { preloadRoutePage(route.name) }, [route.name])
   const fontReady = usePaintedAfter(route.name !== 'my-data' && route.name !== 'my-predictions')
   useEffect(() => { if (fontReady) activateWebFont() }, [fontReady])
@@ -43,7 +43,7 @@ function Workspace() {
   }
   const routesWithoutQuery = route.name === 'my-data' || route.name === 'my-predictions'
   if (routesWithoutQuery) {
-    return <ErrorBoundary><WorkspaceRoutes route={route} navigate={navigate} session={session} setSession={setSession} generation={generation}/></ErrorBoundary>
+    return <ErrorBoundary><WorkspaceRoutes route={route} navigate={navigate} session={session} setSession={setSession} generation={generation} verifying={verifying}/></ErrorBoundary>
   }
-  return <ErrorBoundary><WithQuery fallback={<div className="workspace-boot"><LoadingNotice label="正在加载页面"/></div>}><WorkspaceRoutes route={route} navigate={navigate} session={session} setSession={setSession} generation={generation}/></WithQuery></ErrorBoundary>
+  return <ErrorBoundary><WithQuery fallback={<div className="workspace-boot"><LoadingNotice label="正在加载页面"/></div>}><WorkspaceRoutes route={route} navigate={navigate} session={session} setSession={setSession} generation={generation} verifying={verifying}/></WithQuery></ErrorBoundary>
 }

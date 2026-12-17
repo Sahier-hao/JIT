@@ -1,0 +1,17 @@
+[非法输入] POST /api/v1/user/prediction-batches/single
+  HTTP 422
+  error={"code": "INPUT_SCHEMA_MISMATCH", "message": "第 1 条记录 缺少入模字段：nd, nf, ent, la, ld", "requestId": "2e770e65-bb4a-48e9-8a32-15000d104ca8"}
+  批次总数 before=0 after=0
+[合法输入] POST /api/v1/user/prediction-batches/single
+  HTTP 201
+  format=user-prediction-batch-v1 mode=single sourceKind=single-manual records=1 featureSchemaVersion=openstack-six-v1
+  批次总数 before=0 after=1
+[推理失败·批量] POST /api/v1/user/prediction-batches
+  HTTP 500
+  error={"code": "INFERENCE_ERROR", "message": "所选模型推理失败，未保存预测", "requestId": "1ff872b1-045b-45f8-8be7-34d5c5abb009"}
+  响应含内部异常细节: False
+[推理失败·单条] POST /api/v1/user/prediction-batches/single
+  HTTP 500
+  error={"code": "INFERENCE_ERROR", "message": "所选模型推理失败，未保存预测", "requestId": "58f514ba-c692-446c-8806-1bfdc234802c"}
+  批次总数 before_failure=1 after_failure=1
+[持久化核对] 该账户批次数=1，合法批次记录数=1

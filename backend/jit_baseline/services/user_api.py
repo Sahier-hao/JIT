@@ -628,20 +628,26 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         data = await read_object(request)
 
         def guard(derived):
-            if username in storage.dataset_owners(derived):
-                return
+            owners = storage.dataset_owners(derived)
+            if owners:
+                if username in owners:
+                    return
+                raise BaselineError('DATASET_FORBIDDEN', '该数据版本属于其他用户')
             if storage.dataset_owner_count(username) >= USER_DATASET_LIMIT:
                 raise BaselineError(
                     'QUOTA_EXCEEDED',
                     f'每人最多保留 {USER_DATASET_LIMIT} 个数据版本，请先清理不再使用的版本')
 
-        def attach(registered):
-            derived = registered.get('version')
-            if derived:
-                storage.add_dataset_owner(derived, username, limit=USER_DATASET_LIMIT)
+        def attach(derived):
+            return storage.add_dataset_owner(
+                derived, username, limit=USER_DATASET_LIMIT, exclusive=True)
+
+        def detach(derived):
+            storage.remove_dataset_owner(derived, username)
 
         return await run_in_threadpool(
-            curation.derive, version, data.get('recipe'), root, guard=guard, attach=attach)
+            curation.derive, version, data.get('recipe'), root,
+            guard=guard, attach=attach, detach=detach)
 
     @app.post('/api/v1/user/training-experiments')
     async def user_create_experiment(request: Request):
