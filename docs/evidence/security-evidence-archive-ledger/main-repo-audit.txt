@@ -1,0 +1,8 @@
+== tracked paths matching security report keywords ==
+backend/tests/test_admin_route_security.py
+== security-related files under system_test/docs/test-delivery/docs/evidence ==
+== expected export paths ==
+absent: system_test/security/sonarqube-report.pdf
+absent: system_test/security/zap-report.html
+absent: docs/evidence/security/sonarqube
+absent: docs/evidence/security/zap
