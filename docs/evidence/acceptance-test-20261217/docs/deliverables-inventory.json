@@ -1,0 +1,1297 @@
+{
+  "format": "acceptance-deliverables-inventory-v2",
+  "headCommit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+  "summary": {
+    "单元测试": {
+      "total": 5,
+      "present": 3,
+      "notPresent": 2,
+      "byStatus": {
+        "present": 3,
+        "historical": 2
+      }
+    },
+    "集成测试": {
+      "total": 4,
+      "present": 1,
+      "notPresent": 3,
+      "byStatus": {
+        "historical": 3,
+        "present": 1
+      }
+    },
+    "系统测试": {
+      "total": 11,
+      "present": 2,
+      "notPresent": 9,
+      "byStatus": {
+        "present": 2,
+        "unmerged-branch": 3,
+        "pending-signature": 1,
+        "historical": 2,
+        "missing": 3
+      }
+    },
+    "验收测试": {
+      "total": 6,
+      "present": 3,
+      "notPresent": 3,
+      "byStatus": {
+        "missing": 2,
+        "pending-signature": 1,
+        "present": 3
+      }
+    }
+  },
+  "statusCounts": {
+    "present": 9,
+    "historical": 7,
+    "unmerged-branch": 3,
+    "pending-signature": 2,
+    "missing": 5
+  },
+  "gate": {
+    "id": "DOC-004",
+    "passed": false,
+    "deliverablesPresent": 9,
+    "deliverablesTotal": 26,
+    "notPresent": 17,
+    "manualComplete": false
+  },
+  "manualItems": [
+    {
+      "id": "acceptance_plan",
+      "item": "验收方案（人工撰写）",
+      "status": "missing",
+      "detail": "acceptance_test/acceptance_plan.md 必须由组员人工撰写并签署，AI 不代写。"
+    },
+    {
+      "id": "acceptance_report",
+      "item": "验收总结报告（人工撰写）",
+      "status": "missing",
+      "detail": "acceptance_test/acceptance_report.md 必须由组员人工撰写并给出明确验收结论。"
+    },
+    {
+      "id": "system_test_summary",
+      "item": "系统测试总结报告（人工撰写）",
+      "status": "missing",
+      "detail": "FINAL_REPORT.md 明确声明为任务级汇报，不是课程系统测试总结报告"
+    },
+    {
+      "id": "acceptance_core_assertions",
+      "item": "验收用例核心断言人工复核",
+      "status": "pending-signature",
+      "detail": "验收用例为 [AI生成]，核心断言需按 AI-R4 由组员逐条复核签字。"
+    },
+    {
+      "id": "functional_source_review",
+      "item": "系统功能测试来源标注与人工复核",
+      "status": "unmerged-branch",
+      "detail": "功能测试用例需含“来源”列并经人工审核。 仅存在于未合入分支 fix/prediction-input-error-contract，未合入不宣称完成。"
+    },
+    {
+      "id": "integration_human_review",
+      "item": "集成测试人工复核签署",
+      "status": "historical",
+      "detail": "现有集成报告绑定旧契约/旧操作数（122 操作，当前 145），历史签署记录不能代表当前版本。"
+    },
+    {
+      "id": "security_authenticity_review",
+      "item": "安全报告真实性与整改人工确认",
+      "status": "missing",
+      "detail": "SonarQube 与 OWASP ZAP 真实报告缺失；空整改台账不代表没有问题。"
+    },
+    {
+      "id": "real_user_walkthrough",
+      "item": "真实用户走查（A11-6）",
+      "status": "pending-signature",
+      "detail": "需邀请未参与开发的同学按 AC-F-01～AC-F-07 实际走查并记录人数、耗时与卡点；AI 不能代替。"
+    },
+    {
+      "id": "accuracy_threshold_decision",
+      "item": "验收准确率/召回率门槛确认（MET-01）",
+      "status": "pending-signature",
+      "detail": "正式 PRD 未定义 accuracy 门槛，需组员确认判据并写入人工验收方案；AI 不能代定。"
+    }
+  ],
+  "manualSummary": {
+    "missing": 4,
+    "pending-signature": 3,
+    "unmerged-branch": 1,
+    "historical": 1
+  },
+  "unmergedBranches": [
+    {
+      "ref": "fix/prediction-input-error-contract",
+      "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+      "subject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+      "items": [
+        "系统功能测试用例（含来源列）",
+        "系统功能执行记录"
+      ]
+    },
+    {
+      "ref": "functional-supplement-test-gaps",
+      "commit": "a02c9e381c3170601bc3b12072f742a3f6d77548",
+      "subject": "test(functional): 增加第二阶段功能测试补充套件与证据",
+      "items": [
+        "系统功能补充测试记录（functional_supplement）"
+      ]
+    }
+  ],
+  "unmergedRefCount": 29,
+  "notPresent": [
+    {
+      "type": "单元测试",
+      "item": "覆盖率报告",
+      "role": "C",
+      "expected": [
+        "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+        "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+      ],
+      "present": [
+        "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+        "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+      ],
+      "status": "historical",
+      "evidence": [
+        "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+        "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+      ],
+      "problems": [
+        "bound_to_other_commit:420696fa4d9a"
+      ],
+      "details": {
+        "files": [
+          "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+          "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+        ],
+        "binding": {
+          "gitCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+          "generatedAt": "2026-11-26T17:01:28Z",
+          "status": "passed",
+          "manualReview": {
+            "status": "completed",
+            "reviewer": "荀浩",
+            "reviewedAt": "2026-11-26"
+          }
+        },
+        "bindingCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "单元测试",
+      "item": "单元测试说明与来源统计",
+      "role": "C",
+      "expected": [
+        "docs/test-delivery/sprint2-unit-test/README.md"
+      ],
+      "present": [
+        "docs/test-delivery/sprint2-unit-test/README.md"
+      ],
+      "status": "historical",
+      "evidence": [
+        "docs/test-delivery/sprint2-unit-test/README.md"
+      ],
+      "problems": [
+        "bound_to_other_commit:420696fa4d9a"
+      ],
+      "details": {
+        "binding": {
+          "gitCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+          "generatedAt": "2026-11-26T17:01:28Z",
+          "status": "passed",
+          "manualReview": {
+            "status": "completed",
+            "reviewer": "荀浩",
+            "reviewedAt": "2026-11-26"
+          }
+        },
+        "bindingCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "接口测试用例集/脚本",
+      "role": "B/C",
+      "expected": [
+        "integration_test/cases/api-cases.json",
+        "backend/tests/test_integration_delivery.py",
+        "backend/scripts/integration_delivery.py"
+      ],
+      "present": [
+        "integration_test/cases/api-cases.json",
+        "backend/scripts/integration_delivery.py",
+        "backend/tests/test_integration_delivery.py"
+      ],
+      "status": "historical",
+      "evidence": [
+        "integration_test/cases/api-cases.json",
+        "backend/scripts/integration_delivery.py",
+        "backend/tests/test_integration_delivery.py"
+      ],
+      "problems": [
+        "cases_not_bound_to_current_openapi"
+      ],
+      "details": {
+        "openapiSha256": "073575b3830e0f8b89f3306bc49d4e6bdffd77d6de47de09b01f40e68792a6cb",
+        "currentCuratedOperations": 145,
+        "caseSourceSha256": "93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11",
+        "operationCount": 145,
+        "caseCount": 870,
+        "generatedAt": "2026-12-13T06:51:42.915637+00:00"
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "接口测试报告",
+      "role": "B/C",
+      "expected": [
+        "integration_test/evidence/report.json"
+      ],
+      "present": [
+        "integration_test/evidence/report.json",
+        "integration_test/evidence/report.md"
+      ],
+      "status": "historical",
+      "evidence": [
+        "integration_test/evidence/report.json",
+        "integration_test/evidence/report.md"
+      ],
+      "problems": [
+        "report_not_bound_to_current_openapi"
+      ],
+      "details": {
+        "generatedAt": "2026-12-04T13:36:59.538328+00:00",
+        "gitHead": "60997351d9acdce3a198abbccca24b95023cde01",
+        "sourceSha256": "3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e",
+        "operationCount": 122,
+        "caseCount": 732,
+        "machineChecksPassed": true,
+        "humanReviewComplete": true,
+        "humanReviewProblems": 0,
+        "passed": true,
+        "reviewer": "徐卓航",
+        "reviewedAt": "2026-12-04",
+        "openapiSha256": "073575b3830e0f8b89f3306bc49d4e6bdffd77d6de47de09b01f40e68792a6cb",
+        "currentCuratedOperations": 145
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "前后端联调截图/网络记录",
+      "role": "C",
+      "expected": [
+        "docs/evidence/deliver-ide-handoff-and-integration-tests"
+      ],
+      "present": [
+        "docs/evidence/deliver-ide-handoff-and-integration-tests/integration-report.md"
+      ],
+      "status": "historical",
+      "evidence": [
+        "docs/evidence/deliver-ide-handoff-and-integration-tests/integration-report.md"
+      ],
+      "problems": [
+        "bound_to_other_commit:bf2f42eaec0b"
+      ],
+      "details": {
+        "path": "docs/evidence/deliver-ide-handoff-and-integration-tests",
+        "files": 43,
+        "commit": "bf2f42eaec0bce3fe046a8392412c68c07e4bb7c",
+        "bindingCommit": "bf2f42eaec0bce3fe046a8392412c68c07e4bb7c",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统功能测试用例（含来源列）",
+      "role": "C",
+      "expected": [
+        "system_test/functional/功能测试用例.xlsx",
+        "system_test/functional/功能测试报告.md",
+        "system_test/functional/test_cases.md"
+      ],
+      "present": [],
+      "status": "unmerged-branch",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/functional",
+        "caseSummary": null,
+        "unmergedRef": "fix/prediction-input-error-contract",
+        "unmergedCommit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+        "unmergedSubject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+        "branchStatus": "pending-signature",
+        "localStatus": "missing",
+        "branchEvidence": [
+          "system_test/functional/功能测试用例.xlsx",
+          "system_test/functional/results/results.json",
+          "system_test/functional/功能测试报告.md",
+          "system_test/functional/evidence/screenshots/admin-models-1440.png",
+          "system_test/functional/evidence/screenshots/algorithms-1440.png"
+        ],
+        "branchProblems": [
+          "missing_source_column"
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统功能执行记录",
+      "role": "C",
+      "expected": [
+        "system_test/functional/results/results.json",
+        "system_test/functional/evidence/screenshots"
+      ],
+      "present": [],
+      "status": "unmerged-branch",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/functional",
+        "unmergedRef": "fix/prediction-input-error-contract",
+        "unmergedCommit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+        "unmergedSubject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+        "branchStatus": "pending-signature",
+        "localStatus": "missing",
+        "branchEvidence": [
+          "system_test/functional/功能测试用例.xlsx",
+          "system_test/functional/results/results.json",
+          "system_test/functional/功能测试报告.md",
+          "system_test/functional/evidence/screenshots/admin-models-1440.png",
+          "system_test/functional/evidence/screenshots/algorithms-1440.png"
+        ],
+        "branchProblems": [
+          "missing_source_column"
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统功能补充测试记录（functional_supplement）",
+      "role": "C",
+      "expected": [
+        "system_test/functional_supplement"
+      ],
+      "present": [],
+      "status": "unmerged-branch",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/functional_supplement",
+        "unmergedRef": "functional-supplement-test-gaps",
+        "unmergedCommit": "a02c9e381c3170601bc3b12072f742a3f6d77548",
+        "unmergedSubject": "test(functional): 增加第二阶段功能测试补充套件与证据",
+        "branchStatus": "pending-signature",
+        "localStatus": "missing",
+        "branchEvidence": [
+          "system_test/functional_supplement/功能测试补充用例.xlsx",
+          "system_test/functional_supplement/results/core-results.json",
+          "system_test/functional_supplement/results/preview-results.json",
+          "system_test/functional_supplement/results/results.json",
+          "system_test/functional_supplement/README.md"
+        ],
+        "branchProblems": [
+          "pending_review_marker"
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "Bug 清单（含来源列）",
+      "role": "C",
+      "expected": [
+        "docs/缺陷记录.md",
+        "system_test/bug_list.md"
+      ],
+      "present": [
+        "docs/缺陷记录.md"
+      ],
+      "status": "pending-signature",
+      "evidence": [
+        "docs/缺陷记录.md"
+      ],
+      "problems": [
+        "missing_source_column"
+      ],
+      "details": {
+        "path": "docs/缺陷记录.md",
+        "hasSourceMark": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "服务端性能测试报告",
+      "role": "C",
+      "expected": [
+        "system_test/performance/reports/服务端性能测试报告.pdf"
+      ],
+      "present": [
+        "system_test/performance/reports/服务端性能测试报告.pdf",
+        "system_test/performance/reports/服务端性能测试报告.html",
+        "system_test/performance/reports/server-performance-metrics.xlsx"
+      ],
+      "status": "historical",
+      "evidence": [
+        "system_test/performance/reports/服务端性能测试报告.pdf",
+        "system_test/performance/reports/服务端性能测试报告.html",
+        "system_test/performance/reports/server-performance-metrics.xlsx"
+      ],
+      "problems": [
+        "bound_to_other_commit:02d4ac8"
+      ],
+      "details": {
+        "reportPath": "system_test/performance/reports/服务端性能测试报告.pdf",
+        "measuredDate": "2026-12-08",
+        "baselineCommit": "02d4ac8",
+        "bindingCommit": "02d4ac8",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "前端性能测试报告",
+      "role": "C",
+      "expected": [
+        "system_test/performance/reports/前端性能测试报告.pdf"
+      ],
+      "present": [
+        "system_test/performance/reports/前端性能测试报告.pdf",
+        "system_test/performance/reports/前端性能测试报告.html",
+        "system_test/performance/reports/frontend-performance-metrics.xlsx"
+      ],
+      "status": "historical",
+      "evidence": [
+        "system_test/performance/reports/前端性能测试报告.pdf",
+        "system_test/performance/reports/前端性能测试报告.html",
+        "system_test/performance/reports/frontend-performance-metrics.xlsx"
+      ],
+      "problems": [
+        "bound_to_other_commit:02d4ac8"
+      ],
+      "details": {
+        "reportPath": "system_test/performance/reports/前端性能测试报告.pdf",
+        "measuredDate": "2026-12-08",
+        "baselineCommit": "02d4ac8",
+        "bindingCommit": "02d4ac8",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "SonarQube 静态扫描报告",
+      "role": "B/C",
+      "expected": [
+        "system_test/security/sonarqube-report.pdf",
+        "docs/evidence/security/sonarqube"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "tool": "sonarqube",
+        "reportPath": "system_test/security/sonarqube-report.pdf",
+        "evidenceDir": "docs/evidence/security/sonarqube",
+        "provenancePath": "docs/evidence/security/sonarqube/provenance.json",
+        "reportExists": false,
+        "evidenceFiles": 0,
+        "provenanceExists": false,
+        "relatedUnmergedScaffold": [
+          {
+            "ref": "security-evidence-archive-ledger",
+            "commit": "67e1baa54855d51037dc105473a24b55a1d5ab9b",
+            "subject": "feat(security): 增加课程安全材料离线核验与整改台账",
+            "files": 5,
+            "sample": [
+              "system_test/security/README.md",
+              "system_test/security/expected-materials.json",
+              "system_test/security/remediation-ledger.json"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "OWASP ZAP 动态扫描报告",
+      "role": "B/C",
+      "expected": [
+        "system_test/security/zap-report.html",
+        "docs/evidence/security/zap"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "tool": "zap",
+        "reportPath": "system_test/security/zap-report.html",
+        "evidenceDir": "docs/evidence/security/zap",
+        "provenancePath": "docs/evidence/security/zap/provenance.json",
+        "reportExists": false,
+        "evidenceFiles": 0,
+        "provenanceExists": false,
+        "relatedUnmergedScaffold": [
+          {
+            "ref": "security-evidence-archive-ledger",
+            "commit": "67e1baa54855d51037dc105473a24b55a1d5ab9b",
+            "subject": "feat(security): 增加课程安全材料离线核验与整改台账",
+            "files": 5,
+            "sample": [
+              "system_test/security/README.md",
+              "system_test/security/expected-materials.json",
+              "system_test/security/remediation-ledger.json"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统测试总结报告（人工撰写）",
+      "role": "C",
+      "expected": [
+        "system_test/summary_report.md"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/summary_report.md",
+        "taskReportPresent": true,
+        "taskReportPath": "system_test/performance/FINAL_REPORT.md",
+        "note": "FINAL_REPORT.md 明确声明为任务级汇报，不是课程系统测试总结报告"
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收方案（人工撰写）",
+      "role": "C/D",
+      "expected": [
+        "acceptance_test/acceptance_plan.md"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "acceptance_test/acceptance_plan.md"
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收用例（含来源列）",
+      "role": "C",
+      "expected": [
+        "acceptance_test/acceptance_cases.md"
+      ],
+      "present": [
+        "acceptance_test/acceptance_cases.md"
+      ],
+      "status": "pending-signature",
+      "evidence": [
+        "acceptance_test/acceptance_cases.md"
+      ],
+      "problems": [
+        "pending_human_review"
+      ],
+      "details": {
+        "path": "acceptance_test/acceptance_cases.md",
+        "cases": 24,
+        "sourceMarkers": 28,
+        "pendingHumanReview": true
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收总结报告（人工撰写）",
+      "role": "C/D",
+      "expected": [
+        "acceptance_test/acceptance_report.md"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "acceptance_test/acceptance_report.md"
+      }
+    }
+  ],
+  "items": [
+    {
+      "type": "单元测试",
+      "item": "后端单元测试代码",
+      "role": "A/B/C",
+      "expected": [
+        "backend/tests"
+      ],
+      "present": [
+        "backend/tests"
+      ],
+      "status": "present",
+      "evidence": [
+        "backend/tests"
+      ],
+      "problems": [],
+      "details": {
+        "testFiles": 129
+      }
+    },
+    {
+      "type": "单元测试",
+      "item": "前端单元测试代码",
+      "role": "C",
+      "expected": [
+        "frontend/src"
+      ],
+      "present": [
+        "frontend/src"
+      ],
+      "status": "present",
+      "evidence": [
+        "frontend/src"
+      ],
+      "problems": [],
+      "details": {
+        "testFiles": 106
+      }
+    },
+    {
+      "type": "单元测试",
+      "item": "覆盖率报告",
+      "role": "C",
+      "expected": [
+        "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+        "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+      ],
+      "present": [
+        "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+        "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+      ],
+      "status": "historical",
+      "evidence": [
+        "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+        "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+      ],
+      "problems": [
+        "bound_to_other_commit:420696fa4d9a"
+      ],
+      "details": {
+        "files": [
+          "docs/test-delivery/sprint2-unit-test/generated/backend-coverage.pdf",
+          "docs/test-delivery/sprint2-unit-test/generated/frontend-coverage.pdf"
+        ],
+        "binding": {
+          "gitCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+          "generatedAt": "2026-11-26T17:01:28Z",
+          "status": "passed",
+          "manualReview": {
+            "status": "completed",
+            "reviewer": "荀浩",
+            "reviewedAt": "2026-11-26"
+          }
+        },
+        "bindingCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "单元测试",
+      "item": "单元测试说明与来源统计",
+      "role": "C",
+      "expected": [
+        "docs/test-delivery/sprint2-unit-test/README.md"
+      ],
+      "present": [
+        "docs/test-delivery/sprint2-unit-test/README.md"
+      ],
+      "status": "historical",
+      "evidence": [
+        "docs/test-delivery/sprint2-unit-test/README.md"
+      ],
+      "problems": [
+        "bound_to_other_commit:420696fa4d9a"
+      ],
+      "details": {
+        "binding": {
+          "gitCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+          "generatedAt": "2026-11-26T17:01:28Z",
+          "status": "passed",
+          "manualReview": {
+            "status": "completed",
+            "reviewer": "荀浩",
+            "reviewedAt": "2026-11-26"
+          }
+        },
+        "bindingCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "单元测试",
+      "item": "单元测试提示词归档",
+      "role": "C",
+      "expected": [
+        "docs/test-delivery/sprint2-unit-test/prompts"
+      ],
+      "present": [
+        "docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-core.md",
+        "docs/test-delivery/sprint2-unit-test/prompts/frontend-sprint2-unit-core.md",
+        "docs/test-delivery/sprint2-unit-test/prompts/unit_test_sprint2_extension_01.md"
+      ],
+      "status": "present",
+      "evidence": [
+        "docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-core.md",
+        "docs/test-delivery/sprint2-unit-test/prompts/frontend-sprint2-unit-core.md",
+        "docs/test-delivery/sprint2-unit-test/prompts/unit_test_sprint2_extension_01.md"
+      ],
+      "problems": [],
+      "details": {
+        "promptFiles": 3
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "接口测试用例集/脚本",
+      "role": "B/C",
+      "expected": [
+        "integration_test/cases/api-cases.json",
+        "backend/tests/test_integration_delivery.py",
+        "backend/scripts/integration_delivery.py"
+      ],
+      "present": [
+        "integration_test/cases/api-cases.json",
+        "backend/scripts/integration_delivery.py",
+        "backend/tests/test_integration_delivery.py"
+      ],
+      "status": "historical",
+      "evidence": [
+        "integration_test/cases/api-cases.json",
+        "backend/scripts/integration_delivery.py",
+        "backend/tests/test_integration_delivery.py"
+      ],
+      "problems": [
+        "cases_not_bound_to_current_openapi"
+      ],
+      "details": {
+        "openapiSha256": "073575b3830e0f8b89f3306bc49d4e6bdffd77d6de47de09b01f40e68792a6cb",
+        "currentCuratedOperations": 145,
+        "caseSourceSha256": "93a99e1af0866f70322ea9d322654f703f91221ea24336b2cd4df86c22ba4d11",
+        "operationCount": 145,
+        "caseCount": 870,
+        "generatedAt": "2026-12-13T06:51:42.915637+00:00"
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "接口测试报告",
+      "role": "B/C",
+      "expected": [
+        "integration_test/evidence/report.json"
+      ],
+      "present": [
+        "integration_test/evidence/report.json",
+        "integration_test/evidence/report.md"
+      ],
+      "status": "historical",
+      "evidence": [
+        "integration_test/evidence/report.json",
+        "integration_test/evidence/report.md"
+      ],
+      "problems": [
+        "report_not_bound_to_current_openapi"
+      ],
+      "details": {
+        "generatedAt": "2026-12-04T13:36:59.538328+00:00",
+        "gitHead": "60997351d9acdce3a198abbccca24b95023cde01",
+        "sourceSha256": "3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e",
+        "operationCount": 122,
+        "caseCount": 732,
+        "machineChecksPassed": true,
+        "humanReviewComplete": true,
+        "humanReviewProblems": 0,
+        "passed": true,
+        "reviewer": "徐卓航",
+        "reviewedAt": "2026-12-04",
+        "openapiSha256": "073575b3830e0f8b89f3306bc49d4e6bdffd77d6de47de09b01f40e68792a6cb",
+        "currentCuratedOperations": 145
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "前后端联调截图/网络记录",
+      "role": "C",
+      "expected": [
+        "docs/evidence/deliver-ide-handoff-and-integration-tests"
+      ],
+      "present": [
+        "docs/evidence/deliver-ide-handoff-and-integration-tests/integration-report.md"
+      ],
+      "status": "historical",
+      "evidence": [
+        "docs/evidence/deliver-ide-handoff-and-integration-tests/integration-report.md"
+      ],
+      "problems": [
+        "bound_to_other_commit:bf2f42eaec0b"
+      ],
+      "details": {
+        "path": "docs/evidence/deliver-ide-handoff-and-integration-tests",
+        "files": 43,
+        "commit": "bf2f42eaec0bce3fe046a8392412c68c07e4bb7c",
+        "bindingCommit": "bf2f42eaec0bce3fe046a8392412c68c07e4bb7c",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "集成测试",
+      "item": "集成测试提示词归档",
+      "role": "C",
+      "expected": [
+        "integration_test/provenance/prompts"
+      ],
+      "present": [
+        "integration_test/provenance/prompts/integration-delivery.md"
+      ],
+      "status": "present",
+      "evidence": [
+        "integration_test/provenance/prompts/integration-delivery.md"
+      ],
+      "problems": [],
+      "details": {
+        "promptFiles": 1
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统测试计划（人工撰写）",
+      "role": "C",
+      "expected": [
+        "docs/测试计划.md"
+      ],
+      "present": [
+        "docs/测试计划.md"
+      ],
+      "status": "present",
+      "evidence": [
+        "docs/测试计划.md"
+      ],
+      "problems": [],
+      "details": {
+        "path": "docs/测试计划.md",
+        "manual": true,
+        "livingDocument": true
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统功能测试用例（含来源列）",
+      "role": "C",
+      "expected": [
+        "system_test/functional/功能测试用例.xlsx",
+        "system_test/functional/功能测试报告.md",
+        "system_test/functional/test_cases.md"
+      ],
+      "present": [],
+      "status": "unmerged-branch",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/functional",
+        "caseSummary": null,
+        "unmergedRef": "fix/prediction-input-error-contract",
+        "unmergedCommit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+        "unmergedSubject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+        "branchStatus": "pending-signature",
+        "localStatus": "missing",
+        "branchEvidence": [
+          "system_test/functional/功能测试用例.xlsx",
+          "system_test/functional/results/results.json",
+          "system_test/functional/功能测试报告.md",
+          "system_test/functional/evidence/screenshots/admin-models-1440.png",
+          "system_test/functional/evidence/screenshots/algorithms-1440.png"
+        ],
+        "branchProblems": [
+          "missing_source_column"
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统功能执行记录",
+      "role": "C",
+      "expected": [
+        "system_test/functional/results/results.json",
+        "system_test/functional/evidence/screenshots"
+      ],
+      "present": [],
+      "status": "unmerged-branch",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/functional",
+        "unmergedRef": "fix/prediction-input-error-contract",
+        "unmergedCommit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+        "unmergedSubject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+        "branchStatus": "pending-signature",
+        "localStatus": "missing",
+        "branchEvidence": [
+          "system_test/functional/功能测试用例.xlsx",
+          "system_test/functional/results/results.json",
+          "system_test/functional/功能测试报告.md",
+          "system_test/functional/evidence/screenshots/admin-models-1440.png",
+          "system_test/functional/evidence/screenshots/algorithms-1440.png"
+        ],
+        "branchProblems": [
+          "missing_source_column"
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统功能补充测试记录（functional_supplement）",
+      "role": "C",
+      "expected": [
+        "system_test/functional_supplement"
+      ],
+      "present": [],
+      "status": "unmerged-branch",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/functional_supplement",
+        "unmergedRef": "functional-supplement-test-gaps",
+        "unmergedCommit": "a02c9e381c3170601bc3b12072f742a3f6d77548",
+        "unmergedSubject": "test(functional): 增加第二阶段功能测试补充套件与证据",
+        "branchStatus": "pending-signature",
+        "localStatus": "missing",
+        "branchEvidence": [
+          "system_test/functional_supplement/功能测试补充用例.xlsx",
+          "system_test/functional_supplement/results/core-results.json",
+          "system_test/functional_supplement/results/preview-results.json",
+          "system_test/functional_supplement/results/results.json",
+          "system_test/functional_supplement/README.md"
+        ],
+        "branchProblems": [
+          "pending_review_marker"
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "Bug 清单（含来源列）",
+      "role": "C",
+      "expected": [
+        "docs/缺陷记录.md",
+        "system_test/bug_list.md"
+      ],
+      "present": [
+        "docs/缺陷记录.md"
+      ],
+      "status": "pending-signature",
+      "evidence": [
+        "docs/缺陷记录.md"
+      ],
+      "problems": [
+        "missing_source_column"
+      ],
+      "details": {
+        "path": "docs/缺陷记录.md",
+        "hasSourceMark": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "服务端性能测试报告",
+      "role": "C",
+      "expected": [
+        "system_test/performance/reports/服务端性能测试报告.pdf"
+      ],
+      "present": [
+        "system_test/performance/reports/服务端性能测试报告.pdf",
+        "system_test/performance/reports/服务端性能测试报告.html",
+        "system_test/performance/reports/server-performance-metrics.xlsx"
+      ],
+      "status": "historical",
+      "evidence": [
+        "system_test/performance/reports/服务端性能测试报告.pdf",
+        "system_test/performance/reports/服务端性能测试报告.html",
+        "system_test/performance/reports/server-performance-metrics.xlsx"
+      ],
+      "problems": [
+        "bound_to_other_commit:02d4ac8"
+      ],
+      "details": {
+        "reportPath": "system_test/performance/reports/服务端性能测试报告.pdf",
+        "measuredDate": "2026-12-08",
+        "baselineCommit": "02d4ac8",
+        "bindingCommit": "02d4ac8",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "前端性能测试报告",
+      "role": "C",
+      "expected": [
+        "system_test/performance/reports/前端性能测试报告.pdf"
+      ],
+      "present": [
+        "system_test/performance/reports/前端性能测试报告.pdf",
+        "system_test/performance/reports/前端性能测试报告.html",
+        "system_test/performance/reports/frontend-performance-metrics.xlsx"
+      ],
+      "status": "historical",
+      "evidence": [
+        "system_test/performance/reports/前端性能测试报告.pdf",
+        "system_test/performance/reports/前端性能测试报告.html",
+        "system_test/performance/reports/frontend-performance-metrics.xlsx"
+      ],
+      "problems": [
+        "bound_to_other_commit:02d4ac8"
+      ],
+      "details": {
+        "reportPath": "system_test/performance/reports/前端性能测试报告.pdf",
+        "measuredDate": "2026-12-08",
+        "baselineCommit": "02d4ac8",
+        "bindingCommit": "02d4ac8",
+        "bindingCurrent": false
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "SonarQube 静态扫描报告",
+      "role": "B/C",
+      "expected": [
+        "system_test/security/sonarqube-report.pdf",
+        "docs/evidence/security/sonarqube"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "tool": "sonarqube",
+        "reportPath": "system_test/security/sonarqube-report.pdf",
+        "evidenceDir": "docs/evidence/security/sonarqube",
+        "provenancePath": "docs/evidence/security/sonarqube/provenance.json",
+        "reportExists": false,
+        "evidenceFiles": 0,
+        "provenanceExists": false,
+        "relatedUnmergedScaffold": [
+          {
+            "ref": "security-evidence-archive-ledger",
+            "commit": "67e1baa54855d51037dc105473a24b55a1d5ab9b",
+            "subject": "feat(security): 增加课程安全材料离线核验与整改台账",
+            "files": 5,
+            "sample": [
+              "system_test/security/README.md",
+              "system_test/security/expected-materials.json",
+              "system_test/security/remediation-ledger.json"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "OWASP ZAP 动态扫描报告",
+      "role": "B/C",
+      "expected": [
+        "system_test/security/zap-report.html",
+        "docs/evidence/security/zap"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "tool": "zap",
+        "reportPath": "system_test/security/zap-report.html",
+        "evidenceDir": "docs/evidence/security/zap",
+        "provenancePath": "docs/evidence/security/zap/provenance.json",
+        "reportExists": false,
+        "evidenceFiles": 0,
+        "provenanceExists": false,
+        "relatedUnmergedScaffold": [
+          {
+            "ref": "security-evidence-archive-ledger",
+            "commit": "67e1baa54855d51037dc105473a24b55a1d5ab9b",
+            "subject": "feat(security): 增加课程安全材料离线核验与整改台账",
+            "files": 5,
+            "sample": [
+              "system_test/security/README.md",
+              "system_test/security/expected-materials.json",
+              "system_test/security/remediation-ledger.json"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统测试总结报告（人工撰写）",
+      "role": "C",
+      "expected": [
+        "system_test/summary_report.md"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "system_test/summary_report.md",
+        "taskReportPresent": true,
+        "taskReportPath": "system_test/performance/FINAL_REPORT.md",
+        "note": "FINAL_REPORT.md 明确声明为任务级汇报，不是课程系统测试总结报告"
+      }
+    },
+    {
+      "type": "系统测试",
+      "item": "系统测试提示词归档",
+      "role": "C",
+      "expected": [
+        "system_test/prompts"
+      ],
+      "present": [
+        "system_test/prompts/README.md",
+        "system_test/prompts/system_perf_analysis_01.md",
+        "system_test/prompts/system_perf_frontend_01.md"
+      ],
+      "status": "present",
+      "evidence": [
+        "system_test/prompts/README.md",
+        "system_test/prompts/system_perf_analysis_01.md",
+        "system_test/prompts/system_perf_frontend_01.md"
+      ],
+      "problems": [],
+      "details": {
+        "promptFiles": 6
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收方案（人工撰写）",
+      "role": "C/D",
+      "expected": [
+        "acceptance_test/acceptance_plan.md"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "acceptance_test/acceptance_plan.md"
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收用例（含来源列）",
+      "role": "C",
+      "expected": [
+        "acceptance_test/acceptance_cases.md"
+      ],
+      "present": [
+        "acceptance_test/acceptance_cases.md"
+      ],
+      "status": "pending-signature",
+      "evidence": [
+        "acceptance_test/acceptance_cases.md"
+      ],
+      "problems": [
+        "pending_human_review"
+      ],
+      "details": {
+        "path": "acceptance_test/acceptance_cases.md",
+        "cases": 24,
+        "sourceMarkers": 28,
+        "pendingHumanReview": true
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收执行记录",
+      "role": "C",
+      "expected": [
+        "docs/evidence/acceptance-test-*",
+        "acceptance_test/execution_records"
+      ],
+      "present": [
+        "acceptance_test/execution_records/playwright-results.json"
+      ],
+      "status": "present",
+      "evidence": [
+        "acceptance_test/execution_records/playwright-results.json"
+      ],
+      "problems": [],
+      "details": {
+        "path": "acceptance_test/execution_records",
+        "frozen": false,
+        "note": "运行工作区已生成真实执行记录；持久脱敏证据由 package_evidence.py 显式冻结",
+        "screenshots": 30,
+        "jsonFiles": 24
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "缺陷遗留评估报告",
+      "role": "C",
+      "expected": [
+        "acceptance_test/defect_residual.md"
+      ],
+      "present": [
+        "acceptance_test/defect_residual.md"
+      ],
+      "status": "present",
+      "evidence": [
+        "acceptance_test/defect_residual.md"
+      ],
+      "problems": [],
+      "details": {
+        "path": "acceptance_test/defect_residual.md"
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收总结报告（人工撰写）",
+      "role": "C/D",
+      "expected": [
+        "acceptance_test/acceptance_report.md"
+      ],
+      "present": [],
+      "status": "missing",
+      "evidence": [],
+      "problems": [],
+      "details": {
+        "path": "acceptance_test/acceptance_report.md"
+      }
+    },
+    {
+      "type": "验收测试",
+      "item": "验收测试提示词归档",
+      "role": "C",
+      "expected": [
+        "acceptance_test/prompts"
+      ],
+      "present": [
+        "acceptance_test/prompts/acceptance_cases_01.md",
+        "acceptance_test/prompts/acceptance_docs_01.md",
+        "acceptance_test/prompts/acceptance_docs_02.md"
+      ],
+      "status": "present",
+      "evidence": [
+        "acceptance_test/prompts/acceptance_cases_01.md",
+        "acceptance_test/prompts/acceptance_docs_01.md",
+        "acceptance_test/prompts/acceptance_docs_02.md"
+      ],
+      "problems": [],
+      "details": {
+        "promptFiles": 12
+      }
+    }
+  ]
+}

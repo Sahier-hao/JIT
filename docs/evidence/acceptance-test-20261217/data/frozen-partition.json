@@ -1,0 +1,51 @@
+{
+  "batchId": "a1f5b325-283f-4616-b7b1-20aba086e33d",
+  "model": {
+    "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+    "name": "逻辑回归 · kamei14-git-v2",
+    "method": "logistic-regression-l2-v1",
+    "runId": "d68c2e75-2d9f-4cb8-87a2-c2e576e1398c",
+    "artifactRunId": "45f418b71d0b1a77cde3addca9c335d0a64810aab9acc16990d483ffe38395e1",
+    "featureSchemaVersion": "kamei14-git-v2",
+    "artifactDatasetVersion": "jit-current-v2-pooled-2022-01-01_2024-12-25",
+    "parameters": null,
+    "isDefault": false,
+    "featureNames": [
+      "ns",
+      "nd",
+      "nf",
+      "entropy",
+      "la",
+      "ld",
+      "lt",
+      "fix",
+      "ndev",
+      "age",
+      "nuc",
+      "exp",
+      "rexp",
+      "sexp"
+    ]
+  },
+  "partition": "test",
+  "splitPreset": "temporal-70-15-15",
+  "memberSha256": "4147c2233df307f9a5e9fcb80ab68a14bf07b0ce41739edaab2fa627ade4d692",
+  "counts": {
+    "records": 1358,
+    "labeledAvailable": 1358,
+    "unavailable": 0,
+    "positives": 471,
+    "negatives": 887,
+    "flagged": 359
+  },
+  "confusion": {
+    "tp": 231,
+    "fp": 128,
+    "tn": 759,
+    "fn": 240
+  },
+  "accuracy": 0.7290132547864506,
+  "precision": 0.6434540389972145,
+  "recall": 0.49044585987261147,
+  "f1": 0.5566265060240964
+}

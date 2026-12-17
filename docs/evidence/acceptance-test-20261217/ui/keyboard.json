@@ -1,0 +1,9 @@
+{
+  "keyboardLogin": true,
+  "dialogOpenedByEnter": true,
+  "dialogClosedByEscape": true,
+  "focusAfterClose": {
+    "tag": "BUTTON",
+    "text": "导入数据集"
+  }
+}

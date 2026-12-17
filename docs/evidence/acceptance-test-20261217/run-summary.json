@@ -1,0 +1,15 @@
+{
+  "candidateCommit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+  "candidateBranch": "acceptance-stage2-tooling-docs-regression",
+  "frontendMode": "production-preview",
+  "servicePort": 4284,
+  "frontendPort": 4283,
+  "docsCommandPort": 4299,
+  "playwrightExitCode": 0,
+  "docsCommandsExitCode": 0,
+  "docsLinksExitCode": 1,
+  "openapiPathsExitCode": 0,
+  "deliverablesInventoryExitCode": 0,
+  "docGatesCompareExitCode": 0,
+  "generatedAt": "2026-12-16T17:30:39.774Z"
+}

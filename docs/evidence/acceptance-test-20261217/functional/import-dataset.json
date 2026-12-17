@@ -1,0 +1,107 @@
+{
+  "invalidMessage": "表头未匹配到可导入的规范。",
+  "dataset": {
+    "version": "import-acceptance-user-a-acceptance-import-2024-01-02_2024-01-07",
+    "dataset": "import-acceptance-user-a-acceptance-import",
+    "schema": "openstack-six-v1",
+    "timeRange": {
+      "end": "2024-01-07T00:00:00Z",
+      "endEpoch": 1704585600,
+      "start": "2024-01-02T00:00:00Z",
+      "startEpoch": 1704153600
+    },
+    "quality": {
+      "blankLabels": 0,
+      "excluded": {
+        "missingRequiredField": 0,
+        "noAddedLines": 1,
+        "outsideWindow": 0,
+        "tooManyFiles": 1,
+        "tooMuchChurn": 1
+      },
+      "featureMissing": {
+        "ent": 0,
+        "la": 0,
+        "ld": 0,
+        "nd": 0,
+        "nf": 0,
+        "ns": 0
+      },
+      "includedRows": 6,
+      "positiveLabels": 3,
+      "rawRows": 9
+    },
+    "file": {
+      "name": "import-acceptance-user-a-acceptance-import-2024-01-02_2024-01-07.csv",
+      "sha256": "6155f38b59571937aaac1aa22bcd90e275d5f2b3629c3ff0ceace3f8531ab810",
+      "bytes": 676
+    },
+    "source": {
+      "publisher": "user-upload",
+      "url": "uploa<abs-path>",
+      "revision": "0000000000000000000000000000000000000000",
+      "branch": null,
+      "head": null
+    },
+    "fieldCount": 6,
+    "fieldNames": [
+      "ns",
+      "nd",
+      "nf",
+      "ent",
+      "la",
+      "ld"
+    ],
+    "featureFields": [
+      "ns",
+      "nd",
+      "nf",
+      "ent",
+      "la",
+      "ld"
+    ],
+    "labelRule": null,
+    "labelMaturity": {
+      "available": false,
+      "reason": "成熟状态未记录",
+      "statusCounts": null,
+      "observedThroughEpoch": null,
+      "maturityDays": null,
+      "rule": null
+    },
+    "labelObservations": {
+      "rule": null,
+      "version": null,
+      "protocol": "legacy-unobserved-v1",
+      "observedThrough": null,
+      "observedThroughIso": null,
+      "maturityDays": null,
+      "binarizationRule": null,
+      "truncated": false,
+      "sampleWindow": null,
+      "observationWindow": null,
+      "revision": "0000000000000000000000000000000000000000",
+      "historyStatus": null,
+      "counts": null,
+      "identity": null,
+      "statusRule": null
+    },
+    "defectTypes": null,
+    "limitations": [],
+    "curation": null,
+    "integrity": {
+      "manifestSha256": "e98b6b0f29ae42cf5c0970b1f1e39132f45e5affa676de1a37a9ec893b38dbe1",
+      "sourceSha256": "6155f38b59571937aaac1aa22bcd90e275d5f2b3629c3ff0ceace3f8531ab810"
+    },
+    "mine": true,
+    "shared": false,
+    "usage": "import",
+    "timestamps": {
+      "registeredAt": "2026-12-16T17:26:09.659204Z",
+      "importedAt": "2026-12-16T17:26:09.659204Z",
+      "ownedAt": "2026-12-16T17:26:09.704948Z",
+      "builtAt": null
+    }
+  },
+  "uploadedSha256": "6155f38b59571937aaac1aa22bcd90e275d5f2b3629c3ff0ceace3f8531ab810"
+}

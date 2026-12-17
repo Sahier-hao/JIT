@@ -1,0 +1,4 @@
+# 运行工作区：可由 node acceptance_test/scripts/run_acceptance.mjs 重新生成。
+# 可引用的脱敏证据在 docs/evidence/acceptance-test-20261217/，不在此处入库。
+execution_records/
+__pycache__/

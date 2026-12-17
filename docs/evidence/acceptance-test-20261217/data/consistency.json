@@ -1,0 +1,9 @@
+{
+  "batchId": "3a195b72-2087-4faa-97c5-94e0a44c1a48",
+  "records": 6,
+  "maxUiApiDiff": 0,
+  "maxCsvApiDiff": 3.70206012807045e-9,
+  "uiPrecision": "4 位小数",
+  "csvPrecision": "8 位小数",
+  "csvRoundingTolerance": 5e-9
+}

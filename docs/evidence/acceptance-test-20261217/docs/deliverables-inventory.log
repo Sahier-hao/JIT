@@ -1,0 +1,191 @@
+{
+  "format": "acceptance-deliverables-inventory-v2",
+  "headCommit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+  "statusCounts": {
+    "present": 9,
+    "historical": 7,
+    "unmerged-branch": 3,
+    "pending-signature": 2,
+    "missing": 5
+  },
+  "gate": {
+    "id": "DOC-004",
+    "passed": false,
+    "deliverablesPresent": 9,
+    "deliverablesTotal": 26,
+    "notPresent": 17,
+    "manualComplete": false
+  },
+  "manualSummary": {
+    "missing": 4,
+    "pending-signature": 3,
+    "unmerged-branch": 1,
+    "historical": 1
+  },
+  "summary": {
+    "单元测试": {
+      "total": 5,
+      "present": 3,
+      "notPresent": 2,
+      "byStatus": {
+        "present": 3,
+        "historical": 2
+      }
+    },
+    "集成测试": {
+      "total": 4,
+      "present": 1,
+      "notPresent": 3,
+      "byStatus": {
+        "historical": 3,
+        "present": 1
+      }
+    },
+    "系统测试": {
+      "total": 11,
+      "present": 2,
+      "notPresent": 9,
+      "byStatus": {
+        "present": 2,
+        "unmerged-branch": 3,
+        "pending-signature": 1,
+        "historical": 2,
+        "missing": 3
+      }
+    },
+    "验收测试": {
+      "total": 6,
+      "present": 3,
+      "notPresent": 3,
+      "byStatus": {
+        "missing": 2,
+        "pending-signature": 1,
+        "present": 3
+      }
+    }
+  },
+  "notPresent": [
+    {
+      "item": "覆盖率报告",
+      "status": "historical",
+      "problems": [
+        "bound_to_other_commit:420696fa4d9a"
+      ]
+    },
+    {
+      "item": "单元测试说明与来源统计",
+      "status": "historical",
+      "problems": [
+        "bound_to_other_commit:420696fa4d9a"
+      ]
+    },
+    {
+      "item": "接口测试用例集/脚本",
+      "status": "historical",
+      "problems": [
+        "cases_not_bound_to_current_openapi"
+      ]
+    },
+    {
+      "item": "接口测试报告",
+      "status": "historical",
+      "problems": [
+        "report_not_bound_to_current_openapi"
+      ]
+    },
+    {
+      "item": "前后端联调截图/网络记录",
+      "status": "historical",
+      "problems": [
+        "bound_to_other_commit:bf2f42eaec0b"
+      ]
+    },
+    {
+      "item": "系统功能测试用例（含来源列）",
+      "status": "unmerged-branch",
+      "problems": []
+    },
+    {
+      "item": "系统功能执行记录",
+      "status": "unmerged-branch",
+      "problems": []
+    },
+    {
+      "item": "系统功能补充测试记录（functional_supplement）",
+      "status": "unmerged-branch",
+      "problems": []
+    },
+    {
+      "item": "Bug 清单（含来源列）",
+      "status": "pending-signature",
+      "problems": [
+        "missing_source_column"
+      ]
+    },
+    {
+      "item": "服务端性能测试报告",
+      "status": "historical",
+      "problems": [
+        "bound_to_other_commit:02d4ac8"
+      ]
+    },
+    {
+      "item": "前端性能测试报告",
+      "status": "historical",
+      "problems": [
+        "bound_to_other_commit:02d4ac8"
+      ]
+    },
+    {
+      "item": "SonarQube 静态扫描报告",
+      "status": "missing",
+      "problems": []
+    },
+    {
+      "item": "OWASP ZAP 动态扫描报告",
+      "status": "missing",
+      "problems": []
+    },
+    {
+      "item": "系统测试总结报告（人工撰写）",
+      "status": "missing",
+      "problems": []
+    },
+    {
+      "item": "验收方案（人工撰写）",
+      "status": "missing",
+      "problems": []
+    },
+    {
+      "item": "验收用例（含来源列）",
+      "status": "pending-signature",
+      "problems": [
+        "pending_human_review"
+      ]
+    },
+    {
+      "item": "验收总结报告（人工撰写）",
+      "status": "missing",
+      "problems": []
+    }
+  ],
+  "unmergedBranches": [
+    {
+      "ref": "fix/prediction-input-error-contract",
+      "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+      "subject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+      "items": [
+        "系统功能测试用例（含来源列）",
+        "系统功能执行记录"
+      ]
+    },
+    {
+      "ref": "functional-supplement-test-gaps",
+      "commit": "a02c9e381c3170601bc3b12072f742a3f6d77548",
+      "subject": "test(functional): 增加第二阶段功能测试补充套件与证据",
+      "items": [
+        "系统功能补充测试记录（functional_supplement）"
+      ]
+    }
+  ]
+}

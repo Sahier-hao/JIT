@@ -1,0 +1,915 @@
+{
+  "format": "acceptance-doc-gates-comparison-v1",
+  "headCommit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+  "headBranch": "acceptance-stage2-tooling-docs-regression",
+  "targets": [
+    {
+      "label": "current",
+      "commit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+      "branches": [
+        "* acceptance-stage2-tooling-docs-regression"
+      ],
+      "mergedIntoHead": true,
+      "unmerged": false,
+      "claimComplete": false,
+      "conclusion": "当前工作区实测结果",
+      "docGates": {
+        "DOC-001": {
+          "id": "DOC-001",
+          "name": "README 数据库迁移版本声明与代码一致，部署命令可执行",
+          "passed": false,
+          "declared": "- 数据库迁移：第 41 版（`041_dataset_sharing.sql` 增加管理员显式共享表）。",
+          "declaredVersion": 41,
+          "actualVersion": 57,
+          "subchecks": {
+            "cliHelpSourceHasCatalogInitAndServe": true,
+            "devScriptHasFrontendAndBackend": true,
+            "readmeMigrationVersionMatchesCode": false,
+            "executedCommandsPassed": false,
+            "executedCommandCheckIds": {
+              "AC-DOC-01-a": true,
+              "AC-DOC-01-b": true,
+              "AC-DOC-01-c": true,
+              "AC-DOC-01-d": true,
+              "AC-DOC-01-e": false
+            }
+          },
+          "method": "full-execution"
+        },
+        "DOC-002": {
+          "id": "DOC-002",
+          "name": "OpenAPI 与真实路由一致",
+          "passed": true,
+          "method": "generated-contract-snapshot",
+          "generatedOperations": 199,
+          "curatedOperations": 145,
+          "allowlistedOperations": 54,
+          "missing": [],
+          "staleAllowlist": [],
+          "executed": {
+            "exitCode": 0,
+            "passed": true,
+            "stdout": "OpenAPI ·�����ͨ�������� 199 �����������˹���Լ����֪ȱ���嵥�С�"
+          }
+        },
+        "DOC-003": {
+          "id": "DOC-003",
+          "name": "文档链接可解析",
+          "passed": false,
+          "method": "same-algorithm-as-check-docs-links",
+          "problemCount": 1,
+          "problems": [
+            "docs/项目文件索引.md:731: 目标不存在：../frontend/src/features/datasets/components/DatasetCurationDialog.tsx"
+          ],
+          "executed": {
+            "exitCode": 1,
+            "passed": false,
+            "stdout": "�ĵ����Ӽ��δͨ����1 ���\r\n- docs\\��Ŀ�ļ�����.md:731: Ŀ�겻���ڣ�../frontend/src/features/datasets/components/DatasetCurationDialog.tsx"
+          }
+        },
+        "DOC-004": {
+          "id": "DOC-004",
+          "name": "四类测试交付物齐备（区分真实证据/待签/历史/未合入/占位）",
+          "passed": false,
+          "deliverablesPresent": 9,
+          "deliverablesTotal": 26,
+          "statusCounts": {
+            "present": 9,
+            "historical": 7,
+            "unmerged-branch": 3,
+            "pending-signature": 2,
+            "missing": 5
+          },
+          "summary": {
+            "单元测试": {
+              "total": 5,
+              "present": 3,
+              "notPresent": 2,
+              "byStatus": {
+                "present": 3,
+                "historical": 2
+              }
+            },
+            "集成测试": {
+              "total": 4,
+              "present": 1,
+              "notPresent": 3,
+              "byStatus": {
+                "historical": 3,
+                "present": 1
+              }
+            },
+            "系统测试": {
+              "total": 11,
+              "present": 2,
+              "notPresent": 9,
+              "byStatus": {
+                "present": 2,
+                "unmerged-branch": 3,
+                "pending-signature": 1,
+                "historical": 2,
+                "missing": 3
+              }
+            },
+            "验收测试": {
+              "total": 6,
+              "present": 3,
+              "notPresent": 3,
+              "byStatus": {
+                "missing": 2,
+                "pending-signature": 1,
+                "present": 3
+              }
+            }
+          },
+          "manualSummary": {
+            "missing": 4,
+            "pending-signature": 3,
+            "unmerged-branch": 1,
+            "historical": 1
+          },
+          "notPresent": [
+            {
+              "item": "覆盖率报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:420696fa4d9a"
+              ]
+            },
+            {
+              "item": "单元测试说明与来源统计",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:420696fa4d9a"
+              ]
+            },
+            {
+              "item": "接口测试用例集/脚本",
+              "status": "historical",
+              "problems": [
+                "cases_not_bound_to_current_openapi"
+              ]
+            },
+            {
+              "item": "接口测试报告",
+              "status": "historical",
+              "problems": [
+                "report_not_bound_to_current_openapi"
+              ]
+            },
+            {
+              "item": "前后端联调截图/网络记录",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:bf2f42eaec0b"
+              ]
+            },
+            {
+              "item": "系统功能测试用例（含来源列）",
+              "status": "unmerged-branch",
+              "problems": []
+            },
+            {
+              "item": "系统功能执行记录",
+              "status": "unmerged-branch",
+              "problems": []
+            },
+            {
+              "item": "系统功能补充测试记录（functional_supplement）",
+              "status": "unmerged-branch",
+              "problems": []
+            },
+            {
+              "item": "Bug 清单（含来源列）",
+              "status": "pending-signature",
+              "problems": [
+                "missing_source_column"
+              ]
+            },
+            {
+              "item": "服务端性能测试报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:02d4ac8"
+              ]
+            },
+            {
+              "item": "前端性能测试报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:02d4ac8"
+              ]
+            },
+            {
+              "item": "SonarQube 静态扫描报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "OWASP ZAP 动态扫描报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "系统测试总结报告（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收方案（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收用例（含来源列）",
+              "status": "pending-signature",
+              "problems": [
+                "pending_human_review"
+              ]
+            },
+            {
+              "item": "验收总结报告（人工撰写）",
+              "status": "missing",
+              "problems": []
+            }
+          ],
+          "manualItems": [
+            {
+              "id": "acceptance_plan",
+              "item": "验收方案（人工撰写）",
+              "status": "missing",
+              "detail": "acceptance_test/acceptance_plan.md 必须由组员人工撰写并签署，AI 不代写。"
+            },
+            {
+              "id": "acceptance_report",
+              "item": "验收总结报告（人工撰写）",
+              "status": "missing",
+              "detail": "acceptance_test/acceptance_report.md 必须由组员人工撰写并给出明确验收结论。"
+            },
+            {
+              "id": "system_test_summary",
+              "item": "系统测试总结报告（人工撰写）",
+              "status": "missing",
+              "detail": "FINAL_REPORT.md 明确声明为任务级汇报，不是课程系统测试总结报告"
+            },
+            {
+              "id": "acceptance_core_assertions",
+              "item": "验收用例核心断言人工复核",
+              "status": "pending-signature",
+              "detail": "验收用例为 [AI生成]，核心断言需按 AI-R4 由组员逐条复核签字。"
+            },
+            {
+              "id": "functional_source_review",
+              "item": "系统功能测试来源标注与人工复核",
+              "status": "unmerged-branch",
+              "detail": "功能测试用例需含“来源”列并经人工审核。 仅存在于未合入分支 fix/prediction-input-error-contract，未合入不宣称完成。"
+            },
+            {
+              "id": "integration_human_review",
+              "item": "集成测试人工复核签署",
+              "status": "historical",
+              "detail": "现有集成报告绑定旧契约/旧操作数（122 操作，当前 145），历史签署记录不能代表当前版本。"
+            },
+            {
+              "id": "security_authenticity_review",
+              "item": "安全报告真实性与整改人工确认",
+              "status": "missing",
+              "detail": "SonarQube 与 OWASP ZAP 真实报告缺失；空整改台账不代表没有问题。"
+            },
+            {
+              "id": "real_user_walkthrough",
+              "item": "真实用户走查（A11-6）",
+              "status": "pending-signature",
+              "detail": "需邀请未参与开发的同学按 AC-F-01～AC-F-07 实际走查并记录人数、耗时与卡点；AI 不能代替。"
+            },
+            {
+              "id": "accuracy_threshold_decision",
+              "item": "验收准确率/召回率门槛确认（MET-01）",
+              "status": "pending-signature",
+              "detail": "正式 PRD 未定义 accuracy 门槛，需组员确认判据并写入人工验收方案；AI 不能代定。"
+            }
+          ],
+          "unmergedBranches": [
+            {
+              "ref": "fix/prediction-input-error-contract",
+              "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+              "subject": "test(functional): 增加系统功能测试套件、用例与复测证据",
+              "items": [
+                "系统功能测试用例（含来源列）",
+                "系统功能执行记录"
+              ]
+            },
+            {
+              "ref": "functional-supplement-test-gaps",
+              "commit": "a02c9e381c3170601bc3b12072f742a3f6d77548",
+              "subject": "test(functional): 增加第二阶段功能测试补充套件与证据",
+              "items": [
+                "系统功能补充测试记录（functional_supplement）"
+              ]
+            }
+          ],
+          "gate": {
+            "id": "DOC-004",
+            "passed": false,
+            "deliverablesPresent": 9,
+            "deliverablesTotal": 26,
+            "notPresent": 17,
+            "manualComplete": false
+          }
+        }
+      },
+      "summary": {
+        "DOC-001": "不通过",
+        "DOC-002": "通过",
+        "DOC-003": "不通过",
+        "DOC-004": "不通过"
+      },
+      "branch": "acceptance-stage2-tooling-docs-regression",
+      "dirtyWorkingTree": true
+    },
+    {
+      "label": "#158 abd22927",
+      "commit": "abd22927bc44f10ac678b5e9eb0e4672313a97af",
+      "branches": [
+        "docs-q4-doc-001-003",
+        "remotes/origin/docs-q4-doc-001-003"
+      ],
+      "mergedIntoHead": false,
+      "unmerged": true,
+      "claimComplete": false,
+      "conclusion": "未合入分支，只读对照，不宣称完成",
+      "docGates": {
+        "DOC-001": {
+          "id": "DOC-001",
+          "name": "README 数据库迁移版本声明与代码一致，部署命令可执行",
+          "passed": true,
+          "declared": "- 数据库迁移：第 57 版（`057_user_deepseek_ai_review.sql` 增加用户 DeepSeek 密钥与 AI 修复建议）；新库从第 1 版按序建到当前版本，旧库从已记录版本起前向补齐，`catalog-init` 升级前自动留存独立备份。",
+          "declaredVersion": 57,
+          "actualVersion": 57,
+          "subchecks": {
+            "cliHelpSourceHasCatalogInitAndServe": true,
+            "devScriptHasFrontendAndBackend": true,
+            "readmeMigrationVersionMatchesCode": true
+          },
+          "method": "static-readonly"
+        },
+        "DOC-002": {
+          "id": "DOC-002",
+          "name": "OpenAPI 与真实路由一致",
+          "passed": true,
+          "method": "generated-contract-snapshot",
+          "generatedOperations": 199,
+          "curatedOperations": 199,
+          "allowlistedOperations": 0,
+          "missing": [],
+          "staleAllowlist": []
+        },
+        "DOC-003": {
+          "id": "DOC-003",
+          "name": "文档链接可解析",
+          "passed": true,
+          "method": "same-algorithm-as-check-docs-links",
+          "problemCount": 0,
+          "problems": []
+        },
+        "DOC-004": {
+          "id": "DOC-004",
+          "name": "四类测试交付物齐备（区分真实证据/待签/历史/未合入/占位）",
+          "passed": false,
+          "deliverablesPresent": 7,
+          "deliverablesTotal": 26,
+          "statusCounts": {
+            "present": 7,
+            "historical": 5,
+            "pending-signature": 2,
+            "missing": 12
+          },
+          "summary": {
+            "单元测试": {
+              "total": 5,
+              "present": 3,
+              "notPresent": 2,
+              "byStatus": {
+                "present": 3,
+                "historical": 2
+              }
+            },
+            "集成测试": {
+              "total": 4,
+              "present": 2,
+              "notPresent": 2,
+              "byStatus": {
+                "present": 2,
+                "pending-signature": 1,
+                "historical": 1
+              }
+            },
+            "系统测试": {
+              "total": 11,
+              "present": 2,
+              "notPresent": 9,
+              "byStatus": {
+                "present": 2,
+                "missing": 6,
+                "pending-signature": 1,
+                "historical": 2
+              }
+            },
+            "验收测试": {
+              "total": 6,
+              "present": 0,
+              "notPresent": 6,
+              "byStatus": {
+                "missing": 6
+              }
+            }
+          },
+          "manualSummary": {
+            "missing": 7,
+            "pending-signature": 2
+          },
+          "notPresent": [
+            {
+              "item": "覆盖率报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:420696fa4d9a"
+              ]
+            },
+            {
+              "item": "单元测试说明与来源统计",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:420696fa4d9a"
+              ]
+            },
+            {
+              "item": "接口测试报告",
+              "status": "pending-signature",
+              "problems": [
+                "human_review_incomplete"
+              ]
+            },
+            {
+              "item": "前后端联调截图/网络记录",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:bf2f42eaec0b"
+              ]
+            },
+            {
+              "item": "系统功能测试用例（含来源列）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "系统功能执行记录",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "系统功能补充测试记录（functional_supplement）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "Bug 清单（含来源列）",
+              "status": "pending-signature",
+              "problems": [
+                "missing_source_column"
+              ]
+            },
+            {
+              "item": "服务端性能测试报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:02d4ac8"
+              ]
+            },
+            {
+              "item": "前端性能测试报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:02d4ac8"
+              ]
+            },
+            {
+              "item": "SonarQube 静态扫描报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "OWASP ZAP 动态扫描报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "系统测试总结报告（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收方案（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收用例（含来源列）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收执行记录",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "缺陷遗留评估报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收总结报告（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收测试提示词归档",
+              "status": "missing",
+              "problems": []
+            }
+          ],
+          "manualItems": [
+            {
+              "id": "acceptance_plan",
+              "item": "验收方案（人工撰写）",
+              "status": "missing",
+              "detail": "acceptance_test/acceptance_plan.md 必须由组员人工撰写并签署，AI 不代写。"
+            },
+            {
+              "id": "acceptance_report",
+              "item": "验收总结报告（人工撰写）",
+              "status": "missing",
+              "detail": "acceptance_test/acceptance_report.md 必须由组员人工撰写并给出明确验收结论。"
+            },
+            {
+              "id": "system_test_summary",
+              "item": "系统测试总结报告（人工撰写）",
+              "status": "missing",
+              "detail": "FINAL_REPORT.md 明确声明为任务级汇报，不是课程系统测试总结报告"
+            },
+            {
+              "id": "acceptance_core_assertions",
+              "item": "验收用例核心断言人工复核",
+              "status": "missing",
+              "detail": "验收用例为 [AI生成]，核心断言需按 AI-R4 由组员逐条复核签字。"
+            },
+            {
+              "id": "functional_source_review",
+              "item": "系统功能测试来源标注与人工复核",
+              "status": "missing",
+              "detail": "功能测试用例需含“来源”列并经人工审核。"
+            },
+            {
+              "id": "integration_human_review",
+              "item": "集成测试人工复核签署",
+              "status": "pending-signature",
+              "detail": "集成报告 humanReviewComplete=false，缺 54 项人工复核签署。"
+            },
+            {
+              "id": "security_authenticity_review",
+              "item": "安全报告真实性与整改人工确认",
+              "status": "missing",
+              "detail": "SonarQube 与 OWASP ZAP 真实报告缺失；空整改台账不代表没有问题。"
+            },
+            {
+              "id": "real_user_walkthrough",
+              "item": "真实用户走查（A11-6）",
+              "status": "pending-signature",
+              "detail": "需邀请未参与开发的同学按 AC-F-01～AC-F-07 实际走查并记录人数、耗时与卡点；AI 不能代替。"
+            },
+            {
+              "id": "accuracy_threshold_decision",
+              "item": "验收准确率/召回率门槛确认（MET-01）",
+              "status": "missing",
+              "detail": "正式 PRD 未定义 accuracy 门槛，需组员确认判据并写入人工验收方案；AI 不能代定。"
+            }
+          ],
+          "unmergedBranches": [],
+          "gate": {
+            "id": "DOC-004",
+            "passed": false,
+            "deliverablesPresent": 7,
+            "deliverablesTotal": 26,
+            "notPresent": 19,
+            "manualComplete": false
+          }
+        }
+      },
+      "summary": {
+        "DOC-001": "通过",
+        "DOC-002": "通过",
+        "DOC-003": "通过",
+        "DOC-004": "不通过"
+      }
+    },
+    {
+      "label": "#161 c8d57841",
+      "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+      "branches": [
+        "remotes/origin/fix/prediction-input-error-contract"
+      ],
+      "mergedIntoHead": false,
+      "unmerged": true,
+      "claimComplete": false,
+      "conclusion": "未合入分支，只读对照，不宣称完成",
+      "docGates": {
+        "DOC-001": {
+          "id": "DOC-001",
+          "name": "README 数据库迁移版本声明与代码一致，部署命令可执行",
+          "passed": false,
+          "declared": "- 数据库迁移：第 41 版（`041_dataset_sharing.sql` 增加管理员显式共享表）。",
+          "declaredVersion": 41,
+          "actualVersion": 57,
+          "subchecks": {
+            "cliHelpSourceHasCatalogInitAndServe": true,
+            "devScriptHasFrontendAndBackend": true,
+            "readmeMigrationVersionMatchesCode": false
+          },
+          "method": "static-readonly"
+        },
+        "DOC-002": {
+          "id": "DOC-002",
+          "name": "OpenAPI 与真实路由一致",
+          "passed": true,
+          "method": "generated-contract-snapshot",
+          "generatedOperations": 199,
+          "curatedOperations": 145,
+          "allowlistedOperations": 54,
+          "missing": [],
+          "staleAllowlist": []
+        },
+        "DOC-003": {
+          "id": "DOC-003",
+          "name": "文档链接可解析",
+          "passed": false,
+          "method": "same-algorithm-as-check-docs-links",
+          "problemCount": 1,
+          "problems": [
+            "docs/项目文件索引.md:731: 目标不存在：../frontend/src/features/datasets/components/DatasetCurationDialog.tsx"
+          ]
+        },
+        "DOC-004": {
+          "id": "DOC-004",
+          "name": "四类测试交付物齐备（区分真实证据/待签/历史/未合入/占位）",
+          "passed": false,
+          "deliverablesPresent": 7,
+          "deliverablesTotal": 26,
+          "statusCounts": {
+            "present": 7,
+            "historical": 7,
+            "pending-signature": 2,
+            "missing": 10
+          },
+          "summary": {
+            "单元测试": {
+              "total": 5,
+              "present": 3,
+              "notPresent": 2,
+              "byStatus": {
+                "present": 3,
+                "historical": 2
+              }
+            },
+            "集成测试": {
+              "total": 4,
+              "present": 1,
+              "notPresent": 3,
+              "byStatus": {
+                "historical": 3,
+                "present": 1
+              }
+            },
+            "系统测试": {
+              "total": 11,
+              "present": 3,
+              "notPresent": 8,
+              "byStatus": {
+                "present": 3,
+                "pending-signature": 2,
+                "missing": 4,
+                "historical": 2
+              }
+            },
+            "验收测试": {
+              "total": 6,
+              "present": 0,
+              "notPresent": 6,
+              "byStatus": {
+                "missing": 6
+              }
+            }
+          },
+          "manualSummary": {
+            "missing": 6,
+            "pending-signature": 2,
+            "historical": 1
+          },
+          "notPresent": [
+            {
+              "item": "覆盖率报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:420696fa4d9a"
+              ]
+            },
+            {
+              "item": "单元测试说明与来源统计",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:420696fa4d9a"
+              ]
+            },
+            {
+              "item": "接口测试用例集/脚本",
+              "status": "historical",
+              "problems": [
+                "cases_not_bound_to_current_openapi"
+              ]
+            },
+            {
+              "item": "接口测试报告",
+              "status": "historical",
+              "problems": [
+                "report_not_bound_to_current_openapi"
+              ]
+            },
+            {
+              "item": "前后端联调截图/网络记录",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:bf2f42eaec0b"
+              ]
+            },
+            {
+              "item": "系统功能测试用例（含来源列）",
+              "status": "pending-signature",
+              "problems": [
+                "missing_source_column"
+              ]
+            },
+            {
+              "item": "系统功能补充测试记录（functional_supplement）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "Bug 清单（含来源列）",
+              "status": "pending-signature",
+              "problems": [
+                "missing_source_column"
+              ]
+            },
+            {
+              "item": "服务端性能测试报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:02d4ac8"
+              ]
+            },
+            {
+              "item": "前端性能测试报告",
+              "status": "historical",
+              "problems": [
+                "bound_to_other_commit:02d4ac8"
+              ]
+            },
+            {
+              "item": "SonarQube 静态扫描报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "OWASP ZAP 动态扫描报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "系统测试总结报告（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收方案（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收用例（含来源列）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收执行记录",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "缺陷遗留评估报告",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收总结报告（人工撰写）",
+              "status": "missing",
+              "problems": []
+            },
+            {
+              "item": "验收测试提示词归档",
+              "status": "missing",
+              "problems": []
+            }
+          ],
+          "manualItems": [
+            {
+              "id": "acceptance_plan",
+              "item": "验收方案（人工撰写）",
+              "status": "missing",
+              "detail": "acceptance_test/acceptance_plan.md 必须由组员人工撰写并签署，AI 不代写。"
+            },
+            {
+              "id": "acceptance_report",
+              "item": "验收总结报告（人工撰写）",
+              "status": "missing",
+              "detail": "acceptance_test/acceptance_report.md 必须由组员人工撰写并给出明确验收结论。"
+            },
+            {
+              "id": "system_test_summary",
+              "item": "系统测试总结报告（人工撰写）",
+              "status": "missing",
+              "detail": "FINAL_REPORT.md 明确声明为任务级汇报，不是课程系统测试总结报告"
+            },
+            {
+              "id": "acceptance_core_assertions",
+              "item": "验收用例核心断言人工复核",
+              "status": "missing",
+              "detail": "验收用例为 [AI生成]，核心断言需按 AI-R4 由组员逐条复核签字。"
+            },
+            {
+              "id": "functional_source_review",
+              "item": "系统功能测试来源标注与人工复核",
+              "status": "pending-signature",
+              "detail": "功能测试用例需含“来源”列并经人工审核。 检查问题：['missing_source_column']。"
+            },
+            {
+              "id": "integration_human_review",
+              "item": "集成测试人工复核签署",
+              "status": "historical",
+              "detail": "现有集成报告绑定旧契约/旧操作数（122 操作，当前 145），历史签署记录不能代表当前版本。"
+            },
+            {
+              "id": "security_authenticity_review",
+              "item": "安全报告真实性与整改人工确认",
+              "status": "missing",
+              "detail": "SonarQube 与 OWASP ZAP 真实报告缺失；空整改台账不代表没有问题。"
+            },
+            {
+              "id": "real_user_walkthrough",
+              "item": "真实用户走查（A11-6）",
+              "status": "pending-signature",
+              "detail": "需邀请未参与开发的同学按 AC-F-01～AC-F-07 实际走查并记录人数、耗时与卡点；AI 不能代替。"
+            },
+            {
+              "id": "accuracy_threshold_decision",
+              "item": "验收准确率/召回率门槛确认（MET-01）",
+              "status": "missing",
+              "detail": "正式 PRD 未定义 accuracy 门槛，需组员确认判据并写入人工验收方案；AI 不能代定。"
+            }
+          ],
+          "unmergedBranches": [],
+          "gate": {
+            "id": "DOC-004",
+            "passed": false,
+            "deliverablesPresent": 7,
+            "deliverablesTotal": 26,
+            "notPresent": 19,
+            "manualComplete": false
+          }
+        }
+      },
+      "summary": {
+        "DOC-001": "不通过",
+        "DOC-002": "通过",
+        "DOC-003": "不通过",
+        "DOC-004": "不通过"
+      }
+    }
+  ],
+  "unavailable": [],
+  "notes": [
+    "未合入分支仅作只读对照，未在其上启动服务或执行完整部署命令；DOC-001 为静态核对。",
+    "DOC-002 对分支使用仓库跟踪的 docs/api/openapi.generated.yaml 快照核对人工契约与已知缺口清单。",
+    "DOC-003 使用与 backend/scripts/check_docs_links.py 相同的相对链接解析规则只读检查。",
+    "DOC-004 使用 acceptance_test/scripts/inventory_deliverables.py 的分类规则。"
+  ]
+}

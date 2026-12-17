@@ -1,0 +1,90 @@
+{
+  "format": "acceptance-doc-gates-comparison-v1",
+  "headCommit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+  "targets": [
+    {
+      "label": "current",
+      "commit": "eb2c37355d24f863bd61c297eb5298a322ec3cf2",
+      "branches": [
+        "* acceptance-stage2-tooling-docs-regression"
+      ],
+      "mergedIntoHead": true,
+      "unmerged": false,
+      "claimComplete": false,
+      "summary": {
+        "DOC-001": "不通过",
+        "DOC-002": "通过",
+        "DOC-003": "不通过",
+        "DOC-004": "不通过"
+      },
+      "doc004StatusCounts": {
+        "present": 9,
+        "historical": 7,
+        "unmerged-branch": 3,
+        "pending-signature": 2,
+        "missing": 5
+      },
+      "doc004ManualSummary": {
+        "missing": 4,
+        "pending-signature": 3,
+        "unmerged-branch": 1,
+        "historical": 1
+      }
+    },
+    {
+      "label": "#158 abd22927",
+      "commit": "abd22927bc44f10ac678b5e9eb0e4672313a97af",
+      "branches": [
+        "docs-q4-doc-001-003",
+        "remotes/origin/docs-q4-doc-001-003"
+      ],
+      "mergedIntoHead": false,
+      "unmerged": true,
+      "claimComplete": false,
+      "summary": {
+        "DOC-001": "通过",
+        "DOC-002": "通过",
+        "DOC-003": "通过",
+        "DOC-004": "不通过"
+      },
+      "doc004StatusCounts": {
+        "present": 7,
+        "historical": 5,
+        "pending-signature": 2,
+        "missing": 12
+      },
+      "doc004ManualSummary": {
+        "missing": 7,
+        "pending-signature": 2
+      }
+    },
+    {
+      "label": "#161 c8d57841",
+      "commit": "c8d57841cb019deec05fd1b75846a27b53beac8f",
+      "branches": [
+        "remotes/origin/fix/prediction-input-error-contract"
+      ],
+      "mergedIntoHead": false,
+      "unmerged": true,
+      "claimComplete": false,
+      "summary": {
+        "DOC-001": "不通过",
+        "DOC-002": "通过",
+        "DOC-003": "不通过",
+        "DOC-004": "不通过"
+      },
+      "doc004StatusCounts": {
+        "present": 7,
+        "historical": 7,
+        "pending-signature": 2,
+        "missing": 10
+      },
+      "doc004ManualSummary": {
+        "missing": 6,
+        "pending-signature": 2,
+        "historical": 1
+      }
+    }
+  ],
+  "unavailable": []
+}
