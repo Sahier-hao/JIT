@@ -1,0 +1,17 @@
+{
+  "gitHead": "da805630ce4a154ed6cd53c5a4c022339e381249",
+  "checks": [
+    {
+      "script": "backend/scripts/check_openapi_paths.py",
+      "exitCode": 0,
+      "stdout": "OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。\n",
+      "stderr": ""
+    },
+    {
+      "script": "backend/scripts/check_docs_links.py",
+      "exitCode": 0,
+      "stdout": "文档链接检查通过：README、AGENTS 与 docs 的相对链接均可解析。\n",
+      "stderr": ""
+    }
+  ]
+}

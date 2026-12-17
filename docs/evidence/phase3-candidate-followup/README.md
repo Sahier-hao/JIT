@@ -61,3 +61,11 @@
 - 人工复核边界：#151 用例来源待确认，未计入手写；本轮 16 项增量均为 `pending`，未由 AI 代签；既有 48 个核心函数复核状态不变。
 - 环境：Windows 11 10.0.26300、Python 3.14.2、PyTorch 2.14.1+cpu、SQLite 3.50.4、pytest 9.1.1、coverage 7.17.3、Node v24.13.0、npm 11.6.2、OpenSpec CLI 1.14.1。
 - 限制：`openspec validate --specs --strict` 全量通过；`openspec validate --archived` 仍对 8 个既有历史归档报告未完成任务（非本次变更，未改动其归档内容）。全量性能与浏览器套件以既有整合证据为准，不在本次产品未变化时重复执行。
+
+## 追加验证（2026-12-17，提交 `da805630`）
+
+合入主分支的预测错误处理和本轮修复后，在 `backend` 下运行 `python -m pytest tests/test_project_datasets.py tests/test_curation_concurrency.py tests/test_integration_delivery_report.py tests/test_integration_delivery.py tests/test_user_predictions.py -q`，使用独立临时目录，43 项通过，6 个警告涉及依赖弃用和工作簿清理。名额竞争时的 429 响应、零新增登记和释放后重试记录见[派生接口输出](../fix-concurrent-dataset-curation/README.md)。
+
+使用 `PYTHONIOENCODING=utf-8` 重新执行文档链接与 OpenAPI 检查，[两条命令的文本输出](commands/docs-utf8.json)均可读，退出码均为 0。原始验收包按原始字节校验 64/64，整合包按文本 LF、二进制原字节校验 64/64。两包中的历史命令输出原样保留。
+
+`python backend/scripts/integration_delivery.py verify-package` 返回 `{"passed": true, "problems": []}`。报告取自 `984f5449` 的历史执行数据，重新排版后列出全部 54 项人工复核缺口。高风险操作 162/162 为机器通过，人工复核未完成，最终状态仍为未通过。本轮未重跑 1194 个集成场景，未更改任何签署。
