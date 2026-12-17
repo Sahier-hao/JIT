@@ -4994,7 +4994,7 @@ def report_markdown(report: dict) -> str:
         f"- 业务操作：{report['businessOperationCount']}",
         f"- admin 认证：{report['adminAuthOperationCount']}",
         f"- 六场景案例：{report['caseCount']}",
-        f"- 高风险操作：{report['highRiskPassed']}/{report['highRiskOperations']} 完成",
+        f"- 高风险操作：{report['highRiskPassed']}/{report['highRiskOperations']} 机器通过",
         f"- 机器检查：{'通过' if report['machineChecksPassed'] else '未通过'}",
         f"- 人工复核：{'完成' if report['humanReviewComplete'] else '未完成'}",
         f"- 最终状态：{'通过' if report['passed'] else '未通过'}",
@@ -5018,7 +5018,7 @@ def report_markdown(report: dict) -> str:
         lines.append(f"- 审核人：{report['reviewer']}")
         lines.append(f"- 日期：{report['reviewedAt']}")
     else:
-        lines.extend(f"- {item}" for item in report["humanReviewProblems"][:30])
+        lines.extend(f"- {item}" for item in report["humanReviewProblems"])
     lines.extend([
         "",
         "## 状态说明",
