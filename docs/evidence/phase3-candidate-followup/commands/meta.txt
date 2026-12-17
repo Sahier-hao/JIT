@@ -1,0 +1,16 @@
+分支：phase3-integration-candidate
+本轮起点提交：b4fec5135bfce7c135b8ab4cc2913ff5784d8649
+PR：#166（草稿，仅更新此分支）
+环境：
+- OS：Windows 11 10.0.26300
+- Python：3.14.2（backend/.venv）
+- PyTorch：2.14.1+cpu
+- SQLite：3.50.4
+- pytest：9.1.1；coverage：7.17.3
+- Node：v24.13.0；npm：11.6.2
+- OpenSpec CLI：1.14.1
+范围：
+- 本次只修改测试夹具与课程单元测试/清单/校验/报告脚本、OpenSpec 规格与归档、独立证据文档；未修改产品运行代码、迁移 SQL、API 契约或正式数据。
+- 未重复执行未改变产品的全量性能与浏览器套件；原验收 64 项证据与既有签署保持不变。
+数据隔离：
+- 后端测试使用 <TMP> 下一次性 basetemp；author-repos 只读复用现有 backend/.cache/author-repos；未连接网络或写入正式库/正式模型目录。

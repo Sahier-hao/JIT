@@ -7,6 +7,7 @@
 - `optimize-mobile-lcp-performance-recheck/`：首屏 LCP 修订版的同环境基线/修订版 Lighthouse 三轮复测、真实浏览器完整内容可见与可交互三轮实测、截图、冒烟与验证结果。
 - `acceptance-test-20261217-integrated/`：整合候选 `984f5449` 上重跑的 19 项浏览器验收、指标复算与 DOC-001～004 实测；原 `acceptance-test-20261217/` 保留为基线记录。
 - `phase3-integration-candidate/`：8 路候选整合的源头与合并提交、冲突处置、LF 哈希口径、全量回归与交付物核验。
+- `phase3-candidate-followup/`：候选收口阶段的 v7 迁移夹具修复、课程单元独立增量清单与覆盖率提升、OpenSpec strict 规格整理与 CI 人工复核失败核实。
 - `model-card-benefits/`：与当前模型包身份绑定的审查收益报告。
 - `evaluation-matrix/`：多模型评价矩阵。
 - `add-author-method-reproduction/`：五套公开方法的作者输入、预测、指标与阻塞。

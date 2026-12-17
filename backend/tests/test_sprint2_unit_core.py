@@ -19,12 +19,13 @@
 - 模型构建、类别策略、训练与预处理。
 """
 # === AI 辅助说明 ===
-# 本文件共 144 条测试用例
-# [AI生成]：144 条（核心断言待负责人逐条复核）
+# 本文件共 175 条测试用例（原有 144 条 + 2026-12-17 增量 31 条）
+# [AI生成]：175 条（原有 144 条与增量 31 条均待负责人逐条复核）
 # [AI生成-人工修改]：0 条
 # [手写]：0 条
-# 使用工具：OpenAI Codex
+# 使用工具：OpenAI Codex（原有 144 条）；Claude Code / opencode-go/deepseek-v4.1-flash（增量 31 条）
 # 提示词见：docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-core.md
+# 增量提示词见：docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-branch-increment.md
 import csv
 import hashlib
 import io
@@ -525,6 +526,69 @@ def test_evaluate_error_rejects_out_of_range_risk():
 
 
 # [AI生成]
+@pytest.mark.parametrize("records,risks", [([], []), (_metric_records(), [0.9])])
+def test_evaluate_error_rejects_empty_or_mismatched_inputs(records, risks):
+    """异常路径：空记录或风险数量不一致时必须拒绝，不能截断或补空。"""
+    with pytest.raises(BaselineError) as error:
+        evaluate(records, risks)
+    assert error.value.code == "EVALUATION_INVALID"
+
+
+# [AI生成]
+def test_evaluate_error_rejects_invalid_label_value():
+    """异常路径：标签不是 0/1 时必须报 EVALUATION_INVALID，不能当作负例。"""
+    records = _metric_records()
+    records[1]["label"] = 2
+    with pytest.raises(BaselineError) as error:
+        evaluate(records, [0.9, 0.8, 0.2, 0.1])
+    assert error.value.code == "EVALUATION_INVALID"
+
+
+# [AI生成]
+@pytest.mark.parametrize("costs", [(-1, 1, 1, 1), (float("inf"), 1, 1, 1)])
+def test_evaluate_error_rejects_negative_or_nonfinite_review_cost(costs):
+    """异常路径：负成本或非有限成本必须拒绝，避免预算与面积计算被污染。"""
+    with pytest.raises(BaselineError) as error:
+        evaluate(_metric_records(costs=costs), [0.9, 0.8, 0.2, 0.1])
+    assert error.value.code == "EVALUATION_INVALID"
+
+
+# [AI生成]
+def test_evaluate_boundary_handles_zero_total_cost_without_dividing_by_zero():
+    """边界路径：所有提交成本为 0 时预算为 0，Recall/Popt 给出原因而非除零。"""
+    result = evaluate(
+        _metric_records(costs=(0, 0, 0, 0)), [0.9, 0.8, 0.2, 0.1], metric_set="metric-set-v2")
+    assert result["effort"]["totalLoc"] == 0
+    assert result["effort"]["usedLoc"] == 0
+    assert result["effort"]["selectedCount"] == 4
+    assert result["recall20Loc"]["value"] is None
+    assert result["recall20Loc"]["reason"] == "总工作量为零"
+    assert result["popt"]["value"] is None
+    assert result["popt"]["reason"] == "总工作量为零"
+
+
+# [AI生成]
+def test_evaluate_boundary_reports_undefined_popt_when_one_cost_is_zero():
+    """边界路径：总成本为正但单条记录成本为 0 时 Popt 不可定义，不能除以 0。"""
+    result = evaluate(
+        _metric_records(costs=(0, 2, 2, 2)), [0.9, 0.8, 0.2, 0.1], metric_set="metric-set-v2")
+    assert result["popt"]["value"] is None
+    assert result["popt"]["reason"] == "存在零成本提交，Popt 未定义"
+    assert result["poptEffort"]["policy"] == "trapezoid-full-range"
+
+
+# [AI生成]
+def test_evaluate_boundary_reports_undefined_popt_when_all_labels_positive():
+    """边界路径：全为正例时 oracle 与 worst 面积相等，Popt 必须返回原因而不是 NaN。"""
+    result = evaluate(
+        _metric_records(costs=(1, 1), labels=(1, 1)), [0.9, 0.8], metric_set="metric-set-v2")
+    assert result["rocAuc"]["value"] is None
+    assert result["recall20Loc"]["value"] == pytest.approx(0.0)
+    assert result["popt"]["value"] is None
+    assert result["popt"]["reason"] == "oracle 与 worst 面积相等，Popt 未定义"
+
+
+# [AI生成]
 def test_evaluate_boundary_includes_commit_when_budget_is_exactly_reached():
     """边界路径：预算刚好用满时必须纳入当前提交，否则会少选一个正例。"""
     result = evaluate(
@@ -683,6 +747,14 @@ def test_split_records_error_rejects_single_class_partition():
 
 
 # [AI生成]
+def test_split_records_error_rejects_custom_ratios_with_too_few_groups():
+    """异常路径：自定义比例让训练分区取整为 0 时必须拒绝，不能产生空分区。"""
+    with pytest.raises(BaselineError) as error:
+        split_records(_records(5), "temporal-custom-1-1-98")
+    assert error.value.code == "SPLIT_INVALID"
+
+
+# [AI生成]
 def test_resolve_preset_normal_returns_registered_name():
     """正常路径：已登记预设名称原样返回，不做别名替换。"""
     assert resolve_preset("temporal-60-20-20") == "temporal-60-20-20"
@@ -692,6 +764,47 @@ def test_resolve_preset_normal_returns_registered_name():
 def test_resolve_preset_boundary_uses_legacy_default():
     """边界路径：未指定预设时沿用冻结的 70/15/15 默认值。"""
     assert resolve_preset() == "temporal-70-15-15"
+
+
+# [AI生成]
+def test_resolve_preset_boundary_accepts_registered_custom_ratios():
+    """边界路径：合计为 100 的三整数比例可作为自定义预设解析，不退回默认预设。"""
+    preset = "temporal-custom-60-20-20"
+    assert resolve_preset(preset) == preset
+    assert preset_view(preset) == {
+        "kind": "custom",
+        "id": preset,
+        "ratios": {"train": 60, "validation": 20, "test": 20},
+        "timezone": "UTC",
+    }
+
+
+# [AI生成]
+@pytest.mark.parametrize("preset", [
+    "temporal-custom-0-50-50",
+    "temporal-custom-60-20-10",
+    "temporal-custom-99-1-0",
+])
+def test_resolve_preset_error_rejects_invalid_custom_ratios(preset):
+    """异常路径：自定义比例超出 1~98、合计不为 100 时都必须报 SPLIT_POLICY_INVALID。"""
+    with pytest.raises(BaselineError) as error:
+        resolve_preset(preset)
+    assert error.value.code == "SPLIT_POLICY_INVALID"
+
+
+# [AI生成]
+def test_policy_for_partitions_error_rejects_missing_or_empty_partition():
+    """异常路径：显式分区缺一个分区或分区为空时必须拒绝，不能生成缺失策略。"""
+    missing = _partitioned_records()
+    missing.pop("validation")
+    with pytest.raises(BaselineError) as error:
+        policy_for_partitions(missing)
+    assert error.value.code == "SPLIT_INVALID"
+    empty = _partitioned_records()
+    empty["test"] = []
+    with pytest.raises(BaselineError) as error:
+        policy_for_partitions(empty)
+    assert error.value.code == "SPLIT_INVALID"
 
 
 # [AI生成]
@@ -1249,6 +1362,115 @@ def test_prediction_input_error_rejects_feature_contract_mismatch(features, fiel
         prediction_input(request)
     assert error.value.code in {"INPUT_INVALID", "INPUT_SCHEMA_MISMATCH"}
     assert error.value.details[0]["field"] == field
+
+
+# [AI生成]
+@pytest.mark.parametrize("model_id", [
+    "",
+    "not-a-uuid",
+    "11111111-1111-4111-8111-11111111111G",
+    " 11111111-1111-4111-8111-111111111111",
+])
+def test_prediction_input_error_rejects_malformed_model_id(model_id):
+    """异常路径：模型 ID 必须是规范 UUID 文本，避免路由到错误模型或绕过校验。"""
+    request = {
+        "modelId": model_id,
+        "featureSchemaVersion": "openstack-six-v1",
+        "project": "fixture-project",
+        "record": {
+            "recordId": "input-1",
+            "features": {"ns": 1, "nd": 2, "nf": 3, "ent": 0.5, "la": 1, "ld": 1},
+        },
+    }
+    with pytest.raises(RequestError) as error:
+        prediction_input(request)
+    assert error.value.code == "INPUT_INVALID"
+    assert error.value.details[0]["field"] == "modelId"
+
+
+# [AI生成]
+@pytest.mark.parametrize("field,text", [
+    ("project", "   "),
+    ("project", "p" * 129),
+    ("recordId", ""),
+    ("recordId", "r" * 129),
+])
+def test_prediction_input_error_rejects_blank_or_oversized_identity_text(field, text):
+    """异常路径：项目名和记录 ID 必须非空且不超过 128 字符。"""
+    request = {
+        "modelId": "11111111-1111-4111-8111-111111111111",
+        "featureSchemaVersion": "openstack-six-v1",
+        "project": "fixture-project",
+        "record": {
+            "recordId": "input-1",
+            "features": {"ns": 1, "nd": 2, "nf": 3, "ent": 0.5, "la": 1, "ld": 1},
+        },
+    }
+    if field == "project":
+        request["project"] = text
+        expected = "project"
+    else:
+        request["record"]["recordId"] = text
+        expected = "record.recordId"
+    with pytest.raises(RequestError) as error:
+        prediction_input(request)
+    assert error.value.code == "INPUT_INVALID"
+    assert error.value.details[0]["field"] == expected
+
+
+# [AI生成]
+@pytest.mark.parametrize("commit_id", ["", "a" * 39, "g" * 40, 123])
+def test_prediction_input_error_rejects_invalid_commit_id(commit_id):
+    """异常路径：可选 commitId 出现时必须是 40 位十六进制字符串。"""
+    request = {
+        "modelId": "11111111-1111-4111-8111-111111111111",
+        "featureSchemaVersion": "openstack-six-v1",
+        "project": "fixture-project",
+        "record": {
+            "recordId": "input-1",
+            "commitId": commit_id,
+            "features": {"ns": 1, "nd": 2, "nf": 3, "ent": 0.5, "la": 1, "ld": 1},
+        },
+    }
+    with pytest.raises(RequestError) as error:
+        prediction_input(request)
+    assert error.value.code == "INPUT_INVALID"
+    assert error.value.details[0]["field"] == "record.commitId"
+
+
+# [AI生成]
+@pytest.mark.parametrize("version", ["", "   ", "v" * 129, 123])
+def test_prediction_input_error_rejects_invalid_dataset_version(version):
+    """异常路径：已持久化提交必须携带非空且不超过 128 字符的 datasetVersion。"""
+    request = {
+        "modelId": "11111111-1111-4111-8111-111111111111",
+        "featureSchemaVersion": "openstack-six-v1",
+        "project": "fixture-project",
+        "datasetVersion": version,
+        "record": {"recordId": "input-1", "commitId": "b" * 40},
+    }
+    with pytest.raises(RequestError) as error:
+        prediction_input(request)
+    assert error.value.code == "INPUT_INVALID"
+    assert error.value.details[0]["field"] == "datasetVersion"
+
+
+# [AI生成]
+def test_prediction_input_error_rejects_overflowing_integer_feature():
+    """异常路径：整数特征无法转换为有限浮点时拒绝，不能抛出未处理的 OverflowError。"""
+    request = {
+        "modelId": "11111111-1111-4111-8111-111111111111",
+        "featureSchemaVersion": "openstack-six-v1",
+        "project": "fixture-project",
+        "record": {
+            "recordId": "input-1",
+            "features": {"ns": 10 ** 400, "nd": 2, "nf": 3, "ent": 0.5, "la": 1, "ld": 1},
+        },
+    }
+    with pytest.raises(RequestError) as error:
+        prediction_input(request)
+    assert error.value.code == "INPUT_INVALID"
+    assert error.value.details[0]["field"] == "record.features.ns"
 
 
 # [AI生成]

@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "scope": "Sprint2 核心单元测试增量用例：仅追加本轮分支边界用例与 #151 未标注用例的分类，不改写既有 48 个核心函数清单与人工签署。",
+  "provenance": {
+    "tool": "Claude Code / opencode-go/deepseek-v4.1-flash[1m]",
+    "promptFiles": {
+      "tests/test_sprint2_unit_core.py": "docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-branch-increment.md"
+    }
+  },
+  "manualReview": {
+    "status": "pending",
+    "reviewer": null,
+    "reviewedAt": null,
+    "note": "本轮增量用例均待负责人人工复核，未由 AI 代签；#151 用例来源按现有证据登记，待负责人确认。"
+  },
+  "additions": [
+    {
+      "id": "increment.backend.evaluate.error_unmatched_inputs",
+      "side": "backend",
+      "module": "jit_baseline/ml/metrics.py",
+      "function": "evaluate",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_evaluate_error_rejects_empty_or_mismatched_inputs",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.evaluate.error_invalid_label",
+      "side": "backend",
+      "module": "jit_baseline/ml/metrics.py",
+      "function": "evaluate",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_evaluate_error_rejects_invalid_label_value",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.evaluate.error_review_cost",
+      "side": "backend",
+      "module": "jit_baseline/ml/metrics.py",
+      "function": "evaluate",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_evaluate_error_rejects_negative_or_nonfinite_review_cost",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.evaluate.boundary_zero_total_cost",
+      "side": "backend",
+      "module": "jit_baseline/ml/metrics.py",
+      "function": "evaluate",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "boundary",
+      "test": "test_evaluate_boundary_handles_zero_total_cost_without_dividing_by_zero",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.evaluate.boundary_one_zero_cost",
+      "side": "backend",
+      "module": "jit_baseline/ml/metrics.py",
+      "function": "evaluate",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "boundary",
+      "test": "test_evaluate_boundary_reports_undefined_popt_when_one_cost_is_zero",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.evaluate.boundary_all_positive",
+      "side": "backend",
+      "module": "jit_baseline/ml/metrics.py",
+      "function": "evaluate",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "boundary",
+      "test": "test_evaluate_boundary_reports_undefined_popt_when_all_labels_positive",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.split_records.error_custom_too_few_groups",
+      "side": "backend",
+      "module": "jit_baseline/ml/splits.py",
+      "function": "split_records",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_split_records_error_rejects_custom_ratios_with_too_few_groups",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.resolve_preset.boundary_custom_ratios",
+      "side": "backend",
+      "module": "jit_baseline/ml/splits.py",
+      "function": "resolve_preset",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "boundary",
+      "test": "test_resolve_preset_boundary_accepts_registered_custom_ratios",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.resolve_preset.error_invalid_custom_ratios",
+      "side": "backend",
+      "module": "jit_baseline/ml/splits.py",
+      "function": "resolve_preset",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_resolve_preset_error_rejects_invalid_custom_ratios",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.policy_for_partitions.error_missing_or_empty",
+      "side": "backend",
+      "module": "jit_baseline/ml/splits.py",
+      "function": "policy_for_partitions",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_policy_for_partitions_error_rejects_missing_or_empty_partition",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.prediction_input.error_model_id",
+      "side": "backend",
+      "module": "jit_baseline/catalog_input.py",
+      "function": "prediction_input",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_prediction_input_error_rejects_malformed_model_id",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.prediction_input.error_identity_text",
+      "side": "backend",
+      "module": "jit_baseline/catalog_input.py",
+      "function": "prediction_input",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_prediction_input_error_rejects_blank_or_oversized_identity_text",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.prediction_input.error_commit_id",
+      "side": "backend",
+      "module": "jit_baseline/catalog_input.py",
+      "function": "prediction_input",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_prediction_input_error_rejects_invalid_commit_id",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.prediction_input.error_dataset_version",
+      "side": "backend",
+      "module": "jit_baseline/catalog_input.py",
+      "function": "prediction_input",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_prediction_input_error_rejects_invalid_dataset_version",
+      "source": "ai"
+    },
+    {
+      "id": "increment.backend.prediction_input.error_integer_overflow",
+      "side": "backend",
+      "module": "jit_baseline/catalog_input.py",
+      "function": "prediction_input",
+      "testFile": "tests/test_sprint2_unit_core.py",
+      "scenario": "error",
+      "test": "test_prediction_input_error_rejects_overflowing_integer_feature",
+      "source": "ai"
+    },
+    {
+      "id": "increment.frontend.toCommit.unscored_preserved",
+      "side": "frontend",
+      "module": "src/lib/domain.ts",
+      "function": "toCommit",
+      "testFile": "src/lib/sprint2Core.test.ts",
+      "scenario": "boundary",
+      "test": "toCommit 保留未评分状态与原因",
+      "source": "handwritten",
+      "note": "#151 提交 20d41577 新增；标题无 [AI生成] 标记，提交、PR 与证据目录均无提示词归档，按现有证据登记为 handwritten（手写）类，未补造 AI 来源与提示词；待负责人复核确认。"
+    }
+  ]
+}

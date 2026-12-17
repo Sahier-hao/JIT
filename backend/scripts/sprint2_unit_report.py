@@ -17,6 +17,7 @@ from .validate_sprint2_unit_inventory import MANIFEST, ROOT, validate
 CACHE = ROOT / ".cache/sprint2-unit"
 DEFAULT_OUTPUT = ROOT / "docs/test-delivery/sprint2-unit-test/generated"
 MANUAL_REVIEW = ROOT / "docs/test-delivery/sprint2-unit-test/manual-review.json"
+MANUAL_REVIEW_INCREMENT = ROOT / "docs/test-delivery/sprint2-unit-test/manual-review-increment.json"
 
 
 def _read_json(path):
@@ -50,6 +51,8 @@ def _identity_files(manifest):
         ROOT / "frontend/vitest.sprint2.config.ts",
         ROOT / "frontend/package.json",
         ROOT / "frontend/package-lock.json",
+        MANIFEST.with_name("core-tests-increment.json"),
+        MANIFEST.with_name("manual-review-increment.json"),
     ])
     return sorted({path.resolve() for path in files if path.is_file()})
 
@@ -223,7 +226,9 @@ def _durations():
     return _read_json(path), "runner-meta"
 
 
-def _manual_review(manifest):
+def _manual_review(manifest, inventory=None):
+    increment_ids = [entry["id"] for entry in (inventory or {}).get("incrementEntries", [])]
+    expected = [item["id"] for item in manifest["functions"]] + increment_ids
     try:
         review = _read_json(MANUAL_REVIEW)
     except (OSError, json.JSONDecodeError) as exc:
@@ -232,29 +237,43 @@ def _manual_review(manifest):
             "reviewer": None,
             "reviewedAt": None,
             "reviewed": 0,
-            "total": len(manifest["functions"]),
-            "missing": [item["id"] for item in manifest["functions"]],
+            "total": len(expected),
+            "pending": [],
+            "missing": expected,
             "invalid": [f"人工审核记录不可读：{exc}"],
         }
     decisions = {}
     reviewed_ids = set()
     pending = []
     invalid = []
-    for item in review.get("decisions", []):
-        function_id = item.get("function")
-        verdict = item.get("verdict")
-        comment = item.get("comment")
-        if not function_id or function_id in decisions:
-            invalid.append(f"人工审核函数标识为空或重复：{function_id}")
-            continue
-        if verdict == "reviewed" and isinstance(comment, str) and comment.strip():
-            reviewed_ids.add(function_id)
-        elif verdict == "pending":
-            pending.append(function_id)
+
+    def consume(items, label):
+        for item in items:
+            function_id = item.get("function")
+            verdict = item.get("verdict")
+            comment = item.get("comment")
+            if not function_id or function_id in decisions:
+                invalid.append(f"{label}人工审核函数标识为空或重复：{function_id}")
+                continue
+            if function_id not in expected:
+                invalid.append(f"{label}人工审核包含未知项：{function_id}")
+                continue
+            if verdict == "reviewed" and isinstance(comment, str) and comment.strip():
+                reviewed_ids.add(function_id)
+            elif verdict == "pending":
+                pending.append(function_id)
+            else:
+                invalid.append(f"{function_id} 没有有效复核结论")
+            decisions[function_id] = item
+
+    consume(review.get("decisions", []), "")
+    if MANUAL_REVIEW_INCREMENT.is_file():
+        try:
+            increment_review = _read_json(MANUAL_REVIEW_INCREMENT)
+        except (OSError, json.JSONDecodeError) as exc:
+            invalid.append(f"增量人工复核记录不可读：{exc}")
         else:
-            invalid.append(f"{function_id} 没有有效复核结论")
-        decisions[function_id] = item
-    expected = [item["id"] for item in manifest["functions"]]
+            consume(increment_review.get("decisions", []), "增量")
     missing = [function_id for function_id in expected
                if function_id not in reviewed_ids]
     reviewer = review.get("reviewer")
@@ -296,7 +315,7 @@ def _report():
     if not inventory["passed"]:
         raise ValueError("清单校验失败：" + "；".join(inventory["errors"]))
     manifest = _read_json(MANIFEST)
-    manual_review = _manual_review(manifest)
+    manual_review = _manual_review(manifest, inventory)
     backend_expected = [item.replace("jit_baseline/", "jit_baseline/")
                         for item in manifest["scope"]["backend"]["coverageFiles"]]
     frontend_expected = manifest["scope"]["frontend"]["coverageFiles"]
@@ -379,8 +398,8 @@ def _markdown(report):
         "## 来源",
         "",
         "AI 生成：" + str(report["inventory"]["sourceCounts"].get("ai", 0)) + " 个；"
-        "AI 生成后人工修改：" + str(report["inventory"]["sourceCounts"].get("humanModified", 0)) + " 个；"
-        "手写：" + str(report["inventory"]["sourceCounts"].get("human", 0)) + " 个。",
+        "AI 生成后人工修改：" + str(report["inventory"]["sourceCounts"].get("ai-modified", 0)) + " 个；"
+        "手写：" + str(report["inventory"]["sourceCounts"].get("handwritten", 0)) + " 个。",
         "",
         "## 人工复核",
         "",
@@ -489,8 +508,8 @@ def _html(report):
   <h2>三、用例来源</h2>
   <ul>
     <li>AI 生成：{source.get('ai', 0)} 个</li>
-    <li>AI 生成后人工修改：{source.get('humanModified', 0)} 个</li>
-    <li>手写：{source.get('human', 0)} 个</li>
+    <li>AI 生成后人工修改：{source.get('ai-modified', 0)} 个</li>
+    <li>手写：{source.get('handwritten', 0)} 个</li>
   </ul>
   <p class="note">本报告是中文提交版。`coverage.py` 生成的英文 HTML/PDF 仅作为原始工具底稿保留，不作为报告正文。</p>
 

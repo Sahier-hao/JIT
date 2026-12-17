@@ -1,0 +1,57 @@
+命令：cd backend && .venv/Scripts/python.exe -m scripts.validate_sprint2_unit_inventory --require-sources
+退出码：0
+结果：
+{
+  "passed": true,
+  "suiteTests": {
+    "frontend/src/lib/sprint2Core.test.ts": 53,
+    "backend/tests/test_sprint2_unit_core.py": 137
+  },
+  "functions": 48,
+  "scenarioCounts": {
+    "boundary": 48,
+    "error": 48,
+    "normal": 48
+  },
+  "sourceCounts": {
+    "ai": 189,
+    "handwritten": 1
+  },
+  "sourceByFile": {
+    "backend/tests/test_sprint2_unit_core.py": {
+      "ai": 137,
+      "total": 137,
+      "percentages": {
+        "ai": 100.0
+      }
+    },
+    "frontend/src/lib/sprint2Core.test.ts": {
+      "ai": 52,
+      "handwritten": 1,
+      "total": 53,
+      "percentages": {
+        "ai": 98.11,
+        "handwritten": 1.89
+      }
+    }
+  },
+  "increment": {
+    "path": "<REPO>\\docs\\test-delivery\\sprint2-unit-test\\core-tests-increment.json",
+    "additions": 16,
+    "scenarioCounts": {
+      "boundary": 5,
+      "error": 11,
+      "normal": 0
+    },
+    "promptFiles": {
+      "backend/tests/test_sprint2_unit_core.py": "docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-branch-increment.md"
+    },
+    "manualReview": {
+      "status": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "note": "本轮增量用例均待负责人人工复核，未由 AI 代签；#151 用例来源按现有证据登记，待负责人确认。"
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,19 @@
+命令：npx openspec validate --specs --strict --no-interactive
+退出码：0
+输出（末尾摘要）：
+✓ spec/user-accounts
+✓ spec/user-data-workspace
+✓ spec/user-model-evaluation
+✓ spec/verification-evidence
+✓ spec/workspace-navigation
+Totals: 63 passed, 0 failed (63 items)
+
+命令：npx openspec validate --all --no-interactive
+退出码：0
+输出（末尾摘要）：
+✓ spec/user-accounts
+✓ spec/user-data-workspace
+✓ spec/user-model-evaluation
+✓ spec/verification-evidence
+✓ spec/workspace-navigation
+Totals: 63 passed, 0 failed (63 items)

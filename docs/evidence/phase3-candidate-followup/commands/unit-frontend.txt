@@ -1,0 +1,5 @@
+命令：cd frontend && npm run test:unit:sprint2
+结果：Test Files 1 passed (1)，Tests 53 passed (53)，退出码 0
+src/features/models/modelCompatibility.ts: 行 14/16 = 87.50%，分支 22/28 = 78.57%
+src/features/projects/analysisScore.ts: 行 34/34 = 100.00%，分支 23/24 = 95.83%
+src/lib/domain.ts: 行 55/57 = 96.49%，分支 104/127 = 81.89%
