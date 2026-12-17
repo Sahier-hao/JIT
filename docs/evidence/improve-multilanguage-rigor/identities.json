@@ -1,0 +1,205 @@
+{
+  "schema": "multilanguage-jit-q3-identities-v1",
+  "validatedAt": "2026-12-14",
+  "memberHashAlgorithm": "sha256('\\n'.join(ids)); ids ordered by epoch-asc,id-asc",
+  "repositories": [
+    {
+      "id": "python-flask",
+      "language": "Python",
+      "repository": "https://github.com/pallets/flask",
+      "branch": "main",
+      "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+      "datasetVersion": "kamei14-git-v2-flask-2010-04-06_2026-10-30",
+      "manifestSha256": "09c61ee8b5e9305356690ed9b79bc5a3f4a531bef096b88502dcba111501c135",
+      "textSha256": "c6488126482ebbc5473536b6e61c3557e143a980f5756d3d4976efcdcefa04f0",
+      "textRecords": 3831,
+      "textTruncated": 401,
+      "fullTestMembers": 560,
+      "fullTestPositives": 36,
+      "jitlineTestMembers": 288,
+      "intersection": {
+        "members": 254,
+        "positives": 30,
+        "memberSha256": "838c16cf35a72bbce70345666047cb93a7f3fb3ec2470dce15e135765580b8a2"
+      },
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "modelId": "cb0dfabb-7b41-48d7-aa99-1e4a1dda7f20",
+          "runId": "f8ba8dea-9f98-4899-905f-a8669fa6ce47",
+          "artifactKey": "training-task-94e2c0da",
+          "modelSha256": "2dd85948a81be3d4ae92326584aa0e6cc513d2b32bdd36e7d4f93d63d9dc0e0c"
+        },
+        {
+          "method": "random-forest-v1",
+          "modelId": "5197338b-6c7c-4bc6-a2ce-106fb48bef3e",
+          "runId": "1435ee94-e6e7-4446-bf9e-0a832a467c09",
+          "artifactKey": "training-task-b85b789b",
+          "modelSha256": "a82e22dd47e15c409a6c785b3bbbcd3ed8658c269f31c88b6b42c72da4145caf"
+        },
+        {
+          "method": "mlp-v1",
+          "modelId": "469c2874-eb0d-4183-848e-7f63474a7dbd",
+          "runId": "6efdadc7-a825-40f3-881d-8d7427567965",
+          "artifactKey": "training-task-9a09bad8",
+          "modelSha256": "ac46e27f059b99603a8a35cf9190c8167dd98202a047012a9067d03ebd297be1"
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "modelId": "9f07eba5-087e-5340-9368-1c1c898113fa",
+          "runId": "20cef0b3-2a8f-5e26-9dd3-2a10e73d5818",
+          "artifactKey": "training-task-d76f5940",
+          "modelSha256": "e209064260b2195d59d49271411f3f8c08895c7973aa4c887d5d1ae899c85d18"
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "modelId": "bfc870ff-0537-5491-9995-99c0ea9acd0c",
+          "runId": "0fcccc25-df30-5669-9e6c-c060cec8db9b",
+          "artifactKey": "training-task-40251d8e",
+          "modelSha256": "1c0455d33d480ee5a424bceb20af61be6a8d4f7b0e85e5bd69712b432845c5d2"
+        }
+      ],
+      "pullRequest": {
+        "number": 5660,
+        "baseSha": "6b054f8f3876ff4c31580b014d344c4cf491059d",
+        "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
+        "snapshotId": "8228db62-9e04-5fcd-94dc-53247c2680dd",
+        "scoredCommits": 1,
+        "totalCommits": 1,
+        "scoredLines": 133
+      }
+    },
+    {
+      "id": "js-axios",
+      "language": "JavaScript",
+      "repository": "https://github.com/axios/axios",
+      "branch": "v1.x",
+      "revision": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+      "datasetVersion": "kamei14-git-v2-axios-2019-02-04_2026-11-16",
+      "manifestSha256": "19e6c85f6f8d3e3dd650234779ebec48b6e612aceeac147dcf9c4ee48684285a",
+      "textSha256": "4e0df1c5c3b3c0ea943ec2d2d5bf27c9022c5450f2a2b87473d771edfe06cff4",
+      "textRecords": 1424,
+      "textTruncated": 367,
+      "fullTestMembers": 192,
+      "fullTestPositives": 39,
+      "jitlineTestMembers": 108,
+      "intersection": {
+        "members": 95,
+        "positives": 37,
+        "memberSha256": "3347e3162f4400e73e9e49d37690d87c8ddf35dd396231e93c9dce3dbc722166"
+      },
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "modelId": "45c9830e-bd6e-49af-bd94-4898eed11cf6",
+          "runId": "266011d9-afc8-4458-89fe-3d96965852a0",
+          "artifactKey": "training-task-87edb52f",
+          "modelSha256": "50a91e4ba05ec1e2a1e5e957436a794772aef809650a37e9b02a32fe7b5f2749"
+        },
+        {
+          "method": "random-forest-v1",
+          "modelId": "f9a78be5-dbc6-468c-9ba1-2a61e54bfb2b",
+          "runId": "dba06e51-1d34-4de1-949e-e2d93e63bac0",
+          "artifactKey": "training-task-3ba60274",
+          "modelSha256": "7c9e9b493eac95bac990e1118b4cd6aad2b736a38b1429d4d92a6c8245cdce4b"
+        },
+        {
+          "method": "mlp-v1",
+          "modelId": "39564fa9-53a3-46ab-8ddf-2a6f79d9dbb4",
+          "runId": "5fd7136b-ba9d-4d24-a36b-c4ea5aabff61",
+          "artifactKey": "training-task-b61fc67d",
+          "modelSha256": "ed78a357f295bf378867a9273acbe5759d65ce8a15aefa17c5e7c9c14d142fb8"
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "modelId": "59e169e2-d523-58be-9e7c-4cb44add5e00",
+          "runId": "b4fc6987-0151-5609-b39e-7539241d1f28",
+          "artifactKey": "training-task-295174bb",
+          "modelSha256": "3809dad85eddae1eee56a9173bc6513ba66f923076c3d4373f4cd9eca2f7cfde"
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "modelId": "baa646fa-0789-50e4-88ec-75811309837d",
+          "runId": "899af424-9c64-5d6c-882a-d575f8e09fa2",
+          "artifactKey": "training-task-75f62237",
+          "modelSha256": "1821238f3d7ae5483626cdb190fe4c27250989e256753254e3e9052ce74c96a6"
+        }
+      ],
+      "pullRequest": {
+        "number": 11558,
+        "baseSha": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+        "headSha": "56b50ccb1d135d9fd4ac8197c5f85b0c34cb840a",
+        "snapshotId": "dae50935-ba12-5bd7-b02f-58a7f3f88c95",
+        "scoredCommits": 1,
+        "totalCommits": 1,
+        "scoredLines": 4
+      }
+    },
+    {
+      "id": "java-commons-lang",
+      "language": "Java",
+      "repository": "https://github.com/apache/commons-lang",
+      "branch": "master",
+      "revision": "4ff050ac782cdb3e6280164f6d4667412f95f5ce",
+      "datasetVersion": "kamei14-git-v2-commons-lang-2012-01-23_2026-10-30",
+      "manifestSha256": "68c43324b06947abd1b55c4d3716a2b1269ba51a4cc28a7bbd5b96eb22e8fe22",
+      "textSha256": "6578a135cac4be4d8e9f8ca4c2192f54e5c2df2ab287af7f95ea5070b6fb8059",
+      "textRecords": 6617,
+      "textTruncated": 974,
+      "fullTestMembers": 884,
+      "fullTestPositives": 46,
+      "jitlineTestMembers": 582,
+      "intersection": {
+        "members": 550,
+        "positives": 37,
+        "memberSha256": "0bbaebfa71a4abf9df2396b07fe9c2a5caa92b415969010c2bf677ed74ea1a24"
+      },
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "modelId": "582b0a74-1f79-46eb-8ef5-bf6b4364947b",
+          "runId": "1be650c4-03bb-40d8-9a50-9d2bd6ff3031",
+          "artifactKey": "training-task-e55ce822",
+          "modelSha256": "0cda5f6e11b3ef27c5503ec554c8facb66e78749ce6d3ceb507ad7250ccc77ce"
+        },
+        {
+          "method": "random-forest-v1",
+          "modelId": "7b862f9c-fb61-4f25-8990-471ac8cb7a71",
+          "runId": "14828b9e-a26e-4d5d-96b9-c5421a7a29c4",
+          "artifactKey": "training-task-13f3eff7",
+          "modelSha256": "8f3e4bedd1e91b9abea9bd672a51d20ac9a82c663d63677f8c78f324c340cdfa"
+        },
+        {
+          "method": "mlp-v1",
+          "modelId": "c81730cf-e80c-48e2-8cb7-76c3e0e302ce",
+          "runId": "cb07f469-0ec6-49dd-a1ca-8d363980ac62",
+          "artifactKey": "training-task-71162dbb",
+          "modelSha256": "08736167b3e828159f88b086e5f2e7916809734e24d17e253aa65668102b33c0"
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "modelId": "98b4fb5e-0ba1-5dca-9f66-61e64a744585",
+          "runId": "712b98ff-ef82-578b-a70c-50e65e502fe2",
+          "artifactKey": "training-task-99ca908a",
+          "modelSha256": "8ddf49e81b410a097183ecf0c3d1fe0665641b5284974a8d88cdcdc69738e92d"
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "modelId": "07878d5f-e84c-55c9-a129-37249d24a38d",
+          "runId": "535b6ed1-c34b-515f-9ed6-999b62459404",
+          "artifactKey": "training-task-e0c23c63",
+          "modelSha256": "910f31882822e69a6e29f01eee900e80b706b7cc61ebb271312c4eadf8a80337"
+        }
+      ],
+      "pullRequest": {
+        "number": 1917,
+        "baseSha": "6586fbf3b469afe2092605cb154371dbf795b5e7",
+        "headSha": "67caeabca6a4f5faef3e7ff905f52b2a39cc45c2",
+        "snapshotId": "32eb9cd0-1d7b-5fda-af24-bdb0f55406e2",
+        "scoredCommits": 1,
+        "totalCommits": 1,
+        "scoredLines": 29
+      }
+    }
+  ]
+}

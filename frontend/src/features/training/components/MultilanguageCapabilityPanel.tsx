@@ -73,7 +73,7 @@ export function MultilanguageCapabilityPanel() {
         </div>
       </div>
       <Button asChild size="sm" variant="outline">
-        <a href="#/docs/multilanguage-capabilities?section=end-to-end-validation"><BookOpenText aria-hidden="true"/>查看证据</a>
+        <a href="#/docs/multilanguage-capabilities?section=unified-intersection-validation"><BookOpenText aria-hidden="true"/>查看证据</a>
       </Button>
     </header>
 
@@ -169,6 +169,18 @@ export function MultilanguageCapabilityPanel() {
               </div> : <p className="m-0 text-[11px] leading-4 text-foreground-3">{method.reason ?? '未运行'}</p>}
             </div>)}
           </div>
+          {repo.rigor ? <div className="grid gap-1 rounded-sm border border-border-soft/70 px-2 py-1.5" aria-label="统一交集与区间">
+            <span className="text-[11px] text-foreground-3">统一交集 {number.format(repo.rigor.intersection.members)} 条 / {number.format(repo.rigor.intersection.positives)} 正例 · {number.format(repo.rigor.bootstrap.runs)} 次 · 种子 {repo.rigor.bootstrap.seed}</span>
+            {repo.methods.map(method => {
+              const item = repo.rigor?.methods[method.method]
+              if (!item) return null
+              return <div key={method.method} className="grid gap-0.5">
+                <span className="text-[11px] font-medium text-foreground">{method.label}</span>
+                <span className="text-[11px] text-foreground-3">AP {metric(item.metrics.averagePrecision)} [{metric(item.intervals.averagePrecision.low)}, {metric(item.intervals.averagePrecision.high)}] · Recall@20% {metric(item.metrics.recall20Loc)} [{metric(item.intervals.recall20Loc.low)}, {metric(item.intervals.recall20Loc.high)}]</span>
+                {item.comparisonSummary ? <span className="text-[10px] text-foreground-4">{item.comparisonSummary}</span> : null}
+              </div>
+            })}
+          </div> : null}
           {repo.limitations.length ? <ul className="grid gap-0.5 border-t border-border-soft pt-1.5 text-[11px] leading-4 text-foreground-4">
             {repo.limitations.map(item => <li key={item}>{item}</li>)}
           </ul> : null}

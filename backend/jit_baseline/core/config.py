@@ -1,7 +1,24 @@
 """Frozen, label-independent protocol for the first baseline."""
+import os
 from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2]
+
+
+def env_positive_int(name: str, default: int) -> int:
+    """读取正整数环境变量；未设置时用默认值，非法值明确失败。"""
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw.strip())
+    except ValueError as exc:
+        raise RuntimeError(f"{name} 必须是正整数") from exc
+    if value < 1:
+        raise RuntimeError(f"{name} 必须是正整数")
+    return value
+
+
 REVISION = "184403ad3734894c8417cbec72fdef3da5edc0b9"
 BASE_URL = f"https://raw.githubusercontent.com/software-rebels/JITMovingTarget/{REVISION}/"
 # 每个来源：相对 backend 的路径、锁定校验值，以及可选的数据集描述文件（相对 backend）。

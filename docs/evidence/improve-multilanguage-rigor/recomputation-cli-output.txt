@@ -1,0 +1,933 @@
+# 仓内 CLI 只读复算三仓摘要（--runs 1000 --seed 2026）
+# 输出目录均为新目录，未覆盖既有实验；命令中的 <...> 为占位路径。
+
+$ python backend/scripts/evaluate_rigor.py --manifest <dataset-manifest.json> --artifacts-root <isolated-artifacts-root> --identity docs/evidence/improve-multilanguage-rigor/identities.json --repository python-flask --output <new-output-dir> --runs 1000 --seed 2026
+{
+  "repository": {
+    "id": "python-flask",
+    "language": "Python",
+    "repository": "https://github.com/pallets/flask",
+    "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+    "datasetVersion": "kamei14-git-v2-flask-2010-04-06_2026-10-30",
+    "window": "2010-04-06–2026-10-30",
+    "manifestSha256": "09c61ee8b5e9305356690ed9b79bc5a3f4a531bef096b88502dcba111501c135",
+    "fullTestMembers": 560,
+    "jitlineTestMembers": 288,
+    "jitlineMeta": {
+      "filteredRecords": 1900,
+      "missingText": 1794,
+      "splitTest": 288
+    },
+    "axisTestOnly": 306,
+    "jitlineTestOnly": 34
+  },
+  "intersection": {
+    "members": 254,
+    "positives": 30,
+    "negatives": 224,
+    "memberSha256": "838c16cf35a72bbce70345666047cb93a7f3fb3ec2470dce15e135765580b8a2",
+    "methods": [
+      "codebert-semantic-lr-user-train-v1",
+      "jitline-user-train-v1",
+      "logistic-regression-l2-v1",
+      "mlp-v1",
+      "random-forest-v1"
+    ],
+    "ordering": "epoch-asc,id-asc"
+  },
+  "methods": {
+    "logistic-regression-l2-v1": {
+      "metrics": {
+        "averagePrecision": 0.28851735007528184,
+        "rocAuc": 0.7561011904761905,
+        "recall20Loc": 0.0,
+        "popt": 0.856814335570904
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.17594417764894565,
+          "high": 0.4656469607490436,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.6621365360303413,
+          "high": 0.8403716216216215,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.2222222222222222,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7417248309978217,
+          "high": 0.919015071932199,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "random-forest-v1": {
+      "metrics": {
+        "averagePrecision": 0.3019862313565166,
+        "rocAuc": 0.7735863095238096,
+        "recall20Loc": 0.26666666666666666,
+        "popt": 0.8560369887527629
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.188987255317803,
+          "high": 0.4912378548534186,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.6866815476190476,
+          "high": 0.8579255861365953,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.038461538461538464,
+          "high": 0.5185185185185185,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7453191502074303,
+          "high": 0.9207824596835871,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "mlp-v1": {
+      "metrics": {
+        "averagePrecision": 0.33795625079808134,
+        "rocAuc": 0.7494047619047619,
+        "recall20Loc": 0.23333333333333334,
+        "popt": 0.8549542556846373
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.19813831156241035,
+          "high": 0.5200841517616885,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.6431833007175473,
+          "high": 0.83816091954023,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.1111111111111111,
+          "high": 0.4230769230769231,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.735098980444388,
+          "high": 0.9174235770286088,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "jitline-user-train-v1": {
+      "metrics": {
+        "averagePrecision": 0.2949510443144411,
+        "rocAuc": 0.7561755952380953,
+        "recall20Loc": 0.03333333333333333,
+        "popt": 0.8580324102725454
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.18235078214731662,
+          "high": 0.47547982369881103,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.6740996168582375,
+          "high": 0.8397781040952847,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.30434782608695654,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7488920764414968,
+          "high": 0.9193993615969058,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "codebert-semantic-lr-user-train-v1": {
+      "metrics": {
+        "averagePrecision": 0.2661130894861954,
+        "rocAuc": 0.7364583333333334,
+        "recall20Loc": 0.0,
+        "popt": 0.8464300463053461
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.15705471172720753,
+          "high": 0.4326089060942164,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.6485119047619047,
+          "high": 0.817117903930131,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.21428571428571427,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7272228663665722,
+          "high": 0.9126596884529808,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    }
+  },
+  "baselines": {
+    "time": {
+      "metrics": {
+        "averagePrecision": 0.12600374758113822,
+        "rocAuc": 0.5325892857142858,
+        "recall20Loc": 0.1,
+        "popt": 0.4274100354086103
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.08190606262835,
+          "high": 0.18608955563193763,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.4357287449392713,
+          "high": 0.633288770053476,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.42857142857142855,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.3051856031702265,
+          "high": 0.55823230465174,
+          "validRuns": 1000
+        }
+      }
+    },
+    "random": {
+      "metrics": {
+        "averagePrecision": 0.116159318193938,
+        "rocAuc": 0.47217261904761904,
+        "recall20Loc": 0.3333333333333333,
+        "popt": 0.6412937734751215
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.07222444786808775,
+          "high": 0.18081087752195507,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.36645962732919257,
+          "high": 0.5865109355318905,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.16666666666666666,
+          "high": 0.6129032258064516,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.46725684933559486,
+          "high": 0.7811129816765902,
+          "validRuns": 1000
+        }
+      }
+    }
+  }
+}
+
+$ python backend/scripts/evaluate_rigor.py --manifest <dataset-manifest.json> --artifacts-root <isolated-artifacts-root> --identity docs/evidence/improve-multilanguage-rigor/identities.json --repository js-axios --output <new-output-dir> --runs 1000 --seed 2026
+{
+  "repository": {
+    "id": "js-axios",
+    "language": "JavaScript",
+    "repository": "https://github.com/axios/axios",
+    "revision": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+    "datasetVersion": "kamei14-git-v2-axios-2019-02-04_2026-11-16",
+    "window": "2019-02-04–2026-11-16",
+    "manifestSha256": "19e6c85f6f8d3e3dd650234779ebec48b6e612aceeac147dcf9c4ee48684285a",
+    "fullTestMembers": 192,
+    "jitlineTestMembers": 108,
+    "jitlineMeta": {
+      "filteredRecords": 718,
+      "missingText": 558,
+      "splitTest": 108
+    },
+    "axisTestOnly": 97,
+    "jitlineTestOnly": 13
+  },
+  "intersection": {
+    "members": 95,
+    "positives": 37,
+    "negatives": 58,
+    "memberSha256": "3347e3162f4400e73e9e49d37690d87c8ddf35dd396231e93c9dce3dbc722166",
+    "methods": [
+      "codebert-semantic-lr-user-train-v1",
+      "jitline-user-train-v1",
+      "logistic-regression-l2-v1",
+      "mlp-v1",
+      "random-forest-v1"
+    ],
+    "ordering": "epoch-asc,id-asc"
+  },
+  "methods": {
+    "logistic-regression-l2-v1": {
+      "metrics": {
+        "averagePrecision": 0.4799295534627598,
+        "rocAuc": 0.5969245107176142,
+        "recall20Loc": 0.05405405405405406,
+        "popt": 0.8496966750923587
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.34971789400919695,
+          "high": 0.6548795149694276,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.4842857142857143,
+          "high": 0.7046908315565031,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.02127659574468085,
+          "high": 0.21052631578947367,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7481099592792345,
+          "high": 0.9122867980647497,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "worse",
+        "popt": "no-significant-difference"
+      }
+    },
+    "random-forest-v1": {
+      "metrics": {
+        "averagePrecision": 0.41686389026446424,
+        "rocAuc": 0.554520037278658,
+        "recall20Loc": 0.2702702702702703,
+        "popt": 0.8509255298463936
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.3141881597573139,
+          "high": 0.5688250763481115,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.4377272727272727,
+          "high": 0.6639344262295082,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.058823529411764705,
+          "high": 0.5,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7499287110616378,
+          "high": 0.9134849353781749,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "mlp-v1": {
+      "metrics": {
+        "averagePrecision": 0.6161323834771271,
+        "rocAuc": 0.6234855545200373,
+        "recall20Loc": 0.02702702702702703,
+        "popt": 0.8491347462570488
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.4718572896836526,
+          "high": 0.753081992899295,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.5074404761904762,
+          "high": 0.7420634920634921,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.022727272727272728,
+          "high": 0.2777777777777778,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7498787117319966,
+          "high": 0.9124936747856233,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "jitline-user-train-v1": {
+      "metrics": {
+        "averagePrecision": 0.45183646938727196,
+        "rocAuc": 0.5915657036346691,
+        "recall20Loc": 0.2972972972972973,
+        "popt": 0.8522049387517016
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.3375902966557181,
+          "high": 0.6163609856553184,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.4791013584117032,
+          "high": 0.7007783882783882,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.13513513513513514,
+          "high": 0.40625,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7502503758941524,
+          "high": 0.9153712111665653,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "no-significant-difference"
+      }
+    },
+    "codebert-semantic-lr-user-train-v1": {
+      "metrics": {
+        "averagePrecision": 0.6278133683788107,
+        "rocAuc": 0.6821994408201305,
+        "recall20Loc": 0.1891891891891892,
+        "popt": 0.8642134940696096
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.47352703127368456,
+          "high": 0.7594668511912698,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.5650000000000001,
+          "high": 0.785017730496454,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.08333333333333333,
+          "high": 0.4,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.770575224582953,
+          "high": 0.9216994415091498,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      }
+    }
+  },
+  "baselines": {
+    "time": {
+      "metrics": {
+        "averagePrecision": 0.33675806212473514,
+        "rocAuc": 0.37371854613233924,
+        "recall20Loc": 0.02702702702702703,
+        "popt": 0.321382461598289
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.23026993625768438,
+          "high": 0.44958081453078447,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.25268336314847945,
+          "high": 0.492151431209603,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.2,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.17743149339422595,
+          "high": 0.522408491400669,
+          "validRuns": 1000
+        }
+      }
+    },
+    "random": {
+      "metrics": {
+        "averagePrecision": 0.49124337660113915,
+        "rocAuc": 0.5577819198508853,
+        "recall20Loc": 0.35135135135135137,
+        "popt": 0.6540112774645149
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.3333133432046446,
+          "high": 0.6480136493749739,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.4361904761904762,
+          "high": 0.6728888888888889,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.21428571428571427,
+          "high": 0.5945945945945946,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.531644588263053,
+          "high": 0.7621615153172869,
+          "validRuns": 1000
+        }
+      }
+    }
+  }
+}
+
+$ python backend/scripts/evaluate_rigor.py --manifest <dataset-manifest.json> --artifacts-root <isolated-artifacts-root> --identity docs/evidence/improve-multilanguage-rigor/identities.json --repository java-commons-lang --output <new-output-dir> --runs 1000 --seed 2026
+{
+  "repository": {
+    "id": "java-commons-lang",
+    "language": "Java",
+    "repository": "https://github.com/apache/commons-lang",
+    "revision": "4ff050ac782cdb3e6280164f6d4667412f95f5ce",
+    "datasetVersion": "kamei14-git-v2-commons-lang-2012-01-23_2026-10-30",
+    "window": "2012-01-23–2026-10-30",
+    "manifestSha256": "68c43324b06947abd1b55c4d3716a2b1269ba51a4cc28a7bbd5b96eb22e8fe22",
+    "fullTestMembers": 884,
+    "jitlineTestMembers": 582,
+    "jitlineMeta": {
+      "filteredRecords": 3886,
+      "missingText": 2015,
+      "splitTest": 582
+    },
+    "axisTestOnly": 334,
+    "jitlineTestOnly": 32
+  },
+  "intersection": {
+    "members": 550,
+    "positives": 37,
+    "negatives": 513,
+    "memberSha256": "0bbaebfa71a4abf9df2396b07fe9c2a5caa92b415969010c2bf677ed74ea1a24",
+    "methods": [
+      "codebert-semantic-lr-user-train-v1",
+      "jitline-user-train-v1",
+      "logistic-regression-l2-v1",
+      "mlp-v1",
+      "random-forest-v1"
+    ],
+    "ordering": "epoch-asc,id-asc"
+  },
+  "methods": {
+    "logistic-regression-l2-v1": {
+      "metrics": {
+        "averagePrecision": 0.11751305982498735,
+        "rocAuc": 0.6739897792529371,
+        "recall20Loc": 0.02702702702702703,
+        "popt": 0.7861670434831001
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.07732000763570702,
+          "high": 0.1997851954808691,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.587239944521498,
+          "high": 0.7578926467668277,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.125,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7033380126350196,
+          "high": 0.8586765717582827,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      }
+    },
+    "random-forest-v1": {
+      "metrics": {
+        "averagePrecision": 0.15443339244837356,
+        "rocAuc": 0.6580264475001317,
+        "recall20Loc": 0.21621621621621623,
+        "popt": 0.8033969116226389
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.09180675272243262,
+          "high": 0.2921133961132149,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.5670744243421053,
+          "high": 0.7430897646414887,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.08571428571428572,
+          "high": 0.34210526315789475,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7167087593628876,
+          "high": 0.8717237667321909,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      }
+    },
+    "mlp-v1": {
+      "metrics": {
+        "averagePrecision": 0.13039502293705885,
+        "rocAuc": 0.6606079763974502,
+        "recall20Loc": 0.13513513513513514,
+        "popt": 0.7768816796402807
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.07935928063883041,
+          "high": 0.24831006491740512,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.5753533971728226,
+          "high": 0.7400577955139673,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.029411764705882353,
+          "high": 0.325,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.6903336068742412,
+          "high": 0.8527534805336208,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "no-significant-difference",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      }
+    },
+    "jitline-user-train-v1": {
+      "metrics": {
+        "averagePrecision": 0.1665191200481377,
+        "rocAuc": 0.680153838048575,
+        "recall20Loc": 0.1891891891891892,
+        "popt": 0.8106894476225172
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.0905776592863399,
+          "high": 0.2792304120091834,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.5919765166340508,
+          "high": 0.7639301467278783,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.08108108108108109,
+          "high": 0.4117647058823529,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.728979896064101,
+          "high": 0.8757021350130146,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      }
+    },
+    "codebert-semantic-lr-user-train-v1": {
+      "metrics": {
+        "averagePrecision": 0.1685347443920435,
+        "rocAuc": 0.7506453822243296,
+        "recall20Loc": 0.08108108108108109,
+        "popt": 0.8189940771537977
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.10934706171124631,
+          "high": 0.28654983394948724,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.6767427236794826,
+          "high": 0.8205252918287937,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.0,
+          "high": 0.23529411764705882,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.7427881617573778,
+          "high": 0.8836386630816226,
+          "validRuns": 1000
+        }
+      },
+      "timeVerdicts": {
+        "averagePrecision": "better",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      },
+      "randomVerdicts": {
+        "averagePrecision": "no-significant-difference",
+        "rocAuc": "better",
+        "recall20Loc": "no-significant-difference",
+        "popt": "better"
+      }
+    }
+  },
+  "baselines": {
+    "time": {
+      "metrics": {
+        "averagePrecision": 0.05137712917649305,
+        "rocAuc": 0.3839629102786998,
+        "recall20Loc": 0.13513513513513514,
+        "popt": 0.46743142699624185
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.035368659016995575,
+          "high": 0.07107378456436526,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.3002754820936639,
+          "high": 0.4650382248741376,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.03571428571428571,
+          "high": 0.3111111111111111,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.33526095228328606,
+          "high": 0.5969973318564183,
+          "validRuns": 1000
+        }
+      }
+    },
+    "random": {
+      "metrics": {
+        "averagePrecision": 0.07982163188899569,
+        "rocAuc": 0.4929666508613877,
+        "recall20Loc": 0.16216216216216217,
+        "popt": 0.5253321801233127
+      },
+      "intervals": {
+        "averagePrecision": {
+          "low": 0.0467454303305146,
+          "high": 0.1517724832831453,
+          "validRuns": 1000
+        },
+        "rocAuc": {
+          "low": 0.3961857300301883,
+          "high": 0.5873252467105263,
+          "validRuns": 1000
+        },
+        "recall20Loc": {
+          "low": 0.08333333333333333,
+          "high": 0.4117647058823529,
+          "validRuns": 1000
+        },
+        "popt": {
+          "low": 0.4131341259850531,
+          "high": 0.6431526542086344,
+          "validRuns": 1000
+        }
+      }
+    }
+  }
+}
+

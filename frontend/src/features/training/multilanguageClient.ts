@@ -44,6 +44,59 @@ export interface MultilanguageEvidenceMethod {
   reason: string | null
 }
 
+export interface MultilanguageRigorInterval {
+  low: number | null
+  high: number | null
+  validRuns: number
+}
+
+export interface MultilanguageRigorMetricSet {
+  averagePrecision: number | null
+  rocAuc: number | null
+  recall20Loc: number | null
+  popt: number | null
+}
+
+export interface MultilanguageRigorIntervalSet {
+  averagePrecision: MultilanguageRigorInterval
+  rocAuc: MultilanguageRigorInterval
+  recall20Loc: MultilanguageRigorInterval
+  popt: MultilanguageRigorInterval
+}
+
+export interface MultilanguageRigorComparison {
+  delta: number | null
+  low: number | null
+  high: number | null
+  validRuns: number
+  verdict: string
+}
+
+export interface MultilanguageRigorComparisonSet {
+  averagePrecision: MultilanguageRigorComparison
+  rocAuc: MultilanguageRigorComparison
+  recall20Loc: MultilanguageRigorComparison
+  popt: MultilanguageRigorComparison
+}
+
+export interface MultilanguageRigorMethod {
+  metrics: MultilanguageRigorMetricSet
+  intervals: MultilanguageRigorIntervalSet
+  comparisons: {
+    time: MultilanguageRigorComparisonSet
+    random: MultilanguageRigorComparisonSet
+  }
+  comparisonSummary: string | null
+}
+
+export interface MultilanguageRigor {
+  schema: string
+  bootstrap: { runs: number; seed: number; confidence: number }
+  intersection: { members: number; positives: number; memberSha256: string }
+  methods: Record<string, MultilanguageRigorMethod>
+  limitations: string[]
+}
+
 export interface MultilanguageEvidencePr {
   number: number
   baseSha: string
@@ -82,6 +135,7 @@ export interface MultilanguageEvidenceRepository {
   totalSeconds: number | null
   methods: MultilanguageEvidenceMethod[]
   limitations: string[]
+  rigor: MultilanguageRigor | null
 }
 
 export interface MultilanguageEndToEndEvidence {
@@ -136,6 +190,94 @@ function seconds(value: unknown): number | null {
 function countOrNull(value: unknown): number | null {
   if (value === null) return null
   return count(value)
+}
+
+function finiteOrNull(value: unknown): number | null {
+  if (value === null) return null
+  if (typeof value !== 'number' || !Number.isFinite(value)) contractFailed()
+  return value
+}
+
+function rigorInterval(value: unknown): MultilanguageRigorInterval {
+  const item = record(value)
+  const low = ratio(item.low)
+  const high = ratio(item.high)
+  if (low !== null && high !== null && low > high) contractFailed()
+  return { low, high, validRuns: count(item.validRuns) }
+}
+
+function rigorComparison(value: unknown): MultilanguageRigorComparison {
+  const item = record(value)
+  return {
+    delta: finiteOrNull(item.delta),
+    low: finiteOrNull(item.low),
+    high: finiteOrNull(item.high),
+    validRuns: count(item.validRuns),
+    verdict: text(item.verdict),
+  }
+}
+
+function rigorComparisonSet(value: unknown): MultilanguageRigorComparisonSet {
+  const item = record(value)
+  return {
+    averagePrecision: rigorComparison(item.averagePrecision),
+    rocAuc: rigorComparison(item.rocAuc),
+    recall20Loc: rigorComparison(item.recall20Loc),
+    popt: rigorComparison(item.popt),
+  }
+}
+
+function rigorMethod(value: unknown): MultilanguageRigorMethod {
+  const item = record(value)
+  const metrics = record(item.metrics)
+  const intervals = record(item.intervals)
+  const comparisons = record(item.comparisons)
+  return {
+    metrics: {
+      averagePrecision: ratio(metrics.averagePrecision),
+      rocAuc: ratio(metrics.rocAuc),
+      recall20Loc: ratio(metrics.recall20Loc),
+      popt: ratio(metrics.popt),
+    },
+    intervals: {
+      averagePrecision: rigorInterval(intervals.averagePrecision),
+      rocAuc: rigorInterval(intervals.rocAuc),
+      recall20Loc: rigorInterval(intervals.recall20Loc),
+      popt: rigorInterval(intervals.popt),
+    },
+    comparisons: {
+      time: rigorComparisonSet(comparisons.time),
+      random: rigorComparisonSet(comparisons.random),
+    },
+    comparisonSummary: textOrNull(item.comparisonSummary),
+  }
+}
+
+function rigorEvidence(value: unknown): MultilanguageRigor | null {
+  if (value === null || value === undefined) return null
+  const item = record(value)
+  const bootstrap = record(item.bootstrap)
+  const intersection = record(item.intersection)
+  const methods = record(item.methods)
+  return {
+    schema: text(item.schema),
+    bootstrap: {
+      runs: count(bootstrap.runs),
+      seed: count(bootstrap.seed),
+      confidence: (() => {
+        const confidence = bootstrap.confidence
+        if (typeof confidence !== 'number' || !Number.isFinite(confidence) || confidence <= 0 || confidence >= 1) contractFailed()
+        return confidence
+      })(),
+    },
+    intersection: {
+      members: count(intersection.members),
+      positives: count(intersection.positives),
+      memberSha256: text(intersection.memberSha256),
+    },
+    methods: Object.fromEntries(Object.entries(methods).map(([method, entry]) => [method, rigorMethod(entry)])),
+    limitations: textList(item.limitations),
+  }
 }
 
 function endToEndEvidence(value: unknown): MultilanguageEndToEndEvidence | null {
@@ -198,6 +340,7 @@ function endToEndEvidence(value: unknown): MultilanguageEndToEndEvidence | null 
         reason: textOrNull(method.reason),
       })),
       limitations: textList(repo.limitations),
+      rigor: rigorEvidence(repo.rigor),
     })),
     boundaries: textList(item.boundaries),
   }

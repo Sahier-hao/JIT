@@ -1,0 +1,2217 @@
+{
+  "schema": "multilanguage-jit-e2e-evidence-v1",
+  "validatedAt": "2026-12-14",
+  "protocol": "temporal-70-15-15 · 统一测试交集 · 仓库内时间切分",
+  "repositories": [
+    {
+      "id": "python-flask",
+      "language": "Python",
+      "repository": "pallets/flask",
+      "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+      "datasetVersion": "kamei14-git-v2-flask-2010-04-06_2026-10-30",
+      "window": "2010-04-06–2026-10-30",
+      "records": 3708,
+      "positives": 418,
+      "eligibleRecords": 3694,
+      "eligiblePositives": 418,
+      "testMembers": 560,
+      "testPositives": 36,
+      "textRecords": 3831,
+      "textTruncated": 401,
+      "quality": {
+        "completeness": "problem",
+        "consistency": "problem",
+        "accuracy": "problem"
+      },
+      "pr": {
+        "number": 5660,
+        "baseSha": "6b054f8f3876ff4c31580b014d344c4cf491059d",
+        "headSha": "028160e49f9d07f0244bcb149f74fd1946950941",
+        "scoredCommits": 1,
+        "totalCommits": 1,
+        "scoredLines": 133,
+        "filesWithLines": 2
+      },
+      "branchAnalysis": "2024-01-01–2026-10-31 完成 208 条提交评分，模型 逻辑回归 · L2，耗时 44.3 秒",
+      "predictionEvaluation": "测试 560 / 正例 36；阈值 0.5，精确率 0.1875，召回率 0.1667，F1 0.1765",
+      "totalSeconds": 1383.7,
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "label": "逻辑回归 · L2",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.28851735007528184,
+          "rocAuc": 0.7561011904761905,
+          "recall20Loc": 0.0,
+          "popt": 0.856814335570904,
+          "seconds": 15.7,
+          "records": 254,
+          "positives": 30,
+          "reason": null
+        },
+        {
+          "method": "random-forest-v1",
+          "label": "随机森林",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.3019862313565166,
+          "rocAuc": 0.7735863095238096,
+          "recall20Loc": 0.26666666666666666,
+          "popt": 0.8560369887527629,
+          "seconds": 19.0,
+          "records": 254,
+          "positives": 30,
+          "reason": null
+        },
+        {
+          "method": "mlp-v1",
+          "label": "多层感知机",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.33795625079808134,
+          "rocAuc": 0.7494047619047619,
+          "recall20Loc": 0.23333333333333334,
+          "popt": 0.8549542556846373,
+          "seconds": 22.9,
+          "records": 254,
+          "positives": 30,
+          "reason": null
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "label": "JITLine",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.2949510443144411,
+          "rocAuc": 0.7561755952380953,
+          "recall20Loc": 0.03333333333333333,
+          "popt": 0.8580324102725454,
+          "seconds": 19.1,
+          "records": 254,
+          "positives": 30,
+          "reason": null
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "label": "CodeBERT 语义 + 专家 · 逻辑回归",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.2661130894861954,
+          "rocAuc": 0.7364583333333334,
+          "recall20Loc": 0.0,
+          "popt": 0.8464300463053461,
+          "seconds": 1307.0,
+          "records": 254,
+          "positives": 30,
+          "reason": null
+        }
+      ],
+      "limitations": [
+        "测试正例：全量 36、统一交集 30；统一交集 254 条，达到冻结门槛 20",
+        "统一交集剔除全量测试独有 306 条、JITLine 测试独有 34 条",
+        "JITLine 在 1900 条含可识别语言文本的记录上重新切分，测试 288 条",
+        "仓库内时间切分，不能声明未见仓库泛化",
+        "SZZ 未配置 GitHub token，修复识别使用关键词兜底",
+        "文本旁车 3831 条，其中 401 条截断",
+        "PR #5660 全部 1 个提交触及代码文件，提交评分 1/1"
+      ],
+      "rigor": {
+        "schema": "multilanguage-jit-rigor-v1",
+        "bootstrap": {
+          "runs": 1000,
+          "seed": 2026,
+          "confidence": 0.95,
+          "unit": "commit",
+          "resampling": "with-replacement",
+          "randomBaselineSeed": 2026
+        },
+        "intersection": {
+          "members": 254,
+          "positives": 30,
+          "negatives": 224,
+          "memberSha256": "838c16cf35a72bbce70345666047cb93a7f3fb3ec2470dce15e135765580b8a2",
+          "methods": [
+            "codebert-semantic-lr-user-train-v1",
+            "jitline-user-train-v1",
+            "logistic-regression-l2-v1",
+            "mlp-v1",
+            "random-forest-v1"
+          ],
+          "ordering": "epoch-asc,id-asc"
+        },
+        "methods": {
+          "logistic-regression-l2-v1": {
+            "metrics": {
+              "averagePrecision": 0.28851735007528184,
+              "rocAuc": 0.7561011904761905,
+              "recall20Loc": 0.0,
+              "popt": 0.856814335570904
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.17594417764894565,
+                "high": 0.4656469607490436,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.6621365360303413,
+                "high": 0.8403716216216215,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.2222222222222222,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7417248309978217,
+                "high": 0.919015071932199,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.16251360249414362,
+                  "low": 0.06881102049045634,
+                  "high": 0.32524275239427847,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.22351190476190474,
+                  "low": 0.09104496201270396,
+                  "high": 0.343891402714932,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.1,
+                  "low": -0.42857142857142855,
+                  "high": 0.15625,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.42940430016229375,
+                  "low": 0.23391399443590233,
+                  "high": 0.5725459990374508,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.17235803188134385,
+                  "low": 0.06167827204187064,
+                  "high": 0.34019092361238323,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.2839285714285715,
+                  "low": 0.11193737769080236,
+                  "high": 0.4401074589127687,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.3333333333333333,
+                  "low": -0.6086956521739131,
+                  "high": -0.02702702702702703,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.21552056209578252,
+                  "low": 0.07628492817031685,
+                  "high": 0.36215489615606256,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：ROC-AUC 更好、Popt 更好；随机顺序：ROC-AUC 更好",
+            "label": "逻辑回归 · L2"
+          },
+          "random-forest-v1": {
+            "metrics": {
+              "averagePrecision": 0.3019862313565166,
+              "rocAuc": 0.7735863095238096,
+              "recall20Loc": 0.26666666666666666,
+              "popt": 0.8560369887527629
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.188987255317803,
+                "high": 0.4912378548534186,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.6866815476190476,
+                "high": 0.8579255861365953,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.038461538461538464,
+                "high": 0.5185185185185185,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7453191502074303,
+                "high": 0.9207824596835871,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.17598248377537837,
+                  "low": 0.09107910587006326,
+                  "high": 0.34550936484333256,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.2409970238095238,
+                  "low": 0.13024656502917376,
+                  "high": 0.3510660535117056,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.16666666666666666,
+                  "low": -0.18518518518518517,
+                  "high": 0.37037037037037035,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.42862695334415263,
+                  "low": 0.23903664938807168,
+                  "high": 0.5795679745107178,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.1858269131625786,
+                  "low": 0.07891617425391542,
+                  "high": 0.3635911796868793,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.30141369047619054,
+                  "low": 0.14910714285714288,
+                  "high": 0.4506550218340612,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.06666666666666665,
+                  "low": -0.3793103448275862,
+                  "high": 0.1578947368421053,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.2147432152776414,
+                  "low": 0.07598460978144284,
+                  "high": 0.35008448895698807,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：AP 更好、ROC-AUC 更好",
+            "label": "随机森林"
+          },
+          "mlp-v1": {
+            "metrics": {
+              "averagePrecision": 0.33795625079808134,
+              "rocAuc": 0.7494047619047619,
+              "recall20Loc": 0.23333333333333334,
+              "popt": 0.8549542556846373
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.19813831156241035,
+                "high": 0.5200841517616885,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.6431833007175473,
+                "high": 0.83816091954023,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.1111111111111111,
+                "high": 0.4230769230769231,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.735098980444388,
+                "high": 0.9174235770286088,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.21195250321694312,
+                  "low": 0.08603228956588255,
+                  "high": 0.3775893861117756,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.21681547619047614,
+                  "low": 0.07364096080910243,
+                  "high": 0.3368758434547908,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.13333333333333333,
+                  "low": -0.17142857142857143,
+                  "high": 0.3055555555555556,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.42754422027602706,
+                  "low": 0.22802360185766968,
+                  "high": 0.5761622233571766,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.22179693260414335,
+                  "low": 0.08918124129383839,
+                  "high": 0.4028415665691887,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.27723214285714287,
+                  "low": 0.11545851528384288,
+                  "high": 0.4320652173913043,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.09999999999999998,
+                  "low": -0.36363636363636365,
+                  "high": 0.15384615384615383,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.21366048220951583,
+                  "low": 0.07618877942368496,
+                  "high": 0.3568593678328419,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：AP 更好、ROC-AUC 更好",
+            "label": "多层感知机"
+          },
+          "jitline-user-train-v1": {
+            "metrics": {
+              "averagePrecision": 0.2949510443144411,
+              "rocAuc": 0.7561755952380953,
+              "recall20Loc": 0.03333333333333333,
+              "popt": 0.8580324102725454
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.18235078214731662,
+                "high": 0.47547982369881103,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.6740996168582375,
+                "high": 0.8397781040952847,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.30434782608695654,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7488920764414968,
+                "high": 0.9193993615969058,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.16894729673330286,
+                  "low": 0.07841280351271304,
+                  "high": 0.325122798825592,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.22358630952380953,
+                  "low": 0.09446925455170052,
+                  "high": 0.3469251336898394,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.06666666666666668,
+                  "low": -0.3928571428571429,
+                  "high": 0.24137931034482757,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.4306223748639351,
+                  "low": 0.23710517153429567,
+                  "high": 0.5776948833284529,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.1787917261205031,
+                  "low": 0.07587985679123424,
+                  "high": 0.34770804444950837,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.28400297619047626,
+                  "low": 0.1367730720606828,
+                  "high": 0.4301801801801801,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.3,
+                  "low": -0.5757575757575758,
+                  "high": 0.07407407407407407,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.2167386367974239,
+                  "low": 0.0837053335977418,
+                  "high": 0.3516007997894718,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：ROC-AUC 更好、Popt 更好；随机顺序：AP 更好、ROC-AUC 更好",
+            "label": "JITLine"
+          },
+          "codebert-semantic-lr-user-train-v1": {
+            "metrics": {
+              "averagePrecision": 0.2661130894861954,
+              "rocAuc": 0.7364583333333334,
+              "recall20Loc": 0.0,
+              "popt": 0.8464300463053461
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.15705471172720753,
+                "high": 0.4326089060942164,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.6485119047619047,
+                "high": 0.817117903930131,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.21428571428571427,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7272228663665722,
+                "high": 0.9126596884529808,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.14010934190505717,
+                  "low": 0.04672670975719101,
+                  "high": 0.30697174145978495,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.20386904761904767,
+                  "low": 0.06360153256704981,
+                  "high": 0.32880081006798784,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.1,
+                  "low": -0.42857142857142855,
+                  "high": 0.16,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.41902001089673585,
+                  "low": 0.21592904344864988,
+                  "high": 0.5674688732491803,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.1499537712922574,
+                  "low": 0.0340676137415743,
+                  "high": 0.3231078700339663,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.2642857142857144,
+                  "low": 0.08010437051532948,
+                  "high": 0.4396114864864864,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.3333333333333333,
+                  "low": -0.6086956521739131,
+                  "high": 0.0,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.20513627283022462,
+                  "low": 0.05557595662330739,
+                  "high": 0.35762170977833885,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：ROC-AUC 更好、Popt 更好；随机顺序：ROC-AUC 更好",
+            "label": "CodeBERT 语义 + 专家 · 逻辑回归"
+          }
+        },
+        "baselines": {
+          "time": {
+            "metrics": {
+              "averagePrecision": 0.12600374758113822,
+              "rocAuc": 0.5325892857142858,
+              "recall20Loc": 0.1,
+              "popt": 0.4274100354086103
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.08190606262835,
+                "high": 0.18608955563193763,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.4357287449392713,
+                "high": 0.633288770053476,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.42857142857142855,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.3051856031702265,
+                "high": 0.55823230465174,
+                "validRuns": 1000
+              }
+            }
+          },
+          "random": {
+            "metrics": {
+              "averagePrecision": 0.116159318193938,
+              "rocAuc": 0.47217261904761904,
+              "recall20Loc": 0.3333333333333333,
+              "popt": 0.6412937734751215
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.07222444786808775,
+                "high": 0.18081087752195507,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.36645962732919257,
+                "high": 0.5865109355318905,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.16666666666666666,
+                "high": 0.6129032258064516,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.46725684933559486,
+                "high": 0.7811129816765902,
+                "validRuns": 1000
+              }
+            }
+          }
+        },
+        "limitations": [
+          "区间来自测试提交的有放回重采样，只描述固定测试分区内的抽样波动。",
+          "时间顺序基线按提交时间倒序；随机顺序基线使用固定种子，不代表多次随机的均值。",
+          "模型与基线区间重叠时只报告无显著差异，不按点估计方向下结论。",
+          "单仓库仓库内时间切分不能声明未见仓库泛化。"
+        ],
+        "repository": {
+          "id": "python-flask",
+          "language": "Python",
+          "repository": "https://github.com/pallets/flask",
+          "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+          "datasetVersion": "kamei14-git-v2-flask-2010-04-06_2026-10-30",
+          "window": "2010-04-06–2026-10-30",
+          "manifestSha256": "09c61ee8b5e9305356690ed9b79bc5a3f4a531bef096b88502dcba111501c135",
+          "fullTestMembers": 560,
+          "jitlineTestMembers": 288,
+          "jitlineMeta": {
+            "filteredRecords": 1900,
+            "missingText": 1794,
+            "splitTest": 288
+          },
+          "axisTestOnly": 306,
+          "jitlineTestOnly": 34
+        },
+        "methodsByIdentity": {
+          "logistic-regression-l2-v1": {
+            "modelId": "cb0dfabb-7b41-48d7-aa99-1e4a1dda7f20",
+            "runId": "f8ba8dea-9f98-4899-905f-a8669fa6ce47",
+            "artifactKey": "training-task-94e2c0da"
+          },
+          "random-forest-v1": {
+            "modelId": "5197338b-6c7c-4bc6-a2ce-106fb48bef3e",
+            "runId": "1435ee94-e6e7-4446-bf9e-0a832a467c09",
+            "artifactKey": "training-task-b85b789b"
+          },
+          "mlp-v1": {
+            "modelId": "469c2874-eb0d-4183-848e-7f63474a7dbd",
+            "runId": "6efdadc7-a825-40f3-881d-8d7427567965",
+            "artifactKey": "training-task-9a09bad8"
+          },
+          "jitline-user-train-v1": {
+            "modelId": "9f07eba5-087e-5340-9368-1c1c898113fa",
+            "runId": "20cef0b3-2a8f-5e26-9dd3-2a10e73d5818",
+            "artifactKey": "training-task-d76f5940"
+          },
+          "codebert-semantic-lr-user-train-v1": {
+            "modelId": "bfc870ff-0537-5491-9995-99c0ea9acd0c",
+            "runId": "0fcccc25-df30-5669-9e6c-c060cec8db9b",
+            "artifactKey": "training-task-40251d8e"
+          }
+        },
+        "labels": {
+          "averagePrecision": "AP",
+          "rocAuc": "ROC-AUC",
+          "recall20Loc": "Recall@20%",
+          "popt": "Popt",
+          "better": "更好",
+          "worse": "更差",
+          "no-significant-difference": "无显著差异",
+          "insufficient-evidence": "证据不足"
+        }
+      }
+    },
+    {
+      "id": "js-axios",
+      "language": "JavaScript",
+      "repository": "axios/axios",
+      "revision": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+      "datasetVersion": "kamei14-git-v2-axios-2019-02-04_2026-11-16",
+      "window": "2019-02-04–2026-11-16",
+      "records": 1381,
+      "positives": 433,
+      "eligibleRecords": 1276,
+      "eligiblePositives": 427,
+      "testMembers": 192,
+      "testPositives": 39,
+      "textRecords": 1424,
+      "textTruncated": 367,
+      "quality": {
+        "completeness": "problem",
+        "consistency": "pass",
+        "accuracy": "problem"
+      },
+      "pr": {
+        "number": 11558,
+        "baseSha": "26fd9fd43a0c8690341a4254abcd60649c27e9c2",
+        "headSha": "56b50ccb1d135d9fd4ac8197c5f85b0c34cb840a",
+        "scoredCommits": 1,
+        "totalCommits": 1,
+        "scoredLines": 4,
+        "filesWithLines": 1
+      },
+      "branchAnalysis": "2025-01-01–2026-11-17 完成 656 条提交评分，模型 逻辑回归 · L2，耗时 590.4 秒",
+      "predictionEvaluation": "测试 192 / 正例 39；阈值 0.5，精确率 0.3838，召回率 0.9744，F1 0.5507",
+      "totalSeconds": 454.3,
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "label": "逻辑回归 · L2",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.4799295534627598,
+          "rocAuc": 0.5969245107176142,
+          "recall20Loc": 0.05405405405405406,
+          "popt": 0.8496966750923587,
+          "seconds": 13.1,
+          "records": 95,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "random-forest-v1",
+          "label": "随机森林",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.41686389026446424,
+          "rocAuc": 0.554520037278658,
+          "recall20Loc": 0.2702702702702703,
+          "popt": 0.8509255298463936,
+          "seconds": 16.4,
+          "records": 95,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "mlp-v1",
+          "label": "多层感知机",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.6161323834771271,
+          "rocAuc": 0.6234855545200373,
+          "recall20Loc": 0.02702702702702703,
+          "popt": 0.8491347462570488,
+          "seconds": 18.1,
+          "records": 95,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "label": "JITLine",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.45183646938727196,
+          "rocAuc": 0.5915657036346691,
+          "recall20Loc": 0.2972972972972973,
+          "popt": 0.8522049387517016,
+          "seconds": 17.9,
+          "records": 95,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "label": "CodeBERT 语义 + 专家 · 逻辑回归",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.6278133683788107,
+          "rocAuc": 0.6821994408201305,
+          "recall20Loc": 0.1891891891891892,
+          "popt": 0.8642134940696096,
+          "seconds": 388.8,
+          "records": 95,
+          "positives": 37,
+          "reason": null
+        }
+      ],
+      "limitations": [
+        "测试正例：全量 39、统一交集 37；统一交集 95 条，达到冻结门槛 20",
+        "统一交集剔除全量测试独有 97 条、JITLine 测试独有 13 条",
+        "JITLine 在 718 条含可识别语言文本的记录上重新切分，测试 108 条",
+        "仓库内时间切分，不能声明未见仓库泛化",
+        "SZZ 未配置 GitHub token，修复识别使用关键词兜底",
+        "文本旁车 1424 条，其中 367 条截断",
+        "PR #11558 全部 1 个提交触及代码文件，提交评分 1/1"
+      ],
+      "rigor": {
+        "schema": "multilanguage-jit-rigor-v1",
+        "bootstrap": {
+          "runs": 1000,
+          "seed": 2026,
+          "confidence": 0.95,
+          "unit": "commit",
+          "resampling": "with-replacement",
+          "randomBaselineSeed": 2026
+        },
+        "intersection": {
+          "members": 95,
+          "positives": 37,
+          "negatives": 58,
+          "memberSha256": "3347e3162f4400e73e9e49d37690d87c8ddf35dd396231e93c9dce3dbc722166",
+          "methods": [
+            "codebert-semantic-lr-user-train-v1",
+            "jitline-user-train-v1",
+            "logistic-regression-l2-v1",
+            "mlp-v1",
+            "random-forest-v1"
+          ],
+          "ordering": "epoch-asc,id-asc"
+        },
+        "methods": {
+          "logistic-regression-l2-v1": {
+            "metrics": {
+              "averagePrecision": 0.4799295534627598,
+              "rocAuc": 0.5969245107176142,
+              "recall20Loc": 0.05405405405405406,
+              "popt": 0.8496966750923587
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.34971789400919695,
+                "high": 0.6548795149694276,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.4842857142857143,
+                "high": 0.7046908315565031,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.02127659574468085,
+                "high": 0.21052631578947367,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7481099592792345,
+                "high": 0.9122867980647497,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.14317149133802465,
+                  "low": 0.038761214413756184,
+                  "high": 0.2862649687926682,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.22320596458527497,
+                  "low": 0.07341269841269848,
+                  "high": 0.3515205724508051,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": 0.02702702702702703,
+                  "low": -0.15789473684210525,
+                  "high": 0.2,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.5283142134940697,
+                  "low": 0.2850544577338642,
+                  "high": 0.7136177151664518,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": -0.011313823138379364,
+                  "low": -0.1636783135431359,
+                  "high": 0.18743092413712165,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.03914259086672889,
+                  "low": -0.13897435897435906,
+                  "high": 0.2311676082862525,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.2972972972972973,
+                  "low": -0.5263157894736843,
+                  "high": -0.10344827586206898,
+                  "validRuns": 1000,
+                  "verdict": "worse"
+                },
+                "popt": {
+                  "delta": 0.19568539762784376,
+                  "low": 0.06412757446598982,
+                  "high": 0.3197449492877835,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：Popt 更好；随机顺序：Recall@20% 更差",
+            "label": "逻辑回归 · L2"
+          },
+          "random-forest-v1": {
+            "metrics": {
+              "averagePrecision": 0.41686389026446424,
+              "rocAuc": 0.554520037278658,
+              "recall20Loc": 0.2702702702702703,
+              "popt": 0.8509255298463936
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.3141881597573139,
+                "high": 0.5688250763481115,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.4377272727272727,
+                "high": 0.6639344262295082,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.058823529411764705,
+                "high": 0.5,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7499287110616378,
+                "high": 0.9134849353781749,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.08010582813972911,
+                  "low": -0.0066609272033991695,
+                  "high": 0.19672006447102075,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.18080149114631872,
+                  "low": 0.04117063492063494,
+                  "high": 0.3126684636118599,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": 0.24324324324324326,
+                  "low": 0.0,
+                  "high": 0.45714285714285713,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.5295430682481046,
+                  "low": 0.28561028190417803,
+                  "high": 0.7118221089545067,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": -0.0743794863366749,
+                  "low": -0.2155510932527519,
+                  "high": 0.08298394462333925,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": -0.0032618825722273703,
+                  "low": -0.16572504708097924,
+                  "high": 0.16208791208791207,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.08108108108108109,
+                  "low": -0.35000000000000003,
+                  "high": 0.08571428571428569,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.19691425238187865,
+                  "low": 0.06517219128647556,
+                  "high": 0.31839895105540006,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：Popt 更好；随机顺序：四项均无显著差异",
+            "label": "随机森林"
+          },
+          "mlp-v1": {
+            "metrics": {
+              "averagePrecision": 0.6161323834771271,
+              "rocAuc": 0.6234855545200373,
+              "recall20Loc": 0.02702702702702703,
+              "popt": 0.8491347462570488
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.4718572896836526,
+                "high": 0.753081992899295,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.5074404761904762,
+                "high": 0.7420634920634921,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.022727272727272728,
+                "high": 0.2777777777777778,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7498787117319966,
+                "high": 0.9124936747856233,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.27937432135239193,
+                  "low": 0.17319976550097554,
+                  "high": 0.3979114843197032,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.24976700838769805,
+                  "low": 0.11714285714285722,
+                  "high": 0.37854609929078015,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.0,
+                  "low": -0.16666666666666669,
+                  "high": 0.23809523809523808,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.5277522846587598,
+                  "low": 0.2908153574820237,
+                  "high": 0.7130812996871547,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.12488900687598792,
+                  "low": -0.0394336068591119,
+                  "high": 0.29761123607719864,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.06570363466915197,
+                  "low": -0.11897435897435904,
+                  "high": 0.2610659439927734,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.32432432432432434,
+                  "low": -0.525,
+                  "high": -0.038461538461538436,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.19512346879253384,
+                  "low": 0.06383146853351529,
+                  "high": 0.3197963854816458,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：四项均无显著差异",
+            "label": "多层感知机"
+          },
+          "jitline-user-train-v1": {
+            "metrics": {
+              "averagePrecision": 0.45183646938727196,
+              "rocAuc": 0.5915657036346691,
+              "recall20Loc": 0.2972972972972973,
+              "popt": 0.8522049387517016
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.3375902966557181,
+                "high": 0.6163609856553184,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.4791013584117032,
+                "high": 0.7007783882783882,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.13513513513513514,
+                "high": 0.40625,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7502503758941524,
+                "high": 0.9153712111665653,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.11507840726253682,
+                  "low": 0.030170228887422323,
+                  "high": 0.24401769085433278,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.21784715750232986,
+                  "low": 0.07976190476190476,
+                  "high": 0.3538306451612903,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": 0.2702702702702703,
+                  "low": 0.027777777777777776,
+                  "high": 0.3783783783783784,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.5308224771534126,
+                  "low": 0.2828625513916417,
+                  "high": 0.7145978132574462,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": -0.03940690721386719,
+                  "low": -0.19355331700697903,
+                  "high": 0.15163718769916557,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.03378378378378377,
+                  "low": -0.13666666666666671,
+                  "high": 0.2073625349487418,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.05405405405405406,
+                  "low": -0.32352941176470584,
+                  "high": 0.06666666666666665,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.19819366128718663,
+                  "low": 0.06930601450118934,
+                  "high": 0.32031686317095853,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：Popt 更好；随机顺序：四项均无显著差异",
+            "label": "JITLine"
+          },
+          "codebert-semantic-lr-user-train-v1": {
+            "metrics": {
+              "averagePrecision": 0.6278133683788107,
+              "rocAuc": 0.6821994408201305,
+              "recall20Loc": 0.1891891891891892,
+              "popt": 0.8642134940696096
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.47352703127368456,
+                "high": 0.7594668511912698,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.5650000000000001,
+                "high": 0.785017730496454,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.08333333333333333,
+                "high": 0.4,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.770575224582953,
+                "high": 0.9216994415091498,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.2910553062540756,
+                  "low": 0.13818118504838828,
+                  "high": 0.43090989053266,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.3084808946877913,
+                  "low": 0.1388888888888889,
+                  "high": 0.467695274831244,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.16216216216216217,
+                  "low": -0.04878048780487804,
+                  "high": 0.38235294117647056,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.5428310324713206,
+                  "low": 0.2984191188863047,
+                  "high": 0.7266210724905713,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.1365699917776716,
+                  "low": -0.06232924145394503,
+                  "high": 0.31386502070907446,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.12441752096924519,
+                  "low": -0.06803355079217144,
+                  "high": 0.2963636363636362,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.16216216216216217,
+                  "low": -0.41463414634146345,
+                  "high": 0.07692307692307693,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.21020221660509464,
+                  "low": 0.0835705610218761,
+                  "high": 0.3266304536203969,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：Popt 更好",
+            "label": "CodeBERT 语义 + 专家 · 逻辑回归"
+          }
+        },
+        "baselines": {
+          "time": {
+            "metrics": {
+              "averagePrecision": 0.33675806212473514,
+              "rocAuc": 0.37371854613233924,
+              "recall20Loc": 0.02702702702702703,
+              "popt": 0.321382461598289
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.23026993625768438,
+                "high": 0.44958081453078447,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.25268336314847945,
+                "high": 0.492151431209603,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.2,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.17743149339422595,
+                "high": 0.522408491400669,
+                "validRuns": 1000
+              }
+            }
+          },
+          "random": {
+            "metrics": {
+              "averagePrecision": 0.49124337660113915,
+              "rocAuc": 0.5577819198508853,
+              "recall20Loc": 0.35135135135135137,
+              "popt": 0.6540112774645149
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.3333133432046446,
+                "high": 0.6480136493749739,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.4361904761904762,
+                "high": 0.6728888888888889,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.21428571428571427,
+                "high": 0.5945945945945946,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.531644588263053,
+                "high": 0.7621615153172869,
+                "validRuns": 1000
+              }
+            }
+          }
+        },
+        "limitations": [
+          "区间来自测试提交的有放回重采样，只描述固定测试分区内的抽样波动。",
+          "时间顺序基线按提交时间倒序；随机顺序基线使用固定种子，不代表多次随机的均值。",
+          "模型与基线区间重叠时只报告无显著差异，不按点估计方向下结论。",
+          "单仓库仓库内时间切分不能声明未见仓库泛化。"
+        ],
+        "repository": {
+          "id": "js-axios",
+          "language": "JavaScript",
+          "repository": "https://github.com/axios/axios",
+          "revision": "9f0f4ddfe72b4c06afafe1a658e6ee53d35b5760",
+          "datasetVersion": "kamei14-git-v2-axios-2019-02-04_2026-11-16",
+          "window": "2019-02-04–2026-11-16",
+          "manifestSha256": "19e6c85f6f8d3e3dd650234779ebec48b6e612aceeac147dcf9c4ee48684285a",
+          "fullTestMembers": 192,
+          "jitlineTestMembers": 108,
+          "jitlineMeta": {
+            "filteredRecords": 718,
+            "missingText": 558,
+            "splitTest": 108
+          },
+          "axisTestOnly": 97,
+          "jitlineTestOnly": 13
+        },
+        "methodsByIdentity": {
+          "logistic-regression-l2-v1": {
+            "modelId": "45c9830e-bd6e-49af-bd94-4898eed11cf6",
+            "runId": "266011d9-afc8-4458-89fe-3d96965852a0",
+            "artifactKey": "training-task-87edb52f"
+          },
+          "random-forest-v1": {
+            "modelId": "f9a78be5-dbc6-468c-9ba1-2a61e54bfb2b",
+            "runId": "dba06e51-1d34-4de1-949e-e2d93e63bac0",
+            "artifactKey": "training-task-3ba60274"
+          },
+          "mlp-v1": {
+            "modelId": "39564fa9-53a3-46ab-8ddf-2a6f79d9dbb4",
+            "runId": "5fd7136b-ba9d-4d24-a36b-c4ea5aabff61",
+            "artifactKey": "training-task-b61fc67d"
+          },
+          "jitline-user-train-v1": {
+            "modelId": "59e169e2-d523-58be-9e7c-4cb44add5e00",
+            "runId": "b4fc6987-0151-5609-b39e-7539241d1f28",
+            "artifactKey": "training-task-295174bb"
+          },
+          "codebert-semantic-lr-user-train-v1": {
+            "modelId": "baa646fa-0789-50e4-88ec-75811309837d",
+            "runId": "899af424-9c64-5d6c-882a-d575f8e09fa2",
+            "artifactKey": "training-task-75f62237"
+          }
+        },
+        "labels": {
+          "averagePrecision": "AP",
+          "rocAuc": "ROC-AUC",
+          "recall20Loc": "Recall@20%",
+          "popt": "Popt",
+          "better": "更好",
+          "worse": "更差",
+          "no-significant-difference": "无显著差异",
+          "insufficient-evidence": "证据不足"
+        }
+      }
+    },
+    {
+      "id": "java-commons-lang",
+      "language": "Java",
+      "repository": "apache/commons-lang",
+      "revision": "4ff050ac782cdb3e6280164f6d4667412f95f5ce",
+      "datasetVersion": "kamei14-git-v2-commons-lang-2012-01-23_2026-10-30",
+      "window": "2012-01-23–2026-10-30",
+      "records": 6332,
+      "positives": 585,
+      "eligibleRecords": 5901,
+      "eligiblePositives": 573,
+      "testMembers": 884,
+      "testPositives": 46,
+      "textRecords": 6617,
+      "textTruncated": 974,
+      "quality": {
+        "completeness": "problem",
+        "consistency": "pass",
+        "accuracy": "problem"
+      },
+      "pr": {
+        "number": 1917,
+        "baseSha": "6586fbf3b469afe2092605cb154371dbf795b5e7",
+        "headSha": "67caeabca6a4f5faef3e7ff905f52b2a39cc45c2",
+        "scoredCommits": 1,
+        "totalCommits": 1,
+        "scoredLines": 29,
+        "filesWithLines": 1
+      },
+      "branchAnalysis": "2025-01-01–2026-10-31 完成 1795 条提交评分，模型 逻辑回归 · L2，耗时 292.3 秒",
+      "predictionEvaluation": "测试 884 / 正例 46；阈值 0.5，精确率 0.1429，召回率 0.0217，F1 0.0377",
+      "totalSeconds": 1871.5,
+      "methods": [
+        {
+          "method": "logistic-regression-l2-v1",
+          "label": "逻辑回归 · L2",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.11751305982498735,
+          "rocAuc": 0.6739897792529371,
+          "recall20Loc": 0.02702702702702703,
+          "popt": 0.7861670434831001,
+          "seconds": 8.6,
+          "records": 550,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "random-forest-v1",
+          "label": "随机森林",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.15443339244837356,
+          "rocAuc": 0.6580264475001317,
+          "recall20Loc": 0.21621621621621623,
+          "popt": 0.8033969116226389,
+          "seconds": 9.1,
+          "records": 550,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "mlp-v1",
+          "label": "多层感知机",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.13039502293705885,
+          "rocAuc": 0.6606079763974502,
+          "recall20Loc": 0.13513513513513514,
+          "popt": 0.7768816796402807,
+          "seconds": 12.0,
+          "records": 550,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "jitline-user-train-v1",
+          "label": "JITLine",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.1665191200481377,
+          "rocAuc": 0.680153838048575,
+          "recall20Loc": 0.1891891891891892,
+          "popt": 0.8106894476225172,
+          "seconds": 13.3,
+          "records": 550,
+          "positives": 37,
+          "reason": null
+        },
+        {
+          "method": "codebert-semantic-lr-user-train-v1",
+          "label": "CodeBERT 语义 + 专家 · 逻辑回归",
+          "status": "completed",
+          "available": true,
+          "averagePrecision": 0.1685347443920435,
+          "rocAuc": 0.7506453822243296,
+          "recall20Loc": 0.08108108108108109,
+          "popt": 0.8189940771537977,
+          "seconds": 1828.5,
+          "records": 550,
+          "positives": 37,
+          "reason": null
+        }
+      ],
+      "limitations": [
+        "测试正例：全量 46、统一交集 37；统一交集 550 条，达到冻结门槛 20",
+        "统一交集剔除全量测试独有 334 条、JITLine 测试独有 32 条",
+        "JITLine 在 3886 条含可识别语言文本的记录上重新切分，测试 582 条",
+        "仓库内时间切分，不能声明未见仓库泛化",
+        "SZZ 未配置 GitHub token，修复识别使用关键词兜底",
+        "文本旁车 6617 条，其中 974 条截断",
+        "PR #1917 全部 1 个提交触及代码文件，提交评分 1/1"
+      ],
+      "rigor": {
+        "schema": "multilanguage-jit-rigor-v1",
+        "bootstrap": {
+          "runs": 1000,
+          "seed": 2026,
+          "confidence": 0.95,
+          "unit": "commit",
+          "resampling": "with-replacement",
+          "randomBaselineSeed": 2026
+        },
+        "intersection": {
+          "members": 550,
+          "positives": 37,
+          "negatives": 513,
+          "memberSha256": "0bbaebfa71a4abf9df2396b07fe9c2a5caa92b415969010c2bf677ed74ea1a24",
+          "methods": [
+            "codebert-semantic-lr-user-train-v1",
+            "jitline-user-train-v1",
+            "logistic-regression-l2-v1",
+            "mlp-v1",
+            "random-forest-v1"
+          ],
+          "ordering": "epoch-asc,id-asc"
+        },
+        "methods": {
+          "logistic-regression-l2-v1": {
+            "metrics": {
+              "averagePrecision": 0.11751305982498735,
+              "rocAuc": 0.6739897792529371,
+              "recall20Loc": 0.02702702702702703,
+              "popt": 0.7861670434831001
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.07732000763570702,
+                "high": 0.1997851954808691,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.587239944521498,
+                "high": 0.7578926467668277,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.125,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7033380126350196,
+                "high": 0.8586765717582827,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.0661359306484943,
+                  "low": 0.036382045116667566,
+                  "high": 0.1419246693398657,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.29002686897423735,
+                  "low": 0.18456963623772865,
+                  "high": 0.398074369189907,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.10810810810810811,
+                  "low": -0.2857142857142857,
+                  "high": 0.027777777777777776,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.3187356164868582,
+                  "low": 0.19986665117953084,
+                  "high": 0.4436155131544792,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.03769142793599166,
+                  "low": -0.039917478037466814,
+                  "high": 0.11568169961328437,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.18102312839154944,
+                  "low": 0.056281628162816344,
+                  "high": 0.31093509350935095,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.13513513513513514,
+                  "low": -0.3939393939393939,
+                  "high": 0.0,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.26083486335978734,
+                  "low": 0.155708820033868,
+                  "high": 0.365051423701631,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：Popt 更好",
+            "label": "逻辑回归 · L2"
+          },
+          "random-forest-v1": {
+            "metrics": {
+              "averagePrecision": 0.15443339244837356,
+              "rocAuc": 0.6580264475001317,
+              "recall20Loc": 0.21621621621621623,
+              "popt": 0.8033969116226389
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.09180675272243262,
+                "high": 0.2921133961132149,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.5670744243421053,
+                "high": 0.7430897646414887,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.08571428571428572,
+                "high": 0.34210526315789475,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7167087593628876,
+                "high": 0.8717237667321909,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.10305626327188051,
+                  "low": 0.048108030244830374,
+                  "high": 0.23329053806212305,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.27406353722143195,
+                  "low": 0.18211538461538462,
+                  "high": 0.365863665670242,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.08108108108108109,
+                  "low": -0.13793103448275862,
+                  "high": 0.22580645161290325,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.3359654846263971,
+                  "low": 0.22173725139203693,
+                  "high": 0.45842034359389755,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.07461176055937788,
+                  "low": -0.017589068867484403,
+                  "high": 0.2100428269111197,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.16505979663874404,
+                  "low": 0.040600868725868766,
+                  "high": 0.29834048107402567,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": 0.05405405405405406,
+                  "low": -0.2424242424242424,
+                  "high": 0.1875,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.2780647314993262,
+                  "low": 0.17752140135663919,
+                  "high": 0.37795579333691437,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：Popt 更好",
+            "label": "随机森林"
+          },
+          "mlp-v1": {
+            "metrics": {
+              "averagePrecision": 0.13039502293705885,
+              "rocAuc": 0.6606079763974502,
+              "recall20Loc": 0.13513513513513514,
+              "popt": 0.7768816796402807
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.07935928063883041,
+                "high": 0.24831006491740512,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.5753533971728226,
+                "high": 0.7400577955139673,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.029411764705882353,
+                "high": 0.325,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.6903336068742412,
+                "high": 0.8527534805336208,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.0790178937605658,
+                  "low": 0.03650459037174496,
+                  "high": 0.18985995846397802,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.2766450661187504,
+                  "low": 0.18799136421035484,
+                  "high": 0.3677042801556421,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.0,
+                  "low": -0.21052631578947367,
+                  "high": 0.1951219512195122,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.3094502526440388,
+                  "low": 0.19809539516110264,
+                  "high": 0.42658651739784326,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.05057339104806316,
+                  "low": -0.027049914928456445,
+                  "high": 0.1703366560685218,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.16764132553606248,
+                  "low": 0.04566843629343631,
+                  "high": 0.2957036516030713,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "recall20Loc": {
+                  "delta": -0.02702702702702703,
+                  "low": -0.30952380952380953,
+                  "high": 0.1590909090909091,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.2515494995169679,
+                  "low": 0.14449355334976755,
+                  "high": 0.3554285037436502,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：Popt 更好",
+            "label": "多层感知机"
+          },
+          "jitline-user-train-v1": {
+            "metrics": {
+              "averagePrecision": 0.1665191200481377,
+              "rocAuc": 0.680153838048575,
+              "recall20Loc": 0.1891891891891892,
+              "popt": 0.8106894476225172
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.0905776592863399,
+                "high": 0.2792304120091834,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.5919765166340508,
+                "high": 0.7639301467278783,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.08108108108108109,
+                "high": 0.4117647058823529,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.728979896064101,
+                "high": 0.8757021350130146,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.11514199087164466,
+                  "low": 0.04579338864595846,
+                  "high": 0.22390484657280466,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.2961909277698752,
+                  "low": 0.20411875673733393,
+                  "high": 0.3939950980392156,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.05405405405405406,
+                  "low": -0.12195121951219515,
+                  "high": 0.25,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.3432580206262753,
+                  "low": 0.22533177384112946,
+                  "high": 0.45989988717112057,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.08669748815914202,
+                  "low": -0.006284212437023137,
+                  "high": 0.1970262174445751,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.1871871871871873,
+                  "low": 0.05828190074765416,
+                  "high": 0.32738474612279583,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": 0.02702702702702703,
+                  "low": -0.23076923076923075,
+                  "high": 0.2173913043478261,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.2853572674992044,
+                  "low": 0.17329619613452818,
+                  "high": 0.391858387038537,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：ROC-AUC 更好、Popt 更好",
+            "label": "JITLine"
+          },
+          "codebert-semantic-lr-user-train-v1": {
+            "metrics": {
+              "averagePrecision": 0.1685347443920435,
+              "rocAuc": 0.7506453822243296,
+              "recall20Loc": 0.08108108108108109,
+              "popt": 0.8189940771537977
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.10934706171124631,
+                "high": 0.28654983394948724,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.6767427236794826,
+                "high": 0.8205252918287937,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.0,
+                "high": 0.23529411764705882,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.7427881617573778,
+                "high": 0.8836386630816226,
+                "validRuns": 1000
+              }
+            },
+            "comparisons": {
+              "time": {
+                "averagePrecision": {
+                  "delta": 0.11715761521555045,
+                  "low": 0.06521195180243661,
+                  "high": 0.22618937185899762,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "rocAuc": {
+                  "delta": 0.36668247194562986,
+                  "low": 0.2609477796052632,
+                  "high": 0.4714012041598249,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.05405405405405406,
+                  "low": -0.24444444444444444,
+                  "high": 0.1142857142857143,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.35156265015755583,
+                  "low": 0.22877090131219757,
+                  "high": 0.4749522496723256,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              },
+              "random": {
+                "averagePrecision": {
+                  "delta": 0.08871311250304781,
+                  "low": 0.005842556758410666,
+                  "high": 0.19872059208998788,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "rocAuc": {
+                  "delta": 0.25767873136294195,
+                  "low": 0.14070116235470576,
+                  "high": 0.37929325118617657,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                },
+                "recall20Loc": {
+                  "delta": -0.08108108108108109,
+                  "low": -0.35714285714285715,
+                  "high": 0.07407407407407407,
+                  "validRuns": 1000,
+                  "verdict": "no-significant-difference"
+                },
+                "popt": {
+                  "delta": 0.29366189703048495,
+                  "low": 0.1859568619860531,
+                  "high": 0.39511067327475796,
+                  "validRuns": 1000,
+                  "verdict": "better"
+                }
+              }
+            },
+            "comparisonSummary": "时间顺序：AP 更好、ROC-AUC 更好、Popt 更好；随机顺序：ROC-AUC 更好、Popt 更好",
+            "label": "CodeBERT 语义 + 专家 · 逻辑回归"
+          }
+        },
+        "baselines": {
+          "time": {
+            "metrics": {
+              "averagePrecision": 0.05137712917649305,
+              "rocAuc": 0.3839629102786998,
+              "recall20Loc": 0.13513513513513514,
+              "popt": 0.46743142699624185
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.035368659016995575,
+                "high": 0.07107378456436526,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.3002754820936639,
+                "high": 0.4650382248741376,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.03571428571428571,
+                "high": 0.3111111111111111,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.33526095228328606,
+                "high": 0.5969973318564183,
+                "validRuns": 1000
+              }
+            }
+          },
+          "random": {
+            "metrics": {
+              "averagePrecision": 0.07982163188899569,
+              "rocAuc": 0.4929666508613877,
+              "recall20Loc": 0.16216216216216217,
+              "popt": 0.5253321801233127
+            },
+            "intervals": {
+              "averagePrecision": {
+                "low": 0.0467454303305146,
+                "high": 0.1517724832831453,
+                "validRuns": 1000
+              },
+              "rocAuc": {
+                "low": 0.3961857300301883,
+                "high": 0.5873252467105263,
+                "validRuns": 1000
+              },
+              "recall20Loc": {
+                "low": 0.08333333333333333,
+                "high": 0.4117647058823529,
+                "validRuns": 1000
+              },
+              "popt": {
+                "low": 0.4131341259850531,
+                "high": 0.6431526542086344,
+                "validRuns": 1000
+              }
+            }
+          }
+        },
+        "limitations": [
+          "区间来自测试提交的有放回重采样，只描述固定测试分区内的抽样波动。",
+          "时间顺序基线按提交时间倒序；随机顺序基线使用固定种子，不代表多次随机的均值。",
+          "模型与基线区间重叠时只报告无显著差异，不按点估计方向下结论。",
+          "单仓库仓库内时间切分不能声明未见仓库泛化。"
+        ],
+        "repository": {
+          "id": "java-commons-lang",
+          "language": "Java",
+          "repository": "https://github.com/apache/commons-lang",
+          "revision": "4ff050ac782cdb3e6280164f6d4667412f95f5ce",
+          "datasetVersion": "kamei14-git-v2-commons-lang-2012-01-23_2026-10-30",
+          "window": "2012-01-23–2026-10-30",
+          "manifestSha256": "68c43324b06947abd1b55c4d3716a2b1269ba51a4cc28a7bbd5b96eb22e8fe22",
+          "fullTestMembers": 884,
+          "jitlineTestMembers": 582,
+          "jitlineMeta": {
+            "filteredRecords": 3886,
+            "missingText": 2015,
+            "splitTest": 582
+          },
+          "axisTestOnly": 334,
+          "jitlineTestOnly": 32
+        },
+        "methodsByIdentity": {
+          "logistic-regression-l2-v1": {
+            "modelId": "582b0a74-1f79-46eb-8ef5-bf6b4364947b",
+            "runId": "1be650c4-03bb-40d8-9a50-9d2bd6ff3031",
+            "artifactKey": "training-task-e55ce822"
+          },
+          "random-forest-v1": {
+            "modelId": "7b862f9c-fb61-4f25-8990-471ac8cb7a71",
+            "runId": "14828b9e-a26e-4d5d-96b9-c5421a7a29c4",
+            "artifactKey": "training-task-13f3eff7"
+          },
+          "mlp-v1": {
+            "modelId": "c81730cf-e80c-48e2-8cb7-76c3e0e302ce",
+            "runId": "cb07f469-0ec6-49dd-a1ca-8d363980ac62",
+            "artifactKey": "training-task-71162dbb"
+          },
+          "jitline-user-train-v1": {
+            "modelId": "98b4fb5e-0ba1-5dca-9f66-61e64a744585",
+            "runId": "712b98ff-ef82-578b-a70c-50e65e502fe2",
+            "artifactKey": "training-task-99ca908a"
+          },
+          "codebert-semantic-lr-user-train-v1": {
+            "modelId": "07878d5f-e84c-55c9-a129-37249d24a38d",
+            "runId": "535b6ed1-c34b-515f-9ed6-999b62459404",
+            "artifactKey": "training-task-e0c23c63"
+          }
+        },
+        "labels": {
+          "averagePrecision": "AP",
+          "rocAuc": "ROC-AUC",
+          "recall20Loc": "Recall@20%",
+          "popt": "Popt",
+          "better": "更好",
+          "worse": "更差",
+          "no-significant-difference": "无显著差异",
+          "insufficient-evidence": "证据不足"
+        }
+      }
+    }
+  ],
+  "boundaries": [
+    "统一交集结果与 2026-12-13 原测试分区报告并列保留，两者不能逐项混比。",
+    "端到端验证不产生新的可选模型，也不改变默认模型或用户模型选择。",
+    "三个仓库都是单仓库仓库内时间切分；指标不能当作跨项目泛化。",
+    "区间为固定种子提交级 bootstrap；区间重叠时只报告无显著差异。",
+    "构建与分支分析使用隔离环境显式延长的执行时限；正式部署默认仍为 600 秒。",
+    "行级排序是研究排序，不是缺陷概率；未覆盖文件不表示为低风险。"
+  ]
+}
