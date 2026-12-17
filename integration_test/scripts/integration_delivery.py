@@ -68,7 +68,7 @@ def _git_head() -> str:
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return delivery._sha256(path)
 
 
 def _package_manifest() -> dict:
