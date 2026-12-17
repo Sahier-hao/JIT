@@ -1,0 +1,19 @@
+$ openspec validate fix-concurrent-dataset-curation --strict
+Change 'fix-concurrent-dataset-curation' is valid
+exit=0
+
+$ openspec archive fix-concurrent-dataset-curation --yes
+Task status: ✓ Complete
+
+Specs to update:
+  dataset-curation: update
+Applying changes to openspec/specs/dataset-curation/spec.md:
+  + 1 added
+Totals: + 1, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'fix-concurrent-dataset-curation' archived as '2026-12-16-fix-concurrent-dataset-curation'.
+exit=0
+
+$ openspec validate dataset-curation --strict
+Specification 'dataset-curation' is valid
+exit=0

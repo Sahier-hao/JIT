@@ -1,0 +1,3 @@
+$ python -m ruff check jit_baseline/ml/curation.py jit_baseline/ml/datasets.py jit_baseline/services/user_api.py tests/test_curation_concurrency.py
+All checks passed!
+exit=0

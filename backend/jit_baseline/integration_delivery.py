@@ -372,6 +372,8 @@ def _has_request_input(request: dict) -> bool:
         request.get("pathParams")
         or request.get("query")
         or request.get("json") is not None
+        or request.get("bodyFixture")
+        or request.get("contentType")
     )
 
 
@@ -570,7 +572,9 @@ def _deepseek_request(operation_id: str, scenario: str) -> dict:
 
 
 def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
-    exact = _scenario_request_override(entry, scenario)
+    exact = _extra_scenario_request(entry["operationId"], scenario)
+    if exact is None:
+        exact = _scenario_request_override(entry, scenario)
     if exact is not None:
         return exact
     override = _operation_request_override(entry, "normal")
@@ -889,6 +893,869 @@ def _operation_request_override(entry: dict, scenario: str) -> dict | None:
             "query": {},
             "json": {"state": "trial"},
         }
+    return None
+
+
+def _fx(name: str) -> str:
+    return "{{fixture:" + name + "}}"
+
+
+def _extra_request(path_params=None, query=None, json_body=None,
+                   body_fixture=None, content_type=None) -> dict:
+    request = {
+        "pathParams": dict(path_params or {}),
+        "query": dict(query or {}),
+        "json": json_body,
+    }
+    if body_fixture is not None:
+        request["bodyFixture"] = body_fixture
+    if content_type is not None:
+        request["contentType"] = content_type
+    return request
+
+
+AUTH_EXTRA_REQUESTS = {
+    "userLogin": {
+        "normal": {"username": _fx("loginUserUsername"), "password": _fx("loginUserPassword")},
+        "missing_required": {"username": _fx("loginUserUsername")},
+        "invalid_input": {"username": _fx("loginUserUsername"), "password": "wrong-login-password"},
+        "boundary": {"username": "", "password": ""},
+        "business_assertion": {"username": _fx("loginUserUsername"), "password": _fx("loginUserPassword")},
+        "concurrency_failure": {"username": _fx("loginUserUsername"), "password": _fx("loginUserPassword")},
+    },
+    "registerUser": {
+        "normal": {"username": _fx("registerNormalUsername"), "password": _fx("registerPassword")},
+        "missing_required": {"username": _fx("registerNormalUsername")},
+        "invalid_input": {"username": _fx("registerNormalUsername"), "password": "short"},
+        "boundary": {"username": "u" * 81, "password": _fx("registerPassword")},
+        "business_assertion": {"username": _fx("registerBusinessUsername"), "password": _fx("registerPassword")},
+        "concurrency_failure": {"username": _fx("registerConcurrentUsername"), "password": _fx("registerPassword")},
+    },
+    "changeUserPassword": {
+        "normal": {
+            "currentPassword": _fx("changePasswordNormalOldPassword"),
+            "newPassword": _fx("changePasswordNormalNewPassword"),
+        },
+        "missing_required": {"currentPassword": _fx("changePasswordSharedOldPassword")},
+        "invalid_input": {
+            "currentPassword": "wrong-current-password",
+            "newPassword": "valid-new-password",
+        },
+        "boundary": {
+            "currentPassword": _fx("changePasswordSharedOldPassword"),
+            "newPassword": "short",
+        },
+        "business_assertion": {
+            "currentPassword": _fx("changePasswordBusinessOldPassword"),
+            "newPassword": _fx("changePasswordBusinessNewPassword"),
+        },
+        "concurrency_failure": {
+            "currentPassword": _fx("changePasswordConcurrentOldPassword"),
+            "newPassword": _fx("changePasswordConcurrentNewPassword"),
+        },
+    },
+    "updateUserProfile": {
+        "normal": {"displayName": "  集成正常名称  "},
+        "missing_required": {},
+        "invalid_input": {"displayName": {"invalid": True}},
+        "boundary": {"displayName": "x" * 41},
+        "business_assertion": {"displayName": "集成业务名称"},
+        "concurrency_failure": {"displayName": "集成并发名称"},
+    },
+}
+
+REPO_EXTRA_REQUESTS = {
+    "deleteRepository": {
+        "normal": _extra_request({"repositoryId": _fx("deleteRepoNormalId")}),
+        "missing_required": _extra_request({"repositoryId": _fx("unknownRepositoryId")}),
+        "invalid_input": _extra_request({"repositoryId": "not-a-repository-id"}),
+        "boundary": _extra_request({"repositoryId": _fx("deleteRepoBoundaryId")}),
+        "business_assertion": _extra_request({"repositoryId": _fx("deleteRepoBusinessId")}),
+        "concurrency_failure": _extra_request({"repositoryId": _fx("deleteRepoConcurrentId")}),
+    },
+    "updateRepository": {
+        "normal": _extra_request(
+            {"repositoryId": _fx("updateRepoNormalId")},
+            json_body={"displayName": "  集成项目正常  "},
+        ),
+        "missing_required": _extra_request(
+            {"repositoryId": _fx("updateRepoNormalId")}, json_body={},
+        ),
+        "invalid_input": _extra_request(
+            {"repositoryId": _fx("updateRepoNormalId")},
+            json_body={"displayName": 123},
+        ),
+        "boundary": _extra_request(
+            {"repositoryId": _fx("updateRepoBoundaryId")},
+            json_body={"viewSyncId": _fx("updateRepoActiveSyncId")},
+        ),
+        "business_assertion": _extra_request(
+            {"repositoryId": _fx("updateRepoBusinessId")},
+            json_body={"displayName": "集成业务项目"},
+        ),
+        "concurrency_failure": _extra_request(
+            {"repositoryId": _fx("updateRepoConcurrentId")},
+            json_body={"displayName": "集成并发项目"},
+        ),
+    },
+    "listRepositorySyncHistory": {
+        "normal": _extra_request({"repositoryId": _fx("repositoryId")}),
+        "missing_required": _extra_request({"repositoryId": _fx("unknownRepositoryId")}),
+        "invalid_input": _extra_request(
+            {"repositoryId": _fx("repositoryId")}, query={"limit": 0},
+        ),
+        "boundary": _extra_request(
+            {"repositoryId": _fx("repositoryId")}, query={"limit": 1},
+        ),
+        "business_assertion": _extra_request({"repositoryId": _fx("repositoryId")}),
+        "concurrency_failure": _extra_request({"repositoryId": _fx("repositoryId")}),
+    },
+    "deleteRepositorySync": {
+        "normal": _extra_request({"syncId": _fx("deleteSyncNormalId")}),
+        "missing_required": _extra_request({"syncId": _fx("unknownSyncId")}),
+        "invalid_input": _extra_request({"syncId": "not-a-sync-id"}),
+        "boundary": _extra_request({"syncId": _fx("deleteSyncActiveId")}),
+        "business_assertion": _extra_request({"syncId": _fx("deleteSyncBusinessId")}),
+        "concurrency_failure": _extra_request({"syncId": _fx("deleteSyncConcurrentId")}),
+    },
+    "getPRCandidates": {
+        "normal": _extra_request({"snapshotId": _fx("candidateNormalSnapshotId")}),
+        "missing_required": _extra_request({"snapshotId": _fx("unknownSnapshotId")}),
+        "invalid_input": _extra_request({"snapshotId": "not-a-snapshot-id"}),
+        "boundary": _extra_request({"snapshotId": _fx("candidateEmptySnapshotId")}),
+        "business_assertion": _extra_request({"snapshotId": _fx("candidateBusinessSnapshotId")}),
+        "concurrency_failure": _extra_request({"snapshotId": _fx("candidateNormalSnapshotId")}),
+    },
+    "analyzePRCandidates": {
+        "normal": _extra_request(
+            {"snapshotId": _fx("candidateNormalSnapshotId")},
+            json_body={"paths": ["src/candidate_demo.py"], "side": "head"},
+        ),
+        "missing_required": _extra_request(
+            {"snapshotId": _fx("candidateNormalSnapshotId")}, json_body=None,
+        ),
+        "invalid_input": _extra_request(
+            {"snapshotId": _fx("candidateNormalSnapshotId")},
+            json_body={"paths": "not-a-list"},
+        ),
+        "boundary": _extra_request(
+            {"snapshotId": _fx("candidateEmptySnapshotId")},
+            json_body={"paths": ["src/absent_candidate.py"], "side": "head"},
+        ),
+        "business_assertion": _extra_request(
+            {"snapshotId": _fx("candidateBusinessSnapshotId")},
+            json_body={"paths": ["src/candidate_demo.py"], "side": "head"},
+        ),
+        "concurrency_failure": _extra_request(
+            {"snapshotId": _fx("candidateConcurrentSnapshotId")},
+            json_body={"paths": ["src/candidate_demo.py"], "side": "head"},
+        ),
+    },
+    "getResearchLineModel": {
+        "normal": _extra_request(query={"language": "typescript"}),
+        "missing_required": _extra_request(),
+        "invalid_input": _extra_request(query={"language": "python"}),
+        "boundary": _extra_request(query={"language": "java"}),
+        "business_assertion": _extra_request(),
+        "concurrency_failure": _extra_request(query={"language": "typescript"}),
+    },
+    "scoreResearchLineModel": {
+        "normal": {
+            "pathParams": {}, "query": {},
+            "json": {
+                "code": "const alpha = 1;\nfunction beta(value: number) {\n  return value * 2;\n}\n",
+                "language": "typescript",
+            },
+        },
+        "missing_required": {
+            "pathParams": {}, "query": {},
+            "json": {"language": "typescript"},
+        },
+        "invalid_input": {
+            "pathParams": {}, "query": {},
+            "json": {"code": "const value = 1;\n", "language": "python"},
+        },
+        "boundary": {
+            "pathParams": {}, "query": {},
+            "json": {"code": "   \n\t\n", "language": "typescript"},
+        },
+        "business_assertion": {
+            "pathParams": {}, "query": {},
+            "json": {
+                "code": "public class Demo {\n  public int value(int x) {\n    return x + 1;\n  }\n}\n",
+                "language": "java",
+            },
+        },
+        "concurrency_failure": {
+            "pathParams": {}, "query": {},
+            "json": {
+                "code": "const alpha = 1;\nfunction beta(value: number) {\n  return value * 2;\n}\n",
+                "language": "typescript",
+            },
+        },
+    },
+}
+
+
+CURATION_EXTRA_REQUESTS = {
+    "previewCurationVersion": {
+        "normal": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": _fx("curationAdminPreviewNormalRecipe"),
+        }),
+        "missing_required": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+        }),
+        "invalid_input": _extra_request(json_body={
+            "datasetVersion": {"invalid": True},
+            "recipe": _fx("curationAdminPreviewNormalRecipe"),
+        }),
+        "boundary": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": {"version": 2, "rules": [
+                {"id": "min-value", "field": "la", "value": 9999},
+            ]},
+        }),
+        "business_assertion": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": _fx("curationAdminPreviewBusinessRecipe"),
+        }),
+        "concurrency_failure": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": _fx("curationAdminPreviewNormalRecipe"),
+        }),
+    },
+    "deriveCurationVersion": {
+        "normal": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": _fx("curationAdminDeriveNormalRecipe"),
+        }),
+        "missing_required": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+        }),
+        "invalid_input": _extra_request(json_body={
+            "datasetVersion": {"invalid": True},
+            "recipe": _fx("curationAdminDeriveNormalRecipe"),
+        }),
+        "boundary": _extra_request(json_body={
+            "datasetVersion": "missing-curation-version",
+            "recipe": _fx("curationAdminDeriveNormalRecipe"),
+        }),
+        "business_assertion": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": _fx("curationAdminDeriveBusinessRecipe"),
+        }),
+        "concurrency_failure": _extra_request(json_body={
+            "datasetVersion": _fx("curationSourceVersion"),
+            "recipe": _fx("curationAdminDeriveConcurrentRecipe"),
+        }),
+    },
+    "compareCurationVersions": {
+        "normal": _extra_request(query={
+            "source": _fx("curationSourceVersion"),
+            "derived": _fx("curationAdminCompareDerivedVersion"),
+        }),
+        "missing_required": _extra_request(query={
+            "source": _fx("curationSourceVersion"),
+        }),
+        "invalid_input": _extra_request(query={
+            "source": _fx("curationSourceVersion"),
+            "derived": _fx("curationSourceVersion"),
+        }),
+        "boundary": _extra_request(query={
+            "source": _fx("datasetVersion"),
+            "derived": _fx("curationAdminCompareDerivedVersion"),
+        }),
+        "business_assertion": _extra_request(query={
+            "source": _fx("curationSourceVersion"),
+            "derived": _fx("curationAdminCompareDerivedVersion"),
+        }),
+        "concurrency_failure": _extra_request(query={
+            "source": _fx("curationSourceVersion"),
+            "derived": _fx("curationAdminCompareDerivedVersion"),
+        }),
+    },
+    "exportCurationVersion": {
+        "normal": _extra_request(query={"version": _fx("curationAdminCompareDerivedVersion")}),
+        "missing_required": _extra_request(),
+        "invalid_input": _extra_request(query={"version": "missing-curation-version"}),
+        "boundary": _extra_request(query={"version": _fx("curationSourceVersion")}),
+        "business_assertion": _extra_request(query={"version": _fx("curationAdminCompareDerivedVersion")}),
+        "concurrency_failure": _extra_request(query={"version": _fx("curationAdminCompareDerivedVersion")}),
+    },
+    "updateDatasetSharing": {
+        "normal": _extra_request(
+            {"datasetVersion": _fx("sharingFixtureVersion")}, json_body={"shared": True},
+        ),
+        "missing_required": _extra_request(
+            {"datasetVersion": _fx("sharingFixtureVersion")}, json_body={},
+        ),
+        "invalid_input": _extra_request(
+            {"datasetVersion": _fx("sharingFixtureVersion")},
+            json_body={"shared": "not-a-boolean"},
+        ),
+        "boundary": _extra_request(
+            {"datasetVersion": _fx("sharingOwnedVersion")}, json_body={"shared": True},
+        ),
+        "business_assertion": _extra_request(
+            {"datasetVersion": _fx("sharingFixtureVersion")}, json_body={"shared": False},
+        ),
+        "concurrency_failure": _extra_request(
+            {"datasetVersion": _fx("sharingFixtureVersion")}, json_body={"shared": True},
+        ),
+    },
+    "previewUserDatasetCuration": {
+        "normal": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": _fx("curationUserPreviewNormalRecipe")},
+        ),
+        "missing_required": _extra_request(
+            {"version": _fx("curationSourceVersion")}, json_body={},
+        ),
+        "invalid_input": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": {"version": 2, "rules": [{"id": "unknown-rule"}]}},
+        ),
+        "boundary": _extra_request(
+            {"version": _fx("userQualityForeignVersion")},
+            json_body={"recipe": _fx("curationUserPreviewNormalRecipe")},
+        ),
+        "business_assertion": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": _fx("curationUserPreviewBusinessRecipe")},
+        ),
+        "concurrency_failure": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": _fx("curationUserPreviewNormalRecipe")},
+        ),
+    },
+    "deriveUserDatasetCuration": {
+        "normal": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": _fx("curationUserDeriveNormalRecipe")},
+        ),
+        "missing_required": _extra_request(
+            {"version": _fx("curationSourceVersion")}, json_body={},
+        ),
+        "invalid_input": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": {"version": 2, "rules": [{"id": "unknown-rule"}]}},
+        ),
+        "boundary": _extra_request(
+            {"version": _fx("userQualityForeignVersion")},
+            json_body={"recipe": _fx("curationUserDeriveNormalRecipe")},
+        ),
+        "business_assertion": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": _fx("curationUserDeriveBusinessRecipe")},
+        ),
+        "concurrency_failure": _extra_request(
+            {"version": _fx("curationSourceVersion")},
+            json_body={"recipe": _fx("curationUserDeriveConcurrentRecipe")},
+        ),
+    },
+    "exportUserDataset": {
+        "normal": _extra_request({"version": _fx("curationSourceVersion")}),
+        "missing_required": _extra_request({"version": "missing-version-export"}),
+        "invalid_input": _extra_request({"version": "not-a-registered-version"}),
+        "boundary": _extra_request({"version": _fx("userQualityForeignVersion")}),
+        "business_assertion": _extra_request({"version": _fx("curationSourceVersion")}),
+        "concurrency_failure": _extra_request({"version": _fx("curationSourceVersion")}),
+    },
+    "deleteUserDataset": {
+        "normal": _extra_request({"version": _fx("deleteOwnNormalVersion")}),
+        "missing_required": _extra_request({"version": "missing-delete-version"}),
+        "invalid_input": _extra_request({"version": _fx("userQualityForeignVersion")}),
+        "boundary": _extra_request({"version": _fx("datasetVersion")}),
+        "business_assertion": _extra_request({"version": _fx("deleteOwnBusinessVersion")}),
+        "concurrency_failure": _extra_request({"version": _fx("deleteOwnConcurrentVersion")}),
+    },
+    "previewUserDatasetSplit": {
+        "normal": _extra_request({"version": _fx("sharingFixtureVersion")}),
+        "missing_required": _extra_request({"version": "missing-split-version"}),
+        "invalid_input": _extra_request(
+            {"version": _fx("sharingFixtureVersion")}, query={"preset": "random"},
+        ),
+        "boundary": _extra_request({"version": _fx("userQualityForeignVersion")}),
+        "business_assertion": _extra_request(
+            {"version": _fx("sharingFixtureVersion")},
+            query={"preset": "temporal-80-10-10"},
+        ),
+        "concurrency_failure": _extra_request({"version": _fx("sharingFixtureVersion")}),
+    },
+    "importUserDatasetCsv": {
+        "normal": _extra_request(
+            query={
+                "dataset": "fixture-import-normal",
+                "schema": "openstack-six-v1",
+                "filename": "normal.csv",
+            },
+            body_fixture="userImportNormalCsvBytes", content_type="text/csv",
+        ),
+        "missing_required": _extra_request(
+            query={
+                "dataset": "fixture-import-missing",
+                "schema": "openstack-six-v1",
+                "filename": "missing.csv",
+            },
+            body_fixture="emptyBytes", content_type="text/csv",
+        ),
+        "invalid_input": _extra_request(
+            query={
+                "dataset": "fixture-import-invalid",
+                "schema": "openstack-six-v1",
+                "filename": "invalid.json",
+            },
+            body_fixture="userImportNormalCsvBytes", content_type="application/json",
+        ),
+        "boundary": _extra_request(
+            query={
+                "dataset": "fixture-import-boundary",
+                "schema": "openstack-six-v1",
+                "filename": "boundary.csv",
+            },
+            body_fixture="userImportBoundaryCsvBytes", content_type="text/csv",
+        ),
+        "business_assertion": _extra_request(
+            query={
+                "dataset": "fixture-import-business",
+                "schema": "openstack-six-v1",
+                "filename": "business.csv",
+            },
+            body_fixture="userImportBusinessCsvBytes", content_type="text/csv",
+        ),
+        "concurrency_failure": _extra_request(
+            query={
+                "dataset": "fixture-import-concurrent",
+                "schema": "openstack-six-v1",
+                "filename": "concurrent.csv",
+            },
+            body_fixture="userImportConcurrentCsvBytes", content_type="text/csv",
+        ),
+    },
+    "importUserDatasetZip": {
+        "normal": _extra_request(
+            query={"filename": "normal.zip"},
+            body_fixture="userZipNormalBytes", content_type="application/zip",
+        ),
+        "missing_required": _extra_request(
+            query={"filename": "missing.zip"},
+            body_fixture="emptyBytes", content_type="application/zip",
+        ),
+        "invalid_input": _extra_request(
+            query={"filename": "invalid.zip"},
+            body_fixture="userZipNormalBytes", content_type="text/csv",
+        ),
+        "boundary": _extra_request(
+            query={"filename": "boundary.zip"},
+            body_fixture="userZipBoundaryBytes", content_type="application/zip",
+        ),
+        "business_assertion": _extra_request(
+            query={"filename": "business.zip"},
+            body_fixture="userZipBusinessBytes", content_type="application/zip",
+        ),
+        "concurrency_failure": _extra_request(
+            query={"filename": "concurrent.zip"},
+            body_fixture="userZipConcurrentBytes", content_type="application/zip",
+        ),
+    },
+    "startUserDatasetImport": {
+        "normal": _extra_request(
+            query={
+                "format": "csv", "filename": "task-normal.csv",
+                "schema": "openstack-six-v1", "dataset": "fixture-import-task-normal",
+            },
+            body_fixture="userImportTaskNormalCsvBytes", content_type="text/csv",
+        ),
+        "missing_required": _extra_request(
+            query={"filename": "missing-format.csv"},
+            body_fixture="userImportTaskNormalCsvBytes", content_type="text/csv",
+        ),
+        "invalid_input": _extra_request(
+            query={
+                "format": "csv", "filename": "invalid-import.csv",
+                "schema": "openstack-six-v1", "dataset": "fixture-import-task-invalid",
+            },
+            body_fixture="userImportTaskNormalCsvBytes", content_type="application/json",
+        ),
+        "boundary": _extra_request(
+            query={
+                "format": "csv", "filename": "task-normal.csv",
+                "schema": "openstack-six-v1", "dataset": "fixture-import-task-normal",
+            },
+            body_fixture="userImportTaskNormalCsvBytes", content_type="text/csv",
+        ),
+        "business_assertion": _extra_request(
+            query={
+                "format": "csv", "filename": "task-business.csv",
+                "schema": "openstack-six-v1", "dataset": "fixture-import-task-business",
+            },
+            body_fixture="userImportTaskBusinessCsvBytes", content_type="text/csv",
+        ),
+        "concurrency_failure": _extra_request(
+            query={
+                "format": "csv", "filename": "task-concurrent.csv",
+                "schema": "openstack-six-v1", "dataset": "fixture-import-task-concurrent",
+            },
+            body_fixture="userImportTaskConcurrentCsvBytes", content_type="text/csv",
+        ),
+    },
+    "listUserDatasetImports": {
+        "normal": _extra_request(),
+        "missing_required": _extra_request(),
+        "invalid_input": _extra_request(),
+        "boundary": _extra_request(query={"activeOnly": True}),
+        "business_assertion": _extra_request(),
+        "concurrency_failure": _extra_request(),
+    },
+    "getUserDatasetImport": {
+        "normal": _extra_request({"taskId": _fx("userImportCompletedTaskId")}),
+        "missing_required": _extra_request({"taskId": _fx("unknownImportTaskId")}),
+        "invalid_input": _extra_request({"taskId": "not-a-valid-task-id"}),
+        "boundary": _extra_request({"taskId": _fx("userImportForeignTaskId")}),
+        "business_assertion": _extra_request({"taskId": _fx("userImportCompletedTaskId")}),
+        "concurrency_failure": _extra_request({"taskId": _fx("userImportCompletedTaskId")}),
+    },
+    "listUserDatasetBuilds": {
+        "normal": _extra_request(),
+        "missing_required": _extra_request(),
+        "invalid_input": _extra_request(),
+        "boundary": _extra_request(query={"limit": 0}),
+        "business_assertion": _extra_request(query={"limit": 1}),
+        "concurrency_failure": _extra_request(),
+    },
+    "createUserDatasetBuild": {
+        "normal": _extra_request(json_body={
+            "repositoryUrl": "https://github.com/example/build-normal",
+            "branch": "fixture-build-normal", "since": "2013-11-01",
+            "until": "2013-12-01", "commitLimit": 10, "withText": False,
+        }),
+        "missing_required": _extra_request(json_body={}),
+        "invalid_input": _extra_request(json_body={"repositoryUrl": 123}),
+        "boundary": _extra_request(json_body={
+            "repositoryUrl": "https://github.com/example/build-boundary",
+            "branch": "fixture-build-boundary", "since": "2013-12-01",
+            "until": "2013-01-01",
+        }),
+        "business_assertion": _extra_request(json_body={
+            "repositoryUrl": "https://github.com/example/build-business",
+            "branch": "fixture-build-business", "since": "2013-11-01",
+            "until": "2013-12-01", "commitLimit": 5, "withText": True,
+        }),
+        "concurrency_failure": _extra_request(json_body={
+            "repositoryUrl": "https://github.com/example/build-concurrent",
+            "branch": "fixture-build-concurrent", "since": "2013-11-01",
+            "until": "2013-12-01", "commitLimit": 3,
+        }),
+    },
+    "getUserDatasetBuild": {
+        "normal": _extra_request({"taskId": _fx("userBuildCompletedId")}),
+        "missing_required": _extra_request({"taskId": _fx("unknownBuildTaskId")}),
+        "invalid_input": _extra_request({"taskId": "not-a-build-task"}),
+        "boundary": _extra_request({"taskId": _fx("userBuildForeignId")}),
+        "business_assertion": _extra_request({"taskId": _fx("userBuildCompletedId")}),
+        "concurrency_failure": _extra_request({"taskId": _fx("userBuildCompletedId")}),
+    },
+    "cancelUserDatasetBuild": {
+        "normal": _extra_request({"taskId": _fx("cancelUserBuildNormalId")}),
+        "missing_required": _extra_request({"taskId": _fx("unknownBuildTaskId")}),
+        "invalid_input": _extra_request({"taskId": "not-a-build-task"}),
+        "boundary": _extra_request({"taskId": _fx("cancelUserBuildCompletedId")}),
+        "business_assertion": _extra_request({"taskId": _fx("cancelUserBuildBusinessId")}),
+        "concurrency_failure": _extra_request({"taskId": _fx("cancelUserBuildConcurrentId")}),
+    },
+    "retryUserDatasetBuild": {
+        "normal": _extra_request({"taskId": _fx("retryUserBuildNormalId")}),
+        "missing_required": _extra_request({"taskId": _fx("unknownBuildTaskId")}),
+        "invalid_input": _extra_request({"taskId": "not-a-build-task"}),
+        "boundary": _extra_request({"taskId": _fx("retryUserBuildBoundaryId")}),
+        "business_assertion": _extra_request({"taskId": _fx("retryUserBuildBusinessId")}),
+        "concurrency_failure": _extra_request({"taskId": _fx("retryUserBuildConcurrentId")}),
+    },
+    "listUserTrainingExperiments": {
+        "normal": _extra_request(),
+        "missing_required": _extra_request(),
+        "invalid_input": _extra_request(),
+        "boundary": _extra_request(query={"limit": 0}),
+        "business_assertion": _extra_request(query={"limit": 1, "offset": 0}),
+        "concurrency_failure": _extra_request(),
+    },
+    "createUserTrainingExperiment": {
+        "normal": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "logistic-regression-l2-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "missing_required": _extra_request(json_body={
+            "methods": [{"method": "logistic-regression-l2-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "invalid_input": _extra_request(json_body={
+            "datasetVersion": {"invalid": True},
+            "methods": [{"method": "logistic-regression-l2-v1"}],
+        }),
+        "boundary": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "not-a-method"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "business_assertion": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "decision-tree-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "concurrency_failure": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "gradient-boosting-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+    },
+    "getUserTrainingExperiment": {
+        "normal": _extra_request({"experimentId": _fx("experimentId")}),
+        "missing_required": _extra_request({"experimentId": _fx("unknownExperimentId")}),
+        "invalid_input": _extra_request({"experimentId": "not-an-experiment"}),
+        "boundary": _extra_request({"experimentId": _fx("outsiderExperimentId")}),
+        "business_assertion": _extra_request({"experimentId": _fx("experimentId")}),
+        "concurrency_failure": _extra_request({"experimentId": _fx("experimentId")}),
+    },
+    "getUserTrainingExperimentComparison": {
+        "normal": _extra_request({"experimentId": _fx("experimentId")}),
+        "missing_required": _extra_request({"experimentId": _fx("unknownExperimentId")}),
+        "invalid_input": _extra_request({"experimentId": "not-an-experiment"}),
+        "boundary": _extra_request({"experimentId": _fx("outsiderExperimentId")}),
+        "business_assertion": _extra_request({"experimentId": _fx("experimentId")}),
+        "concurrency_failure": _extra_request({"experimentId": _fx("experimentId")}),
+    },
+    "registerUserTrainingExperiment": {
+        "normal": _extra_request({"experimentId": _fx("registerExpNormalExperimentId")}),
+        "missing_required": _extra_request({"experimentId": _fx("unknownExperimentId")}),
+        "invalid_input": _extra_request({"experimentId": "not-an-experiment"}),
+        "boundary": _extra_request({"experimentId": _fx("registerExpBoundaryExperimentId")}),
+        "business_assertion": _extra_request({"experimentId": _fx("registerExpBusinessExperimentId")}),
+        "concurrency_failure": _extra_request({"experimentId": _fx("registerExpConcurrentExperimentId")}),
+    },
+    "cancelUserTrainingTask": {
+        "normal": _extra_request({"taskId": _fx("cancelUserTaskNormalId")}),
+        "missing_required": _extra_request({"taskId": _fx("unknownTaskId")}),
+        "invalid_input": _extra_request({"taskId": "not-a-training-task"}),
+        "boundary": _extra_request({"taskId": _fx("cancelUserTaskCompletedId")}),
+        "business_assertion": _extra_request({"taskId": _fx("cancelUserTaskBusinessId")}),
+        "concurrency_failure": _extra_request({"taskId": _fx("cancelUserTaskConcurrentId")}),
+    },
+    "retryUserTrainingTask": {
+        "normal": _extra_request({"taskId": _fx("retryUserTaskNormalId")}),
+        "missing_required": _extra_request({"taskId": _fx("unknownTaskId")}),
+        "invalid_input": _extra_request({"taskId": "not-a-training-task"}),
+        "boundary": _extra_request({"taskId": _fx("retryUserTaskBoundaryId")}),
+        "business_assertion": _extra_request({"taskId": _fx("retryUserTaskBusinessId")}),
+        "concurrency_failure": _extra_request({"taskId": _fx("retryUserTaskConcurrentId")}),
+    },
+    "createTrainingExperiment": {
+        "normal": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "random-forest-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "missing_required": _extra_request(json_body={
+            "methods": [{"method": "logistic-regression-l2-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "invalid_input": _extra_request(json_body={
+            "datasetVersion": {"invalid": True},
+            "methods": [{"method": "logistic-regression-l2-v1"}],
+        }),
+        "boundary": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "not-a-method"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "business_assertion": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "gaussian-naive-bayes-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+        "concurrency_failure": _extra_request(json_body={
+            "datasetVersion": _fx("trainingDatasetVersion"),
+            "methods": [{"method": "gradient-boosting-v1"}],
+            "metricSet": "metric-set-v2",
+        }),
+    },
+    "getTrainingExperiment": {
+        "normal": _extra_request({"experimentId": _fx("experimentId")}),
+        "missing_required": _extra_request({"experimentId": _fx("unknownExperimentId")}),
+        "invalid_input": _extra_request({"experimentId": "not-an-experiment"}),
+        "boundary": _extra_request({"experimentId": _fx("failedExperimentId")}),
+        "business_assertion": _extra_request({"experimentId": _fx("experimentId")}),
+        "concurrency_failure": _extra_request({"experimentId": _fx("experimentId")}),
+    },
+    "getTrainingExperimentComparison": {
+        "normal": _extra_request({"experimentId": _fx("experimentId")}),
+        "missing_required": _extra_request({"experimentId": _fx("unknownExperimentId")}),
+        "invalid_input": _extra_request({"experimentId": "not-an-experiment"}),
+        "boundary": _extra_request({"experimentId": _fx("failedExperimentId")}),
+        "business_assertion": _extra_request({"experimentId": _fx("experimentId")}),
+        "concurrency_failure": _extra_request({"experimentId": _fx("experimentId")}),
+    },
+    "getUserDataset": {
+        "normal": _extra_request({"version": _fx("datasetVersion")}),
+        "missing_required": _extra_request({"version": "missing-dataset-version"}),
+        "invalid_input": _extra_request({"version": "not-a-registered-version"}),
+        "boundary": _extra_request({"version": _fx("userQualityForeignVersion")}),
+        "business_assertion": _extra_request({"version": _fx("curationSourceVersion")}),
+        "concurrency_failure": _extra_request({"version": _fx("datasetVersion")}),
+    },
+    "getUserDatasetRows": {
+        "normal": _extra_request({"version": _fx("curationSourceVersion")}),
+        "missing_required": _extra_request({"version": "missing-dataset-version"}),
+        "invalid_input": _extra_request(
+            {"version": _fx("curationSourceVersion")}, query={"limit": 0},
+        ),
+        "boundary": _extra_request(
+            {"version": _fx("curationSourceVersion")}, query={"offset": 29, "limit": 1},
+        ),
+        "business_assertion": _extra_request(
+            {"version": _fx("curationSourceVersion")}, query={"offset": 0, "limit": 5},
+        ),
+        "concurrency_failure": _extra_request({"version": _fx("curationSourceVersion")}),
+    },
+    "listUserDatasets": {
+        "normal": _extra_request(),
+        "missing_required": _extra_request(),
+        "invalid_input": _extra_request(),
+        "boundary": _extra_request(query={"scope": "mine"}),
+        "business_assertion": _extra_request(query={"scope": "usable"}),
+        "concurrency_failure": _extra_request(),
+    },
+    "getProjectAnalysisDataset": {
+        "normal": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("syncId")}),
+        "missing_required": _extra_request(
+            {"repositoryId": _fx("unknownRepositoryId"), "syncId": _fx("syncId")},
+        ),
+        "invalid_input": _extra_request({"repositoryId": "bad", "syncId": _fx("unknownSyncId")}),
+        "boundary": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("baseSyncId")}),
+        "business_assertion": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("syncId")}),
+        "concurrency_failure": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("syncId")}),
+    },
+    "exportProjectAnalysisDataset": {
+        "normal": _extra_request({
+            "repositoryId": _fx("repositoryId"), "syncId": _fx("syncId"), "format": "zip",
+        }),
+        "missing_required": _extra_request({
+            "repositoryId": _fx("unknownRepositoryId"), "syncId": _fx("syncId"), "format": "zip",
+        }),
+        "invalid_input": _extra_request({
+            "repositoryId": _fx("repositoryId"), "syncId": _fx("syncId"), "format": "json",
+        }),
+        "boundary": _extra_request({
+            "repositoryId": _fx("repositoryId"), "syncId": _fx("baseSyncId"), "format": "zip",
+        }),
+        "business_assertion": _extra_request({
+            "repositoryId": _fx("repositoryId"), "syncId": _fx("syncId"), "format": "zip",
+        }),
+        "concurrency_failure": _extra_request({
+            "repositoryId": _fx("repositoryId"), "syncId": _fx("syncId"), "format": "zip",
+        }),
+    },
+    "getProjectAnalysisDatasetSzzFlow": {
+        "normal": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("syncId")}),
+        "missing_required": _extra_request({
+            "repositoryId": _fx("unknownRepositoryId"), "syncId": _fx("syncId"),
+        }),
+        "invalid_input": _extra_request({
+            "repositoryId": _fx("repositoryId"), "syncId": _fx("syncId"),
+        }, query={"offset": -1}),
+        "boundary": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("baseSyncId")}),
+        "business_assertion": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("syncId")}),
+        "concurrency_failure": _extra_request({"repositoryId": _fx("repositoryId"), "syncId": _fx("syncId")}),
+    },
+}
+
+
+ALL_SCENARIOS = ("normal", "missing_required", "invalid_input", "boundary", "business_assertion", "concurrency_failure")
+
+
+def _status_row(normal, missing, invalid, boundary, business, concurrent):
+    return dict(zip(ALL_SCENARIOS, (normal, missing, invalid, boundary, business, concurrent)))
+
+
+EXTRA_STATUSES = {
+    "userLogin": _status_row([200], [401], [401], [401], [200], [200]),
+    "userLogout": _status_row([204], [204], [204], [204], [204], [204]),
+    "registerUser": _status_row([201], [422], [422], [422], [201], [201, 409]),
+    "changeUserPassword": _status_row([200], [422], [401], [422], [200], [200, 401]),
+    "getUserSession": _status_row([200], [200], [200], [200], [200], [200]),
+    "getUserProfile": _status_row([200], [401], [401], [401], [200], [200]),
+    "updateUserProfile": _status_row([200], [200], [422], [422], [200], [200]),
+    "linkUserGithub": _status_row([200], [401], [401], [409], [200], [200]),
+    "listUserModels": _status_row([200], [401], [401], [200], [200], [200]),
+    "getHealth": _status_row([200], [200], [200], [200], [200], [200]),
+    "deleteRepository": _status_row([204], [404], [404], [409], [204], [204, 404]),
+    "updateRepository": _status_row([200], [422], [422], [409], [200], [200]),
+    "listRepositorySyncHistory": _status_row([200], [404], [422], [200], [200], [200]),
+    "deleteRepositorySync": _status_row([204], [404], [404], [409], [204], [204, 404]),
+    "getPRCandidates": _status_row([200], [404], [404], [200], [200], [200]),
+    "analyzePRCandidates": _status_row([200], [422], [422], [200], [200], [200]),
+    "getResearchLineModel": _status_row([200], [200], [422], [200], [200], [200]),
+    "scoreResearchLineModel": _status_row([200], [422], [422], [422], [200], [200]),
+    "previewCurationVersion": _status_row([200], [422], [422], [422], [200], [200]),
+    "deriveCurationVersion": _status_row([200], [422], [422], [422], [200], [200]),
+    "compareCurationVersions": _status_row([200], [422], [422], [422], [200], [200]),
+    "exportCurationVersion": _status_row([200], [422], [422], [200], [200], [200]),
+    "updateDatasetSharing": _status_row([200], [422], [422], [409], [200], [200]),
+    "previewUserDatasetCuration": _status_row([200], [422], [422], [403], [200], [200]),
+    "deriveUserDatasetCuration": _status_row([200], [422], [422], [403], [200], [200]),
+    "exportUserDataset": _status_row([200], [404], [404], [403], [200], [200]),
+    "deleteUserDataset": _status_row([200], [404], [403], [403], [200], [200, 404]),
+    "previewUserDatasetSplit": _status_row([200], [404], [422], [403], [200], [200]),
+    "importUserDatasetCsv": _status_row([201], [422], [422], [201], [201], [201]),
+    "importUserDatasetZip": _status_row([201], [422], [422], [200], [201], [200, 201]),
+    "startUserDatasetImport": _status_row([202], [422], [422], [202], [202], [202]),
+    "listUserDatasetImports": _status_row([200], [401], [401], [200], [200], [200]),
+    "getUserDatasetImport": _status_row([200], [404], [404], [404], [200], [200]),
+    "listUserDatasetBuilds": _status_row([200], [401], [401], [422], [200], [200]),
+    "createUserDatasetBuild": _status_row([202], [422], [422], [422], [202], [200, 202]),
+    "getUserDatasetBuild": _status_row([200], [404], [404], [404], [200], [200]),
+    "cancelUserDatasetBuild": _status_row([200], [404], [404], [409], [200], [200]),
+    "retryUserDatasetBuild": _status_row([202], [404], [404], [409], [202], [200, 202]),
+    "listUserTrainingExperiments": _status_row([200], [401], [401], [422], [200], [200]),
+    "createUserTrainingExperiment": _status_row([202], [422], [422], [404], [202], [200, 202]),
+    "getUserTrainingExperiment": _status_row([200], [404], [404], [404], [200], [200]),
+    "getUserTrainingExperimentComparison": _status_row([200], [404], [404], [404], [200], [200]),
+    "registerUserTrainingExperiment": _status_row([200], [404], [404], [200], [200], [200]),
+    "cancelUserTrainingTask": _status_row([200], [404], [404], [409], [200], [200]),
+    "retryUserTrainingTask": _status_row([202], [404], [404], [409], [202], [200, 202]),
+    "createTrainingExperiment": _status_row([202], [422], [422], [404], [202], [200, 202]),
+    "getTrainingExperiment": _status_row([200], [404], [404], [200], [200], [200]),
+    "getTrainingExperimentComparison": _status_row([200], [404], [404], [200], [200], [200]),
+    "getUserDataset": _status_row([200], [404], [404], [403], [200], [200]),
+    "getUserDatasetRows": _status_row([200], [404], [422], [200], [200], [200]),
+    "listUserDatasets": _status_row([200], [401], [401], [200], [200], [200]),
+    "getProjectAnalysisDataset": _status_row([200], [404], [404], [200], [200], [200]),
+    "exportProjectAnalysisDataset": _status_row([200], [404], [422], [200], [200], [200]),
+    "getProjectAnalysisDatasetSzzFlow": _status_row([200], [404], [422], [200], [200], [200]),
+}
+
+
+def _extra_scenario_request(operation_id: str, scenario: str) -> dict | None:
+    if operation_id in AUTH_EXTRA_REQUESTS:
+        return _extra_request(
+            json_body=copy.deepcopy(AUTH_EXTRA_REQUESTS[operation_id][scenario]),
+        )
+    for table in (REPO_EXTRA_REQUESTS, CURATION_EXTRA_REQUESTS):
+        if operation_id in table:
+            return copy.deepcopy(table[operation_id][scenario])
+    if operation_id == "userLogout":
+        return _extra_request()
+    if operation_id == "getUserSession":
+        return _extra_request()
+    if operation_id == "getUserProfile":
+        return _extra_request()
+    if operation_id == "linkUserGithub":
+        return _extra_request()
+    if operation_id == "listUserModels":
+        return _extra_request()
+    if operation_id == "getHealth":
+        return _extra_request()
     return None
 
 
@@ -1871,6 +2738,10 @@ def _assertions_for(
     request: dict | None = None,
 ) -> list[dict]:
     operation = entry["operation"]
+    if entry["operationId"] in EXTRA_STATUSES:
+        return _extra_assertions(
+            document, entry, scenario, status, statuses, request,
+        )
     if entry["operationId"] in DEEPSEEK_OPERATION_IDS or entry["operationId"] in AI_REVIEW_OPERATION_IDS:
         return _deepseek_assertions(entry, scenario, status, statuses, request)
     if entry["operationId"] in CALIBRATION_OPERATION_IDS:
@@ -1941,6 +2812,1548 @@ def _assertions_for(
             {"kind": "no_side_effect", "forReadOnly": True},
         ])
     return assertions
+
+
+def _st(status, statuses):
+    return {"kind": "status", "expected": status, "statuses": statuses}
+
+
+def _schema_assertion(document, entry, status):
+    fields = _response_fields(document, entry["operation"], status)
+    return [{"kind": "schema_fields", "fields": fields}] if fields else []
+
+
+def _err(code=None):
+    result = [{"kind": "error_envelope", "codePresent": True, "requestIdMatches": True}]
+    if code is not None:
+        result.append({"kind": "error_code", "value": code})
+    return result
+
+
+def _eq(path, value):
+    return {"kind": "field_equals", "path": path, "value": value}
+
+
+def _present(*paths):
+    return {"kind": "field_present", "paths": list(paths)}
+
+
+def _list_contains(path, match, minimum=1):
+    return {"kind": "list_contains", "path": path, "match": match, "minimum": minimum}
+
+
+def _list_length(path, value):
+    return {"kind": "list_length", "path": path, "value": value}
+
+
+def _list_min_length(path, minimum):
+    return {"kind": "list_min_length", "path": path, "minimum": minimum}
+
+
+def _followup(path, checks, *, method="GET", query=None):
+    return {"kind": "followup", "method": method, "path": path,
+            "query": dict(query or {}), "checks": list(checks)}
+
+
+def _c_status(*statuses):
+    return {"op": "status", "statuses": list(statuses)}
+
+
+def _c_eq(path, value):
+    return {"op": "field_equals", "path": path, "value": value}
+
+
+def _c_present(*paths):
+    return {"op": "field_present", "paths": list(paths)}
+
+
+def _c_minlen(path, minimum):
+    return {"op": "list_min_length", "path": path, "minimum": minimum}
+
+
+def _c_contains(path, match, minimum=1):
+    return {"op": "list_contains", "path": path, "match": match, "minimum": minimum}
+
+
+def _c_numrange(path, minimum=None, maximum=None):
+    return {"op": "number_range", "path": path, "minimum": minimum, "maximum": maximum}
+
+
+def _c_len(path, value):
+    return {"op": "list_length", "path": path, "value": value}
+
+
+def _extra_assertions(document, entry, scenario, status, statuses, request):
+    operation_id = entry["operationId"]
+    if operation_id in AUTH_EXTRA_REQUESTS or operation_id in {
+        "userLogout", "getUserSession", "getUserProfile", "linkUserGithub",
+        "listUserModels", "getHealth",
+    }:
+        return _extra_auth_assertions(document, entry, scenario, status, statuses)
+    if operation_id in REPO_EXTRA_REQUESTS or operation_id in {
+        "getPRCandidates", "analyzePRCandidates",
+        "getResearchLineModel", "scoreResearchLineModel",
+        "getUserDataset", "getUserDatasetRows", "listUserDatasets",
+        "getProjectAnalysisDataset", "exportProjectAnalysisDataset",
+        "getProjectAnalysisDatasetSzzFlow",
+    }:
+        return _extra_repo_assertions(document, entry, scenario, status, statuses)
+    return _extra_dataset_training_assertions(
+        document, entry, scenario, status, statuses)
+
+
+def _extra_auth_assertions(document, entry, scenario, status, statuses):
+    operation_id = entry["operationId"]
+    base_schema = _schema_assertion(document, entry, status)
+    if operation_id == "userLogin":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("AUTH_INVALID")]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["authenticated", "username"]},
+                _followup("/api/user/session", [
+                    _c_status(200),
+                    _c_eq("authenticated", True),
+                    _c_eq("username", _fx("loginUserUsername")),
+                ]),
+            ]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("authenticated", True),
+            _eq("username", _fx("loginUserUsername")),
+            _followup("/api/user/session", [
+                _c_status(200),
+                _c_eq("authenticated", True),
+                _c_eq("username", _fx("loginUserUsername")),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "userLogout":
+        result = [_st(status, statuses),
+                  {"kind": "session_invalidated", "path": "/api/user/session"}]
+        if scenario == "business_assertion":
+            result.append(_followup("/api/v1/user/profile", [
+                _c_status(401),
+                {"op": "error_envelope", "code": "AUTH_REQUIRED"},
+            ]))
+        if scenario == "concurrency_failure":
+            result.append({"kind": "parallel_requests", "minimum": 2})
+        return result
+    if operation_id == "registerUser":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "single_user_account",
+                 "username": _fx("registerConcurrentUsername"),
+                 "createdStatus": 201, "conflictCode": "USERNAME_TAKEN"},
+                _eq("username", _fx("registerConcurrentUsername")),
+            ]
+        username = _fx(
+            "registerNormalUsername" if scenario == "normal" else "registerBusinessUsername")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("authenticated", True), _eq("username", username),
+            _followup("/api/user/session", [
+                _c_status(200), _c_eq("authenticated", True), _c_eq("username", username),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append(_followup("/api/v1/user/profile", [
+                _c_status(200), _c_eq("username", username),
+            ]))
+        return result
+    if operation_id == "changeUserPassword":
+        if scenario in {"missing_required", "boundary"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "invalid_input":
+            return [
+                _st(status, statuses), *_err("AUTH_INVALID"),
+                {"kind": "password_state",
+                 "username": _fx("changePasswordSharedUsername"),
+                 "oldPassword": _fx("changePasswordSharedOldPassword"),
+                 "newPassword": "valid-new-password",
+                 "oldMatches": True, "newMatches": False},
+            ]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("username", _fx("changePasswordConcurrentUsername")),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "parallel_password_change",
+                 "username": _fx("changePasswordConcurrentUsername"),
+                 "oldPassword": _fx("changePasswordConcurrentOldPassword"),
+                 "newPassword": _fx("changePasswordConcurrentNewPassword")},
+            ]
+        suffix = "Normal" if scenario == "normal" else "Business"
+        username = _fx(f"changePassword{suffix}Username")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("authenticated", True), _eq("username", username),
+            {"kind": "password_state", "username": username,
+             "oldPassword": _fx(f"changePassword{suffix}OldPassword"),
+             "newPassword": _fx(f"changePassword{suffix}NewPassword"),
+             "oldMatches": False, "newMatches": True},
+            _followup("/api/v1/user/profile", [
+                _c_status(200), _c_eq("username", username),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "getUserSession":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            result = [_st(status, statuses), *base_schema,
+                      _eq("authenticated", False), _eq("username", None)]
+            if scenario == "concurrency_failure":
+                pass
+            return result
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("authenticated", True), _eq("username", _fx("userUsername")),
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getUserProfile":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("username", _fx("profileUserUsername")),
+            _eq("displayName", _fx("profileDisplayName")),
+            _eq("datasetCount", _fx("profileDatasetCount")),
+            _eq("modelCount", _fx("profileModelCount")),
+            _eq("experimentCount", _fx("profileExperimentCount")),
+            _eq("github.connected", False),
+            _eq("github.login", None),
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "updateUserProfile":
+        if scenario in {"invalid_input", "boundary"}:
+            initial = ("无效初始" if scenario == "invalid_input" else "边界初始")
+            username = _fx(
+                "profileUpdateInvalidUsername" if scenario == "invalid_input"
+                else "profileUpdateBoundaryUsername")
+            return [
+                _st(status, statuses), *_err("INPUT_INVALID"),
+                _followup("/api/v1/user/profile", [
+                    _c_status(200), _c_eq("displayName", initial),
+                ]),
+            ]
+        if scenario == "missing_required":
+            username = _fx("profileUpdateMissingUsername")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("displayName", None),
+                _followup("/api/v1/user/profile", [
+                    _c_status(200), _c_eq("username", username),
+                    _c_eq("displayName", None),
+                ]),
+            ]
+        if scenario == "concurrency_failure":
+            username = _fx("profileUpdateConcurrentUsername")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("username", username), _eq("displayName", "集成并发名称"),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["username", "displayName"]},
+                _followup("/api/v1/user/profile", [
+                    _c_status(200), _c_eq("displayName", "集成并发名称"),
+                ]),
+            ]
+        suffix = "Normal" if scenario == "normal" else "Business"
+        username = _fx(f"profileUpdate{suffix}Username")
+        display = "集成正常名称" if scenario == "normal" else "集成业务名称"
+        return [
+            _st(status, statuses), *base_schema,
+            _eq("username", username), _eq("displayName", display),
+            _followup("/api/v1/user/profile", [
+                _c_status(200), _c_eq("username", username),
+                _c_eq("displayName", display),
+            ]),
+        ]
+    if operation_id == "linkUserGithub":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *_err("GITHUB_CONNECTION_REQUIRED"),
+                _followup("/api/v1/user/profile", [
+                    _c_status(200), _c_eq("github.connected", False),
+                ]),
+            ]
+        if scenario == "concurrency_failure":
+            login = _fx("githubConcurrentLogin")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("connected", True), _eq("login", login),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["connected", "login"]},
+                _followup("/api/v1/user/profile", [
+                    _c_status(200), _c_eq("github.login", login),
+                ]),
+            ]
+        suffix = "Normal" if scenario == "normal" else "Business"
+        login = _fx(f"github{suffix}Login")
+        return [
+            _st(status, statuses), *base_schema,
+            _eq("connected", True), _eq("login", login),
+            _followup("/api/v1/user/profile", [
+                _c_status(200), _c_eq("github.connected", True),
+                _c_eq("github.login", login),
+            ]),
+        ]
+    if operation_id == "listUserModels":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        result = [_st(status, statuses), *base_schema]
+        if scenario == "business_assertion":
+            result.append(_list_contains(
+                "models", {"modelId": _fx("calibrationUserNormalParentId"), "mine": True}))
+        else:
+            result.append(_list_contains(
+                "models", {"modelId": _fx("modelId"), "mine": False, "shared": True}))
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getHealth":
+        result = [_st(status, statuses), *base_schema, _eq("status", "ok")]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    raise AssertionError(operation_id)
+
+
+def _zip_contract(disposition_includes, members, forbidden=()):
+    return {
+        "kind": "binary_zip_contract",
+        "dispositionIncludes": disposition_includes,
+        "members": list(members),
+        "forbiddenMembers": list(forbidden),
+    }
+
+
+def _repo_followup(path, checks, query=None):
+    return _followup(path, checks, query=query)
+
+
+def _extra_repo_assertions(document, entry, scenario, status, statuses):
+    operation_id = entry["operationId"]
+    base_schema = _schema_assertion(document, entry, status)
+    if operation_id == "deleteRepository":
+        if scenario == "missing_required" or scenario == "invalid_input":
+            return [_st(status, statuses), *_err("REPOSITORY_UNKNOWN")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("CONFLICT_ACTIVE_SYNC")]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "concurrent_delete", "successStatuses": [204],
+                 "absentStatuses": [404],
+                 "followupPath": "/api/v1/repositories/" + _fx("deleteRepoConcurrentId"),
+                 "followupStatuses": [404]},
+            ]
+        key = ("deleteRepoNormalId" if scenario == "normal" else "deleteRepoBusinessId")
+        result = [
+            _st(status, statuses),
+            _followup("/api/v1/repositories/" + _fx(key), [_c_status(404)]),
+        ]
+        if scenario == "business_assertion":
+            result.append(_followup(
+                "/api/v1/repository-syncs/" + _fx("deleteRepoBusinessSyncId"),
+                [_c_status(404)],
+            ))
+        return result
+    if operation_id == "updateRepository":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("CONFLICT_ACTIVE_SYNC")]
+        if scenario == "concurrency_failure":
+            repo_id = _fx("updateRepoConcurrentId")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("repositoryId", repo_id), _eq("displayName", "集成并发项目"),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["repositoryId", "displayName"]},
+                _followup("/api/v1/repositories/" + repo_id, [
+                    _c_status(200), _c_eq("displayName", "集成并发项目"),
+                ]),
+            ]
+        suffix = "Normal" if scenario == "normal" else "Business"
+        repo_id = _fx(f"updateRepo{suffix}Id")
+        display = "集成项目正常" if scenario == "normal" else "集成业务项目"
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("repositoryId", repo_id), _eq("displayName", display),
+            _followup("/api/v1/repositories/" + repo_id, [
+                _c_status(200), _c_eq("displayName", display),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "listRepositorySyncHistory":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("REPOSITORY_UNKNOWN")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("repositoryId", _fx("repositoryId")),
+        ]
+        if scenario == "boundary":
+            result.extend([
+                _eq("limit", 1), _eq("offset", 0),
+                {"kind": "number_range", "path": "total", "minimum": 2},
+                _list_length("syncs", 1),
+            ])
+            return result
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+                _list_contains("syncs", {"syncId": _fx("syncId")}),
+            ])
+            return result
+        result.extend([
+            {"kind": "number_range", "path": "total", "minimum": 2},
+            _list_contains("syncs", {"syncId": _fx("syncId")}),
+            _list_contains("syncs", {"syncId": _fx("baseSyncId")}),
+        ])
+        if scenario == "business_assertion":
+            result.extend([_eq("limit", 20), _eq("offset", 0),
+                           _list_length("syncs", 2)])
+        return result
+    if operation_id == "deleteRepositorySync":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("CONFLICT_ACTIVE_SYNC")]
+        if scenario == "concurrency_failure":
+            sync_id = _fx("deleteSyncConcurrentId")
+            return [
+                _st(status, statuses),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "concurrent_delete", "successStatuses": [204],
+                 "absentStatuses": [404],
+                 "followupPath": "/api/v1/repository-syncs/" + sync_id,
+                 "followupStatuses": [404]},
+            ]
+        sync_id = _fx("deleteSyncNormalId" if scenario == "normal" else "deleteSyncBusinessId")
+        result = [
+            _st(status, statuses),
+            _followup("/api/v1/repository-syncs/" + sync_id, [_c_status(404)]),
+        ]
+        if scenario == "business_assertion":
+            result.append(_followup(
+                "/api/v1/repository-syncs/" + sync_id + "/commits",
+                [_c_status(404)],
+            ))
+        return result
+    if operation_id == "getPRCandidates":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("snapshotId", _fx("candidateEmptySnapshotId")),
+                _eq("coverage", None), _eq("candidates", []), _eq("ruleSets", []),
+            ]
+        snapshot = _fx(
+            "candidateNormalSnapshotId" if scenario != "business_assertion"
+            else "candidateBusinessSnapshotId")
+        result = [
+            _st(status, statuses), *base_schema,
+            {"kind": "pr_candidates_contract",
+             "snapshotId": snapshot,
+             "path": _fx("candidatePath"),
+             "ruleId": _fx("candidateRuleId"),
+             "line": _fx("candidateLine"),
+             "ruleVersion": _fx("candidateRuleVersion")},
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "analyzePRCandidates":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("snapshotId", _fx("candidateEmptySnapshotId")),
+                _eq("coverage.side", "head"),
+                _eq("coverage.files", []),
+                _eq("candidates", []), _eq("ruleSets", []),
+            ]
+        snapshot_key = {
+            "normal": "candidateNormalSnapshotId",
+            "business_assertion": "candidateBusinessSnapshotId",
+            "concurrency_failure": "candidateConcurrentSnapshotId",
+        }[scenario]
+        result = [
+            _st(status, statuses), *base_schema,
+            {"kind": "pr_candidates_contract",
+             "snapshotId": _fx(snapshot_key),
+             "path": _fx("candidatePath"),
+             "ruleId": _fx("candidateRuleId"),
+             "line": _fx("candidateLine"),
+             "ruleVersion": _fx("candidateRuleVersion"),
+             "coverageSide": "head"},
+            _followup("/api/v1/pr-snapshots/" + _fx(snapshot_key) + "/candidates", [
+                _c_status(200),
+                _c_contains("candidates", {
+                    "path": _fx("candidatePath"),
+                    "ruleId": _fx("candidateRuleId"),
+                    "line": _fx("candidateLine"),
+                }),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity",
+                 "paths": ["snapshotId", "candidates.0.ruleId"]},
+            ])
+        return result
+    if operation_id == "getResearchLineModel":
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("LINE_PREVIEW_LANGUAGE")]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("available", True),
+                _eq("identity.id", _fx("lineModelJavaId")),
+                _eq("artifactSha256", _fx("lineModelJavaSha")),
+            ]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("available", True),
+            _eq("identity.id", _fx("lineModelDefaultId")),
+            _eq("artifactSha256", _fx("lineModelDefaultSha")),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _present("model", "features", "metrics", "training", "holdout",
+                         "limits", "caveats", "coefficientCount"),
+                {"kind": "number_range", "path": "coefficientCount", "minimum": 1},
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "scoreResearchLineModel":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("LINE_PREVIEW_LANGUAGE")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        java = scenario == "business_assertion"
+        contract = {
+            "kind": "line_score_contract",
+            "language": "java" if java else "typescript",
+            "count": 5 if java else 4,
+            "skippedBlank": 0,
+            "modelId": _fx("lineModelJavaId" if java else "lineModelDefaultId"),
+            "modelSha256": _fx("lineModelJavaSha" if java else "lineModelDefaultSha"),
+        }
+        result = [_st(status, statuses), *base_schema, contract]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getUserDataset":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_FORBIDDEN")]
+        if scenario == "business_assertion":
+            result = [
+                _st(status, statuses), *base_schema,
+                _eq("version", _fx("curationSourceVersion")),
+                _eq("dataset", "integration-curation-source"),
+                _eq("schema", "openstack-six-v1"),
+                _eq("mine", True), _eq("shared", False),
+                _present("featureFields", "quality", "file", "source"),
+            ]
+            return result
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("version", _fx("datasetVersion")),
+            _eq("mine", False), _eq("shared", True),
+            _present("featureFields", "quality", "file", "source"),
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getUserDatasetRows":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("version", _fx("curationSourceVersion")),
+            _eq("total", _fx("curationSourceRecords")),
+        ]
+        if scenario == "boundary":
+            result.extend([
+                _eq("offset", 29), _eq("limit", 1), _list_length("rows", 1),
+            ])
+        elif scenario == "business_assertion":
+            result.extend([
+                _eq("offset", 0), _eq("limit", 5), _list_length("rows", 5),
+                _present("columns", "rows", "total"),
+            ])
+        else:
+            result.extend([
+                _eq("offset", 0), _eq("limit", 50),
+                {"kind": "number_range", "path": "total", "minimum": 1},
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "listUserDatasets":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        result = [_st(status, statuses), *base_schema]
+        if scenario == "boundary":
+            result.append(_list_contains(
+                "datasets", {"version": _fx("curationSourceVersion"), "mine": True}))
+        elif scenario == "business_assertion":
+            result.extend([
+                _list_contains("datasets", {
+                    "version": _fx("curationSourceVersion"), "mine": True}),
+                _list_contains("datasets", {
+                    "version": _fx("datasetVersion"), "shared": True}),
+            ])
+        else:
+            result.append(_list_contains(
+                "datasets", {"version": _fx("datasetVersion"), "shared": True}))
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getProjectAnalysisDataset":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("REPOSITORY_ANALYSIS_UNKNOWN")]
+        sync_key = "baseSyncId" if scenario == "boundary" else "syncId"
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("syncId", _fx(sync_key)),
+            _eq("version", _fx("datasetVersion")),
+            _eq("schema", "openstack-six-v1"),
+            _present("datasetId", "quality", "file", "source"),
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "exportProjectAnalysisDataset":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("REPOSITORY_ANALYSIS_UNKNOWN")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        contract = _zip_contract(
+            [_fx("datasetVersion"), ".zip"],
+            ["openstack.csv", _fx("datasetVersion") + ".json", "SHA256SUMS"],
+        )
+        result = [_st(status, statuses), contract]
+        if scenario == "business_assertion":
+            result.append({"kind": "content_type", "prefix": "application/zip"})
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getProjectAnalysisDatasetSzzFlow":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("REPOSITORY_ANALYSIS_UNKNOWN")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("version", _fx("datasetVersion")),
+            _present("available", "flow", "stats", "labelCounts", "defectTypes",
+                     "windows", "evidence", "comparisons", "signals", "gaps"),
+        ]
+        if scenario == "business_assertion":
+            result.append(_eq("schema", "dataset-szz-flow-v1"))
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    raise AssertionError(operation_id)
+
+
+def _preview_assertions(prefix, scenario, status, statuses, base_schema):
+    result = [
+        _st(status, statuses), *base_schema,
+        _eq("sourceVersion", _fx("curationSourceVersion")),
+        _eq("recipeSha256", _fx(prefix + "Sha")),
+        _eq("stats.includedRows", _fx(prefix + "Included")),
+        _eq("stats.excludedRows", _fx(prefix + "Excluded")),
+        _present("steps", "featureComparison", "recipe", "beforeStats", "stats"),
+    ]
+    if scenario == "concurrency_failure":
+        result.extend([
+            {"kind": "parallel_requests", "minimum": 2},
+            {"kind": "no_side_effect", "forReadOnly": True},
+        ])
+    return result
+
+
+def _derive_assertions(prefix, scenario, status, statuses, base_schema):
+    result = [
+        _st(status, statuses), *base_schema,
+        _eq("dataset.version", _fx(prefix + "Version")),
+        _eq("preview.sourceVersion", _fx("curationSourceVersion")),
+        _eq("preview.recipeSha256", _fx(prefix + "Sha")),
+        _eq("preview.stats.includedRows", _fx(prefix + "Included")),
+        _eq("preview.stats.excludedRows", _fx(prefix + "Excluded")),
+    ]
+    if scenario != "concurrency_failure":
+        result.append(_eq("dataset.created", True))
+    if scenario == "concurrency_failure":
+        result.extend([
+            {"kind": "parallel_requests", "minimum": 2},
+            {"kind": "persistent_identity", "paths": ["dataset.version"]},
+            {"kind": "single_curated_dataset",
+             "sourceVersion": _fx("curationSourceVersion"),
+             "recipeSha256": _fx(prefix + "Sha"),
+             "expectedVersion": _fx(prefix + "Version")},
+        ])
+    return result
+
+
+def _extra_dataset_training_assertions(document, entry, scenario, status, statuses):
+    operation_id = entry["operationId"]
+    base_schema = _schema_assertion(document, entry, status)
+    if operation_id == "previewCurationVersion":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_INVALID")]
+        prefix = ("curationAdminPreviewNormal" if scenario != "business_assertion"
+                  else "curationAdminPreviewBusiness")
+        return _preview_assertions(prefix, scenario, status, statuses, base_schema)
+    if operation_id == "deriveCurationVersion":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_INVALID")]
+        prefix = {
+            "normal": "curationAdminDeriveNormal",
+            "business_assertion": "curationAdminDeriveBusiness",
+            "concurrency_failure": "curationAdminDeriveConcurrent",
+        }[scenario]
+        result = _derive_assertions(
+            prefix, scenario, status, statuses, base_schema)
+        if scenario == "business_assertion":
+            result.append(_followup(
+                "/api/admin/curation/compare",
+                [
+                    _c_status(200),
+                    _c_eq("recipeSha256", _fx(prefix + "Sha")),
+                ],
+                query={
+                    "source": _fx("curationSourceVersion"),
+                    "derived": _fx(prefix + "Version"),
+                },
+            ))
+        if scenario == "concurrency_failure":
+            result.append(_followup(
+                "/api/admin/curation/compare",
+                [
+                    _c_status(200),
+                    _c_eq("recipeSha256", _fx(prefix + "Sha")),
+                ],
+                query={
+                    "source": _fx("curationSourceVersion"),
+                    "derived": _fx(prefix + "Version"),
+                },
+            ))
+        return result
+    if operation_id == "compareCurationVersions":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario in {"invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("DATASET_INVALID")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("source.version", _fx("curationSourceVersion")),
+            _eq("derived.version", _fx("curationAdminCompareDerivedVersion")),
+            _eq("recipeSha256", _fx("curationAdminCompareSha")),
+            _eq("decisions.includedRows", _fx("curationAdminCompareIncluded")),
+            _eq("decisions.excludedRows", _fx("curationAdminCompareExcluded")),
+            _present("source.quality", "derived.quality", "recipe", "decisions"),
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "exportCurationVersion":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("DATASET_INVALID")]
+        if scenario == "boundary":
+            version = _fx("curationSourceVersion")
+            contract = _zip_contract(
+                [version, ".zip"],
+                [_fx("curationSourceCsvName"), version + ".json", "SHA256SUMS"],
+                forbidden=[version + ".curation.jsonl"],
+            )
+        else:
+            version = _fx("curationAdminCompareDerivedVersion")
+            contract = _zip_contract(
+                [version, ".zip"],
+                [version + ".csv", version + ".json",
+                 version + ".curation.jsonl", "SHA256SUMS"],
+            )
+        result = [_st(status, statuses), contract]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "updateDatasetSharing":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_OWNED")]
+        shared = scenario != "business_assertion"
+        version = _fx("sharingFixtureVersion")
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("version", version), _eq("shared", True),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["version", "shared"]},
+                {"kind": "dataset_shared_state", "version": version, "shared": True},
+            ]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("version", version), _eq("shared", shared),
+            {"kind": "dataset_shared_state", "version": version, "shared": shared},
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "previewUserDatasetCuration":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_FORBIDDEN")]
+        prefix = ("curationUserPreviewNormal" if scenario != "business_assertion"
+                  else "curationUserPreviewBusiness")
+        result = _preview_assertions(
+            prefix, scenario, status, statuses, base_schema)
+        if scenario == "business_assertion":
+            result.append(_followup(
+                "/api/v1/user/datasets/" + _fx(prefix + "DerivedVersion"),
+                [_c_status(404)],
+            ))
+        return result
+    if operation_id == "deriveUserDatasetCuration":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_FORBIDDEN")]
+        prefix = {
+            "normal": "curationUserDeriveNormal",
+            "business_assertion": "curationUserDeriveBusiness",
+            "concurrency_failure": "curationUserDeriveConcurrent",
+        }[scenario]
+        result = _derive_assertions(
+            prefix, scenario, status, statuses, base_schema)
+        result.append(_followup(
+            "/api/v1/user/datasets/" + _fx(prefix + "Version"),
+            [
+                _c_status(200),
+                _c_eq("version", _fx(prefix + "Version")),
+                _c_eq("mine", True),
+            ],
+        ))
+        if scenario == "business_assertion":
+            result.append(_followup(
+                "/api/v1/user/datasets/" + _fx(prefix + "Version"),
+                [
+                    _c_status(200),
+                    _c_present("curation"),
+                    _c_eq("curation.recipeSha256", _fx(prefix + "Sha")),
+                ],
+            ))
+        return result
+    if operation_id == "exportUserDataset":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_FORBIDDEN")]
+        version = _fx("curationSourceVersion")
+        contract = _zip_contract(
+            [version, ".zip"],
+            [_fx("curationSourceCsvName"), version + ".json", "SHA256SUMS"],
+            forbidden=[version + ".curation.jsonl"],
+        )
+        result = [_st(status, statuses), contract]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "deleteUserDataset":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario in {"invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("DATASET_FORBIDDEN")]
+        if scenario == "concurrency_failure":
+            version = _fx("deleteOwnConcurrentVersion")
+            return [
+                _st(status, statuses),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "concurrent_delete", "successStatuses": [200],
+                 "absentStatuses": [404],
+                 "followupPath": "/api/v1/user/datasets/" + version,
+                 "followupStatuses": [404]},
+            ]
+        version = _fx(
+            "deleteOwnNormalVersion" if scenario == "normal"
+            else "deleteOwnBusinessVersion")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("deleted", version),
+            _followup("/api/v1/user/datasets/" + version, [_c_status(404)]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "previewUserDatasetSplit":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("SPLIT_POLICY_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("DATASET_FORBIDDEN")]
+        if scenario == "business_assertion":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("datasetVersion", _fx("sharingFixtureVersion")),
+                _eq("available", True),
+                _eq("preset.id", "temporal-80-10-10"),
+                _eq("partitions.train.records", _fx("splitTrainRecords")),
+                _eq("partitions.validation.records", _fx("splitValidationRecords")),
+                _eq("partitions.test.records", _fx("splitTestRecords")),
+                _present("admission", "policy", "maturity", "partitions"),
+            ]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("datasetVersion", _fx("sharingFixtureVersion")),
+            _eq("available", True),
+            _eq("preset.id", "temporal-70-15-15"),
+            _eq("datasetRecords", _fx("splitDatasetRecords")),
+            _eq("eligibleRecords", _fx("splitEligibleRecords")),
+            _present("admission", "policy", "maturity", "partitions"),
+        ]
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "importUserDatasetCsv":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            version = _fx("userImportBoundaryVersion")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("version", version), _eq("mine", True),
+                _followup("/api/v1/user/datasets/" + version, [
+                    _c_status(200), _c_eq("version", version), _c_eq("mine", True),
+                ]),
+            ]
+        if scenario == "concurrency_failure":
+            version = _fx("userImportConcurrentVersion")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("version", version), _eq("mine", True),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["version"]},
+                _followup("/api/v1/user/datasets/" + version, [
+                    _c_status(200), _c_eq("version", version), _c_eq("mine", True),
+                ]),
+            ]
+        version = _fx(
+            "userImportNormalVersion" if scenario == "normal"
+            else "userImportBusinessVersion")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("version", version), _eq("mine", True),
+            _followup("/api/v1/user/datasets/" + version, [
+                _c_status(200), _c_eq("version", version), _c_eq("mine", True),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("dataset", "fixture-import-business"),
+                _eq("source.publisher", "user-upload"),
+                _followup("/api/v1/user/datasets/" + version + "/rows", [
+                    _c_status(200),
+                    _c_eq("total", _fx("userImportRowCount")),
+                    _c_len("rows", 30),
+                ]),
+                {"kind": "state_transition", "mustBePersisted": True},
+            ])
+        return result
+    if operation_id == "importUserDatasetZip":
+        if scenario == "missing_required":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "invalid_input":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            version = _fx("userZipBoundaryVersion")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("createdCount", 0),
+                _list_length("datasets", 1),
+                _eq("datasets.0.version", version),
+                _followup("/api/v1/user/datasets/" + version, [
+                    _c_status(200), _c_eq("mine", True),
+                ]),
+            ]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["datasets.0.version"]},
+                _followup("/api/v1/user/datasets/{{response:datasets.0.version}}", [
+                    _c_status(200), _c_eq("mine", True),
+                ]),
+            ]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("createdCount", 1),
+            _list_length("datasets", 1),
+            _eq("datasets.0.mine", True),
+            _followup("/api/v1/user/datasets/{{response:datasets.0.version}}", [
+                _c_status(200), _c_eq("mine", True),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append(_followup(
+                "/api/v1/user/datasets/{{response:datasets.0.version}}/rows",
+                [_c_status(200), _c_eq("total", _fx("userZipRowCount"))],
+            ))
+        return result
+    if operation_id == "startUserDatasetImport":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("status", "queued"),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["taskId"]},
+                _followup("/api/v1/user/dataset-imports/{{response:taskId}}",
+                          [_c_status(200), _c_eq("status", "queued")]),
+            ]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("status", "queued"),
+                _followup("/api/v1/user/dataset-imports/{{response:taskId}}", [
+                    _c_status(200), _c_eq("status", "completed"),
+                    _c_eq("createdCount", 0),
+                    _c_eq("preferredVersion", _fx("userImportTaskNormalVersion")),
+                ]),
+            ]
+        prefix = ("userImportTaskNormal" if scenario == "normal"
+                  else "userImportTaskBusiness")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("status", "queued"),
+            _followup("/api/v1/user/dataset-imports/{{response:taskId}}", [
+                _c_status(200), _c_eq("status", "completed"),
+                _c_eq("createdCount", 1),
+                _c_eq("preferredVersion", _fx(prefix + "Version")),
+                _c_minlen("versions", 1),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "listUserDatasetImports":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *base_schema, _eq("tasks", [])]
+        result = [
+            _st(status, statuses), *base_schema,
+            _list_contains("tasks", {
+                "taskId": _fx("userImportCompletedTaskId"), "status": "completed",
+            }),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _list_min_length("tasks", 1),
+                _list_contains("tasks", {
+                    "taskId": _fx("userImportCompletedTaskId"),
+                    "preferredVersion": _fx("userImportCompletedVersion"),
+                    "createdCount": 1,
+                }),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "getUserDatasetImport":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("taskId", _fx("userImportCompletedTaskId")),
+            _eq("status", "completed"),
+            _eq("preferredVersion", _fx("userImportCompletedVersion")),
+            _eq("createdCount", 1),
+            _eq("format", "csv"),
+            _eq("schema", "openstack-six-v1"),
+            _list_min_length("versions", 1),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("filename", "seeded-import.csv"),
+                _list_contains("versions", {
+                    "version": _fx("userImportCompletedVersion")}),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "listUserDatasetBuilds":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        result = [_st(status, statuses), *base_schema]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("limit", 1), _eq("offset", 0),
+                _list_length("tasks", 1),
+                {"kind": "number_range", "path": "total", "minimum": 1},
+                _present("tasks.0.taskId"),
+            ])
+        else:
+            result.extend([
+                _eq("limit", 20), _eq("offset", 0),
+                _list_contains("tasks", {
+                    "taskId": _fx("userBuildCompletedId"), "status": "completed",
+                }),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "createUserDatasetBuild":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("status", "queued"),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["taskId"]},
+                {"kind": "no_side_effect", "forReadOnly": True},
+                _followup("/api/v1/user/dataset-builds/{{response:taskId}}", [
+                    _c_status(200), _c_eq("status", "queued"),
+                    _c_eq("branch", "fixture-build-concurrent"),
+                ]),
+            ]
+        branch = ("fixture-build-normal" if scenario == "normal"
+                  else "fixture-build-business")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("status", "queued"), _eq("branch", branch),
+            _followup("/api/v1/user/dataset-builds/{{response:taskId}}", [
+                _c_status(200), _c_eq("status", "queued"),
+                _c_eq("branch", branch), _c_present("taskId"),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("withText", True), _eq("commitLimit", 5),
+                {"kind": "state_transition", "mustBePersisted": True},
+            ])
+        return result
+    if operation_id == "getUserDatasetBuild":
+        if scenario in {"missing_required", "invalid_input", "boundary"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("taskId", _fx("userBuildCompletedId")),
+            _eq("status", "completed"),
+            _eq("datasetVersion", _fx("datasetVersion")),
+            _present("datasetManifest", "manifestSha256", "headCommit"),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("repositoryId", _fx("repositoryId")),
+                _eq("repositoryUrl", "https://github.com/example/integration"),
+                _eq("createdBy", _fx("userUsername")),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "cancelUserDatasetBuild":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("TASK_NOT_ACTIVE")]
+        if scenario == "concurrency_failure":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("status", "cancelled"),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["taskId", "status"]},
+                _followup(
+                    "/api/v1/user/dataset-builds/" + _fx("cancelUserBuildConcurrentId"),
+                    [_c_status(200), _c_eq("status", "cancelled")],
+                ),
+            ]
+        task_id = _fx(
+            "cancelUserBuildNormalId" if scenario == "normal"
+            else "cancelUserBuildBusinessId")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("status", "cancelled"), _present("cancelRequestedAt"),
+            _followup("/api/v1/user/dataset-builds/" + task_id, [
+                _c_status(200), _c_eq("status", "cancelled"),
+                _c_present("cancelRequestedAt"),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "retryUserDatasetBuild":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("TASK_NOT_RETRYABLE")]
+        source = _fx({
+            "normal": "retryUserBuildNormalId",
+            "business_assertion": "retryUserBuildBusinessId",
+            "concurrency_failure": "retryUserBuildConcurrentId",
+        }[scenario])
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("status", "queued"), _eq("parentTaskId", source),
+            _followup("/api/v1/user/dataset-builds/{{response:taskId}}", [
+                _c_status(200), _c_eq("status", "queued"),
+                _c_eq("parentTaskId", source),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity",
+                 "paths": ["taskId", "parentTaskId"]},
+            ])
+        return result
+    if operation_id == "listUserTrainingExperiments":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("AUTH_REQUIRED")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        result = [_st(status, statuses), *base_schema]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("limit", 1), _eq("offset", 0),
+                _list_length("experiments", 1),
+                {"kind": "number_range", "path": "total", "minimum": 1},
+            ])
+        else:
+            result.extend([
+                {"kind": "number_range", "path": "total", "minimum": 1},
+                _list_contains("experiments", {
+                    "experimentId": _fx("experimentId"),
+                    "ownerUserId": _fx("userUsername"),
+                }),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id in {"createUserTrainingExperiment", "createTrainingExperiment"}:
+        is_user = operation_id == "createUserTrainingExperiment"
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("INPUT_INVALID")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("ALGORITHM_UNKNOWN")]
+        method = {
+            "normal": ("random-forest-v1" if not is_user
+                       else "logistic-regression-l2-v1"),
+            "business_assertion": (
+                "decision-tree-v1" if is_user else "gaussian-naive-bayes-v1"),
+            "concurrency_failure": "gradient-boosting-v1",
+        }[scenario]
+        owner = None if not is_user else _fx({
+            "normal": "userTrainingNormalUsername",
+            "business_assertion": "userTrainingBusinessUsername",
+            "concurrency_failure": "userTrainingConcurrentUsername",
+        }[scenario])
+        detail_path = (
+            "/api/v1/user/training-experiments/{{response:experimentId}}"
+            if is_user else "/api/v1/training-experiments/{{response:experimentId}}")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("status", "queued"), _eq("ownerUserId", owner),
+            _list_contains("tasks", {"method": method}),
+            _list_min_length("tasks", 1),
+            _followup(detail_path, [
+                _c_status(200), _c_eq("status", "queued"),
+                _c_minlen("tasks", 1),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("datasetVersion", _fx("trainingDatasetVersion")),
+                {"kind": "state_transition", "mustBePersisted": True},
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["experimentId"]},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id in {"getUserTrainingExperiment", "getTrainingExperiment"}:
+        is_user = operation_id == "getUserTrainingExperiment"
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if is_user and scenario == "boundary":
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if not is_user and scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("experimentId", _fx("failedExperimentId")),
+                _eq("status", "failed"),
+                _list_contains("tasks", {"status": "failed"}),
+            ]
+        experiment_id = _fx("experimentId")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("experimentId", experiment_id),
+            _eq("ownerUserId", _fx("userUsername")),
+            _eq("status", "succeeded"),
+            _list_contains("tasks", {
+                "method": "logistic-regression-l2-v1", "status": "succeeded",
+            }),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("datasetVersion", _fx("trainingDatasetVersion")),
+                _present("manifestSha256", "datasetManifest", "splitPreset",
+                         "maturityPolicy", "metricSet", "tasks"),
+                _list_min_length("tasks", 1),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id in {
+        "getUserTrainingExperimentComparison", "getTrainingExperimentComparison",
+    }:
+        is_user = operation_id == "getUserTrainingExperimentComparison"
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if is_user and scenario == "boundary":
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("experimentId", _fx("failedExperimentId")),
+            ]
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("experimentId", _fx("experimentId")),
+            _eq("comparable", True),
+            _list_contains("methods", {"method": "logistic-regression-l2-v1"}),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _eq("datasetVersion", _fx("trainingDatasetVersion")),
+                _eq("metricSet", "metric-set-v2"),
+                _list_min_length("methods", 1),
+            ])
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "no_side_effect", "forReadOnly": True},
+            ])
+        return result
+    if operation_id == "registerUserTrainingExperiment":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("registered", 0), _eq("failed", 0), _eq("items", []),
+            ]
+        prefix = {
+            "normal": "registerExpNormal",
+            "business_assertion": "registerExpBusiness",
+            "concurrency_failure": "registerExpConcurrent",
+        }[scenario]
+        experiment_id = _fx(prefix + "ExperimentId")
+        candidate_id = _fx(prefix + "CandidateId")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("registered", 1), _eq("failed", 0),
+            _list_min_length("items", 1),
+            _list_contains("items", {
+                "candidateId": candidate_id, "status": "registered",
+            }),
+            _present("items.0.modelId"),
+            _followup(
+                "/api/v1/user/training-experiments/" + experiment_id,
+                [_c_status(200), _c_present("tasks.0.modelId")],
+            ),
+        ]
+        if scenario == "business_assertion":
+            result.extend([
+                _followup("/api/v1/user/profile", [
+                    _c_status(200),
+                    _c_numrange("modelCount", minimum=1),
+                ]),
+                {"kind": "state_transition", "mustBePersisted": True},
+            ])
+        if scenario == "concurrency_failure":
+            result.append({"kind": "parallel_requests", "minimum": 2})
+        return result
+    if operation_id == "cancelUserTrainingTask":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("TASK_NOT_ACTIVE")]
+        if scenario == "concurrency_failure":
+            task_id = _fx("cancelUserTaskConcurrentId")
+            return [
+                _st(status, statuses), *base_schema,
+                _eq("status", "cancelled"),
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity", "paths": ["taskId", "status"]},
+                _followup("/api/v1/training-tasks/" + task_id, [
+                    _c_status(200), _c_eq("status", "cancelled"),
+                ]),
+            ]
+        task_id = _fx(
+            "cancelUserTaskNormalId" if scenario == "normal"
+            else "cancelUserTaskBusinessId")
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("taskId", task_id), _eq("status", "cancelled"),
+            _present("cancelRequestedAt"),
+            _followup("/api/v1/training-tasks/" + task_id, [
+                _c_status(200), _c_eq("status", "cancelled"),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        return result
+    if operation_id == "retryUserTrainingTask":
+        if scenario in {"missing_required", "invalid_input"}:
+            return [_st(status, statuses), *_err("NOT_FOUND")]
+        if scenario == "boundary":
+            return [_st(status, statuses), *_err("TASK_NOT_RETRYABLE")]
+        source = _fx({
+            "normal": "retryUserTaskNormalId",
+            "business_assertion": "retryUserTaskBusinessId",
+            "concurrency_failure": "retryUserTaskConcurrentId",
+        }[scenario])
+        result = [
+            _st(status, statuses), *base_schema,
+            _eq("status", "queued"), _eq("parentTaskId", source),
+            _followup("/api/v1/training-tasks/{{response:taskId}}", [
+                _c_status(200), _c_eq("status", "queued"),
+                _c_eq("parentTaskId", source),
+            ]),
+        ]
+        if scenario == "business_assertion":
+            result.append({"kind": "state_transition", "mustBePersisted": True})
+        if scenario == "concurrency_failure":
+            result.extend([
+                {"kind": "parallel_requests", "minimum": 2},
+                {"kind": "persistent_identity",
+                 "paths": ["taskId", "parentTaskId"]},
+            ])
+        return result
+    raise AssertionError(operation_id)
 
 
 def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> dict:
@@ -2136,6 +4549,10 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
                 }
                 statuses = _response_statuses(
                     operation, deepseek_statuses[entry["operationId"]][scenario],
+                )
+            if entry["operationId"] in EXTRA_STATUSES:
+                statuses = _response_statuses(
+                    operation, EXTRA_STATUSES[entry["operationId"]][scenario],
                 )
             status = statuses[0] if statuses else _response_status(operation, scenario)
             case_id = f"{entry['operationId']}-{scenario}"

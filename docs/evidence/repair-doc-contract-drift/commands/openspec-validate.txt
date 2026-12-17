@@ -1,0 +1,1 @@
+Change 'repair-doc-contract-drift' is valid

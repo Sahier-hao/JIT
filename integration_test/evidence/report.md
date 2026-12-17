@@ -1,26 +1,26 @@
 # 集成测试交付报告
 
-- 提交：`60997351d9acdce3a198abbccca24b95023cde01`
-- OpenAPI SHA-256：`3c38f87adc4226fd69a8c2770bee5fd2dc29d29c96541cd6a06b69d152e9104e`
-- 操作数：122
-- 业务操作：118
+- 提交：`7f72e41f4e075aaf0ddd7e54aa3c76c7d4c3bf67`
+- OpenAPI SHA-256：`f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7`
+- 操作数：199
+- 业务操作：195
 - admin 认证：4
-- 六场景案例：732
-- 高风险操作：97/97 完成
+- 六场景案例：1194
+- 高风险操作：162/162 完成
 - 机器检查：通过
-- 人工复核：完成
-- 最终状态：通过
+- 人工复核：未完成
+- 最终状态：未通过
 
 ## 场景汇总
 
 | 场景 | 通过 | 失败 | 缺失 | 跳过 |
 | --- | ---: | ---: | ---: | ---: |
-| normal | 122 | 0 | 0 | 0 |
-| missing_required | 122 | 0 | 0 | 0 |
-| invalid_input | 122 | 0 | 0 | 0 |
-| boundary | 122 | 0 | 0 | 0 |
-| business_assertion | 122 | 0 | 0 | 0 |
-| concurrency_failure | 122 | 0 | 0 | 0 |
+| normal | 199 | 0 | 0 | 0 |
+| missing_required | 199 | 0 | 0 | 0 |
+| invalid_input | 199 | 0 | 0 | 0 |
+| boundary | 199 | 0 | 0 | 0 |
+| business_assertion | 199 | 0 | 0 | 0 |
+| concurrency_failure | 199 | 0 | 0 | 0 |
 
 ## 机器缺口
 
@@ -28,8 +28,36 @@
 
 ## 人工复核
 
-- 审核人：徐卓航
-- 日期：2026-12-04
+- 复核缺少操作：compareCurationVersions
+- 复核缺少操作：deriveCurationVersion
+- 复核缺少操作：exportCurationVersion
+- 复核缺少操作：previewCurationVersion
+- 复核缺少操作：updateDatasetSharing
+- 复核缺少操作：getHealth
+- 复核缺少操作：userLogin
+- 复核缺少操作：userLogout
+- 复核缺少操作：changeUserPassword
+- 复核缺少操作：registerUser
+- 复核缺少操作：getUserSession
+- 复核缺少操作：getPRCandidates
+- 复核缺少操作：analyzePRCandidates
+- 复核缺少操作：deleteRepository
+- 复核缺少操作：updateRepository
+- 复核缺少操作：getProjectAnalysisDataset
+- 复核缺少操作：exportProjectAnalysisDataset
+- 复核缺少操作：getProjectAnalysisDatasetSzzFlow
+- 复核缺少操作：listRepositorySyncHistory
+- 复核缺少操作：deleteRepositorySync
+- 复核缺少操作：getResearchLineModel
+- 复核缺少操作：scoreResearchLineModel
+- 复核缺少操作：createTrainingExperiment
+- 复核缺少操作：getTrainingExperiment
+- 复核缺少操作：getTrainingExperimentComparison
+- 复核缺少操作：listUserDatasetBuilds
+- 复核缺少操作：createUserDatasetBuild
+- 复核缺少操作：getUserDatasetBuild
+- 复核缺少操作：cancelUserDatasetBuild
+- 复核缺少操作：retryUserDatasetBuild
 
 ## 状态说明
 

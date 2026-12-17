@@ -35,6 +35,30 @@ def payload(model_id):
             'record': {'recordId': 'openapi-1', 'features': {'ns': 1, 'nd': 2, 'nf': 3, 'ent': .8, 'la': 10, 'ld': 2}}}
 
 
+def test_user_and_project_dataset_contracts_are_documented():
+    paths = document()['paths']
+    assert paths['/api/v1/user/datasets']['get']['operationId'] == 'listUserDatasets'
+    assert paths['/api/v1/user/datasets/{version}']['get']['operationId'] == 'getUserDataset'
+    rows = paths['/api/v1/user/datasets/{version}/rows']['get']
+    assert rows['operationId'] == 'getUserDatasetRows'
+    assert rows['parameters'][2]['schema']['maximum'] == 100
+    project = paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset']['get']
+    assert project['operationId'] == 'getProjectAnalysisDataset'
+    assert paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz']['get'][
+        'operationId'] == 'getProjectAnalysisDatasetSzzFlow'
+    export = paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}']['get']
+    assert export['operationId'] == 'exportProjectAnalysisDataset'
+    assert set(export['responses']['200']['content']) == {
+        'application/zip',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }
+    schemas = document()['components']['schemas']
+    assert {'version', 'file', 'integrity', 'timestamps', 'mine', 'shared'} <= set(
+        schemas['UserDataset']['required'])
+    assert schemas['ProjectAnalysisDataset']['properties']['file']['required'] == [
+        'name', 'sha256', 'bytes']
+
+
 def test_prediction_explanation_is_documented():
     schemas = document()['components']['schemas']
     record = schemas['PredictionRecord']

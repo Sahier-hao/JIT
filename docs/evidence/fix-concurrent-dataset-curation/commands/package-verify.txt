@@ -1,0 +1,19 @@
+$ python backend/scripts/integration_delivery.py package
+{
+  "fileCount": 41,
+  "sourceRunId": "0b39a141cfda290d79263fe2b4dedb41eacf4666fa45d0e1511651e13657eca9"
+}
+exit=0
+
+$ python backend/scripts/integration_delivery.py verify-package
+{
+  "passed": true,
+  "problems": []
+}
+exit=0
+
+$ python -c "import hashlib, json; ..."
+MANIFEST.json sha256: e1ed43b4892a91d2239077292b08f60e14573dd95a8434f3e614670287c996b3
+gitHead: 7f72e41f4e075aaf0ddd7e54aa3c76c7d4c3bf67
+sourceRunId: 0b39a141cfda290d79263fe2b4dedb41eacf4666fa45d0e1511651e13657eca9
+fileCount: 41
