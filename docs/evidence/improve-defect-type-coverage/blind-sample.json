@@ -1,0 +1,236 @@
+{
+  "exclusions": {
+    "duplicateSubjects": 4,
+    "duplicates": 0,
+    "excludedShaList": 90,
+    "excludedSource": "holdout-split.json",
+    "excludedSubjectList": 79,
+    "excludedSubjectSource": "kamei14-git-v2-commons-cli-2010-03-08_2024-12-27.json",
+    "matchedHistorical": 0,
+    "matchedHistoricalSubjects": 12
+  },
+  "format": "defect-type-blind-sample-v1",
+  "items": [
+    {
+      "sha": "03550ab565e55f509def8995c3c852b8686e80b2",
+      "v1Primary": "configuration"
+    },
+    {
+      "sha": "03776bd6c634519b5d994bbc0b7c0139b54da6ec",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "0c82a1d5990131730e1dc5b5e54985cc642bb7ac",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "22df0e28c470e98b3eee74420d53dc686be4329c",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "29a0464653561d0cb2a9a344b49b3c50fad5723f",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "2a6bcc1f73fc85ec2476ef35cd02f1989d8cc759",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "2c83a308255d07295c761d7e61f10359b0687b01",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "2d11aab73305cfa5fafbf6dd0bd88a7493f9ea0c",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "2d2acc2fdec61a2b245c93590dab8675bb570f04",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "333f06b2b51559179b947ad70b35d4270ef664f2",
+      "v1Primary": "database"
+    },
+    {
+      "sha": "371a364ce0a45ba2e18f123fdef304f824476fff",
+      "v1Primary": "configuration"
+    },
+    {
+      "sha": "42696e197481aae559bd4dfa254129793f9ba7d9",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "42ded1cf3a29f511264c76e5e3380006957f8921",
+      "v1Primary": "program-anomaly"
+    },
+    {
+      "sha": "480b90febb39d7a3dd6f55d6082434ef09eb0b5f",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "50f4525614f5fb492a826be303f7bb8c23f3161b",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "5172fc8df8a3bb30c1cb7d682493284482ce3094",
+      "v1Primary": "network"
+    },
+    {
+      "sha": "52a154b1bc4381a0d889737bba505b35d225e1db",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "550309e3278bdcea0ee6467b95f1f1487746f1d8",
+      "v1Primary": "database"
+    },
+    {
+      "sha": "5591444148679d77107f108d0a40ac044076ba0d",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "5722332c9a406760f4f886eaca262734357a483a",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "588aa4a6be048516c204341f7b9d7747a9c69f92",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "58dbdefaf27f9c4bd3c5beb2cd0ab4e7bcaa25da",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "5b6cba06e49468cf669d5f1a9505658e9ac905ac",
+      "v1Primary": "permission-deprecation"
+    },
+    {
+      "sha": "669a2ca2b036a6cd1368fec5740792df8529e028",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "680398e759ff9e0159a1e89a22f452c6b3590b06",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "6a11b896aa8601deceb119c3ee1fd32e2efe276c",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "8387f796b89cedbfbd0b5a30266702c682e22371",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "86eda8a691d59e511dc6c8cb838478f62cdafe4f",
+      "v1Primary": "network"
+    },
+    {
+      "sha": "8b6cfb21bba2d74ecfc160348ed7ff8c506fa1ab",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "8ecd4657efe32f37f6b2524f3b76444b22750a37",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "8f98cf634effa7a1b7600d45c58303a77610521f",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "93a9affacf54011487d26b453b7f1ad18990f61c",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "953a6de7224d0535f68f549cc1deefc7fa7d78c1",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "9de89e1b19d094e13b3e99e83bf2cc279697f3fe",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "a5e21efe8ff06f6ddf69e73dcbde2c335ed8bbe7",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "a6ca4165a8f8d156f0fbfe33627bac1509e7ae9c",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "a8500ed54d825366045cff6af442aaa3791a2350",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "ad11cd14d0e407e351d7de71018cbc25ccb4352f",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "afbeaed866ee158b0ac99521c4b43011772a3873",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "b7a9d4084e1c0225886de8e3dbee58178e0639b0",
+      "v1Primary": "database"
+    },
+    {
+      "sha": "bd9793b4ef16746aee81cf663e4910c311b9963b",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "be4c486f8e948e5e1b83172b55e8128b6f066308",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "c0759cd95c997bfbbbab5d0d3f5270960f40e033",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "c15a06eee95e227fbe5c61849dd12b7bf126016a",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "c6c7676b56040c8bc20ed7ef7a2a2cae55341988",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "d53998eed20e1068ead3591d34e2f4f962b55d7a",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "d6e494b44d85540923b39eb4956a704ecee295b1",
+      "v1Primary": "test-code"
+    },
+    {
+      "sha": "dd2aa771c96f5cff3f20b72f0a64e5b4f90dba85",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "de8c231e0ca5569f7f35c8f28a94f488f3daa846",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "f1294a7a65b2a6472dfcac86de0e61483ef8735d",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "f4df5529272ba58d83e8dfdd3897e310b80257aa",
+      "v1Primary": "unclassified"
+    },
+    {
+      "sha": "fce94ea666f09f4c162cd1b67b86bd6e271a9558",
+      "v1Primary": "unclassified"
+    }
+  ],
+  "population": 52,
+  "role": "blind-sample",
+  "rule": "defect-type-rules-v1",
+  "source": {
+    "repository": "https://github.com/apache/commons-csv.git",
+    "revision": "e14ef86d34211f9d1b9b6040c5f6dbafc93ba907",
+    "sampleWindow": {
+      "end": "2025-07-27T13:08:59Z",
+      "start": "2019-02-09T16:04:14Z"
+    },
+    "schema": "kamei14-git-v2"
+  },
+  "strategy": "取固定 revision 下 v1 类型记录的修复提交；排除指定历史提交 SHA、历史数据集出现过的提交说明与重复 SHA/说明；不按类型抽样，不参与规则调整"
+}

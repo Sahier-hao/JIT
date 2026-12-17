@@ -130,14 +130,16 @@ it('shows CSV-provided type counts even when the SZZ flow is unavailable', async
     evidence: { total: 0, offset: 0, limit: 10, source: null, items: [] },
     gaps: [], comparisons: [],
     defectTypes: {
-      ...base.defectTypes, source: 'csv', total: 1, classified: 1, unclassified: 0,
+      ...base.defectTypes, rule: 'defect-type-rules-v2', source: 'csv',
+      total: 1, classified: 1, unclassified: 0,
       counts: { ...base.defectTypes.counts, performance: 1 },
       reason: { code: 'csv-defect-types', message: '类型来自导入 CSV 的 defect_type 列，没有修复提交下钻。' },
       items: { total: 0, offset: 0, limit: 20, type: null, items: [] },
     },
   })))
   render(<SzzFlowPanel version="imported-v1"/>)
-  expect(await screen.findByText(/记录 1/)).toBeVisible()
+  expect(await screen.findByText(/CSV 列记录 1/)).toBeVisible()
+  expect(screen.queryByText(/defect-type-rules-v2/)).not.toBeInTheDocument()
   expect(screen.queryByText('修复提交 1')).not.toBeInTheDocument()
 })
 
@@ -162,7 +164,7 @@ it('shows an explicit missing state for imported CSV and still compares method d
     gaps: [], comparisons: [],
   })))
   render(<SzzFlowPanel version="imported-v1"/>)
-  expect((await screen.findAllByText(/没有 Git 采集与 SZZ 流程记录/)).length).toBeGreaterThanOrEqual(1)
+  expect(await screen.findAllByText(/没有 Git 采集与 SZZ 流程记录/)).toHaveLength(1)
   expect(screen.getByText('full 方法')).toBeVisible()
   expect(screen.getByText('只有一种运行记录；以下只比较流程差异')).toBeVisible()
   expect(screen.queryByText('引入与修复证据')).not.toBeInTheDocument()

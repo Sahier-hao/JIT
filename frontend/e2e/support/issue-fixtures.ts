@@ -11,17 +11,17 @@ export async function completedJob(request: APIRequestContext, id: string) {
   return job
 }
 
-export async function createProject(page: Page) {
+export async function createProject(page: Page, repository: string = REPOSITORY) {
   const created = await page.request.post('/api/v1/repositories', {
-    data: { repositoryUrl: REPOSITORY.replaceAll('\\', '/') },
+    data: { repositoryUrl: repository.replaceAll('\\', '/') },
   })
   expect(created.ok()).toBe(true)
   return created.json()
 }
 
 /** Create a real local-repository analysis, wait for completion and open its pinned result. */
-export async function analyzeAndOpen(page: Page) {
-  const project = await createProject(page)
+export async function analyzeAndOpen(page: Page, repository: string = REPOSITORY) {
+  const project = await createProject(page, repository)
   await page.goto(`/#/projects/${project.repositoryId}/analyses`)
   await page.getByRole('button', { name: '分析分支提交', exact: true }).first().click()
   const choices = await (await page.request.get('/api/v1/repository-models')).json()

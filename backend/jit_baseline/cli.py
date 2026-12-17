@@ -331,6 +331,10 @@ def main():
     collect.add_argument('--with-text', action='store_true', help='同时产出有界 diff 文本 sidecar')
     collect.add_argument('--szz', choices=['full', 'line', 'simple'], default='full',
                          help='标签规则：full 完整流程（默认），line 行级兼容，simple 文件级兼容')
+    collect.add_argument('--defect-type-rule',
+                         choices=['defect-type-rules-v1', 'defect-type-rules-v2'],
+                         default='defect-type-rules-v1',
+                         help='缺陷类型规则版本：默认 defect-type-rules-v1；v2 需显式选择')
     collect.add_argument('--root', type=Path, default=None, help='数据集登记目录；默认 backend/data/datasets')
     batch = commands.add_parser('collect-batch', help='多仓库采集批处理：创建、续跑、取消或查看状态')
     batch.add_argument('--manifest', type=Path, default=None, help='任务清单 JSON：[{repo, branch, since, until, limit, szz, dataset, language}]')
@@ -360,6 +364,51 @@ def main():
     type_sample.add_argument("manifest", type=Path)
     type_sample.add_argument("--limit", type=int, default=60)
     type_sample.add_argument("--output", type=Path, required=True, help="抽样 CSV 输出路径")
+    type_split = commands.add_parser(
+        "defect-type-split",
+        help="冻结缺陷类型 v1 开发验证集划分；仅用于开发验证，不是独立留出集")
+    type_split.add_argument("manifest", type=Path)
+    type_split.add_argument("--seed", type=int, default=20261214)
+    type_split.add_argument("--validation-fraction", type=float, default=0.4)
+    type_split.add_argument("--output", type=Path, required=True,
+                            help="开发验证集 JSON 输出路径")
+    type_evaluate = commands.add_parser(
+        "defect-type-evaluate",
+        help="读取人工标注 CSV；只统计已标注行并报告样本数与规则来源")
+    type_evaluate.add_argument("annotations", type=Path)
+    type_evaluate.add_argument(
+        "--rule", default=None,
+        help="规则声明；仅与 CSV rule 列一致时记为已核验，冲突时拒绝")
+    type_evaluate.add_argument("--output", type=Path, default=None, help="评估报告 JSON 输出路径")
+    type_compare = commands.add_parser(
+        "defect-type-compare",
+        help="在开发验证集上对比 v1 与 v2；不代表独立泛化证据，人工列全空时只报告覆盖率与一致性")
+    type_compare.add_argument("holdout", type=Path)
+    type_compare.add_argument("--repo", type=Path, required=True, help="固定 revision 的本地仓库")
+    type_compare.add_argument("--annotations", type=Path, default=None,
+                              help="可选：人工标注 CSV，只统计已标注的开发验证提交")
+    type_compare.add_argument("--output", type=Path, default=None, help="对比报告 JSON 输出路径")
+    type_blind_sample = commands.add_parser(
+        "defect-type-blind-sample",
+        help="从固定 revision 的 v1 类型记录冻结盲测样本；排除历史提交与重复 SHA")
+    type_blind_sample.add_argument("manifest", type=Path)
+    type_blind_sample.add_argument("--exclude-split", type=Path, default=None,
+                                   help="可选：历史划分文件，排除其中的全部提交")
+    type_blind_sample.add_argument(
+        "--exclude-subjects-manifest", type=Path, default=None,
+        help="可选：历史数据集描述文件，排除其类型记录中的提交说明")
+    type_blind_sample.add_argument("--output", type=Path, required=True,
+                                   help="盲测样本 JSON 输出路径")
+    type_blind_compare = commands.add_parser(
+        "defect-type-blind-compare",
+        help="在冻结盲测样本上一次性对比 v1 与 v2；不据结果调整规则")
+    type_blind_compare.add_argument("sample", type=Path)
+    type_blind_compare.add_argument("--repo", type=Path, required=True,
+                                    help="固定 revision 的本地仓库")
+    type_blind_compare.add_argument("--annotations", type=Path, default=None,
+                                    help="可选：人工标注 CSV，只统计已标注的盲测提交")
+    type_blind_compare.add_argument("--output", type=Path, default=None,
+                                    help="盲测报告 JSON 输出路径")
     line_dataset = commands.add_parser("line-dataset")
     line_dataset.add_argument("manifest", type=Path)
     line_dataset.add_argument("--repo", default=None, help="本地仓库或缓存裸克隆；缺省读取数据集描述中的路径")
@@ -499,6 +548,7 @@ def main():
                                                   observe_through=args.observe_through,
                                                   schema=args.schema, revision=args.revision,
                                                   language_hint=args.language_hint,
+                                                  defect_type_rule=args.defect_type_rule,
                                                   maturity_days=(args.maturity_days
                                                                  if args.maturity_days is not None else 90))
         elif args.command == 'collect-batch':
@@ -558,10 +608,128 @@ def main():
                 raise BaselineError(
                     "DATASET_INVALID",
                     f"没有可用的缺陷类型记录，无法抽样{('：' + detail) if detail else ''}")
+            collection = manifest.get("collection")
+            declared = (manifest.get("defectTypesFile")
+                        or (collection.get("defectTypesFile")
+                            if isinstance(collection, dict) else None)
+                        or {})
+            declared_rule = (declared.get("rule")
+                             if declared.get("rule") in defect_type_rules.RULES else None)
             rows = defect_type_rules.sample_rows(records, args.limit)
             target = defect_type_rules.write_sample_csv(rows, args.output)
             result = {'kind': 'defect-type-sample', 'rows': len(rows), 'output': str(target),
-                      'rule': defect_type_rules.RULE}
+                      'rule': (defect_type_rules.rule_of(records)
+                               or declared_rule or defect_type_rules.RULE)}
+        elif args.command == 'defect-type-split':
+            import json as json_module
+            from .ml import defect_type_validation
+            from .services import szz_flow
+            try:
+                manifest = json_module.loads(Path(args.manifest).read_text(encoding='utf-8'))
+            except ValueError as exc:
+                raise BaselineError("INPUT_INVALID", "数据集描述文件不是有效 JSON") from exc
+            if not isinstance(manifest, dict):
+                raise BaselineError("INPUT_INVALID", "数据集描述文件必须是 JSON 对象")
+            records, _source, gaps = szz_flow._read_defect_types(manifest)
+            if not records:
+                detail = "；".join(gap.get("message") or gap.get("code", "") for gap in gaps)
+                raise BaselineError(
+                    "DATASET_INVALID",
+                    f"没有可用的缺陷类型记录，无法划分留出集{('：' + detail) if detail else ''}")
+            document = defect_type_validation.split_document(
+                manifest, records, seed=args.seed,
+                validation_fraction=args.validation_fraction)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            write_json(args.output, document)
+            result = {
+                'kind': document['format'], 'output': str(args.output),
+                'role': document.get('role'), 'rule': document['rule'],
+                'seed': document['seed'],
+                'validationFraction': document['validationFraction'],
+                'population': document['population'],
+                'dev': document['dev']['count'],
+                'validation': document['validation']['count'],
+            }
+        elif args.command == 'defect-type-evaluate':
+            from .ml import defect_type_evaluation
+            report = defect_type_evaluation.evaluate_annotations(
+                args.annotations, rule=args.rule)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, report)
+                report = {**report, 'output': str(args.output)}
+            result = report
+        elif args.command == 'defect-type-compare':
+            from .ml import defect_type_validation
+            report = defect_type_validation.compare_repository(
+                args.holdout, args.repo, annotations_path=args.annotations)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, report)
+                result = {**report, 'output': str(args.output)}
+            else:
+                result = report
+        elif args.command == 'defect-type-blind-sample':
+            import json as json_module
+
+            from .ml import defect_type_blind, defect_type_validation
+            from .services import szz_flow
+            try:
+                manifest = json_module.loads(Path(args.manifest).read_text(encoding='utf-8'))
+            except ValueError as exc:
+                raise BaselineError("INPUT_INVALID", "数据集描述文件不是有效 JSON") from exc
+            if not isinstance(manifest, dict):
+                raise BaselineError("INPUT_INVALID", "数据集描述文件必须是 JSON 对象")
+            records, _source, gaps = szz_flow._read_defect_types(manifest)
+            if not records:
+                detail = "；".join(gap.get("message") or gap.get("code", "") for gap in gaps)
+                raise BaselineError(
+                    "DATASET_INVALID",
+                    f"没有可用的缺陷类型记录，无法冻结盲测样本{('：' + detail) if detail else ''}")
+            excluded, excluded_source = [], None
+            if args.exclude_split is not None:
+                excluded = defect_type_validation.split_shas(
+                    defect_type_validation.load_split(args.exclude_split))
+                excluded_source = args.exclude_split.name
+            excluded_subjects, excluded_subject_source = [], None
+            if args.exclude_subjects_manifest is not None:
+                try:
+                    old_manifest = json_module.loads(
+                        Path(args.exclude_subjects_manifest).read_text(encoding='utf-8'))
+                except (OSError, ValueError) as exc:
+                    raise BaselineError("INPUT_INVALID", "历史数据集描述文件不可读") from exc
+                if not isinstance(old_manifest, dict):
+                    raise BaselineError("INPUT_INVALID", "历史数据集描述文件必须是 JSON 对象")
+                old_records, _old_source, _old_gaps = szz_flow._read_defect_types(old_manifest)
+                excluded_subjects = [
+                    record.get("subject") for record in old_records
+                    if isinstance(record.get("subject"), str) and record.get("subject").strip()
+                ]
+                excluded_subject_source = args.exclude_subjects_manifest.name
+            document = defect_type_blind.build_sample(
+                manifest, records, excluded_shas=excluded,
+                excluded_subjects=excluded_subjects,
+                excluded_source=excluded_source,
+                excluded_subject_source=excluded_subject_source)
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            write_json(args.output, document)
+            result = {
+                'kind': document['format'], 'output': str(args.output),
+                'role': document['role'], 'rule': document['rule'],
+                'population': document['population'],
+                'revision': document['source']['revision'],
+                'exclusions': document['exclusions'],
+            }
+        elif args.command == 'defect-type-blind-compare':
+            from .ml import defect_type_blind
+            report = defect_type_blind.compare_repository(
+                args.sample, args.repo, annotations_path=args.annotations)
+            if args.output is not None:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                write_json(args.output, report)
+                result = {**report, 'output': str(args.output)}
+            else:
+                result = report
         elif args.command == 'line-candidates':
             import json as json_module
             from . import line_candidates as candidates_module

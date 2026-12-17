@@ -1,0 +1,387 @@
+{
+  "dev": {
+    "count": 54,
+    "items": [
+      {
+        "sha": "077f02148a6b9bf8725f2176d435b42644b880f0",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "0f56df924fabac851a111a04569f4a3d7331ef8e",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "16bc204808306908be7248e0bb54c9fb7a1b784c",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "18e36386a232ca7e31931bd1d51b91a7eadcf72c",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "1e6aa8c501a30c0d92a756fd7dad42244e5b10dd",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "2392ae8afc08b496a3eb49908aa421ea86a9679e",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "269eae18a911f792895d0402f5dd4e7913410523",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "274488c4151360451cf1e8f1554296072b35f29b",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "2dac643fff43efcb7c42afca526e8af3938a60ba",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "324b7f901b91614927926a5bab1d9e0e2325f018",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "379558822e41b749b968a9cd7ca90d371c927e30",
+        "v1Primary": "program-anomaly"
+      },
+      {
+        "sha": "39e1da969818b360858115ae5d852e22acd4329a",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "4381ba54c845402f18760fb04ff1f6db1922f6b2",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "5ff94c7daec3bea08f151df7cfe5b203e4d5be76",
+        "v1Primary": "permission-deprecation"
+      },
+      {
+        "sha": "6396f61b25964053c421b060dc09294741219409",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "682f8c6b1c502a9b27e5a22aeb04ff4f26dcf637",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "69f2a136a9dc127cf148b069bb32c781c84abd82",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "6ce29061e2c8244da75644d9d7aa0ddc83486649",
+        "v1Primary": "configuration"
+      },
+      {
+        "sha": "6d5ab6ae4d18514a9f8753da15a1d6c2fc707835",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "6eb3c104bf65a723996788cb6b2accfd334ff7c8",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "6f70dfa96016ff0cda64d97c97b9bf132e549805",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "764c1487067383f4fb72dbde8913fba2d6c422ab",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "7cb372175182ef65ce8772103cfd015c68a430f9",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "812594f4d224485343ec38620defda28d8b388b9",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "81cf67387da844052aaa4c6feb4c8b290308e0eb",
+        "v1Primary": "program-anomaly"
+      },
+      {
+        "sha": "89333a791bf39cd4cc63e9279d9bfa5522800e9f",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "89f274efb8608738aeb71a18bb714f58acdc9cb5",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "8a2bc22910f044bf547b7dfbd21b3588e74a592d",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "8ae17afe6431095f145196c406f232e0ceaf298c",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "8bc8db01e8203ed5f65b95c97edfa3bd4fe64f3e",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "8c14cb4b115b3bbb13f9702ddd3c13d66e073817",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "9bdb3dbe184a8a481bf6e8b26167e462c29f4ad8",
+        "v1Primary": "configuration"
+      },
+      {
+        "sha": "9d05157309c890b678bd615dce47911350d0dd91",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "9d3aaced5d3e5614e1b110cbe16de7f899283315",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "9f4b52b480bdcc94ded92830ab2fd4ca2f83abbb",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "afc13c445a4c80432e52d735685b272fadfeeddf",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "b805e90dd082b4549ef4d565d13c6db8fdb96a5e",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "bb3c58756f61a6f67dcf7e87393ad6d3e1eb8ba0",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "bf43d4ed4639a334245b83c44b6c31f042e784de",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "c07a2eaa05e221cb6c5f223b659fe3e79bd7c519",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "c5536b7f82862fe798ae91cd4b4a8a2df049d06a",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "c9c30c0b7448449b495d600547ad72655ce0e0c3",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "cc96a449f2b00fd1b21fbc5fdcd13167e1f91d3d",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "db2b9063dd30048daed970fca91139c7e0a44277",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "df561770a4cc3de6bf426fb83f2bc0634e2d3a49",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "e3738815230e9c4f511084cb09289678ae7eb2b5",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "e420dd2bebd532abf36d12916358652998e20834",
+        "v1Primary": "configuration"
+      },
+      {
+        "sha": "e588581b83688ac2c678ccb403fafd104d63496a",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "ea48fc26b7cb88779fc4f57c5f5178a7f885c8af",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "f2768dea7f013e857b3dddc50bd524c5bb1aa0b0",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "f481ae3e7a6ec5462800da6349c50e9eaae35eaf",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "f6af62367494ff8d0d7844f7f435e5ee36c81dcf",
+        "v1Primary": "test-code"
+      },
+      {
+        "sha": "fd309f30d8c014a490247c267deb5cd9859052c0",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "fd5197004a25ba89b5a55d2dba24e193c1618fb2",
+        "v1Primary": "unclassified"
+      }
+    ]
+  },
+  "format": "defect-type-holdout-v1",
+  "holdout": {
+    "count": 36,
+    "items": [
+      {
+        "sha": "085a1538fa20d8e48faad49eaffd697f024bf1af",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "0ef85fe1117d2b0c8a74558d811c30e8ceb9be62",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "1800bdec592f7599d1325f00ea350c2c2ce3c538",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "180ef27c6c0952a1527e2e136bb77c01de5b3f62",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "1af9b95aa30c8383588e169bf2fe749c3e9c7c64",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "23c16ccf9ccf0eb817df184045999da4fbc5c267",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "31d92568a294be608bf54efc306e4b9c1e3fe61d",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "3ce363fe35bdbae6e674664246034df5417d134f",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "454c5bed956ec98c0c862d693dd26aada7f95607",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "5253c11e72dc115325478a487bf1356fe71b3247",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "553ff9102da929a9114578a8441b6ca8316e5d43",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "57c08d0d16e0de5920d7211cf1c888397f71f558",
+        "v1Primary": "program-anomaly"
+      },
+      {
+        "sha": "5b75fcd4dcc69f28fc19d282a0a8a412df6135df",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "5d1d96715b36e32bc27847e84252d2c36ec0cc20",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "5e8565c11a2960335acfa6c3589ed218339ffcdc",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "62a3b36efc78e53c233c2fb49cc8199c5eabec1d",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "64322324b3bc415586e6c9557fa3e0a5171bd3de",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "65ff324cfe784604686b34cd30480d986e81a91e",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "6698ca50b18c3c858a0bf09608110324a7b54cb8",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "6ba1a28a39f42d411689d71bc11932c820cb4265",
+        "v1Primary": "test-code"
+      },
+      {
+        "sha": "7507916bb990e572448ac7c3fc1685eea030d471",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "8eb262ffdf02d85472a8b2262285de05279b52ef",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "a154084dbf5af77f6f3a64a7561fd77aadb78429",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "a4adc3187844f73e3188993858bdea58ce69fc19",
+        "v1Primary": "network"
+      },
+      {
+        "sha": "a5acbe46dbf422925ae817d77b7f686baf5a564e",
+        "v1Primary": "test-code"
+      },
+      {
+        "sha": "ac2a1c85616f0140418de9190389fe7b80296c39",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "b445290fbd557afc63827926f65964ef1da7043d",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "bcfcddeed8006772b2372e65e251338450171664",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "bf229025903c54e6bcfae38b959859ef52bc02f2",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "cc3d5be66bbe3dffbc2b1f00cefda35c05698e22",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "cda2ecc980f8952c6df425552aeb9f715a7c3910",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "d1690bda07a267c3c64146a8c5219cbe82d4fafa",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "d8df5107a76b1a7fa579ec91f5482be901d18435",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "eae489864a43c79d58585da42078235d3f73b5eb",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "f37deeb09636219aaa158b50b3139ac180137fb1",
+        "v1Primary": "unclassified"
+      },
+      {
+        "sha": "fabb44477fce423f72ad590cd0c552600988804a",
+        "v1Primary": "configuration"
+      }
+    ]
+  },
+  "holdoutFraction": 0.4,
+  "population": 90,
+  "rule": "defect-type-rules-v1",
+  "seed": 20261214,
+  "source": {
+    "repository": "https://github.com/apache/commons-cli.git",
+    "revision": "620582c3e8a5d8545651f283cdbde49bd75176d8",
+    "sampleWindow": {
+      "end": "2024-12-27T11:19:34Z",
+      "start": "2010-03-08T00:05:47Z"
+    },
+    "schema": "kamei14-git-v2"
+  },
+  "strategy": "按 v1 主类型是否未分类分层；层内按 sha256('<seed>:<sha>') 升序抽取；留出集只用于最终对比，不参与关键词调整"
+}

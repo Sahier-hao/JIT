@@ -1,0 +1,119 @@
+{
+  "annotations": null,
+  "changes": [],
+  "datasetRole": "development-validation",
+  "delta": {
+    "classified": 0,
+    "newlyClassified": 0,
+    "newlyUnclassified": 0,
+    "typeChanged": 0,
+    "unchanged": 36,
+    "unclassified": 0,
+    "unclassifiedRatioChange": 0.0
+  },
+  "format": "defect-type-dev-validation-comparison-v1",
+  "notes": [
+    "这是规则覆盖率、类型分布与 v1→v2 规则一致性，不是准确率。",
+    "该集合是开发验证集：原 36 条在剔除 bug 候选时已被观察并参与规则选择，不是独立留出集，不能作为泛化收益证据。",
+    "重放只使用修复提交说明；冻结记录若含 issue 信号且无法重建，v1 重放会不一致并拒绝对比。",
+    "v2 先按 v1 判定，v1 已分类文本的主类型与置信档保持不变。",
+    "人工标注可用时只统计已标注行，并单独报告样本数与未分类占比。"
+  ],
+  "population": 36,
+  "ruleVersions": {
+    "v1": "defect-type-rules-v1",
+    "v2": "defect-type-rules-v2"
+  },
+  "source": {
+    "repository": "https://github.com/apache/commons-cli.git",
+    "revision": "620582c3e8a5d8545651f283cdbde49bd75176d8",
+    "role": "development-validation",
+    "validationFile": "dev-validation-split.json"
+  },
+  "transitions": [
+    {
+      "count": 1,
+      "from": "program-anomaly",
+      "to": "program-anomaly"
+    },
+    {
+      "count": 1,
+      "from": "network",
+      "to": "network"
+    },
+    {
+      "count": 1,
+      "from": "configuration",
+      "to": "configuration"
+    },
+    {
+      "count": 2,
+      "from": "test-code",
+      "to": "test-code"
+    },
+    {
+      "count": 31,
+      "from": "unclassified",
+      "to": "unclassified"
+    }
+  ],
+  "v1": {
+    "classified": 5,
+    "counts": {
+      "configuration": 1,
+      "database": 0,
+      "gui": 0,
+      "network": 1,
+      "performance": 0,
+      "permission-deprecation": 0,
+      "program-anomaly": 1,
+      "security": 0,
+      "test-code": 2,
+      "unclassified": 31
+    },
+    "total": 36,
+    "unclassified": 31,
+    "unclassifiedRatio": 0.8611111111111112
+  },
+  "v1Replayed": {
+    "classified": 5,
+    "counts": {
+      "configuration": 1,
+      "database": 0,
+      "gui": 0,
+      "network": 1,
+      "performance": 0,
+      "permission-deprecation": 0,
+      "program-anomaly": 1,
+      "security": 0,
+      "test-code": 2,
+      "unclassified": 31
+    },
+    "total": 36,
+    "unclassified": 31,
+    "unclassifiedRatio": 0.8611111111111112
+  },
+  "v1Reproduced": {
+    "matched": 36,
+    "mismatched": 0,
+    "mismatches": []
+  },
+  "v2": {
+    "classified": 5,
+    "counts": {
+      "configuration": 1,
+      "database": 0,
+      "gui": 0,
+      "network": 1,
+      "performance": 0,
+      "permission-deprecation": 0,
+      "program-anomaly": 1,
+      "security": 0,
+      "test-code": 2,
+      "unclassified": 31
+    },
+    "total": 36,
+    "unclassified": 31,
+    "unclassifiedRatio": 0.8611111111111112
+  }
+}
