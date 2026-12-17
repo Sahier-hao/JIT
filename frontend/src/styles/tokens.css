@@ -360,3 +360,8 @@ html[data-density="compact"] {
   --sp-card: 12px;
   --sp-section: 16px;
 }
+
+/* 首屏先用系统字体完成内容绘制，实际内容就绪后再启用仓库内置 Inter，避免字体文件与首屏关键资源争抢。 */
+:root:not(.jit-fonts-ready) {
+  --sans: 'Segoe UI Variable Text', 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+}

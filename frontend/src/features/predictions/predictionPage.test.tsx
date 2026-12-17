@@ -194,7 +194,7 @@ it('reopens saved results, recalculates threshold labels and hands off to evalua
   render(<MyPredictionsPage batchId={BATCH.batchId} navigate={navigate} onLoginRequired={vi.fn()}/>)
   const user = userEvent.setup()
   expect(await screen.findByRole('heading', { name: 'demo' })).toBeVisible()
-  expect(screen.getByText('达到阈值')).toBeVisible()
+  expect(await screen.findByText('达到阈值')).toBeVisible()
   expect(screen.getByText(/已确认正例/)).toBeVisible()
   fireEvent.keyDown(screen.getByRole('slider', { name: '分类阈值' }), { key: 'End' })
   expect(screen.getByText('未达到阈值')).toBeVisible()

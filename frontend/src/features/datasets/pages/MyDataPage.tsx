@@ -1,31 +1,35 @@
-import { AlertDialog, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { GitBranch, Search, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { GitBranch, LoaderCircle, Search, Upload } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/light-tabs'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { ApiError } from '@/lib/apiContract'
+import { activateWebFont } from '@/lib/fontLoader'
+import { markCriticalContentReady, useCriticalContentReady, usePaintedAfter } from '@/lib/contentPriority'
 import {
   deleteUserDataset, exportDataset, splitPreview,
-  userDatasets, useUserRevision, type UserDataset, type UserSplitPreview,
-} from '@/features/account/userClient'
+  userDatasets, type UserDataset, type UserSplitPreview,
+} from '@/features/account/datasetClient'
+import { useUserRevision } from '@/features/account/sessionClient'
+import { WithQuery } from '@/app/WithQuery'
 import { EmptyState, LoadingNotice } from '@/components/shared/Feedback'
 import type { Route } from '@/app/navigation'
-import { DatasetImportDialog } from '@/features/datasets/components/DatasetImportDialog'
-import { DatasetImportStatusDialog } from '@/features/datasets/components/DatasetImportStatusDialog'
-import { datasetImportJobsKey, useDatasetImportJobs, type DatasetImportTask } from '@/features/datasets/datasetImportClient'
-import { RepositoryDatasetBuildDialog } from '@/features/datasets/components/RepositoryDatasetBuildDialog'
-import { useRepository } from '@/features/projects/repositoryWorkspace'
+import type { DatasetImportTask } from '@/features/datasets/datasetImportTask'
 import {
   cancelUserDatasetBuild, listUserDatasetBuilds, retryUserDatasetBuild, type DatasetBuildTask,
 } from '@/features/datasets/datasetBuildClient'
 import { BuildTaskList, DatasetRowList } from '@/features/datasets/mydata/DatasetLists'
 import { DatasetDetail } from '@/features/datasets/mydata/DatasetDetail'
-import { encodeCurationRecipe } from '@/features/datasets/qualityContract'
 import {
   BUILD_ACTIVE, DEFAULT_PRESET, matchesQuery, type DatasetTab,
 } from '@/features/datasets/mydata/format'
+
+const DatasetImportDialog = lazy(() => import('@/features/datasets/components/DatasetImportDialog').then(module => ({ default: module.DatasetImportDialog })))
+const DatasetImportStatusDialog = lazy(() => import('@/features/datasets/components/DatasetImportStatusDialog').then(module => ({ default: module.DatasetImportStatusDialog })))
+const RepositoryDatasetBuildDialog = lazy(() => import('@/features/datasets/components/RepositoryDatasetBuildDialog').then(module => ({ default: module.RepositoryDatasetBuildDialog })))
+const DatasetDeleteDialog = lazy(() => import('@/features/datasets/components/DatasetDeleteDialog').then(module => ({ default: module.DatasetDeleteDialog })))
+const ProjectBuildDialog = lazy(() => import('@/features/datasets/components/ProjectBuildDialog').then(module => ({ default: module.ProjectBuildDialog })))
+const DatasetImportJobsWatcher = lazy(() => import('@/features/datasets/components/DatasetImportJobsWatcher').then(module => ({ default: module.DatasetImportJobsWatcher })))
 
 export function MyDataPage({ account = null, navigate, onLoginRequired, initialDatasetVersion, initialTab, initialTaskId, buildProjectId, importHistory, importTaskId }: {
   account?: string | null
@@ -38,10 +42,12 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   importHistory?: boolean
   importTaskId?: string
 }) {
-  const queryClient = useQueryClient()
-  const importJobs = useDatasetImportJobs(account)
-  const latestImported = importJobs.data?.find(task => task.status === 'completed')?.taskId
-  const importBackendTooOld = importJobs.error instanceof ApiError && [404, 405].includes(importJobs.error.status)
+  const contentReady = useCriticalContentReady('my-data', true)
+  const [importState, setImportState] = useState<{ loaded: boolean; latestImported?: string; latestImportedVersions: string[]; backendTooOld: boolean }>({ loaded: false, latestImportedVersions: [], backendTooOld: false })
+  const lastImportTask = useRef<string | null>(null)
+  const latestImported = importState.latestImported
+  const latestImportedVersions = importState.latestImportedVersions
+  const importBackendTooOld = importState.backendTooOld
   const [datasets, setDatasets] = useState<UserDataset[] | null>(null)
   const [selected, setSelected] = useState('')
   const [preferred, setPreferred] = useState<{ version: string; fromBuild?: boolean } | null>(null)
@@ -63,10 +69,33 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   const [importOpen, setImportOpen] = useState(false)
   const [buildOpen, setBuildOpen] = useState(false)
   const [buildSeed, setBuildSeed] = useState<{ repositoryUrl: string; branch: string } | null>(null)
-  const projectSeed = useRepository(buildOpen && buildProjectId && !initialTaskId ? buildProjectId : '')
   const completedTasks = useRef(new Set<string>())
   const tabInitialized = useRef(false)
   const viewingDatasets = tab !== 'builds' || Boolean(initialDatasetVersion && !initialTab)
+
+  const contentSettled = !viewingDatasets || datasets !== null || error !== ''
+  const contentPainted = usePaintedAfter(contentSettled)
+  useEffect(() => {
+    if (!contentPainted) return
+    markCriticalContentReady('my-data')
+    activateWebFont()
+  }, [contentPainted])
+
+  useEffect(() => {
+    if (!contentReady || !importState.loaded) return
+    if (lastImportTask.current === (latestImported ?? '')) return
+    if (!latestImported) {
+      lastImportTask.current = ''
+      return
+    }
+    // 第一次看到已完成的导入或之后出现新的完成导入时，只有当前数据列表缺少其版本才刷新一次；
+    // 列表尚未读取时先等待，版本已存在时不发重复请求。
+    if (datasets === null) return
+    lastImportTask.current = latestImported
+    const missingVersion = latestImportedVersions.length === 0
+      || latestImportedVersions.some(version => !datasets.some(item => item.version === version))
+    if (missingVersion) setReload(value => value + 1)
+  }, [contentReady, importState.loaded, latestImported, latestImportedVersions, datasets])
 
   useEffect(() => {
     if (!viewingDatasets) return
@@ -108,7 +137,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       }
     })
     return () => controller.abort()
-  }, [viewingDatasets, onLoginRequired, userRevision, reload, preferred, initialDatasetVersion, latestImported])
+  }, [viewingDatasets, onLoginRequired, userRevision, reload, preferred, initialDatasetVersion])
 
   useEffect(() => {
     if (!initialTab) return
@@ -125,6 +154,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   }, [initialTaskId, buildProjectId])
 
   useEffect(() => {
+    if (!contentReady) return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | null = null
     async function load() {
@@ -153,7 +183,7 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
       controller.abort()
       if (timer) clearTimeout(timer)
     }
-  }, [onLoginRequired, reload, taskRevision, userRevision])
+  }, [onLoginRequired, contentReady, reload, taskRevision, userRevision])
 
   const current = useMemo(() => datasets?.find(item => item.version === (preferred?.version ?? initialDatasetVersion ?? selected)) ?? null,
     [datasets, initialDatasetVersion, preferred?.version, selected])
@@ -229,11 +259,13 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   }
 
   function importStarted(task: DatasetImportTask) {
-    const key = datasetImportJobsKey(account)
-    queryClient.setQueryData([...key, task.taskId], task)
-    queryClient.setQueryData<DatasetImportTask[]>(key, items =>
-      [task, ...(items ?? []).filter(item => item.taskId !== task.taskId)])
-    void queryClient.invalidateQueries({ queryKey: key })
+    const key = ['dataset-imports', account] as const
+    void import('@/lib/queryClient').then(({ queryClient }) => {
+      queryClient.setQueryData([...key, task.taskId], task)
+      queryClient.setQueryData<DatasetImportTask[]>(key, items =>
+        [task, ...(items ?? []).filter(item => item.taskId !== task.taskId)])
+      void queryClient.invalidateQueries({ queryKey: key })
+    })
     openImportTask(task.taskId)
   }
 
@@ -259,26 +291,31 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
     if (buildProjectId || initialTaskId) navigate({ name: 'my-data' }, true)
   }
 
-  const waitingForProject = Boolean(buildProjectId && !initialTaskId && !projectSeed.repository)
-  const buildDialog = buildOpen && !waitingForProject ? <RepositoryDatasetBuildDialog
-    key={initialTaskId ?? buildProjectId ?? 'new'}
-    open={buildOpen}
-    initialTaskId={initialTaskId}
-    projectId={buildProjectId}
-    onOpenChange={open => { if (!open) closeBuild() }}
-    onCompleted={openBuiltDataset}
-    onRetried={taskId => navigate({ name: 'my-data', view: 'builds', taskId, ...(buildProjectId ? { buildProjectId } : {}) }, true)}
-    onLoginRequired={onLoginRequired}
-    initialRepositoryUrl={projectSeed.repository?.url ?? buildSeed?.repositoryUrl}
-    initialBranch={projectSeed.repository ? projectSeed.repository.defaultBranch ?? 'HEAD' : buildSeed?.branch}
-  /> : null
-  const projectStatus = buildOpen && waitingForProject ? <div className="flex flex-wrap items-center gap-2 text-sm text-foreground-3">
-    {projectSeed.state === 'error' ? <>
-      <p role="alert">项目读取失败。{projectSeed.error}</p>
-      <Button type="button" variant="outline" size="sm" onClick={projectSeed.retry}>重试读取项目</Button>
-    </> : <p role="status">正在读取项目仓库…</p>}
-    <Button type="button" variant="ghost" size="sm" onClick={closeBuild}>取消预填</Button>
-  </div> : null
+  const needsProjectSeed = Boolean(buildOpen && buildProjectId && !initialTaskId)
+  const buildDialog = buildOpen ? (needsProjectSeed
+    ? <WithQuery fallback={<p className="text-sm text-foreground-3" role="status">正在读取项目仓库…</p>}><ProjectBuildDialog
+        projectId={buildProjectId!}
+        initialTaskId={initialTaskId}
+        initialRepositoryUrl={buildSeed?.repositoryUrl}
+        initialBranch={buildSeed?.branch}
+        onOpenChange={open => { if (!open) closeBuild() }}
+        onCompleted={openBuiltDataset}
+        onRetried={taskId => navigate({ name: 'my-data', view: 'builds', taskId, buildProjectId }, true)}
+        onLoginRequired={onLoginRequired}
+        onCancelSeed={closeBuild}
+      /></WithQuery>
+    : <Suspense fallback={null}><RepositoryDatasetBuildDialog
+        key={initialTaskId ?? 'new'}
+        open
+        initialTaskId={initialTaskId}
+        projectId={buildProjectId}
+        onOpenChange={open => { if (!open) closeBuild() }}
+        onCompleted={openBuiltDataset}
+        onRetried={taskId => navigate({ name: 'my-data', view: 'builds', taskId, ...(buildProjectId ? { buildProjectId } : {}) }, true)}
+        onLoginRequired={onLoginRequired}
+        initialRepositoryUrl={buildSeed?.repositoryUrl}
+        initialBranch={buildSeed?.branch}
+      /></Suspense>) : null
 
   const header = <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border-soft pb-4">
     <div className="flex items-baseline gap-3">
@@ -294,7 +331,6 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
 
   return <section className="flex flex-col gap-4 lg:h-[calc(100vh-8.25rem)] lg:overflow-hidden">
     {header}
-    {projectStatus}
     {notice ? <div className="rounded-lg border border-teal/20 bg-teal-soft px-3 py-2 text-xs text-teal-deep" role="status">{notice}</div> : null}
     {viewingDatasets && error ? <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rose/20 bg-rose-soft px-3 py-2 text-xs text-rose-deep">
       <p role="alert">{error}</p>
@@ -340,17 +376,19 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
         </div>
       </aside>
       <div className="mx-auto grid min-h-0 min-w-0 w-full max-w-[76rem] auto-rows-max content-start gap-4 overflow-x-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:overflow-y-auto lg:overscroll-contain lg:pr-1 lg:[scrollbar-gutter:stable]" data-scroll-region="dataset-detail" tabIndex={0} role="region" aria-label={tab === 'builds' ? '构建任务' : '数据详情'}>
-        {tab === 'builds' ? <EmptyState title="构建任务" description="选择任务查看进度、重试或打开已生成的数据。"/> : current ? <DatasetDetail dataset={current} preview={preview} previewError={previewError} busy={busy} actions={{
+        {tab === 'builds' ? <EmptyState title="构建任务" description="选择任务查看进度、重试或打开已生成的数据。"/> : current ? <DatasetDetail dataset={current} belowDataset={contentPainted ? current : null} preview={preview} previewError={previewError} busy={busy} actions={{
           onTrain: () => navigate({ name: 'my-training', datasetVersion: current.version }),
           onHistory: () => navigate({ name: 'my-training', historyDatasetVersion: current.version }),
           onPredict: () => navigate({ name: 'my-predictions', datasetVersion: current.version }),
           onExport: () => exportDataset(current.version),
           onCuration: () => navigate({ name: 'my-data-clean', version: current?.version }),
-          onCleanWithRecipe: rules => navigate({
-            name: 'my-data-clean',
-            version: current.version,
-            recipe: encodeCurationRecipe({ version: 2, rules }),
-          }),
+          onCleanWithRecipe: rules => {
+            void import('@/features/datasets/qualityContract').then(({ encodeCurationRecipe }) => navigate({
+              name: 'my-data-clean',
+              version: current.version,
+              recipe: encodeCurationRecipe({ version: 2, rules }),
+            }))
+          },
           onDelete: () => setConfirmDelete(true),
           onRebuild: (repositoryUrl, branch) => { setBuildSeed({ repositoryUrl, branch }); setBuildOpen(true) },
         }}/> : initialDatasetVersion && datasets ? <EmptyState title="这个数据版本当前不可用" description={<code className="font-mono text-xs">{initialDatasetVersion}</code>}>
@@ -359,18 +397,14 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
           : datasets ? <EmptyState title="选择一个数据版本"/> : null}
       </div>
     </div>
-    <DatasetImportDialog open={importOpen} onOpenChange={setImportOpen} onStarted={importStarted}
-      onLoginRequired={onLoginRequired} backendTooOld={importBackendTooOld}/>
-    {importHistory ? <DatasetImportStatusDialog account={account} taskId={importTaskId} onLoginRequired={onLoginRequired}
+    {importOpen ? <Suspense fallback={null}><DatasetImportDialog open onOpenChange={setImportOpen} onStarted={importStarted}
+      onLoginRequired={onLoginRequired} backendTooOld={importBackendTooOld}/></Suspense> : null}
+    {importHistory ? <WithQuery><DatasetImportStatusDialog account={account} taskId={importTaskId} onLoginRequired={onLoginRequired}
       onClose={() => navigate({ name: 'my-data' }, true)} onInspect={openImportTask} onHistory={() => openImportTask()}
       onChooseFile={() => { navigate({ name: 'my-data' }, true); setImportOpen(true) }}
-      onViewVersion={openImportedVersion}/> : null}
+      onViewVersion={openImportedVersion}/></WithQuery> : null}
     {buildDialog}
-    <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-      <AlertDialogContent className="max-h-[90vh] overflow-auto" style={{ width: 'min(92vw, 460px)', maxWidth: 'none' }}>
-        <AlertDialogHeader><AlertDialogTitle>删除这个数据版本？</AlertDialogTitle><AlertDialogDescription>会删除该版本的登记、提交特征和文件，无法恢复；被模型或分析引用的版本会被拒绝。</AlertDialogDescription></AlertDialogHeader>
-        <AlertDialogFooter><Button onClick={() => setConfirmDelete(false)} variant="outline" type="button">取消</Button><Button variant="destructive" onClick={() => void removeVersion()} disabled={busy} type="button">{busy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}确认删除</Button></AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    {contentReady ? <WithQuery><DatasetImportJobsWatcher account={account} onChange={setImportState}/></WithQuery> : null}
+    {confirmDelete ? <Suspense fallback={null}><DatasetDeleteDialog busy={busy} onCancel={() => setConfirmDelete(false)} onConfirm={() => void removeVersion()}/></Suspense> : null}
   </section>
 }

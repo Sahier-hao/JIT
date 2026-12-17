@@ -1,0 +1,90 @@
+{
+  "scenario": "login",
+  "preset": "desktop",
+  "url": "http://127.0.0.1:4176/#/login?role=user",
+  "authenticated": false,
+  "lighthouseVersion": "13.7.0",
+  "fetchTime": "2026-12-16T21:15:55.494Z",
+  "throttling": {
+    "rttMs": 40,
+    "throughputKbps": 10240,
+    "cpuSlowdownMultiplier": 1,
+    "requestLatencyMs": 0,
+    "downloadThroughputKbps": 0,
+    "uploadThroughputKbps": 0
+  },
+  "screenEmulation": {
+    "mobile": false,
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1,
+    "disabled": false
+  },
+  "metrics": {
+    "firstContentfulPaintMs": 259.15,
+    "largestContentfulPaintMs": 259.15,
+    "totalBlockingTimeMs": 0,
+    "cumulativeLayoutShift": 0,
+    "timeToFirstByteMs": 2,
+    "speedIndexMs": 259.15,
+    "observedLoadMs": 76,
+    "observedDomContentLoadedMs": 76,
+    "interactiveMs": 259.15,
+    "totalByteWeight": 183840,
+    "performanceScore": 1
+  },
+  "lcpElement": null,
+  "requests": {
+    "count": 11,
+    "byType": {
+      "Document": {
+        "requests": 1,
+        "bytes": 1931
+      },
+      "Script": {
+        "requests": 6,
+        "bytes": 110100
+      },
+      "Stylesheet": {
+        "requests": 1,
+        "bytes": 22802
+      },
+      "Fetch": {
+        "requests": 1,
+        "bytes": 274
+      },
+      "Other": {
+        "requests": 1,
+        "bytes": 157
+      },
+      "Font": {
+        "requests": 1,
+        "bytes": 48576
+      }
+    },
+    "apiCount": 1,
+    "apiOverOneSecond": [],
+    "api": [
+      {
+        "url": "http://127.0.0.1:4176/api/user/session",
+        "status": 200,
+        "startMs": 28.49500000476837,
+        "endMs": 37.03999999165535,
+        "durationMs": 8.544999986886978,
+        "transferBytes": 274
+      }
+    ]
+  },
+  "failed": null,
+  "contentCheck": {
+    "pass": true,
+    "matched": [
+      "登录工作区",
+      "账户名",
+      "密码"
+    ],
+    "missing": [],
+    "sidebarReady": true,
+    "finalUrl": "http://127.0.0.1:4176/#/login?role=user"
+  }
+}

@@ -1,7 +1,7 @@
 import { useQuery, type QueryClient } from '@tanstack/react-query'
 import type { ActiveJob } from '@/components/layout/ActiveJobsIndicator'
 import { ApiError } from '@/lib/apiContract'
-import { fetchRepositorySync } from '@/lib/apiClient'
+import { fetchRepositorySync } from '@/lib/repositoryApiClient'
 import { userExperiments } from '@/features/account/userClient'
 import { listUserDatasetBuilds, type DatasetBuildTask } from '@/features/datasets/datasetBuildClient'
 import { importIsActive, importPercent, importStage, useDatasetImportJobs } from '@/features/datasets/datasetImportClient'
@@ -114,11 +114,11 @@ function hasActiveTraining(experiment: TrainingExperiment) {
 }
 
 /** 活跃任务每 6 秒轮询；后台标签页暂停，卸载自动取消。 */
-export function useActiveUserJobs(account: string | null): ActiveJob[] {
-  const imports = useDatasetImportJobs(account)
+export function useActiveUserJobs(account: string | null, enabled = true): ActiveJob[] {
+  const imports = useDatasetImportJobs(account, enabled)
   const query = useQuery({
     queryKey: queryKeys.activeUserJobs(account),
-    enabled: Boolean(account),
+    enabled: Boolean(account) && enabled,
     queryFn: async ({ signal }) => {
       const [builds, experiments] = await Promise.all([
         listUserDatasetBuilds(signal).catch(() => [] as DatasetBuildTask[]),
@@ -136,7 +136,7 @@ export function useActiveUserJobs(account: string | null): ActiveJob[] {
   })
   const analyses = useQuery({
     queryKey: [...queryKeys.activeUserJobs(account), 'analysis'],
-    enabled: Boolean(account),
+    enabled: Boolean(account) && enabled,
     queryFn: async ({ signal }) => {
       const tracked = trackedAnalysisJobs()
       if (!tracked.length) return []

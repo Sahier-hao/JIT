@@ -142,17 +142,32 @@ try {
       await writeFile(join(out, `summary-${label}.json`), JSON.stringify(summary, null, 2))
       results.push(summary)
       await page.goto(scenario.url, { waitUntil: 'networkidle' })
-      await page.waitForTimeout(500)
-      const bodyText = await page.locator('body').innerText()
+      await page.reload({ waitUntil: 'networkidle' })
       const markers = {
         login: ['登录工作区', '账户名', '密码'],
-        data: ['我的数据', '导入数据集', 'perf-history-1853-u1'],
-        results: ['预测记录', 'perf-history-1853-u1'],
+        // 数据页要求首屏摘要、训练准入、来源/质量/标签/文件明细，以及质量评价与 SZZ 内容全部可见。
+        data: ['我的数据', '导入数据集', 'perf-history-1853-u1', '可用于训练', '来源与元数据', '数据质量',
+          '标签与限制', '文件与谱系', '质量评价', '标签冲突', 'SZZ 标签流程', '这个版本来自 CSV 导入或旧数据'],
+        // 结果页要求完整 50 行结果表、分页与结果边界，以及预测记录侧栏，而不是只有批次摘要。
+        results: ['预测记录', 'perf-history-1853-u1', '结果边界', '1–50 / 1,853'],
       }[scenario.key]
+      await page.waitForFunction(
+        expected => expected.every(marker => document.body.innerText.includes(marker)),
+        markers,
+        { timeout: 15000 },
+      ).catch(() => {})
+      await page.waitForTimeout(200)
+      const bodyText = await page.locator('body').innerText()
+      const rowCount = scenario.key === 'results' ? await page.locator('tbody tr').count() : null
+      const rowsPass = scenario.key !== 'results' || rowCount === 50
+      const sidebarReady = scenario.key !== 'results'
+        || await page.evaluate(() => [...document.querySelectorAll('h2')].some(node => node.textContent?.trim() === '预测记录'))
       const contentCheck = {
-        pass: markers.every(marker => bodyText.includes(marker)),
+        pass: markers.every(marker => bodyText.includes(marker)) && rowsPass && sidebarReady,
         matched: markers.filter(marker => bodyText.includes(marker)),
         missing: markers.filter(marker => !bodyText.includes(marker)),
+        ...(rowCount !== null ? { rows: rowCount, rowsPass } : {}),
+        sidebarReady,
         finalUrl: page.url(),
       }
       summary.contentCheck = contentCheck

@@ -1,0 +1,21 @@
+{
+  "kind": "interactions-summary",
+  "upload": {
+    "completeMedianMs": 2113,
+    "acceptedMedianMs": 58,
+    "statuses": [
+      202,
+      202,
+      202
+    ]
+  },
+  "prediction": {
+    "visibleMedianMs": 793,
+    "createdMedianMs": 720,
+    "statuses": [
+      201,
+      201,
+      201
+    ]
+  }
+}

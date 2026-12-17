@@ -559,11 +559,16 @@ export async function createUnlabeledPrediction(
   }))
 }
 
-export async function predictionBatch(
+export type PredictionBatchPage = Omit<PredictionBatchDetail, 'records'>
+export interface PredictionBatchOverview extends PredictionBatchPage {
+  rawRecords: Record<string, unknown>[]
+}
+
+async function predictionBatchResponse(
   batchId: string,
   options: { limit?: number; offset?: number; sort?: 'risk' | 'time'; search?: string } = {},
   signal?: AbortSignal,
-): Promise<PredictionBatchDetail> {
+): Promise<{ page: PredictionBatchPage; rawRecords: Record<string, unknown>[] }> {
   const query = new URLSearchParams({
     limit: String(options.limit ?? 100),
     offset: String(options.offset ?? 0),
@@ -576,13 +581,38 @@ export async function predictionBatch(
     signal,
   }))
   return {
-    ...batch(value),
-    records: recordList(value.records).map(predictionRecord),
-    limit: count(value.limit),
-    offset: count(value.offset),
-    sort: value.sort === 'time' ? 'time' : 'risk',
-    search: textOrNull(value.search),
+    page: {
+      ...batch(value),
+      limit: count(value.limit),
+      offset: count(value.offset),
+      sort: value.sort === 'time' ? 'time' : 'risk',
+      search: textOrNull(value.search),
+    },
+    rawRecords: recordList(value.records),
   }
+}
+
+/** 先解析批次摘要，保留原始行记录；逐行深度解析可延后到首屏内容绘制之后。 */
+export async function predictionBatchOverview(
+  batchId: string,
+  options: { limit?: number; offset?: number; sort?: 'risk' | 'time'; search?: string } = {},
+  signal?: AbortSignal,
+): Promise<PredictionBatchOverview> {
+  const { page, rawRecords } = await predictionBatchResponse(batchId, options, signal)
+  return { ...page, rawRecords }
+}
+
+export function parsePredictionRecords(rawRecords: readonly Record<string, unknown>[]): PredictionRecord[] {
+  return rawRecords.map(predictionRecord)
+}
+
+export async function predictionBatch(
+  batchId: string,
+  options: { limit?: number; offset?: number; sort?: 'risk' | 'time'; search?: string } = {},
+  signal?: AbortSignal,
+): Promise<PredictionBatchDetail> {
+  const { page, rawRecords } = await predictionBatchResponse(batchId, options, signal)
+  return { ...page, records: rawRecords.map(predictionRecord) }
 }
 
 function predictionExplanationPath(batchId: string, predictionId: string, resource: string): string {

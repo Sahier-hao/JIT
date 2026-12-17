@@ -1,8 +1,12 @@
-import { matchRoutes, type RouteObject } from 'react-router-dom'
 import type { Route } from '@/app/navigation'
 
 type Params = Record<string, string | undefined>
 type Build = (params: Params, query: URLSearchParams) => Route
+
+interface RouteObject {
+  path?: string
+  handle?: { build?: Build }
+}
 
 const build = (parameters: Build) => ({ build: parameters })
 
@@ -207,12 +211,50 @@ export const ROUTES: RouteObject[] = [
   { path: '*', handle: build(() => ({ name: 'unknown', hash: '' })) },
 ]
 
+function decodeParam(value: string): string | null {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return null
+  }
+}
+
+function matchPath(pattern: string, pathname: string): Params | null {
+  if (pattern === '*') return null
+  const patternParts = pattern === '/' ? [] : pattern.replace(/^\/+|\/+$/g, '').split('/')
+  const pathParts = pathname === '/' ? [] : pathname.replace(/^\/+|\/+$/g, '').split('/')
+  if (patternParts.length !== pathParts.length) return null
+  const params: Params = {}
+  for (let index = 0; index < patternParts.length; index += 1) {
+    const expected = patternParts[index]
+    const actual = pathParts[index]
+    if (expected.startsWith(':')) {
+      const decoded = decodeParam(actual)
+      if (decoded === null) return null
+      params[expected.slice(1)] = decoded
+    } else if (expected.toLowerCase() !== actual.toLowerCase()) {
+      return null
+    }
+  }
+  return params
+}
+
+function patternScore(pattern: string): number {
+  return pattern.split('/').filter(Boolean).reduce((score, part) => score + (part.startsWith(':') ? 1 : 3), 0)
+}
+
 export function routeFromLocation(location: { pathname: string; search: string }): Route | null {
-  const matches = matchRoutes(ROUTES, location)
-  const match = matches?.[matches.length - 1]
-  const handler = match?.route.handle as { build?: Build } | undefined
-  if (!match || !handler?.build) return null
-  const route = handler.build(match.params, new URLSearchParams(location.search))
+  let best: { score: number; route: RouteObject; params: Params } | null = null
+  for (const candidate of ROUTES) {
+    const pattern = candidate.path
+    if (!pattern || pattern === '*') continue
+    const params = matchPath(pattern, location.pathname)
+    if (!params) continue
+    const score = patternScore(pattern)
+    if (!best || score > best.score) best = { score, route: candidate, params }
+  }
+  if (!best?.route.handle?.build) return null
+  const route = best.route.handle.build(best.params, new URLSearchParams(location.search))
   // The catch-all is a marker: let `parseHash` classify retired and unknown addresses.
   return route.name === 'unknown' ? null : route
 }

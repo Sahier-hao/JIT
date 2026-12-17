@@ -90,7 +90,7 @@ export function eventRoute(event: ProjectEvent): Route {
   return repositoryRoute(event.repositoryId, event.number ? 'prs' : 'overview')
 }
 
-function useEventReadState() {
+function useEventReadState(enabled = true) {
   const account = useReviewAccount().account
   const [read, setRead] = useState<Set<string> | null>(null)
   const [readError, setReadError] = useState('')
@@ -101,7 +101,7 @@ function useEventReadState() {
       catch (error) { setReadError(error instanceof Error ? error.message : '已读状态读取失败') }
     }
     sync()
-    if (account) readServerReminderReads().then(ids => {
+    if (account && enabled) readServerReminderReads().then(ids => {
       if (cancelled || !ids.length) return
       setRead(current => new Set([...(current ?? []), ...ids]))
     }).catch(() => { /* 本地已读状态仍可用，下次打开重试 */ })
@@ -112,7 +112,7 @@ function useEventReadState() {
       window.removeEventListener('storage', sync)
       window.removeEventListener(READ_EVENT, sync)
     }
-  }, [account])
+  }, [account, enabled])
 
   function mark(ids: string[]) {
     try {
@@ -128,7 +128,7 @@ function useEventReadState() {
   return { read, readError, mark }
 }
 
-function useEventPage(offset: number) {
+function useEventPage(offset: number, enabled = true) {
   const [page, setPage] = useState<EventPage | null>(null)
   const [revision, setRevision] = useState(0)
   const [error, setError] = useState<unknown>(null)
@@ -142,6 +142,7 @@ function useEventPage(offset: number) {
   }, [])
 
   useEffect(() => {
+    if (!enabled) return
     const controller = new AbortController()
     setLoading(true)
     setError(null)
@@ -150,7 +151,7 @@ function useEventPage(offset: number) {
       .catch(failure => { if (!controller.signal.aborted) setError(failure) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [offset, revision])
+  }, [offset, revision, enabled])
 
   return { page, loading, error, refresh: () => setRevision(value => value + 1) }
 }
@@ -159,10 +160,11 @@ function eventActionLabel(event: ProjectEvent): string {
   return event.snapshotId || event.syncId ? '查看固定来源' : '查看项目'
 }
 
-export function NotificationEntry({ navigate }: { navigate: (r: Route) => void }) {
+export function NotificationEntry({ navigate, ready = true }: { navigate: (r: Route) => void; ready?: boolean }) {
   const [open, setOpen] = useState(false)
-  const { read, readError, mark } = useEventReadState()
-  const { page, loading, error, refresh } = useEventPage(0)
+  const active = ready || open
+  const { read, readError, mark } = useEventReadState(active)
+  const { page, loading, error, refresh } = useEventPage(0, active)
   const unread = read && !readError ? page?.events.filter(event => !read.has(event.eventId)).length ?? 0 : 0
   function go(route: Route) {
     setOpen(false)

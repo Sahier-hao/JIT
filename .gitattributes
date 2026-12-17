@@ -13,6 +13,7 @@ docs/evidence/review-model-training-results-and-explanations/** -text whitespace
 docs/evidence/deliver-ide-handoff-and-integration-tests/** -text
 docs/evidence/functional-supplement-tests/** -text whitespace=cr-at-eol
 
+docs/evidence/optimize-mobile-lcp-performance-recheck/** -text
 docs/evidence/add-repository-workspace-closeout-20261019/** -text whitespace=-blank-at-eof,cr-at-eol
 docs/evidence/restyle-review-workbench-closeout-20261019/** -text whitespace=-blank-at-eof,cr-at-eol
 
