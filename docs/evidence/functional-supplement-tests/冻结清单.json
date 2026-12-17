@@ -1,0 +1,94 @@
+{
+  "copiedFromWorkspace": [
+    "coverage_matrix.md",
+    "defect_reproductions.md",
+    "prompts/functional_supplement_01.md",
+    "README.md",
+    "results.json",
+    "results.md",
+    "screenshots/admin-model-detail-1440.png",
+    "screenshots/admin-multi-project-report-1440.png",
+    "screenshots/admin-training-detail-1440.png",
+    "screenshots/admin-training-retry-1440.png",
+    "screenshots/ai-no-key-1440.png",
+    "screenshots/ai-suggestion-1440.png",
+    "screenshots/deepseek-key-masked-1440.png",
+    "screenshots/offline-export-1440.png",
+    "verification.txt",
+    "功能测试补充用例.xlsx"
+  ],
+  "excluded": [
+    "fixtures/"
+  ],
+  "fileCount": 16,
+  "files": [
+    {
+      "path": "coverage_matrix.md",
+      "sha256": "b7f3f250ec26700d6c87d2ecbb223fabf09a79aad196fec86df007a0c1a91fdb"
+    },
+    {
+      "path": "defect_reproductions.md",
+      "sha256": "99911ce04ba6284681a7a4382db3af16408e54e1d823d67d7c038f586dce227d"
+    },
+    {
+      "path": "prompts/functional_supplement_01.md",
+      "sha256": "722157f6417600614bc13e5eecdc275ae8944fb7328b14c06f8bfa149b886584"
+    },
+    {
+      "path": "README.md",
+      "sha256": "cb1a720c4adb724dcecdef86df3b2f8b71b793feded4e7e67c8a95d08a559dd8"
+    },
+    {
+      "path": "results.json",
+      "sha256": "c88041884cd0f6260f83cd3492e08af1febd64c6d114fbad9c4a1e0869591ed0"
+    },
+    {
+      "path": "results.md",
+      "sha256": "50335436f784d7c87ebbc5c0d88ca23f26bf3fe50b351d05f5b11cb308f15b5d"
+    },
+    {
+      "path": "screenshots/admin-model-detail-1440.png",
+      "sha256": "b306e4cd469ab65f21434471a1e3732a0fef0f6d6261ac01ba89bd7784ee68b2"
+    },
+    {
+      "path": "screenshots/admin-multi-project-report-1440.png",
+      "sha256": "b0184043bf82f56a44fb7f480d6bb9528a298b233e49976ceb7106463da11866"
+    },
+    {
+      "path": "screenshots/admin-training-detail-1440.png",
+      "sha256": "fd1442156f914f67278f134b298bf6e7155f0c0c77071a0aca2ff28f3cc33577"
+    },
+    {
+      "path": "screenshots/admin-training-retry-1440.png",
+      "sha256": "345b81f6606c0341e58ceb30c0d4dbd81ccab92f14b4f07ae12e6840c8291d17"
+    },
+    {
+      "path": "screenshots/ai-no-key-1440.png",
+      "sha256": "36ab63b253a3c12ec7e317ac80368c14cae5fe0deb52da80796a012b1f0e7970"
+    },
+    {
+      "path": "screenshots/ai-suggestion-1440.png",
+      "sha256": "3b08f5138380c16a272b04b86f4ed1c49f387aa883d59d5167b43f5a6acfdfc1"
+    },
+    {
+      "path": "screenshots/deepseek-key-masked-1440.png",
+      "sha256": "9c5c9e8a41f0459b677dcd79306379be47d21a33e7a041e323c5fb0384029166"
+    },
+    {
+      "path": "screenshots/offline-export-1440.png",
+      "sha256": "f747efe0404cbfda219ec14e6453faf4630e9d50ff53090daae7115f6d9ad2e9"
+    },
+    {
+      "path": "verification.txt",
+      "sha256": "c305821f6f9fd571537331db7fc28e06dfea5824b65e0d7c371320b9e9247642"
+    },
+    {
+      "path": "功能测试补充用例.xlsx",
+      "sha256": "79273be40c431e0b949f8b9781b3effe73889f77c187e549dbee1d8440b27bce"
+    }
+  ],
+  "frozenUtc": "2026-12-16T16:25:48.988492+00:00",
+  "kind": "verification-evidence-freeze",
+  "sourceRunId": "8bb20e3f5900b8f05ba6fc8e9fc55959f90cdf5e37e9c6aebafe3dea31e61b6e",
+  "workspace": "docs/evidence/_run/functional-supplement-tests"
+}
