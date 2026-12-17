@@ -1,0 +1,40 @@
+# 补充功能测试真实命令输出记录（functional-supplement-v1）
+
+$ node system_test/functional_supplement/scripts/run_core.mjs
+[setup] 启动隔离后端与前端（19120 / 19121）…
+[setup] 服务就绪，执行 8 条补充用例
+[Passed] FS-01 自有数据版本 20 个名额边界、共享版本不占名额与删除后恢复 (11067ms)
+[Passed] FS-02 训练切分、受控参数与活动实验配额边界 (2751ms)
+[Passed] FS-03 预测阈值 0/1 边界与非法阈值拒绝 (1347ms)
+[Passed] FS-04 无标签 CSV 空文件、表头、编码、重复标识、标签列与 20000 行边界 (2070ms)
+[Passed] FS-05 管理训练任务列表、成功任务详情与未授权访问边界 (29937ms)
+[Passed] FS-06 管理训练任务取消、显式重试与父任务保留 (9951ms)
+[Passed] FS-07 默认模型不可停用、停用后拒绝新预测且历史批次与模型身份保留 (9043ms)
+[Passed] FS-08 GitHub Check 发布默认关闭、二次确认、所有者与未关联账户边界 (1083ms)
+[done] core 共 8 条，通过 8，失败 0
+
+[exited with code 0]
+
+$ node system_test/functional_supplement/scripts/run_preview.mjs
+[setup] 启动持续审查预览后端与前端（19130 / 19131）…
+[setup] 服务就绪，执行 5 条补充用例
+[Passed] FS-09 管理员多项目实验报告只读核查与模型详情收益证据 (7932ms)
+[Passed] FS-10 DeepSeek 未接入拒绝、密钥格式边界、脱敏保存与跨账户隔离 (5529ms)
+[Passed] FS-11 AI 修复建议生成、刷新复用、删除密钥保留与建议来源隔离 (7289ms)
+[Passed] FS-12 固定 PR 离线分析包下载、身份核对与 CLI 只读报告生成 (13675ms)
+[Passed] FS-13 被篡改或模型身份不一致的离线分析包拒绝生成报告 (20570ms)
+[done] preview 共 5 条，通过 5，失败 0
+
+[exited with code 0]
+
+$ python system_test/functional_supplement/scripts/build_report.py
+{"cases": 13, "passed": 13, "failed": 0, "reverseRatio": 0.6923, "outputs": ["results/results.json", "results/results.md", "coverage_matrix.md", "功能测试补充用例.xlsx"]}
+
+$ openspec validate add-functional-supplement-tests --strict
+Change 'add-functional-supplement-tests' is valid
+
+$ openspec archive add-functional-supplement-tests -y
+Change 'add-functional-supplement-tests' archived as '2026-12-17-add-functional-supplement-tests'.
+
+$ openspec validate system-functional-test-delivery --type spec --strict
+Specification 'system-functional-test-delivery' is valid

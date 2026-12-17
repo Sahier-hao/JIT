@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "suite": "functional_supplement",
+    "testVersion": "functional-supplement-v1",
+    "segment": "preview",
+    "productBaseline": "main 4153caf6（未包含 PR #161 未合入改动）",
+    "branchHeadAtRun": "4153caf6",
+    "generatedAt": "2026-12-16T16:22:04.928Z",
+    "ports": {
+      "backend": 19130,
+      "frontend": 19131
+    },
+    "viewport": "1440×900",
+    "dataScope": "预览服务临时目录、真实 Git 夹具、真实模型副本、一次性账户",
+    "externalServices": "GitHub 与 DeepSeek 均为本地受控响应/MockTransport，未访问外部网络",
+    "browser": "Microsoft Edge（Playwright headless）"
+  },
+  "cases": [
+    {
+      "id": "FS-09",
+      "reqId": "AWW-01 / AWW-04 / AWW-10",
+      "type": "功能点测试",
+      "name": "管理员多项目实验报告只读核查与模型详情收益证据",
+      "nature": "正常",
+      "reverse": false,
+      "focus": false,
+      "source": "[AI生成]",
+      "priority": "",
+      "automation": "system_test/functional_supplement/scripts/run_preview.mjs",
+      "precondition": "持续审查预览隔离服务已启动；存在真实多项目实验报告与基线模型收益报告；管理员会话可用。",
+      "input": "未登录访问管理报告接口；管理员打开多项目实验列表、报告详情与基线模型详情。",
+      "steps": "匿名读取管理报告接口；管理员登录后读取报告列表与详情字段；浏览器打开实验列表并进入报告详情，核对只读声明并按地址刷新；打开模型详情核对审查收益与模型身份。",
+      "expected": "匿名访问返回 401 AUTH_REQUIRED；管理员列表与详情返回真实报告标识、版本与边界字段；页面显示“只读报告；宏平均不是全局最佳模型，不改变默认模型”，刷新后保持同一报告；模型详情可读取收益报告并展示“审查收益”与模型指标身份。",
+      "actual": "匿名访问管理报告接口 401 AUTH_REQUIRED；管理员读取报告 7527a8cf4832…（5 种方法、4 种口径、4 个项目）与只读边界字段；页面显示只读声明并在刷新后保持同一地址；模型详情展示“审查收益”与“模型分数”表及模型标识。",
+      "evidence": [
+        "evidence/screenshots/admin-multi-project-report-1440.png",
+        "evidence/screenshots/admin-model-detail-1440.png"
+      ],
+      "status": "Passed",
+      "durationMs": 7932
+    },
+    {
+      "id": "FS-10",
+      "reqId": "AIRS-01 / AIRS-02 / AIRS-03 / AIRS-06",
+      "type": "异常处理及容错性测试",
+      "name": "DeepSeek 未接入拒绝、密钥格式边界、脱敏保存与跨账户隔离",
+      "nature": "异常",
+      "reverse": true,
+      "focus": true,
+      "source": "[AI生成]",
+      "priority": "",
+      "automation": "system_test/functional_supplement/scripts/run_preview.mjs",
+      "precondition": "持续审查预览隔离服务已启动并注入本地 MockTransport；未配置真实 DeepSeek；普通用户已注册。",
+      "input": "未接入密钥时的 PR 预览 AI 修复建议入口与生成请求；过短密钥、未知模型、附带自定义地址的保存请求；合法固定假密钥；另一账户与管理员读取密钥状态；服务日志。",
+      "steps": "打开 Java 规则预览并打开 AI 修复建议，核对未接入提示与入口；提交未接入生成请求并核对拒绝与空记录；提交非法密钥配置请求；在个人中心保存固定假密钥并核对脱敏文案；读取接口状态与另一账户视图；核对响应和服务日志不含明文密钥。",
+      "expected": "未接入时页面提示去个人中心接入，服务端返回 409 DEEPSEEK_KEY_REQUIRED 且不创建请求；短密钥、未知模型与自定义地址返回 422 INPUT_INVALID；保存后仅返回“已接入 · sk-…末 4 位 · deepseek-chat”等脱敏状态且固定 baseUrl，响应与日志不含明文密钥或密文；其他账户状态独立为未接入，管理员无法读取用户密钥状态。",
+      "actual": "未接入时页面提示“请先在个人中心接入自己的 DeepSeek API Key”，生成请求 409 DEEPSEEK_KEY_REQUIRED 且请求列表为 0；短密钥、未知模型、附带 baseUrl 均 422 INPUT_INVALID；个人中心保存后仅显示“已接入 · sk-…4321 · deepseek-chat”，接口 configured=true、baseUrl 固定且无明文/密文字段；另一账户为未接入，管理员访问用户密钥接口 401；响应与日志均未检出明文密钥。",
+      "evidence": [
+        "evidence/screenshots/ai-no-key-1440.png",
+        "evidence/screenshots/deepseek-key-masked-1440.png"
+      ],
+      "status": "Passed",
+      "durationMs": 5529
+    },
+    {
+      "id": "FS-11",
+      "reqId": "AIRS-03 / AIRS-04 / AIRS-05 / RSG-01",
+      "type": "业务流测试",
+      "name": "AI 修复建议生成、刷新复用、删除密钥保留与建议来源隔离",
+      "nature": "正常",
+      "reverse": false,
+      "focus": true,
+      "source": "[AI生成]",
+      "priority": "",
+      "automation": "system_test/functional_supplement/scripts/run_preview.mjs",
+      "precondition": "持续审查预览隔离服务已启动并注入本地 MockTransport；普通用户已注册且已接入固定假 DeepSeek 密钥；Java 规则样本可用。",
+      "input": "PR #3 Java 规则命中的第一处可疑行；MockTransport 固定返回一条中风险建议；刷新页面；个人中心删除密钥；提交级模板建议接口。",
+      "steps": "保存固定假密钥后打开预览并检查 Java 文件；定位规则命中行并打开 AI 修复建议；确认公开片段提示后生成建议；读取接口记录核对来源/模型/模板/用量与行号；刷新页面重开面板核对建议保留且未新增请求；删除密钥并核对状态未接入但已保存建议仍可查看；读取提交级 review-suggestions 接口核对无 llm 来源。",
+      "expected": "生成前显示“将把以上公开代码片段发送到 DeepSeek”；生成成功并显示“AI 生成 · DeepSeek · deepseek-chat · 未验证”与固定建议文本；记录 source=llm、verified=false、templateVersion=fix-suggest-v1、usage.totalTokens=200、suggestion 行号在目标范围内；刷新后已保存建议可读且请求仍为 1 条；删除密钥后接入状态为未接入而建议仍可读；提交级建议接口仅返回 rule/template 来源，不混入 llm。",
+      "actual": "生成后界面显示“AI 生成 · DeepSeek · deepseek-chat · 未验证”与固定建议文本；记录 source=llm、verified=false、templateVersion=fix-suggest-v1、totalTokens=200、目标行 14；刷新后建议可见且请求仍为 1 条；删除密钥后状态 configured=false 而已保存建议仍可读取（1 条 completed）；提交级建议接口未返回 llm 来源（当前无已保存解释，sources=[]），也未混入 AI 生成建议。",
+      "evidence": [
+        "evidence/screenshots/ai-suggestion-1440.png"
+      ],
+      "status": "Passed",
+      "durationMs": 7289
+    },
+    {
+      "id": "FS-12",
+      "reqId": "PPR-01 / IDC-01 / IDC-03 / PR-check-report",
+      "type": "功能点测试",
+      "name": "固定 PR 离线分析包下载、身份核对与 CLI 只读报告生成",
+      "nature": "正常",
+      "reverse": false,
+      "focus": true,
+      "source": "[AI生成]",
+      "priority": "",
+      "automation": "system_test/functional_supplement/scripts/run_preview.mjs",
+      "precondition": "持续审查预览隔离服务已启动并提供已完成的固定 PR 分析；普通用户已登录。",
+      "input": "PR #3 只读预览的“下载分析 → CLI 分析包”下载文件；CLI pr-check-report --format json 生成的离线报告。",
+      "steps": "在只读预览页核对风险摘要并点击下载 CLI 分析包；读取分析包核对格式、快照/提交/模型/运行身份与内容哈希；使用离线 CLI 生成 JSON 报告并核对报告身份、提交分数与覆盖计数。",
+      "expected": "页面可下载 jit-pr-check-bundle-v1 分析包；包内快照标识/baseSha/headSha、分析 syncId、模型 modelId/runId 与预览上下文一致，personalDataIncluded=false 且包含非空提交分数；CLI 退出码 0 并生成 jit-pr-check-v1 报告，报告保留相同身份、提交风险与覆盖计数，不加载模型或重新推理。",
+      "actual": "页面下载 jit-pr-3-ac680048e782-bundle.json（jit-pr-check-bundle-v1），快照 1ce8d96d…/head ac680048e782…、模型 37ea68ad… 与预览上下文一致，提交 1 条且 personalDataIncluded=false；CLI 退出码 0 生成 jit-pr-check-v1 报告，保留相同提交分数与覆盖 1/25，未加载模型。",
+      "evidence": [
+        "evidence/screenshots/offline-export-1440.png"
+      ],
+      "status": "Passed",
+      "durationMs": 13675
+    },
+    {
+      "id": "FS-13",
+      "reqId": "PR-check-report / IDENTITY_MISMATCH",
+      "type": "异常处理及容错性测试",
+      "name": "被篡改或模型身份不一致的离线分析包拒绝生成报告",
+      "nature": "异常",
+      "reverse": true,
+      "focus": false,
+      "source": "[AI生成]",
+      "priority": "",
+      "automation": "system_test/functional_supplement/scripts/run_preview.mjs",
+      "precondition": "持续审查预览隔离服务已启动并提供可导出的固定 PR 分析；普通用户已登录。",
+      "input": "导出的合法 CLI 分析包；修改提交分数但保留旧 contentSha256 的篡改包；修改 analysis.modelId 并重新计算 contentSha256 的身份不一致包。",
+      "steps": "通过接口导出分析包；构造分数篡改包并运行 CLI pr-check-report；构造模型身份不一致但内容哈希自洽的分析包并再次运行 CLI；核对退出码、错误码与未生成报告文件。",
+      "expected": "分数篡改包被拒绝且退出码非 0、错误码 INPUT_INVALID，不生成报告文件；模型身份不一致包即使内容哈希自洽仍被拒绝，错误码 IDENTITY_MISMATCH，不生成报告文件。",
+      "actual": "分数篡改包 CLI 退出码 4，stderr={\"error\": \"INPUT_INVALID\", \"message\": \"分析包内容哈希不匹配\"}，未生成报告；模型身份不一致且重新计算内容哈希的包 CLI 退出码 3，stderr={\"error\": \"IDENTITY_MISMATCH\", \"message\": \"分析包中的模型身份不一致\"}，未生成报告。",
+      "evidence": [],
+      "status": "Passed",
+      "durationMs": 20570
+    }
+  ]
+}
