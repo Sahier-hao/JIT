@@ -1,10 +1,14 @@
-"""可解释的缺陷类型分类（defect-type-rules-v1）。
+"""可解释的缺陷类型分类（defect-type-rules-v1 / v2）。
 
 固定采用 Catolino et al. 2019《Not all bugs are the same》的 9 类缺陷类型，并增加
 「未分类」。分类只使用 SZZ 已保存的信号：issue labels、issue 标题与修复提交说明；
 按 issue labels > issue 标题 > 提交说明的顺序取第一个命中的信号层，避免低置信信号
 覆盖高置信信号。规则结果带主类型、全部命中类型、命中信号、命中词和置信档，供人工
 复核；它不是论文分类器的复现，也不是人工确认，未标注前不能计算准确率。
+
+v1 关键词表保持冻结，也是新采集的默认规则：在独立盲测证明 v2 有收益前不自动切换。
+v2 只在 v1 之上追加经开发集样本核对的关键词，需要显式选择才会用于新采集。每条类型
+记录保存产生它的规则版本，旧 v1 旁车按原版本展示，不重算。
 """
 from __future__ import annotations
 
@@ -14,7 +18,11 @@ from pathlib import Path
 
 from ..errors import BaselineError
 
-RULE = "defect-type-rules-v1"
+RULE_V1 = "defect-type-rules-v1"
+RULE_V2 = "defect-type-rules-v2"
+RULES = (RULE_V1, RULE_V2)
+# 默认保持 v1；v2 虽已实现，但在独立样本给出收益证据前不由采集自动切换。
+RULE = RULE_V1
 UNCLASSIFIED = "unclassified"
 
 # 顺序用于并列命中的确定性选择与前端展示；安全优先，其后按论文类别排列。
@@ -56,7 +64,8 @@ SIGNAL_LABELS = {
 }
 
 # (展示词, 匹配正则)。正则只匹配完整词，避免 ui 命中 build、test 命中 latest。
-KEYWORDS = {
+# v1 表冻结；历史旁车按 v1 展示，不参与 v2 重算。
+KEYWORDS_V1 = {
     "security": (
         ("security", r"security"),
         ("vulnerability", r"vulnerabilit(?:y|ies)"),
@@ -219,6 +228,52 @@ KEYWORDS = {
     ),
 }
 
+# v2 只追加，不删除也不改写 v1 词条。新增依据：只用 Commons CLI 开发样本核对，
+# 逐条记录命中提交与类型归属；原 36 条开发验证集在剔除 `bug` 候选时被观察过，不再
+# 作为独立留出集。追加项留空表示该类型未扩充。
+# 开发集中的 Javadoc、拼写、Checkstyle、PMD、编译警告、raw types 等维护性改动不属于
+# 9 类体系，故意不追加关键词，避免用覆盖率冒充分类能力。通用词 `bug` 也不追加：
+# 它在 issue 标签层会覆盖标题里的具体类型，在提交说明层会命中工具输出（SpotBugs）
+# 和发布准备（bug fix release）；开发验证集核对见证据目录。
+#
+# 一致性词条必须直接修饰行为、字段、值、结果等对象：裸 `consistent`/`consistency`
+# 会把 “Keep documentation formatting consistent”“Improve consistency of Javadoc”
+# 这类文档维护误判为程序异常。因此拆成完整词条并限定对象，信号词与命中文本同形。
+_CONSISTENCY_OBJECTS = r"(?:behaviou?rs?|fields?|values?|results?|outputs?|returns?|states?)"
+KEYWORDS_V2_ADDITIONS = {
+    "security": (),
+    "performance": (),
+    "network": (),
+    "database": (),
+    "configuration": (
+        ("pom.xml", r"pom\.xml"),
+        ("GitHub Actions", r"github actions"),
+        ("GitHub Action", r"github action"),
+    ),
+    "gui": (),
+    "permission-deprecation": (),
+    "test-code": (),
+    "program-anomaly": (
+        ("does not display", r"does not display"),
+        ("doesn't display", r"doesn't display"),
+        ("not displayed", r"not displayed"),
+        ("inconsistent", rf"inconsistent\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+        ("inconsistency", rf"inconsistency\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+        ("consistency", rf"consistency\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+        ("consistent", rf"consistent\s+(?:of\s+)?(?:the\s+)?{_CONSISTENCY_OBJECTS}"),
+    ),
+}
+
+
+def _merge_keywords(base, additions):
+    """v2 = v1 冻结表 + 追加项；分类时先按 v1 判定，v1 未分类才使用追加项。"""
+    return {type_key: tuple(entries) + tuple(additions.get(type_key, ()))
+            for type_key, entries in base.items()}
+
+
+KEYWORDS_V2 = _merge_keywords(KEYWORDS_V1, KEYWORDS_V2_ADDITIONS)
+KEYWORDS_BY_RULE = {RULE_V1: KEYWORDS_V1, RULE_V2: KEYWORDS_V2}
+
 _URL_PATTERN = re.compile(r"https?://\S+", re.IGNORECASE)
 
 
@@ -227,10 +282,16 @@ def _prepare(text):
     return _URL_PATTERN.sub(" ", text or "")
 
 
-_PATTERNS = {
-    type_key: tuple((word, re.compile(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", re.IGNORECASE))
-                    for word, pattern in entries)
-    for type_key, entries in KEYWORDS.items()
+def _compile(pattern):
+    return re.compile(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", re.IGNORECASE)
+
+
+_PATTERNS_BY_RULE = {
+    rule: {
+        type_key: tuple((word, _compile(pattern)) for word, pattern in entries)
+        for type_key, entries in keywords.items()
+    }
+    for rule, keywords in KEYWORDS_BY_RULE.items()
 }
 
 _ALIASES = {}
@@ -247,23 +308,23 @@ _ALIASES["测试"] = "test-code"
 _ALIASES["程序异常/其他"] = "program-anomaly"
 
 
-def _matches(text, type_key):
+def _matches(text, type_key, patterns):
     hits = []
     text = _prepare(text)
-    for word, pattern in _PATTERNS[type_key]:
+    for word, pattern in patterns[type_key]:
         match = pattern.search(text)
         if match:
             hits.append({"word": word, "match": match.group(0).lower()})
     return hits
 
 
-def _collect(texts, source, *, issue=None, issue_kind=None):
+def _collect(texts, source, patterns, *, issue=None, issue_kind=None):
     """texts 为可读文本；返回该信号层的全部命中。"""
     hits = []
     seen = set()
     for text in texts:
         for type_key in CLASSIFIABLE_KEYS:
-            for hit in _matches(text, type_key):
+            for hit in _matches(text, type_key, patterns):
                 identity = (type_key, hit["word"], issue)
                 if identity in seen:
                     continue
@@ -302,21 +363,26 @@ def _snapshot_title_texts(snapshots):
     return texts
 
 
-def _classification(primary, types, confidence, signals, issue_refs, issue_metadata):
+def _classification(rule, primary, types, confidence, signals, issue_refs, issue_metadata):
     return {
         "primary": primary,
         "types": types,
         "confidence": confidence,
         "signals": signals,
-        "rule": RULE,
+        "rule": rule,
         "issueRefs": issue_refs or [],
         "issueMetadata": issue_metadata,
     }
 
 
-def classify_text(*, subject="", body="", snapshots=None, issue_refs=None,
-                  issue_metadata="not-referenced"):
-    """按信号优先级分类一个修复提交；纯函数，不读取网络或仓库。"""
+def _rule_patterns(rule):
+    if rule not in RULES:
+        raise BaselineError("INPUT_INVALID", f"未登记的缺陷类型规则：{rule}")
+    return _PATTERNS_BY_RULE[rule]
+
+
+def _classify_with_patterns(*, subject, body, snapshots, issue_refs, issue_metadata,
+                            patterns, rule):
     snapshots = [item for item in (snapshots or []) if isinstance(item, dict)]
     issue_refs = [value for value in (issue_refs or []) if isinstance(value, int)]
 
@@ -337,7 +403,7 @@ def classify_text(*, subject="", body="", snapshots=None, issue_refs=None,
         for text, number, kind in texts:
             if not text:
                 continue
-            hits.extend(_collect([text], source, issue=number, issue_kind=kind))
+            hits.extend(_collect([text], source, patterns, issue=number, issue_kind=kind))
         unique = {}
         for hit in hits:
             unique.setdefault((hit["type"], hit["word"], hit["issue"]), hit)
@@ -350,17 +416,38 @@ def classify_text(*, subject="", body="", snapshots=None, issue_refs=None,
         types = sorted(counts, key=lambda key: (-counts[key], TYPE_ORDER[key]))
         primary = types[0]
         signals = sorted(hits, key=lambda item: (TYPE_ORDER[item["type"]], item["word"], item["issue"] or 0))
-        return _classification(primary, types, SIGNAL_CONFIDENCE[source], signals,
+        return _classification(rule, primary, types, SIGNAL_CONFIDENCE[source], signals,
                                issue_refs, issue_metadata)
 
-    return _classification(UNCLASSIFIED, [], CONFIDENCE_NONE, [], issue_refs, issue_metadata)
+    return _classification(rule, UNCLASSIFIED, [], CONFIDENCE_NONE, [], issue_refs,
+                           issue_metadata)
+
+
+def classify_text(*, subject="", body="", snapshots=None, issue_refs=None,
+                  issue_metadata="not-referenced", rule=RULE):
+    """按信号优先级分类一个修复提交；纯函数，不读取网络或仓库。
+
+    `rule` 允许对同一段文本重放 v1 或 v2。v2 先按 v1 分类：v1 已命中的文本
+    保持原主类型与置信档，只有 v1 未分类时才应用追加词条，避免用覆盖率换改判。
+    """
+    patterns = _rule_patterns(rule)
+    if rule == RULE_V2:
+        base = _classify_with_patterns(
+            subject=subject, body=body, snapshots=snapshots, issue_refs=issue_refs,
+            issue_metadata=issue_metadata, patterns=_PATTERNS_BY_RULE[RULE_V1], rule=rule)
+        if base["primary"] != UNCLASSIFIED:
+            return base
+        patterns = _PATTERNS_BY_RULE[RULE_V2]
+    return _classify_with_patterns(
+        subject=subject, body=body, snapshots=snapshots, issue_refs=issue_refs,
+        issue_metadata=issue_metadata, patterns=patterns, rule=rule)
 
 
 def classify_fix(fix_commit, *, subject="", body="", snapshots=None, issue_refs=None,
-                 issue_metadata="not-referenced", fix_time=None):
+                 issue_metadata="not-referenced", fix_time=None, rule=RULE):
     """分类一个修复提交并附带身份；返回可直接写入类型旁车的记录。"""
     result = classify_text(subject=subject, body=body, snapshots=snapshots,
-                           issue_refs=issue_refs, issue_metadata=issue_metadata)
+                           issue_refs=issue_refs, issue_metadata=issue_metadata, rule=rule)
     return {
         "fixCommit": fix_commit,
         "subject": (subject or "").strip() or None,
@@ -410,8 +497,20 @@ def csv_types(types):
     return ";".join(normalized)
 
 
-def summary(records):
-    """类型记录摘要：计数覆盖 9 类与未分类，另给置信与信号来源分布。"""
+def rule_of(records, default=None):
+    """记录对应的规则版本；混合或缺失时返回默认值，不把 v1 记录改标成 v2。"""
+    found = {record.get("rule") for record in records or []
+             if isinstance(record, dict) and record.get("rule") in RULES}
+    if len(found) == 1:
+        return found.pop()
+    return default
+
+
+def summary(records, rule=None):
+    """类型记录摘要：计数覆盖 9 类与未分类，另给置信与信号来源分布。
+
+    规则版本优先取记录自身声明的版本；旧 v1 旁车保持 v1，新记录使用 v2。
+    """
     counts = {key: 0 for key in KEYS}
     confidence = {key: 0 for key in CONFIDENCES}
     sources = {SIGNAL_ISSUE_LABEL: 0, SIGNAL_ISSUE_TITLE: 0, SIGNAL_COMMIT_MESSAGE: 0}
@@ -432,7 +531,7 @@ def summary(records):
             metadata[status] = metadata.get(status, 0) + 1
     classified = sum(counts[key] for key in CLASSIFIABLE_KEYS)
     return {
-        "rule": RULE,
+        "rule": rule_of(records) or rule or RULE,
         "counts": counts,
         "classified": classified,
         "unclassified": counts[UNCLASSIFIED],
@@ -501,12 +600,14 @@ def sample_rows(records, limit=60):
     for record in sample_records(records, limit):
         types = "、".join(type_label(key) for key in record.get("types") or [])
         confidence = confidence_label(record.get("confidence"))
+        record_rule = record.get("rule") if record.get("rule") in RULES else ""
         rows.append({
             "sha": record.get("fixCommit") or "",
             "title": record.get("subject") or "",
             "ruleResult": (f"{type_label(record.get('primary'))}（{confidence}）"
                            + (f"；全部命中：{types}" if types else "")),
             "manualType": "",
+            "rule": record_rule,
         })
     return rows
 
@@ -515,7 +616,8 @@ def write_sample_csv(rows, path):
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     with target.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["sha", "title", "ruleResult", "manualType"])
+        writer = csv.DictWriter(
+            handle, fieldnames=["sha", "title", "ruleResult", "manualType", "rule"])
         writer.writeheader()
         writer.writerows(rows)
     return target

@@ -1,0 +1,167 @@
+{
+  "annotations": null,
+  "changes": [
+    {
+      "addedSignals": [
+        {
+          "match": "github action",
+          "type": "configuration",
+          "word": "GitHub Action"
+        }
+      ],
+      "addedWords": [
+        "GitHub Action"
+      ],
+      "from": "unclassified",
+      "frozenV1": "unclassified",
+      "sha": "65955b9afd63dfb318f526cb3219674e01c6c78c",
+      "subject": "Fix GitHub action for Java 15-ea.",
+      "to": "configuration",
+      "v2Words": [
+        "GitHub Action"
+      ]
+    }
+  ],
+  "datasetRole": "blind-sample",
+  "delta": {
+    "classified": 1,
+    "newlyClassified": 1,
+    "newlyUnclassified": 0,
+    "typeChanged": 0,
+    "unchanged": 81,
+    "unclassified": -1,
+    "unclassifiedRatioChange": -0.012195121951219523
+  },
+  "format": "defect-type-blind-comparison-v1",
+  "notes": [
+    "这是盲测样本上的规则覆盖率、类型分布与 v1→v2 规则一致性，不是准确率。",
+    "样本在规则冻结后固定 revision 与固定成员一次性生成并提交；对照只运行一次，未据此调整规则。",
+    "重放只使用修复提交说明；冻结记录若含 issue 信号且无法重建，v1 重放会不一致并拒绝对比。",
+    "v2 先按 v1 判定，v1 已分类文本的主类型与置信档保持不变。",
+    "未提供人工标注时不计算准确率，也不伪造人工类型。"
+  ],
+  "population": 82,
+  "ruleVersions": {
+    "v1": "defect-type-rules-v1",
+    "v2": "defect-type-rules-v2"
+  },
+  "source": {
+    "exclusions": {
+      "duplicates": 0,
+      "excludedShaList": 90,
+      "excludedSource": "holdout-split.json",
+      "matchedHistorical": 0
+    },
+    "repository": "https://github.com/apache/commons-text.git",
+    "revision": "9430a2848a2593ee3bce32750305c28c549cabf8",
+    "role": "blind-sample",
+    "sampleFile": "blind-sample.json",
+    "sampleSha256": "90acd8e79dd7b01bd11b4d8045d79dc31529fc2280b8d34cb2d5ee65644347a6"
+  },
+  "transitions": [
+    {
+      "count": 4,
+      "from": "security",
+      "to": "security"
+    },
+    {
+      "count": 3,
+      "from": "program-anomaly",
+      "to": "program-anomaly"
+    },
+    {
+      "count": 1,
+      "from": "performance",
+      "to": "performance"
+    },
+    {
+      "count": 2,
+      "from": "network",
+      "to": "network"
+    },
+    {
+      "count": 1,
+      "from": "configuration",
+      "to": "configuration"
+    },
+    {
+      "count": 3,
+      "from": "permission-deprecation",
+      "to": "permission-deprecation"
+    },
+    {
+      "count": 3,
+      "from": "test-code",
+      "to": "test-code"
+    },
+    {
+      "count": 1,
+      "from": "unclassified",
+      "to": "configuration"
+    },
+    {
+      "count": 64,
+      "from": "unclassified",
+      "to": "unclassified"
+    }
+  ],
+  "v1": {
+    "classified": 17,
+    "counts": {
+      "configuration": 1,
+      "database": 0,
+      "gui": 0,
+      "network": 2,
+      "performance": 1,
+      "permission-deprecation": 3,
+      "program-anomaly": 3,
+      "security": 4,
+      "test-code": 3,
+      "unclassified": 65
+    },
+    "total": 82,
+    "unclassified": 65,
+    "unclassifiedRatio": 0.7926829268292683
+  },
+  "v1Replayed": {
+    "classified": 17,
+    "counts": {
+      "configuration": 1,
+      "database": 0,
+      "gui": 0,
+      "network": 2,
+      "performance": 1,
+      "permission-deprecation": 3,
+      "program-anomaly": 3,
+      "security": 4,
+      "test-code": 3,
+      "unclassified": 65
+    },
+    "total": 82,
+    "unclassified": 65,
+    "unclassifiedRatio": 0.7926829268292683
+  },
+  "v1Reproduced": {
+    "matched": 82,
+    "mismatched": 0,
+    "mismatches": []
+  },
+  "v2": {
+    "classified": 18,
+    "counts": {
+      "configuration": 2,
+      "database": 0,
+      "gui": 0,
+      "network": 2,
+      "performance": 1,
+      "permission-deprecation": 3,
+      "program-anomaly": 3,
+      "security": 4,
+      "test-code": 3,
+      "unclassified": 64
+    },
+    "total": 82,
+    "unclassified": 64,
+    "unclassifiedRatio": 0.7804878048780488
+  }
+}

@@ -76,7 +76,7 @@
 
 **Not all bugs are the same: Understanding, characterizing, and classifying bug types.** Gemma Catolino, Fabio Palomba, Damian A. Tamburri, Alexander Serebrenik. *Journal of Systems and Software* 152:165–181, 2019. [DOI 10.1016/j.jss.2019.03.002](https://doi.org/10.1016/j.jss.2019.03.002)
 
-- **本项目参考**：采用论文的 9 类缺陷类型（配置、数据库、GUI、网络、性能、权限/弃用、程序异常、安全、测试代码），另加「未分类」，作为 SZZ 修复提交的类型体系；分类规则版本为 `defect-type-rules-v1`。
+- **本项目参考**：采用论文的 9 类缺陷类型（配置、数据库、GUI、网络、性能、权限/弃用、程序异常、安全、测试代码），另加「未分类」，作为 SZZ 修复提交的类型体系；分类默认规则版本为 `defect-type-rules-v1`，`defect-type-rules-v2` 需显式选择；旧数据保留 `defect-type-rules-v1` 记录。
 - **当前边界**：本项目只实现可解释的关键词规则，按 issue labels > issue 标题 > 提交说明的顺序取信号，并标注高/中/低/无置信档；不是论文分类器的复现，也没有人工标注后的准确率。类型不改变二元缺陷标签，不进入模型入模特征。
 
 ### McIntosh & Kamei (2018) {#mcintosh-kamei-2018}
