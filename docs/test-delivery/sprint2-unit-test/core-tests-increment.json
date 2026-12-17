@@ -172,8 +172,8 @@
       "testFile": "src/lib/sprint2Core.test.ts",
       "scenario": "boundary",
       "test": "toCommit 保留未评分状态与原因",
-      "source": "handwritten",
-      "note": "#151 提交 20d41577 新增；标题无 [AI生成] 标记，提交、PR 与证据目录均无提示词归档，按现有证据登记为 handwritten（手写）类，未补造 AI 来源与提示词；待负责人复核确认。"
+      "source": "unconfirmed",
+      "note": "#151 提交 20d41577 新增；标题无 [AI生成] 标记，提交、PR 与证据目录均无提示词归档，无法确认编写方式，待负责人核实。"
     }
   ]
 }

@@ -13,14 +13,14 @@
 
 ### 1.2 课程单元测试清单与覆盖率
 
-- **#151 用例来源核查**：`frontend/src/lib/sprint2Core.test.ts::toCommit 保留未评分状态与原因` 由提交 `20d41577`（PR #151，作者 Sahier-hao）新增；该用例标题无 `[AI生成]` 标记，提交信息、PR 与证据目录均无 AI 提示词归档。按现有三类来源口径在独立增量清单登记为 `handwritten` 并标注待负责人确认，未补造 AI 来源或提示词，未改写既有 48 项人工签署。
+- **#151 用例来源核查**：`frontend/src/lib/sprint2Core.test.ts::toCommit 保留未评分状态与原因` 由提交 `20d41577`（PR #151，作者 Sahier-hao）新增；该用例标题无 `[AI生成]` 标记，提交信息、PR 与证据目录均无 AI 提示词归档。在独立增量清单登记为 `unconfirmed` 并标注待负责人确认，未补造 AI 来源或提示词，未改写既有 48 项人工签署。
 - **修复前**：`validate_sprint2_unit_inventory --require-sources` 因上述用例未分类返回 exit=1；后端核心范围 144 passed，行覆盖 `629/780 = 80.64%`，分支 `198/290 = 68.28%`。
 - **修复后**：
   - 新增独立增量清单 `docs/test-delivery/sprint2-unit-test/core-tests-increment.json`（16 项：15 个后端新增测试函数 + #151 用例）及待复核记录 `manual-review-increment.json`；校验器与报告支持合并增量清单，既有基础清单与 `manual-review.json` 保持原样。
   - 后端追加 15 个测试函数（参数化展开 31 条；新增 `[AI生成]` 标记与提示词归档 `prompts/backend-sprint2-unit-branch-increment.md`），覆盖 `evaluate` 输入校验与 Popt 未定义边界、自定义切分比例与分区拒绝、`prediction_input` 模型/身份/提交/数据集版本/整数溢出校验。
   - 后端：`175 passed in 7.84s`，exit=0；行覆盖 `660/780 = 84.62%`（≥80%），分支 `219/290 = 75.52%`（≥70%）。
   - 前端：`53 passed`，exit=0；行覆盖 `103/107 = 96.26%`，分支 `149/179 = 83.24%`。
-  - 清单校验：`validate_sprint2_unit_inventory --require-sources` → `passed=true`、exit=0；基础 48 个核心函数与 174 条基础测试节点不变，增量 16 项全部登记并保持 `manualReview.status=pending`。
+  - 清单校验：结构检查通过，`validate_sprint2_unit_inventory --require-sources` 因 #151 来源待确认返回 exit=1；基础 48 个核心函数与 174 条基础测试节点不变，增量 16 项全部登记并保持 `manualReview.status=pending`。
   - 历史冻结包 `unit_test/`、`docs/evidence/deliver-sprint2-unit-test-report/` 与既有人工签署未改写。
 
 ### 1.3 OpenSpec strict 规格校验
@@ -58,6 +58,6 @@
 
 - 本次只改测试夹具、课程单元测试/清单/校验/报告脚本、OpenSpec 规格与归档、证据文档；未改产品运行代码与 API/数据库/模型行为，未重跑全量性能、浏览器验收与集成交付套件（沿用既有 `phase3-integration-candidate` 证据）。
 - 原验收证据 `docs/evidence/acceptance-test-20261217-integrated/`（64 项 MANIFEST）、`docs/evidence/acceptance-test-20261217/` 及全部既有签署保持原样；未连接正式库、其他服务或他人资料。
-- 人工复核边界：#151 用例来源按现有证据登记为 `handwritten` 待确认；本轮 16 项增量均为 `pending`，未由 AI 代签；既有 48 个核心函数复核状态不变。
+- 人工复核边界：#151 用例来源待确认，未计入手写；本轮 16 项增量均为 `pending`，未由 AI 代签；既有 48 个核心函数复核状态不变。
 - 环境：Windows 11 10.0.26300、Python 3.14.2、PyTorch 2.14.1+cpu、SQLite 3.50.4、pytest 9.1.1、coverage 7.17.3、Node v24.13.0、npm 11.6.2、OpenSpec CLI 1.14.1。
 - 限制：`openspec validate --specs --strict` 全量通过；`openspec validate --archived` 仍对 8 个既有历史归档报告未完成任务（非本次变更，未改动其归档内容）。全量性能与浏览器套件以既有整合证据为准，不在本次产品未变化时重复执行。

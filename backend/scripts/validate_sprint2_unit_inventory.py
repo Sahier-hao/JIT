@@ -172,7 +172,10 @@ def validate(manifest_path=MANIFEST, require_sources=False, increment_path=None)
             if scenario not in SCENARIOS:
                 errors.append(f"{addition_id} 的场景无效：{scenario}")
                 continue
-            if source not in SOURCES:
+            if source == "unconfirmed":
+                if require_sources:
+                    errors.append(f"{addition_id} 的来源待确认")
+            elif source not in SOURCES:
                 errors.append(f"{addition_id} 的来源无效：{source}")
                 continue
             if not function:
