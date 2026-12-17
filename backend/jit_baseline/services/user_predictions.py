@@ -379,10 +379,10 @@ class UserPredictionService:
         saved_explanations = {}
         for stored in explanation_rows:
             try:
-                payload = json.loads(stored["payload_json"])
+                saved_payload = json.loads(stored["payload_json"])
             except (TypeError, ValueError):
                 continue
-            saved_explanations.setdefault(stored["prediction_id"], []).append(payload)
+            saved_explanations.setdefault(stored["prediction_id"], []).append(saved_payload)
         records = []
         for item in rows:
             try:

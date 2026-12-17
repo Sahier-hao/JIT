@@ -1,0 +1,33 @@
+命令：JIT_PYTHON=<PROJECT_BACKEND>/.venv/Scripts/python.exe node acceptance_test/scripts/run_acceptance.mjs
+候选提交：f0906aef4a7c83f70e68c3fbdd498cb3224f259c（分支 q5-demo-walkthrough-evidence；产品代码与最终版本一致）
+退出码：0（Playwright 退出码 0）
+前端模式：production-preview（vite preview，端口 4283）；隔离后端端口 4284
+
+Playwright 验收用例：19 passed (4.8m)；expected 19 / skipped 0 / unexpected 0 / flaky 0；stats.duration=287.3s
+逐项结果（标题 / 状态 / 耗时）：
+- AC-D-01 [AI生成] 上传数据行数、标签、排除原因与文件哈希对账 | passed | 5.0s
+- AC-D-02 [AI生成] 同批次界面、API 与导出文件逐条一致 | passed | 3.1s
+- AC-D-03 [AI生成] 冻结测试分区、模型身份与评估计数固化 | passed | 4.1s
+- AC-D-04 [AI生成] 两个账户的数据版本与预测结果相互隔离 | passed | 2.7s
+- AC-F-09 [AI生成] 登记项目并对分支提交执行真实模型分析 | passed | 15.9s
+- AC-F-10 [AI生成] 用户训练、登记模型并进入模型库 | passed | 24.9s
+- AC-F-01 [AI生成] 新用户注册、退出、密码错误提示与重新登录 | passed | 2.3s
+- AC-F-02 [AI生成] 数据导入：无效表头提示、更换文件后成功、排除原因可核对 | passed | 2.5s
+- AC-F-03 [AI生成] 选择真实兼容模型执行批量预测，请求与结果模型一致 | passed | 3.2s
+- AC-F-04 [AI生成] 单条预测与批量预测同一记录分数一致 | passed | 3.0s
+- AC-F-05 [AI生成] 刷新与历史记录重开批次，不重新推理 | passed | 3.7s
+- AC-F-06 [AI生成] 导出 CSV 并核对行数、分数精度与分类 | passed | 2.8s
+- AC-F-07 [AI生成] 无标签 CSV：缺字段提示，更换文件后成功且不伪造标签 | passed | 2.8s
+- AC-F-08 [AI生成] 非默认模型选择贯穿请求、结果与重开，不静默替换 | passed | 3.0s
+- AC-U-01 [AI生成] 桌面端主要页面完整、无乱码、无页面级横向溢出 | passed | 5.7s
+- AC-U-02 [AI生成] 390px 窄屏主要页面可操作且无横向溢出 | passed | 4.0s
+- AC-U-03 [AI生成] 空状态、校验提示与网络失败后重试成功 | passed | 5.9s
+- AC-U-04 [AI生成] 仅用键盘登录并开关导入对话框 | passed | 3.0s
+- AC-U-05 [AI生成] 文档中心浏览、搜索、深链接与上下文帮助入口 | passed | 3.0s
+
+指标复算（隔离环境独立复算，未改写旧证据）：
+{"referencePredictionMaxAbsDiff": 0.0, "metricMaxAbsDiff": 0.0, "apiEvaluationMatchesRecomputation": true, "apiEvaluationAccuracyMatches": true, "threshold": 0.5, "counts": {"records": 1358, "labeledAvailable": 1358, "unavailable": 0, "positives": 471, "negatives": 887, "flagged": 359}, "confusion": {"tp": 231, "fp": 128, "tn": 759, "fn": 240}, "recomputed": {"confusion": {"tp": 231, "fp": 128, "tn": 759, "fn": 240}, "accuracy": 0.7290132547864506, "precision": 0.6434540389972145, "recall": 0.49044585987261147, "f1": 0.5566265060240964, "rocAuc": 0.7654562122855015, "averagePrecision": 0.6289544736257949}}
+
+文档与交付物门禁退出码：docsCommands=0, docsLinks=0, openapiPaths=0, deliverablesInventory=0, docGatesCompare=0
+环境隔离：独立 SQLite、模型包恢复副本与固定数据集位于 backend/.cache/acceptance-runtime（一次性）；旧验收证据 docs/evidence/acceptance-test-20261217-integrated 与 acceptance-test-20261217 未改写。
+生成时间（UTC）：2026-12-17T09:13:31.103Z

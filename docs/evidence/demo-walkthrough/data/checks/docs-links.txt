@@ -1,0 +1,1 @@
+文档链接检查通过：README、AGENTS 与 docs 的相对链接均可解析。

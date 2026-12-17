@@ -1,0 +1,24 @@
+# 预测解释与 PR 审查回归（最终版本，隔离环境与一次性临时库）
+
+环境：项目 venv（Python 3.14.2、PyTorch 2.14.1+cpu）；浏览器为隔离 e2e 服务/夹具提供的 SQLite、模型副本与数据集副本；未接触正式库或正式服务。
+
+## 后端定向回归
+命令：cd backend && <VENV_PYTHON> -m pytest tests/test_user_predictions.py tests/test_pr_line_ranking.py tests/test_pr_check.py -q --basetemp=<TMP>
+结果：................................                                         [100%] / 32 passed in 28.11s / exit=0
+
+## 预测解释与评估交接（浏览器）
+命令：cd frontend && JIT_PYTHON=<VENV_PYTHON> node scripts/e2e.mjs predictions
+结果：ok 1 [predictions] › e2e\prediction-workflows.spec.ts:39:1 › [AI生成] 缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估交接 (9.0s)；1 passed (2.5m)；exit=0
+覆盖：缺陷预测单条/批量同分、无标签 CSV、刷新重开、显式生成并保存 log-odds 解释、评估交接。
+
+既有失败（保留，非本次改动）：
+命令：cd frontend && JIT_PYTHON=<VENV_PYTHON> node scripts/e2e.mjs multi-method-explanations
+结果：x  1 [multi-method-explanations] › e2e\explanation-methods.spec.ts:53:1 › 固定分析生成遮挡、log-odds 与 LIME 解释并刷新重开、切换提交和窄屏核对 (26.6s)；Error: expect(locator).toBeVisible() failed；Locator: getByRole('dialog', { name: '提交详情' }).getByRole('columnheader', { name: /带符号贡献（概率变化）/ })；Timeout: 5000ms；1 failed；exit=1
+归因：frontend/src/features/projects/repositoryExplanation.ts 的 unitLabel(probability) 自 f5f18cfb（#154）起为“分数变化”，而 frontend/e2e/explanation-methods.spec.ts:93 仍断言“带符号贡献（概率变化）”；两文件相对基线 51cab4f3 无 diff，属既有测试文案漂移（该专用项目不在 CI 关键浏览器清单中），本次未改产品文案或断言。
+
+## PR 审查回归（浏览器，playwright.regression-pr.config.ts）
+命令：cd frontend && JIT_PYTHON=<VENV_PYTHON> npx playwright test --config playwright.regression-pr.config.ts --project=<project>
+line-ranking：ok 1 [line-ranking] › e2e\pr-line-ranking-highlight.spec.ts:11:1 › PR diff uses PR-wide line tiers, toggles and locates the ranking panel (5.9s)；1 passed (46.8s)；exit=0
+java-rules-suggestions：ok 1 [java-rules-suggestions] › e2e\java-rules-template-suggestions.spec.ts:25:1 › Java 规则命中、解析失败与提交级模板建议在只读详情和工作单可见 (11.6s)；1 passed (47.8s)；exit=0
+guided-evidence：ok 1 [guided-evidence] › e2e\guided-model-review-evidence.spec.ts:19:1 › [AI生成] guides training, exposes the IDE page and verifies fixed PR/commit line evidence (9.0s)；1 passed (39.8s)；exit=0
+覆盖：PR 行级分色/行级排序面板定位；Java 规则命中/解析失败/提交级模板建议；固定 PR/提交行级证据与 IDE 入口。

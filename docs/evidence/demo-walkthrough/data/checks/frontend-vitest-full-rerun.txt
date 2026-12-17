@@ -1,0 +1,528 @@
+命令：cd frontend && npm test -- --maxWorkers=4
+退出码：0
+说明：未修改测试断言、测试超时或产品代码；上一轮失败输出保留在同目录 frontend-vitest.txt。
+------------------------------------------------------------------------
+
+> jit-review-workbench@0.0.0 test
+> vitest run --maxWorkers=4
+
+
+ RUN  v5.1.1 <REPO>/frontend
+
+ ✓ src/app/FocusedProduct.test.tsx (10 tests) 8292ms
+   ✓ opens projects immediately without a credential or role step 735ms
+   ✓ opens account settings in a dialog instead of a full personal-center page 999ms
+   ✓ opens administrator sign-in instead of showing maintenance data to visitors 5610ms
+   ✓ shows deep methods separately from models that still lack delivered artifacts 437ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/admin/AdminTrainingWorkspace.test.tsx (19 tests) 12958ms
+   ✓ loads a successful training task with metrics and lineage 714ms
+   ✓ polls an active task list and stops after it reaches a terminal state 6297ms
+   ✓ filters datasets by branch or PR origin 378ms
+   ✓ previews and confirms PR dataset cleanup 692ms
+   ✓ searches older versions and keeps the directory beside a fixed version link 941ms
+   ✓ creates a training task from a dataset detail page 572ms
+   ✓ shows model metrics and compares two models without declaring a winner 466ms
+   ✓ pages past the first twenty training tasks 609ms
+   ✓ creates a multi-method experiment with per-method parameters 966ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/app/ProductWorkspace.test.tsx (8 tests) 21207ms
+   ✓ offers the new successful result and comparison while preserving the open analysis 8594ms
+   ✓ keeps repository B and its fixed analysis when visiting a report and returning 8985ms
+   ✓ traverses all repository pages and can select an item beyond the first 100 1462ms
+   ✓ ignores an earlier repository response after navigating to another repository 608ms
+   ✓ returns from a report to the same pinned analysis instead of a newer result 1054ms
+ ✓ src/app/userWorkspace.test.tsx (17 tests) 9200ms
+   ✓ sends a logged-out visitor to the login page 325ms
+   ✓ shows data details and sends training to the training workspace 862ms
+   ✓ opens the data rows in a dialog instead of stacking them on the page 748ms
+   ✓ opens the active build progress dialog from a task deep link 462ms
+   ✓ keeps active training distinct and filters the history by method and status 616ms
+   ✓ follows real epoch updates and hides comparison while fewer than two tasks have succeeded 3127ms
+   ✓ previews, invalidates and derives from the cleaning page 906ms
+   ✓ keeps the training handoff closed when the derived version is not trainable 355ms
+   ✓ adds and reorders dataset preprocessing operations on the cleaning page 552ms
+   ✓ shows submission feedback and immediately publishes the accepted training to the header 511ms
+ ✓ src/features/reviews/pages/PullRequestJourney.test.tsx (9 tests) 8923ms
+   ✓ keeps writing and reports unsaved text when browser storage fails 2490ms
+   ✓ returns from evidence to the original version and code line 455ms
+   ✓ resumes the question being edited after leaving and reopening 3068ms
+   ✓ restores an unfinished delivery note and conclusion choice after reopening 1718ms
+   ✓ opens an old evidence version directly instead of returning to the commit list 464ms
+ ✓ src/features/projects/components/ProjectPullRequests.test.tsx (16 tests) 4970ms
+   ✓ loads missing PR cache once without submitting analysis and preserves the project context 386ms
+   ✓ retries failed discovery and paginates closed and all ranges explicitly 497ms
+   ✓ requires an explicit existing PR confirmation and pins the selected model rather than the new default 686ms
+   ✓ submits a limited batch from the PR toolbar and preserves the chosen model on retry 1305ms
+   ✓ keeps an unavailable current model instead of silently substituting the default 407ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/predictions/predictionPage.test.tsx (9 tests) 4482ms
+   ✓ creates a fixed dataset/model batch prediction and opens its result 1029ms
+   ✓ creates a frozen preset partition batch with member identity 689ms
+   ✓ selects a dataset row for single prediction using the same model contract 728ms
+   ✓ uploads an unlabeled CSV without manufacturing labels 497ms
+   ✓ reopens saved results, recalculates threshold labels and hands off to evaluation 1116ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/reviews/components/PullRequestPreview.test.tsx (4 tests) 3357ms
+   ✓ searches commits and explains one commit without leaving the read-only detail 2042ms
+   ✓ opens the fixed semantic explanation when the analysis also has model evidence 548ms
+   ✓ links a candidate outside the diff to fixed source and continues directly in its work sheet 521ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/projects/pages/ProjectPage.test.tsx (25 tests) 9797ms
+   ✓ opens a comparison of a historical success against the pinned current result without changing it 534ms
+   ✓ reports how many of the top holdout commits carry defect evidence 375ms
+   ✓ turns a cancelled legacy training request into scoring after explicit model selection 682ms
+   ✓ shows queue position and confirms cancellation while preserving the current result 638ms
+   ✓ keeps a cancellation error actionable and prevents repeated submissions 421ms
+   ✓ opens the current analysis dataset without leaving the pinned result 359ms
+   ✓ posts a new analysis with the chosen branch and the default strategy 749ms
+   ✓ switches the current result from an older completed record 450ms
+   ✓ deletes an ended analysis record from the list 448ms
+   ✓ keeps following a queued job until the result is available 374ms
+   ✓ restores the bound fallback model on retry even if the administrator default changed 557ms
+   ✓ retries a semantic branch analysis with the original commit, window and model 511ms
+   ✓ opens a PR-sourced record at its fixed snapshot and never offers branch retry 342ms
+   ✓ opens a branch update in the branch analysis tab with the discovered branch 544ms
+   ✓ keeps overview refresh with repository details and uses the branch tab for existing results 428ms
+   ✓ lands on the repository overview before any analysis and starts analysis explicitly 381ms
+   ✓ renders the 52-week activity curve, the language donut, and aggregates extra languages 381ms
+ ✓ src/features/datasets/components/RepositoryDatasetBuildDialog.test.tsx (8 tests) 4473ms
+   ✓ starts a fresh build instead of restoring an old completed task 428ms
+   ✓ builds only a dataset, keeps project analysis untouched, and offers explicit follow-up 3258ms
+ ✓ src/features/training/components/TrainingCreateDialog.test.tsx (7 tests) 3556ms
+   ✓ preselects the method opened from the algorithm library 571ms
+   ✓ shows the selected method in the algorithm library dialog 572ms
+   ✓ explains, marks and restores a changed training parameter 796ms
+   ✓ previews and submits the three custom split ratios 728ms
+   ✓ blocks submission while custom ratios do not total 100 504ms
+ ✓ src/features/projects/pages/ProjectsPage.test.tsx (8 tests) 3057ms
+   ✓ renames a project from the management menu without leaving the list 1350ms
+   ✓ asks for confirmation before deleting a project 507ms
+   ✓ creates a project from a dialog and keeps the list in place 841ms
+ ✓ src/features/reviews/pages/ProjectPRJourney.test.tsx (6 tests) 2177ms
+   ✓ opens notification snapshots read-only without creating a work sheet or changing an existing draft 578ms
+   ✓ restores rule markers in a fixed notification and explicitly saves a candidate into its historical round 326ms
+   ✓ uses base-project context when starting a fork PR and returns to the project 948ms
+ ✓ src/features/admin/AdminModelPolicy.test.tsx (5 tests) 2746ms
+   ✓ searches the model directory and scopes policy actions to the visible selection 992ms
+   ✓ switches default before allowing disable, confirms impact and refreshes saved policy 910ms
+   ✓ opens a ready model to users and confirms before stopping sharing 321ms
+ ✓ src/features/admin/AdminModelsCoverage.test.tsx (5 tests) 1965ms
+   ✓ waits for a chosen model pair before reading comparison details 696ms
+   ✓ shows the nine-method coverage matrix and opens registered model details 585ms
+ ✓ src/features/projects/components/NewProjectForm.test.tsx (3 tests) 1962ms
+   ✓ creates a project from the trimmed url and opens the project page 872ms
+   ✓ keeps the input and explains a server rejection 618ms
+   ✓ rejects a non-http address before calling the api 470ms
+ ✓ src/features/projects/components/AnalysisForm.test.tsx (5 tests) 2165ms
+   ✓ shows a loading state while model metadata is pending without claiming the model is missing 378ms
+   ✓ keeps a saved disabled selection visible and blocks until corrected 470ms
+   ✓ offers real registered models and sends the explicitly selected model 369ms
+   ✓ opens a read-only model card without changing the selected model or draft 807ms
+ ✓ src/features/projects/repositoryExplanation.test.tsx (14 tests) 2042ms
+   ✓ reads saved explanations without posting and exposes the method selector 349ms
+ ✓ src/features/research/pages/lineResearch.test.tsx (3 tests) 1874ms
+   ✓ shows the research evidence and scores pasted code 1248ms
+   ✓ keeps the ranking readable when an older response has no contributions 564ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/projects/components/ProjectTrends.test.tsx (10 tests) 2392ms
+   ✓ opens fixed views via GET only, leaves new sources unapplied, and renders null gaps plus equivalent table 610ms
+   ✓ supports keyboard and touch-compatible bucket actions and preserves each commit sourceSyncId 396ms
+   ✓ does not select another group on a source conflict and allows explicit single-analysis query 417ms
+ ✓ src/features/research/pages/AnalysisComparison.test.tsx (6 tests) 1756ms
+   ✓ opens both exact source analyses and never claims that different-model score changes are improvements 653ms
+   ✓ keeps both pins while changing filters and pages 572ms
+ ✓ src/features/training/algorithmLibraryPage.test.tsx (5 tests) 1849ms
+   ✓ browses visual algorithm structures and method details 1004ms
+   ✓ opens the method named by the address and hands it to training 320ms
+ ✓ src/features/research/TrendPage.test.tsx (15 tests) 2036ms
+   ✓ 分区带与分区清单按时间排序，不跟随 JSON 的键序 341ms
+   ✓ DTD-07 下钻范围由桶自身端点派生：跨月、跨年与非月粒度都不假定"次月" 392ms
+ ✓ src/features/admin/AdminExperimentsWorkspace.test.tsx (4 tests) 1841ms
+   ✓ renders reports while the independent evidence request is still pending 727ms
+   ✓ shows four protocols, macro mean and variance, fusion weights and failure reasons without filling missing metrics with zero 670ms
+ ✓ src/features/docs/pages/DocsPage.test.tsx (6 tests) 2108ms
+   ✓ shows the first-review path, four groups and anonymous search 730ms
+   ✓ supports arrow navigation, Enter and Escape in search 543ms
+ ✓ src/features/datasets/dataFirstScreen.test.tsx (2 tests) 1744ms
+   ✓ renders the full dataset detail and training eligibility without any performance observer 1014ms
+   ✓ aborts the stale training-eligibility request when the selected dataset changes quickly 727ms
+ ✓ src/features/predictions/predictionFirstScreen.test.tsx (4 tests) 1544ms
+   ✓ renders the full first page of 50 result rows and details without any performance observer 1090ms
+ ✓ src/features/reviews/components/PRLineRankingHighlight.test.tsx (5 tests) 1593ms
+   ✓ shows PR-wide tiers, default toggle and panel focus from a diff marker 818ms
+   ✓ clears the current tiers while switching to a different saved analysis 342ms
+ ✓ src/components/ui/date-picker.test.tsx (2 tests) 1795ms
+   ✓ selects a day from the calendar 786ms
+   ✓ applies a typed date and can clear the value 1007ms
+ ✓ src/features/datasets/components/DatasetImportDialog.test.tsx (4 tests) 1409ms
+   ✓ selects the Kamei 2013 format from the CSV header 437ms
+   ✓ asks for the source version when three formats share the same header 449ms
+   ✓ explains the published labels and hands off the accepted ZIP to a background task 338ms
+ ✓ src/features/models/pages/MyModelsPage.test.tsx (3 tests) 2050ms
+   ✓ browses model groups and keeps purpose, lifecycle and evaluation available 1522ms
+   ✓ starts a probability calibration for an eligible own model and opens the derived model 360ms
+ ✓ src/features/projects/components/RepositoryUpdates.test.tsx (5 tests) 1672ms
+   ✓ checks immediately and shows checking separately from no changes 780ms
+   ✓ saves the reminder setting on the server 325ms
+ ✓ src/features/admin/AdminExperimentRunsPage.test.tsx (4 tests) 2073ms
+   ✓ lists experiment runs and promotes an explicit batch with partial results 1506ms
+ ✓ src/app/bootPrefetchApp.test.tsx (1 test) 1725ms
+   ✓ opens a prediction deep link on the real boot path and consumes its prefetched full result once 1722ms
+ ✓ src/features/datasets/mydata/DatasetRowsTable.test.tsx (2 tests) 786ms
+   ✓ renders blank CSV cells as empty cells instead of a contract failure 477ms
+   ✓ reads the dataset rows and pages through them 308ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/evaluation/pages/ModelEvaluationPage.test.tsx (3 tests) 1404ms
+   ✓ evaluates one exact training model on the frozen test partition 937ms
+   ✓ ignores a delayed response after the selected batch changes 336ms
+ ✓ src/features/training/pages/MyTrainingPage.test.tsx (5 tests) 1100ms
+   ✓ keeps training focused on process, parameters and model handoff 502ms
+ ✓ src/features/datasets/mydata/SzzFlowPanel.test.tsx (6 tests) 1068ms
+   ✓ renders the SZZ steps, gaps, evidence, metadata and real run comparisons 564ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/training/components/TrainingComparisonResults.test.tsx (3 tests) 1171ms
+   ✓ renders the test comparison, train and validation details, and failures 525ms
+   ✓ switches performance metrics and requests frozen tests for the chosen pair 641ms
+ ✓ src/app/entryFlow.test.tsx (2 tests) 972ms
+   ✓ shows the product introduction and routes to each login role 429ms
+   ✓ logs a user in and continues to the requested page 541ms
+ ✓ src/components/ui/componentInteractions.test.tsx (2 tests) 903ms
+   ✓ 标准控件的键盘交互 (2)
+     ✓ 方向键移动后可以选择下一项，重复选择不会清空单选 458ms
+     ✓ 受控弹窗用 Esc 关闭后回到原按钮，重开保留表单草稿 442ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/models/components/ModelCardView.test.tsx (11 tests) 1159ms
+   ✓ separates fit, validation and frozen test evidence and shows adverse benefit 436ms
+ ✓ src/features/projects/components/ProjectActivity.test.tsx (4 tests) 733ms
+   ✓ marks notifications read locally and syncs read state without touching review work 350ms
+ ✓ src/features/admin/AdminModelLifecycle.test.tsx (1 test) 1370ms
+   ✓ marks a research model candidate, requires a report before publishing and records the action 1367ms
+ ✓ src/features/account/components/ProfileDialog.test.tsx (2 tests) 872ms
+   ✓ shows a retry instead of loading forever when DeepSeek status fails 624ms
+ ✓ src/features/admin/AdminModelBenefit.test.tsx (3 tests) 974ms
+   ✓ shows model, time and random review coverage with honest sample and label limits 671ms
+ ✓ src/features/reviews/components/PRModelClues.test.tsx (3 tests) 718ms
+   ✓ keeps legacy HEAD scores readable while disclosing their binding limits 473ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+stderr | src/features/projects/components/AnalysisResultCard.test.tsx > falls back to band counts when the analysis has more commits than the page can read
+Encountered two children with the same key, `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+ ✓ src/features/projects/components/AnalysisResultCard.test.tsx (5 tests) 991ms
+   ✓ charts the score distribution, keeps the top commits and the source in one card 733ms
+ ✓ src/features/reviews/components/AiFixSuggestions.test.tsx (8 tests) 751ms
+ ✓ src/components/layout/ActiveJobsIndicator.test.tsx (4 tests) 719ms
+   ✓ returns directly to the only active job 302ms
+ ✓ src/features/models/components/ModelSelect.test.tsx (2 tests) 681ms
+   ✓ groups paper trial models separately from shared models 496ms
+ ✓ src/features/research/components/LineEvidencePanel.test.tsx (4 tests) 839ms
+   ✓ renders a plain-language ranking and hides technical decomposition until requested 553ms
+Not implemented: navigation to another Document
+ ✓ src/features/projects/components/ProjectDatasetDialog.test.tsx (4 tests) 787ms
+   ✓ loads the pinned analysis dataset and clears the previous version when the analysis changes 477ms
+ ✓ src/features/datasets/curationPrefill.test.tsx (3 tests) 773ms
+   ✓ prefills the cleaning page from the quality report and still requires a preview 768ms
+ ✓ src/features/datasets/mydata/DatasetQualityPanel.test.tsx (4 tests) 875ms
+   ✓ renders three dimension cards and expands examples with a cleaning action 561ms
+ ✓ src/features/reviews/components/CheckPublicationPanel.test.tsx (4 tests) 744ms
+   ✓ requires the public confirmation before enabling 512ms
+ ✓ scripts/check-styles.test.mjs (7 tests) 1216ms
+   ✓ 样式来源守卫 (7)
+     ✓ 当前仓库没有违规 1205ms
+ ✓ src/components/layout/AppearanceControl.test.tsx (1 test) 750ms
+   ✓ offers labelled previews and applies theme and density choices 747ms
+ ✓ src/features/reviews/components/LineRiskPanel.test.tsx (2 tests) 721ms
+   ✓ ranks only changed lines, shows contributions, and locates a line 529ms
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ ✓ src/features/admin/AdminTrainingExperimentPage.test.tsx (1 test) 992ms
+   ✓ shows experiment comparison and the real epoch history 990ms
+ ✓ src/features/research/useDataset.test.tsx (4 tests) 434ms
+ ✓ src/features/plugins/pages/VSCodePluginPage.test.tsx (2 tests) 686ms
+   ✓ explains the plugin journey, trust boundary and identity states 500ms
+ ✓ src/features/training/algorithmLibrary.test.tsx (1 test) 508ms
+   ✓ explains algorithms, training flow and parameter meaning 505ms
+ ✓ src/components/shared/iconSource.test.ts (1 test) 346ms
+   ✓ 图标来源 (1)
+     ✓ 业务直接使用 lucide-react，不重新引入旧图标适配层 342ms
+ ✓ src/features/reviews/components/PRLineEvidence.test.tsx (2 tests) 308ms
+ ✓ src/features/reviews/components/PRModelLineEvidence.test.tsx (1 test) 306ms
+   ✓ labels each gap reason instead of treating every missing score as an unmappable token 303ms
+ ✓ src/components/shared/Markdown.test.tsx (2 tests) 348ms
+   ✓ renders document headings, internal navigation, external targets and scrollable tables 335ms
+ ✓ src/components/shared/surfaces.test.tsx (4 tests) 281ms
+ ✓ src/features/reviews/components/ReviewCandidates.test.tsx (1 test) 356ms
+   ✓ renders new rule examples, manual checks, and the legacy rule-set marker 353ms
+ ✓ src/features/projects/components/AnalysisScopeCard.test.tsx (5 tests) 316ms
+ ✓ src/features/account/activeJobs.test.tsx (2 tests) 339ms
+ ✓ src/features/models/components/ModelEvaluationEvidence.test.tsx (2 tests) 341ms
+   ✓ shows method-matched cross-repository evidence and line coverage 320ms
+ ✓ src/app/firstScreenNavigation.test.tsx (4 tests) 337ms
+ ✓ src/components/shared/Icon.test.tsx (42 tests) 298ms
+ ✓ src/features/projects/projectClient.test.ts (10 tests) 208ms
+ ✓ src/features/projects/reviewSuggestions.test.tsx (6 tests) 274ms
+ ✓ src/components/shared/risk.test.tsx (3 tests) 233ms
+ ✓ src/lib/bootPrefetch.test.ts (14 tests) 134ms
+ ✓ src/components/shared/material.test.ts (2 tests) 48ms
+ ✓ src/features/docs/docsContent.test.ts (8 tests) 56ms
+ ✓ src/lib/apiClient.test.ts (7 tests) 48ms
+ ✓ src/features/research/named.test.tsx (8 tests) 41ms
+ ✓ src/lib/sprint2Core.test.ts (53 tests) 36ms
+ ✓ src/features/research/trendContract.test.ts (8 tests) 28ms
+ ✓ src/app/routeTable.test.ts (70 tests) 22ms
+ ✓ src/features/reviews/prReview.test.ts (13 tests) 45ms
+ ✓ src/features/projects/projectActivityClient.test.ts (7 tests) 39ms
+ ✓ src/app/workspaceRoutes.test.ts (60 tests) 28ms
+ ✓ src/features/reviews/reviewSync.test.ts (7 tests) 23ms
+ ✓ src/features/reviews/workbenchSeed.test.tsx (1 test) 23ms
+ ✓ src/features/research/historical.test.tsx (11 tests) 26ms
+ ✓ src/components/shared/chartTokens.test.ts (7 tests) 17ms
+ ✓ src/features/admin/multiProjectReportContracts.test.ts (1 test) 21ms
+ ✓ src/features/research/lineEvidence.test.ts (6 tests) 10ms
+ ✓ src/components/layout/navActive.test.ts (21 tests) 8ms
+ ✓ src/features/reviews/lineRanking.test.ts (3 tests) 14ms
+ ✓ src/features/projects/repositoryContract.test.ts (19 tests) 24ms
+ ✓ src/features/projects/analysisJobs.test.ts (1 test) 10ms
+ ✓ src/lib/domain.test.ts (29 tests) 22ms
+ ✓ src/features/projects/repositoryExplanation.parser.test.ts (12 tests) 31ms
+ ✓ src/features/datasets/repositoryDataset.test.ts (4 tests) 19ms
+ ✓ src/features/datasets/mydata/DatasetDetail.test.ts (2 tests) 4ms
+ ✓ src/features/research/trendInsights.test.ts (6 tests) 10ms
+ ✓ src/components/shared/theme.test.ts (4 tests) 12ms
+ ✓ src/components/shared/tokens.test.ts (6 tests) 11ms
+ ✓ src/components/shared/contrast.test.ts (5 tests) 19ms
+ ✓ src/features/reviews/lineRisk.test.ts (3 tests) 12ms
+ ✓ src/features/admin/benefitContracts.test.ts (2 tests) 16ms
+ ✓ src/components/shared/typography.test.ts (1 test) 8ms
+ ✓ src/features/models/modelCompatibility.test.ts (2 tests) 7ms
+ ✓ src/features/reviews/aiSuggestions.test.ts (3 tests) 8ms
+ ✓ src/features/evaluation/evaluationMetrics.test.ts (2 tests) 4ms
+
+ Test Files  112 passed (112)
+      Tests  853 passed (853)
+   Start at  16:57:31
+   Duration  412.65s (environment 55%, import 21%, setup 12%, tests 11%, transform 1%)
+
+Environment  jsdom was created 112 times · 876.63s total, 55% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+JSON report written to <REPO>/docs/evidence/_run/unit-results.json
+exit=0

@@ -5,6 +5,7 @@
 - `model-diagnostics/`：九个历史模型的三档诊断报告。
 - `optimize-mobile-lcp-performance/`：首屏 LCP 优化 v1 原始指标、截图、交互回归及 NFR-01/并发补测核验；其中 LCP/首屏复测数据已被新版本替代（见目录内 `SUPERSEDED.md`），NFR-01/并发补测核验事实保留。
 - `optimize-mobile-lcp-performance-recheck/`：首屏 LCP 修订版的同环境基线/修订版 Lighthouse 三轮复测、真实浏览器完整内容可见与可交互三轮实测、截图、冒烟与验证结果。
+- `demo-walkthrough/`：第五阶段答辩演示的隔离脱敏副本走查证据（在线 13 步 / 离线 14 步、截图与耗时、离线回退、未修问题清单，以及 SYS-002 在整合候选上的 Lighthouse/完整内容/交互复核；不改写历史性能证据）。
 - `acceptance-test-20261217-integrated/`：整合候选 `984f5449` 上重跑的 19 项浏览器验收、指标复算与 DOC-001～004 实测；原 `acceptance-test-20261217/` 保留为基线记录。
 - `phase3-integration-candidate/`：8 路候选整合的源头与合并提交、冲突处置、LF 哈希口径、全量回归与交付物核验。
 - `phase3-candidate-followup/`：候选收口阶段的 v7 迁移夹具修复、课程单元独立增量清单与覆盖率提升、OpenSpec strict 规格整理与 CI 人工复核失败核实。

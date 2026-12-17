@@ -1,0 +1,18 @@
+
+ RUN  v5.1.1 <REPO>/frontend
+
+ ✓ src/app/ProductWorkspace.test.tsx > offers the new successful result and comparison while preserving the open analysis 5919ms
+ ✓ src/app/ProductWorkspace.test.tsx > keeps repository B and its fixed analysis when visiting a report and returning 7629ms
+ ✓ src/app/ProductWorkspace.test.tsx > rejects a late page from a different analysis instead of showing its scores 123ms
+ ✓ src/app/ProductWorkspace.test.tsx > traverses all repository pages and can select an item beyond the first 100 936ms
+ ✓ src/app/ProductWorkspace.test.tsx > ignores an earlier repository response after navigating to another repository 565ms
+ ✓ src/app/ProductWorkspace.test.tsx > reports total mismatches rather than presenting an empty successful analysis 82ms
+ ✓ src/app/ProductWorkspace.test.tsx > opens legacy plan addresses as the same commit list 217ms
+ ✓ src/app/ProductWorkspace.test.tsx > returns from a report to the same pinned analysis instead of a newer result 889ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  16:23:37
+   Duration  27.76s (tests 60%, environment 27%, setup 6%, import 6%, transform 1%)
+
+exit=0

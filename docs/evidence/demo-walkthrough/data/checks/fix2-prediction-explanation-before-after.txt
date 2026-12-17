@@ -1,0 +1,77 @@
+## 修复前后复核：保存记录解释后批次重开/预测评估（backend/jit_baseline/services/user_predictions.py）
+复现方式：仅将基线 51cab4f3 的 user_predictions.py 临时还原，保留 HEAD 的回归断言；运行后立即恢复 HEAD。
+命令：cd backend && python -m pytest tests/test_user_predictions.py::test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload -q --basetemp=<TMP>
+修复前（基线 51cab4f3 源码）：退出码 1
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload _
+
+prediction_fixture = {'storage': <jit_baseline.storage.catalog_storage.CatalogStorage object at 0x00000182AE23CEC0>, 'catalog': <jit_baseli...': True, 'integer': True, ...}, {'binary': False, 'blank': 'error', 'inModel': True, 'integer': True, ...}], ...}, ...}
+
+    def test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload(prediction_fixture):
+        from jit_baseline.services.user_predictions import UserPredictionService
+    
+        service = UserPredictionService(
+            prediction_fixture["storage"], prediction_fixture["catalog"],
+        )
+        model = prediction_fixture["model"]
+        batch = service.create(
+            ACCOUNT,
+            DATASET_VERSION,
+            prediction_fixture["manifest"],
+            model["modelId"],
+            0.5,
+        )
+        detail = service.get(ACCOUNT, batch["batchId"], limit=1)
+        record = detail["records"][0]
+        with prediction_fixture["storage"].connection() as db:
+            legacy_before = db.execute(
+                "SELECT explanation_json FROM user_prediction_record WHERE id=?",
+                (record["predictionId"],),
+            ).fetchone()[0]
+    
+        methods = service.explanation_methods(
+            ACCOUNT, batch["batchId"], record["predictionId"],
+        )
+        assert [item["method"] for item in methods["methods"]] == [
+            "occlusion-mean-v1",
+            "lime-tabular-v1",
+            "linear-logodds-v1",
+        ]
+        generated = service.generate_explanation(
+            ACCOUNT, batch["batchId"], record["predictionId"], "linear-logodds-v1",
+        )
+        assert generated["status"] == "supported", generated
+        assert generated["unit"] == "logit"
+        assert generated["contributionTotal"] is not None
+    
+        with prediction_fixture["storage"].connection() as db:
+            legacy_after = db.execute(
+                "SELECT explanation_json FROM user_prediction_record WHERE id=?",
+                (record["predictionId"],),
+            ).fetchone()[0]
+            count = db.execute(
+                "SELECT count(*) FROM user_prediction_explanation WHERE prediction_id=?",
+                (record["predictionId"],),
+            ).fetchone()[0]
+        assert legacy_after == legacy_before
+        assert count == 1
+        saved = service.prediction_explanations(
+            ACCOUNT, batch["batchId"], record["predictionId"],
+        )
+        assert [item["method"] for item in saved["explanations"]] == [
+            "linear-logodds-v1",
+        ]
+        reopened = service.get(ACCOUNT, batch["batchId"], limit=1)
+>       assert reopened["threshold"] == 0.5
+               ^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'threshold'
+
+tests\test_user_predictions.py:224: KeyError
+=========================== short test summary info ===========================
+FAILED tests/test_user_predictions.py::test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload
+1 failed in 20.53s
+修复后（HEAD 源码）：退出码 0
+.                                                                        [100%]
+1 passed in 17.36s
+

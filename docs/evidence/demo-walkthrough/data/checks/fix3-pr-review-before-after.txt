@@ -1,0 +1,37 @@
+## 修复前后复核：语义融合模型 PR 误触行级接口（frontend/src/features/reviews/components/ReviewCode.tsx）
+复现方式：仅将基线 51cab4f3 的源代码文件临时还原，保留 HEAD 的回归测试；运行后立即恢复 HEAD。
+命令：cd frontend && npx vitest run src/features/datasets/mydata/DatasetRowsTable.test.tsx src/features/reviews/components/PullRequestPreview.test.tsx
+修复前（基线 51cab4f3 源码）：退出码 1；PullRequestPreview 4 项中 1 项失败，语义融合分析仍发起 /line-ranking 请求，断言“未请求行级接口”失败。
+关键输出（节选）：
+ ❯ src/features/reviews/components/PullRequestPreview.test.tsx (4 tests | 1 failed) 3356ms
+   ✓ searches commits and explains one commit without leaving the read-only detail 2195ms
+   ✓ 行级证据模型不展示不可用的提交解释入口 265ms
+   × opens the fixed semantic explanation when the analysis also has model evidence 353ms
+   ✓ links a candidate outside the diff to fixed source and continues directly in its work sheet 539ms
+ FAIL  src/features/reviews/components/PullRequestPreview.test.tsx > opens the fixed semantic explanation when the analysis also has model evidence
+AssertionError: expected true to be false // Object.is equality
+ ❯ src/features/reviews/components/PullRequestPreview.test.tsx:126:85
+    126|   expect(fetch.mock.calls.some(([path]) => String(path).includes('/lin…
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+ Test Files  2 failed (2)
+      Tests  3 failed | 3 passed (6)
+   Start at  16:54:30
+   Duration  32.14s (tests 39%, import 29%, environment 19%, setup 9%, transform 4%)
+修复后（HEAD 源码）：退出码 0；PullRequestPreview 4 项通过，不再请求 /line-ranking 与 /line-evidence，行级页签显示中性说明“所选模型只保存提交级模型证据，不提供行级排序。”。
+
+ RUN  v5.1.1 <REPO>/frontend
+
+ ✓ src/features/datasets/mydata/DatasetRowsTable.test.tsx (2 tests) 1050ms
+   ✓ renders blank CSV cells as empty cells instead of a contract failure 629ms
+   ✓ reads the dataset rows and pages through them 418ms
+ ✓ src/features/reviews/components/PullRequestPreview.test.tsx (4 tests) 3646ms
+   ✓ searches commits and explains one commit without leaving the read-only detail 2400ms
+   ✓ opens the fixed semantic explanation when the analysis also has model evidence 522ms
+   ✓ links a candidate outside the diff to fixed source and continues directly in its work sheet 495ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  16:55:10
+   Duration  21.53s (environment 49%, import 23%, tests 13%, setup 11%, transform 4%)
+
+JSON report written to <REPO>/docs/evidence/_run/unit-results.json

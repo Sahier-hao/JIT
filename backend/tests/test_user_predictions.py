@@ -220,6 +220,13 @@ def test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload
     assert [item["method"] for item in saved["explanations"]] == [
         "linear-logodds-v1",
     ]
+    reopened = service.get(ACCOUNT, batch["batchId"], limit=1)
+    assert reopened["threshold"] == 0.5
+    assert reopened["batchId"] == batch["batchId"]
+    evaluation = service.evaluation(ACCOUNT, batch["batchId"])
+    assert evaluation["eligible"] is True
+    assert evaluation["threshold"] == 0.5
+    assert evaluation["batchId"] == batch["batchId"]
     with pytest.raises(Exception) as invalid:
         service.generate_explanation(
             ACCOUNT, batch["batchId"], record["predictionId"], "not-real",
