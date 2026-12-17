@@ -511,6 +511,147 @@ def test_user_prediction_invalid_features_return_422_without_batch(prediction_fi
         assert after == before
 
 
+def test_prediction_inference_error_propagates_without_saving_batch(prediction_fixture, monkeypatch):
+    """FIP-03/UME-02：模型推理失败原样传播 INFERENCE_ERROR，不包装成输入错误，也不保存批次。"""
+    from jit_baseline.core.errors import BaselineError
+    from jit_baseline.services import user_predictions
+    from jit_baseline.services.user_predictions import UserPredictionService
+
+    storage = prediction_fixture["storage"]
+    service = UserPredictionService(storage, prediction_fixture["catalog"])
+    model = prediction_fixture["model"]
+    failure = BaselineError("INFERENCE_ERROR", "无法生成标签 1 的模型风险")
+
+    def broken_predict_risks(*_args, **_kwargs):
+        raise failure
+
+    monkeypatch.setattr(user_predictions, "predict_risks", broken_predict_risks)
+    with pytest.raises(BaselineError) as raised:
+        service.create(
+            ACCOUNT, DATASET_VERSION, prediction_fixture["manifest"],
+            model["modelId"], 0.5,
+        )
+    assert raised.value is failure
+    assert raised.value.code == "INFERENCE_ERROR"
+    with storage.connection() as db:
+        assert db.execute("SELECT COUNT(*) FROM user_prediction_batch").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM user_prediction_record").fetchone()[0] == 0
+
+
+def test_prediction_model_feature_rejection_stays_input_error_without_batch(prediction_fixture, monkeypatch):
+    """模型层报告的特征字段错误仍按 422 输入错误处理，不保存批次。"""
+    from jit_baseline.core.errors import BaselineError
+    from jit_baseline.services import user_predictions
+    from jit_baseline.services.user_predictions import UserPredictionService
+
+    storage = prediction_fixture["storage"]
+    service = UserPredictionService(storage, prediction_fixture["catalog"])
+    model = prediction_fixture["model"]
+
+    def rejected_predict_risks(*_args, **_kwargs):
+        raise BaselineError("FEATURES_INVALID", "输入特征含非法数值")
+
+    monkeypatch.setattr(user_predictions, "predict_risks", rejected_predict_risks)
+    with pytest.raises(BaselineError) as raised:
+        service.create(
+            ACCOUNT, DATASET_VERSION, prediction_fixture["manifest"],
+            model["modelId"], 0.5,
+        )
+    assert raised.value.code == "INPUT_INVALID"
+    assert str(raised.value) == "模型无法使用整批特征：输入特征含非法数值"
+    with storage.connection() as db:
+        assert db.execute("SELECT COUNT(*) FROM user_prediction_batch").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM user_prediction_record").fetchone()[0] == 0
+
+
+def test_user_prediction_inference_error_returns_500_without_batch(prediction_fixture, monkeypatch):
+    """FIP-03/UME-02：推理失败返回 500 且不保存批次，合法输入仍保存，非法输入仍 422。"""
+    from dataclasses import replace
+
+    import numpy as np
+    from fastapi.testclient import TestClient
+
+    from jit_baseline.api import create_app
+
+    app = create_app(
+        prediction_fixture["artifact_root"] / "baseline",
+        database=prediction_fixture["database"],
+        artifact_root=prediction_fixture["artifact_root"],
+        dataset_root=prediction_fixture["dataset_root"],
+    )
+    with TestClient(app) as client:
+        registered = client.post(
+            "/api/user/register",
+            json={"username": "prediction-inference-check",
+                  "password": "test-only-prediction-pass"},
+        )
+        assert registered.status_code == 201
+        models = client.get("/api/v1/user/prediction-models").json()["models"]
+        model = next(item for item in models if item["featureSchemaVersion"] == "openstack-six-v1")
+        features = {name: 1 for name in model["featureNames"]}
+        before = client.get("/api/v1/user/prediction-batches?limit=30").json()["total"]
+
+        invalid = client.post("/api/v1/user/prediction-batches/single", json={
+            "modelId": model["modelId"], "threshold": 0.5,
+            "source": {"kind": "manual", "features": {"ns": 1}, "recordId": "missing-row"},
+        })
+        assert invalid.status_code == 422
+        assert invalid.json()["error"]["code"] == "INPUT_SCHEMA_MISMATCH"
+        assert client.get("/api/v1/user/prediction-batches?limit=30").json()["total"] == before
+
+        valid = client.post("/api/v1/user/prediction-batches/single", json={
+            "modelId": model["modelId"], "threshold": 0.5,
+            "source": {"kind": "manual", "features": features, "recordId": "valid-row"},
+        })
+        assert valid.status_code == 201
+        batch_id = valid.json()["batchId"]
+        saved = client.get("/api/v1/user/prediction-batches?limit=30").json()["total"]
+        assert saved == before + 1
+
+        catalog = app.state.catalog
+        original_load_model = catalog.load_model
+
+        class BrokenPipeline:
+            classes_ = np.asarray([0, 1])
+            n_features_in_ = len(features)
+
+            def predict_proba(self, _matrix):
+                raise ValueError("fixture inference failure")
+
+        def failing_load_model(model_id):
+            snapshot, descriptor = original_load_model(model_id)
+            return replace(snapshot, model=BrokenPipeline()), descriptor
+
+        monkeypatch.setattr(catalog, "load_model", failing_load_model)
+        failed_batch = client.post("/api/v1/user/prediction-batches", json={
+            "datasetVersion": DATASET_VERSION,
+            "modelId": model["modelId"],
+            "threshold": 0.5,
+        })
+        assert failed_batch.status_code == 500
+        assert failed_batch.json()["error"]["code"] == "INFERENCE_ERROR"
+        assert failed_batch.json()["error"]["message"] == "所选模型推理失败，未保存预测"
+        assert "fixture" not in failed_batch.text
+
+        failed_single = client.post("/api/v1/user/prediction-batches/single", json={
+            "modelId": model["modelId"], "threshold": 0.5,
+            "source": {"kind": "manual", "features": features, "recordId": "inference-failure"},
+        })
+        assert failed_single.status_code == 500
+        assert failed_single.json()["error"]["code"] == "INFERENCE_ERROR"
+        assert client.get("/api/v1/user/prediction-batches?limit=30").json()["total"] == saved
+
+    with prediction_fixture["storage"].connection() as db:
+        assert db.execute(
+            "SELECT COUNT(*) FROM user_prediction_batch WHERE owner_user_id=?",
+            ("prediction-inference-check",),
+        ).fetchone()[0] == 1
+        assert db.execute(
+            "SELECT COUNT(*) FROM user_prediction_record WHERE batch_id=?",
+            (batch_id,),
+        ).fetchone()[0] == 1
+
+
 def test_prediction_migration_preserves_old_batches_and_marks_label_availability(tmp_path):
     from jit_baseline.catalog_storage import CatalogStorage, MIGRATIONS
     import sqlite3
