@@ -45,7 +45,7 @@
   - `tests/test_deepseek_secrets.py:294`：`POSIX permissions only`，Windows 平台不运行 POSIX 目录/密钥权限用例。
 - **说明**：4 warnings 为既有 openpyxl `WriteOnlyWorksheet` 关闭告警（`PytestUnraisableExceptionWarning`），非本次失败；测试全程使用一次性 basetemp。
 
-## 2. 命令与原始输出
+## 2. 命令与输出（清单中的本机路径已相对化）
 
 - [`commands/v7-fixture.txt`](commands/v7-fixture.txt)：v7 夹具复现、归因与修复后验证摘要。
 - [`commands/unit-inventory.txt`](commands/unit-inventory.txt)、[`commands/unit-frontend.txt`](commands/unit-frontend.txt)、[`commands/coverage.txt`](commands/coverage.txt)：清单校验与两端课程单元测试/覆盖率真实输出。

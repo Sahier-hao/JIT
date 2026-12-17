@@ -6,7 +6,7 @@
 - 业务操作：195
 - admin 认证：4
 - 六场景案例：1194
-- 高风险操作：162/162 完成
+- 高风险操作：162/162 机器通过
 - 机器检查：通过
 - 人工复核：未完成
 - 最终状态：未通过
@@ -58,6 +58,30 @@
 - 复核缺少操作：getUserDatasetBuild
 - 复核缺少操作：cancelUserDatasetBuild
 - 复核缺少操作：retryUserDatasetBuild
+- 复核缺少操作：listUserDatasetImports
+- 复核缺少操作：startUserDatasetImport
+- 复核缺少操作：getUserDatasetImport
+- 复核缺少操作：listUserDatasets
+- 复核缺少操作：importUserDatasetCsv
+- 复核缺少操作：importUserDatasetZip
+- 复核缺少操作：deleteUserDataset
+- 复核缺少操作：getUserDataset
+- 复核缺少操作：deriveUserDatasetCuration
+- 复核缺少操作：previewUserDatasetCuration
+- 复核缺少操作：exportUserDataset
+- 复核缺少操作：getUserDatasetRows
+- 复核缺少操作：previewUserDatasetSplit
+- 复核缺少操作：linkUserGithub
+- 复核缺少操作：listUserModels
+- 复核缺少操作：getUserProfile
+- 复核缺少操作：updateUserProfile
+- 复核缺少操作：listUserTrainingExperiments
+- 复核缺少操作：createUserTrainingExperiment
+- 复核缺少操作：getUserTrainingExperiment
+- 复核缺少操作：getUserTrainingExperimentComparison
+- 复核缺少操作：registerUserTrainingExperiment
+- 复核缺少操作：cancelUserTrainingTask
+- 复核缺少操作：retryUserTrainingTask
 
 ## 状态说明
 

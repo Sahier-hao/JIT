@@ -1,8 +1,8 @@
 {
   "format": "integration-test-submission-manifest-v1",
-  "gitHead": "984f5449ae8070a1eecd1c76d61f6f2487cf98cd",
-  "generatedAt": "2026-12-17T02:22:25.431278+00:00",
-  "sourceRunId": "6e0aeb6594d98e3674d5834c05b02ab8f7696ab0a16eead88f8a45f915e9dc85",
+  "gitHead": "b7ec59ba295d4bab63a46b3fcff3962c9a1b20af",
+  "generatedAt": "2026-12-17T13:16:41.573846+00:00",
+  "sourceRunId": "b9ccfe0a33a2681c322b7d7ad4ef636bd058fcc7a1b9af592599bede9d8201a5",
   "fileCount": 41,
   "files": [
     {
@@ -71,7 +71,7 @@
     },
     {
       "path": "evidence/report.md",
-      "sha256": "bce763a14e026850fa0588ccd384c84e37c0b8b7a4b4c82c03880e57457cee33"
+      "sha256": "fa100670087dbd680d4e977b6a185f2842c1c4bf0e050f28a4c58dab87cd529b"
     },
     {
       "path": "evidence/run-cases.log",
@@ -147,7 +147,7 @@
     },
     {
       "path": "tests/backend/support/integration_delivery.py",
-      "sha256": "f7fe90dd5baf9f08f645a798c475a46205310b0909f3e561b2008d421dfd9061"
+      "sha256": "9e2394bc95b6226d09ebb3c78508588347c5519472f7dd6dea917cf940e51fc1"
     },
     {
       "path": "tests/backend/test_integration_delivery.py",
@@ -174,7 +174,7 @@
     {
       "source": "backend/jit_baseline/integration_delivery.py",
       "destination": "tests/backend/support/integration_delivery.py",
-      "sha256": "f7fe90dd5baf9f08f645a798c475a46205310b0909f3e561b2008d421dfd9061"
+      "sha256": "9e2394bc95b6226d09ebb3c78508588347c5519472f7dd6dea917cf940e51fc1"
     },
     {
       "source": "backend/scripts/integration_delivery.py",
