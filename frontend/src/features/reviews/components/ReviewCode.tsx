@@ -71,9 +71,11 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   const [highlightRanking, setHighlightRanking] = useState(true)
   const [rankingFocus, setRankingFocus] = useState<{ line: number; fromCommit: string | null }>()
   const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
-  const activeRankingRunId = rankingRunId && modelRuns.some(item => item.sync.syncId === rankingRunId)
+  // 语义融合分析只保存提交级证据（含提交分与语义块解释），不产生行级模型输出。
+  const lineRuns = modelRuns.filter(item => item.sync.featureSchemaVersion !== 'codebert-semantic-pr-v1')
+  const activeRankingRunId = rankingRunId && lineRuns.some(item => item.sync.syncId === rankingRunId)
     ? rankingRunId : undefined
-  const rankingRun = modelRuns.find(item => item.sync.syncId === activeRankingRunId) ?? modelRuns[0]
+  const rankingRun = lineRuns.find(item => item.sync.syncId === activeRankingRunId) ?? lineRuns[0]
   const ranking = usePRLineRanking(source, rankingRun?.sync.syncId)
   const tierByLine = useMemo(
     () => rankingLinesByFile(ranking.data, file.path),
@@ -272,14 +274,16 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
             onAdd={onAddAi} onOpenProfile={onOpenProfile ?? (() => undefined)}/>
         </TabsContent> : null}
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
-          {modelRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={modelRuns}
+          {lineRuns.length ? <PRModelLineEvidence source={source} path={file.path} runs={lineRuns}
             selectedCommit={focusedRankingLine?.commitId ?? selectedCommit}
             selectedRunId={rankingRun?.sync.syncId} onSelectRun={selectRankingRun}
             tierByLine={tierByLine} focusLine={focusedRankingLine?.line}
             onLocate={locateSavedEvidence} onAdd={onAdd}
-            onAi={onAddAi ? line => openAi('head', line) : undefined}/> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
-              Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
-            </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}
+            onAi={onAddAi ? line => openAi('head', line) : undefined}/> : modelRuns.length ? <p className="p-4 text-xs text-foreground-3" role="status">
+            所选模型只保存提交级模型证据，不提供行级排序。
+          </p> : trialAttempt ? <p className="p-4 text-xs text-foreground-3" role="status">
+            Java 试用 · {trialAttempt.sync.error?.message ?? '等待分析结果'}
+          </p> : <PRLineEvidence source={source} file={file} onLocate={locateEvidenceLine}/>}
         </TabsContent>
       </Tabs>
     </aside>

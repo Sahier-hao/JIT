@@ -1,0 +1,99 @@
+{
+  "kind": "demo-walkthrough-redaction-check",
+  "scannedTextFiles": 21,
+  "problems": [],
+  "summaries": {
+    "online": {
+      "steps": 13,
+      "passed": 13,
+      "failed": 0,
+      "failedChecks": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "apiErrors": [],
+      "slowSteps": [
+        {
+          "id": "04-model-card-calibration",
+          "title": "我的模型与概率校准",
+          "view": "dialogMs",
+          "readyMs": 13691
+        },
+        {
+          "id": "05-prediction-create-evaluate",
+          "title": "缺陷预测、特征归因与预测评估",
+          "view": "ready",
+          "readyMs": 3593
+        },
+        {
+          "id": "05-prediction-create-evaluate",
+          "title": "缺陷预测、特征归因与预测评估",
+          "view": "setupMs",
+          "readyMs": 3593
+        },
+        {
+          "id": "07-dashboard-trends-overview",
+          "title": "风险趋势看板与项目概览",
+          "view": "overviewMs",
+          "readyMs": 11216
+        }
+      ]
+    },
+    "offline": {
+      "steps": 14,
+      "passed": 14,
+      "failed": 0,
+      "failedChecks": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "apiErrors": [],
+      "slowSteps": [
+        {
+          "id": "04-model-card-calibration",
+          "title": "我的模型与概率校准",
+          "view": "dialogMs",
+          "readyMs": 11133
+        },
+        {
+          "id": "05-prediction-create-evaluate",
+          "title": "缺陷预测、特征归因与预测评估",
+          "view": "ready",
+          "readyMs": 3489
+        },
+        {
+          "id": "05-prediction-create-evaluate",
+          "title": "缺陷预测、特征归因与预测评估",
+          "view": "setupMs",
+          "readyMs": 3489
+        },
+        {
+          "id": "07-dashboard-trends-overview",
+          "title": "风险趋势看板与项目概览",
+          "view": "overviewMs",
+          "readyMs": 9207
+        },
+        {
+          "id": "14-offline-pr-refresh",
+          "title": "离线恢复：PR 列表刷新失败保留缓存",
+          "view": "ready",
+          "readyMs": 19918
+        },
+        {
+          "id": "14-offline-pr-refresh",
+          "title": "离线恢复：PR 列表刷新失败保留缓存",
+          "view": "listMs",
+          "readyMs": 11224
+        },
+        {
+          "id": "14-offline-pr-refresh",
+          "title": "离线恢复：PR 列表刷新失败保留缓存",
+          "view": "refreshMs",
+          "readyMs": 8581
+        }
+      ]
+    }
+  },
+  "screenshotsCount": {
+    "online": 28,
+    "offline": 29
+  }
+}

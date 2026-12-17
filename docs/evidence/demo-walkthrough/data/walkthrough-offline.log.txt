@@ -1,0 +1,16 @@
+PASS offline 01-landing-login (2253ms)
+PASS offline 02-dataset-szz-quality (1471ms)
+PASS offline 03-training-and-model-eval (871ms)
+PASS offline 04-model-card-calibration (1298ms)
+PASS offline 05-prediction-create-evaluate (3489ms) [>3s 3489ms]
+PASS offline 06-commit-explanation (1141ms)
+PASS offline 07-dashboard-trends-overview (868ms)
+PASS offline 08-pr-line-ranking (716ms)
+PASS offline 09-pr-rules-ai (137ms)
+PASS offline 10-algorithms-evidence (1057ms)
+PASS offline 11-ide-plugin (426ms)
+PASS offline 12-admin-model (1619ms)
+PASS offline 13-admin-reports (432ms)
+PASS offline 14-offline-pr-refresh (19918ms) [>3s 19918ms]
+
+offline: 14/14 passed, failedChecks=0, slow=7, apiErrors=0

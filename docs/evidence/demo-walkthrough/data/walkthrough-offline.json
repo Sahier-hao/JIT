@@ -1,0 +1,664 @@
+{
+  "summary": {
+    "mode": "offline",
+    "baseUrl": "http://127.0.0.1:19381",
+    "finishedAt": "2026-12-17T08:03:32.140Z",
+    "steps": 14,
+    "passed": 14,
+    "failed": 0,
+    "slowSteps": [
+      {
+        "id": "04-model-card-calibration",
+        "title": "我的模型与概率校准",
+        "view": "dialogMs",
+        "readyMs": 11133
+      },
+      {
+        "id": "05-prediction-create-evaluate",
+        "title": "缺陷预测、特征归因与预测评估",
+        "view": "ready",
+        "readyMs": 3489
+      },
+      {
+        "id": "05-prediction-create-evaluate",
+        "title": "缺陷预测、特征归因与预测评估",
+        "view": "setupMs",
+        "readyMs": 3489
+      },
+      {
+        "id": "07-dashboard-trends-overview",
+        "title": "风险趋势看板与项目概览",
+        "view": "overviewMs",
+        "readyMs": 9207
+      },
+      {
+        "id": "14-offline-pr-refresh",
+        "title": "离线恢复：PR 列表刷新失败保留缓存",
+        "view": "ready",
+        "readyMs": 19918
+      },
+      {
+        "id": "14-offline-pr-refresh",
+        "title": "离线恢复：PR 列表刷新失败保留缓存",
+        "view": "listMs",
+        "readyMs": 11224
+      },
+      {
+        "id": "14-offline-pr-refresh",
+        "title": "离线恢复：PR 列表刷新失败保留缓存",
+        "view": "refreshMs",
+        "readyMs": 8581
+      }
+    ],
+    "checks": 55,
+    "failedChecks": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "apiErrors": []
+  },
+  "findings": [],
+  "steps": [
+    {
+      "id": "01-landing-login",
+      "title": "产品首页与用户登录",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 2253,
+      "checks": [
+        {
+          "name": "landing-heading",
+          "ok": true,
+          "detail": "产品首页 h1 可见"
+        },
+        {
+          "name": "login-projects",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "projects-count",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/01-landing.png",
+        "screenshots/offline/02-projects.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "landingMs": 226,
+        "loginMs": 2027
+      },
+      "bodySnippet": "9 个项目 · 9,123 个已分析提交 · 3,751 个高风险",
+      "finishedAt": "2026-12-17T08:02:26.926Z",
+      "totalMs": 2350
+    },
+    {
+      "id": "02-dataset-szz-quality",
+      "title": "采集与 SZZ / 特征与数据质量（commons-cli）",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 1471,
+      "checks": [
+        {
+          "name": "dataset-title",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "dataset-rows",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "szz-rule",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "defect-types-summary",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "quality-dimensions",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "rows-dialog",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "rows-contract",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/03-dataset-overview.png",
+        "screenshots/offline/03b-dataset-szz.png",
+        "screenshots/offline/03c-dataset-quality.png",
+        "screenshots/offline/03d-dataset-rows.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "szzScrollMs": 836,
+        "rowsDialogMs": 910
+      },
+      "bodySnippet": "kamei14-git-v2-commons-cli 1,141 行 仓库采集 · 66 正例 归属 2026/12/12 00:57:42 PostgreSQL 20,431 行 ZIP 导入 · 5,119 正例 导入 2026/11/20 20:23:59 Eclipse Platform 64,250 行 ZIP 导入 · 9,452 正例 导入 2026/11/20 20:23:38 Mozilla 98,275 行 ZIP 导入 · 5,149 正例 导入 2026/11/20 20:23:02 Eclipse JDT 35,386 行 ZIP 导入 · 5,089 正例 导入 2026/11/20 20:22:40 Columba 4,455 行 ZIP 导入 · 1,361 正例 导入 2026/11/20 20:22:35 Bugz",
+      "finishedAt": "2026-12-17T08:02:30.257Z",
+      "totalMs": 3331
+    },
+    {
+      "id": "03-training-and-model-eval",
+      "title": "训练实验与冻结测试集评估",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 871,
+      "checks": [
+        {
+          "name": "training-methods",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "eval-model",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "frozen-test-result",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/04-training-experiment.png",
+        "screenshots/offline/05-model-evaluation-validation.png",
+        "screenshots/offline/05b-model-evaluation-test.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "experimentMs": 871,
+        "validationMs": 876,
+        "testVerifyMs": 269
+      },
+      "bodySnippet": "冻结测试集结果 固定成员 · 阈值 0.50 正式评估 0 3 6 9 12 15 告警 命中 误报 漏报 缺陷阈值 告警 命中 误报 漏报 Precision Recall F1 0.50 4 1 3 14 25.0% 6.7% 10.5% 可靠标签口径 纳入：positive、unobserved。以下状态未进入指标： 共排除 38 条。 immature 38 unknown 0 unrecorded 1,769",
+      "finishedAt": "2026-12-17T08:02:32.592Z",
+      "totalMs": 2335
+    },
+    {
+      "id": "04-model-card-calibration",
+      "title": "我的模型与概率校准",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 1298,
+      "checks": [
+        {
+          "name": "calibration-visible",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "calibration-dialog",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/06-model-calibration.png",
+        "screenshots/offline/06b-calibration-dialog.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "dialogMs": 11133
+      },
+      "bodySnippet": "工作空间 / 我的模型 文档 demo-user 站内提醒 10 模型库 23 个我的模型 · 6 个研究模型 我的 23 研究 6 开放 0 JITLine · 我的训练 可用 jitline-user-v1 · jitline-git-multilanguage-v1 试用 仅用于 PR 分析 深度 · Wide&Deep · kamei14-git-v2 可用 宽深双塔 · kamei14-git-v2 可用于分支和 PR 深度 · MLP · kamei14-git-v2 可用 MLP · kamei14-git-v2 可用于分支和 PR 深度 · Wide&Deep · kamei1",
+      "finishedAt": "2026-12-17T08:02:45.170Z",
+      "totalMs": 12578
+    },
+    {
+      "id": "05-prediction-create-evaluate",
+      "title": "缺陷预测、特征归因与预测评估",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 3489,
+      "checks": [
+        {
+          "name": "prediction-dataset",
+          "ok": true,
+          "detail": "kamei14-git-v2-flask · 我的数据"
+        },
+        {
+          "name": "prediction-model-identity",
+          "ok": true,
+          "detail": "运行 18468a72-bd3"
+        },
+        {
+          "name": "batch-created",
+          "ok": true,
+          "detail": "dd8935e1-7a40-4ef6-82c1-dbe00005550b"
+        },
+        {
+          "name": "prediction-counts",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "prediction-boundary",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "explanation-dialog",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "prediction-evaluation",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/07-prediction-setup.png",
+        "screenshots/offline/08-prediction-result.png",
+        "screenshots/offline/08b-prediction-explanation.png",
+        "screenshots/offline/09-prediction-evaluation.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "setupMs": 3489,
+        "modelMs": 1207,
+        "batchCreateMs": 971,
+        "explanationMs": 907,
+        "evaluationMs": 889
+      },
+      "bodySnippet": "batchId=dd8935e1-7a40-4ef6-82c1-dbe00005550b; 预测评估 文档 demo-user 站内提醒 10 预测评估 使用批次中已成熟且可用的真实标签重算阈值与分类指标。 返回结果 kamei14-git-v2-flask 批次 dd8935e1-7a40-4ef6-82c1-dbe00005550b 数据版本 kamei14-git-v2-flask-2016-01-02_2024-11-27 分区 测试集 预设 temporal-70-15-15 逻辑回归 · kamei14-git-v2 logistic-regression-l2-v1 · kamei14-git-v2 运行 18468a72-bd3 可用标签 265 无标签 0 正例 1",
+      "finishedAt": "2026-12-17T08:02:51.876Z",
+      "totalMs": 6706
+    },
+    {
+      "id": "06-commit-explanation",
+      "title": "分支分析提交风险与解释（JIT）",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 1141,
+      "checks": [
+        {
+          "name": "commit-risk",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "template-suggestion",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "explanation-limitation",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/10-commit-explanation.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {},
+      "bodySnippet": "模型为什么给这个分数 单特征敏感度 看哪些输入把分数推高或拉低；不是缺陷结论、因果解释或代码定位，保存的模型分数不会改变。 解释方法 遮挡均值基线（分数变化） LIME 局部代理（局部代理权重） 逻辑回归 log-odds 分解（log-odds 变化） 影响最大的字段为 la，推高模型分数 0.526060；这不是缺陷结论。 新增行数（la） +0.526 改动分散度（ent） +0.318 文件数（nf） -0.049 目录数（nd） -0.022 子系统数（ns） +0.008 完整依据（5 项） 基于模型解释的模板建议 commit-template-v1 核对新增代码 occlusion-mean-v1 · 分数变化 新增行数（la）本次值 5605，基线 77.3021，贡献 +0.526（推高分数",
+      "finishedAt": "2026-12-17T08:02:53.353Z",
+      "totalMs": 1477
+    },
+    {
+      "id": "07-dashboard-trends-overview",
+      "title": "风险趋势看板与项目概览",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 868,
+      "checks": [
+        {
+          "name": "trend-week-window",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "trend-min-sample-note",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "trend-sources",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "overview-stale-fallback",
+          "ok": true,
+          "detail": "显示上次缓存的概览（读取于 2026-01-01 08:00），GitHub 暂时不可用。 stars 6,172 forks 481 开放 issue/PR 0 watchers"
+        },
+        {
+          "name": "overview-language",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/11-risk-trend.png",
+        "screenshots/offline/12-project-overview.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "trendMs": 868,
+        "overviewMs": 9207
+      },
+      "bodySnippet": "stale=true; 仓库活跃度 近一年 · 按周 190个提交 44单周峰值 4周均 0 10 20 30 40 50 12-14 01-11 02-08 03-08 04-05 05-03 05-31 06-28 07-26 08-23 09-20 10-18 11-15 悬停或聚焦后用左右方向键查看每周数量。 查看等价数据表 语言构成 GitHub 字节统计 Python 66.4% 349,438 字节 Shell 18.7% 98,307 字节 JavaScript 14.8% 77,6",
+      "finishedAt": "2026-12-17T08:03:03.634Z",
+      "totalMs": 10281
+    },
+    {
+      "id": "08-pr-line-ranking",
+      "title": "PR 行级分色：JIT-Smart（vuejs/core #16546）",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 716,
+      "checks": [
+        {
+          "name": "pr-core-model",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "line-tier-counts",
+          "ok": true,
+          "detail": "前 10% 43 10–30% 101 其余已评分 353 当前文件 90 行已排名 @@ -1173,6 +1173,96 @@ describe('VDOM inte"
+        },
+        {
+          "name": "line-tier-research-only",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "diff-tier-markers",
+          "ok": true,
+          "detail": "markers=90"
+        },
+        {
+          "name": "line-panel",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/13-pr-core-lines.png",
+        "screenshots/offline/13b-pr-core-line-panel.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "panelMs": 238
+      },
+      "bodySnippet": "JIT-Smart · 跨语言试用 怎么看代码线索 下载分析 预览文件 packages/runtime-vapor/__tests__/hydration/interopBasic.spec.ts packages/runtime-vapor/__tests__/hydration/mismatch.spec.ts packages/runtime-vapor/src/directives/vShow.ts packages/runtime-vapor/src/dom/prop.ts packages/runtime-vapor/src/vdomInterop.ts packages/runtime-vapor/__tests__",
+      "finishedAt": "2026-12-17T08:03:04.856Z",
+      "totalMs": 1221
+    },
+    {
+      "id": "09-pr-rules-ai",
+      "title": "PR 规则命中、工作单与 AI 前置状态（apache/commons-cli #418）",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 137,
+      "checks": [
+        {
+          "name": "pr-cli-model",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "pr-cli-no-line-ranking-error",
+          "ok": true,
+          "detail": "语义模型不触发行级排序报错"
+        },
+        {
+          "name": "rule-suggestion",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "rule-lines",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "ai-prerequisite",
+          "ok": true,
+          "detail": "AI 修复建议 请先在个人中心接入自己的 DeepSeek API Key 去个人中心接入 重新检查"
+        },
+        {
+          "name": "ai-no-fake-result",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "work-order-persisted",
+          "ok": true,
+          "detail": "revision=2"
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/14-pr-cli-preview.png",
+        "screenshots/offline/14b-pr-cli-rule-detail.png",
+        "screenshots/offline/15-pr-cli-ai.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "previewReadyMs": 137,
+        "checksMs": 327,
+        "workOrderMs": 388
+      },
+      "bodySnippet": "AI: AI 修复建议 请先在个人中心接入自己的 DeepSeek API Key 去个人中心接入 重新检查",
+      "finishedAt": "2026-12-17T08:03:07.267Z",
+      "totalMs": 2411
+    },
+    {
+      "id": "10-algorithms-evidence",
+      "title": "算法库与多语言证据",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 1057,
+      "checks": [
+        {
+          "name": "languages-listed",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "evidence-scope",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/16-algorithms-multilang.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {},
+      "bodySnippet": "多语言证据 研究与试用 查看证据 Java 探索性 apache/commons-lang 成熟记录 2,899 测试正例 17 AP 0.1087 ROC-AUC 0.6804 候选行 76,290 含正例提交 132 测试正例 17，低于冻结门槛 20；且只有单仓库 JavaScript 单仓库研究 expressjs/express 成熟记录 5,457 测试正例 78 AP 0.1952 ROC-AUC 0.7057 候选行 28,315 含正例提交 655 仓库内样本满足门槛，但只有单仓库，不能声明未见仓库泛化 TypeScript 单仓库研究 vuejs/core 成熟记录 2,903 测试正例 68 AP 0.3283 ROC-AUC 0.7030 候选行 99,934 含正例提交 736 仓库内",
+      "finishedAt": "2026-12-17T08:03:08.987Z",
+      "totalMs": 1720
+    },
+    {
+      "id": "11-ide-plugin",
+      "title": "IDE 插件与离线报告入口",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 426,
+      "checks": [
+        {
+          "name": "plugin-report-copy",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "plugin-readonly",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/17-ide-plugin.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {},
+      "bodySnippet": "IDE 插件 文档 demo-user 站内提醒 10 IDE 插件 VS Code · 报告版本 v1/v2 双读 只读交接 在 VS Code 工作台里核对风险、多方法解释和代码行证据 JIT 审查工作台位于 Activity Bar，默认只读导入报告；显式启用后也可只连接 http://127.0.0.1:<port> 浏览已保存 PR。两种模式都不执行命令、不修改源码、不提供评论或合并操作。 报告来自固定提交范围 Activity Bar 工作台与身份核对 候选可跳转到原文件行 不自动修复、不评论 PR VS Code 工作区 报告身份 match 解释方法 并列核对 行级研究 独立排",
+      "finishedAt": "2026-12-17T08:03:09.530Z",
+      "totalMs": 543
+    },
+    {
+      "id": "12-admin-model",
+      "title": "管理工作区：模型目录与发布评价（demo-admin）",
+      "role": "admin",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 1619,
+      "checks": [
+        {
+          "name": "admin-model-count",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "admin-model-lifecycle",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "admin-model-identity",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/18-admin-model.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {},
+      "bodySnippet": "JIT-Smart · 跨语言试用 jitsmart-git-multilanguage-v1 开放 · 已发布 JITLine · 多语言试用 jitline-git-multilanguage-v1 开放 · 已发布 JITLine · 我的训练 jitline-git-multilanguage-v1 试用 JITLine · 我的训练 jitline-git-multilanguage-v1 试用 JITLine · 我的训练 jitline-git-multilanguage-v1 试用 JITLine · Java 试用 jitline-git-java-v1 开放 · 已发布 sub2api · 逻辑回归 · L2 ·",
+      "finishedAt": "2026-12-17T08:03:11.253Z",
+      "totalMs": 1723
+    },
+    {
+      "id": "13-admin-reports",
+      "title": "管理工作区：验证报告与数据集目录",
+      "role": "admin",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 432,
+      "checks": [
+        {
+          "name": "report-fixed-batch",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "report-metrics",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "report-disclaimer",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "admin-datasets",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/19-admin-reports.png",
+        "screenshots/offline/20-admin-datasets.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "datasetMs": 364
+      },
+      "bodySnippet": "验证报告 demo-admin 模型比较 多项目实验 验证报告 验证报告 OpenStack · 逻辑回归 · 六字段 · 公开历史数据 查看测试提交 模型分数未经概率校准，不代表已确认缺陷。 运行概览 时间趋势 提交记录 测试提交 1,853 Average Precision 0.383 ROC-AUC 0.771 Recall@20%LOC 0.042 基线记录固定测试批次 · openstack-six-v1 · 回顾性评价",
+      "finishedAt": "2026-12-17T08:03:12.222Z",
+      "totalMs": 969
+    },
+    {
+      "id": "14-offline-pr-refresh",
+      "title": "离线恢复：PR 列表刷新失败保留缓存",
+      "role": "user",
+      "mode": "offline",
+      "status": "passed",
+      "readyMs": 19918,
+      "checks": [
+        {
+          "name": "offline-cache-retained",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "name": "offline-refresh-error",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "screenshots/offline/21-offline-pr-refresh.png"
+      ],
+      "consoleErrors": [],
+      "pageErrors": [],
+      "apiErrors": [],
+      "subTimings": {
+        "listMs": 11224,
+        "refreshMs": 8581
+      },
+      "bodySnippet": "远端检查未完成（PR_SOURCE_UNAVAILABLE）；以下是上次缓存，缺失条目不能认定为已关闭。 重试检查 #16553 fix(runtime-vapor): keep the warning context for css vars deferred style mismatch checks 已合并 尚无分析 edison1105 更新于 2026-12-03 17:07 分析 选模型 查看 PR #16546 fix(r",
+      "finishedAt": "2026-12-17T08:03:32.140Z",
+      "totalMs": 19918
+    }
+  ]
+}

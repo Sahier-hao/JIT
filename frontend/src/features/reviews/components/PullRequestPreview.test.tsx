@@ -1,4 +1,4 @@
-import { render, screen, TEST_REVIEW_ACCOUNT } from '@/lib/test-utils'
+import { render, screen, TEST_REVIEW_ACCOUNT, waitFor } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PullRequestPreview } from '@/features/reviews/components/PullRequestPreview'
@@ -123,6 +123,12 @@ it('opens the fixed semantic explanation when the analysis also has model eviden
   await user.click(screen.getByRole('button', { name: '查看模型解释' }))
   expect(await screen.findByText(/尚未生成该方法的模型解释/)).toBeVisible()
   expect(fetch.mock.calls.some(([path]) => String(path).includes(`/commits/${SHA_A}/explanation-methods?viewSyncId=${SYNC}`))).toBe(true)
+  expect(fetch.mock.calls.some(([path]) => String(path).includes('/line-ranking'))).toBe(false)
+  await user.keyboard('{Escape}')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  await user.click(screen.getByRole('button', { name: '行级排序' }))
+  expect(await screen.findByText('所选模型只保存提交级模型证据，不提供行级排序。')).toBeVisible()
+  expect(fetch.mock.calls.some(([path]) => String(path).includes('/line-evidence'))).toBe(false)
 })
 
 it('links a candidate outside the diff to fixed source and continues directly in its work sheet', async () => {

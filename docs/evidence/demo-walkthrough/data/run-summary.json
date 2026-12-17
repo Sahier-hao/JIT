@@ -1,0 +1,17 @@
+{
+  "modes": {
+    "online": {
+      "exitCode": 0,
+      "elapsedSeconds": 58.0
+    },
+    "offline": {
+      "exitCode": 0,
+      "elapsedSeconds": 69.3
+    }
+  },
+  "startedAt": "2026-12-17T07:58:16Z",
+  "ports": {
+    "backend": 19380,
+    "frontend": 19381
+  }
+}

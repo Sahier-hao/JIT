@@ -1,0 +1,53 @@
+{
+  "kind": "demo-walkthrough-isolated-copy",
+  "layout": "mirrored-backend",
+  "sourceCatalogBytes": 3056803840,
+  "copyCatalogBytes": 3056807936,
+  "artifactsCopied": true,
+  "authorMaterialsCopied": true,
+  "manifestContentRewritten": false,
+  "sanitized": {
+    "integrity": "ok",
+    "schemaVersion": 57,
+    "clearedRows": {
+      "user_session": 1,
+      "admin_session": 0,
+      "user_deepseek_key": 0,
+      "ai_review_request": 0,
+      "ai_review_suggestion": 0,
+      "review_work": 0,
+      "review_reminder_read": 0,
+      "user_account": 1,
+      "admin_account": 1
+    },
+    "renamedReferences": {
+      "dataset_owner.username": 12,
+      "dataset_share.shared_by": 2,
+      "model_version.owner_user_id": 23,
+      "model_share.shared_by": 6,
+      "training_task.created_by": 26,
+      "training_task.owner_user_id": 26,
+      "training_experiment.created_by": 11,
+      "training_experiment.owner_user_id": 11,
+      "dataset_build_task.created_by": 6,
+      "dataset_build_task.owner_user_id": 6,
+      "repository.owner_user_id": 2,
+      "model_evaluation_report.created_by": 6,
+      "model_lifecycle_event.actor": 6
+    },
+    "remainingAccountRows": {
+      "user_account": 0,
+      "admin_account": 0,
+      "user_session": 0,
+      "admin_session": 0,
+      "user_deepseek_key": 0,
+      "ai_review_request": 0,
+      "ai_review_suggestion": 0
+    },
+    "aliases": [
+      "demo-admin",
+      "demo-user"
+    ]
+  },
+  "codeSource": "backend"
+}
