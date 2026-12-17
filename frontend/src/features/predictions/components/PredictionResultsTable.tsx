@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Slider } from '@/components/ui/slider'
+import { LoadingNotice } from '@/components/shared/Feedback'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react'
@@ -12,10 +13,11 @@ import { LABEL_STATUS, PAGE_SIZE, countText, scoreText } from '@/features/predic
 
 /** 结果表区块：完整结果数据与当前分页行就绪后直接渲染。 */
 export function PredictionResultsTable({
-  detail, scoreLabel, tick, onTickChange, sort, onSortChange,
+  detail, loading = false, scoreLabel, tick, onTickChange, sort, onSortChange,
   searchInput, onSearchInputChange, onSearch, offset, onOffsetChange, onExplain, onReady,
 }: {
   detail: PredictionBatchDetail
+  loading?: boolean
   scoreLabel: string
   tick: number
   onTickChange: (value: number) => void
@@ -30,7 +32,7 @@ export function PredictionResultsTable({
   onReady?: () => void
 }) {
   const total = detail.counts.records
-  useEffect(() => { onReady?.() }, [onReady])
+  useEffect(() => { if (!loading) onReady?.() }, [loading, onReady])
   return <>
     <section className="grid gap-3 rounded-xl border border-border-soft bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -55,7 +57,8 @@ export function PredictionResultsTable({
           </NativeSelect>
         </label>
       </div>
-      {detail.records.length === 0 ? <p className="py-8 text-center text-xs text-foreground-4">没有匹配的记录。</p>
+      {loading ? <LoadingNotice label="正在读取预测结果" prefix={false}/>
+        : detail.records.length === 0 ? <p className="py-8 text-center text-xs text-foreground-4">没有匹配的记录。</p>
         : <Table>
           <TableHeader><TableRow>
             <TableHead>样本 / 提交</TableHead>
@@ -86,7 +89,7 @@ export function PredictionResultsTable({
           })}</TableBody>
         </Table>}
       {total > PAGE_SIZE ? <div className="flex items-center justify-between gap-2 text-xs text-foreground-3">
-        <span>{offset + 1}–{Math.min(offset + detail.records.length, total)} / {countText(total)}</span>
+        <span>{loading ? '正在读取当前页' : `${offset + 1}–${Math.min(offset + detail.records.length, total)} / ${countText(total)}`}</span>
         <div className="flex gap-1">
           <Button size="sm" variant="outline" type="button" disabled={offset === 0} onClick={() => onOffsetChange(Math.max(0, offset - PAGE_SIZE))}><ChevronLeft aria-hidden="true"/></Button>
           <Button size="sm" variant="outline" type="button" disabled={offset + PAGE_SIZE >= total} onClick={() => onOffsetChange(offset + PAGE_SIZE)}><ChevronRight aria-hidden="true"/></Button>
