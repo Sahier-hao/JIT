@@ -162,7 +162,8 @@ def _persist_defect_types(room, dataset, collected):
         temporary.write_bytes(payload)
         temporary.replace(target)
     return {"path": manifest_relative(target), "sha256": digest,
-            "records": len(records), "rule": defect_type_rules.RULE}
+            "records": len(records),
+            "rule": defect_type_rules.rule_of(records) or defect_type_rules.RULE}
 
 
 def public_manifest_path(path):

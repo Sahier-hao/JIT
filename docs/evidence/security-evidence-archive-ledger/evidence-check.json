@@ -1,0 +1,53 @@
+{
+  "format": "security-evidence-check-v1",
+  "mode": "offline-file-verification",
+  "ready": false,
+  "tools": {
+    "sonarqube": {
+      "label": "SonarQube 静态扫描",
+      "report_path": "system_test/security/sonarqube-report.pdf",
+      "evidence_dir": "docs/evidence/security/sonarqube",
+      "provenance_path": "docs/evidence/security/sonarqube/provenance.json",
+      "state": "missing",
+      "issues": [
+        "report_missing",
+        "evidence_dir_missing",
+        "provenance_missing"
+      ]
+    },
+    "zap": {
+      "label": "OWASP ZAP 动态扫描",
+      "report_path": "system_test/security/zap-report.html",
+      "evidence_dir": "docs/evidence/security/zap",
+      "provenance_path": "docs/evidence/security/zap/provenance.json",
+      "state": "missing",
+      "issues": [
+        "report_missing",
+        "evidence_dir_missing",
+        "provenance_missing"
+      ]
+    }
+  },
+  "remediation_ledger": {
+    "path": "system_test/security/remediation-ledger.json",
+    "entries": 0,
+    "empty": true,
+    "supported_entries": 0,
+    "unsupported_entries": [],
+    "open_entries": 0,
+    "summary": {
+      "by_severity": {
+        "阻断": 0,
+        "严重": 0,
+        "一般": 0,
+        "提示": 0
+      },
+      "by_status": {
+        "open": 0,
+        "fixed": 0,
+        "accepted-exception": 0
+      }
+    },
+    "issues": []
+  }
+}

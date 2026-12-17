@@ -13,16 +13,19 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .collect import collect_repository
 from ..config import BACKEND
 from ..data import BaselineError
+from . import defect_types as defect_type_rules
+from .collect import collect_repository
 from .datasets import load_manifest
 
 FORMAT = "jit-collection-batch-v1"
 INDEX_NAME = "index.json"
 STAGES = ("pending", "collecting", "completed", "failed", "cancelled")
-TASK_FIELDS = ("repo", "branch", "since", "until", "limit", "szz", "dataset", "language")
+TASK_FIELDS = ("repo", "branch", "since", "until", "limit", "szz", "dataset", "language",
+               "defectTypeRule")
 DEFAULT_SZZ = "full"
+DEFAULT_DEFECT_TYPE_RULE = defect_type_rules.RULE_V1
 
 
 def _now() -> str:
@@ -59,9 +62,12 @@ def normalize_task(entry, index):
         "szz": entry.get("szz") or DEFAULT_SZZ,
         "dataset": entry.get("dataset"),
         "language": entry.get("language"),
+        "defectTypeRule": entry.get("defectTypeRule") or DEFAULT_DEFECT_TYPE_RULE,
     }
     if task["szz"] not in ("full", "line", "simple"):
         raise BaselineError("INPUT_INVALID", f"第 {index} 条任务的 szz 不受支持")
+    if task["defectTypeRule"] not in defect_type_rules.RULES:
+        raise BaselineError("INPUT_INVALID", f"第 {index} 条任务的 defectTypeRule 不受支持")
     dataset = task.get("dataset")
     if dataset is not None:
         if (not isinstance(dataset, str) or not dataset or dataset.startswith(".")
@@ -77,7 +83,8 @@ def normalize_task(entry, index):
 
 def task_identity(task) -> str:
     """影响采集内容与登记身份的字段；显示名与语言不参与。"""
-    payload = {key: task.get(key) for key in ("repo", "branch", "since", "until", "limit", "szz", "dataset")}
+    payload = {key: task.get(key) for key in ("repo", "branch", "since", "until", "limit", "szz",
+                                              "dataset", "defectTypeRule")}
     payload["repo"] = payload["repo"].rstrip("/").lower()
     return _digest(payload)
 
@@ -248,6 +255,7 @@ class BatchCollection:
                 branch=entry.get("branch") or "HEAD", output=output, dataset=dataset,
                 register=bool(state.get("register", True)), limit=entry.get("limit"),
                 root=self.dataset_root, szz=entry.get("szz") or DEFAULT_SZZ,
+                defect_type_rule=(entry.get("defectTypeRule") or DEFAULT_DEFECT_TYPE_RULE),
                 **collector_kwargs,
             )
             entry["records"] = result.get("records")

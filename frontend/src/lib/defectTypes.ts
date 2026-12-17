@@ -1,4 +1,4 @@
-/** 与服务端 `defect-type-rules-v1` 固定的 9 类 + 未分类保持一致。 */
+/** 与服务端固定的 9 类 + 未分类体系保持一致（v1 与 v2 共用）。 */
 export const DEFECT_TYPE_LABELS: Record<string, string> = {
   security: '安全',
   performance: '性能',

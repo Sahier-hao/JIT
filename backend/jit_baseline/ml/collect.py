@@ -497,7 +497,8 @@ def _iso_epoch(epoch):
 
 def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=False, szz="full",
             observe_through=None, revision=None, maturity_days=RECENT_DAYS,
-            schema=SCHEMA_NAME, language_hint=None):
+            schema=SCHEMA_NAME, language_hint=None,
+            defect_type_rule=defect_type_rules.RULE):
     """采集一个仓库的提交窗口；返回记录、标签统计、采集证据与 CSV 字节。
 
     `since`/`until` 只决定哪些提交进入样本；`observe_through` 决定修复观察到哪个时刻，
@@ -505,6 +506,7 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     终点时只声明实际执行到的范围，不虚构更长的观察时间。
     `revision` 固定采集使用的提交；省略时把 `branch` 解析成具体 SHA 并贯穿本次采集。
     `szz="full"` 使用完整流程（szz-full-v1）；`szz="line"` 行级兼容；`szz="simple"` 文件级兼容。
+    `defect_type_rule` 默认冻结的 defect-type-rules-v1；v2 必须显式传入才会启用。
     """
     if schema not in SUPPORTED_SCHEMAS:
         raise BaselineError("SCHEMA_UNKNOWN", f"仓库采集不支持 schema：{schema}")
@@ -512,6 +514,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
         raise BaselineError("INPUT_INVALID", "language_hint 只支持 c 或 cpp")
     if szz not in ("full", "line", "simple"):
         raise BaselineError("INPUT_INVALID", "标签规则必须是 full、line 或 simple")
+    if defect_type_rule not in defect_type_rules.RULES:
+        raise BaselineError("INPUT_INVALID", f"未登记的缺陷类型规则：{defect_type_rule}")
     if not isinstance(maturity_days, int) or isinstance(maturity_days, bool) or maturity_days < 0:
         raise BaselineError("INPUT_INVALID", "成熟期必须是非负整数天")
     repo = repository(repo)
@@ -630,7 +634,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                     and record["metrics"]["la"] + record["metrics"]["ld"] <= 10000
                     and record["metrics"]["nf"] <= 100}
         line_result = label_repository_lines(repo, entries, included,
-                                             start, observed_through, mode=szz, resolver=resolver)
+                                             start, observed_through, mode=szz, resolver=resolver,
+                                             defect_type_rule=defect_type_rule)
         labels = line_result.labels
         evidence = line_result.evidence
         fix_commits = line_result.fix_commits
@@ -648,6 +653,7 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                 commit["id"], subject=commit.get("subject") or "",
                 body=bodies.get(commit["id"]) or "",
                 issue_metadata="not-queried",
+                rule=defect_type_rule,
                 fix_time=commit["time"].isoformat(timespec="seconds").replace("+00:00", "Z"))
             defect_records.append(record)
             by_fix[commit["id"]] = record
@@ -657,7 +663,8 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
                 item["defectTypes"] = list(record["types"])
                 item["defectTypePrimary"] = record["primary"]
                 item["defectTypeConfidence"] = record["confidence"]
-    defect_summary = dict(defect_type_rules.summary(defect_records), available=True, source="szz")
+    defect_summary = dict(defect_type_rules.summary(defect_records, rule=defect_type_rule),
+                          available=True, source="szz")
     types_by_commit = {}
     for item in evidence:
         primary = item.get("defectTypePrimary")
@@ -734,7 +741,9 @@ def collect(repo, since=None, until=None, branch="HEAD", limit=None, with_text=F
     szz_info = (line_result.stats() if line_result is not None else
                 {"rule": SZZ_RULE, "pattern": SZZ_PATTERN, "fixCommits": fix_commits,
                  "labeledCommits": len(labels), "unresolved": dict(skipped),
-                 "truncated": truncated, "defectTypeRule": defect_type_rules.RULE,
+                 "truncated": truncated,
+                 "defectTypeRule": (defect_type_rules.rule_of(defect_records)
+                                    or defect_type_rule),
                  "defectTypes": defect_summary})
     language_counts = {}
     file_language_counts = {}
@@ -1158,7 +1167,8 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
                        dataset=None, register=False, limit=None, root=None,
                        allow_local=True, return_blob=False, with_text=False, szz="full",
                        observe_through=None, revision=None, maturity_days=RECENT_DAYS,
-                       storage=None, schema=SCHEMA_NAME, language_hint=None):
+                       storage=None, schema=SCHEMA_NAME, language_hint=None,
+                       defect_type_rule=defect_type_rules.RULE):
     """采集 → 写 CSV 与逐提交状态旁车 → 可选登记；远程来源克隆到临时目录并在结束时清理。
 
     `allow_local=False` 时只接受公开 HTTP(S) 地址（同步接口使用）；
@@ -1185,7 +1195,7 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
         collected = collect(target, since, until, branch, limit, with_text=with_text, szz=szz,
                             observe_through=observe_through, revision=revision,
                             maturity_days=maturity_days, schema=schema,
-                            language_hint=language_hint)
+                            language_hint=language_hint, defect_type_rule=defect_type_rule)
         if not collected["records"]:
             raise BaselineError("DATASET_INVALID", "采集范围内没有可纳入的提交")
         blob = collected["csv"]
@@ -1243,7 +1253,8 @@ def collect_repository(repo, since=None, until=None, branch="HEAD", output=None,
             defect_meta = {"path": _relative_backend(defect_path),
                            "sha256": hashlib.sha256(defect_bytes).hexdigest(),
                            "records": len(defect_records),
-                           "rule": defect_type_rules.RULE}
+                           "rule": (defect_type_rules.rule_of(defect_records)
+                                    or defect_type_rule)}
         status_meta, labeling = _status_sidecar(path, collected)
         result = {"kind": "repository-collected", "repository": str(repo),
                   "records": len(collected["records"]), "fixCommits": collected["fixCommits"],

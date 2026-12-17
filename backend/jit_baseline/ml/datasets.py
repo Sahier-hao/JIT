@@ -184,7 +184,7 @@ def validate_manifest(manifest):
             raise BaselineError("DATASET_INVALID", "缺陷类型旁车校验值无效")
         if not isinstance(defect_file.get("records"), int) or defect_file["records"] < 0:
             raise BaselineError("DATASET_INVALID", "缺陷类型旁车记录数无效")
-        if defect_file.get("rule") != defect_type_rules.RULE:
+        if defect_file.get("rule") not in defect_type_rules.RULES:
             raise BaselineError("DATASET_INVALID", "缺陷类型规则版本无效")
     return manifest
 

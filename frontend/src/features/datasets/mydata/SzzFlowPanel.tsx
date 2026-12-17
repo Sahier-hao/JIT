@@ -155,8 +155,7 @@ function DefectTypeSection({ data, selected, onSelect, onPage }: {
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <h3 className="text-xs font-medium text-foreground-2">缺陷类型</h3>
       <span className="text-[11px] text-foreground-4">
-        {data.rule} · {data.source === 'csv' ? '记录' : '修复提交'} {data.total} · 已分类 {data.classified} · 未分类 {data.unclassified}
-        {data.source === 'csv' ? ' · 来自 CSV 列' : ''}
+        {data.source === 'csv' ? 'CSV 列记录' : `${data.rule} · 修复提交`} {data.total} · 已分类 {data.classified} · 未分类 {data.unclassified}
       </span>
     </div>
     <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-5">
@@ -229,7 +228,7 @@ export function SzzFlowPanel({ version, repositoryId, syncId }: {
     <header className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground"><ListChecks aria-hidden="true" className="text-accent" size={16}/>SZZ 标签流程</h2>
-        <p className="mt-1 text-xs leading-5 text-foreground-3">{method ? method.summary : flow.reason?.message ?? '这个版本没有可还原的 SZZ 运行记录。'}</p>
+        {method || !flow.reason ? <p className="mt-1 text-xs leading-5 text-foreground-3">{method?.summary ?? '这个版本没有可还原的 SZZ 运行记录。'}</p> : null}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {flow.rule ? <span className="rounded-sm bg-accent-soft px-2 py-1 font-mono text-[11px] text-accent">{flow.rule}</span> : null}

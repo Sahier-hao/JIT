@@ -11,7 +11,9 @@
  * `DATASET_EXISTS`。
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, rmdirSync, unlinkSync, writeFileSync,
+} from 'node:fs'
 import { dirname, resolve, sep } from 'node:path'
 
 const root = resolve(process.cwd(), '..')
@@ -20,6 +22,8 @@ const fixtures = resolve(root, 'docs/evidence/_run/fixtures')
 /** e2e 专用仓库路径：表单里直接填这个绝对路径（服务端以 `JIT_SYNC_ALLOW_LOCAL=1` 启动）。 */
 export const REPOSITORY = resolve(fixtures, 'e2e-repo')
 export const LARGE_REPOSITORY = resolve(fixtures, 'e2e-large-repo')
+/** 缺陷类型 e2e 专用仓库：固定修复提交说明覆盖多种 v1 类型与未分类。 */
+export const DEFECT_REPOSITORY = resolve(fixtures, 'e2e-defect-types-repo')
 /** e2e 专用目录库：与真实 `backend/storage/catalog.sqlite3` 隔离。 */
 export const DATABASE = resolve(fixtures, 'e2e-catalog.sqlite3')
 /** 同步采集的数据集版本写到这个隔离目录，避免污染 `backend/data/datasets`。 */
@@ -79,17 +83,60 @@ function largeRepository() {
   }
 }
 
+function defectTypesRepository() {
+  mkdirSync(DEFECT_REPOSITORY, { recursive: true })
+  gitAt(DEFECT_REPOSITORY, 'init', '-q', '-b', 'main')
+  gitAt(DEFECT_REPOSITORY, 'config', 'user.email', 'e2e@example.com')
+  gitAt(DEFECT_REPOSITORY, 'config', 'user.name', 'E2E')
+  const body = Array.from({ length: 40 }, (_, index) => `value ${index}`).join('\n') + '\n'
+  const rest = body.split('\n').slice(1).join('\n')
+  const initial = Object.fromEntries(
+    ['pkg/parser.py', 'pkg/cache.py', 'pkg/client.py', 'pkg/util.py'].map(path => [path, body]),
+  )
+  commitAt(DEFECT_REPOSITORY, 'add parser modules', initial, '2024-02-01T00:00:00+0000')
+  commitAt(DEFECT_REPOSITORY, 'fix: NullPointerException in parser',
+    { 'pkg/parser.py': 'fixed 0\n' + rest }, '2024-02-02T00:00:00+0000')
+  commitAt(DEFECT_REPOSITORY, 'fix: slow cache lookup',
+    { 'pkg/cache.py': 'fixed 0\n' + rest }, '2024-02-03T00:00:00+0000')
+  commitAt(DEFECT_REPOSITORY, 'fix: connection timeout in client',
+    { 'pkg/client.py': 'fixed 0\n' + rest }, '2024-02-04T00:00:00+0000')
+  commitAt(DEFECT_REPOSITORY, 'fix: update wording in util',
+    { 'pkg/util.py': 'fixed 0\n' + rest }, '2024-02-05T00:00:00+0000')
+}
+
+function removeTree(target: string) {
+  if (!existsSync(target)) return
+  const stat = lstatSync(target)
+  if (stat.isDirectory()) {
+    for (const entry of readdirSync(target)) removeTree(resolve(target, entry))
+    try {
+      chmodSync(target, 0o777)
+    } catch {
+      // 目录属性可能已可写，继续尝试删除。
+    }
+    rmdirSync(target)
+  } else {
+    // Windows 上 Git 对象文件是只读的，需要先去掉只读属性再删除。
+    try {
+      chmodSync(target, 0o666)
+    } catch {
+      // 文件属性可能已可写，继续尝试删除。
+    }
+    unlinkSync(target)
+  }
+  if (existsSync(target)) throw new Error(`隔离夹具目录清理失败：${target}`)
+}
+
 const LINES = Array.from({ length: 100 }, (_, index) => `line ${index}`).join('\n') + '\n'
 const REST = LINES.split('\n').slice(1).join('\n')
 
 export default function globalSetup() {
-  for (const target of [REPOSITORY, LARGE_REPOSITORY, DATASET, LARGE_DATASET]) {
+  for (const target of [REPOSITORY, LARGE_REPOSITORY, DEFECT_REPOSITORY, DATASET, LARGE_DATASET]) {
     if (!resolve(target).toLowerCase().startsWith(resolve(fixtures).toLowerCase() + sep)) throw new Error('拒绝清理隔离夹具目录之外的路径')
   }
-  rmSync(REPOSITORY, { recursive: true, force: true })
-  rmSync(LARGE_REPOSITORY, { recursive: true, force: true })
-  rmSync(DATASET, { recursive: true, force: true })
-  rmSync(LARGE_DATASET, { recursive: true, force: true })
+  for (const target of [REPOSITORY, LARGE_REPOSITORY, DEFECT_REPOSITORY, DATASET, LARGE_DATASET]) {
+    removeTree(target)
+  }
   mkdirSync(REPOSITORY, { recursive: true })
   git('init', '-q', '-b', 'main')
   git('config', 'user.email', 'e2e@example.com')
@@ -105,4 +152,5 @@ export default function globalSetup() {
   commit('add util', { 'pkg/c.py': 'util\n'.repeat(20) }, '2024-01-06T00:00:00+0000')
   commit('fix: repair util', { 'pkg/c.py': 'util\n'.repeat(19) + 'fixed\n' }, '2024-01-07T10:00:00+0000')
   largeRepository()
+  defectTypesRepository()
 }

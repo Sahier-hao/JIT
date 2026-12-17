@@ -108,6 +108,7 @@ class LineSzzResult:
     issue_lookup: dict = field(default_factory=lambda: {"attempted": 0, "succeeded": 0, "failed": 0, "unavailable": 0})
     fix_signal_evidence: list[dict] = field(default_factory=list)
     defect_types: list[dict] = field(default_factory=list)
+    defect_type_rule: str = defect_type_rules.RULE
     budget_seconds: int = 0
 
     def mark_truncated(self, reason):
@@ -133,8 +134,10 @@ class LineSzzResult:
             "budgetHits": dict(self.budget_hits),
             "fixSignals": dict(self.fix_signals),
             "issueLookup": dict(self.issue_lookup),
-            "defectTypeRule": defect_type_rules.RULE,
-            "defectTypes": defect_type_rules.summary(self.defect_types),
+            "defectTypeRule": (defect_type_rules.rule_of(self.defect_types)
+                               or self.defect_type_rule),
+            "defectTypes": defect_type_rules.summary(self.defect_types,
+                                                     rule=self.defect_type_rule),
         }
 
 
@@ -531,13 +534,16 @@ def _iso(value):
 
 
 def label_repository(repo, entries, window_ids, start=None, end=None, mode="line", resolver=None,
-                     max_seconds=None):
+                     max_seconds=None, defect_type_rule=defect_type_rules.RULE):
     """对观察窗口内的修复提交做回溯；只把窗口内提交标为正例。
 
     `end` 是实际观察到的最后时刻（含），因此位于固定 revision 的修复提交也能为更早的
-    纳入提交提供证据；它不扩大样本成员。
+    纳入提交提供证据；它不扩大样本成员。`defect_type_rule` 默认冻结的 v1，v2 需显式指定。
     """
-    result = LineSzzResult(mode=mode, rule=SZZ_FULL_RULE if mode == "full" else SZZ_LINE_RULE)
+    if defect_type_rule not in defect_type_rules.RULES:
+        raise BaselineError("INPUT_INVALID", f"未登记的缺陷类型规则：{defect_type_rule}")
+    result = LineSzzResult(mode=mode, rule=SZZ_FULL_RULE if mode == "full" else SZZ_LINE_RULE,
+                           defect_type_rule=defect_type_rule)
     candidates = []
     for commit in entries:
         if start is not None and commit["epoch"] < start:
@@ -620,7 +626,8 @@ def label_repository(repo, entries, window_ids, start=None, end=None, mode="line
         record = defect_type_rules.classify_fix(
             commit["id"], subject=commit.get("subject") or "", body=body,
             snapshots=info.snapshots, issue_refs=info.refs,
-            issue_metadata=issue_metadata, fix_time=_iso(commit.get("time")))
+            issue_metadata=issue_metadata, fix_time=_iso(commit.get("time")),
+            rule=defect_type_rule)
         info.defect_types = list(record["types"])
         info.defect_type_primary = record["primary"]
         info.defect_type_confidence = record["confidence"]

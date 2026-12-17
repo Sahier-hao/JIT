@@ -9,14 +9,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .. import collect
-
 from ..catalog_storage import CatalogStorage, utc_now
-from ..config import BACKEND, USER_DATASET_LIMIT
+from ..config import BACKEND, USER_DATASET_LIMIT, env_positive_int
 from ..data import BaselineError, sha256
 from ..datasets import load_manifest
 from ..repository_probe import probe_repository
-from .repository_datasets import dataset_manifest_path, persist_collected_dataset
 from ..task_process import OwnedProcess
+from .repository_datasets import dataset_manifest_path, persist_collected_dataset
 
 ACTIVE = ("queued", "running")
 TERMINAL = ("completed", "failed", "cancelled", "interrupted")
@@ -255,12 +254,13 @@ class DatasetBuildStorage:
 
 class DatasetBuildService:
     def __init__(self, storage=None, dataset_root=None, *, allow_local=False,
-                 timeout=BUILD_TIMEOUT, collect_fn=None, runner=None, probe=None):
+                 timeout=None, collect_fn=None, runner=None, probe=None):
         self.storage = storage if storage is not None else CatalogStorage()
         self.tasks = DatasetBuildStorage(self.storage)
         self.dataset_root = Path(dataset_root) if dataset_root is not None else None
         self.allow_local = allow_local
-        self.timeout = timeout
+        self.timeout = (env_positive_int("JIT_DATASET_BUILD_TIMEOUT", BUILD_TIMEOUT)
+                        if timeout is None else timeout)
         self.collect = collect_fn or collect.collect_repository
         self.probe = probe or (lambda url, branch: probe_repository(
             url, branch, threading.Event(), allow_local=self.allow_local))
