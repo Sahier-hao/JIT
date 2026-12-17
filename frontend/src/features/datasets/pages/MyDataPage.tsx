@@ -43,9 +43,10 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
   importTaskId?: string
 }) {
   const contentReady = useCriticalContentReady('my-data', true)
-  const [importState, setImportState] = useState<{ loaded: boolean; latestImported?: string; backendTooOld: boolean }>({ loaded: false, backendTooOld: false })
+  const [importState, setImportState] = useState<{ loaded: boolean; latestImported?: string; latestImportedVersions: string[]; backendTooOld: boolean }>({ loaded: false, latestImportedVersions: [], backendTooOld: false })
   const lastImportTask = useRef<string | null>(null)
   const latestImported = importState.latestImported
+  const latestImportedVersions = importState.latestImportedVersions
   const importBackendTooOld = importState.backendTooOld
   const [datasets, setDatasets] = useState<UserDataset[] | null>(null)
   const [selected, setSelected] = useState('')
@@ -82,16 +83,19 @@ export function MyDataPage({ account = null, navigate, onLoginRequired, initialD
 
   useEffect(() => {
     if (!contentReady || !importState.loaded) return
-    const current = latestImported ?? ''
-    if (lastImportTask.current === null) {
-      lastImportTask.current = current
+    if (lastImportTask.current === (latestImported ?? '')) return
+    if (!latestImported) {
+      lastImportTask.current = ''
       return
     }
-    if (current && current !== lastImportTask.current) {
-      lastImportTask.current = current
-      setReload(value => value + 1)
-    }
-  }, [contentReady, importState.loaded, latestImported])
+    // 第一次看到已完成的导入或之后出现新的完成导入时，只有当前数据列表缺少其版本才刷新一次；
+    // 列表尚未读取时先等待，版本已存在时不发重复请求。
+    if (datasets === null) return
+    lastImportTask.current = latestImported
+    const missingVersion = latestImportedVersions.length === 0
+      || latestImportedVersions.some(version => !datasets.some(item => item.version === version))
+    if (missingVersion) setReload(value => value + 1)
+  }, [contentReady, importState.loaded, latestImported, latestImportedVersions, datasets])
 
   useEffect(() => {
     if (!viewingDatasets) return
