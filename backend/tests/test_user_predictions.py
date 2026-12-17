@@ -384,11 +384,11 @@ def test_single_batch_and_unlabeled_csv_share_inference_contract(prediction_fixt
         service.create_single_manual(
             ACCOUNT, model["modelId"], {"ns": 1}, "missing", 0.5,
         )
-    assert getattr(missing.value, "code", None) == "FEATURES_INVALID"
+    assert getattr(missing.value, "code", None) == "INPUT_SCHEMA_MISMATCH"
     bad_blob = (",".join(header) + "\n" + "bad,NaN," + ",".join(["1"] * (len(header) - 2)) + "\n").encode()
     with pytest.raises(Exception) as bad:
         service.create_unlabeled(ACCOUNT, model["modelId"], bad_blob, "bad.csv")
-    assert getattr(bad.value, "code", None) == "FEATURES_INVALID"
+    assert getattr(bad.value, "code", None) == "INPUT_SCHEMA_MISMATCH"
 
 
 def test_registered_split_presets_and_model_partitions_are_frozen_into_batch(prediction_fixture):
@@ -443,6 +443,72 @@ def test_user_prediction_routes_are_registered(prediction_fixture):
     assert "/api/v1/user/prediction-batches/unlabeled" in paths
     assert "/api/v1/user/prediction-batches/{batch_id}" in paths
     assert "/api/v1/user/prediction-batches/{batch_id}/evaluation" in paths
+
+
+def test_user_prediction_invalid_features_return_422_without_batch(prediction_fixture):
+    """FIP-02/DEF-FT-01：客户端特征输入错误返回 422 并定位字段，不返回 503，也不保存批次。"""
+    from fastapi.testclient import TestClient
+
+    from jit_baseline.api import create_app
+
+    app = create_app(
+        prediction_fixture["artifact_root"] / "baseline",
+        database=prediction_fixture["database"],
+        artifact_root=prediction_fixture["artifact_root"],
+        dataset_root=prediction_fixture["dataset_root"],
+    )
+    with TestClient(app) as client:
+        registered = client.post(
+            "/api/user/register",
+            json={"username": "prediction-http-check", "password": "test-password-123"},
+        )
+        assert registered.status_code == 201
+        models = client.get("/api/v1/user/prediction-models").json()["models"]
+        model = next(item for item in models if item["featureSchemaVersion"] == "openstack-six-v1")
+        before = client.get("/api/v1/user/prediction-batches?limit=30").json()["total"]
+
+        missing = client.post("/api/v1/user/prediction-batches/single", json={
+            "modelId": model["modelId"], "threshold": 0.5,
+            "source": {"kind": "manual", "features": {"ns": 1}, "recordId": "missing-row"},
+        })
+        assert missing.status_code == 422
+        error = missing.json()["error"]
+        assert error["code"] == "INPUT_SCHEMA_MISMATCH"
+        assert "缺少入模字段" in error["message"]
+        assert "nd" in error["message"]
+
+        features = {name: 1 for name in model["featureNames"]}
+        features["ns"] = "1"
+        non_numeric = client.post("/api/v1/user/prediction-batches/single", json={
+            "modelId": model["modelId"], "threshold": 0.5,
+            "source": {"kind": "manual", "features": features, "recordId": "non-numeric"},
+        })
+        assert non_numeric.status_code == 422
+        assert non_numeric.json()["error"]["code"] == "INPUT_SCHEMA_MISMATCH"
+        assert "字段 ns 不是数值" in non_numeric.json()["error"]["message"]
+
+        features = {name: 1 for name in model["featureNames"]}
+        features["ns"] = -1
+        negative = client.post("/api/v1/user/prediction-batches/single", json={
+            "modelId": model["modelId"], "threshold": 0.5,
+            "source": {"kind": "manual", "features": features, "recordId": "negative"},
+        })
+        assert negative.status_code == 422
+        assert negative.json()["error"]["code"] == "INPUT_INVALID"
+        assert "字段 ns 不能为负数" in negative.json()["error"]["message"]
+
+        bad_csv = client.post(
+            f"/api/v1/user/prediction-batches/unlabeled?modelId={model['modelId']}"
+            "&threshold=0.5&filename=bad.csv",
+            content=b"recordId,ns\nrow-1,1\n",
+            headers={"content-type": "text/csv"},
+        )
+        assert bad_csv.status_code == 422
+        assert bad_csv.json()["error"]["code"] == "INPUT_SCHEMA_MISMATCH"
+        assert "CSV 缺少入模字段" in bad_csv.json()["error"]["message"]
+
+        after = client.get("/api/v1/user/prediction-batches?limit=30").json()["total"]
+        assert after == before
 
 
 def test_prediction_migration_preserves_old_batches_and_marks_label_availability(tmp_path):

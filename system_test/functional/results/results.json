@@ -1,0 +1,686 @@
+{
+  "startedAt": "2026-12-16T11:34:17.465Z",
+  "finishedAt": "2026-12-16T11:36:46.284Z",
+  "environment": {
+    "backend": "http://127.0.0.1:18900",
+    "frontend": "http://127.0.0.1:18901",
+    "runDir": "system_test/functional/_run",
+    "fixtureRepo": "system_test/functional/_run/fixture-repo",
+    "isolate": "临时目录库/模型副本/数据集副本/独立端口",
+    "browser": "msedge headless"
+  },
+  "counts": {
+    "total": 45,
+    "passed": 45,
+    "failed": 0,
+    "byType": {
+      "功能点测试": {
+        "total": 27,
+        "passed": 27,
+        "failed": 0
+      },
+      "功能组合测试": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "业务流测试": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "场景测试": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "异常处理及容错性测试": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "FT-01",
+      "reqId": "UAC-01",
+      "type": "功能点测试",
+      "name": "新用户注册并自动登录",
+      "precondition": "服务已启动，用户名未被注册，输入符合规则。",
+      "input": "唯一用户名、符合长度规则的测试密码。",
+      "steps": "调用用户注册接口；再读取当前会话。",
+      "expected": "注册返回 201 且 authenticated=true；会话接口返回同一用户名。",
+      "status": "Passed",
+      "actual": "注册返回 201，authenticated=true，用户名 ftregmxq1yxqw1；会话接口 200，authenticated=true，username=ftregmxq1yxqw1。",
+      "durationMs": 998
+    },
+    {
+      "id": "FT-02",
+      "reqId": "UAC-02",
+      "type": "功能点测试",
+      "name": "用户登录成功、错误密码拒绝、退出后会话失效",
+      "precondition": "存在可用的普通用户账户。",
+      "input": "正确口令与错误口令；登录后访问受保护的数据列表接口。",
+      "steps": "错误口令登录；正确口令登录；读取会话；访问 /api/v1/user/datasets；退出；再次读取会话与受保护接口。",
+      "expected": "错误口令返回 401 AUTH_INVALID；正确登录 200；受保护接口登录后 200；退出返回 204；退出后会话 authenticated=false，受保护接口返回 401 AUTH_REQUIRED。",
+      "status": "Passed",
+      "actual": "错误口令 401 AUTH_INVALID；正确登录 200 authenticated=true；受保护接口 200；退出 204；退出后会话 authenticated=false；受保护接口 401 AUTH_REQUIRED。",
+      "durationMs": 1777
+    },
+    {
+      "id": "FT-03",
+      "reqId": "UAC-01/UAC-02",
+      "type": "功能点测试",
+      "name": "注册与登录的异常输入校验",
+      "precondition": "服务已启动。",
+      "input": "重复用户名、过短密码、空用户名、错误登录口令。",
+      "steps": "注册合法用户；用相同用户名再次注册；用短密码注册新用户；用空用户名注册；用错误口令登录。",
+      "expected": "重复用户名返回 409 USERNAME_TAKEN；短密码或空用户名返回 422 INPUT_INVALID；错误口令返回 401 AUTH_INVALID，均不建立会话。",
+      "status": "Passed",
+      "actual": "重复用户名 409 USERNAME_TAKEN；短密码 422 INPUT_INVALID；空用户名 422 INPUT_INVALID；错误口令 401 AUTH_INVALID。",
+      "durationMs": 1220
+    },
+    {
+      "id": "FT-04",
+      "reqId": "ADM-01/ADM-03",
+      "type": "功能点测试",
+      "name": "管理员首次初始化、重复初始化、登录与退出",
+      "precondition": "隔离环境中还没有管理员账户。",
+      "input": "管理员账户名与符合长度要求的测试密码；错误密码；重复初始化请求。",
+      "steps": "调用管理员初始化 API；再次调用初始化；用错误密码登录；正确登录并读取会话；退出并再次读取会话。",
+      "expected": "首次初始化 201 authenticated=true；重复初始化 409 AUTH_ALREADY_CONFIGURED；错误密码 401 AUTH_INVALID；正确登录 200；退出 204；退出后 authenticated=false。",
+      "status": "Passed",
+      "actual": "初始化 201 authenticated=true；重复初始化 409 AUTH_ALREADY_CONFIGURED；错误密码 401 AUTH_INVALID；正确登录 200；会话 authenticated=true；退出 204；退出后 authenticated=false。",
+      "durationMs": 1711
+    },
+    {
+      "id": "FT-05",
+      "reqId": "ADM-02",
+      "type": "功能点测试",
+      "name": "管理工作区接口的登录要求与角色隔离",
+      "precondition": "已存在管理员账户与普通用户账户。",
+      "input": "匿名、普通用户会话、管理员会话分别访问管理模型目录接口与用户数据接口。",
+      "steps": "匿名访问管理模型目录；普通用户访问管理模型目录；管理员访问管理模型目录；管理员访问用户数据接口。",
+      "expected": "匿名 401 AUTH_REQUIRED；普通用户 401 AUTH_REQUIRED；管理员 200 且返回已登记模型；管理员访问用户接口 401，互不代替身份。",
+      "status": "Passed",
+      "actual": "匿名访问模型目录 401 AUTH_REQUIRED；普通用户访问管理目录 401；管理员访问管理目录 200 且返回 9 个已登记模型；管理员访问用户数据接口 401。",
+      "durationMs": 853
+    },
+    {
+      "id": "FT-06",
+      "reqId": "PD-01/PD-04",
+      "type": "功能点测试",
+      "name": "首页与公开文档中心匿名访问、文章及小节直达",
+      "precondition": "用户未登录；已发布的公开文档可读。",
+      "input": "首页地址、文档首页、文章地址、带 ?section= 的地址、未知文章地址。",
+      "steps": "打开首页确认产品介绍与文档入口；打开文档首页确认分组；点击文章并刷新带小节的地址；打开未知文章。",
+      "expected": "首页显示产品介绍和「文档」入口；文档首页显示快速开始/使用指南/背景知识/常见问题；文章标题可见且刷新后小节地址保留；未知文章显示「没有这篇文档」并提供返回入口。",
+      "status": "Passed",
+      "actual": "首页标题「把提交数据变成可训练、可复核、可定位的审查线索」、文档入口 #/docs；文档首页含四个分组；文章《怎么看风险分和代码线索》刷新后保留 ?section=commit-score；未知文章显示「没有这篇文档」及「返回文档首页」。",
+      "evidence": [
+        "evidence/screenshots/docs-article-1440.png",
+        "evidence/screenshots/docs-unknown-1440.png"
+      ],
+      "durationMs": 3195
+    },
+    {
+      "id": "FT-07",
+      "reqId": "PD-05",
+      "type": "功能点测试",
+      "name": "文档本地搜索与无结果提示",
+      "precondition": "公开文档页面可访问。",
+      "input": "搜索关键词「DeepSeek」与不存在的检索词。",
+      "steps": "打开文档首页；在「搜索文档」输入 DeepSeek；观察结果列表；输入不存在的词观察提示。",
+      "expected": "输入 DeepSeek 后出现文档搜索结果列表并包含 AI 修复建议相关文章；输入不存在词时显示「没有匹配内容」。",
+      "status": "Passed",
+      "actual": "搜索「DeepSeek」返回 5 条结果，首条含「AI 修复建议与自己的 DeepSeek 密钥 / 接入自己的密钥 …. 登录用户账户，打开右上角账户菜单中的「个人中心」；不存在的词显示「没有匹配内容。换用按钮名称、页面名称或术语再试。」",
+      "evidence": [
+        "evidence/screenshots/docs-search-1440.png"
+      ],
+      "durationMs": 1571
+    },
+    {
+      "id": "FT-08",
+      "reqId": "CTP-05/CTP-06",
+      "type": "功能点测试",
+      "name": "算法库方法列表与方法详情",
+      "precondition": "普通用户已登录。",
+      "input": "算法库入口与随机森林方法。",
+      "steps": "打开算法库；点击逻辑回归方法；直接打开随机森林方法地址；查看详情结构与训练入口。",
+      "expected": "显示算法库标题与方法列表；点击方法后地址带方法标识且展示方法详情；随机森林详情显示标题与「以此方法训练」入口。",
+      "status": "Passed",
+      "actual": "算法库标题可见；点击「逻辑回归 · L2」后展示同名二级标题；直接打开 /#/algorithms/random-forest-v1 显示「随机森林 · 200 棵 CART」及「以此方法训练」按钮。",
+      "evidence": [
+        "evidence/screenshots/algorithms-1440.png"
+      ],
+      "durationMs": 3487
+    },
+    {
+      "id": "FT-09",
+      "reqId": "MC-24",
+      "type": "功能点测试",
+      "name": "模型库分组浏览与只读展示",
+      "precondition": "普通用户已登录，存在管理员开放的已登记模型。",
+      "input": "模型库地址。",
+      "steps": "打开模型库；检查我的/研究/开放三个分组标签与模型列表区域；查看桌面与窄屏无横向溢出。",
+      "expected": "显示「模型库」标题、我的/研究/开放三个标签和模型区域；桌面与 390px 窄屏均无页面级横向溢出。",
+      "status": "Passed",
+      "actual": "模型库标题可见；分组标签：我的\n0 / 研究\n0 / 开放\n9；模型区域已加载；1440px 与 390px 下 scrollWidth-innerWidth 分别为 0 / 0。",
+      "evidence": [
+        "evidence/screenshots/models-1440.png"
+      ],
+      "durationMs": 2243
+    },
+    {
+      "id": "FT-10",
+      "reqId": "WSN-08/WSN-11",
+      "type": "功能点测试",
+      "name": "工作区侧栏导航分组、唯一活动项与窄屏入口",
+      "precondition": "普通用户已登录。",
+      "input": "项目列表页、我的模型页、390px 窄屏。",
+      "steps": "查看侧栏四个分组与导航链接图标；点击「我的模型」确认活动项；前进后退；切到 390px 打开工作区导航弹层并选择导航项。",
+      "expected": "四组导航均可见且每项有图标；当前页唯一 aria-current=page；前进后退恢复路由；窄屏弹层可打开并导航。",
+      "status": "Passed",
+      "actual": "四组导航与 10 个带图标链接可见，初始活动项 1 个；点击后「我的模型」为唯一 aria-current=page；后退/前进恢复路由；390px 下弹层打开并成功导航到我的模型。",
+      "evidence": [
+        "evidence/screenshots/navigation-narrow-390.png"
+      ],
+      "durationMs": 2146
+    },
+    {
+      "id": "FT-11",
+      "reqId": "RCL-15/RCL-17",
+      "type": "功能点测试",
+      "name": "项目创建、重复地址复用、重命名与删除",
+      "precondition": "普通用户已登录。",
+      "input": "公开 GitHub 仓库地址（示例地址，不访问网络）、重命名后的显示名、删除请求。",
+      "steps": "创建项目；用相同地址再次创建；重命名；在列表中确认；删除项目；查询已删除项目。",
+      "expected": "首次创建 201 并生成 repositoryId；重复地址 200 且复用同一 repositoryId；重命名后名称更新；列表包含项目；删除 204；删除后查询返回 404 REPOSITORY_UNKNOWN。",
+      "status": "Passed",
+      "actual": "首次创建 201（repositoryId=3627805f-f336-5b6e-8da1-be6479fe2da0）；重复地址 200 且返回同一 repositoryId；重命名 200 displayName=功能测试重命名项目，列表可见；删除 204；再次查询 404 REPOSITORY_UNKNOWN。",
+      "durationMs": 741
+    },
+    {
+      "id": "FT-12",
+      "reqId": "RCL-07/RCL-08/RCL-09",
+      "type": "功能点测试",
+      "name": "分支分析：本地真实 Git 仓库固定模型采集并完成评分",
+      "precondition": "隔离环境允许本地 Git 夹具仓库；存在兼容的 openstack-six-v1 现成模型。",
+      "input": "7 个固定提交的本地 Git 夹具仓库、主线分支、现成逻辑回归模型、generic-model 策略。",
+      "steps": "登记项目；读取可用模型；提交分支分析；轮询同步作业到终态；读取提交总数与模型身份。",
+      "expected": "项目 201；分析提交返回 202；作业最终 completed；作业 modelId 等于请求模型；成功获取 7 条提交结果。",
+      "status": "Passed",
+      "actual": "项目登记 201；分析提交 202；终态 completed；作业 modelId 与请求一致（logistic-regression-l2-v1，12bcb357-4924-454a-8c6a-74757a53dd2e）；固定分析返回 7 条提交结果。",
+      "durationMs": 10884
+    },
+    {
+      "id": "FT-13",
+      "reqId": "RCL-13/RCL-14/CRR-04/CRR-06",
+      "type": "功能点测试",
+      "name": "分析结果的提交列表排序、搜索与提交详情",
+      "precondition": "已完成 FT-12 的固定分支分析，且存在风险分数与提交详情。",
+      "input": "排序参数 sort=risk、搜索词 fix、提交标识。",
+      "steps": "按风险排序读取列表；按关键词 fix 搜索；打开首条提交详情并核对来源字段。",
+      "expected": "列表 total=7 且按风险降序；搜索 fix 得到 3 条修复相关提交；详情包含 subject、risk、features、filePaths 等字段且 submitted 风险与列表一致。",
+      "status": "Passed",
+      "actual": "列表 total=7 且风险降序（最高 0.132864、最低 0.014336）；搜索 fix total=3；提交 231da8140218… 详情含 subject「add module」、risk=0.132864（与列表一致）、filePaths=pkg/a.py,pkg/a.ts、labelStatus=positive。",
+      "durationMs": 715
+    },
+    {
+      "id": "FT-14",
+      "reqId": "PEX-06/PEX-07/PEX-09/PEX-10",
+      "type": "功能点测试",
+      "name": "提交解释方法查询、生成、保存与复读",
+      "precondition": "已完成 FT-12 分析，模型支持遮挡均值解释。",
+      "input": "固定分析的提交标识 viewSyncId 与方法 occlusion-mean-v1。",
+      "steps": "查询可用解释方法；生成遮挡均值解释；读取已保存解释列表；再次读取同一方法解释并核对风险未变。",
+      "expected": "方法列表包含 occlusion-mean-v1 且 modelAvailable=true；生成返回 explanationStatus=supported 与非空贡献项；保存列表包含该方法；重读贡献项数一致且风险等于原提交分数。",
+      "status": "Passed",
+      "actual": "可用方法 occlusion-mean-v1,lime-tabular-v1,linear-logodds-v1（modelAvailable=true）；生成 occlusion-mean-v1 返回 supported、5 个贡献项，首项 ns（delta=-0.244335，方向 decreases）；已保存列表含该方法；复读贡献项仍为 5 项且风险保持 0.132864。",
+      "durationMs": 1238
+    },
+    {
+      "id": "FT-15",
+      "reqId": "UDW-01/DSR-07/DSR-10",
+      "type": "功能点测试",
+      "name": "CSV 异步导入数据版本、明细分页与导出",
+      "precondition": "普通用户已登录，CSV 符合 openstack-six-v1 字段。",
+      "input": "10 行合法 openstack-six-v1 CSV，文件名 ft-import.csv，数据集名唯一。",
+      "steps": "提交异步导入；轮询任务到 completed；读取版本详情、明细分页（前 5 行与后 5 行）并下载导出包。",
+      "expected": "导入任务 202 并最终 completed，生成 10 条记录的版本；详情 includedRows=10；分页各返回 5 行且表头字段完整；导出返回 ZIP（PK 文件头）。",
+      "status": "Passed",
+      "actual": "导入任务 202→completed，生成版本 ftimportmxq1yxqw11-2024-01-01_2024-01-10；详情 includedRows=10、原始行 10；明细分页 2 页各 5 行，表头列 [commit_id,author_date,bugcount,ns,nd,nf,ent,la,ld]；导出 200，ZIP 大小 1735 字节。",
+      "durationMs": 1257
+    },
+    {
+      "id": "FT-16",
+      "reqId": "UDW-10/QUAL-01",
+      "type": "功能点测试",
+      "name": "数据质量评价报告三个维度与未记录标注",
+      "precondition": "已存在 FT-15 导入的数据版本。",
+      "input": "数据版本标识。",
+      "steps": "请求用户数据版本的质量报告；检查报告标识、三个维度与检查项。",
+      "expected": "返回 dataset-quality-v1 报告；包含完整性、一致性、准确性三个维度；每个维度有状态和检查项，不可得事实标注未记录。",
+      "status": "Passed",
+      "actual": "报告 reportId=dataset-quality-v1、manifestSha256=5e8f0243aec7…；三维度：完整性(pass)、一致性(problem)、准确性(not_recorded)；共 23 个检查项，含未记录标注。",
+      "durationMs": 482
+    },
+    {
+      "id": "FT-17",
+      "reqId": "CUR-01/CUR-02/CUR-03",
+      "type": "功能点测试",
+      "name": "数据清洗预览、派生版本、幂等与来源对比",
+      "precondition": "已存在 FT-15 导入且 la 为 10..19 的 10 行数据版本。",
+      "input": "清洗配方 {version:1, rules:[{id:\"max-value\", field:\"la\", value:15}]}。",
+      "steps": "预览清洗；生成派生版本；再次提交相同配方生成；读取派生版本质量报告并与来源比较；核对来源版本行数未变。",
+      "expected": "预览 10 行中保留 6 行、排除 4 行（max-value）；派生版本创建成功；重复相同配方返回同一版本且 created=false；派生质量报告可对比来源；来源版本仍为 10 行。",
+      "status": "Passed",
+      "actual": "预览：rawRows=10，includedRows=6，excludedRows=4（max-value=4）；派生版本 ftimportmxq1yxqw11-2024-01-01_2024-01-06-99424cad created=true；重复相同配方返回同一版本且 created=false；派生版本质量报告可对比来源；来源版本仍为 10 行。",
+      "durationMs": 1251
+    },
+    {
+      "id": "FT-18",
+      "reqId": "RCL-24/UDW-08",
+      "type": "功能点测试",
+      "name": "从本地仓库构建带文本旁车的数据集任务",
+      "precondition": "隔离环境允许本地夹具仓库。",
+      "input": "夹具仓库地址、分支 main、时间范围 2024-01-01 至 2024-01-10、commitLimit=100、withText=true。",
+      "steps": "提交用户数据集构建任务；轮询任务终态；读取生成版本的质量报告。",
+      "expected": "任务创建成功并最终 completed；返回非空 datasetVersion 与 datasetName；生成版本可读取 dataset-quality-v1 质量报告。",
+      "status": "Passed",
+      "actual": "构建任务创建成功并最终 completed；datasetName=kamei14-git-v2-fixture-repo，datasetVersion=kamei14-git-v2-fixture-repo-2024-01-01_2024-01-07-25472624；生成版本质量报告 reportId=dataset-quality-v1，维度数 3。",
+      "durationMs": 5212
+    },
+    {
+      "id": "FT-19",
+      "reqId": "ADM-05/MC-08/MC-OWN",
+      "type": "功能点测试",
+      "name": "管理员模型目录、诊断视图与启停/开放共享控制",
+      "precondition": "管理员账户已初始化，普通用户已登录，存在多个 ready 共享模型。",
+      "input": "管理员模型列表与诊断接口；选择一个非默认模型执行停用→启用、停止开放→开放。",
+      "steps": "管理员读取 registered/diagnostics 视图；停用模型并读取普通用户可选模型；恢复启用；停止开放并读取用户模型列表；恢复开放。",
+      "expected": "管理员可见已登记模型与诊断结果；停用后普通用户仓库分析模型列表不含该模型，恢复后重新出现；停止开放后普通用户模型库不含该模型，恢复后重新出现。",
+      "status": "Passed",
+      "actual": "管理员已登记模型 9 个，诊断视图 readiness.ready=true；对模型 随机森林 · openstack-six-v1（random-forest-v1）停用后用户选择项 enabled=false 且提交新分析返回 409 MODEL_DISABLED，启用后 enabled=true；停止开放后用户模型库排除该模型，重新开放后恢复出现。",
+      "durationMs": 3032
+    },
+    {
+      "id": "FT-20",
+      "reqId": "UDW-06/ADM-07",
+      "type": "功能点测试",
+      "name": "管理员数据集共享开关与质量报告复用",
+      "precondition": "管理员已登录，存在被共享给普通用户的数据版本。",
+      "input": "共享数据版本 model-evaluation-labeled-…；管理员停止共享、普通用户查询、恢复共享、管理员读取质量报告。",
+      "steps": "读取用户初始可见数据集；管理员关闭共享并读取用户数据集列表；恢复共享并确认重新出现；管理员读取该版本质量报告。",
+      "expected": "初始用户可见该共享版本；关闭后用户列表不再出现；恢复后重新出现；管理员质量报告返回 dataset-quality-v1。",
+      "status": "Passed",
+      "actual": "用户初始可见共享版本 model-evaluation-labeled-2020-09-13_2022-03-20；管理员关闭共享后用户列表排除；恢复共享后重新可见；管理员质量报告 reportId=dataset-quality-v1、维度 3 个。",
+      "durationMs": 1667
+    },
+    {
+      "id": "FT-21",
+      "reqId": "FIP-01/FIP-03/FIP-04/FIP-05/UME-07/UME-08",
+      "type": "功能点测试",
+      "name": "单条与批量预测同模型同输入同分、保存重开与导出",
+      "precondition": "普通用户已登录；存在 openstack-six-v1 兼容模型与 10 行成熟标签数据版本。",
+      "input": "10 行 openstack-six-v1 数据版本；同一模型与阈值 0.5；同一记录分别经批量、单条数据来源与手工特征预测。",
+      "steps": "执行批量预测并读取结果；取同一记录做单条数据来源预测与单条手工特征预测；重读批次详情与导出 CSV。",
+      "expected": "三种来源得到同一风险分数（误差 < 1e-9）；批量结果保存 10 条记录；重开批次记录与分数完全一致；导出 CSV 包含 10 条记录。",
+      "status": "Passed",
+      "actual": "批量批次 90da8c41-d924-45e3-a967-b65083b09c21 返回 10 条记录，模型身份一致（logistic-regression-l2-v1）；同记录三种路径分数：批量 0.053585、单条数据 0.053585、单条手工 0.053585（差 <1e-9）；重开批次 10 条记录与分数完全一致；导出 CSV 11 行（表头+10 条）。",
+      "durationMs": 1703
+    },
+    {
+      "id": "FT-22",
+      "reqId": "UME-06/UME-08",
+      "type": "功能点测试",
+      "name": "无标签 CSV 批量预测与不可评估边界",
+      "precondition": "普通用户已登录；存在 openstack-six-v1 兼容模型。",
+      "input": "不含真实标签列的 2 行 CSV（含 recordId 与六个特征列）。",
+      "steps": "提交无标签 CSV 预测；读取批次详情；调用评估接口检查边界。",
+      "expected": "预测返回 201 并保存 2 条记录；所有记录 label=null、labelAvailability=unavailable；批次 evaluationEligible=false 且给出原因；评估响应不产生真实标签指标。",
+      "status": "Passed",
+      "actual": "无标签预测 201，批次 3e254337-5073-406b-8e77-5ed1d804549d 保存 2 条记录，label 均为 null、labelAvailability 均为 unavailable；批次 evaluationEligible=false，原因「所有记录均无可用真实标签，不进入评估」；评估接口 200 返回 eligible=false、reason「所有记录均无可用真实标签，不进入评估」，无可用真实标签指标。",
+      "durationMs": 598
+    },
+    {
+      "id": "FT-23",
+      "reqId": "PEX-01/PEX-04/PEX-14",
+      "type": "功能点测试",
+      "name": "预测结果生成特征归因解释、保存与复读",
+      "precondition": "普通用户已登录；逻辑回归模型支持 linear-logodds-v1 解释。",
+      "input": "手工六字段预测批次；解释方法 linear-logodds-v1。",
+      "steps": "创建单条预测；读取解释方法与可用状态；生成 linear-logodds 解释；读取已保存解释并再次读取该解释。",
+      "expected": "解释方法列表显示模型可用；生成返回 supported 与多项特征贡献（含 delta、baseline、方向）；保存列表包含该解释；复读结果与生成一致。",
+      "status": "Passed",
+      "actual": "模型可用，生成 linear-logodds-v1 返回 supported、5 个贡献项（首项 la：value=10，baseline=0，delta=1.421259，方向 increases）；已保存解释 1 条，其中 linear-logodds-v1 为 supported、5 项且首项特征一致。",
+      "durationMs": 804
+    },
+    {
+      "id": "FT-24",
+      "reqId": "TTM-01/TTM-02/TTM-04/MME-01/MME-07",
+      "type": "功能点测试",
+      "name": "训练实验创建、重复请求幂等与指标比较查询",
+      "precondition": "普通用户已登录；存在带成熟标签的 kamei14-git-v1 共享数据版本与对应特征 schema。",
+      "input": "数据版本 model-evaluation-labeled；方法 decision-tree-v1；切分预设 temporal-70-15-15；指标集 metric-set-v2。",
+      "steps": "创建训练实验；用相同参数重复提交；轮询任务到 succeeded；读取实验详情与比较接口。",
+      "expected": "创建返回实验标识与任务；重复请求返回同一 experimentId；任务最终 succeeded；详情与比较接口可读并返回方法指标。",
+      "status": "Passed",
+      "actual": "创建实验 202/200 返回 experimentId=91897c78-bb6a-4faf-b465-aaf0714adf8d；重复相同请求返回同一 experimentId；任务 status=succeeded；实验切分预设 temporal-70-15-15；比较接口 status=succeeded，返回 1 个方法结果并含指标。",
+      "durationMs": 12132
+    },
+    {
+      "id": "FT-25",
+      "reqId": "TTM-08/UME-03",
+      "type": "功能点测试",
+      "name": "训练模型登记、带标签批次预测与预测评估交接",
+      "precondition": "FT-24 训练成功且存在任务标识。",
+      "input": "已成功训练任务；模型登记；对 model-evaluation-labeled 数据版本做批量预测。",
+      "steps": "登记训练任务为模型；再次登记；对带标签数据执行批量预测；读取预测评估；核对模型身份与评估计数。",
+      "expected": "首次登记返回 registered 与 modelId；再次登记 already-registered；批量预测 201 且 evaluationEligible=true；评估 200 返回正例计数与标签状态分布，模型身份一致。",
+      "status": "Passed",
+      "actual": "登记返回 registered、modelId=b630cff9-170d-44e9-8441-3cc8b75e166c；重复登记 already-registered 且 modelId 一致；批量预测 201 evaluationEligible=true；评估 200 且 model.modelId 一致，positives=40，labelStatusCounts={\"unobserved\":34,\"positive\":40,\"immature\":6}，partition=null。",
+      "durationMs": 1408
+    },
+    {
+      "id": "FT-26",
+      "reqId": "CAL-03",
+      "type": "功能点测试",
+      "name": "概率校准不满足门槛时的明确拒绝",
+      "precondition": "FT-25 已登记用户训练模型；数据版本样本量不足以进行概率校准。",
+      "input": "对已登记用户模型发起 POST /api/v1/user/models/{modelId}/calibrations。",
+      "steps": "记录校准前用户模型数量；发起校准；核对拒绝错误码、消息与用户模型数量。",
+      "expected": "返回 422 CALIBRATION_UNAVAILABLE，消息给出验证集/测试集数量与门槛；不创建派生模型，原模型保持不变。",
+      "status": "Passed",
+      "actual": "校准返回 422 CALIBRATION_UNAVAILABLE，消息「验证分区不可拟合：记录 10 条，少于所需 100 条；正例 5 条，少于所需 20 条；负例 5 条，少于所需 20 条」；用户模型数量保持 10 个不变，未创建派生模型。",
+      "durationMs": 639
+    },
+    {
+      "id": "FT-27",
+      "reqId": "CUR-08/QUAL-05",
+      "type": "功能组合测试",
+      "name": "质量评价问题项预填清洗配方并强制重新预览",
+      "precondition": "普通用户已登录；导入含缺失字段的 kamei14-benchmark-v1 CSV。",
+      "input": "混合 CSV（第 4 行 nd 为空）；在质量报告点击「字段 nd 缺失」；使用「用此规则预览清洗」。",
+      "steps": "导入数据；打开数据版本详情质量评价；点击问题项；点击用此规则预览清洗；检查预填提示、生成禁用与预览入口。",
+      "expected": "质量评价显示字段 nd 缺失并可展开说明；点击后跳转清洗页且带 recipe 参数，提示已预填 1 条清洗规则；生成新版本按钮禁用；点击预览结果后显示清洗预览。",
+      "status": "Passed",
+      "actual": "导入版本 import-ftqualmxq1yxqw19-mixed-2024-01-01_2024-01-08；质量评价显示字段 nd 缺失与「字段 nd 为空或不可解析」；点击用此规则预览清洗后 URL 带 recipe 参数并提示「已从质量评价预填 1 条清洗规则」；生成新版本禁用；点击预览结果后显示「清洗预览」。",
+      "evidence": [
+        "evidence/screenshots/quality-cleaning-prefill-1440.png"
+      ],
+      "durationMs": 4141
+    },
+    {
+      "id": "FT-28",
+      "reqId": "UME-06/UME-08/FIP-04/FIP-05",
+      "type": "业务流测试",
+      "name": "浏览器缺陷预测完整流程：批量→单条同分→无标签 CSV→冻结分区评估",
+      "precondition": "普通用户已登录；隔离服务已准备 e2e-prediction 共享数据与 openstack-six-v1 模型。",
+      "input": "e2e-prediction 数据版本；同一批次首条记录；缺少 nd 列 CSV 与合法无标签 CSV；冻结测试分区。",
+      "steps": "打开缺陷预测并点击开始批量预测；刷新核对同分；新建单条预测并搜索同记录；上传缺列 CSV 验证错误提示；上传合法无标签 CSV；切换冻结测试分区预测并点击去评估。",
+      "expected": "批量预测显示 40 位记录标识与四位小数分数并在刷新后保持一致；单条预测记录与分数均与批量一致；缺列 CSV 提示缺少入模字段；无标签 CSV 显示无标签且无去评估入口；冻结测试分区结果可打开「预测评估」并显示混淆矩阵；390px 无横向溢出。",
+      "status": "Passed",
+      "actual": "批量预测记录 000000000000… 分数 0.0212，刷新后一致；单条预测同记录同分数；缺列 CSV 提示「CSV 缺少入模字段：ld」；合法无标签 CSV 显示「所有记录均无可用真实标签」且无去评估入口；冻结测试分区预测后进入「预测评估」并显示「分区 测试集」与混淆矩阵；390px 下 scrollWidth=390≤innerWidth=390。",
+      "evidence": [
+        "evidence/screenshots/prediction-result-1440.png",
+        "evidence/screenshots/prediction-unlabeled-1440.png",
+        "evidence/screenshots/prediction-evaluation-1440.png",
+        "evidence/screenshots/prediction-evaluation-390.png"
+      ],
+      "durationMs": 8436
+    },
+    {
+      "id": "FT-29",
+      "reqId": "FPR-02/FPR-03/FPR-17/CRR-12",
+      "type": "业务流测试",
+      "name": "普通用户界面分支分析到提交详情、刷新固定结果",
+      "precondition": "夹具本地仓库可用；普通用户已登录；存在兼容 openstack-six-v1 逻辑回归模型。",
+      "input": "本地夹具仓库项目；决策树/逻辑回归模型；固定分析结果首条提交。",
+      "steps": "登记夹具项目并打开分析页；点击分析分支提交并选择模型；提交分析并等待记录完成；打开结果；打开首条提交详情；关闭后刷新，核对固定提交地址与结果保留。",
+      "expected": "分析提交后记录出现在列表中并最终完成；打开结果进入固定分析提交列表；提交详情对话框显示「模型分数」；Escape 关闭后焦点按钮仍在；刷新页面后仍可定位同一提交。",
+      "status": "Passed",
+      "actual": "项目 c65b1b4b-b69d-5d1b-8a9f-c09ec8ae3c35 分析任务提交成功并在界面显示完成；打开结果进入 /analyses/c8329ba6-2293-432d-a026-ff30698c5830/commits；首条提交 231da8140218… 打开「提交详情」显示「模型分数」；Escape 关闭后原查看按钮保留；刷新后固定结果与同一提交仍可定位，页面无横向溢出。",
+      "evidence": [
+        "evidence/screenshots/user-analysis-commit-detail-1440.png"
+      ],
+      "durationMs": 15962
+    },
+    {
+      "id": "FT-30",
+      "reqId": "ADM-01/ADM-05/ADM-06",
+      "type": "业务流测试",
+      "name": "管理员登录、模型管理、数据集与模型评估导航、退出",
+      "precondition": "管理员账户已初始化。",
+      "input": "管理员账户凭据；管理区各分区入口。",
+      "steps": "打开管理员登录页并登录；查看模型管理列表与详情入口；切换到数据集、模型评估；退出管理并确认回到登录页。",
+      "expected": "登录后进入模型管理，模型列表至少 9 项；可进入数据集与模型评估分区；退出后显示「进入管理工作区」登录态。",
+      "status": "Passed",
+      "actual": "管理员界面登录成功，进入「模型管理」，模型列表 10 个；依次进入「数据集」「模型评估」「验证报告」分区；退出管理后回到「进入管理工作区」登录页。",
+      "evidence": [
+        "evidence/screenshots/admin-models-1440.png"
+      ],
+      "durationMs": 3255
+    },
+    {
+      "id": "FT-31",
+      "reqId": "UAC-01/UAC-02",
+      "type": "场景测试",
+      "name": "浏览器登录错误提示、注册并进入项目工作区",
+      "precondition": "服务已启动；存在一个用户账户。",
+      "input": "已有账户的错误密码；新用户的合法账户名与密码。",
+      "steps": "在用户登录页输入错误密码并提交；切换到注册模式填写新账户；提交注册并进入项目列表。",
+      "expected": "错误密码显示「账户名或密码不正确」且停留在登录页；切换到注册后成功注册并跳转 #/projects，显示「项目」标题。",
+      "status": "Passed",
+      "actual": "错误密码提交后显示提示「账户名或密码不正确」；点击注册并填写新账户后跳转 #/projects 并显示「项目」标题。",
+      "evidence": [
+        "evidence/screenshots/login-error-1440.png",
+        "evidence/screenshots/user-projects-1440.png"
+      ],
+      "durationMs": 3250
+    },
+    {
+      "id": "FT-32",
+      "reqId": "UDW-01/MC-OWN",
+      "type": "场景测试",
+      "name": "多账户之间数据版本、预测批次与私有模型隔离",
+      "precondition": "两个独立普通用户账户；已有共享模型与一个用户自训私有模型。",
+      "input": "用户 A 自有数据版本与预测批次；用户 B 会话；用户 A 私有模型标识。",
+      "steps": "用户 A 导入数据并创建预测；用户 B 查询数据列表、访问 A 的数据版本与批次、并在预测中使用 A 的私有模型；检查是否被拒绝。",
+      "expected": "用户 B 的数据列表不含 A 的版本；访问 A 的数据版本或批次返回 403/404；使用 A 的私有模型被拒绝；A 的私有模型不出现在 B 的模型列表。",
+      "status": "Passed",
+      "actual": "用户 A 导入版本 ftisomxq1yxqw25-2024-01-01_2024-01-06 并创建批次 c2d9a1ea-f54b-4f6d-b19b-b1b240cbce2c；用户 B 数据列表不含该版本；访问 A 数据版本返回 403 DATASET_FORBIDDEN；访问 A 批次返回 404 NOT_FOUND；用 A 数据预测被拒（403）；用户 B 使用 A 私有模型返回 403 MODEL_FORBIDDEN。",
+      "durationMs": 2234
+    },
+    {
+      "id": "FT-33",
+      "reqId": "NFR-03/IP-05/IP-08/IP-30",
+      "type": "场景测试",
+      "name": "多视口与四主题下关键页面无横向溢出",
+      "precondition": "普通用户已登录；应用提供冷灰/钢青/炭黑/纸墨四主题外观偏好。",
+      "input": "外观主题冷灰、钢青、炭黑、纸墨；视口 1440×900、1280×720、390×844；页面 projects、my-models、docs。",
+      "steps": "在项目页依次切换四个主题；在桌面与窄屏下检查项目页、模型库、文档页 scrollWidth≤innerWidth；保存主题切换后的窄屏截图。",
+      "expected": "四个主题均可切换且页面可用；所有检查页面在 1440、1280、390 宽度下均无页面级横向溢出。",
+      "status": "Passed",
+      "actual": "四主题（冷灰、钢青、炭黑、纸墨）切换后项目页可用且无溢出；共检查 12 个页面/视口组合，scrollWidth 均不超过 innerWidth（projects@1440:1440/1440，projects@1440/冷灰:1440/1440，projects@1440/钢青:1440/1440，projects@1440/炭黑:1440/1440，projects@1440/纸墨:1440/1440，projects@390:390/390 等）。",
+      "evidence": [
+        "evidence/screenshots/responsive-projects-390.png"
+      ],
+      "durationMs": 3066
+    },
+    {
+      "id": "FT-34",
+      "reqId": "NFR-02/IP-11",
+      "type": "场景测试",
+      "name": "项目列表请求失败时显示错误提示并可重新加载恢复",
+      "precondition": "普通用户已登录。",
+      "input": "拦截并中止 /api/v1/repositories 请求；恢复网络后点击「重新加载」。",
+      "steps": "在登录状态下阻断项目列表接口并打开项目页；查看错误状态；取消拦截并点击重新加载；确认项目列表可用。",
+      "expected": "请求失败时显示角色为 alert 的「项目读取失败」提示和「重新加载」按钮；恢复网络并点击后加载正常项目列表，错误提示消失。",
+      "status": "Passed",
+      "actual": "接口中断时显示「项目读取失败 无法连接后端服务，请确认服务正在运行后重试 重新加载」并提供「重新加载」按钮；恢复网络点击后项目页正常显示且 alert 消失。",
+      "evidence": [
+        "evidence/screenshots/network-error-1440.png",
+        "evidence/screenshots/network-recovered-1440.png"
+      ],
+      "durationMs": 1841
+    },
+    {
+      "id": "FT-35",
+      "reqId": "FIP-02",
+      "type": "异常处理及容错性测试",
+      "name": "单条预测缺少入模字段时被拒绝且不保存批次",
+      "precondition": "普通用户已登录；存在兼容 openstack-six-v1 模型。",
+      "input": "手工特征仅提交 {ns:1}，缺少其余五个入模字段。",
+      "steps": "记录当前预测批次总数；提交缺失字段的单条预测；核对错误信息与批次总数。",
+      "expected": "请求以 422 被拒绝并给出具体缺少字段（nd, nf, ent, la, ld），错误码为 INPUT_SCHEMA_MISMATCH/INPUT_INVALID；不保存新的预测批次。",
+      "status": "Passed",
+      "actual": "请求被拒绝（HTTP 422，INPUT_SCHEMA_MISMATCH），消息「第 1 条记录 缺少入模字段：nd, nf, ent, la, ld」；批次总数保持 0 不变。",
+      "durationMs": 537
+    },
+    {
+      "id": "FT-36",
+      "reqId": "FIP-02/INPUT_SCHEMA_MISMATCH/INPUT_INVALID",
+      "type": "异常处理及容错性测试",
+      "name": "客户端特征输入错误的 HTTP 状态码契约",
+      "precondition": "普通用户已登录；输入为缺少入模字段的客户端错误。",
+      "input": "与 FT-35 相同的缺失字段单条预测请求。",
+      "steps": "提交缺少入模字段的单条预测；核对 HTTP 状态码、错误码与字段定位信息。",
+      "expected": "按 FIP-02 与全局错误码表，输入校验错误返回 422 INPUT_SCHEMA_MISMATCH 或 INPUT_INVALID，消息定位缺少字段；批次不保存。",
+      "status": "Passed",
+      "actual": "实际返回 HTTP 422 INPUT_SCHEMA_MISMATCH：第 1 条记录 缺少入模字段：nd, nf, ent, la, ld；预测批次总数保持 0（提交后 0）。",
+      "durationMs": 615
+    },
+    {
+      "id": "FT-37",
+      "reqId": "UDW-01/INPUT_INVALID",
+      "type": "异常处理及容错性测试",
+      "name": "非法 CSV 导入整批失败且不登记数据版本",
+      "precondition": "普通用户已登录。",
+      "input": "openstack-six-v1 CSV，第 2 行 bugcount 为非数值 x；以及表头不含来源字段的 CSV。",
+      "steps": "分别提交两次非法导入任务；轮询任务到终态；核对错误信息与生成的版本列表。",
+      "expected": "任务最终 failed 并给出定位到行/来源字段的错误原因；versions 为空，不出现部分成功版本。",
+      "status": "Passed",
+      "actual": "两次非法导入任务均以 failed 结束：badnum: DATA_INVALID「第 2 行：bugcount 须为非负整数」，versions=0；badhead: DATA_INVALID「来源字段定义无效或不完整」，versions=0。",
+      "durationMs": 1175
+    },
+    {
+      "id": "FT-38",
+      "reqId": "DSP-01/INPUT_INVALID",
+      "type": "异常处理及容错性测试",
+      "name": "非法训练切分比例被拒绝且不创建实验",
+      "precondition": "普通用户已登录；存在可训练的数据版本。",
+      "input": "切分比例 train=70、validation=20、test=20（合计 110%）。",
+      "steps": "请求非法切分预览；用相同比例提交训练实验；核对错误与实验数量。",
+      "expected": "切分预览返回 422 SPLIT_POLICY_INVALID；训练实验创建被拒绝，不生成实验记录。",
+      "status": "Passed",
+      "actual": "非法切分预览 422 SPLIT_POLICY_INVALID；创建实验返回 422 SPLIT_POLICY_INVALID：第一版只支持三个注册的时间切分预设；实验总数保持 0 不变。",
+      "durationMs": 577
+    },
+    {
+      "id": "FT-39",
+      "reqId": "FIP-03/MC-08",
+      "type": "异常处理及容错性测试",
+      "name": "使用不存在的模型标识被拒绝且不保存预测",
+      "precondition": "普通用户已登录。",
+      "input": "不存在的模型 UUID；合法数据版本。",
+      "steps": "记录预测批次总数；用不存在的模型提交批量预测；核对错误与批次总数。",
+      "expected": "请求被拒绝并返回明确错误（模型不可用/不存在）；不保存预测批次，不静默改用默认模型。",
+      "status": "Passed",
+      "actual": "使用不存在的模型返回 404 NOT_FOUND：指定资源不存在；预测批次总数保持 0 不变，未回退到默认模型。",
+      "durationMs": 534
+    },
+    {
+      "id": "FT-40",
+      "reqId": "TTM-03",
+      "type": "异常处理及容错性测试",
+      "name": "训练任务取消、取消后不可登记与显式重试",
+      "precondition": "普通用户已登录；存在可训练数据版本与支持取消的长训练方法。",
+      "input": "数据版本 model-evaluation-labeled；方法 mlp-v1 epochs=50；切分 temporal-70-15-15。",
+      "steps": "创建实验；取消任务并等待 cancelled；登记已取消任务；重试并取消重试任务；核对状态。",
+      "expected": "创建 202；取消 200 且任务终态 cancelled；登记已取消任务返回 409 TASK_NOT_READY；重试返回 202 的新任务且可再次取消。",
+      "status": "Passed",
+      "actual": "创建实验 202、任务 307fe563…；取消成功并到达 cancelled；登记返回 409 TASK_NOT_READY；重试返回 202 新任务 ff4bfed9…，再次取消成功并到达 cancelled。",
+      "durationMs": 1866
+    },
+    {
+      "id": "FT-41",
+      "reqId": "RCL-08/NFR-02",
+      "type": "异常处理及容错性测试",
+      "name": "仓库不可用时分支分析失败并保留可读错误",
+      "precondition": "普通用户已登录；隔离环境允许本地路径登记。",
+      "input": "不存在的本地仓库路径；兼容模型。",
+      "steps": "登记不存在的本地路径；提交分支分析；轮询至终态并核对错误信息与提交结果。",
+      "expected": "分析作业最终 failed；错误码为 REPOSITORY_UNAVAILABLE 且有可读原因；该次分析不产生提交结果。",
+      "status": "Passed",
+      "actual": "登记的无效路径分析终态 failed，error=REPOSITORY_UNAVAILABLE「仓库路径不可用：<repo>\\system_test\\functional\\_run\\no-such-repo-mxq1yxqw」；该次分析提交总数 0，失败结果未伪造成成功。",
+      "durationMs": 6915
+    },
+    {
+      "id": "FT-42",
+      "reqId": "全局错误码表/NOT_FOUND",
+      "type": "异常处理及容错性测试",
+      "name": "未知资源请求返回 404 与可读错误体",
+      "precondition": "普通用户已登录。",
+      "input": "不存在的仓库、数据版本、预测批次标识。",
+      "steps": "分别请求未知仓库、未知数据版本、未知预测批次；检查状态码、错误码与 requestId。",
+      "expected": "均返回 404 及包含 code、message、requestId 的错误体，不返回 500 或空响应。",
+      "status": "Passed",
+      "actual": "未知资源均返回 404 及错误体：仓库 404 REPOSITORY_UNKNOWN；数据版本 404 NOT_FOUND；预测批次 404 NOT_FOUND，每条错误体均含 code、message、requestId。",
+      "durationMs": 547
+    },
+    {
+      "id": "FT-43",
+      "reqId": "FIP-02/INPUT_SCHEMA_MISMATCH",
+      "type": "异常处理及容错性测试",
+      "name": "单条预测非数值特征被拒绝且不保存批次",
+      "precondition": "普通用户已登录；存在兼容 openstack-six-v1 模型。",
+      "input": "手工特征中 ns 为字符串 \"not-a-number\"，其余字段合法。",
+      "steps": "记录批次总数；提交含非数值特征的单条预测；核对错误信息与批次总数。",
+      "expected": "请求被拒绝并指出字段类型/数值问题；不保存预测批次。",
+      "status": "Passed",
+      "actual": "非数值特征请求被拒绝（HTTP 422，INPUT_SCHEMA_MISMATCH「第 1 条记录 的字段 ns 不是数值」）；批次总数保持 0 不变。",
+      "note": "状态码同样受 DEF-FT-01 影响，但拒绝与不保存行为正确。",
+      "durationMs": 622
+    },
+    {
+      "id": "FT-44",
+      "reqId": "PPR-01/PPR-03/PPR-05/PPR-08",
+      "type": "功能点测试",
+      "name": "PR 列表同步与固定快照只读预览",
+      "precondition": "持续审查预览服务提供受控公开 GitHub PR 响应、真实 Git 提交与真实模型推理；普通用户已登录。",
+      "input": "项目 PR 审查页；PR #1「修正审查示例 · 版本 25」。",
+      "steps": "打开项目 PR 审查页；刷新 PR 列表；点击 PR #1 的查看 PR；核对只读预览标识与风险摘要。",
+      "expected": "PR 列表显示 PR #1；点击后进入只读预览，显示「只读预览」标识，并展示模型风险摘要。",
+      "status": "Passed",
+      "actual": "PR 列表同步后显示标题「修正审查示例 · 版本 25」；进入只读预览后可见「只读预览」标识与风险摘要「模型分数 尚无分数 怎么看代码线索」；URL hash 为 #/projects/672ebdd5-51ab-51a0-af51-ed3abfafeacd/prs/preview/project/1。",
+      "evidence": [
+        "evidence/screenshots/pr-preview-1440.png"
+      ],
+      "durationMs": 6663
+    },
+    {
+      "id": "FT-45",
+      "reqId": "PRW-01/PRW-02/PRW-08/PRR-05",
+      "type": "业务流测试",
+      "name": "从只读预览创建个人审查工作单、保存笔记并刷新恢复",
+      "precondition": "持续审查预览服务可用；普通用户已登录；PR #1 尚无个人工作单。",
+      "input": "PR #1 只读预览；个人笔记文本「功能测试个人笔记：刷新后应保留，只属于当前账户。」。",
+      "steps": "打开 PR #1 只读预览；点击创建审查工作单；在个人工作单填写个人笔记；等待保存后刷新页面；核对笔记值。",
+      "expected": "点击创建后进入个人工作单地址；个人笔记内容保存到服务端；刷新后同一账户的个人笔记仍为输入内容。",
+      "status": "Passed",
+      "actual": "用户 ftprworkmxq2265a2 从只读预览点击「创建审查工作单」进入个人工作单（#/projects/672ebdd5-51ab-51a0-af51-ed3abfafeacd/prs/preview/project/1）；输入个人笔记后页面显示「草稿已保存」；刷新页面后「个人笔记」仍为「功能测试个人笔记：刷新后应保留，只属于当前账户。」，未丢失。",
+      "evidence": [
+        "evidence/screenshots/pr-workbench-1440.png"
+      ],
+      "durationMs": 6662
+    }
+  ],
+  "preview": {
+    "startedAt": "2026-12-16T11:36:48.290Z",
+    "finishedAt": "2026-12-16T11:37:57.717Z",
+    "backend": "http://127.0.0.1:19010",
+    "frontend": "http://127.0.0.1:19011"
+  }
+}
