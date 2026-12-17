@@ -10,9 +10,9 @@ CI 复测（run `49401615575`）中 `deriveUserDatasetCuration-concurrency_failu
 
 ## 2. 修复内容
 
-- `backend/jit_baseline/ml/curation.py`：派生发布在进程内可重入锁内串行执行；派生 CSV、决策文件与标签状态旁车改用唯一临时文件加同目录硬链接原子发布，已有同内容文件幂等复用、不同内容拒绝覆盖，临时文件在成功或失败后清理。`derive` 支持在发布锁内分别执行写入前检查和登记后挂接回调。
+- `backend/jit_baseline/ml/curation.py`：派生发布在进程内可重入锁内串行执行；派生 CSV、决策文件与标签状态旁车改用唯一临时文件加同目录硬链接原子发布，已有同内容文件幂等复用、不同内容拒绝覆盖，临时文件在成功或失败后清理。`derive` 支持在发布锁内在写入前检查并确认归属，发布失败时仅撤回本次新增的归属。
 - `backend/jit_baseline/ml/datasets.py`：描述文件登记使用唯一临时文件加硬链接原子发布；并发登记同一版本只有一个请求返回 `created: true`，其余请求读取已发布内容并幂等复用，失败清理临时文件。
-- `backend/jit_baseline/services/user_api.py`：用户派生在发布锁内于写文件前核对个人版本名额，名额已满返回 429 `QUOTA_EXCEEDED` 且不发布文件；登记成功后在同一个锁内写入归属记录。
+- `backend/jit_baseline/services/user_api.py`：用户派生在发布锁内于写文件前核对个人版本名额，名额已满返回 429 `QUOTA_EXCEEDED` 且不发布文件；由 SQLite 写事务在发布前核对名额与归属，防止导入任务抢占最后一个名额后留下无主版本。
 - 新增 `backend/tests/test_curation_concurrency.py`：覆盖同一来源与配方并发（8 个并发请求 × 10 个配方）、用户隔离、写入中断恢复、登记失败恢复、名额拒绝与释放后重试、来源文件无损、唯一发布与临时文件清理、描述文件直接并发登记。
 - 未修改 OpenAPI 契约、生成类型、前端界面、数据库迁移、集成案例断言、并发方式与脱敏逻辑。
 
@@ -60,3 +60,23 @@ CI 复测（run `49401615575`）中 `deriveUserDatasetCuration-concurrency_failu
 - 真实存储故障仍返回 503 `DATASET_UNAVAILABLE`；本次修复的是并发竞态触发的错误，不放宽断言、不屏蔽 503、不通过客户端重试掩盖。
 - 未修改共享错误码映射与 OpenAPI 契约；集成测试人工复核仍需真人完成 54 个新增操作的签署，交付报告保持未通过。
 - 未停止或重启运行中的本机服务，未修改正式目录库、正式数据集、模型产物或其他工作区。
+
+## 追补验证（2026-12-17）
+
+临时目录与独立数据库上的接口结果如下。竞争场景在派生通过预检查后插入另一条导入归属，模拟最后一个名额被占用。
+
+```text
+GET …/dataset/szz?offset=-1 → HTTP 422 INPUT_INVALID，字段 offset
+GET …/dataset/szz?limit=0 → HTTP 422 INPUT_INVALID，字段 limit
+GET …/dataset/szz?limit=51 → HTTP 422 INPUT_INVALID，字段 limit
+POST …/curation/derive（导入占用最后一个名额）→ HTTP 429 QUOTA_EXCEEDED，新增文件 0，新增登记 0
+释放名额后重试 → HTTP 200，created=True，归属数 1
+相同请求再次提交 → HTTP 200，created=False，归属数 1
+validate-cases --require-ready → exit=0
+validate-provenance --manifest integration_test/provenance/manifest.json → exit=0
+verify-package → exit=0
+```
+
+在 `backend` 下执行 `python -m pytest tests/test_project_datasets.py tests/test_curation_concurrency.py -q`，19 项通过，含依赖弃用和工作簿清理警告。`python -m pytest tests/test_integration_delivery.py tests/test_integration_delivery_report.py -q` 另有 11 项通过。
+
+交付包沿用提交 `984f5449` 的 1194 条执行结果，与当前 199 个操作的契约摘要一致。本次重新生成报告展示与交付清单，保留原始执行提交、结果和签署。54 个操作仍需人工复核，报告最终状态为未通过。

@@ -121,12 +121,14 @@ def test_project_dataset_responses_match_openapi_contract(project_dataset):
     contract_validator(schema).validate(szz.json())
 
 
-def test_dataset_szz_invalid_offset_returns_error_envelope(project_dataset):
+@pytest.mark.parametrize(('field', 'value'), [('offset', -1), ('limit', 0), ('limit', 51)])
+def test_dataset_szz_invalid_pagination_returns_error_envelope(project_dataset, field, value):
     client, project, _registry, _source, _registered = project_dataset
     response = client.get(
-        _metadata_url(project).replace('/dataset', '/dataset/szz?offset=-1'))
+        _metadata_url(project).replace('/dataset', f'/dataset/szz?{field}={value}'))
     assert response.status_code == 422
     assert response.json()['error']['code'] == 'INPUT_INVALID'
+    assert response.json()['error']['details'][0]['field'] == field
     assert response.headers['X-Request-Id'] == response.json()['error']['requestId']
 
 

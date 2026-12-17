@@ -1433,8 +1433,10 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         from .. import project_datasets
         from ..services import szz_flow
         from ..users import current_user
-        if offset < 0 or limit < 1 or limit > szz_flow.MAX_EVIDENCE_LIMIT:
+        if offset < 0:
             raise RequestError('INPUT_INVALID', field='offset')
+        if not 1 <= limit <= szz_flow.MAX_EVIDENCE_LIMIT:
+            raise RequestError('INPUT_INVALID', field='limit')
         resolved = project_datasets.resolve_project_dataset(
             repository_id, sync_id, sync_service, registry_root)
         manifest = resolved['manifest']
