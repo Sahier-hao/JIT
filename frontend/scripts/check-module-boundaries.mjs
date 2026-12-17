@@ -54,7 +54,7 @@ let appEntries = 0
 for (const file of files) {
   const text = readFileSync(file, 'utf8')
   const fileRel = rel(file)
-  if (text.includes('createHashRouter(')) appEntries += 1
+  if (fileRel === 'app/App.tsx' && text.includes('export default function App(')) appEntries += 1
   if (fileRel.startsWith('components/ui/')) {
     for (const match of text.matchAll(/(?:from\s*|import\s*\(\s*)['"]([^'"]+)['"]/g)) {
       if (hasBusinessTarget(file, match[1])) violations.push(`${sourcePath(file)} 基础组件反向依赖业务模块：${match[1]}`)
@@ -79,7 +79,7 @@ for (const file of files) {
   }
 }
 
-if (appEntries !== 1) violations.push(`应用入口中的 createHashRouter 应只有 1 处，实际为 ${appEntries} 处`)
+if (appEntries !== 1) violations.push(`应用入口中的 App 根组件应只有 1 处，实际为 ${appEntries} 处`)
 
 function statSafe(path) {
   try { return statSync(path).isDirectory() } catch { return false }

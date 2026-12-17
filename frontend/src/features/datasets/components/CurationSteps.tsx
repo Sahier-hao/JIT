@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { ArrowDown, ArrowUp, CalendarDays, CopyX, Plus, Rows3, SlidersHorizontal, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { UserDataset } from '@/features/account/userClient'
@@ -71,7 +71,7 @@ export function CurationSteps({ dataset, steps, busy, onAdd, onChange, onMove, o
   onMove: (index: number, direction: -1 | 1) => void
   onRemove: (key: string) => void
 }) {
-  return <section className="grid gap-3" aria-labelledby="curation-operations">
+  return <TooltipProvider delayDuration={200}><section className="grid gap-3" aria-labelledby="curation-operations">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="flex items-baseline gap-2">
         <h2 id="curation-operations" className="text-sm font-semibold text-foreground">操作序列</h2>
@@ -111,5 +111,5 @@ export function CurationSteps({ dataset, steps, busy, onAdd, onChange, onMove, o
         <AddOperationMenu dataset={dataset} onAdd={onAdd}
           trigger={<Button type="button" variant="outline" size="sm" disabled={busy}><Plus aria-hidden="true"/>添加第一个操作</Button>}/>
       </div>}
-  </section>
+  </section></TooltipProvider>
 }

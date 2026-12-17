@@ -1,0 +1,424 @@
+{
+  "kind": "verification-evidence-freeze",
+  "frozenUtc": "2026-12-16T21:54:34Z",
+  "sourceRunId": "fba04752e80876128b9b90678ccb518d833d435ea66d871152d353371a3fde03",
+  "workspace": "docs/evidence/optimize-mobile-lcp-performance-recheck",
+  "excluded": [
+    "context.json"
+  ],
+  "copiedFromWorkspace": [
+    "full-content/medians-baseline.json",
+    "full-content/medians-fixed.json",
+    "full-content/screenshots/baseline-data-desktop-run1.png",
+    "full-content/screenshots/baseline-data-mobile-run1.png",
+    "full-content/screenshots/baseline-login-desktop-run1.png",
+    "full-content/screenshots/baseline-login-mobile-run1.png",
+    "full-content/screenshots/baseline-results-desktop-run1.png",
+    "full-content/screenshots/baseline-results-mobile-run1.png",
+    "full-content/screenshots/fixed-data-desktop-run1.png",
+    "full-content/screenshots/fixed-data-mobile-run1.png",
+    "full-content/screenshots/fixed-login-desktop-run1.png",
+    "full-content/screenshots/fixed-login-mobile-run1.png",
+    "full-content/screenshots/fixed-results-desktop-run1.png",
+    "full-content/screenshots/fixed-results-mobile-run1.png",
+    "full-content/summary-baseline.json",
+    "full-content/summary-fixed.json",
+    "interactions/interaction-prediction-1.png",
+    "interactions/interaction-prediction-2.png",
+    "interactions/interaction-prediction-3.png",
+    "interactions/interaction-prediction-waiting-1.png",
+    "interactions/interaction-prediction-waiting-2.png",
+    "interactions/interaction-prediction-waiting-3.png",
+    "interactions/interaction-upload-1.png",
+    "interactions/interaction-upload-2.png",
+    "interactions/interaction-upload-3.png",
+    "interactions/interaction-upload-waiting-1.png",
+    "interactions/interaction-upload-waiting-2.png",
+    "interactions/interaction-upload-waiting-3.png",
+    "interactions/interactions.json",
+    "lighthouse/fixed/lighthouse-data-desktop.html",
+    "lighthouse/fixed/lighthouse-data-desktop.json",
+    "lighthouse/fixed/lighthouse-data-mobile.html",
+    "lighthouse/fixed/lighthouse-data-mobile.json",
+    "lighthouse/fixed/lighthouse-login-desktop.html",
+    "lighthouse/fixed/lighthouse-login-desktop.json",
+    "lighthouse/fixed/lighthouse-login-mobile.html",
+    "lighthouse/fixed/lighthouse-login-mobile.json",
+    "lighthouse/fixed/lighthouse-results-desktop.html",
+    "lighthouse/fixed/lighthouse-results-desktop.json",
+    "lighthouse/fixed/lighthouse-results-mobile.html",
+    "lighthouse/fixed/lighthouse-results-mobile.json",
+    "lighthouse/medians-baseline.json",
+    "lighthouse/medians-fixed.json",
+    "README.md",
+    "runs/baseline/run1/summary-data-desktop.json",
+    "runs/baseline/run1/summary-data-mobile.json",
+    "runs/baseline/run1/summary-login-desktop.json",
+    "runs/baseline/run1/summary-login-mobile.json",
+    "runs/baseline/run1/summary-results-desktop.json",
+    "runs/baseline/run1/summary-results-mobile.json",
+    "runs/baseline/run1/summary.json",
+    "runs/baseline/run2/summary.json",
+    "runs/baseline/run3/summary.json",
+    "runs/fixed/run1/summary-data-desktop.json",
+    "runs/fixed/run1/summary-data-mobile.json",
+    "runs/fixed/run1/summary-login-desktop.json",
+    "runs/fixed/run1/summary-login-mobile.json",
+    "runs/fixed/run1/summary-results-desktop.json",
+    "runs/fixed/run1/summary-results-mobile.json",
+    "runs/fixed/run1/summary.json",
+    "runs/fixed/run2/summary.json",
+    "runs/fixed/run3/summary.json",
+    "scripts/frontend_full_content.mjs",
+    "scripts/frontend_interactions.mjs",
+    "scripts/frontend_perf.mjs",
+    "scripts/frontend_repeat.mjs",
+    "scripts/frontend_smoke.mjs",
+    "smoke/screenshots/appearance-popover.png",
+    "smoke/screenshots/build-dialog.png",
+    "smoke/screenshots/data-desktop.png",
+    "smoke/screenshots/data-mobile.png",
+    "smoke/screenshots/data-rows-dialog.png",
+    "smoke/screenshots/explanation-dialog.png",
+    "smoke/screenshots/login-desktop.png",
+    "smoke/screenshots/mobile-nav.png",
+    "smoke/screenshots/notification-popover.png",
+    "smoke/screenshots/results-desktop.png",
+    "smoke/screenshots/results-mobile-table.png",
+    "smoke/smoke-result.json",
+    "verification/build-and-checks.txt",
+    "verification/interactions-summary.json",
+    "verification/vitest.txt"
+  ],
+  "fileCount": 82,
+  "files": [
+    {
+      "path": "full-content/medians-baseline.json",
+      "sha256": "4cbb9dc3d0cb75b55e4e45aa3e5fdffd0e498bdd95dbf65d2d0b892baa96f1d0"
+    },
+    {
+      "path": "full-content/medians-fixed.json",
+      "sha256": "f6b0d75e0678900ea040b1dd591ea9268b51ef8ed5a58909fbd2d796172dc253"
+    },
+    {
+      "path": "full-content/screenshots/baseline-data-desktop-run1.png",
+      "sha256": "2fc5d76d9dba979d80a62ae51ac420b1c12f220c06504a8ee93c6cc06fd3aa14"
+    },
+    {
+      "path": "full-content/screenshots/baseline-data-mobile-run1.png",
+      "sha256": "58cbe06223655c8046aed522277ebd0dbc67b320ebd6ba0d14a50d6f5057f58f"
+    },
+    {
+      "path": "full-content/screenshots/baseline-login-desktop-run1.png",
+      "sha256": "a86f577c8431866d5bdc0a9a8644aa732c02bf5852d2eb9e723ee640121c26db"
+    },
+    {
+      "path": "full-content/screenshots/baseline-login-mobile-run1.png",
+      "sha256": "7471bef9d55136647c54b0b5f61c95543126216396768ecea6054a6271596e37"
+    },
+    {
+      "path": "full-content/screenshots/baseline-results-desktop-run1.png",
+      "sha256": "94eaf24e223e5da38d09290a5b3c34fe70a1b01409434f7309a41d62de86ca08"
+    },
+    {
+      "path": "full-content/screenshots/baseline-results-mobile-run1.png",
+      "sha256": "ec77e76f789d61921d9ea7ca1e52b8dad2fa42df3adb8a9a1cebd1cb72f7f8a0"
+    },
+    {
+      "path": "full-content/screenshots/fixed-data-desktop-run1.png",
+      "sha256": "f2127ca892fef28a36ee1ad60f6577947662f3ad8be8ca11edf1a4e7a38dcd85"
+    },
+    {
+      "path": "full-content/screenshots/fixed-data-mobile-run1.png",
+      "sha256": "58cbe06223655c8046aed522277ebd0dbc67b320ebd6ba0d14a50d6f5057f58f"
+    },
+    {
+      "path": "full-content/screenshots/fixed-login-desktop-run1.png",
+      "sha256": "0fc926bf322ad0812aac938854f17fdd2cc0ac31e2a40656d060da2539b4348e"
+    },
+    {
+      "path": "full-content/screenshots/fixed-login-mobile-run1.png",
+      "sha256": "fcef7620cc194f41053c69bb08e229d51938ded7b2f543d426724c309270e860"
+    },
+    {
+      "path": "full-content/screenshots/fixed-results-desktop-run1.png",
+      "sha256": "4758e4e5d4a0a4eae3e31ebb14a3f1e7c7fe435b36ca1b3721bf4a10ec37356e"
+    },
+    {
+      "path": "full-content/screenshots/fixed-results-mobile-run1.png",
+      "sha256": "4ec08a35cc60e3bc46e09910c807deeadb6f42c8b54c3414400c63c1cab60bde"
+    },
+    {
+      "path": "full-content/summary-baseline.json",
+      "sha256": "f63d591f9a63421bb53553d138be61777b43953a12ecf78de3ce4c00e82049e6"
+    },
+    {
+      "path": "full-content/summary-fixed.json",
+      "sha256": "7c217f4df70d95fc99ebd2402cc8be9c2158db88e6cb21e8d3cba7c3b1b6c210"
+    },
+    {
+      "path": "interactions/interaction-prediction-1.png",
+      "sha256": "4b6359b0633fdd80c3a1b713ded6e6e2be6b84114b94f4934d7ffc436b0f7719"
+    },
+    {
+      "path": "interactions/interaction-prediction-2.png",
+      "sha256": "b071bc2397aa4162518e2cde76368a094571ae4e26a52d575542254fbe0b837d"
+    },
+    {
+      "path": "interactions/interaction-prediction-3.png",
+      "sha256": "00ee40f5118d5aa229e0e8a76222c10cebc6482fda42efd2998960cff395a733"
+    },
+    {
+      "path": "interactions/interaction-prediction-waiting-1.png",
+      "sha256": "8894b7e88eaa1ab3225dab536b4c51f86d2434fa02ba2df958708ddd72cd2fea"
+    },
+    {
+      "path": "interactions/interaction-prediction-waiting-2.png",
+      "sha256": "5e23f812c619958dc520335ca8ae8548a33ade0bf643825e7ab40f1bcb4e24e0"
+    },
+    {
+      "path": "interactions/interaction-prediction-waiting-3.png",
+      "sha256": "5e23f812c619958dc520335ca8ae8548a33ade0bf643825e7ab40f1bcb4e24e0"
+    },
+    {
+      "path": "interactions/interaction-upload-1.png",
+      "sha256": "5c6f2e5ffc50049263fa346f3c758a14cece3bb72d738bb26c4bc7eba652c97a"
+    },
+    {
+      "path": "interactions/interaction-upload-2.png",
+      "sha256": "d34eefa07560292a8025c9f27755f7388b7e3a68365432f43f1cc6eb66bde9a4"
+    },
+    {
+      "path": "interactions/interaction-upload-3.png",
+      "sha256": "d961cda1f6c8c91af236bf8e53bf2ded46bd2fa3faa3d9a19512a4363c83c611"
+    },
+    {
+      "path": "interactions/interaction-upload-waiting-1.png",
+      "sha256": "93ea34f49c079dcb90f82f8481af831285f16de1f7bbfb635794af9ef64c1466"
+    },
+    {
+      "path": "interactions/interaction-upload-waiting-2.png",
+      "sha256": "b87e78a0dd3b4726e992eb90b1708184cee175e78657a2398433355ba290f816"
+    },
+    {
+      "path": "interactions/interaction-upload-waiting-3.png",
+      "sha256": "222c6315fffeb099c4e03fdd6c969035063905b092e3a53cc2475b3142ffe418"
+    },
+    {
+      "path": "interactions/interactions.json",
+      "sha256": "cd7731307107367714b4e7e16b4e0c1215ddc2d508c6a678d11f3ede6ccc1d2d"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-data-desktop.html",
+      "sha256": "5f0c296f8df0171280853f3d4bd536b9232311bb138de1a096478ddd330d4374"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-data-desktop.json",
+      "sha256": "6c90056abc4bca6ba2d80ea05a769c6f1062523a08af34d0643f737dcc315f65"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-data-mobile.html",
+      "sha256": "97a01f15a2fafe2c385d547930a95f18b34ab75bdb6b1bd8cdc2ea56b011a8b7"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-data-mobile.json",
+      "sha256": "6ee3a5f899a530b4b2299bd06b1535939e35153dd46220d985c0e0087d24530e"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-login-desktop.html",
+      "sha256": "420cfbc52319e6c26cc1954def740764512ce82b2248918372bf9f6e2de5e57f"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-login-desktop.json",
+      "sha256": "275f84d69e55c18c11e47ec13c9ef58b9dbd4ca8fb51bcdf9884e0e9072b7b78"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-login-mobile.html",
+      "sha256": "ac8ad42e5608a7c12971eec1647d3787c6a62ae60b31c8853a6224bece54b6bc"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-login-mobile.json",
+      "sha256": "3917242fa84b8bd26579b557b01600e5bc380c6df4b9d09f0b080e942b1ce3fb"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-results-desktop.html",
+      "sha256": "c3ae959dc1404a824c87c528dbaf1d698c6f439e54ad6dd8c1743d76b852ef0e"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-results-desktop.json",
+      "sha256": "edc9511d7bf84037f4d8be2bb7bd477813cda3005a3188b33f3ab8f8b018f47c"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-results-mobile.html",
+      "sha256": "23cb9815aa2c5ab01041421be8b725aa02dfd21241efc6e25916090eccacf2ca"
+    },
+    {
+      "path": "lighthouse/fixed/lighthouse-results-mobile.json",
+      "sha256": "6afc087c78b7efb325895a9bcf65149a8d54185ae51fdf0f8de4ba22d20492cc"
+    },
+    {
+      "path": "lighthouse/medians-baseline.json",
+      "sha256": "3a3d3561212a5c134fa7ba4cee16e7be726fbca53873adfa9a84ec19b6db0ce1"
+    },
+    {
+      "path": "lighthouse/medians-fixed.json",
+      "sha256": "e1034de9e7ede9653705de46ca3404604831b1c5f6f9e4690f6315769f89f06f"
+    },
+    {
+      "path": "README.md",
+      "sha256": "b20dac3480ab1cc80430a40ead0aef021756f55a8d54a9deacda91fa15def4bb"
+    },
+    {
+      "path": "runs/baseline/run1/summary-data-desktop.json",
+      "sha256": "34c159ecc87d777f45c827b22cdc5acb1439897c72ea3d260c85cc39c594817b"
+    },
+    {
+      "path": "runs/baseline/run1/summary-data-mobile.json",
+      "sha256": "fbe9908224134be4d72ba410cd818cb59f7352c4def2ffbd1d7e9286e52454cd"
+    },
+    {
+      "path": "runs/baseline/run1/summary-login-desktop.json",
+      "sha256": "cc4ddf5b73d1ffba4163322dc6da954f9ff975c0f79cd61e8b441b31babbc465"
+    },
+    {
+      "path": "runs/baseline/run1/summary-login-mobile.json",
+      "sha256": "77fc2582376e7f50832bb8c53388f0ae26f972411c9b1f560b182197e3fb33a2"
+    },
+    {
+      "path": "runs/baseline/run1/summary-results-desktop.json",
+      "sha256": "93a10adad535f402eef6cc39fece96b7da9f00ef45a61c117cf52188b562b89c"
+    },
+    {
+      "path": "runs/baseline/run1/summary-results-mobile.json",
+      "sha256": "a7338f36486a25d3aa8ff31438cd7fe2813bcd05de7c314970af233af00a18e9"
+    },
+    {
+      "path": "runs/baseline/run1/summary.json",
+      "sha256": "de70ddf790168bd75a15a088bea8d079edabb25e573bdc3108fd406df011f7d7"
+    },
+    {
+      "path": "runs/baseline/run2/summary.json",
+      "sha256": "a196571d5f5631fa430c3d83944950f820c6ae071db08b320af20acc8ff2a23f"
+    },
+    {
+      "path": "runs/baseline/run3/summary.json",
+      "sha256": "ff445d811c7519624087d11ad809d50fffa22add05ef88853dba23cd646d10ff"
+    },
+    {
+      "path": "runs/fixed/run1/summary-data-desktop.json",
+      "sha256": "f41463b974edccf53e1aeaacba6d5d2cde610c1876477b1f634801a402f9386f"
+    },
+    {
+      "path": "runs/fixed/run1/summary-data-mobile.json",
+      "sha256": "b18ac8c9877cbbc2e0cde889fc5b68a053bde0b01e8e1b4a015fc8315d7a7963"
+    },
+    {
+      "path": "runs/fixed/run1/summary-login-desktop.json",
+      "sha256": "18b86ea2e25f378d5c92f3fd24201ba32fbfaf828ec10a2b713b41b8ce553924"
+    },
+    {
+      "path": "runs/fixed/run1/summary-login-mobile.json",
+      "sha256": "0c96d966c4873ec2dc22a9a74a5072ecbe660b401098dd8d8d6e783eee1a3581"
+    },
+    {
+      "path": "runs/fixed/run1/summary-results-desktop.json",
+      "sha256": "3bf4dbc7ddf85ba3917d1c7fa1f01ab7616465fa163e2e7f103cc251c3089cc0"
+    },
+    {
+      "path": "runs/fixed/run1/summary-results-mobile.json",
+      "sha256": "12114cf74d5a5166d5351032b5f51f68ebb8d39c458983e611314f9479978b7d"
+    },
+    {
+      "path": "runs/fixed/run1/summary.json",
+      "sha256": "2a06a891e0a293fb93212aba713a7983fb0c37f639315aaf5ed4ec29a67a27de"
+    },
+    {
+      "path": "runs/fixed/run2/summary.json",
+      "sha256": "233bc2c78468bf29bbe2d18c21f0d8d327e3a0f9250bf1572a3d5cbecc4df2c6"
+    },
+    {
+      "path": "runs/fixed/run3/summary.json",
+      "sha256": "6644e9f3ba6b2043619378bef16c3f793f8b5b27ebe69483e54a1e82ec1c6807"
+    },
+    {
+      "path": "scripts/frontend_full_content.mjs",
+      "sha256": "655f1bbbe4c58655a98f34614bd119fd6047b6b17ccea657d90c3b83c28c896e"
+    },
+    {
+      "path": "scripts/frontend_interactions.mjs",
+      "sha256": "90001e351373a11e5f045b3cf303f5c2a57ead85e55278583190420ed4dcd1dc"
+    },
+    {
+      "path": "scripts/frontend_perf.mjs",
+      "sha256": "49728953503829750d925d82c9aeaa9962995a23bfd0b1310936536ab88b9c51"
+    },
+    {
+      "path": "scripts/frontend_repeat.mjs",
+      "sha256": "697cd47bb5a4cf1d75370625617a46eead99ce92c05b35319f533424797841fe"
+    },
+    {
+      "path": "scripts/frontend_smoke.mjs",
+      "sha256": "559b81d8c44160f38ccf32a7ec267aff1ee7d9269e71986de496703538c47ed7"
+    },
+    {
+      "path": "smoke/screenshots/appearance-popover.png",
+      "sha256": "f23cfcb0b0d3a6d8a40c4cfce174deac57333380e774d05fc139a4f863da4a32"
+    },
+    {
+      "path": "smoke/screenshots/build-dialog.png",
+      "sha256": "d3657856a552e5f03e9962074a4fa325845b0747c2074a68a6994aab040d63b8"
+    },
+    {
+      "path": "smoke/screenshots/data-desktop.png",
+      "sha256": "9176cbb9bd1ed3b728dde3aacca234d8558347fab52fcbd0b7354a6b0d82ffe1"
+    },
+    {
+      "path": "smoke/screenshots/data-mobile.png",
+      "sha256": "3ff98064172fcb22ccfd92ccddb6f128b4ecf3f01fc8acaaef26f41d1ce540a7"
+    },
+    {
+      "path": "smoke/screenshots/data-rows-dialog.png",
+      "sha256": "7cc30e41367d5f4fe03b41ec1fb1c9a1e24a4451075e4c07668080e957827b9a"
+    },
+    {
+      "path": "smoke/screenshots/explanation-dialog.png",
+      "sha256": "1a3ad3cc070235328764f3a1bdd401107e79dace1a30ebd2ae12d549d0ee60e8"
+    },
+    {
+      "path": "smoke/screenshots/login-desktop.png",
+      "sha256": "30ca335404c46aa8b04fd8a3eae4703b5ab80c1fae7d84b3e54f41c43354b441"
+    },
+    {
+      "path": "smoke/screenshots/mobile-nav.png",
+      "sha256": "3a5aa9c1918d6b9f90371b485bf768b1a3affa913cc9e5e394f412526105a9aa"
+    },
+    {
+      "path": "smoke/screenshots/notification-popover.png",
+      "sha256": "e450aa125d59821bf91b5ad057dd123bfea28fecfdf4c42de775582b444b4e24"
+    },
+    {
+      "path": "smoke/screenshots/results-desktop.png",
+      "sha256": "00a22ee1ac9357cf4387ee7abb615a0305dec45784736b61a4e9ef7df5db4de1"
+    },
+    {
+      "path": "smoke/screenshots/results-mobile-table.png",
+      "sha256": "8e74f4ca45ae0f2ec1b87a8d6a8ec3d7a7efd9f617819d9e1c812638a7fa45c1"
+    },
+    {
+      "path": "smoke/smoke-result.json",
+      "sha256": "9b6eab1911b30f859ae81bfb6661e1db01bb005f70087c8c56723f6397993db7"
+    },
+    {
+      "path": "verification/build-and-checks.txt",
+      "sha256": "5966757ec7fd527d2d201ebf050b24f99aad9d77d9713d72cad8544b08ea040a"
+    },
+    {
+      "path": "verification/interactions-summary.json",
+      "sha256": "e52d1587acca946302bc46d8d0a4435589da41cd36e035b4b9001df5bd79292a"
+    },
+    {
+      "path": "verification/vitest.txt",
+      "sha256": "37f7967b773bd966a1c69d6f258c80702e1c56129fabecd0c4a40fb6b09d53c6"
+    }
+  ]
+}

@@ -18,7 +18,7 @@
 - **证据**：`results/pilot-10/metrics.json`、`results/pilot-20b/metrics.json`、`results/stress/summary.json`；服务端剖析显示每次预测会重复执行 `threadpoolctl` 库扫描（约 6.6 ms/次 × 21 次/请求）与特征/基线查询。
 - **初步原因**：`predict_risks` 每次调用创建线程池控制器并扫描已加载库；解释路径对每个字段再次调用预测；单 worker 下 CPU 与 GIL 竞争放大。建议缓存线程池控制器、复用已加载模型/基线、对解释做批量推理或限制并发。属实现优化建议，未在本轮修改产品代码。
 - **状态**：已修复（2026-12-09 本机实测；组员复核仍待完成）
-- **修复验证**：`docs/evidence/fix-nfr01-single-prediction-latency/`。10/20 并发 9.10/16.31 req/s（20/10=1.792），两侧错误率 0；9 个模型 180 条输入分数最大绝对误差 1.11e-16（双精度噪声）。
+- **修复验证**：`docs/evidence/fix-nfr01-single-prediction-latency/`。10/20 并发 9.10/16.31 req/s（20/10=1.792），两侧错误率 0；9 个模型 180 条输入分数最大绝对误差 1.11e-16（双精度噪声）。2026-12-17 核验主目录未跟踪 `after2-load-10/20` 原始结果与已提交证据一致（1088/1949 请求、9.10/16.31 req/s、P95 220/500 ms、错误 0），见 `docs/evidence/optimize-mobile-lcp-performance/performance-followup/verification.json`。
 - **来源**：`[AI生成]`（断言与复现需人工复核，截图待人工采集）
 
 ## PERF-DEF-02：kamei14-git-v2 单条预测每次重算训练分区基线，P95 约 4.5 秒
@@ -38,7 +38,7 @@
 - **初步原因**：解释路径每个请求都读取模型 `split.json` 的 6,327 个训练 ID，并按 500 个 ID 分 13 次扫描 `feature_record`；`feature_record` 缺少 `(dataset_version, field, commit_id)` 覆盖索引，查询退化为重复扫描。openstack 六字段/1.2 万行时仍可接受，v2 十四字段/9 千行时放大到数秒。
 - **建议**：模型登记或数据导入时预计算并保存训练分区基线；或为 `feature_record` 增加覆盖索引并把分块聚合改为一次 JOIN/临时表；至少按请求缓存基线（键为模型、数据版本、分区成员 SHA）。
 - **状态**：已修复（2026-12-09 本机实测；组员复核仍待完成）
-- **修复验证**：`docs/evidence/fix-nfr01-single-prediction-latency/`。v2 八模型各 200 次 P95 103.57–422.88 ms，全部 ≤2,000 ms；迁移 051 增加训练分区与按提交读取索引；180 条输入分数最大绝对误差 1.11e-16（双精度噪声）。
+- **修复验证**：`docs/evidence/fix-nfr01-single-prediction-latency/`。v2 八模型各 200 次 P95 103.57–422.88 ms，全部 ≤2,000 ms；迁移 051 增加训练分区与按提交读取索引；180 条输入分数最大绝对误差 1.11e-16（双精度噪声）。2026-12-17 核验主目录未跟踪 `models-v2-full-after.json` 与已提交 `nfr01-models-before-after.json` 逐模型一致（8 个模型、每模型 200 次、失败 0），见 `docs/evidence/optimize-mobile-lcp-performance/performance-followup/verification.json`。
 - **来源**：`[AI生成]`（断言与复现需人工复核，截图待人工采集）
 
 ## 待补充

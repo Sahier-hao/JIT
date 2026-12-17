@@ -1,0 +1,157 @@
+{
+  "scenario": "results",
+  "preset": "mobile",
+  "url": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd",
+  "authenticated": true,
+  "lighthouseVersion": "13.7.0",
+  "fetchTime": "2026-12-16T21:16:24.914Z",
+  "throttling": {
+    "rttMs": 150,
+    "throughputKbps": 1638.4,
+    "cpuSlowdownMultiplier": 4,
+    "requestLatencyMs": 562.5,
+    "downloadThroughputKbps": 1474.56,
+    "uploadThroughputKbps": 675
+  },
+  "screenEmulation": {
+    "mobile": true,
+    "width": 412,
+    "height": 823,
+    "deviceScaleFactor": 1.75,
+    "disabled": false
+  },
+  "metrics": {
+    "firstContentfulPaintMs": 929.33,
+    "largestContentfulPaintMs": 2389.66,
+    "totalBlockingTimeMs": 290.5,
+    "cumulativeLayoutShift": 0,
+    "timeToFirstByteMs": 4,
+    "speedIndexMs": 1405.87,
+    "observedLoadMs": 89,
+    "observedDomContentLoadedMs": 89,
+    "interactiveMs": 4217.28,
+    "totalByteWeight": 367538,
+    "performanceScore": 0.92
+  },
+  "lcpElement": null,
+  "requests": {
+    "count": 72,
+    "byType": {
+      "Document": {
+        "requests": 1,
+        "bytes": 1931
+      },
+      "Script": {
+        "requests": 59,
+        "bytes": 247528
+      },
+      "Stylesheet": {
+        "requests": 1,
+        "bytes": 22802
+      },
+      "Fetch": {
+        "requests": 9,
+        "bytes": 46544
+      },
+      "Other": {
+        "requests": 1,
+        "bytes": 157
+      },
+      "Font": {
+        "requests": 1,
+        "bytes": 48576
+      }
+    },
+    "apiCount": 9,
+    "apiOverOneSecond": [],
+    "api": [
+      {
+        "url": "http://127.0.0.1:4176/api/user/session",
+        "status": 200,
+        "startMs": 32.64000001549721,
+        "endMs": 76.99599999189377,
+        "durationMs": 44.35599997639656,
+        "transferBytes": 282
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/user/prediction-batches/f0349121-ff63-4ab4-903c-875ea57e9dcd?limit=50&offset=0&sort=risk",
+        "status": 200,
+        "startMs": 33.689999997615814,
+        "endMs": 103.83799999952316,
+        "durationMs": 70.14800000190735,
+        "transferBytes": 40843
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/user/prediction-batches?limit=30",
+        "status": 200,
+        "startMs": 558.3129999935627,
+        "endMs": 659.6040000021458,
+        "durationMs": 101.29100000858307,
+        "transferBytes": 3222
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/repositories?limit=100&offset=0",
+        "status": 200,
+        "startMs": 1020.0010000169277,
+        "endMs": 1054.061000019312,
+        "durationMs": 34.060000002384186,
+        "transferBytes": 287
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/user/dataset-imports",
+        "status": 200,
+        "startMs": 1023.33599999547,
+        "endMs": 1073.8269999921322,
+        "durationMs": 50.49099999666214,
+        "transferBytes": 816
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/user/dataset-builds?limit=20&offset=0",
+        "status": 200,
+        "startMs": 1024.4749999940395,
+        "endMs": 1077.930999994278,
+        "durationMs": 53.45600000023842,
+        "transferBytes": 279
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/user/training-experiments",
+        "status": 200,
+        "startMs": 1025.83599999547,
+        "endMs": 1066.8720000088215,
+        "durationMs": 41.03600001335144,
+        "transferBytes": 285
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/user/reminder-reads",
+        "status": 200,
+        "startMs": 1029.1879999935627,
+        "endMs": 1074.1509999930859,
+        "durationMs": 44.96299999952316,
+        "transferBytes": 250
+      },
+      {
+        "url": "http://127.0.0.1:4176/api/v1/project-events?limit=20&offset=0",
+        "status": 200,
+        "startMs": 1029.7649999856949,
+        "endMs": 1069.7680000066757,
+        "durationMs": 40.003000020980835,
+        "transferBytes": 280
+      }
+    ]
+  },
+  "failed": null,
+  "contentCheck": {
+    "pass": true,
+    "matched": [
+      "预测记录",
+      "perf-history-1853-u1",
+      "结果边界",
+      "1–50 / 1,853"
+    ],
+    "missing": [],
+    "rows": 50,
+    "rowsPass": true,
+    "sidebarReady": true,
+    "finalUrl": "http://127.0.0.1:4176/#/my-predictions/f0349121-ff63-4ab4-903c-875ea57e9dcd"
+  }
+}

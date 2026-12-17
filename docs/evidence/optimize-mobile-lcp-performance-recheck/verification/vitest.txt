@@ -1,0 +1,7 @@
+Command: npm test (vitest run --reporter=dot)
+
+Test Files  112 passed (112)
+      Tests  852 passed (852)
+   Start at  05:39:11
+   Duration  510.51s (environment 53%, import 22%, tests 13%, setup 12%, transform 1%)
+exit=0

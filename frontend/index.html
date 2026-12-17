@@ -21,6 +21,46 @@
         }
       })()
     </script>
+    <script>
+      // 首屏入口在解析阶段并行预取当前页面只读数据，由应用启动后接管并限定在同一首屏导航、
+      // 同一身份与有效期内使用一次；非 2xx、网络失败、过期或取消时由常规请求路径回退。
+      (function () {
+        try {
+          var hash = window.location.hash || ''
+          var path = hash.replace(/^#/, '').split('?')[0].replace(/\/+$/, '') || '/'
+          var startedAt = Date.now()
+          var entries = []
+          function start(scope, target) {
+            var controller = typeof AbortController === 'function' ? new AbortController() : null
+            var init = { credentials: 'same-origin', headers: { Accept: 'application/json' } }
+            if (controller) init.signal = controller.signal
+            var request
+            try {
+              request = fetch(target, init)
+            } catch (error) {
+              request = Promise.resolve(null)
+            }
+            entries.push({
+              scope: scope,
+              path: target,
+              startedAt: startedAt,
+              promise: request.then(function (response) { return response }, function () { return null }),
+              abort: controller ? function () { controller.abort() } : null
+            })
+          }
+          start('session', '/api/user/session')
+          if (path === '/my-data') start('private', '/api/v1/user/datasets?scope=usable')
+          var match = /^\/(?:my-predictions|defect-predictions)\/([^/]+)$/.exec(path)
+          if (match) {
+            try {
+              var id = decodeURIComponent(match[1])
+              start('private', '/api/v1/user/prediction-batches/' + encodeURIComponent(id) + '?limit=50&offset=0&sort=risk')
+            } catch (error) {}
+          }
+          window.__jitBootPrefetch = { routeHash: hash, startedAt: startedAt, entries: entries }
+        } catch (error) {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,19 +1,21 @@
-import { type LucideIcon, BookOpenText, ChartNoAxesCombined, ClipboardCheck, CodeXml, Database, Folder, ScanSearch, Sparkles, TrendingUp, SlidersHorizontal } from 'lucide-react'
+import { type LucideIcon, Bell, BookOpenText, ChartNoAxesCombined, ClipboardCheck, CodeXml, Database, Folder, Menu, Palette, ScanSearch, Sparkles, TrendingUp, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { WorkspaceNavigation } from '@/components/layout/WorkspaceNavigation'
 import { BrandLogo } from '@/components/shared/BrandLogo'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 
-import { linkTo, repositoryRoute, type Route } from '@/app/navigation'
+import { linkTo, type Route } from '@/app/navigation'
 import { projectsNavActive } from '@/components/layout/navActive'
-import type { RepositoryView } from '@/features/projects/repositoryWorkspace'
-import type { UserSession } from '@/features/account/userClient'
-import { NotificationEntry } from '@/features/projects/components/ProjectActivity'
-import { AppearanceControl } from '@/components/layout/AppearanceControl'
-import { ActiveJobsIndicator } from '@/components/layout/ActiveJobsIndicator'
-import { useActiveUserJobs } from '@/features/account/activeJobs'
+import type { UserSession } from '@/features/account/sessionClient'
 import { UserAccount } from '@/features/account/components/UserAccount'
+import { WithQuery } from '@/app/WithQuery'
 import { cn } from '@/lib/utils'
+
+// 顶栏通知、外观偏好、活跃任务、移动导航、账户菜单与最近项目在首屏关键内容之后加载。
+const NotificationEntry = lazy(() => import('@/features/projects/components/ProjectActivity').then(module => ({ default: module.NotificationEntry })))
+const AppearanceControl = lazy(() => import('@/components/layout/AppearanceControl').then(module => ({ default: module.AppearanceControl })))
+const ActiveJobsSlot = lazy(() => import('@/components/layout/ActiveJobsSlot').then(module => ({ default: module.ActiveJobsSlot })))
+const WorkspaceNavigation = lazy(() => import('@/components/layout/WorkspaceNavigation').then(module => ({ default: module.WorkspaceNavigation })))
+const RecentProjects = lazy(() => import('@/components/layout/RecentProjects').then(module => ({ default: module.RecentProjects })))
 
 const NAV: { label: string; items: { label: string; icon: LucideIcon; route: Route }[] }[] = [
   { label: '审查', items: [
@@ -36,8 +38,7 @@ const NAV: { label: string; items: { label: string; icon: LucideIcon; route: Rou
   ] },
 ]
 
-export function AppShell({ route, navigate, repositories, session, onSession, children }: { route: Route; navigate: (route: Route) => void; repositories: RepositoryView[]; session: UserSession | null; onSession: (session: UserSession) => void; children: ReactNode }) {
-  const activeJobs = useActiveUserJobs(session?.username ?? null)
+export function AppShell({ route, navigate, session, onSession, backgroundReady = true, children }: { route: Route; navigate: (route: Route) => void; session: UserSession | null; onSession: (session: UserSession) => void; backgroundReady?: boolean; children: ReactNode }) {
   const label = route.name === 'notifications' ? '站内提醒' : route.name === 'my-reviews' ? '我的审查'
     : route.name === 'my-data' ? '我的数据' : route.name === 'my-data-clean' ? '数据清洗' : route.name === 'my-training' ? '我的训练'
     : route.name === 'algorithms' ? '算法库' : route.name === 'ide-plugin' ? 'IDE 插件' : route.name === 'my-models' ? '我的模型' : route.name === 'profile' ? '个人中心' : route.name === 'pr-work' ? 'PR 审查'
@@ -67,11 +68,10 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
       })}
     </div>)}
   </nav>
-  return <div className="min-h-screen bg-background lg:grid lg:grid-cols-[244px_minmax(0,1fr)]" data-route={route.name}>
-    <a className="sr-only z-[100] rounded-sm border border-border bg-card px-3.5 py-2.5 text-sm text-foreground focus:not-sr-only focus:fixed focus:left-2.5 focus:top-2.5"
+  return <div className="min-h-screen bg-background lg:grid lg:grid-cols-[244px_minmax(0,1fr)]" data-route={route.name}>    <a className="sr-only z-[100] rounded-sm border border-border bg-card px-3.5 py-2.5 text-sm text-foreground focus:not-sr-only focus:fixed focus:left-2.5 focus:top-2.5"
       href="#product-main" onClick={event => { event.preventDefault(); document.getElementById('product-main')?.focus() }}>跳到主要内容</a>
     <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:self-start lg:p-3">
-      <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border-soft bg-card shadow-sm">
+      {backgroundReady ? <div className="flex h-full flex-col overflow-hidden rounded-2xl border border-border-soft bg-card shadow-sm">
         <div className="flex h-full flex-col px-3 py-4">
           <Button variant="ghost" type="button" className="h-auto flex justify-start items-center gap-3 border-0 border-b border-border-soft bg-transparent px-2 pb-3.5 text-left" onClick={() => navigate({ name: 'repositories' })}>
             <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground"><BrandLogo aria-hidden="true" focusable="false" strokeWidth={1.5} size={18}/></span>
@@ -80,41 +80,62 @@ export function AppShell({ route, navigate, repositories, session, onSession, ch
 
           <div className="mt-4">{primaryNav}</div>
 
-          {repositories.length ? <div className="mt-5 hidden min-h-0 flex-1 overflow-y-auto sm:block">
-            <div className="flex items-center gap-2.5 px-2.5 pb-2 pt-3">
-              <span className="font-display text-xs font-semibold tracking-[.04em] text-foreground">最近项目</span>
-              <span aria-hidden="true" className="h-px min-w-2 flex-1 bg-border-soft"/>
-            </div>
-            {repositories.map(repo => {
-              const active = 'repositoryId' in route && route.repositoryId === repo.repositoryId
-              return <Button variant="ghost"
-                key={repo.repositoryId}
-                type="button"
-                aria-label={repo.displayName}
-                aria-current={active ? 'page' : undefined}
-                onClick={() => navigate(repositoryRoute(repo.repositoryId))}
-                className={cn('flex h-8 w-full items-center justify-start gap-2.5 rounded-md border-0 bg-transparent px-2.5 text-left text-[13px] text-foreground-2',
-                  'hover:bg-hover hover:text-foreground aria-[current=page]:bg-sunken aria-[current=page]:font-medium aria-[current=page]:text-foreground')}
-              ><span aria-hidden="true" className={cn('grid size-5 shrink-0 place-items-center rounded-[5px] font-display text-[10px] font-semibold',
-                active ? 'bg-accent-soft text-accent' : 'bg-soft text-foreground-3')}>{repo.displayName.slice(0, 1).toUpperCase()}</span><span className="truncate">{repo.displayName}</span></Button>
-            })}
-          </div> : null}
+          {backgroundReady ? <WithQuery><RecentProjects route={route} navigate={navigate}/></WithQuery> : null}
         </div>
-      </div>
+      </div> : null}
     </aside>
 
     <div className="min-w-0">
       <header className="sticky top-0 z-30 flex min-h-12 min-w-0 items-center justify-between gap-2 border-b border-border-soft bg-card px-3 py-1.5 sm:min-h-14 sm:px-6">
-        <WorkspaceNavigation label={label}>{primaryNav}</WorkspaceNavigation>
+        <NavigationSlot label={label} ready={backgroundReady}>{primaryNav}</NavigationSlot>
         <span className="hidden min-w-0 truncate text-xs font-medium text-foreground-3 lg:inline">工作空间 <span className="opacity-60">/</span> <b className="font-medium text-foreground">{label}</b></span>
         <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
           <Button variant="ghost" size="sm" asChild aria-label="打开产品文档">
             <a href="#/docs" target="_blank" rel="noopener noreferrer"><BookOpenText aria-hidden="true" size={16}/><span className="hidden sm:inline">文档</span></a>
           </Button>
-          <ActiveJobsIndicator jobs={activeJobs} navigate={navigate}/><UserAccount session={session} onChange={onSession} navigate={navigate} route={route}/><NotificationEntry key={session?.username} navigate={navigate}/><AppearanceControl/>
+          <ActiveJobsSlotSlot account={session?.username ?? null} navigate={navigate} ready={backgroundReady}/><UserAccount session={session} onChange={onSession} navigate={navigate} route={route} ready={backgroundReady}/><NotificationSlot key={session?.username} navigate={navigate} ready={backgroundReady}/><AppearanceSlot ready={backgroundReady}/>
         </div>
       </header>
       <main id="product-main" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-page-x py-6 pb-14 outline-none max-[640px]:px-page-x-narrow">{children}</main>
     </div>
   </div>
+}
+
+function ActiveJobsSlotSlot({ account, navigate, ready }: { account: string | null; navigate: (route: Route) => void; ready: boolean }) {
+  if (!ready) return null
+  return <WithQuery><ActiveJobsSlot account={account} navigate={navigate}/></WithQuery>
+}
+
+function NavigationPlaceholder({ label }: { label: string }) {
+  return <div className="min-w-0 lg:hidden">
+    <Button type="button" variant="ghost" size="sm" disabled
+      className="min-w-0 max-w-full justify-start gap-1.5 px-1.5 disabled:opacity-100" aria-label="打开工作区导航">
+      <Menu aria-hidden="true"/><span className="truncate">{label}</span>
+    </Button>
+  </div>
+}
+
+function NavigationSlot({ label, ready, children }: { label: string; ready: boolean; children: ReactNode }) {
+  if (!ready) return <NavigationPlaceholder label={label}/>
+  return <Suspense fallback={<NavigationPlaceholder label={label}/>}><WorkspaceNavigation label={label}>{children}</WorkspaceNavigation></Suspense>
+}
+
+function NotificationSlot({ navigate, ready }: { navigate: (route: Route) => void; ready: boolean }) {
+  if (!ready) return <Button variant="ghost" size="sm" className="relative gap-1.5 px-2 disabled:opacity-100" aria-label="站内提醒" type="button" disabled>
+    <Bell className="size-4 text-foreground-3" aria-hidden="true"/>
+    <span className="hidden lg:inline">站内提醒</span>
+  </Button>
+  return <Suspense fallback={<Button variant="ghost" size="sm" className="relative gap-1.5 px-2 disabled:opacity-100" aria-label="站内提醒" type="button" disabled>
+    <Bell className="size-4 text-foreground-3" aria-hidden="true"/>
+    <span className="hidden lg:inline">站内提醒</span>
+  </Button>}><NotificationEntry navigate={navigate} ready/></Suspense>
+}
+
+function AppearanceSlot({ ready }: { ready: boolean }) {
+  if (!ready) return <Button aria-expanded={false} aria-label="外观偏好" title="外观偏好" variant="ghost" size="icon-sm" type="button" disabled className="disabled:opacity-100">
+    <Palette aria-hidden="true" focusable="false" strokeWidth={1.5} size={18}/>
+  </Button>
+  return <Suspense fallback={<Button aria-expanded={false} aria-label="外观偏好" title="外观偏好" variant="ghost" size="icon-sm" type="button" disabled className="disabled:opacity-100">
+    <Palette aria-hidden="true" focusable="false" strokeWidth={1.5} size={18}/>
+  </Button>}><AppearanceControl/></Suspense>
 }

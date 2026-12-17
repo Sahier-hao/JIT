@@ -1,0 +1,23 @@
+{
+  "datasetHeading": true,
+  "qualityVisible": true,
+  "szzVisible": true,
+  "rowCount": 50,
+  "pagination": true,
+  "boundary": true,
+  "historyVisible": true,
+  "rowsDialogOk": true,
+  "importDialogOk": true,
+  "buildDialogOk": true,
+  "explanationDialogOk": true,
+  "nextPageOk": true,
+  "accountMenuOk": true,
+  "appearanceOk": true,
+  "notificationOk": true,
+  "mobileRowCount": 50,
+  "mobileNavVisible": true,
+  "errors": [],
+  "rawErrors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

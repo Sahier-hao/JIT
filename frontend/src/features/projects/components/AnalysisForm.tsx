@@ -8,7 +8,7 @@ import { ModelSelect, usableModel } from '@/features/models/components/ModelSele
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
 import { projectsChanged } from '@/features/projects/projectEvents'
 import type { SyncView } from '@/features/projects/repositoryContract'
-import { createRepositorySync } from '@/lib/apiClient'
+import { createRepositorySync } from '@/lib/repositoryApiClient'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
 
 export interface BranchAnalysisSeed {

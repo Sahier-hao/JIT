@@ -1,0 +1,111 @@
+{
+  "kind": "locust-phase",
+  "label": "after2-load-20",
+  "users": 20,
+  "spawnRate": 20.0,
+  "duration": "2m",
+  "startedAt": "2026-12-08T17:26:51+00:00",
+  "exitCode": 0,
+  "command": [
+    "<PERF_ROOT>\\venv\\Scripts\\python.exe",
+    "-m",
+    "locust",
+    "-f",
+    "<REPO>\\system_test\\performance\\scripts\\locustfile.py",
+    "--headless",
+    "-u",
+    "20",
+    "-r",
+    "20.0",
+    "-t",
+    "2m",
+    "--host",
+    "http://127.0.0.1:18080",
+    "--csv",
+    "<REPO>\\system_test\\performance\\results\\after2-load-20\\locust",
+    "--html",
+    "<REPO>\\system_test\\performance\\results\\after2-load-20\\locust-report.html"
+  ],
+  "perEndpoint": {
+    "/api/v1/user/prediction-batches": {
+      "samples": 192,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 122.18,
+      "p50Ms": 93.7,
+      "p95Ms": 271.33,
+      "p99Ms": 559.35,
+      "maxMs": 1145.17
+    },
+    "/api/v1/user/prediction-batches/single": {
+      "samples": 1360,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 268.08,
+      "p50Ms": 235.44,
+      "p95Ms": 524.59,
+      "p99Ms": 1086.43,
+      "maxMs": 1808.81
+    },
+    "/api/v1/user/prediction-batches/{batchId}": {
+      "samples": 397,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 152.74,
+      "p50Ms": 113.23,
+      "p95Ms": 344.01,
+      "p99Ms": 1082.16,
+      "maxMs": 1690.48
+    }
+  },
+  "locust": {
+    "statsCsv": "<REPO>\\system_test\\performance\\results\\after2-load-20\\locust_stats.csv",
+    "aggregate": {
+      "Type": "",
+      "Name": "Aggregated",
+      "Request Count": "1949",
+      "Failure Count": "0",
+      "Median Response Time": "190",
+      "Average Response Time": "230.21533360701852",
+      "Min Response Time": "17.695699993055314",
+      "Max Response Time": "1808.8148000097135",
+      "Average Content Size": "15576.799897383273",
+      "Requests/s": "16.31087680126334",
+      "Failures/s": "0.0",
+      "50%": "190",
+      "66%": "250",
+      "75%": "290",
+      "80%": "320",
+      "90%": "410",
+      "95%": "500",
+      "98%": "750",
+      "99%": "1000",
+      "99.9%": "1700",
+      "99.99%": "1800",
+      "100%": "1800"
+    }
+  },
+  "resourceSummary": {
+    "samples": 120,
+    "processCpuPercent": {
+      "min": 0.0,
+      "average": 88.08,
+      "max": 132.7
+    },
+    "processRssBytes": {
+      "min": 225931264,
+      "average": 228381321,
+      "max": 230088704
+    },
+    "hostCpuPercent": {
+      "average": 31.77,
+      "max": 77.6
+    },
+    "hostMemoryPercent": {
+      "average": 58.1,
+      "max": 59.7
+    }
+  },
+  "rawRequests": "<REPO>\\system_test\\performance\\results\\after2-load-20\\requests.jsonl",
+  "resources": "<REPO>\\system_test\\performance\\results\\after2-load-20\\resources.csv"
+}

@@ -1,5 +1,5 @@
 import { ApiError, type ApiErrorDetail, CancelledError, CONTRACT_MESSAGE, ContractError, NetworkError, record, text } from '@/lib/apiContract'
-import { parseSync, parseSyncPage, parseSyncCommitPage, syncBody, type SyncCommitPage, type SyncPage, type SyncView, type SyncStrategy } from '@/features/projects/repositoryContract'
+import { takeBootPrefetch } from '@/lib/bootPrefetch'
 
 export interface ApiRequest {
   path: string
@@ -67,12 +67,15 @@ async function send(request: ApiRequest): Promise<Response> {
     headers['Content-Type'] = 'application/json'
     init = { ...init, body: JSON.stringify(request.body) }
   }
-  let response: Response
+  let response: Response | null = null
   try {
-    response = await fetch(request.path, init)
+    const probe = request.method === 'GET' ? takeBootPrefetch(request.path, request.signal) : null
+    if (probe) response = await probe
+    if (!response) response = await fetch(request.path, init)
   } catch (error) {
     if (request.signal?.aborted) throw new CancelledError()
     if (error instanceof ApiError) throw error
+    if (error instanceof CancelledError) throw error
     throw new NetworkError()
   }
   if (!response.ok) throw await failure(response)
@@ -149,60 +152,4 @@ export async function saveDownload(path: string, signal?: AbortSignal): Promise<
   link.click()
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
-export interface SyncForm {
-  modelId?: string
-  algorithm?: string
-  repositoryUrl: string
-  branch: string
-  /** 留空表示全部历史；服务端不再按固定 90 天截断。 */
-  since?: string
-  until?: string
-  commitLimit?: string
-  strategy: SyncStrategy
-  splitPreset?: string
-  maturityPolicy?: 'mature-only' | 'include-immature'
-}
-
-export function createRepositorySync(
-  form: SyncForm,
-  signal?: AbortSignal,
-): Promise<SyncView> {
-  return apiRequest({ path: '/api/v1/repository-syncs', method: 'POST', signal, body: syncBody(form) })
-    .then(parseSync)
-}
-
-export function fetchRepositorySyncs(
-  limit = 20,
-  offset = 0,
-  signal?: AbortSignal,
-): Promise<SyncPage> {
-  return apiRequest({
-    path: `/api/v1/repository-syncs?limit=${limit}&offset=${offset}`,
-    method: 'GET',
-    signal,
-  }).then(parseSyncPage)
-}
-
-export function fetchRepositorySync(syncId: string, signal?: AbortSignal): Promise<SyncView> {
-  return apiRequest({
-    path: `/api/v1/repository-syncs/${encodeURIComponent(syncId)}`,
-    method: 'GET',
-    signal,
-  }).then(parseSync)
-}
-
-/** 一页最多 200 条；工作台首屏只取一页，并在界面上如实给出"已显示/共多少"。 */
-export function fetchRepositorySyncCommits(
-  syncId: string,
-  limit = 200,
-  offset = 0,
-  signal?: AbortSignal,
-): Promise<SyncCommitPage> {
-  return apiRequest({
-    path: `/api/v1/repository-syncs/${encodeURIComponent(syncId)}/commits?limit=${limit}&offset=${offset}`,
-    method: 'GET',
-    signal,
-  }).then(parseSyncCommitPage)
 }

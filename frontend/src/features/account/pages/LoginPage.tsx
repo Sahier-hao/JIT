@@ -6,10 +6,10 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { apiRequest } from '@/lib/apiClient'
 import { record } from '@/lib/apiContract'
 import type { Route } from '@/app/navigation'
-import { userLogin, userRegister, type UserSession } from '@/features/account/userClient'
+import { userLogin, userRegister, type UserSession } from '@/features/account/sessionClient'
 
 import { EntryPage, EntryHeader } from '@/components/layout/EntryChrome'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/light-tabs'
 
 type Role = 'user' | 'admin'
 
