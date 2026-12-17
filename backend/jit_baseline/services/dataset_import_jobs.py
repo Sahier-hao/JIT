@@ -23,6 +23,8 @@ ACTIVE = {"queued", "running"}
 MAX_ACTIVE = 4
 LEGACY_PREFIX = "legacy-"
 LEGACY_GROUP_WINDOW = timedelta(minutes=15)
+# 同一文件的并发导入在发布阶段串行化，先到者登记，后到者复用同一版本。
+_IMPORT_PUBLISH_LOCK = threading.RLock()
 
 
 def _timestamp(value):
@@ -74,26 +76,26 @@ def import_csv(storage, root, username, filename, blob, *, schema, dataset=None,
     version = probe['version']
     root_path = root or datasets.DATASETS
     room = root_path / name
-    owners = storage.dataset_owners(version)
-    if owners and username not in owners:
-        raise BaselineError('DATASET_FORBIDDEN', '同内容数据集属于其他用户')
-    if not owners and (room / f'{version}.json').exists():
-        raise BaselineError('DATASET_EXISTS', '同内容数据已登记为共享版本，请更换数据集名称后再导入')
-
     def import_after(entry, csv_path):
         path = Path(entry['path'])
         return store.import_dataset(csv_path, path if path.is_absolute() else BACKEND / path, storage,
                                     progress=(lambda written: report(rowsWritten=written)) if report else None)
 
-    if report:
-        report(stage='importing', rowsTotal=probe['quality']['includedRows'])
-    registered = store.publish_unique(
-        room, name, version, blob, schema=schema, cohort=probe['cohort'], provenance=provenance,
-        extra={'usage': 'import'}, root=root_path, after=import_after,
-    )
-    if report:
-        report(stage='registering', processed=1, currentFile=None, rowsTotal=None, rowsWritten=0)
-    created = storage.add_dataset_owner(registered['version'], username, limit=USER_DATASET_LIMIT)
+    with _IMPORT_PUBLISH_LOCK:
+        owners = storage.dataset_owners(version)
+        if owners and username not in owners:
+            raise BaselineError('DATASET_FORBIDDEN', '同内容数据集属于其他用户')
+        if not owners and (room / f'{version}.json').exists():
+            raise BaselineError('DATASET_EXISTS', '同内容数据已登记为共享版本，请更换数据集名称后再导入')
+        if report:
+            report(stage='importing', rowsTotal=probe['quality']['includedRows'])
+        registered = store.publish_unique(
+            room, name, version, blob, schema=schema, cohort=probe['cohort'], provenance=provenance,
+            extra={'usage': 'import'}, root=root_path, after=import_after,
+        )
+        if report:
+            report(stage='registering', processed=1, currentFile=None, rowsTotal=None, rowsWritten=0)
+        created = storage.add_dataset_owner(registered['version'], username, limit=USER_DATASET_LIMIT)
     path = Path(registered['path'])
     return [datasets.load_manifest(path if path.is_absolute() else BACKEND / path)], int(created)
 

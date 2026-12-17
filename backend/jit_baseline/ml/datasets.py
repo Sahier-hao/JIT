@@ -7,7 +7,9 @@
 `data.parse_source`，保证登记与训练使用同一套纳入规则。
 """
 import json
+import os
 import re
+import uuid
 from functools import lru_cache
 from pathlib import Path
 
@@ -283,12 +285,30 @@ def register(csv_path, schema=None, dataset=None, version=None, root=None, cohor
                     "path": manifest_relative(target), "sha256": sha256(existing.encode("utf-8")), "created": False}
         raise BaselineError("DATASET_EXISTS", f"版本已登记且内容不同，不覆盖：{manifest['version']}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    temp = target.with_name(target.name + ".tmp")
+    # 每次登记使用唯一临时文件并以硬链接原子发布：并发登记同一版本时只有一份
+    # 描述文件落盘，其余请求复用已发布内容，不在 Windows 上争用固定临时文件名。
+    temp = target.with_name(f"{target.name}.{uuid.uuid4().hex}.tmp")
     try:
         temp.write_text(text, encoding="utf-8")
-        temp.replace(target)
+        try:
+            os.link(temp, target)
+        except FileExistsError:
+            try:
+                existing = target.read_text(encoding="utf-8")
+            except OSError as exc:
+                raise BaselineError("DATASET_UNAVAILABLE", f"描述文件不可读：{target.name}") from exc
+            if _same_manifest(existing, text):
+                return {"dataset": manifest["dataset"], "version": manifest["version"],
+                        "path": manifest_relative(target),
+                        "sha256": sha256(existing.encode("utf-8")), "created": False}
+            raise BaselineError("DATASET_EXISTS", f"版本已登记且内容不同，不覆盖：{manifest['version']}")
     except OSError as exc:
         raise BaselineError("DATASET_UNAVAILABLE", f"描述文件写入失败：{target.name}") from exc
+    finally:
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass
     return {"dataset": manifest["dataset"], "version": manifest["version"],
             "path": manifest_relative(target), "sha256": sha256(text.encode("utf-8")), "created": True}
 

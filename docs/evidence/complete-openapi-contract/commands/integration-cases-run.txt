@@ -1,0 +1,10 @@
+$ python backend/scripts/integration_delivery.py run-cases --output integration_test/evidence/case-results.jsonl
+cases=1194 passed=1194 failed=0 exit=0
+extended_operations=54 extended_cases=324 passed=324 failed=0
+scenario_summary:
+  normal: passed=199 failed=0
+  missing_required: passed=199 failed=0
+  invalid_input: passed=199 failed=0
+  boundary: passed=199 failed=0
+  business_assertion: passed=199 failed=0
+  concurrency_failure: passed=199 failed=0

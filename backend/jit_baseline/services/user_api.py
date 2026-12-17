@@ -35,6 +35,7 @@ DATASET_ROW_LIMIT = 100
 DATASET_TABLE_CACHE_BYTES = 32 * 1024 * 1024
 _TABLE_CACHE: dict[str, tuple[tuple[int, int], list[str], list[list[str]]]] = {}
 _TABLE_LOCK = threading.Lock()
+_DATASET_DELETE_LOCK = threading.Lock()
 
 
 def _table(csv_path):
@@ -427,6 +428,10 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
 
     @app.delete('/api/v1/user/datasets/{version}')
     def user_delete_dataset(version: str, request: Request):
+        with _DATASET_DELETE_LOCK:
+            return _delete_user_dataset(version, request)
+
+    def _delete_user_dataset(version: str, request: Request):
         username = _user(request)
         registry = _registry(root)
         manifest, owners = _visible(storage, version, username, registry)
@@ -621,11 +626,28 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
         registry = _registry(root)
         _visible(storage, version, username, registry)
         data = await read_object(request)
-        result = await run_in_threadpool(curation.derive, version, data.get('recipe'), root)
-        derived = (result.get('dataset') or {}).get('version')
-        if derived:
-            storage.add_dataset_owner(derived, username, limit=USER_DATASET_LIMIT)
-        return result
+
+        def guard(derived):
+            owners = storage.dataset_owners(derived)
+            if owners:
+                if username in owners:
+                    return
+                raise BaselineError('DATASET_FORBIDDEN', '该数据版本属于其他用户')
+            if storage.dataset_owner_count(username) >= USER_DATASET_LIMIT:
+                raise BaselineError(
+                    'QUOTA_EXCEEDED',
+                    f'每人最多保留 {USER_DATASET_LIMIT} 个数据版本，请先清理不再使用的版本')
+
+        def attach(derived):
+            return storage.add_dataset_owner(
+                derived, username, limit=USER_DATASET_LIMIT, exclusive=True)
+
+        def detach(derived):
+            storage.remove_dataset_owner(derived, username)
+
+        return await run_in_threadpool(
+            curation.derive, version, data.get('recipe'), root,
+            guard=guard, attach=attach, detach=detach)
 
     @app.post('/api/v1/user/training-experiments')
     async def user_create_experiment(request: Request):

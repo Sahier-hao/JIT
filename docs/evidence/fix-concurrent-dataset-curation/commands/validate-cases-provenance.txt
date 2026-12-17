@@ -1,0 +1,13 @@
+$ python backend/scripts/integration_delivery.py validate-cases --require-ready
+{
+  "passed": true,
+  "problems": []
+}
+exit=0
+
+$ python backend/scripts/integration_delivery.py validate-provenance --manifest integration_test/provenance/manifest.json
+{
+  "passed": true,
+  "problems": []
+}
+exit=0

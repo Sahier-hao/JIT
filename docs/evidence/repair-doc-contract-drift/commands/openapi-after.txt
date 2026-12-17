@@ -1,0 +1,3 @@
+$ python backend/scripts/check_openapi_paths.py
+OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。
+exit=0

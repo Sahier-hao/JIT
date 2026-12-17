@@ -37,6 +37,7 @@ def main() -> int:
     options.output.write_text(
         yaml.safe_dump(schema, allow_unicode=True, sort_keys=False, width=120),
         encoding='utf-8',
+        newline='\n',
     )
     print(f'已导出 {len(schema.get("paths", {}))} 个路径到 {options.output}')
     return 0

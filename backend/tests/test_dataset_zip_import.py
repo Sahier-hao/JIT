@@ -102,6 +102,31 @@ def test_import_six_projects_retry_export_and_training_preview(workspace):
     assert client.get(f'/api/v1/user/datasets/{version}/rows').status_code == 403
 
 
+def test_user_dataset_responses_match_openapi_contract(workspace):
+    pytest.importorskip('yaml')
+    pytest.importorskip('jsonschema')
+    from test_openapi import contract_validator, document
+    client, _, _ = workspace
+    assert client.post('/api/user/register', json=ACCOUNT).status_code == 201
+    imported = client.post(ENDPOINT, content=package({
+        'bugzilla.csv': project_csv(), 'jdt.csv': project_csv()}),
+        headers=HEADERS)
+    assert imported.status_code == 201, imported.text
+    version = imported.json()['datasets'][0]['version']
+    paths = document()['paths']
+    responses = (
+        ('/api/v1/user/datasets', client.get('/api/v1/user/datasets')),
+        ('/api/v1/user/datasets/{version}',
+         client.get(f'/api/v1/user/datasets/{version}')),
+        ('/api/v1/user/datasets/{version}/rows',
+         client.get(f'/api/v1/user/datasets/{version}/rows?limit=3')),
+    )
+    for path, response in responses:
+        assert response.status_code == 200, response.text
+        schema = paths[path]['get']['responses']['200']['content']['application/json']['schema']
+        contract_validator(schema).validate(response.json())
+
+
 def test_import_history_restores_versions_created_before_background_jobs(workspace):
     client, _, _ = workspace
     assert client.post('/api/user/register', json=ACCOUNT).status_code == 201

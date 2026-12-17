@@ -1,0 +1,4 @@
+$ python -m pytest tests/test_curation_concurrency.py tests/test_curation.py tests/test_datasets.py tests/test_dataset_sharing.py tests/test_dataset_zip_import.py tests/test_project_datasets.py tests/test_openapi_dataset_training_contract.py tests/test_integration_delivery.py -q --disable-warnings
+......................................................                   [100%]
+54 passed, 2 warnings in 77.31s (0:01:17)
+exit=0

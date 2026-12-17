@@ -1,0 +1,13 @@
+$ openspec validate complete-openapi-contract --strict
+Change 'complete-openapi-contract' is valid
+$ openspec archive complete-openapi-contract -y
+Task status: ✓ Complete
+Specs to update:
+  product-documentation: update
+Applying changes to openspec/specs/product-documentation/spec.md:
+  + 2 added
+Totals: + 2, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'complete-openapi-contract' archived as '2026-12-15-complete-openapi-contract'.
+$ openspec list
+No active changes found.

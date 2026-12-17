@@ -1,0 +1,18 @@
+$ python -m pytest tests/test_curation_concurrency.py -q --tb=line --basetemp=temp/pytest-prefix
+# 运行于修复前实现（7f72e41f^），新增回归文件保持不变；绝对路径已脱敏为相对路径。
+FAILED tests/test_curation_concurrency.py::test_concurrent_identical_derive_publishes_once_and_keeps_source
+  tests/test_curation_concurrency.py:92: AssertionError: ...
+  # 并发响应状态含 503（DATASET_UNAVAILABLE / DATASET_EXISTS），未全部为 200
+FAILED tests/test_curation_concurrency.py::test_failed_publish_leaves_no_partial_files_and_retry_recovers
+  tests/test_curation_concurrency.py:201: assert 500 == 503
+  # 写入中断直接抛出 500，并留下未登记的派生描述文件
+  Extra items in the left set:
+  'demo-2024-01-01_2024-01-13-801d160a.json'
+FAILED tests/test_curation_concurrency.py::test_quota_refusal_publishes_nothing_and_retry_recovers
+  tests/test_curation_concurrency.py:286: AssertionError: assert {'demo-2024-0...4-02-09.json'} == {'demo-2024-0...4-02-09.json'}
+  # 名额已满返回 429，但派生描述文件已经写入
+FAILED tests/test_curation_concurrency.py::test_concurrent_register_publishes_single_manifest_without_temp_files
+  tests/test_curation_concurrency.py:332: assert [True, True, True, True] == [False, False, False, True]
+  # 并发登记同一描述文件全部报告 created=True
+4 failed, 2 passed in 15.68s
+exit=1

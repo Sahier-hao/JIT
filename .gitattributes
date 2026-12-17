@@ -23,6 +23,10 @@ backend/model-packages/*.zip binary
 # Generated OpenAPI types are byte-compared by check:api-types; keep LF exact bytes.
 frontend/src/lib/api-generated/** -text
 
+# 契约快照固定使用 LF，确保不同环境的摘要一致。
+docs/api/openapi.yaml -text
+docs/api/openapi.generated.yaml -text
+
 # Dataset descriptors and CSVs are content-addressed; keep checkout bytes stable.
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.json -text
 backend/data/datasets/kamei14-git-v1-cc-switch/kamei14-git-v1-cc-switch-2026-08-01_2026-10-30.csv -text

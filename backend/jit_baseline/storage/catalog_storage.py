@@ -365,8 +365,11 @@ class CatalogStorage:
                  'sourceSha256': row['source_sha256'], 'rowCount': row['row_count'],
                  'importedAt': row['created_at']} for row in rows]
 
-    def add_dataset_owner(self, version, username, *, limit=None, connection=None):
-        """记录数据集所有者；全局共享版本没有所有者行。"""
+    def add_dataset_owner(self, version, username, *, limit=None, connection=None, exclusive=False):
+        """记录数据集所有者；全局共享版本没有所有者行。
+
+        exclusive 为真时，若版本已归属其他用户则拒绝，避免把他人版本改为共同所有。
+        """
         if not isinstance(username, str) or not username:
             raise BaselineError('INPUT_INVALID', '缺少数据集所有者')
         now = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
@@ -376,6 +379,12 @@ class CatalogStorage:
                 (version, username)).fetchone()
             if exists:
                 return False
+            if exclusive:
+                other = db.execute(
+                    'SELECT 1 FROM dataset_owner WHERE dataset_version=? LIMIT 1',
+                    (version,)).fetchone()
+                if other is not None:
+                    raise BaselineError('DATASET_FORBIDDEN', '该数据版本属于其他用户')
             if limit is not None:
                 count = db.execute('SELECT COUNT(*) FROM dataset_owner WHERE username=?',
                                    (username,)).fetchone()[0]
@@ -385,6 +394,14 @@ class CatalogStorage:
                         f'每人最多保留 {limit} 个数据版本，请先清理不再使用的版本')
             db.execute('INSERT INTO dataset_owner VALUES (?,?,?)', (version, username, now))
         return True
+
+    def remove_dataset_owner(self, version, username):
+        """移除归属记录；仅用于派生发布失败时回滚本次新增的归属。"""
+        if not isinstance(username, str) or not username:
+            raise BaselineError('INPUT_INVALID', '缺少数据集所有者')
+        with self.connection(write=True) as db:
+            db.execute('DELETE FROM dataset_owner WHERE dataset_version=? AND username=?',
+                       (version, username))
 
     def dataset_owners(self, version):
         with self.connection() as db:

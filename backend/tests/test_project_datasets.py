@@ -103,6 +103,35 @@ def test_metadata_is_scoped_and_excludes_internal_paths(project_dataset):
     assert client.get('/api/v1/datasets').status_code == 401
 
 
+def test_project_dataset_responses_match_openapi_contract(project_dataset):
+    pytest.importorskip('yaml')
+    pytest.importorskip('jsonschema')
+    from test_openapi import contract_validator, document
+    client, project, _registry, _source, _registered = project_dataset
+    paths = document()['paths']
+    metadata = client.get(_metadata_url(project))
+    assert metadata.status_code == 200, metadata.text
+    schema = paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset'][
+        'get']['responses']['200']['content']['application/json']['schema']
+    contract_validator(schema).validate(metadata.json())
+    szz = client.get(_metadata_url(project).replace('/dataset', '/dataset/szz?limit=1'))
+    assert szz.status_code == 200, szz.text
+    schema = paths['/api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz'][
+        'get']['responses']['200']['content']['application/json']['schema']
+    contract_validator(schema).validate(szz.json())
+
+
+@pytest.mark.parametrize(('field', 'value'), [('offset', -1), ('limit', 0), ('limit', 51)])
+def test_dataset_szz_invalid_pagination_returns_error_envelope(project_dataset, field, value):
+    client, project, _registry, _source, _registered = project_dataset
+    response = client.get(
+        _metadata_url(project).replace('/dataset', f'/dataset/szz?{field}={value}'))
+    assert response.status_code == 422
+    assert response.json()['error']['code'] == 'INPUT_INVALID'
+    assert response.json()['error']['details'][0]['field'] == field
+    assert response.headers['X-Request-Id'] == response.json()['error']['requestId']
+
+
 def test_cross_project_and_failed_analysis_are_rejected(project_dataset):
     client, project, _registry, _source, _registered = project_dataset
     wrong_project = client.get(

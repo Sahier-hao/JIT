@@ -2,8 +2,8 @@ openapi: 3.1.0
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 info:
   title: JIT Review 产品接口文档
-  version: 1.7.0
-  description: 文档基线评审稿。API-01及提交／数据版本查询／数据来源、模型候选／登记／列表／schema／JSON预测／结果重开、仓库同步与仓库提交查询、仓库工作区视图、PR 批量分析批次、多项目实验报告只读查询、模型审查收益评估、用户自带 DeepSeek 密钥与 AI 修复建议已实现；其他操作仍是候选契约。字段例子为人工格式示例。当前API-01保持本机与既有响应；本文件不部署接口。全局错误码见../全局错误码表.md。
+  version: 1.8.0
+  description: 文档基线评审稿。API-01及提交／数据版本查询／数据来源、本人与共享数据版本、固定分析数据版本与导出、模型候选／登记／列表／schema／JSON预测／结果重开、仓库同步与仓库提交查询、仓库工作区视图、PR 批量分析批次、多项目实验报告只读查询、模型审查收益评估、用户自带 DeepSeek 密钥与 AI 修复建议已实现；其他操作仍是候选契约。字段例子为人工格式示例。当前API-01保持本机与既有响应；本文件不部署接口。全局错误码见../全局错误码表.md。
 tags:
 - name: 现有历史回放
 - name: 目标共享产品
@@ -2929,6 +2929,41 @@ paths:
       description: 状态为 queued／collecting／registering／training／scoring／completed／failed／interrupted／cancelled；`modelStrategy`
         与 `degradeReason` 说明这次实际用了哪个模型、为什么。
       security: []
+    delete:
+      operationId: deleteRepositorySync
+      summary: 删除一条已结束的分析记录
+      description: 删除提交数据与作业记录；若删除当前视图则项目回到无结果并重算最近同步，不自动回退到其他分析。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: syncId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '204':
+          description: 分析记录已删除。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: CONFLICT_ACTIVE_SYNC，分析仍在进行中。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/repository-syncs/{syncId}/cancel:
     post:
       operationId: cancelRepositorySync
@@ -3084,9 +3119,13 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Repository'
+                $ref: '#/components/schemas/RepositoryProjectView'
         '200':
           description: 同址项目已存在
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryProjectView'
         '422':
           $ref: '#/components/responses/InputInvalid'
         '503':
@@ -3350,6 +3389,143 @@ paths:
           description: 项目已有其他进行中的分析
         '503':
           $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset:
+    get:
+      operationId: getProjectAnalysisDataset
+      summary: 读取固定成功分析引用的数据版本
+      description: 只读取该次分支分析登记的数据版本、来源、标签规则、观察事实与限制；不返回本机路径，不重新采集。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: repositoryId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: 数据版本公开投影。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectAnalysisDataset'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 指定分析未成功完成、不是分支分析或引用的数据版本不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/szz:
+    get:
+      operationId: getProjectAnalysisDatasetSzzFlow
+      summary: 读取固定分析数据版本的 SZZ 标签流程
+      description: 复用数据版本 SZZ 投影；访问范围先由固定分析授权，再按共享与本人版本合并比较来源。只读已保存证据，不重新运行 SZZ。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: repositoryId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 50, default: 10}
+      - name: type
+        in: query
+        required: false
+        schema: {type: [string, 'null']}
+        description: 按固定缺陷类型键过滤修复提交下钻。
+      - name: typeOffset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: typeLimit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 50, default: 20}
+      responses:
+        '200':
+          description: SZZ 运行摘要、流程步骤、缺失状态与分页证据。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetSzzFlow'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 指定分析未成功完成、不是分支分析或引用的数据版本不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/analyses/{syncId}/dataset/export/{format}:
+    get:
+      operationId: exportProjectAnalysisDataset
+      summary: 下载固定分析数据版本
+      description: 只导出该次分析已校验的数据文件、描述与清单；`zip` 保留可移植描述，`xlsx` 为只读表格。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: repositoryId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      - name: syncId
+        in: path
+        required: true
+        schema: {type: string}
+      - name: format
+        in: path
+        required: true
+        schema: {type: string, enum: [zip, xlsx]}
+      responses:
+        '200':
+          description: ZIP 或 XLSX 文件。
+          content:
+            application/zip:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: 指定分析未成功完成、不是分支分析或数据文件不可用。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/repositories/{repositoryId}:
     get:
       operationId: getRepository
@@ -3396,6 +3572,89 @@ paths:
           $ref: '#/components/responses/StorageUnavailable'
       description: 未知仓库返回 404 `REPOSITORY_UNKNOWN`；`modelStrategy`／`degradeReason` 取自当前视图对应的成功作业。
       security: []
+    patch:
+      operationId: updateRepository
+      summary: 重命名项目或切换当前结果视图
+      description: 提交 displayName 修改显示名；提交 viewSyncId 选择同一项目的已完成分支分析作为当前结果。两者只改当前视图，不删除历史。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectRepositoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+              - $ref: '#/components/schemas/RepositoryRenameRequest'
+              - $ref: '#/components/schemas/RepositoryViewSelectRequest'
+      responses:
+        '200':
+          description: 更新后的项目视图。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositoryProjectView'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
+        '404':
+          description: REPOSITORY_UNKNOWN 或 NOT_FOUND（所选分析不存在或不属于当前项目）。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: CONFLICT_ACTIVE_SYNC（分析未完成）或 CONTEXT_MISMATCH（PR 分析不能设为项目当前结果）。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    delete:
+      operationId: deleteRepository
+      summary: 删除项目及其全部分析记录
+      description: 硬删除项目、同步作业、提交、批次与数据集构建记录的关联；仍有在途分析/检查/构建或存在当前账户不可见的模型分析时拒绝。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectRepositoryId'
+      responses:
+        '204':
+          description: 项目及子记录已删除。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+        '403':
+          $ref: '#/components/responses/PRModelForbidden'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '409':
+          description: CONFLICT_ACTIVE_SYNC，项目仍有进行中的任务。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/repositories/{repositoryId}/commits:
     get:
       operationId: listRepositoryCommits
@@ -4664,6 +4923,184 @@ paths:
                       additionalProperties: true
                 required: [pullRequests]
         '422': {$ref: '#/components/responses/InputInvalid'}
+  /api/v1/user/datasets:
+    get:
+      operationId: listUserDatasets
+      summary: 列出本人与可见共享的数据版本
+      description: 只返回本人登记、管理员显式开放且当前账户可见的版本；共享版本按数据集保留最新版本。`scope=mine` 只返回本人版本。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: scope
+        in: query
+        required: false
+        schema: {type: string, enum: [usable, mine], default: usable}
+      responses:
+        '200':
+          description: 可见数据版本与本人版本名额。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetList'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}:
+    get:
+      operationId: getUserDataset
+      summary: 读取数据版本详情
+      description: 复用与列表相同的版本视图；他人未共享的版本返回 403，未登记或不可见返回 404。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema: {type: string}
+      responses:
+        '200':
+          description: 数据版本来源、字段、标签、完整性、清洗与时间事实。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataset'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 数据版本属于其他用户。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    delete:
+      operationId: deleteUserDataset
+      summary: 删除当前用户自有数据版本
+      description: 仅可删除当前账户自有且未被模型、分析或构建记录引用的版本；共享或他人版本拒绝。删除不可恢复。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 已删除的数据版本标识。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetDeleted'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN（共享或他人版本）或 ACCESS_DENIED。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: DATASET_IN_USE，版本仍被模型、分析或构建记录引用。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}/rows:
+    get:
+      operationId: getUserDatasetRows
+      summary: 分页读取数据版本明细
+      description: 只读原始 CSV 的列与行，按 50 行分页，单页最多 100 行；不改变数据版本或训练准入。
+      tags: [目标共享产品]
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema: {type: string}
+      - name: offset
+        in: query
+        required: false
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: limit
+        in: query
+        required: false
+        schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+      responses:
+        '200':
+          description: 表头、当前页行与总行数。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetRows'
+        '400':
+          description: 分页参数越界。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '401':
+          description: 需要用户登录。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: 数据版本属于其他用户。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
   /api/v1/user/datasets/{version}/szz:
     get:
       operationId: getUserDatasetSzzFlow
@@ -5317,6 +5754,2314 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/InputInvalid'
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: 服务健康检查
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      responses:
+        '200':
+          description: 服务进程已就绪。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/user/session:
+    get:
+      operationId: getUserSession
+      summary: 读取当前普通用户会话
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      responses:
+        '200':
+          description: 当前会话状态；匿名时为 authenticated=false、username=null。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserSessionState'
+  /api/user/register:
+    post:
+      operationId: registerUser
+      summary: 注册本机普通用户账户
+      description: 用户名去除首尾空白后须为 1–80 位，密码 8–256 位；创建 8 小时 HttpOnly 会话。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterInput'
+      responses:
+        '201':
+          description: 账户已创建并建立会话。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+            Set-Cookie:
+              description: HttpOnly、SameSite=Strict、最大 8 小时的 jit_user_session 会话 cookie（Path=/api）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAuthSession'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: USERNAME_TAKEN，账户名已被使用。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/user/login:
+    post:
+      operationId: userLogin
+      summary: 普通用户登录
+      description: 同一来源每分钟最多 5 次失败尝试，超过后返回 429；成功后签发 8 小时 HttpOnly 会话。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginInput'
+      responses:
+        '200':
+          description: 登录成功并建立会话。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+            Set-Cookie:
+              description: HttpOnly、SameSite=Strict、最大 8 小时的 jit_user_session 会话 cookie（Path=/api）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAuthSession'
+        '401':
+          description: AUTH_INVALID，账户名或密码不正确。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: RATE_LIMITED，尝试过于频繁，请一分钟后重试。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/user/password:
+    post:
+      operationId: changeUserPassword
+      summary: 修改当前用户密码
+      description: 校验当前密码后更新哈希、撤销该账户全部旧会话，并为当前浏览器签发新会话。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPasswordChangeInput'
+      responses:
+        '200':
+          description: 密码已修改并签发新会话。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+            Set-Cookie:
+              description: HttpOnly、SameSite=Strict、最大 8 小时的 jit_user_session 会话 cookie（Path=/api）。
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserAuthSession'
+        '401':
+          description: AUTH_REQUIRED 会话缺失，或 AUTH_INVALID 当前密码不正确。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/user/logout:
+    post:
+      operationId: userLogout
+      summary: 退出普通用户会话
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      responses:
+        '204':
+          description: 会话已撤销并清除 cookie。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+            Set-Cookie:
+              description: 清除 jit_user_session 会话 cookie。
+              schema:
+                type: string
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/profile:
+    get:
+      operationId: getUserProfile
+      summary: 读取当前用户个人资料与资源计数
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      responses:
+        '200':
+          description: 账户身份、创建时间、数据/模型/实验计数与 GitHub 关联状态。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    patch:
+      operationId: updateUserProfile
+      summary: 修改当前用户显示名称
+      description: displayName 去除首尾空白后最多 40 个字符；省略或 null 时清空。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdate'
+      responses:
+        '200':
+          description: 已生效的用户名与显示名称。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileUpdated'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/github/link:
+    post:
+      operationId: linkUserGithub
+      summary: 关联服务端已授权的 GitHub 账户
+      description: 读取服务端 GitHub 凭据对应的 /user 身份并写入当前账户；不接收浏览器上传令牌。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      responses:
+        '200':
+          description: 已关联的 GitHub 登录名。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserGithubLink'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: GITHUB_CONNECTION_REQUIRED，未检测到服务端 GitHub 授权。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '413':
+          description: PR_SOURCE_TOO_LARGE，远端响应超过读取上限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '429':
+          description: PR_RATE_LIMITED，GitHub 请求受限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '502':
+          description: PR_SOURCE_UNAVAILABLE，无法读取 GitHub 账户。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/models:
+    get:
+      operationId: listUserModels
+      summary: 列出当前账户可见的模型
+      description: 返回本人登记的模型，以及管理员开放、已启用且状态为 ready 的共享模型；不加载模型产物。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      responses:
+        '200':
+          description: 当前账户可用模型及用途、兼容性与校准信息。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserModelList'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}/export:
+    get:
+      operationId: exportUserDataset
+      summary: 下载数据版本 CSV 包
+      description: 重新校验原始 CSV 与旁车哈希后，将 CSV、便携描述文件、可选标签状态/缺陷类型旁车与 SHA256SUMS 打包为 ZIP；不修改版本。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: ZIP 下载包，文件名 <version>.zip。
+          headers:
+            Content-Disposition:
+              description: 附件文件名。
+              schema:
+                type: string
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN，数据版本属于其他用户。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '413':
+          description: DATASET_EXPORT_LIMIT_EXCEEDED，数据集导出总大小超过 64 MiB 上限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          description: StorageUnavailable、DATASET_UNAVAILABLE 或 DATASET_INTEGRITY_ERROR。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+  /api/v1/user/datasets/{version}/split-preview:
+    get:
+      operationId: previewUserDatasetSplit
+      summary: 预览数据版本的注册时间切分
+      description: 与训练共用成熟准入与切分规则，只读不创建任务或模型。省略 preset 时使用 temporal-70-15-15。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: preset
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/SplitPreset'
+        description: 注册预设或 temporal-custom-<train>-<validation>-<test> 自定义比例标识。
+      - name: train
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 98
+        description: 自定义训练比例；与 validation、test 同时提交。
+      - name: validation
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 98
+        description: 自定义验证比例；与 train、test 同时提交。
+      - name: test
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 98
+        description: 自定义测试比例；与 train、validation 同时提交。
+      responses:
+        '200':
+          description: 切分预览、准入事实、策略与分区或不可用原因。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SplitPreview'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN，数据版本属于其他用户。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}/curation/preview:
+    post:
+      operationId: previewUserDatasetCuration
+      summary: 预览对自有数据版本的清洗配方
+      description: 按顺序执行清洗规则并返回每步前后统计、特征分位桶与排除样本；不写入新版本。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCurationRequest'
+      responses:
+        '200':
+          description: 清洗配方、统计、步骤与特征对比。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurationPreview'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN 或 ACCESS_DENIED。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/{version}/curation/derive:
+    post:
+      operationId: deriveUserDatasetCuration
+      summary: 按清洗配方生成并登记不可变派生版本
+      description: 重复提交相同来源与配方幂等；派生版本归属当前用户并占用个人数据版本名额。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: version
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCurationRequest'
+      responses:
+        '200':
+          description: 派生版本登记摘要与清洗预览。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurationDerived'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN 或 ACCESS_DENIED。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: DATASET_EXISTS，派生版本或决策文件已存在且内容不同。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: QUOTA_EXCEEDED，个人数据版本名额已满。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/import:
+    post:
+      operationId: importUserDatasetCsv
+      summary: 导入原始 CSV 并登记为当前用户的数据版本
+      description: 直接读取请求体 CSV，沿用来源标签与字段口径；不补造观察窗口或成熟标签。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: schema
+        in: query
+        required: false
+        schema:
+          type: string
+          default: kamei14-benchmark-v1
+        description: 目标特征 schema 名称。
+      - name: filename
+        in: query
+        required: false
+        schema:
+          type: string
+        description: 上传文件名，影响默认数据集名与版本命名。
+      - name: dataset
+        in: query
+        required: false
+        schema:
+          type: string
+        description: 显式数据集名；省略时按文件名或账户派生。
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+          application/vnd.ms-excel:
+            schema:
+              type: string
+              format: binary
+        description: 原始 CSV 字节；上限 64 MiB。
+      responses:
+        '201':
+          description: 新数据版本已登记并归属当前用户。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataset'
+        '200':
+          description: kamei14-2013-v1 同内容重复导入，复用既有版本。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDataset'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN 或 ACCESS_DENIED。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          description: NOT_FOUND，未注册的特征 schema（SCHEMA_UNKNOWN 映射）。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: DATASET_EXISTS，同内容版本已登记为共享版本或同名冲突。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '413':
+          description: DATASET_IMPORT_TOO_LARGE，上传文件超过 64 MiB 上限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: QUOTA_EXCEEDED，个人数据版本名额已满。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/datasets/import-zip:
+    post:
+      operationId: importUserDatasetZip
+      summary: 导入包含 Kamei 2013 项目 CSV 的 ZIP
+      description: 只读取 ZIP 根目录或 input/ 下的项目 CSV，限制项目数与解压总量；整批在同一事务登记归属。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: filename
+        in: query
+        required: false
+        schema:
+          type: string
+        description: 上传 ZIP 文件名。
+      requestBody:
+        required: true
+        content:
+          application/zip:
+            schema:
+              type: string
+              format: binary
+          application/x-zip-compressed:
+            schema:
+              type: string
+              format: binary
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+        description: ZIP 字节；上限 64 MiB。
+      responses:
+        '201':
+          description: 导入的 Kamei 2013 项目数据版本。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetZipImportResult'
+        '200':
+          description: 相同内容重复导入且未新增归属，复用既有版本。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetZipImportResult'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN 或 ACCESS_DENIED。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '409':
+          description: DATASET_EXISTS，同名版本内容冲突。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '413':
+          description: DATASET_IMPORT_TOO_LARGE，ZIP 项目数、解压量或行数超限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: QUOTA_EXCEEDED，个人数据版本名额已满。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/dataset-imports:
+    get:
+      operationId: listUserDatasetImports
+      summary: 列出当前用户的导入任务历史
+      description: 返回最近 20 个后台导入任务及按归属时间还原的历史导入记录。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: activeOnly
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+        description: 只返回 queued 或 running 任务。
+      responses:
+        '200':
+          description: 按创建时间倒序的导入任务。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetImportTaskList'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    post:
+      operationId: startUserDatasetImport
+      summary: 创建后台数据集导入任务
+      description: 上传 CSV 或 ZIP 后立即排队；相同账户与相同文件的活动任务复用，不阻塞等待写入。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: format
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - csv
+          - zip
+      - name: filename
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: schema
+        in: query
+        required: false
+        schema:
+          type: string
+        description: CSV 导入的目标 schema；ZIP 忽略。
+      - name: dataset
+        in: query
+        required: false
+        schema:
+          type: string
+        description: CSV 导入的显式数据集名；ZIP 忽略。
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+          application/vnd.ms-excel:
+            schema:
+              type: string
+              format: binary
+          application/zip:
+            schema:
+              type: string
+              format: binary
+          application/x-zip-compressed:
+            schema:
+              type: string
+              format: binary
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+        description: 上传文件字节；上限 64 MiB，Content-Type 必须与 format 匹配。
+      responses:
+        '202':
+          description: 导入任务已创建或复用。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetImportTask'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          description: NOT_FOUND，未注册的特征 schema（SCHEMA_UNKNOWN 映射）。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '413':
+          description: DATASET_IMPORT_TOO_LARGE，上传文件超过 64 MiB 上限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: QUOTA_EXCEEDED，当前账户已有不同文件的导入任务或全局队列已满。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          description: StorageUnavailable、TASK_SERVICE_STOPPING 或 DATASET_UNAVAILABLE。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+  /api/v1/user/dataset-imports/{taskId}:
+    get:
+      operationId: getUserDatasetImport
+      summary: 读取单次后台导入任务及真实进度
+      description: 只返回当前账户的任务；不属于当前账户或不存在均返回 NOT_FOUND。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          description: 32 位十六进制任务标识或 legacy- 前缀历史标识。
+      responses:
+        '200':
+          description: 任务状态、阶段、进度、版本列表或失败原因。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetImportTask'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/dataset-builds:
+    get:
+      operationId: listUserDatasetBuilds
+      summary: 列出当前用户的数据集构建任务
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: 按创建时间倒序的构建任务分页。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskPage'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    post:
+      operationId: createUserDatasetBuild
+      summary: 从任意公开仓库地址构建只采集、登记的数据集
+      description: 只接受公开仓库分支、时间范围和提交上限；不创建项目记录、不训练或评分。相同参数的活动任务复用。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserDatasetBuildTaskCreate'
+      responses:
+        '202':
+          description: 新构建任务已排队。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        '200':
+          description: 相同参数已有活动任务，复用该任务。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: QUOTA_EXCEEDED，个人数据版本名额已满。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '502':
+          $ref: '#/components/responses/RepositoryUnavailable'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/dataset-builds/{taskId}:
+    get:
+      operationId: getUserDatasetBuild
+      summary: 读取当前用户的数据集构建任务
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: 任务状态、阶段与冻结数据集结果。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/dataset-builds/{taskId}/cancel:
+    post:
+      operationId: cancelUserDatasetBuild
+      summary: 取消排队或执行中的数据集构建任务
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: 取消后的任务状态；排队任务立即取消，运行任务保存取消请求。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: TASK_NOT_ACTIVE，任务已结束，不再接受取消。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/dataset-builds/{taskId}/retry:
+    post:
+      operationId: retryUserDatasetBuild
+      summary: 按原仓库、分支与范围重试失败的数据集构建
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '202':
+          description: 新排队任务已创建，引用原任务为 parentTaskId。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        '200':
+          description: 相同来源任务已重试，返回既有子任务。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: TASK_NOT_RETRYABLE，只有失败、取消或中断的任务可重试。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/training-experiments:
+    get:
+      operationId: listUserTrainingExperiments
+      summary: 分页读取当前账户的训练实验
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: 按创建时间倒序的本人实验分页。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperimentList'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    post:
+      operationId: createUserTrainingExperiment
+      summary: 创建当前账户的多方法训练实验
+      description: 冻结数据版本、切分、指标集和方法参数；相同身份且有活动任务时复用。普通用户一次最多 4 个方法、同时最多 1 个活动实验。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingExperimentCreate'
+      responses:
+        '202':
+          description: 实验已创建并进入训练队列。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperiment'
+        '200':
+          description: 相同身份已有活动实验，返回既有实验。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperiment'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: DATASET_FORBIDDEN 或 ACCESS_DENIED。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          description: ALGORITHM_UNKNOWN、METRIC_SET_UNKNOWN 或数据版本未登记。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '429':
+          description: QUOTA_EXCEEDED，超过方法数、参数规模或活动实验数限制。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/training-experiments/{experimentId}:
+    get:
+      operationId: getUserTrainingExperiment
+      summary: 读取当前账户的单个训练实验
+      description: 仅实验所有者可读；其他账户或不存在均返回 NOT_FOUND。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: experimentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 实验身份、状态计数与逐子任务详情。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperiment'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/training-experiments/{experimentId}/comparison:
+    get:
+      operationId: getUserTrainingExperimentComparison
+      summary: 读取当前账户训练实验的方法对比表
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: experimentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 固定口径的方法结果、可比性结论与说明。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperimentComparison'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/training-experiments/{experimentId}/register:
+    post:
+      operationId: registerUserTrainingExperiment
+      summary: 登记当前用户实验中全部已成功且未登记的方法
+      description: 逐个方法精确登记；失败项保留原因，不替换为其他模型。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: experimentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 逐方法登记结果与成功/失败计数。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperimentRegisterResult'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/training-tasks/{taskId}/cancel:
+    post:
+      operationId: cancelUserTrainingTask
+      summary: 取消当前账户的训练任务
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 取消后的训练任务视图。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingTaskView'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: TASK_NOT_ACTIVE，训练任务已经结束。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/user/training-tasks/{taskId}/retry:
+    post:
+      operationId: retryUserTrainingTask
+      summary: 重试当前账户失败、取消或中断的训练任务
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security:
+      - UserSession: []
+      parameters:
+      - name: taskId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '202':
+          description: 已创建带 parentTaskId 的新排队任务。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingTaskView'
+        '200':
+          description: 相同来源任务已重试，返回既有子任务。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingTaskView'
+        '401':
+          description: AUTH_REQUIRED，需要用户登录。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '403':
+          description: ACCESS_DENIED，跨源请求被拒绝。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: TASK_NOT_RETRYABLE，只有失败、取消或中断的任务可以重试。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/training-experiments:
+    post:
+      operationId: createTrainingExperiment
+      summary: 创建管理员多方法训练实验
+      description: 冻结数据版本、切分、指标集与方法参数；不自动登记模型。相同身份且有活动任务时复用。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrainingExperimentCreate'
+      responses:
+        '202':
+          description: 实验已创建并进入训练队列。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperiment'
+        '200':
+          description: 相同身份已有活动实验，返回既有实验。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperiment'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '404':
+          description: ALGORITHM_UNKNOWN、METRIC_SET_UNKNOWN 或数据版本未登记。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/training-experiments/{experimentId}:
+    get:
+      operationId: getTrainingExperiment
+      summary: 读取管理员训练实验详情
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      parameters:
+      - name: experimentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 实验身份、状态计数与逐子任务详情。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperiment'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/training-experiments/{experimentId}/comparison:
+    get:
+      operationId: getTrainingExperimentComparison
+      summary: 读取管理员训练实验的方法对比表
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      parameters:
+      - name: experimentId
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 固定口径的方法结果、可比性结论与说明。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingExperimentComparison'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/repositories/{repositoryId}/syncs:
+    get:
+      operationId: listRepositorySyncHistory
+      summary: 列出项目分支分析历史
+      description: 按创建时间倒序返回指定项目的非 PR 分析记录；隐藏模型的任务不计入分页计数。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - $ref: '#/components/parameters/ProjectRepositoryId'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      responses:
+        '200':
+          description: 项目分析历史分页。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepositorySyncHistory'
+        '404':
+          $ref: '#/components/responses/RepositoryUnknown'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/pr-snapshots/{snapshotId}/candidates:
+    get:
+      operationId: getPRCandidates
+      summary: 读取固定 PR 快照已保存的静态规则候选
+      description: 只返回与当前快照对应的已保存检查结果；从未检查过时 coverage=null。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: snapshotId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      responses:
+        '200':
+          description: 覆盖文件、规则版本、规则集合与候选。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PRCandidates'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+    post:
+      operationId: analyzePRCandidates
+      summary: 按固定 PR 快照运行 Python/Java 静态规则检查
+      description: 最多检查当前快照前 20 个文件；解析失败、解析器缺失或非文本内容作为文件级原因返回，不静默跳过。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: snapshotId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Uuid'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PRCandidateAnalyzeRequest'
+      responses:
+        '200':
+          description: 本次检查覆盖、规则集合与候选。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PRCandidates'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/v1/research/line-model:
+    get:
+      operationId: getResearchLineModel
+      summary: 读取只读行级研究模型元数据
+      description: 读取冻结的行级研究模型产物并返回身份、指标、限制与预览上限；不登记模型、不参与项目或 PR 默认打分。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      parameters:
+      - name: language
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+        description: 目标语言；省略时使用默认 JavaScript/TypeScript 模型，java 选择 Java 模型。
+      responses:
+        '200':
+          description: 行级研究模型元数据。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResearchLineModelMetadata'
+        '422':
+          description: LINE_PREVIEW_LANGUAGE，语言不在行级研究模型覆盖范围内。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          description: LINE_PREVIEW_UNAVAILABLE，研究模型产物缺失或校验失败。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+  /api/v1/research/line-model/score:
+    post:
+      operationId: scoreResearchLineModel
+      summary: 用冻结行级研究模型对代码行打分并排序
+      description: 只读取请求中的代码并在请求内打分；支持 javascript、typescript、java，最多 2000 行/200000 字符，1 MB 请求体。分数为未校准研究排序分。
+      tags:
+      - 目标共享产品
+      x-implementation-status: implemented
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResearchLineScoreRequest'
+      responses:
+        '200':
+          description: 逐行分数、log-odds 贡献与排序。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResearchLineModelScore'
+        '413':
+          description: LINE_PREVIEW_TOO_LARGE，代码行数、字符数或请求体超过上限。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          description: INPUT_INVALID、LINE_PREVIEW_LANGUAGE 或 LINE_PREVIEW_EMPTY。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '503':
+          description: LINE_PREVIEW_UNAVAILABLE，研究模型产物缺失或校验失败。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+  /api/admin/curation/preview:
+    post:
+      operationId: previewCurationVersion
+      summary: 预览对已登记数据版本的清洗配方（管理员）
+      description: 按顺序执行规则并返回每步前后统计、特征分位桶与排除样本；不写入新版本。
+      tags:
+      - 管理工作区
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCurationRequest'
+      responses:
+        '200':
+          description: 清洗配方、统计、步骤与特征对比。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurationPreview'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/admin/curation/derive:
+    post:
+      operationId: deriveCurationVersion
+      summary: 按清洗配方生成并登记不可变派生版本（管理员）
+      description: 重复提交相同来源与配方幂等；来源版本保持不变。
+      tags:
+      - 管理工作区
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCurationRequest'
+      responses:
+        '200':
+          description: 派生版本登记摘要与清洗预览。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurationDerived'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '409':
+          description: DATASET_EXISTS，派生版本或决策文件已存在且内容不同。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/admin/curation/compare:
+    get:
+      operationId: compareCurationVersions
+      summary: 对比来源版本与清洗派生版本（管理员）
+      description: 仅当 derived 的 curation.sourceVersion 等于 source 时返回来源/派生质量、配方与逐条决策。
+      tags:
+      - 管理工作区
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      parameters:
+      - name: source
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      - name: derived
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: 来源与派生差异、配方与决策。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurationCompare'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/admin/curation/export:
+    get:
+      operationId: exportCurationVersion
+      summary: 下载数据版本清洗导出包（管理员）
+      description: 将 CSV、描述文件、可选决策/标签状态旁车与 SHA256SUMS 打包为 ZIP。
+      tags:
+      - 管理工作区
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      parameters:
+      - name: version
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: ZIP 下载包，文件名 <version>.zip。
+          headers:
+            Content-Disposition:
+              description: 附件文件名。
+              schema:
+                type: string
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/zip:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
+  /api/admin/datasets/{datasetVersion}/sharing:
+    put:
+      operationId: updateDatasetSharing
+      summary: 开放或撤销无归属数据版本的共享（管理员）
+      description: 开放前必须通过规范切分准入；用户自有版本不能开放共享。撤销与开放都写入共享记录。
+      tags:
+      - 管理工作区
+      x-implementation-status: implemented
+      x-auth-status: implemented
+      x-access-policy: admin
+      security:
+      - AdminSession: []
+      parameters:
+      - name: datasetVersion
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatasetSharingUpdate'
+      responses:
+        '200':
+          description: 已保存的共享状态。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetSharingResponse'
+        '401':
+          $ref: '#/components/responses/AdminRequired'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: DATASET_OWNED 或 DATASET_NOT_TRAINABLE。
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/ProjectRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SharedError'
+        '422':
+          $ref: '#/components/responses/InputInvalid'
+        '503':
+          $ref: '#/components/responses/StorageUnavailable'
 components:
   schemas:
     UserDeepSeekSettings:
@@ -8746,55 +11491,139 @@ components:
     GlobalErrorCode:
       type: string
       enum:
-      - ARTIFACT_UNAVAILABLE
-      - INTEGRITY_ERROR
-      - ARTIFACT_INVALID
-      - MODEL_INVALID
-      - INFERENCE_ERROR
-      - SOURCE_UNAVAILABLE
-      - DATA_INVALID
-      - OUTPUT_EXISTS
-      - SPLIT_INVALID
-      - FEATURES_INVALID
-      - MODEL_NOT_CONVERGED
-      - EVALUATION_INVALID
-      - REPRODUCTION_FAILED
-      - SCHEMA_UNKNOWN
-      - SCHEMA_FIELD_UNAVAILABLE
-      - ALGORITHM_UNKNOWN
-      - NOT_FOUND
-      - SOURCE_HASH_MISMATCH
-      - INPUT_SCHEMA_MISMATCH
-      - INPUT_INVALID
-      - INPUT_LIMIT_EXCEEDED
-      - CONTEXT_MISMATCH
-      - MODEL_NOT_READY
-      - MODEL_DISABLED
-      - DEFAULT_MODEL_REQUIRED
-      - RUN_NOT_READY
-      - EXPLANATION_FAILED
-      - STORAGE_UNAVAILABLE
-      - REPOSITORY_UNKNOWN
-      - REPOSITORY_ANALYSIS_UNKNOWN
-      - REPOSITORY_ANALYSIS_UNAVAILABLE
-      - SYNC_NOT_ACTIVE
-      - SYNC_SERVICE_STOPPING
-      - SYNC_CANCELLED
-      - SYNC_TIMEOUT
-      - SYNC_INTERRUPTED
-      - SYNC_WORKER_EXITED
+      - AUTH_INVALID
+      - AUTH_REQUIRED
+      - RATE_LIMITED
+      - USERNAME_TAKEN
+      - QUOTA_EXCEEDED
+      - MODEL_FORBIDDEN
+      - DATASET_FORBIDDEN
+      - DATASET_OWNED
+      - DATASET_NOT_TRAINABLE
+      - DATASET_IN_USE
       - TREND_SOURCE_CONFLICT
       - TREND_SOURCE_UNAVAILABLE
       - PR_SOURCE_UNAVAILABLE
       - PR_RATE_LIMITED
-              - PR_PRIVATE_REPOSITORY
-              - GITHUB_CONNECTION_REQUIRED
+      - PR_PRIVATE_REPOSITORY
+      - GITHUB_CONNECTION_REQUIRED
+      - GITHUB_APP_UNAVAILABLE
+      - CHECK_PUBLICATION_FORBIDDEN
+      - CHECK_PUBLICATION_CONFIRM_REQUIRED
+      - CHECK_PUBLICATION_CONFLICT
       - PR_VERSION_CHANGED
       - PR_SOURCE_TOO_LARGE
       - PR_CONTENT_UNAVAILABLE
+      - MULTILANG_CAPABILITIES_INVALID
+      - NOT_FOUND
+      - INPUT_INVALID
+      - INPUT_SCHEMA_MISMATCH
+      - FEATURES_INVALID
+      - ALGORITHM_UNKNOWN
+      - METHOD_DEPENDENCY_UNAVAILABLE
+      - METHOD_SCHEMA_MISMATCH
+      - METRIC_SET_UNKNOWN
+      - MODEL_NOT_CONVERGED
+      - INPUT_LIMIT_EXCEEDED
+      - CONTEXT_MISMATCH
+      - DATASET_INVALID
+      - DATASET_UNAVAILABLE
+      - DATASET_IMPORT_TOO_LARGE
+      - DATASET_IMPORT_INVALID
+      - DATASET_EXISTS
+      - DATASET_REGISTRY_EMPTY
+      - DATASET_INTEGRITY_ERROR
+      - DATASET_EXPORT_LIMIT_EXCEEDED
+      - PREDICTION_TOO_LARGE
+      - STORAGE_UNAVAILABLE
+      - ARTIFACT_UNAVAILABLE
+      - INTEGRITY_ERROR
+      - ARTIFACT_INVALID
+      - MODEL_INVALID
+      - MODEL_DEPENDENCY_UNAVAILABLE
+      - MODEL_NOT_READY
+      - MODEL_DISABLED
+      - MODEL_NOT_RELEASED
+      - MODEL_LIFECYCLE_UNSUPPORTED
+      - REPORT_REQUIRED
+      - RELEASE_UNQUALIFIED
+      - REVIEW_WORK_CONFLICT
+      - REVIEW_WORK_INVALID
+      - REVIEW_WORK_LIMIT
+      - EXPLANATION_METHOD_UNKNOWN
+      - EXPLANATION_METHOD_UNSUPPORTED
+      - DEFAULT_MODEL_REQUIRED
+      - INFERENCE_ERROR
       - REPOSITORY_UNAVAILABLE
       - REPOSITORY_CHECK_TIMEOUT
+      - SYNC_TIMEOUT
+      - SYNC_INTERRUPTED
+      - SPLIT_INVALID
+      - SPLIT_UNAVAILABLE
+      - SPLIT_POLICY_INVALID
+      - OUTPUT_EXISTS
+      - REPOSITORY_UNKNOWN
+      - REPOSITORY_ANALYSIS_UNKNOWN
+      - REPOSITORY_ANALYSIS_UNAVAILABLE
       - CONFLICT_ACTIVE_SYNC
+      - SYNC_NOT_ACTIVE
+      - SYNC_SERVICE_STOPPING
+      - TRAINING_TIMEOUT
+      - TRAINING_INTERRUPTED
+      - TRAINING_WORKER_EXITED
+      - TRAINING_CANCELLED
+      - TASK_NOT_ACTIVE
+      - TASK_NOT_RETRYABLE
+      - PR_BATCH_NOT_CANCELLABLE
+      - TASK_SERVICE_STOPPING
+      - DATASET_BUILD_TIMEOUT
+      - DATASET_BUILD_INTERRUPTED
+      - DATASET_BUILD_WORKER_EXITED
+      - DATASET_BUILD_CANCELLED
+      - REPORT_NOT_FOUND
+      - REPORT_INVALID
+      - LINE_PREVIEW_UNAVAILABLE
+      - LINE_PREVIEW_LANGUAGE
+      - LINE_PREVIEW_TOO_LARGE
+      - LINE_PREVIEW_CONTEXT_REQUIRED
+      - LINE_PREVIEW_EMPTY
+      - LINE_RANKING_UNAVAILABLE
+      - LINE_RANKING_INVALID
+      - CALIBRATION_UNAVAILABLE
+      - CALIBRATION_INVALID
+      - CALIBRATION_ARTIFACT_CONFLICT
+      - CALIBRATION_REPORT_INVALID
+      - DEEPSEEK_KEY_REQUIRED
+      - DEEPSEEK_KEY_UNREADABLE
+      - DEEPSEEK_KEY_INVALID
+      - DEEPSEEK_BALANCE_INSUFFICIENT
+      - DEEPSEEK_RATE_LIMITED
+      - DEEPSEEK_SERVICE_UNAVAILABLE
+      - DEEPSEEK_REQUEST_REJECTED
+      - AI_PUBLIC_REPOSITORY_REQUIRED
+      - AI_PUBLIC_REPOSITORY_UNVERIFIED
+      - AI_INPUT_UNAVAILABLE
+      - AI_TIMEOUT
+      - AI_SERVICE_UNAVAILABLE
+      - AI_RESPONSE_INVALID
+      - AI_REQUEST_BUSY
+      - AI_REQUEST_INTERRUPTED
+      - SCHEMA_UNKNOWN
+      - TASK_NOT_READY
+      - EVIDENCE_UNKNOWN
+      - EVIDENCE_INVALID
+      - RUN_NOT_READY
+      - ACCESS_DENIED
+      - AUTH_ALREADY_CONFIGURED
+      - CLASS_POLICY_INVALID
+      - SPLIT_MEMBER_MISMATCH
+      - MATURITY_POLICY_INVALID
+      - AUTHOR_SAMPLE_INSUFFICIENT
+      - EVALUATION_INVALID
+      - REPRODUCTION_FAILED
+      - SOURCE_UNAVAILABLE
+      - SOURCE_HASH_MISMATCH
+      - EXPLANATION_FAILED
       description: 码名与HTTP／任务语义的唯一文字定义见../全局错误码表.md；枚举含当前HTTP、相关CLI及候选新接口。
     CurrentError:
       type: object
@@ -9486,6 +12315,30 @@ components:
           - tooMuchChurn
           - tooManyFiles
           - missingRequiredField
+          additionalProperties: false
+        labelStatusCounts:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        defectType:
+          type: object
+          properties:
+            provided:
+              type: integer
+              minimum: 0
+            missing:
+              type: integer
+              minimum: 0
+            counts:
+              type: object
+              additionalProperties:
+                type: integer
+                minimum: 0
+          required:
+          - provided
+          - missing
+          - counts
           additionalProperties: false
       required:
       - rawRows
@@ -11421,17 +14274,43 @@ components:
     CalibrationEligibility:
       type: object
       properties:
-        available: {type: boolean}
-        code: {type: [string, 'null']}
-        reason: {type: [string, 'null']}
-        calibrated: {type: boolean}
-        parentModelId: {type: [string, 'null']}
-        method: {type: [string, 'null']}
+        available:
+          type: boolean
+        code:
+          type:
+          - string
+          - 'null'
+        reason:
+          type:
+          - string
+          - 'null'
+        calibrated:
+          type: boolean
+        parentModelId:
+          type:
+          - string
+          - 'null'
+        method:
+          type:
+          - string
+          - 'null'
         validation:
-          type: [object, 'null']
+          oneOf:
+          - $ref: '#/components/schemas/CalibrationPartitionCounts'
+          - type: 'null'
         test:
-          type: [object, 'null']
-      required: [available, code, reason, calibrated, parentModelId, method, validation, test]
+          oneOf:
+          - $ref: '#/components/schemas/CalibrationPartitionCounts'
+          - type: 'null'
+      required:
+      - available
+      - code
+      - reason
+      - calibrated
+      - parentModelId
+      - method
+      - validation
+      - test
       additionalProperties: false
     ModelCalibrationResponse:
       type: object
@@ -13012,30 +15891,55 @@ components:
       - limitations
       additionalProperties: false
     SplitPreset:
-      type: string
-      enum:
-      - temporal-70-15-15
-      - temporal-80-10-10
-      - temporal-60-20-20
-      default: temporal-70-15-15
+      oneOf:
+      - type: string
+        enum:
+        - temporal-70-15-15
+        - temporal-90-5-5
+        - temporal-80-5-15
+        - temporal-80-10-10
+        - temporal-70-10-20
+        - temporal-60-20-20
+        - temporal-60-15-25
+        - temporal-50-25-25
+      - type: string
+        pattern: ^temporal-custom-(?:[1-9]|[1-9][0-9])-(?:[1-9]|[1-9][0-9])-(?:[1-9]|[1-9][0-9])$
+      description: 注册的 UTC 时间切分预设或自定义比例标识（默认 temporal-70-15-15）。
     SplitPolicy:
       type: object
       properties:
         kind:
           type: string
-          enum: [preset, custom]
+          enum:
+          - preset
+          - custom
         id:
           type: string
-          pattern: '^temporal-(?:70-15-15|80-10-10|60-20-20|custom-[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*)$'
+          pattern: ^temporal-(?:70-15-15|90-5-5|80-5-15|80-10-10|70-10-20|60-20-20|60-15-25|50-25-25|custom-[1-9][0-9]*-[1-9][0-9]*-[1-9][0-9]*)$
         ratios:
           type: object
           properties:
-            train: {type: integer, minimum: 1, maximum: 99}
-            validation: {type: integer, minimum: 1, maximum: 99}
-            test: {type: integer, minimum: 1, maximum: 99}
-          required: [train, validation, test]
+            train:
+              type: integer
+              minimum: 1
+              maximum: 99
+            validation:
+              type: integer
+              minimum: 1
+              maximum: 99
+            test:
+              type: integer
+              minimum: 1
+              maximum: 99
+          required:
+          - train
+          - validation
+          - test
           additionalProperties: false
-        timezone: {type: string, enum: [UTC]}
+        timezone:
+          type: string
+          enum:
+          - UTC
         boundaries:
           type: array
           minItems: 2
@@ -13043,72 +15947,174 @@ components:
           items:
             type: object
             properties:
-              epoch: {type: integer}
-              time: {type: string, minLength: 1}
-            required: [epoch, time]
+              epoch:
+                type: integer
+              time:
+                type: string
+                minLength: 1
+            required:
+            - epoch
+            - time
             additionalProperties: false
         partitionCounts:
           type: object
           additionalProperties:
             type: object
             properties:
-              records: {type: integer, minimum: 1}
-              positives: {type: integer, minimum: 0}
-              start: {type: string, minLength: 1}
-              end: {type: string, minLength: 1}
-            required: [records, positives, start, end]
+              records:
+                type: integer
+                minimum: 1
+              positives:
+                type: integer
+                minimum: 0
+              start:
+                type: string
+                minLength: 1
+              end:
+                type: string
+                minLength: 1
+            required:
+            - records
+            - positives
+            - start
+            - end
             additionalProperties: false
         memberSha256:
           type: string
-          pattern: '^[a-f0-9]{64}$'
+          pattern: ^[a-f0-9]{64}$
         admission:
-          type: object
-          additionalProperties: true
-      required: [id, ratios, timezone, boundaries, partitionCounts, memberSha256]
+          type: string
+          description: 准入身份（SHA-256）或协议标识；旧运行可不记录。
+      required:
+      - id
+      - ratios
+      - timezone
+      - boundaries
+      - partitionCounts
+      - memberSha256
       additionalProperties: false
     SplitPreview:
       type: object
       properties:
-        datasetVersion: {type: string, minLength: 1}
-        schemaName: {type: string, minLength: 1}
+        datasetVersion:
+          type: string
+          minLength: 1
+        schemaName:
+          type: string
+          minLength: 1
         preset:
           type: object
           properties:
             kind:
               type: string
-              enum: [preset, custom]
+              enum:
+              - preset
+              - custom
             id:
               type: string
               minLength: 1
             ratios:
               type: object
               properties:
-                train: {type: integer}
-                validation: {type: integer}
-                test: {type: integer}
-              required: [train, validation, test]
-            timezone: {type: string}
-          required: [kind, id, ratios, timezone]
+                train:
+                  type: integer
+                validation:
+                  type: integer
+                test:
+                  type: integer
+              required:
+              - train
+              - validation
+              - test
+              additionalProperties: false
+            timezone:
+              type: string
+          required:
+          - kind
+          - id
+          - ratios
+          - timezone
           additionalProperties: false
-        timezone: {type: string, enum: [UTC]}
-        datasetRecords: {type: integer, minimum: 0}
-        eligibleRecords: {type: integer, minimum: 0}
+        timezone:
+          type: string
+          enum:
+          - UTC
+        datasetRecords:
+          type: integer
+          minimum: 0
+        eligibleRecords:
+          type: integer
+          minimum: 0
         maturityPolicy:
           type: string
-          enum: [mature-only, include-immature]
+          enum:
+          - mature-only
+          - include-immature
         maturity:
           oneOf:
           - type: 'null'
           - type: object
-        available: {type: boolean}
+            properties:
+              requestedPolicy:
+                type: string
+                enum:
+                - mature-only
+                - include-immature
+              effectivePolicy:
+                type: string
+                description: 实际生效的成熟策略或协议，如 mature-only、include-immature、legacy-unrecorded、publisher-labels-v1、mature-observed-v1。
+              releaseEligible:
+                type: boolean
+              inputRecords:
+                type: integer
+                minimum: 0
+              excludedImmature:
+                type: integer
+                minimum: 0
+              statusCounts:
+                type: object
+                additionalProperties:
+                  type: integer
+                  minimum: 0
+              observedThroughEpoch:
+                type:
+                - integer
+                - 'null'
+              maturityDays:
+                type:
+                - integer
+                - 'null'
+              excludedUnknown:
+                type: integer
+                minimum: 0
+            required:
+            - requestedPolicy
+            - effectivePolicy
+            - releaseEligible
+            - inputRecords
+            - excludedImmature
+            - statusCounts
+            - observedThroughEpoch
+            - maturityDays
+            additionalProperties: false
+        admission:
+          $ref: '#/components/schemas/DatasetAdmission'
+        available:
+          type: boolean
         reason:
           oneOf:
           - type: 'null'
           - type: object
             properties:
-              code: {type: string, minLength: 1}
-              message: {type: string, minLength: 1}
-            required: [code, message]
+              code:
+                type: string
+                minLength: 1
+              message:
+                type: string
+                minLength: 1
+            required:
+            - code
+            - message
             additionalProperties: false
         policy:
           oneOf:
@@ -13119,13 +16125,31 @@ components:
           - type: 'null'
           - type: object
             properties:
-              train: {$ref: '#/components/schemas/SplitPreviewPartition'}
-              validation: {$ref: '#/components/schemas/SplitPreviewPartition'}
-              test: {$ref: '#/components/schemas/SplitPreviewPartition'}
-            required: [train, validation, test]
+              train:
+                $ref: '#/components/schemas/SplitPreviewPartition'
+              validation:
+                $ref: '#/components/schemas/SplitPreviewPartition'
+              test:
+                $ref: '#/components/schemas/SplitPreviewPartition'
+            required:
+            - train
+            - validation
+            - test
             additionalProperties: false
-      required: [datasetVersion, schemaName, preset, timezone, datasetRecords,
-                 eligibleRecords, maturityPolicy, maturity, available, reason, policy, partitions]
+      required:
+      - datasetVersion
+      - schemaName
+      - preset
+      - timezone
+      - datasetRecords
+      - eligibleRecords
+      - maturityPolicy
+      - maturity
+      - admission
+      - available
+      - reason
+      - policy
+      - partitions
       additionalProperties: false
     SplitPreviewPartition:
       type: object
@@ -13139,54 +16163,146 @@ components:
     DatasetBuildTaskCreate:
       type: object
       properties:
-        branch: {type: string, minLength: 1, default: HEAD, description: '省略或留空时使用仓库默认分支。'}
-        since: {type: string, minLength: 1}
-        until: {type: string, minLength: 1}
-        commitLimit: {type: integer, minimum: 1, maximum: 50000, default: 50000}
+        branch:
+          type: string
+          minLength: 1
+          default: HEAD
+          description: 省略或留空时使用仓库默认分支。
+        since:
+          type: string
+          minLength: 1
+        until:
+          type: string
+          minLength: 1
+        commitLimit:
+          type: integer
+          minimum: 1
+          maximum: 50000
+          default: 50000
+        withText:
+          type: boolean
+          default: false
       additionalProperties: false
     DatasetBuildTaskView:
       type: object
       properties:
-        taskId: {$ref: '#/components/schemas/Uuid'}
-        repositoryId: {$ref: '#/components/schemas/Uuid'}
-        repositoryUrl: {type: string, minLength: 1}
-        branch: {type: string, minLength: 1}
-        since: {type: [string, 'null']}
-        until: {type: [string, 'null']}
-        commitLimit: {type: integer, minimum: 1}
+        taskId:
+          $ref: '#/components/schemas/Uuid'
+        repositoryId:
+          $ref: '#/components/schemas/Uuid'
+        repositoryUrl:
+          type: string
+          minLength: 1
+        branch:
+          type: string
+          minLength: 1
+        since:
+          type:
+          - string
+          - 'null'
+        until:
+          type:
+          - string
+          - 'null'
+        commitLimit:
+          type: integer
+          minimum: 1
+        withText:
+          type: boolean
         status:
           type: string
-          enum: [queued, running, completed, failed, cancelled, interrupted]
+          enum:
+          - queued
+          - running
+          - completed
+          - failed
+          - cancelled
+          - interrupted
         stage:
           type: string
-          enum: [queued, collecting, registering, completed, failed, cancelled, interrupted]
+          enum:
+          - queued
+          - collecting
+          - registering
+          - completed
+          - failed
+          - cancelled
+          - interrupted
         error:
           oneOf:
+          - $ref: '#/components/schemas/ServiceErrorInfo'
           - type: 'null'
-          - type: object
-            properties:
-              code: {type: string, minLength: 1}
-              message: {type: string, minLength: 1}
-            required: [code, message]
-            additionalProperties: false
-        parentTaskId: {type: [string, 'null'], format: uuid}
-        createdBy: {type: string, minLength: 1}
-        requestId: {type: [string, 'null']}
-        datasetName: {type: [string, 'null']}
-        datasetVersion: {type: [string, 'null']}
-        datasetManifest: {type: [string, 'null']}
-        manifestSha256: {type: [string, 'null'], pattern: '^[a-f0-9]{64}$'}
-        quality: {type: [object, 'null']}
-        collection: {type: [object, 'null']}
-        reused: {type: boolean}
-        headCommit: {type: [string, 'null']}
-        createdAt: {type: string, minLength: 1}
-        updatedAt: {type: string, minLength: 1}
-        startedAt: {type: [string, 'null']}
-        deadlineAt: {type: [string, 'null']}
-        cancelRequestedAt: {type: [string, 'null']}
-        completedAt: {type: [string, 'null']}
-        queuePosition: {type: [integer, 'null'], minimum: 1}
+        parentTaskId:
+          oneOf:
+          - $ref: '#/components/schemas/Uuid'
+          - type: 'null'
+        createdBy:
+          type: string
+          minLength: 1
+        requestId:
+          type:
+          - string
+          - 'null'
+        datasetName:
+          type:
+          - string
+          - 'null'
+        datasetVersion:
+          type:
+          - string
+          - 'null'
+        datasetManifest:
+          type:
+          - string
+          - 'null'
+        manifestSha256:
+          type:
+          - string
+          - 'null'
+          pattern: ^[a-f0-9]{64}$
+        quality:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        collection:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        reused:
+          type: boolean
+        headCommit:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          minLength: 1
+        updatedAt:
+          type: string
+          minLength: 1
+        startedAt:
+          type:
+          - string
+          - 'null'
+        deadlineAt:
+          type:
+          - string
+          - 'null'
+        cancelRequestedAt:
+          type:
+          - string
+          - 'null'
+        completedAt:
+          type:
+          - string
+          - 'null'
+        queuePosition:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
       required:
       - taskId
       - repositoryId
@@ -13195,6 +16311,7 @@ components:
       - since
       - until
       - commitLimit
+      - withText
       - status
       - stage
       - error
@@ -13276,46 +16393,79 @@ components:
           type: string
         status:
           type: string
-          enum: [queued, running, succeeded, failed, cancelled, interrupted]
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
         stage:
           type: string
-          enum: [queued, training, encoding, completed, failed, cancelled, interrupted]
+          enum:
+          - queued
+          - training
+          - encoding
+          - completed
+          - failed
+          - cancelled
+          - interrupted
         error:
           oneOf:
+          - $ref: '#/components/schemas/ServiceErrorInfo'
           - type: 'null'
-          - type: object
-            properties:
-              code: {type: string, minLength: 1}
-              message: {type: string, minLength: 1}
-            required: [code, message]
-            additionalProperties: false
         parentTaskId:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
           format: uuid
         createdBy:
           type: string
         requestId:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         artifactKey:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         artifactRunId:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         runId:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
           format: uuid
         modelId:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
           format: uuid
         featureSchemaVersion:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         metrics:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
         metricsByPartition:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
         split:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
         splitRule:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         splitPreset:
           $ref: '#/components/schemas/SplitPreset'
         splitPolicy:
@@ -13324,60 +16474,139 @@ components:
           - $ref: '#/components/schemas/SplitPolicy'
         maturityPolicy:
           type: string
-          enum: [mature-only, include-immature, legacy-unrecorded]
+          enum:
+          - mature-only
+          - include-immature
+          - legacy-unrecorded
         maturity:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
         releasePolicy:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         releaseStatus:
           type: string
-          enum: [qualified, unqualified, not-evaluated]
+          enum:
+          - qualified
+          - unqualified
+          - not-evaluated
         releaseReportId:
-          type: [string, 'null']
+          type:
+          - string
+          - 'null'
         release:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
         dataScale:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
         trainingPerformance:
-          type: [object, 'null']
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        experimentId:
+          type:
+          - string
+          - 'null'
+        ownerUserId:
+          type:
+          - string
+          - 'null'
+        parameters:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        trainingHistory:
+          oneOf:
+          - type: 'null'
+          - $ref: '#/components/schemas/TrainingHistory'
+          - type: array
+            items:
+              $ref: '#/components/schemas/DeepJitHistoryPoint'
         progress:
-          type: [object, 'null']
-          description: 语义训练进行中的阶段与编码进度；旧任务或非语义任务为空。
-          additionalProperties: false
-          properties:
-            phase:
-              type: string
-              minLength: 1
-            done:
-              type: integer
-              minimum: 0
-            total:
-              type: integer
-              minimum: 0
-            elapsedSeconds:
-              type: number
-              minimum: 0
-            etaSeconds:
-              type: [number, 'null']
-              minimum: 0
-            scheme:
-              type: [string, 'null']
-          required: [phase]
+          oneOf:
+          - type: 'null'
+          - type: object
+            properties:
+              phase:
+                type: string
+                minLength: 1
+              done:
+                type: integer
+                minimum: 0
+              total:
+                type: integer
+                minimum: 0
+              elapsedSeconds:
+                type: number
+                minimum: 0
+              etaSeconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+              scheme:
+                type:
+                - string
+                - 'null'
+            required:
+            - phase
+            additionalProperties: false
+            description: 语义训练进行中的阶段与编码进度；旧任务或非语义任务为空。
         schemes:
-          type: [object, 'null']
-          description: 语义训练的三方案并列结果；旧任务或非语义任务为空。
+          type:
+          - object
+          - 'null'
           additionalProperties: true
         encoder:
-          type: [object, 'null']
-          description: 语义训练使用的固定编码器身份；旧任务或非语义任务为空。
+          type:
+          - object
+          - 'null'
           additionalProperties: true
-        createdAt: {type: string, minLength: 1}
-        updatedAt: {type: string, minLength: 1}
-        startedAt: {type: [string, 'null']}
-        deadlineAt: {type: [string, 'null']}
-        cancelRequestedAt: {type: [string, 'null']}
-        completedAt: {type: [string, 'null']}
-        queuePosition: {type: [integer, 'null'], minimum: 1}
+        classPolicy:
+          oneOf:
+          - $ref: '#/components/schemas/ClassPolicy'
+          - type: 'null'
+        classPolicySummary:
+          oneOf:
+          - $ref: '#/components/schemas/ClassPolicySummary'
+          - type: 'null'
+        createdAt:
+          type: string
+          minLength: 1
+        updatedAt:
+          type: string
+          minLength: 1
+        startedAt:
+          type:
+          - string
+          - 'null'
+        deadlineAt:
+          type:
+          - string
+          - 'null'
+        cancelRequestedAt:
+          type:
+          - string
+          - 'null'
+        completedAt:
+          type:
+          - string
+          - 'null'
+        queuePosition:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
       required:
       - taskId
       - datasetVersion
@@ -13410,6 +16639,15 @@ components:
       - release
       - dataScale
       - trainingPerformance
+      - experimentId
+      - ownerUserId
+      - parameters
+      - trainingHistory
+      - progress
+      - schemes
+      - encoder
+      - classPolicy
+      - classPolicySummary
       - createdAt
       - updatedAt
       - startedAt
@@ -13970,6 +17208,110 @@ components:
                  labelStatusCounts, labelAvailabilityCounts, thresholdPreview, confusion,
                  precision, recall, f1, limitations]
       additionalProperties: false
+    UserDataset:
+      type: object
+      additionalProperties: false
+      required: [version, dataset, schema, timeRange, quality, file, source, fieldCount,
+                 fieldNames, featureFields, labelRule, labelMaturity, labelObservations,
+                 defectTypes, limitations, curation, integrity, mine, shared, usage, timestamps]
+      properties:
+        version: {type: string}
+        dataset: {type: [string, 'null']}
+        schema: {type: [string, 'null']}
+        timeRange: {type: [object, 'null'], additionalProperties: true}
+        quality: {type: [object, 'null'], additionalProperties: true}
+        file:
+          type: object
+          additionalProperties: false
+          required: [name, sha256, bytes]
+          properties:
+            name: {type: string}
+            sha256: {type: [string, 'null']}
+            bytes: {type: [integer, 'null']}
+        source: {type: object, additionalProperties: true}
+        fieldCount: {type: integer, minimum: 0}
+        fieldNames: {type: array, items: {type: string}}
+        featureFields: {type: array, items: {type: string}}
+        labelRule: {type: [string, 'null']}
+        labelMaturity: {type: [object, 'null'], additionalProperties: true}
+        labelObservations: {type: [object, 'null'], additionalProperties: true}
+        defectTypes: {type: [object, 'null'], additionalProperties: true}
+        limitations: {type: array, items: {type: string}}
+        curation: {type: [object, 'null'], additionalProperties: true}
+        integrity:
+          type: object
+          additionalProperties: false
+          required: [manifestSha256, sourceSha256]
+          properties:
+            manifestSha256: {type: [string, 'null']}
+            sourceSha256: {type: [string, 'null']}
+        mine: {type: boolean}
+        shared: {type: boolean}
+        usage: {type: string}
+        timestamps:
+          type: object
+          additionalProperties: false
+          required: [registeredAt, importedAt, ownedAt, builtAt]
+          properties:
+            registeredAt: {type: [string, 'null']}
+            importedAt: {type: [string, 'null']}
+            ownedAt: {type: [string, 'null']}
+            builtAt: {type: [string, 'null']}
+    UserDatasetList:
+      type: object
+      additionalProperties: false
+      required: [datasets, limit]
+      properties:
+        datasets: {type: array, items: {$ref: '#/components/schemas/UserDataset'}}
+        limit: {type: integer, minimum: 1}
+    UserDatasetRows:
+      type: object
+      additionalProperties: false
+      required: [version, columns, rows, total, offset, limit]
+      properties:
+        version: {type: string}
+        columns: {type: array, items: {type: string}}
+        rows:
+          type: array
+          items: {type: array, items: {type: string}}
+        total: {type: integer, minimum: 0}
+        offset: {type: integer, minimum: 0}
+        limit: {type: integer, minimum: 1}
+    ProjectAnalysisDataset:
+      type: object
+      additionalProperties: false
+      required: [syncId, datasetId, version, schema, timeRange, quality, file, source,
+                 labelRule, labeling, limitations]
+      properties:
+        syncId: {type: string}
+        datasetId: {type: [string, 'null']}
+        version: {type: string}
+        schema: {type: string}
+        timeRange: {type: [object, 'null'], additionalProperties: true}
+        quality: {type: [object, 'null'], additionalProperties: true}
+        file:
+          type: object
+          additionalProperties: false
+          required: [name, sha256, bytes]
+          properties:
+            name: {type: string}
+            sha256: {type: string}
+            bytes: {type: integer, minimum: 0}
+        source:
+          type: object
+          additionalProperties: false
+          required: [publisher, url, revision, citation, branch, head, window]
+          properties:
+            publisher: {type: [string, 'null']}
+            url: {type: [string, 'null']}
+            revision: {type: [string, 'null']}
+            citation: {type: [string, 'null']}
+            branch: {type: [string, 'null']}
+            head: {type: [string, 'null']}
+            window: {type: [object, 'null'], additionalProperties: true}
+        labelRule: {type: [string, 'null']}
+        labeling: {type: [object, 'null'], additionalProperties: true}
+        limitations: {type: array, items: {type: string}}
     DatasetQualityReport:
       type: object
       required: [reportId, datasetVersion, manifestSha256, generatedAt, schemaName, source, dimensions, checks, limitations]
@@ -14253,6 +17595,2816 @@ components:
         label: {type: string}
         count: {type: [integer, 'null']}
         message: {type: string}
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          const: ok
+      required:
+      - status
+      additionalProperties: false
+      description: 服务进程健康状态。
+    UserSessionState:
+      type: object
+      properties:
+        authenticated:
+          type: boolean
+        username:
+          type:
+          - string
+          - 'null'
+      required:
+      - authenticated
+      - username
+      additionalProperties: false
+    UserRegisterInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 80
+        password:
+          type: string
+          minLength: 8
+          maxLength: 256
+      required:
+      - username
+      - password
+      additionalProperties: false
+    UserLoginInput:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 80
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - username
+      - password
+      additionalProperties: false
+    UserPasswordChangeInput:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+          maxLength: 256
+      required:
+      - currentPassword
+      - newPassword
+      additionalProperties: false
+    UserAuthSession:
+      type: object
+      properties:
+        authenticated:
+          const: true
+        username:
+          type: string
+          minLength: 1
+      required:
+      - authenticated
+      - username
+      additionalProperties: false
+    UserProfile:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        displayName:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: number
+          description: 账户创建时间，UTC epoch 秒。
+        datasetCount:
+          type: integer
+          minimum: 0
+        modelCount:
+          type: integer
+          minimum: 0
+        experimentCount:
+          type: integer
+          minimum: 0
+        github:
+          type: object
+          properties:
+            connected:
+              type: boolean
+            login:
+              type:
+              - string
+              - 'null'
+          required:
+          - connected
+          - login
+          additionalProperties: false
+      required:
+      - username
+      - displayName
+      - createdAt
+      - datasetCount
+      - modelCount
+      - experimentCount
+      - github
+      additionalProperties: false
+    UserProfileUpdate:
+      type: object
+      properties:
+        displayName:
+          oneOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          description: 显示名称；省略或 null 时清空。
+      required: []
+      additionalProperties: false
+    UserProfileUpdated:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        displayName:
+          type:
+          - string
+          - 'null'
+      required:
+      - username
+      - displayName
+      additionalProperties: false
+    UserGithubLink:
+      type: object
+      properties:
+        connected:
+          const: true
+        login:
+          type: string
+          minLength: 1
+      required:
+      - connected
+      - login
+      additionalProperties: false
+    CalibrationPartitionCounts:
+      type: object
+      properties:
+        records:
+          type: integer
+          minimum: 0
+        positives:
+          type: integer
+          minimum: 0
+        negatives:
+          type: integer
+          minimum: 0
+      required:
+      - records
+      - positives
+      - negatives
+      additionalProperties: false
+    UserModel:
+      type: object
+      properties:
+        modelId:
+          $ref: '#/components/schemas/Uuid'
+        name:
+          type: string
+          minLength: 1
+        method:
+          type: string
+          minLength: 1
+        featureSchemaVersion:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          enum:
+          - ready
+          - invalid
+        enabled:
+          type: boolean
+        parameters:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        datasetVersion:
+          type:
+          - string
+          - 'null'
+        mine:
+          type: boolean
+        shared:
+          type: boolean
+        lifecycleState:
+          type: string
+          enum:
+          - trial
+          - candidate
+          - released
+        lifecycleLabel:
+          type: string
+        research:
+          type: boolean
+        calibration:
+          oneOf:
+          - $ref: '#/components/schemas/ModelCalibrationIdentity'
+          - type: 'null'
+        calibrationEligibility:
+          oneOf:
+          - $ref: '#/components/schemas/CalibrationEligibility'
+          - type: 'null'
+        repositoryPredictionSupported:
+          type: boolean
+        prPredictionSupported:
+          type: boolean
+        usage:
+          $ref: '#/components/schemas/ModelUsage'
+        interface:
+          $ref: '#/components/schemas/ModelInterface'
+      required:
+      - modelId
+      - name
+      - method
+      - featureSchemaVersion
+      - state
+      - enabled
+      - parameters
+      - datasetVersion
+      - mine
+      - shared
+      - lifecycleState
+      - lifecycleLabel
+      - research
+      - calibration
+      - calibrationEligibility
+      - repositoryPredictionSupported
+      - prPredictionSupported
+      - usage
+      - interface
+      additionalProperties: false
+    UserModelList:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserModel'
+      required:
+      - models
+      additionalProperties: false
+    ClassPolicy:
+      oneOf:
+      - type: object
+        properties:
+          kind:
+            const: weights
+          positiveWeight:
+            type: number
+            exclusiveMinimum: 0
+          negativeWeight:
+            type: number
+            exclusiveMinimum: 0
+        required:
+        - kind
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: sample
+          seed:
+            type: integer
+            minimum: 0
+        required:
+        - kind
+        additionalProperties: false
+      description: 类别加权或过采样策略。
+    ClassPolicyCounts:
+      type: object
+      properties:
+        records:
+          type: integer
+          minimum: 0
+        positives:
+          type: integer
+          minimum: 0
+      required:
+      - records
+      - positives
+      additionalProperties: false
+    ClassPolicySummary:
+      oneOf:
+      - type: object
+        properties:
+          kind:
+            const: weights
+          positiveWeight:
+            type: number
+            exclusiveMinimum: 0
+          negativeWeight:
+            type: number
+            exclusiveMinimum: 0
+          before:
+            $ref: '#/components/schemas/ClassPolicyCounts'
+          after:
+            $ref: '#/components/schemas/ClassPolicyCounts'
+        required:
+        - kind
+        - positiveWeight
+        - negativeWeight
+        - before
+        - after
+        additionalProperties: false
+      - type: object
+        properties:
+          kind:
+            const: sample
+          seed:
+            type: integer
+            minimum: 0
+          before:
+            $ref: '#/components/schemas/ClassPolicyCounts'
+          after:
+            $ref: '#/components/schemas/ClassPolicyCounts'
+        required:
+        - kind
+        - seed
+        - before
+        - after
+        additionalProperties: false
+    TrainingHistoryPoint:
+      type: object
+      properties:
+        epoch:
+          type: integer
+          minimum: 1
+        trainLoss:
+          type:
+          - number
+          - 'null'
+        trainEvalLoss:
+          type:
+          - number
+          - 'null'
+        validationLoss:
+          type:
+          - number
+          - 'null'
+        seconds:
+          type: number
+          minimum: 0
+      required:
+      - epoch
+      - trainLoss
+      - seconds
+      additionalProperties: false
+    TrainingHistory:
+      type: object
+      properties:
+        unit:
+          type: string
+        epochs:
+          type: integer
+          minimum: 0
+        complete:
+          type: boolean
+        method:
+          type:
+          - string
+          - 'null'
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingHistoryPoint'
+      required:
+      - unit
+      - epochs
+      - complete
+      - entries
+      additionalProperties: false
+    DeepJitHistoryPoint:
+      type: object
+      properties:
+        epoch:
+          type: integer
+          minimum: 1
+        loss:
+          type: number
+      required:
+      - epoch
+      - loss
+      additionalProperties: false
+    SplitRatios:
+      type: object
+      properties:
+        train:
+          type: integer
+          minimum: 1
+          maximum: 98
+        validation:
+          type: integer
+          minimum: 1
+          maximum: 98
+        test:
+          type: integer
+          minimum: 1
+          maximum: 98
+      required:
+      - train
+      - validation
+      - test
+      additionalProperties: false
+      description: 三个整数比例，合计必须为 100；与 splitPreset 只能提交其一。
+    TrainingExperimentMethod:
+      type: object
+      properties:
+        method:
+          type: string
+          enum:
+          - logistic-regression-l2-v1
+          - decision-tree-v1
+          - random-forest-v1
+          - gaussian-naive-bayes-v1
+          - gradient-boosting-v1
+          - mlp-v1
+          - tabular-resnet-v1
+          - ft-transformer-v1
+          - wide-deep-v1
+          - jitline-user-train-v1
+          - deepjit-message-user-train-v1
+          - codebert-semantic-lr-user-train-v1
+          - codebert-semantic-mlp-user-train-v1
+        params:
+          oneOf:
+          - type: object
+            additionalProperties:
+              type:
+              - number
+              - string
+              - boolean
+              - 'null'
+          - type: 'null'
+          description: 方法参数覆盖；研究方法当前不接受覆盖。
+      required:
+      - method
+      additionalProperties: false
+    TrainingExperimentCreate:
+      type: object
+      properties:
+        datasetVersion:
+          type: string
+          minLength: 1
+        metricSet:
+          type: string
+          enum:
+          - metric-set-v1
+          - metric-set-v2
+          default: metric-set-v2
+        classPolicy:
+          oneOf:
+          - $ref: '#/components/schemas/ClassPolicy'
+          - type: 'null'
+        splitPreset:
+          $ref: '#/components/schemas/SplitPreset'
+        splitRatios:
+          $ref: '#/components/schemas/SplitRatios'
+        maturityPolicy:
+          type: string
+          enum:
+          - mature-only
+          - include-immature
+          default: mature-only
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingExperimentMethod'
+          minItems: 1
+          maxItems: 8
+      required:
+      - datasetVersion
+      - methods
+      additionalProperties: false
+      description: 普通用户一次最多 4 个方法、同时最多 1 个活动实验。
+    TrainingExperiment:
+      type: object
+      properties:
+        experimentId:
+          type: string
+          minLength: 1
+        datasetVersion:
+          type: string
+          minLength: 1
+        datasetManifest:
+          type: string
+          minLength: 1
+        manifestSha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        metricSet:
+          type: string
+        splitPreset:
+          type: string
+          minLength: 1
+        maturityPolicy:
+          type: string
+          enum:
+          - mature-only
+          - include-immature
+          - legacy-unrecorded
+        classPolicy:
+          oneOf:
+          - $ref: '#/components/schemas/ClassPolicy'
+          - type: 'null'
+        seed:
+          type: integer
+        requestId:
+          type:
+          - string
+          - 'null'
+        createdBy:
+          type: string
+        ownerUserId:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
+          - partial
+          - empty
+        statusCounts:
+          type: object
+          properties:
+            queued:
+              type: integer
+              minimum: 0
+            running:
+              type: integer
+              minimum: 0
+            succeeded:
+              type: integer
+              minimum: 0
+            failed:
+              type: integer
+              minimum: 0
+            cancelled:
+              type: integer
+              minimum: 0
+            interrupted:
+              type: integer
+              minimum: 0
+          required:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
+          additionalProperties: false
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingTaskView'
+      required:
+      - experimentId
+      - datasetVersion
+      - datasetManifest
+      - manifestSha256
+      - metricSet
+      - splitPreset
+      - maturityPolicy
+      - classPolicy
+      - seed
+      - requestId
+      - createdBy
+      - ownerUserId
+      - createdAt
+      - status
+      - statusCounts
+      - tasks
+      additionalProperties: false
+    TrainingExperimentList:
+      type: object
+      properties:
+        experiments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingExperiment'
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          minimum: 0
+      required:
+      - experiments
+      - total
+      - limit
+      - offset
+      additionalProperties: false
+    TrainingExperimentMethodResult:
+      type: object
+      properties:
+        taskId:
+          type: string
+        method:
+          type: string
+        methodName:
+          type: string
+        category:
+          type: string
+        parameters:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
+        stage:
+          type: string
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/ServiceErrorInfo'
+          - type: 'null'
+        metrics:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        metricsByPartition:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        trainingSeconds:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        runId:
+          type:
+          - string
+          - 'null'
+        artifactRunId:
+          type:
+          - string
+          - 'null'
+        modelId:
+          type:
+          - string
+          - 'null'
+        manifestSha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        splitMemberSha256:
+          type:
+          - string
+          - 'null'
+        splitPreset:
+          type: string
+          minLength: 1
+        maturityPolicy:
+          type: string
+          enum:
+          - mature-only
+          - include-immature
+          - legacy-unrecorded
+        classPolicy:
+          oneOf:
+          - $ref: '#/components/schemas/ClassPolicy'
+          - type: 'null'
+        metricSet:
+          type: string
+      required:
+      - taskId
+      - method
+      - methodName
+      - category
+      - parameters
+      - status
+      - stage
+      - error
+      - metrics
+      - metricsByPartition
+      - trainingSeconds
+      - runId
+      - artifactRunId
+      - modelId
+      - manifestSha256
+      - splitMemberSha256
+      - splitPreset
+      - maturityPolicy
+      - classPolicy
+      - metricSet
+      additionalProperties: false
+    TrainingExperimentComparison:
+      type: object
+      properties:
+        format:
+          const: training-experiment-comparison-v1
+        experimentId:
+          type: string
+          minLength: 1
+        datasetVersion:
+          type: string
+          minLength: 1
+        manifestSha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        metricSet:
+          type: string
+        splitPreset:
+          type: string
+          minLength: 1
+        maturityPolicy:
+          type: string
+          enum:
+          - mature-only
+          - include-immature
+          - legacy-unrecorded
+        classPolicy:
+          oneOf:
+          - $ref: '#/components/schemas/ClassPolicy'
+          - type: 'null'
+        seed:
+          type: integer
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
+          - partial
+          - empty
+        comparable:
+          type: boolean
+        notes:
+          type: array
+          items:
+            type: string
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingExperimentMethodResult'
+      required:
+      - format
+      - experimentId
+      - datasetVersion
+      - manifestSha256
+      - metricSet
+      - splitPreset
+      - maturityPolicy
+      - classPolicy
+      - seed
+      - status
+      - comparable
+      - notes
+      - methods
+      additionalProperties: false
+    ExperimentRegisterResearchItem:
+      type: object
+      properties:
+        taskId:
+          type: string
+        status:
+          type: string
+          enum:
+          - registered
+          - reused
+        modelId:
+          $ref: '#/components/schemas/Uuid'
+        runId:
+          type:
+          - string
+          - 'null'
+        artifactRunId:
+          type:
+          - string
+          - 'null'
+      required:
+      - taskId
+      - status
+      - modelId
+      - runId
+      - artifactRunId
+      additionalProperties: false
+    ExperimentRegisterResearchFailure:
+      type: object
+      properties:
+        taskId:
+          type: string
+        status:
+          const: failed
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+      required:
+      - taskId
+      - status
+      - code
+      - message
+      additionalProperties: false
+    TrainingExperimentRegisterResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/ExperimentPromotionItem'
+            - $ref: '#/components/schemas/ExperimentRegisterResearchItem'
+            - $ref: '#/components/schemas/ExperimentRegisterResearchFailure'
+        registered:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - registered
+      - failed
+      additionalProperties: false
+    ServiceErrorInfo:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+        message:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - message
+      additionalProperties: false
+    DatasetTimeRange:
+      type: object
+      properties:
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        startEpoch:
+          type: integer
+        endEpoch:
+          type: integer
+      required:
+      - start
+      - end
+      - startEpoch
+      - endEpoch
+      additionalProperties: false
+    DatasetAdmission:
+      type: object
+      properties:
+        protocol:
+          type:
+          - string
+          - 'null'
+        policy:
+          type:
+          - string
+          - 'null'
+        available:
+          type:
+          - boolean
+          - 'null'
+        restricted:
+          type:
+          - boolean
+          - 'null'
+        reason:
+          oneOf:
+          - type: object
+            properties:
+              code:
+                type: string
+                minLength: 1
+              message:
+                type: string
+                minLength: 1
+            required:
+            - code
+            - message
+            additionalProperties: false
+          - type: 'null'
+        observedThrough:
+          type:
+          - integer
+          - 'null'
+        observedThroughIso:
+          type:
+          - string
+          - 'null'
+        maturityDays:
+          type:
+          - integer
+          - 'null'
+        sampleWindow:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        observationWindow:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        revision:
+          type:
+          - string
+          - 'null'
+        revisionEpoch:
+          type:
+          - integer
+          - 'null'
+        historyStatus:
+          type:
+          - string
+          - 'null'
+        coverage:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        counts:
+          type: object
+          properties:
+            originalRecords:
+              type: integer
+              minimum: 0
+            eligibleRecords:
+              type: integer
+              minimum: 0
+            excludedImmature:
+              type: integer
+              minimum: 0
+            excludedUnknown:
+              type: integer
+              minimum: 0
+            positivesOriginal:
+              type: integer
+              minimum: 0
+            positivesEligible:
+              type: integer
+              minimum: 0
+          required:
+          - originalRecords
+          - eligibleRecords
+          - excludedImmature
+          - excludedUnknown
+          - positivesOriginal
+          - positivesEligible
+          additionalProperties: false
+        identity:
+          type:
+          - string
+          - 'null'
+        statusRule:
+          type: string
+      required:
+      - protocol
+      - policy
+      - available
+      - restricted
+      - reason
+      - observedThrough
+      - observedThroughIso
+      - maturityDays
+      - sampleWindow
+      - observationWindow
+      - revision
+      - revisionEpoch
+      - historyStatus
+      - coverage
+      - counts
+      - identity
+      - statusRule
+      additionalProperties: false
+    DatasetImportVersion:
+      type: object
+      properties:
+        version:
+          type: string
+          minLength: 1
+        project:
+          type:
+          - string
+          - 'null'
+        dataset:
+          type: string
+          minLength: 1
+        records:
+          type: integer
+          minimum: 0
+      required:
+      - version
+      - project
+      - dataset
+      - records
+      additionalProperties: false
+    DatasetImportTask:
+      type: object
+      properties:
+        taskId:
+          type: string
+          minLength: 1
+        filename:
+          type: string
+          minLength: 1
+        format:
+          type: string
+          enum:
+          - csv
+          - zip
+        schema:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - completed
+          - failed
+          - interrupted
+        stage:
+          type: string
+          enum:
+          - queued
+          - validating
+          - importing
+          - registering
+          - completed
+        processed:
+          type: integer
+          minimum: 0
+        total:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        currentFile:
+          type:
+          - string
+          - 'null'
+        rowsTotal:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        rowsWritten:
+          type: integer
+          minimum: 0
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetImportVersion'
+        preferredVersion:
+          type:
+          - string
+          - 'null'
+        createdCount:
+          type: integer
+          minimum: 0
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/ServiceErrorInfo'
+          - type: 'null'
+        createdAt:
+          type: string
+          minLength: 1
+        updatedAt:
+          type: string
+          minLength: 1
+        legacy:
+          type: boolean
+      required:
+      - taskId
+      - filename
+      - status
+      - stage
+      - processed
+      - total
+      - currentFile
+      - rowsTotal
+      - rowsWritten
+      - versions
+      - preferredVersion
+      - createdCount
+      - error
+      - createdAt
+      - updatedAt
+      - legacy
+      additionalProperties: false
+    DatasetImportTaskList:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatasetImportTask'
+      required:
+      - tasks
+      additionalProperties: false
+    DatasetZipImportResult:
+      type: object
+      properties:
+        datasets:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserDataset'
+        createdCount:
+          type: integer
+          minimum: 0
+      required:
+      - datasets
+      - createdCount
+      additionalProperties: false
+    UserDatasetDeleted:
+      type: object
+      properties:
+        deleted:
+          type: string
+          minLength: 1
+      required:
+      - deleted
+      additionalProperties: false
+    UserDatasetBuildTaskCreate:
+      type: object
+      properties:
+        repositoryUrl:
+          type: string
+          minLength: 1
+          description: 公开 HTTP(S) 仓库地址。
+        branch:
+          type:
+          - string
+          - 'null'
+          default: HEAD
+        since:
+          type:
+          - string
+          - 'null'
+        until:
+          type:
+          - string
+          - 'null'
+        commitLimit:
+          type: integer
+          minimum: 1
+          maximum: 50000
+          default: 50000
+        withText:
+          type: boolean
+          default: false
+      required:
+      - repositoryUrl
+      additionalProperties: false
+    DatasetCollection:
+      type: object
+      properties:
+        kind:
+          type: string
+        gitVersion:
+          type:
+          - string
+          - 'null'
+        repository:
+          type: object
+          properties:
+            path:
+              type: string
+            head:
+              type: string
+            branch:
+              type: string
+            resolvedBranch:
+              type:
+              - string
+              - 'null'
+            revision:
+              type: string
+            revisionEpoch:
+              type: integer
+          required:
+          - head
+          - branch
+          additionalProperties: true
+        window:
+          type: object
+          properties:
+            since:
+              type:
+              - string
+              - 'null'
+            until:
+              type:
+              - string
+              - 'null'
+            startEpoch:
+              type: integer
+            endEpoch:
+              type: integer
+          required:
+          - since
+          - until
+          additionalProperties: true
+        observation:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        label:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        szz:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        defectTypes:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        featureSchema:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        languages:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        counts:
+          type:
+          - object
+          - 'null'
+          additionalProperties: true
+        limitations:
+          type: array
+          items:
+            type: string
+      required: []
+      additionalProperties: true
+    UserDatasetBuildTaskView:
+      type: object
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Uuid'
+        repositoryId:
+          oneOf:
+          - $ref: '#/components/schemas/Uuid'
+          - type: 'null'
+        repositoryUrl:
+          type: string
+          minLength: 1
+        branch:
+          type: string
+          minLength: 1
+        since:
+          type:
+          - string
+          - 'null'
+        until:
+          type:
+          - string
+          - 'null'
+        commitLimit:
+          type: integer
+          minimum: 1
+        withText:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - completed
+          - failed
+          - cancelled
+          - interrupted
+        stage:
+          type: string
+          enum:
+          - queued
+          - collecting
+          - registering
+          - completed
+          - failed
+          - cancelled
+          - interrupted
+        error:
+          oneOf:
+          - $ref: '#/components/schemas/ServiceErrorInfo'
+          - type: 'null'
+        parentTaskId:
+          oneOf:
+          - $ref: '#/components/schemas/Uuid'
+          - type: 'null'
+        createdBy:
+          type: string
+          minLength: 1
+        requestId:
+          type:
+          - string
+          - 'null'
+        datasetName:
+          type:
+          - string
+          - 'null'
+        datasetVersion:
+          type:
+          - string
+          - 'null'
+        datasetManifest:
+          type:
+          - string
+          - 'null'
+        manifestSha256:
+          type:
+          - string
+          - 'null'
+          pattern: ^[a-f0-9]{64}$
+        quality:
+          oneOf:
+          - $ref: '#/components/schemas/DatasetQuality'
+          - type: 'null'
+        collection:
+          oneOf:
+          - $ref: '#/components/schemas/DatasetCollection'
+          - type: 'null'
+        reused:
+          type: boolean
+        headCommit:
+          type:
+          - string
+          - 'null'
+        createdAt:
+          type: string
+          minLength: 1
+        updatedAt:
+          type: string
+          minLength: 1
+        startedAt:
+          type:
+          - string
+          - 'null'
+        deadlineAt:
+          type:
+          - string
+          - 'null'
+        cancelRequestedAt:
+          type:
+          - string
+          - 'null'
+        completedAt:
+          type:
+          - string
+          - 'null'
+        queuePosition:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+      required:
+      - taskId
+      - repositoryId
+      - repositoryUrl
+      - branch
+      - since
+      - until
+      - commitLimit
+      - withText
+      - status
+      - stage
+      - error
+      - parentTaskId
+      - createdBy
+      - requestId
+      - datasetName
+      - datasetVersion
+      - datasetManifest
+      - manifestSha256
+      - quality
+      - collection
+      - reused
+      - headCommit
+      - createdAt
+      - updatedAt
+      - startedAt
+      - deadlineAt
+      - cancelRequestedAt
+      - completedAt
+      - queuePosition
+      additionalProperties: false
+    UserDatasetBuildTaskPage:
+      type: object
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserDatasetBuildTaskView'
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          minimum: 0
+      required:
+      - tasks
+      - total
+      - limit
+      - offset
+      additionalProperties: false
+    CurationRule:
+      oneOf:
+      - type: object
+        properties:
+          id:
+            const: drop-duplicates
+        required:
+        - id
+        additionalProperties: false
+      - type: object
+        properties:
+          id:
+            const: drop-missing
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            minItems: 1
+            uniqueItems: true
+        required:
+        - id
+        - fields
+        additionalProperties: false
+      - type: object
+        properties:
+          id:
+            const: max-value
+          field:
+            type: string
+            minLength: 1
+          value:
+            type: number
+        required:
+        - id
+        - field
+        - value
+        additionalProperties: false
+      - type: object
+        properties:
+          id:
+            const: min-value
+          field:
+            type: string
+            minLength: 1
+          value:
+            type: number
+        required:
+        - id
+        - field
+        - value
+        additionalProperties: false
+        description: 仅配方版本 2 支持。
+      - type: object
+        properties:
+          id:
+            const: keep-range
+          field:
+            type: string
+            minLength: 1
+          min:
+            type: number
+          max:
+            type: number
+        required:
+        - id
+        - field
+        additionalProperties: false
+        description: 仅配方版本 2 支持；至少提供一个边界。
+        anyOf:
+        - required:
+          - min
+        - required:
+          - max
+      - type: object
+        properties:
+          id:
+            const: quantile-range
+          field:
+            type: string
+            minLength: 1
+          lower:
+            type: number
+            minimum: 0
+            maximum: 1
+          upper:
+            type: number
+            minimum: 0
+            maximum: 1
+        required:
+        - id
+        - field
+        - lower
+        - upper
+        additionalProperties: false
+        description: 仅配方版本 2 支持；0 ≤ lower < upper ≤ 1。
+      - type: object
+        properties:
+          id:
+            const: keep-date
+          start:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+          end:
+            type: string
+            pattern: ^\d{4}-\d{2}-\d{2}$
+        required:
+        - id
+        additionalProperties: false
+        description: 仅配方版本 2 支持；至少提供一个日期边界。
+        anyOf:
+        - required:
+          - start
+        - required:
+          - end
+    CurationRecipe:
+      type: object
+      properties:
+        version:
+          type: integer
+          enum:
+          - 1
+          - 2
+          default: 1
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationRule'
+          minItems: 1
+      required:
+      - rules
+      additionalProperties: false
+    CurationExcludedItem:
+      type: object
+      properties:
+        id:
+          type: string
+        reason:
+          type: string
+          minLength: 1
+        time:
+          type:
+          - string
+          - 'null'
+        label:
+          type:
+          - integer
+          - 'null'
+          enum:
+          - 0
+          - 1
+          - null
+      required:
+      - id
+      - reason
+      - time
+      - label
+      additionalProperties: false
+    CurationTimeRange:
+      type: object
+      properties:
+        start:
+          type: string
+          minLength: 1
+        end:
+          type: string
+          minLength: 1
+      required:
+      - start
+      - end
+      additionalProperties: false
+    CurationStats:
+      type: object
+      properties:
+        rawRows:
+          type: integer
+          minimum: 0
+        includedRows:
+          type: integer
+          minimum: 0
+        excludedRows:
+          type: integer
+          minimum: 0
+        positiveLabels:
+          type: integer
+          minimum: 0
+        timeRange:
+          oneOf:
+          - $ref: '#/components/schemas/CurationTimeRange'
+          - type: 'null'
+        excluded:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        sampleExcluded:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationExcludedItem'
+      required:
+      - rawRows
+      - includedRows
+      - excludedRows
+      - positiveLabels
+      - timeRange
+      - excluded
+      - sampleExcluded
+      additionalProperties: false
+    CurationFeatureStats:
+      type: object
+      properties:
+        records:
+          type: integer
+          minimum: 0
+        present:
+          type: integer
+          minimum: 0
+        missing:
+          type: integer
+          minimum: 0
+        mean:
+          type:
+          - number
+          - 'null'
+        median:
+          type:
+          - number
+          - 'null'
+        min:
+          type:
+          - number
+          - 'null'
+        max:
+          type:
+          - number
+          - 'null'
+        bucketCounts:
+          type: array
+          items:
+            type: integer
+            minimum: 0
+      required:
+      - records
+      - present
+      - missing
+      - mean
+      - median
+      - min
+      - max
+      - bucketCounts
+      additionalProperties: false
+    CurationFeatureComparison:
+      type: object
+      properties:
+        field:
+          type: string
+          minLength: 1
+        bins:
+          type: array
+          items:
+            type: object
+            properties:
+              start:
+                type: number
+              end:
+                type: number
+            required:
+            - start
+            - end
+            additionalProperties: false
+        before:
+          $ref: '#/components/schemas/CurationFeatureStats'
+        after:
+          $ref: '#/components/schemas/CurationFeatureStats'
+      required:
+      - field
+      - bins
+      - before
+      - after
+      additionalProperties: false
+    CurationQuantileBounds:
+      type: object
+      properties:
+        min:
+          type: number
+        max:
+          type: number
+        lower:
+          type: number
+          minimum: 0
+          maximum: 1
+        upper:
+          type: number
+          minimum: 0
+          maximum: 1
+      required:
+      - min
+      - max
+      - lower
+      - upper
+      additionalProperties: false
+    CurationStep:
+      type: object
+      properties:
+        index:
+          type: integer
+          minimum: 1
+        rule:
+          $ref: '#/components/schemas/CurationRule'
+        details:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/CurationQuantileBounds'
+        beforeStats:
+          $ref: '#/components/schemas/CurationStats'
+        afterStats:
+          $ref: '#/components/schemas/CurationStats'
+        featureComparison:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationFeatureComparison'
+      required:
+      - index
+      - rule
+      - details
+      - beforeStats
+      - afterStats
+      - featureComparison
+      additionalProperties: false
+    CurationPreview:
+      type: object
+      properties:
+        sourceVersion:
+          type: string
+          minLength: 1
+        recipe:
+          $ref: '#/components/schemas/CurationRecipe'
+        recipeSha256:
+          $ref: '#/components/schemas/Hash'
+        stats:
+          $ref: '#/components/schemas/CurationStats'
+        beforeStats:
+          $ref: '#/components/schemas/CurationStats'
+        featureComparison:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationFeatureComparison'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationStep'
+      required:
+      - sourceVersion
+      - recipe
+      - recipeSha256
+      - stats
+      - beforeStats
+      - featureComparison
+      - steps
+      additionalProperties: false
+    DatasetRegistration:
+      type: object
+      properties:
+        dataset:
+          type: string
+          minLength: 1
+        version:
+          type: string
+          minLength: 1
+        path:
+          type: string
+          minLength: 1
+        sha256:
+          $ref: '#/components/schemas/Hash'
+        created:
+          type: boolean
+      required:
+      - dataset
+      - version
+      - path
+      - sha256
+      - created
+      additionalProperties: false
+    CurationDerived:
+      type: object
+      properties:
+        dataset:
+          $ref: '#/components/schemas/DatasetRegistration'
+        preview:
+          $ref: '#/components/schemas/CurationPreview'
+      required:
+      - dataset
+      - preview
+      additionalProperties: false
+    CurationDecisions:
+      type: object
+      properties:
+        rawRows:
+          type: integer
+          minimum: 0
+        includedRows:
+          type: integer
+          minimum: 0
+        excludedRows:
+          type: integer
+          minimum: 0
+        positiveLabels:
+          type: integer
+          minimum: 0
+        timeRange:
+          oneOf:
+          - $ref: '#/components/schemas/CurationTimeRange'
+          - type: 'null'
+        excluded:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        sampleExcluded:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationExcludedItem'
+        beforeStats:
+          $ref: '#/components/schemas/CurationStats'
+        featureComparison:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationFeatureComparison'
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/CurationStep'
+      required:
+      - rawRows
+      - includedRows
+      - excludedRows
+      - positiveLabels
+      - timeRange
+      - excluded
+      - sampleExcluded
+      - beforeStats
+      - featureComparison
+      - steps
+      additionalProperties: false
+    CurationCompareSide:
+      type: object
+      properties:
+        version:
+          type: string
+          minLength: 1
+        quality:
+          $ref: '#/components/schemas/DatasetQuality'
+        timeRange:
+          $ref: '#/components/schemas/DatasetTimeRange'
+      required:
+      - version
+      - quality
+      - timeRange
+      additionalProperties: false
+    CurationCompare:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/CurationCompareSide'
+        derived:
+          $ref: '#/components/schemas/CurationCompareSide'
+        recipe:
+          oneOf:
+          - $ref: '#/components/schemas/CurationRecipe'
+          - type: 'null'
+        recipeSha256:
+          type:
+          - string
+          - 'null'
+          pattern: ^[a-f0-9]{64}$
+        decisions:
+          oneOf:
+          - $ref: '#/components/schemas/CurationDecisions'
+          - type: 'null'
+      required:
+      - source
+      - derived
+      - recipe
+      - recipeSha256
+      - decisions
+      additionalProperties: false
+    AdminCurationRequest:
+      type: object
+      properties:
+        datasetVersion:
+          type: string
+          minLength: 1
+        recipe:
+          $ref: '#/components/schemas/CurationRecipe'
+      required:
+      - datasetVersion
+      - recipe
+      additionalProperties: false
+    UserCurationRequest:
+      type: object
+      properties:
+        recipe:
+          $ref: '#/components/schemas/CurationRecipe'
+      required:
+      - recipe
+      additionalProperties: false
+    LineModelAttribution:
+      type: object
+      properties:
+        kind:
+          const: log-odds
+        label:
+          type: string
+          minLength: 1
+        unit:
+          const: logit
+        available:
+          type: boolean
+      required:
+      - kind
+      - label
+      - unit
+      - available
+      additionalProperties: false
+    LineModelTrainingSummary:
+      type: object
+      properties:
+        repos:
+          type: array
+          items:
+            type: string
+        commits:
+          type:
+          - integer
+          - 'null'
+        samples:
+          type:
+          - integer
+          - 'null'
+        positives:
+          type:
+          - integer
+          - 'null'
+      required:
+      - repos
+      - commits
+      - samples
+      - positives
+      additionalProperties: false
+    LineModelHoldoutSummary:
+      type: object
+      properties:
+        repo:
+          type:
+          - string
+          - 'null'
+        commits:
+          type:
+          - integer
+          - 'null'
+        samples:
+          type:
+          - integer
+          - 'null'
+        positives:
+          type:
+          - integer
+          - 'null'
+      required:
+      - repo
+      - commits
+      - samples
+      - positives
+      additionalProperties: false
+    LineModelHoldoutIdentity:
+      type: object
+      properties:
+        repo:
+          type:
+          - string
+          - 'null'
+        repos:
+          type: array
+          items:
+            type: string
+        commits:
+          type:
+          - integer
+          - 'null'
+        samples:
+          type:
+          - integer
+          - 'null'
+        positives:
+          type:
+          - integer
+          - 'null'
+        kind:
+          type:
+          - string
+          - 'null'
+      required:
+      - repo
+      - repos
+      - commits
+      - samples
+      - positives
+      - kind
+      additionalProperties: false
+    LineModelMetrics:
+      type: object
+      properties:
+        rocAuc:
+          type:
+          - number
+          - 'null'
+        prAuc:
+          type:
+          - number
+          - 'null'
+        brier:
+          type:
+          - number
+          - 'null'
+        randomPrAuc:
+          type:
+          - number
+          - 'null'
+      required:
+      - rocAuc
+      - prAuc
+      - brier
+      - randomPrAuc
+      additionalProperties: false
+    LineModelLocalization:
+      type: object
+      properties:
+        proxy:
+          type: boolean
+        top5:
+          type:
+          - number
+          - 'null'
+        recallAt20PercentLines:
+          type:
+          - number
+          - 'null'
+      required:
+      - proxy
+      - top5
+      - recallAt20PercentLines
+      additionalProperties: false
+    LineModelIdentity:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        shortName:
+          type: string
+          minLength: 1
+        method:
+          type: string
+          minLength: 1
+        version:
+          type: string
+          minLength: 1
+        languages:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        status:
+          type: string
+          minLength: 1
+        evidence:
+          type:
+          - string
+          - 'null'
+        artifactSha256:
+          $ref: '#/components/schemas/Hash'
+        generatedAt:
+          type:
+          - string
+          - 'null'
+        training:
+          $ref: '#/components/schemas/LineModelTrainingSummary'
+        holdout:
+          $ref: '#/components/schemas/LineModelHoldoutIdentity'
+        metrics:
+          $ref: '#/components/schemas/LineModelMetrics'
+        localization:
+          $ref: '#/components/schemas/LineModelLocalization'
+        limitations:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - name
+      - shortName
+      - method
+      - version
+      - languages
+      - status
+      - evidence
+      - artifactSha256
+      - generatedAt
+      - training
+      - holdout
+      - metrics
+      - localization
+      - limitations
+      additionalProperties: false
+    LineModelConfig:
+      type: object
+      properties:
+        type:
+          type: string
+        classWeight:
+          type:
+          - string
+          - 'null'
+        threshold:
+          type:
+          - number
+          - 'null'
+        repoBalance:
+          type: boolean
+        positionFeatures:
+          type: boolean
+        textFeatures:
+          type: boolean
+        includeCommitFeatures:
+          type: boolean
+      required:
+      - type
+      additionalProperties: false
+    LineModelFeatures:
+      type: object
+      properties:
+        language:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+        numeric:
+          type: array
+          items:
+            type: string
+      required:
+      - language
+      - numeric
+      additionalProperties: false
+    LineModelLimits:
+      type: object
+      properties:
+        maxLines:
+          type: integer
+          minimum: 1
+        maxCharacters:
+          type: integer
+          minimum: 1
+      required:
+      - maxLines
+      - maxCharacters
+      additionalProperties: false
+    ResearchLineModelMetadata:
+      type: object
+      properties:
+        schema:
+          const: line-preview-metadata-v1
+        available:
+          const: true
+        languages:
+          type: array
+          items:
+            type: string
+        identity:
+          $ref: '#/components/schemas/LineModelIdentity'
+        attribution:
+          $ref: '#/components/schemas/LineModelAttribution'
+        training:
+          $ref: '#/components/schemas/LineModelTrainingSummary'
+        holdout:
+          $ref: '#/components/schemas/LineModelHoldoutSummary'
+        metrics:
+          $ref: '#/components/schemas/LineModelMetrics'
+        localization:
+          $ref: '#/components/schemas/LineModelLocalization'
+        model:
+          $ref: '#/components/schemas/LineModelConfig'
+        features:
+          $ref: '#/components/schemas/LineModelFeatures'
+        coefficientCount:
+          type: integer
+          minimum: 1
+        artifactSha256:
+          $ref: '#/components/schemas/Hash'
+        generatedAt:
+          type:
+          - string
+          - 'null'
+        limitations:
+          type: array
+          items:
+            type: string
+        caveats:
+          type: array
+          items:
+            type: string
+        limits:
+          $ref: '#/components/schemas/LineModelLimits'
+      required:
+      - schema
+      - available
+      - languages
+      - identity
+      - attribution
+      - training
+      - holdout
+      - metrics
+      - localization
+      - model
+      - features
+      - coefficientCount
+      - artifactSha256
+      - generatedAt
+      - limitations
+      - caveats
+      - limits
+      additionalProperties: false
+    ResearchLineScoreRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+        language:
+          type: string
+          minLength: 1
+      required:
+      - code
+      - language
+      additionalProperties: false
+    LineScoreContribution:
+      type: object
+      properties:
+        feature:
+          type: string
+          minLength: 1
+        label:
+          type: string
+          minLength: 1
+        value:
+          type: number
+        weight:
+          type: number
+        contribution:
+          type: number
+        direction:
+          type: string
+          enum:
+          - increases
+          - decreases
+      required:
+      - feature
+      - label
+      - value
+      - weight
+      - contribution
+      - direction
+      additionalProperties: false
+    LineScoreLine:
+      type: object
+      properties:
+        line:
+          type: integer
+          minimum: 1
+        text:
+          type: string
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+        logit:
+          type: number
+        languageContribution:
+          type: number
+        contributions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineScoreContribution'
+          maxItems: 3
+        contributionTotal:
+          type: number
+        otherContribution:
+          type: number
+        rank:
+          type: integer
+          minimum: 1
+      required:
+      - line
+      - text
+      - score
+      - logit
+      - languageContribution
+      - contributions
+      - contributionTotal
+      - otherContribution
+      - rank
+      additionalProperties: false
+    ResearchLineModelScore:
+      type: object
+      properties:
+        schema:
+          const: line-preview-score-v1
+        language:
+          type: string
+          enum:
+          - javascript
+          - typescript
+          - java
+        model:
+          $ref: '#/components/schemas/LineModelIdentity'
+        attribution:
+          $ref: '#/components/schemas/LineModelAttribution'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineScoreLine'
+        count:
+          type: integer
+          minimum: 0
+        skippedBlank:
+          type: integer
+          minimum: 0
+        intercept:
+          type: number
+        contributionUnit:
+          const: logit
+        contributionCaveat:
+          type: string
+        artifactSha256:
+          $ref: '#/components/schemas/Hash'
+        caveats:
+          type: array
+          items:
+            type: string
+      required:
+      - schema
+      - language
+      - model
+      - attribution
+      - lines
+      - count
+      - skippedBlank
+      - intercept
+      - contributionUnit
+      - contributionCaveat
+      - artifactSha256
+      - caveats
+      additionalProperties: false
+    PRCandidateAnalyzeRequest:
+      type: object
+      properties:
+        paths:
+          oneOf:
+          - type: array
+            items:
+              type: string
+              minLength: 1
+          - type: 'null'
+          description: 只分析指定文件；省略时分析当前快照前 20 个文件。
+        side:
+          type: string
+          enum:
+          - base
+          - head
+          default: head
+      required: []
+      additionalProperties: false
+    PRRuleSuggestionLocation:
+      type: object
+      properties:
+        path:
+          type: string
+          minLength: 1
+        line:
+          type: integer
+          minimum: 1
+        side:
+          type: string
+          enum:
+          - base
+          - head
+      required:
+      - path
+      - line
+      - side
+      additionalProperties: false
+    PRRuleSuggestionExample:
+      type: object
+      properties:
+        before:
+          type: string
+        after:
+          type: string
+      required:
+      - before
+      - after
+      additionalProperties: false
+    PRRuleSuggestion:
+      type: object
+      properties:
+        source:
+          const: rule
+        ruleId:
+          type: string
+          minLength: 1
+        ruleVersion:
+          type:
+          - string
+          - 'null'
+        title:
+          type: string
+          minLength: 1
+        rationale:
+          type: string
+          minLength: 1
+        location:
+          $ref: '#/components/schemas/PRRuleSuggestionLocation'
+        manualChecks:
+          type: array
+          items:
+            type: string
+        example:
+          oneOf:
+          - $ref: '#/components/schemas/PRRuleSuggestionExample'
+          - type: 'null'
+      required:
+      - source
+      - ruleId
+      - ruleVersion
+      - title
+      - rationale
+      - location
+      - manualChecks
+      - example
+      additionalProperties: false
+    PRCandidate:
+      type: object
+      properties:
+        side:
+          type: string
+          enum:
+          - base
+          - head
+        path:
+          type: string
+          minLength: 1
+        line:
+          type: integer
+          minimum: 1
+        ruleId:
+          type: string
+          minLength: 1
+        ruleVersion:
+          type: string
+          minLength: 1
+        message:
+          type: string
+        evidence:
+          type: string
+        suggestion:
+          oneOf:
+          - $ref: '#/components/schemas/PRRuleSuggestion'
+          - type: 'null'
+      required:
+      - side
+      - path
+      - line
+      - ruleId
+      - ruleVersion
+      - message
+      - evidence
+      - suggestion
+      additionalProperties: false
+    PRCandidateFileCoverage:
+      type: object
+      properties:
+        path:
+          type: string
+          minLength: 1
+        side:
+          type: string
+          enum:
+          - base
+          - head
+        reason:
+          type:
+          - string
+          - 'null'
+        analyzerVersion:
+          type: string
+          minLength: 1
+        ruleVersion:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - current
+          - legacy
+        language:
+          type:
+          - string
+          - 'null'
+          enum:
+          - python
+          - java
+          - null
+      required:
+      - path
+      - side
+      - reason
+      - analyzerVersion
+      - ruleVersion
+      - status
+      - language
+      additionalProperties: false
+    PRCandidateCoverage:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/PRCandidateFileCoverage'
+        side:
+          type: string
+          enum:
+          - base
+          - head
+      required:
+      - files
+      additionalProperties: false
+    PRRuleSet:
+      type: object
+      properties:
+        analyzerVersion:
+          type: string
+          minLength: 1
+        ruleVersion:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - current
+          - legacy
+        language:
+          type:
+          - string
+          - 'null'
+          enum:
+          - python
+          - java
+          - null
+      required:
+      - analyzerVersion
+      - ruleVersion
+      - status
+      - language
+      additionalProperties: false
+    PRCandidates:
+      type: object
+      properties:
+        snapshotId:
+          $ref: '#/components/schemas/Uuid'
+        coverage:
+          oneOf:
+          - $ref: '#/components/schemas/PRCandidateCoverage'
+          - type: 'null'
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/PRCandidate'
+        ruleSets:
+          type: array
+          items:
+            $ref: '#/components/schemas/PRRuleSet'
+      required:
+      - snapshotId
+      - coverage
+      - candidates
+      - ruleSets
+      additionalProperties: false
+    RepositoryProjectView:
+      type: object
+      properties:
+        repositoryId:
+          $ref: '#/components/schemas/Uuid'
+        url:
+          type: string
+          minLength: 1
+        displayName:
+          type: string
+          minLength: 1
+        defaultBranch:
+          type:
+          - string
+          - 'null'
+        latestSyncId:
+          type:
+          - string
+          - 'null'
+        latestSyncAt:
+          type:
+          - string
+          - 'null'
+        viewSyncId:
+          type:
+          - string
+          - 'null'
+        headCommit:
+          type:
+          - string
+          - 'null'
+        commitCount:
+          type: integer
+          minimum: 0
+        distribution:
+          $ref: '#/components/schemas/RepositoryDistribution'
+        distributionRule:
+          type:
+          - string
+          - 'null'
+        ownerUserId:
+          type:
+          - string
+          - 'null'
+        publishCheck:
+          type: boolean
+        createdAt:
+          type: string
+          minLength: 1
+        updatedAt:
+          type: string
+          minLength: 1
+        latestSync:
+          oneOf:
+          - $ref: '#/components/schemas/RepositorySyncView'
+          - type: 'null'
+      required:
+      - repositoryId
+      - url
+      - displayName
+      - defaultBranch
+      - latestSyncId
+      - latestSyncAt
+      - viewSyncId
+      - headCommit
+      - commitCount
+      - distribution
+      - distributionRule
+      - ownerUserId
+      - publishCheck
+      - createdAt
+      - updatedAt
+      - latestSync
+      additionalProperties: false
+    RepositoryRenameRequest:
+      type: object
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - displayName
+      additionalProperties: false
+    RepositoryViewSelectRequest:
+      type: object
+      properties:
+        viewSyncId:
+          type: string
+          minLength: 1
+      required:
+      - viewSyncId
+      additionalProperties: false
+    RepositorySyncHistory:
+      type: object
+      properties:
+        repositoryId:
+          $ref: '#/components/schemas/Uuid'
+        syncs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RepositorySyncView'
+        total:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        offset:
+          type: integer
+          minimum: 0
+      required:
+      - repositoryId
+      - syncs
+      - total
+      - limit
+      - offset
+      additionalProperties: false
+    DatasetSharingUpdate:
+      type: object
+      properties:
+        shared:
+          type: boolean
+      required:
+      - shared
+      additionalProperties: false
+    DatasetSharingResponse:
+      type: object
+      properties:
+        version:
+          type: string
+          minLength: 1
+        shared:
+          type: boolean
+      required:
+      - version
+      - shared
+      additionalProperties: false
   headers:
     ProjectRequestId:
       description: 服务端为本次请求分配的诊断标识；标准错误中的 requestId 与其一致。
