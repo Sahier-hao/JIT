@@ -1,0 +1,66 @@
+{
+  "requestPayload": {
+    "datasetVersion": "import-acceptance-user-a-acceptance-import-2024-01-02_2024-01-07",
+    "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+    "threshold": 0.5
+  },
+  "response": {
+    "batchId": "09dc4804-e28f-4760-85a8-c1e27a64e6c0",
+    "mode": "batch",
+    "datasetVersion": "import-acceptance-user-a-acceptance-import-2024-01-02_2024-01-07",
+    "dataset": "import-acceptance-user-a-acceptance-import",
+    "model": {
+      "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+      "name": "逻辑回归 · 六字段",
+      "method": "logistic-regression-l2-v1",
+      "runId": "bb0bf510-ad41-4796-8857-4ae3b758bd04",
+      "artifactRunId": "2afd691e06462a8815e6a5b75e785977897063b074ec5f04346dc39d1aa30967",
+      "featureSchemaVersion": "openstack-six-v1",
+      "artifactDatasetVersion": "openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c",
+      "parameters": null,
+      "isDefault": false,
+      "featureNames": [
+        "ns",
+        "nd",
+        "nf",
+        "ent",
+        "la",
+        "ld"
+      ]
+    },
+    "counts": {
+      "records": 6,
+      "labeledAvailable": 3,
+      "unavailable": 3,
+      "positives": 3,
+      "negatives": 0,
+      "flagged": 0
+    },
+    "threshold": 0.5
+  },
+  "selectedModel": {
+    "modelId": "5b608a1c-c1dc-4b7e-b86e-27994892eef7",
+    "name": "逻辑回归 · 六字段",
+    "method": "logistic-regression-l2-v1",
+    "runId": "bb0bf510-ad41-4796-8857-4ae3b758bd04",
+    "artifactRunId": "2afd691e06462a8815e6a5b75e785977897063b074ec5f04346dc39d1aa30967",
+    "featureSchemaVersion": "openstack-six-v1",
+    "artifactDatasetVersion": "openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c",
+    "parameters": null,
+    "isDefault": false,
+    "featureNames": [
+      "ns",
+      "nd",
+      "nf",
+      "ent",
+      "la",
+      "ld"
+    ],
+    "mine": false,
+    "shared": true
+  },
+  "firstRow": {
+    "recordId": "0000000000000000000000000000000000000001",
+    "score": "0.0200"
+  }
+}

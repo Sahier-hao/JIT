@@ -1,0 +1,20 @@
+命令：node acceptance_test/scripts/run_acceptance.mjs
+退出码：0
+Playwright：19 passed（约 4.9 分钟）；测试 24 项核验摘要：23 通过 / 1 不通过 / 0 未执行。
+- 功能验收 10/10、数据验收 4/4、界面验收 5/5、指标复算 1/1 通过。
+- 文档门禁：DOC-001 通过、DOC-002 通过（199 操作均在人工契约、缺口 0）、DOC-003 通过、DOC-004 不通过（交付物盘点存在历史/待签/缺失与人工事项）。
+
+指标独立复算（冻结测试分区 1,358 条，阈值 0.50）：
+- 参考预测最大差 0；六项指标最大差 0；API 混淆矩阵/计数与独立复算一致，Accuracy 对照一致。
+- 混淆矩阵 TP 231 / FP 128 / TN 759 / FN 240；Accuracy 72.90%、Precision 64.35%、Recall 49.04%、F1 55.66%、ROC-AUC 76.55%、AP 62.90%。
+
+交付物盘点（整合后真实状态）：
+- 26 项：present 11、historical 5、pending-signature 5、directory-only 2、missing 3；unmergedBranches=[]；
+  DOC-004 gate passed=false，deliverablesPresent=11/26，manualComplete=false。
+- 接口测试用例集/脚本 present；接口测试报告 pending-signature（humanReviewComplete=false，缺 54 项人工复核）；
+  系统功能测试用例 pending-signature（缺“来源”列）、执行记录 present；补充测试 pending-signature（人工复核待签）；
+  SonarQube/ZAP directory-only（仅脚手架，无真实报告）；接口报告已绑定当前 OpenAPI LF 摘要。
+- 验收执行记录 present，绑定 984f5449ae8070a1eecd1c76d61f6f2487cf98cd。
+
+新持久证据：docs/evidence/acceptance-test-20261217-integrated/（65 个文件，MANIFEST.sha256 列 64 项，含 README、verification.json 与 19 项截图）。
+历史基线证据 docs/evidence/acceptance-test-20261217/ 保留未改。

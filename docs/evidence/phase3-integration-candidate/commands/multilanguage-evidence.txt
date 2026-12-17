@@ -1,0 +1,19 @@
+命令：python docs/evidence/improve-multilanguage-rigor/verify_evidence.py --evidence docs/evidence/improve-multilanguage-rigor/end-to-end-evidence.json --capabilities backend/jit_baseline/multilanguage_capabilities.json
+退出码：0
+输出：{"capabilitiesMatch": true, "intervals": 60, "methods": 15, "prComplete": 3, "repositories": 3}
+
+命令：python docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py
+退出码：0
+输出：
+{
+  "openapiSha256": "7bbce0a80c287d90dab37a2c19db661629d790040aaf8f6862a7663223093fa0",
+  "httpStatus": 200,
+  "repositories": 3,
+  "rigorMethods": 15,
+  "rigorBaselines": 6,
+  "currentEvidenceValid": true,
+  "legacyEvidenceValid": true,
+  "negativeCases": 4,
+  "negativeCasesRejected": 4,
+  "errors": []
+}

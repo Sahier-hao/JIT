@@ -1,0 +1,5 @@
+人工复核模板（integration_test/provenance/review/review-template.json）相对基线 4153caf6 未修改（忽略换行逐字节一致）：
+status=completed；reviewedAt=2026-12-13
+已签操作数=145；场景数=870；accepted 场景=870
+审核人记录：徐卓航（原 133 个操作），荀浩（P2、P4、P5、P6a 与 P6b 的 12 个新增操作）
+新增 54 个操作（324 个场景）无审核人/结论，保持待人工复核；报告 humanReviewProblems=54、humanReviewComplete=false、passed=false。

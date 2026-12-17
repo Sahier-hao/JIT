@@ -1,0 +1,20 @@
+命令：cd backend && .venv/Scripts/python.exe -m pytest -q --basetemp=<TMP>
+退出码：1
+结果：2 failed, 1606 passed, 2 skipped, 4 warnings in 1703.54s (0:28:23)
+
+失败 1（环境夹具缺口，已复测排除）：
+  tests/test_author_repro.py::test_author_cli_catalog_and_prepare_are_wired
+  原因：新工作区缺少被忽略的本机作者材料缓存 backend/.cache/author-repos（author-prepare jitline 返回 available=false，缺少 JITLine/JIT-Fine/JIT-Smart 材料）。
+  处置：只读复制 main 工作区的 backend/.cache/author-repos（不修改 main），复跑
+        python -m pytest tests/test_author_repro.py -q --basetemp=<TMP>
+        结果：13 passed in 24.02s，退出码 0。
+
+失败 2（既有失败，非本次整合引入）：
+  tests/test_model_policy.py::test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default
+  原因：测试手工降级到 v7 时未清理 052/057 迁移新增、仍通过外键引用 user_account 的 review_work/review_reminder_read/user_deepseek_key/ai_review_request 表，随后移除 user_account 并在 SQLite 3.50.4 下重放迁移 013 报 `no such table: main.user_account`。
+  依据：backend/tests/test_model_policy.py、backend/jit_baseline/storage/catalog_storage.py 与全部迁移文件相对 origin/main 4153caf6 无改动（git diff 为空）。
+  处置：按“保留既有失败、不修改无关测试/存储”如实保留；未在正式库或主工作区运行。
+
+跳过（2）：
+  tests/test_catalog_api.py:552 真实数据集尚未导入（新工作区未复制 2.9 GiB 正式目录库）
+  tests/test_deepseek_secrets.py:294 POSIX permissions only

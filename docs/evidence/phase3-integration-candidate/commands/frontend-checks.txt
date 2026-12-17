@@ -1,0 +1,16 @@
+=== npm run typecheck
+exit=0
+=== npm run check:api-types
+OpenAPI 生成类型与 docs/api/openapi.yaml 一致。
+exit=0
+=== npm run lint
+exit=0
+=== npm run check:styles
+样式来源检查通过：4 个样式表、3 个入口导入、0 个待迁移 Mantine 引用。
+exit=0
+=== npm run check:modules
+模块边界检查通过：398 个源码文件、1 个应用入口、基础层无业务反向依赖。
+exit=0
+=== npm run build
+[32m✓ built in 2.78s[39m
+exit=0

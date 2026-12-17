@@ -1,0 +1,40 @@
+命令：openspec validate --all --no-interactive
+✓ spec/verification-evidence
+✓ spec/workspace-navigation
+Totals: 63 passed, 0 failed (63 items)
+exit=0
+
+命令：openspec validate --all --strict --no-interactive
+✓ spec/user-data-workspace
+✓ spec/user-model-evaluation
+✓ spec/verification-evidence
+✓ spec/workspace-navigation
+Totals: 59 passed, 4 failed (63 items)
+Details: openspec validate defect-type-classification --type spec
+exit=1
+
+说明：strict 的 4 项为既有/源分支的长 Requirement 文本 warning（defect-type-classification、frontend-performance、integration-test-delivery、prediction-explanation），非结构错误；非 strict 全量 63 项通过。
+
+命令：python backend/scripts/check_docs_links.py
+文档链接检查通过：README、AGENTS 与 docs 的相对链接均可解析。
+exit=0
+
+命令：python backend/scripts/check_openapi_paths.py
+OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。
+exit=0
+
+命令：python backend/scripts/openapi_operation_inventory.py
+{
+  "totalOperations": 199,
+  "businessOperations": 195,
+  "adminAuthOperations": 4,
+  "highRisk": 158
+}
+exit=0
+
+命令：python backend/scripts/export_openapi.py --output <TMP> 并与 docs/api/openapi.generated.yaml 逐字节比较
+已导出 174 个路径到 <TMP>
+snapshot_byte_equal= True paths_snapshot_sha256= 34bfa58c80c7d31d8355b92537c979afbc04994e22d86ddb20a96c84382842a3 crlf= False
+
+命令：openspec/changes 活动变更检查
+archive

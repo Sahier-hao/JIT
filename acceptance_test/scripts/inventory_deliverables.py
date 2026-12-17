@@ -34,6 +34,7 @@ from deliverable_checks import (  # noqa: E402
 
 ALLOWED_TOOLING_PREFIXES = (
     "acceptance_test/",
+    "backend/scripts/export_openapi.py",
     "docs/evidence/",
     "integration_test/",
     "openspec/",

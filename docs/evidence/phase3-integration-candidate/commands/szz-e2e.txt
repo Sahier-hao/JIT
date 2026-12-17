@@ -1,0 +1,4 @@
+命令：cd frontend && JIT_FRONTEND_PORT=18875 JIT_SERVICE_PORT=18874 npx playwright test --project=issues-acceptance e2e/szz-acceptance.spec.ts --reporter=line
+退出码：0
+结果：4 passed (4.8m)
+覆盖：项目数据集 SZZ 流程与分页证据；仓库缺陷类型真实规则版本与筛选/重开；CSV 导入缺陷类型与筛选/重开；提交详情缺陷类型。

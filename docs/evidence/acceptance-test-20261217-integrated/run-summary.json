@@ -1,0 +1,15 @@
+{
+  "candidateCommit": "984f5449ae8070a1eecd1c76d61f6f2487cf98cd",
+  "candidateBranch": "phase3-integration-candidate",
+  "frontendMode": "production-preview",
+  "servicePort": 4284,
+  "frontendPort": 4283,
+  "docsCommandPort": 4299,
+  "playwrightExitCode": 0,
+  "docsCommandsExitCode": 0,
+  "docsLinksExitCode": 0,
+  "openapiPathsExitCode": 0,
+  "deliverablesInventoryExitCode": 0,
+  "docGatesCompareExitCode": 0,
+  "generatedAt": "2026-12-17T02:30:51.368Z"
+}

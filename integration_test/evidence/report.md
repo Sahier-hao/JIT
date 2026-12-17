@@ -1,7 +1,7 @@
 # 集成测试交付报告
 
-- 提交：`7f72e41f4e075aaf0ddd7e54aa3c76c7d4c3bf67`
-- OpenAPI SHA-256：`f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7`
+- 提交：`984f5449ae8070a1eecd1c76d61f6f2487cf98cd`
+- OpenAPI SHA-256：`7bbce0a80c287d90dab37a2c19db661629d790040aaf8f6862a7663223093fa0`
 - 操作数：199
 - 业务操作：195
 - admin 认证：4

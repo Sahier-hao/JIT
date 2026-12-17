@@ -1,0 +1,15 @@
+命令：python system_test/security/scripts/verify_security_evidence.py --root . --format text
+退出码：1
+输出摘要：
+  安全材料离线核验（仅读取现有文件，不执行扫描）
+  [sonarqube] 缺失 (missing) — report_missing, evidence_dir_missing, provenance_missing
+  [zap] 缺失 (missing) — report_missing, evidence_dir_missing, provenance_missing
+  [整改台账] system_test/security/remediation-ledger.json: 0 条, open=0, 支持=0, 问题=0
+  ready: false
+
+命令：python system_test/security/scripts/verify_security_evidence.py --root . --format json
+退出码：1（ready=false；未创建任何占位报告）
+
+命令：python -m pytest system_test/security/tests -q -p no:cacheprovider --basetemp=<TMP>
+退出码：0
+结果：21 passed in 8.77s
