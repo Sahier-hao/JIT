@@ -159,28 +159,39 @@ def _evaluation_state(counts):
 
 def _feature_vector(features, names, record_label, *, strict):
     if not isinstance(features, dict):
-        raise BaselineError("FEATURES_INVALID", f"{record_label} 的特征不是对象")
+        raise BaselineError("INPUT_SCHEMA_MISMATCH", f"{record_label} 的特征不是对象")
     if strict:
         unknown = sorted(set(features) - set(names))
         if unknown:
             raise BaselineError(
-                "FEATURES_INVALID",
+                "INPUT_SCHEMA_MISMATCH",
                 f"{record_label} 包含当前模型未声明的字段：{', '.join(unknown)}",
             )
     missing = [name for name in names if name not in features]
     if missing:
         raise BaselineError(
-            "FEATURES_INVALID",
+            "INPUT_SCHEMA_MISMATCH",
             f"{record_label} 缺少入模字段：{', '.join(missing)}",
         )
     values = []
     for name in names:
         value = features[name]
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise BaselineError("FEATURES_INVALID", f"{record_label} 的字段 {name} 不是数值")
+            raise BaselineError(
+                "INPUT_SCHEMA_MISMATCH",
+                f"{record_label} 的字段 {name} 不是数值",
+            )
         value = float(value)
         if not math.isfinite(value):
-            raise BaselineError("FEATURES_INVALID", f"{record_label} 的字段 {name} 不是有限数值")
+            raise BaselineError(
+                "INPUT_SCHEMA_MISMATCH",
+                f"{record_label} 的字段 {name} 不是有限数值",
+            )
+        if value < 0:
+            raise BaselineError(
+                "INPUT_INVALID",
+                f"{record_label} 的字段 {name} 不能为负数",
+            )
         values.append(value)
     return values
 
@@ -1079,7 +1090,7 @@ class UserPredictionService:
             risks = predict_risks(snapshot.model, prepared, snapshot.schema)
         except BaselineError as exc:
             raise BaselineError(
-                "FEATURES_INVALID",
+                "INPUT_INVALID",
                 f"模型无法使用整批特征：{exc}",
             ) from exc
         for record, risk in zip(prepared, risks, strict=True):
@@ -1328,7 +1339,7 @@ class UserPredictionService:
             raise BaselineError("INPUT_INVALID", "无标签 CSV 不应包含标签列")
         missing = [name for name in names if name not in header]
         if missing:
-            raise BaselineError("FEATURES_INVALID", f"CSV 缺少入模字段：{', '.join(missing)}")
+            raise BaselineError("INPUT_SCHEMA_MISMATCH", f"CSV 缺少入模字段：{', '.join(missing)}")
         meta = {
             cell.lower(): index for index, cell in enumerate(header)
             if cell.lower() in UNLABELED_META_COLUMNS
@@ -1338,7 +1349,7 @@ class UserPredictionService:
             if cell not in names and index not in meta.values()
         ]
         if unknown:
-            raise BaselineError("FEATURES_INVALID", f"CSV 包含未声明字段：{', '.join(unknown)}")
+            raise BaselineError("INPUT_SCHEMA_MISMATCH", f"CSV 包含未声明字段：{', '.join(unknown)}")
         index_of = {name: header.index(name) for name in names}
         prepared, seen = [], set()
         for row_number, row in enumerate(reader, start=2):
@@ -1359,12 +1370,12 @@ class UserPredictionService:
             for name in names:
                 raw = row[index_of[name]].strip()
                 if not raw:
-                    raise BaselineError("FEATURES_INVALID", f"CSV 第 {row_number} 行缺少字段 {name}")
+                    raise BaselineError("INPUT_INVALID", f"CSV 第 {row_number} 行缺少字段 {name}")
                 try:
                     features[name] = float(raw)
                 except ValueError as exc:
                     raise BaselineError(
-                        "FEATURES_INVALID",
+                        "INPUT_INVALID",
                         f"CSV 第 {row_number} 行字段 {name} 不是数值",
                     ) from exc
             author_time = None
