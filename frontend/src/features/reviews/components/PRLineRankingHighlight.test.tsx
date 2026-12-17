@@ -88,6 +88,30 @@ function mockFetch() {
   })
 }
 
+it.each(['deepjit-message-java-v1', 'deepjit-message-multilanguage-v1'])(
+  '只有提交说明模型 %s 时不请求行级接口',
+  async featureSchemaVersion => {
+    const fetch = mockFetch()
+    const run = { ...RUN, sync: { ...RUN.sync, featureSchemaVersion } }
+    render(<ReviewCode source={snapshot} file={fileA} checks={checks} view="unified"
+      onViewChange={vi.fn()} onAdd={vi.fn()} analyses={[run]}/>)
+    await userEvent.click(screen.getByRole('button', { name: '行级排序' }))
+    expect(await screen.findByText('所选模型只保存提交级模型证据，不提供行级排序。')).toBeVisible()
+    expect(fetch.mock.calls.filter(([url]) => /\/line-(ranking|evidence)\?/.test(String(url)))).toHaveLength(0)
+  },
+)
+
+it('提交说明分析排在前面时，行级排序仍绑定有逐行结果的那次分析', async () => {
+  const fetch = mockFetch()
+  const message = { ...RUN, sync: { ...RUN.sync, syncId: 'message-only', featureSchemaVersion: 'deepjit-message-java-v1' } }
+  render(<ReviewCode source={snapshot} file={fileA} checks={checks} view="unified"
+    onViewChange={vi.fn()} onAdd={vi.fn()} analyses={[message, RUN]}/>)
+  expect(await screen.findByText('JIT-Fine · 跨语言试用 · 研究排序')).toBeVisible()
+  const runs = fetch.mock.calls.filter(([url]) => String(url).includes('/line-ranking?'))
+    .map(([url]) => new URL(String(url), 'http://example.test').searchParams.get('syncId'))
+  expect(runs).toEqual(['run-1'])
+})
+
 it('shows PR-wide tiers, default toggle and panel focus from a diff marker', async () => {
   mockFetch()
   render(<ReviewCode source={snapshot} file={fileA} checks={checks} view="unified"

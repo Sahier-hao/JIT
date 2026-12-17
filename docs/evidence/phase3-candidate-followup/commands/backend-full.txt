@@ -1,0 +1,10 @@
+命令：cd backend && .venv/Scripts/python.exe -m pytest -q --basetemp=<TMP>/pytest-jit-full-p3
+退出码：0
+结果：1639 passed, 2 skipped, 4 warnings in 1665.54s (0:27:45)
+跳过原因：
+- tests/test_catalog_api.py:552 真实数据集尚未导入（隔离工作树没有正式目录库 backend/storage/catalog.sqlite3，未复制/未改写正式库）
+- tests/test_deepseek_secrets.py:294 POSIX permissions only（Windows 平台跳过 POSIX 目录/密钥权限测试）
+说明：
+- 已补齐只读作者夹具 backend/.cache/author-repos 与 PyTorch 2.14.1+cpu；test_author_repro.py 与深度模型相关测试未跳过，test_model_policy.py 全量通过。
+- 4 warnings 为既有 openpyxl WriteOnlyWorksheet 关闭告警（PytestUnraisableExceptionWarning），非本次失败。
+- 使用一次性 basetemp 目录，未写入正式库、正式模型目录或他人工作区。

@@ -1,0 +1,28 @@
+{
+  "kind": "formal-readonly-check",
+  "checkedAt": "2026-12-17T08:21:28Z",
+  "formalCatalog": {
+    "bytes": 3056803840,
+    "mtimeUtc": "2026-12-14T13:44:53Z",
+    "openedMode": "ro"
+  },
+  "counts": {
+    "user_account": 1,
+    "admin_account": 1,
+    "user_session": 1,
+    "admin_session": 0,
+    "user_deepseek_key": 0,
+    "dataset_version": 25,
+    "model_version": 58,
+    "repository": 9,
+    "repository_sync": 263,
+    "training_experiment": 13,
+    "training_task": 34,
+    "pr_snapshot": 250,
+    "pr_analysis": 237,
+    "project_trend_view": 20,
+    "user_prediction_batch": 0,
+    "review_work": 0
+  },
+  "note": "正式目录库仅以只读 URI 打开；隔离副本与走查写入均在隔离根目录。"
+}

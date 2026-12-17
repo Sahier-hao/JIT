@@ -1,0 +1,15 @@
+PASS online 01-landing-login (2019ms)
+PASS online 02-dataset-szz-quality (1817ms)
+PASS online 03-training-and-model-eval (876ms)
+PASS online 04-model-card-calibration (1243ms)
+PASS online 05-prediction-create-evaluate (3593ms) [>3s 3593ms]
+PASS online 06-commit-explanation (1158ms)
+PASS online 07-dashboard-trends-overview (862ms)
+PASS online 08-pr-line-ranking (651ms)
+PASS online 09-pr-rules-ai (117ms)
+PASS online 10-algorithms-evidence (1031ms)
+PASS online 11-ide-plugin (416ms)
+PASS online 12-admin-model (1655ms)
+PASS online 13-admin-reports (416ms)
+
+online: 13/13 passed, failedChecks=0, slow=4, apiErrors=0

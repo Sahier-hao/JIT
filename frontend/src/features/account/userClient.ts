@@ -1,5 +1,5 @@
 import { apiRequest } from '@/lib/apiClient'
-import { record, recordList, text, textOrNull, finiteNumber, textList } from '@/lib/apiContract'
+import { record, recordList, text, textOrNull, finiteNumber, textList, cellList } from '@/lib/apiContract'
 import { parseModelInterface, parseModelUsage, type ModelInterface, type ModelUsage } from '@/features/models/modelUsage'
 import { parseCalibrationIdentity, type CalibrationIdentity } from '@/features/models/calibration'
 import {
@@ -270,7 +270,7 @@ export async function datasetRows(version: string, offset: number, limit: number
   return {
     version: text(body.version),
     columns: textList(body.columns),
-    rows: (Array.isArray(body.rows) ? body.rows : []).map(row => textList(row)),
+    rows: (Array.isArray(body.rows) ? body.rows : []).map(row => cellList(row)),
     total: finiteNumber(body.total),
     offset: finiteNumber(body.offset),
     limit: finiteNumber(body.limit),

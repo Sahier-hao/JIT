@@ -1,0 +1,351 @@
+{
+  "kind": "frontend-performance-repeated",
+  "measuredAt": "2026-12-17T02:20:39.172Z",
+  "baseUrl": "http://127.0.0.1:4176",
+  "runs": 3,
+  "note": "原始单次指标来自 frontend_perf.mjs 的 summary.json；中位数由本脚本计算，未更改任何门槛。",
+  "scenarios": [
+    {
+      "scenario": "login",
+      "preset": "mobile",
+      "contentCheckAllPassed": true,
+      "raw": [
+        {
+          "run": 1,
+          "firstContentfulPaintMs": 1633.87,
+          "largestContentfulPaintMs": 1633.87,
+          "totalBlockingTimeMs": 238.5,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 3,
+          "observedLoadMs": 132,
+          "performanceScore": 0.95,
+          "requests": 11,
+          "totalByteWeight": 183826,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 2,
+          "firstContentfulPaintMs": 912.32,
+          "largestContentfulPaintMs": 912.32,
+          "totalBlockingTimeMs": 5,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 3,
+          "observedLoadMs": 106,
+          "performanceScore": 1,
+          "requests": 11,
+          "totalByteWeight": 183826,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 3,
+          "firstContentfulPaintMs": 1526.11,
+          "largestContentfulPaintMs": 1526.11,
+          "totalBlockingTimeMs": 130.5,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 146,
+          "performanceScore": 0.98,
+          "requests": 11,
+          "totalByteWeight": 183826,
+          "contentCheckPassed": true
+        }
+      ],
+      "median": {
+        "firstContentfulPaintMs": 1526.11,
+        "largestContentfulPaintMs": 1526.11,
+        "totalBlockingTimeMs": 130.5,
+        "cumulativeLayoutShift": 0,
+        "timeToFirstByteMs": 3,
+        "observedLoadMs": 132,
+        "performanceScore": 0.98,
+        "requests": 11,
+        "totalByteWeight": 183826
+      }
+    },
+    {
+      "scenario": "login",
+      "preset": "desktop",
+      "contentCheckAllPassed": true,
+      "raw": [
+        {
+          "run": 1,
+          "firstContentfulPaintMs": 253.89,
+          "largestContentfulPaintMs": 253.89,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 93,
+          "performanceScore": 1,
+          "requests": 11,
+          "totalByteWeight": 183826,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 2,
+          "firstContentfulPaintMs": 249.84,
+          "largestContentfulPaintMs": 249.84,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 58,
+          "performanceScore": 1,
+          "requests": 11,
+          "totalByteWeight": 183826,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 3,
+          "firstContentfulPaintMs": 269.93,
+          "largestContentfulPaintMs": 269.93,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 4,
+          "observedLoadMs": 113,
+          "performanceScore": 1,
+          "requests": 11,
+          "totalByteWeight": 183826,
+          "contentCheckPassed": true
+        }
+      ],
+      "median": {
+        "firstContentfulPaintMs": 253.89,
+        "largestContentfulPaintMs": 253.89,
+        "totalBlockingTimeMs": 0,
+        "cumulativeLayoutShift": 0,
+        "timeToFirstByteMs": 2,
+        "observedLoadMs": 93,
+        "performanceScore": 1,
+        "requests": 11,
+        "totalByteWeight": 183826
+      }
+    },
+    {
+      "scenario": "data",
+      "preset": "mobile",
+      "contentCheckAllPassed": true,
+      "raw": [
+        {
+          "run": 1,
+          "firstContentfulPaintMs": 918.33,
+          "largestContentfulPaintMs": 2198.65,
+          "totalBlockingTimeMs": 309.34,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 3,
+          "observedLoadMs": 81,
+          "performanceScore": 0.92,
+          "requests": 77,
+          "totalByteWeight": 368301,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 2,
+          "firstContentfulPaintMs": 918.29,
+          "largestContentfulPaintMs": 2398.58,
+          "totalBlockingTimeMs": 384,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 70,
+          "performanceScore": 0.88,
+          "requests": 77,
+          "totalByteWeight": 368301,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 3,
+          "firstContentfulPaintMs": 922.16,
+          "largestContentfulPaintMs": 2233.32,
+          "totalBlockingTimeMs": 217,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 118,
+          "performanceScore": 0.95,
+          "requests": 77,
+          "totalByteWeight": 368301,
+          "contentCheckPassed": true
+        }
+      ],
+      "median": {
+        "firstContentfulPaintMs": 918.33,
+        "largestContentfulPaintMs": 2233.32,
+        "totalBlockingTimeMs": 309.34,
+        "cumulativeLayoutShift": 0,
+        "timeToFirstByteMs": 2,
+        "observedLoadMs": 81,
+        "performanceScore": 0.92,
+        "requests": 77,
+        "totalByteWeight": 368301
+      }
+    },
+    {
+      "scenario": "data",
+      "preset": "desktop",
+      "contentCheckAllPassed": true,
+      "raw": [
+        {
+          "run": 1,
+          "firstContentfulPaintMs": 257.72,
+          "largestContentfulPaintMs": 572.43,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 3,
+          "observedLoadMs": 71,
+          "performanceScore": 1,
+          "requests": 77,
+          "totalByteWeight": 368301,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 2,
+          "firstContentfulPaintMs": 256.49,
+          "largestContentfulPaintMs": 572.97,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 62,
+          "performanceScore": 1,
+          "requests": 77,
+          "totalByteWeight": 368301,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 3,
+          "firstContentfulPaintMs": 258.15,
+          "largestContentfulPaintMs": 572.31,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0.01,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 68,
+          "performanceScore": 1,
+          "requests": 77,
+          "totalByteWeight": 368301,
+          "contentCheckPassed": true
+        }
+      ],
+      "median": {
+        "firstContentfulPaintMs": 257.72,
+        "largestContentfulPaintMs": 572.43,
+        "totalBlockingTimeMs": 0,
+        "cumulativeLayoutShift": 0,
+        "timeToFirstByteMs": 2,
+        "observedLoadMs": 68,
+        "performanceScore": 1,
+        "requests": 77,
+        "totalByteWeight": 368301
+      }
+    },
+    {
+      "scenario": "results",
+      "preset": "mobile",
+      "contentCheckAllPassed": true,
+      "raw": [
+        {
+          "run": 1,
+          "firstContentfulPaintMs": 915.1,
+          "largestContentfulPaintMs": 2669.19,
+          "totalBlockingTimeMs": 347.77,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 3,
+          "observedLoadMs": 90,
+          "performanceScore": 0.88,
+          "requests": 72,
+          "totalByteWeight": 367486,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 2,
+          "firstContentfulPaintMs": 916.41,
+          "largestContentfulPaintMs": 2460.83,
+          "totalBlockingTimeMs": 218.9,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 54,
+          "performanceScore": 0.94,
+          "requests": 72,
+          "totalByteWeight": 367486,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 3,
+          "firstContentfulPaintMs": 917.06,
+          "largestContentfulPaintMs": 2373.11,
+          "totalBlockingTimeMs": 320,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 130,
+          "performanceScore": 0.91,
+          "requests": 72,
+          "totalByteWeight": 367486,
+          "contentCheckPassed": true
+        }
+      ],
+      "median": {
+        "firstContentfulPaintMs": 916.41,
+        "largestContentfulPaintMs": 2460.83,
+        "totalBlockingTimeMs": 320,
+        "cumulativeLayoutShift": 0,
+        "timeToFirstByteMs": 2,
+        "observedLoadMs": 90,
+        "performanceScore": 0.91,
+        "requests": 72,
+        "totalByteWeight": 367486
+      }
+    },
+    {
+      "scenario": "results",
+      "preset": "desktop",
+      "contentCheckAllPassed": true,
+      "raw": [
+        {
+          "run": 1,
+          "firstContentfulPaintMs": 256.76,
+          "largestContentfulPaintMs": 598.51,
+          "totalBlockingTimeMs": 0,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 2,
+          "observedLoadMs": 65,
+          "performanceScore": 1,
+          "requests": 72,
+          "totalByteWeight": 367486,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 2,
+          "firstContentfulPaintMs": 255.86,
+          "largestContentfulPaintMs": 570.72,
+          "totalBlockingTimeMs": 4.5,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 4,
+          "observedLoadMs": 113,
+          "performanceScore": 1,
+          "requests": 72,
+          "totalByteWeight": 367486,
+          "contentCheckPassed": true
+        },
+        {
+          "run": 3,
+          "firstContentfulPaintMs": 257.11,
+          "largestContentfulPaintMs": 571.21,
+          "totalBlockingTimeMs": 3,
+          "cumulativeLayoutShift": 0,
+          "timeToFirstByteMs": 3,
+          "observedLoadMs": 48,
+          "performanceScore": 1,
+          "requests": 72,
+          "totalByteWeight": 367486,
+          "contentCheckPassed": true
+        }
+      ],
+      "median": {
+        "firstContentfulPaintMs": 256.76,
+        "largestContentfulPaintMs": 571.21,
+        "totalBlockingTimeMs": 3,
+        "cumulativeLayoutShift": 0,
+        "timeToFirstByteMs": 3,
+        "observedLoadMs": 65,
+        "performanceScore": 1,
+        "requests": 72,
+        "totalByteWeight": 367486
+      }
+    }
+  ]
+}

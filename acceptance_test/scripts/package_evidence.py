@@ -79,11 +79,11 @@ def evidence_date(target):
 
 
 def digest(path):
-    hasher = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(8192), b""):
-            hasher.update(chunk)
-    return hasher.hexdigest()
+    """按 LF 字节计算文本证据摘要，避免检出换行差异改变冻结清单。"""
+    data = path.read_bytes()
+    if b"\x00" not in data[:4096]:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def playwright_case_statuses(path):

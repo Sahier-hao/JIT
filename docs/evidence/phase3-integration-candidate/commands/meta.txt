@@ -1,0 +1,26 @@
+candidateCodeCommit=984f5449ae8070a1eecd1c76d61f6f2487cf98cd
+base=4153caf6110af330ac66d7b30ce8118bcf90d640
+originMain=4153caf6110af330ac66d7b30ce8118bcf90d640
+branch=phase3-integration-candidate
+python=3.14.2 Windows-11-10.0.26300-SP0
+node=v24.13.0 npm=11.6.2
+torch=2.14.1+cpu
+chrome=159.0.8154.59
+--- ancestry
+#158 abd22927bc44f10ac678b5e9eb0e4672313a97af ancestor=yes
+#159 8556ed0f183c565776849c9c5c9738dab65743af ancestor=yes
+#160 56d209d523aa70a7130a8ac7b6a7c27b14ceae0a ancestor=yes
+#161 c8d57841cb019deec05fd1b75846a27b53beac8f ancestor=yes
+#162 67e1baa54855d51037dc105473a24b55a1d5ab9b ancestor=yes
+#163 a02c9e381c3170601bc3b12072f742a3f6d77548 ancestor=yes
+#164 8a8371d0a658a5c0d28a1420a4542f260e5058ee ancestor=yes
+#165 16b5ff84c75de0617a68846333e2368b926d7f2f ancestor=yes
+--- merges
+43d5ef5b Merge commit '16b5ff84c75de0617a68846333e2368b926d7f2f' into phase3-integration-candidate
+905c7740 Merge commit '8a8371d0a658a5c0d28a1420a4542f260e5058ee' into phase3-integration-candidate
+05ba0763 Merge commit 'a02c9e381c3170601bc3b12072f742a3f6d77548' into phase3-integration-candidate
+7c7e03ad Merge commit '67e1baa54855d51037dc105473a24b55a1d5ab9b' into phase3-integration-candidate
+deef2e35 Merge commit 'c8d57841cb019deec05fd1b75846a27b53beac8f' into phase3-integration-candidate
+9408e99e Merge commit '56d209d523aa70a7130a8ac7b6a7c27b14ceae0a' into phase3-integration-candidate
+93fff2ad Merge commit '8556ed0f183c565776849c9c5c9738dab65743af' into phase3-integration-candidate
+d84e8670 Merge commit 'abd22927bc44f10ac678b5e9eb0e4672313a97af' into phase3-integration-candidate

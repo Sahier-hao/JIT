@@ -1,0 +1,10 @@
+命令：cd backend && .venv/Scripts/python.exe -m pytest -c pytest.sprint2.ini tests/test_sprint2_unit_core.py --basetemp=<TMP>
+结果：175 passed in 7.84s；退出码 0
+覆盖率（同一 coverage 口径，统计范围见 pytest.sprint2.ini）：
+jit_baseline/catalog_input.py: 行 69/107 = 64.49%，分支 27/48 = 56.25%
+jit_baseline/data.py: 行 148/186 = 79.57%，分支 51/76 = 67.11%
+jit_baseline/ml/algorithms.py: 行 88/95 = 92.63%，分支 29/36 = 80.56%
+jit_baseline/ml/metrics.py: 行 99/100 = 99.00%，分支 23/24 = 95.83%
+jit_baseline/ml/model.py: 行 157/185 = 84.86%，分支 55/66 = 83.33%
+jit_baseline/ml/splits.py: 行 99/107 = 92.52%，分支 34/40 = 85.00%
+合计：行 660/780 = 84.62%，分支 219/290 = 75.52%

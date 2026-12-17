@@ -34,7 +34,9 @@ from deliverable_checks import (  # noqa: E402
 
 ALLOWED_TOOLING_PREFIXES = (
     "acceptance_test/",
+    "backend/scripts/export_openapi.py",
     "docs/evidence/",
+    "integration_test/",
     "openspec/",
     ".agents/",
     ".claude/",
@@ -173,7 +175,13 @@ def _integration_report_info(tree):
 
 def _openapi_context(tree):
     rel = "docs/api/openapi.yaml"
-    sha = sha256_bytes(tree.read_bytes(rel)) if tree.is_file(rel) else None
+    if tree.is_file(rel):
+        data = tree.read_bytes(rel)
+        if b"\x00" not in data[:4096]:
+            data = data.replace(b"\r\n", b"\n")
+        sha = sha256_bytes(data)
+    else:
+        sha = None
     ops = openapi_operations(tree)
     return sha, len(ops) if ops is not None else None
 

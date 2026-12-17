@@ -7,6 +7,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs/test-delivery/sprint2-unit-test/core-tests.json"
+INCREMENT = ROOT / "docs/test-delivery/sprint2-unit-test/core-tests-increment.json"
 BACKEND_ROOT = ROOT / "backend"
 FRONTEND_ROOT = ROOT / "frontend"
 SIDES = {"backend", "frontend"}
@@ -42,12 +43,23 @@ def _tests(side, relative):
     return path, set(names)
 
 
-def validate(manifest_path=MANIFEST, require_sources=False):
+def validate(manifest_path=MANIFEST, require_sources=False, increment_path=None):
     errors = []
     try:
         manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         return {"passed": False, "errors": [f"清单不可读：{exc}"]}
+    increment_source = Path(increment_path) if increment_path is not None else Path(manifest_path).with_name("core-tests-increment.json")
+    increment = None
+    if increment_source.is_file():
+        try:
+            increment = json.loads(increment_source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"增量清单不可读：{exc}")
+        else:
+            if not isinstance(increment, dict):
+                errors.append("增量清单结构无效")
+                increment = None
 
     suite = {}
     coverage_files = set()
@@ -122,6 +134,83 @@ def validate(manifest_path=MANIFEST, require_sources=False):
                 if require_sources and side == "frontend" and source == "ai" and "[AI生成]" not in name:
                     errors.append(f"AI 生成前端用例缺少来源标记：{relative}::{name}")
 
+    increment_entries = []
+    increment_prompt_files = {}
+    if increment:
+        provenance = increment.get("provenance", {})
+        if not isinstance(provenance, dict):
+            errors.append("增量清单 provenance 无效")
+            provenance = {}
+        for relative, relative_prompt in (provenance.get("promptFiles", {}) or {}).items():
+            for side in SIDES:
+                if relative.startswith(("tests/", "src/")) and (side, relative) in suite:
+                    increment_prompt_files[f"{side}/{relative}"] = relative_prompt
+        additions = increment.get("additions")
+        if not isinstance(additions, list):
+            errors.append("增量清单 additions 必须为列表")
+            additions = []
+        addition_ids = set()
+        for index, addition in enumerate(additions, start=1):
+            if not isinstance(addition, dict):
+                errors.append(f"增量用例第 {index} 项格式无效")
+                continue
+            addition_id = addition.get("id")
+            side = addition.get("side")
+            relative = addition.get("testFile")
+            scenario = addition.get("scenario")
+            test = addition.get("test")
+            source = addition.get("source")
+            function = addition.get("function")
+            module_name = addition.get("module")
+            if not addition_id or addition_id in addition_ids or addition_id in function_ids:
+                errors.append(f"增量用例标识为空或重复：{addition_id}")
+                continue
+            addition_ids.add(addition_id)
+            if side not in SIDES:
+                errors.append(f"{addition_id} 的 side 无效：{side}")
+                continue
+            if scenario not in SCENARIOS:
+                errors.append(f"{addition_id} 的场景无效：{scenario}")
+                continue
+            if source == "unconfirmed":
+                if require_sources:
+                    errors.append(f"{addition_id} 的来源待确认")
+            elif source not in SOURCES:
+                errors.append(f"{addition_id} 的来源无效：{source}")
+                continue
+            if not function:
+                errors.append(f"{addition_id} 缺少函数名")
+                continue
+            if (side, module_name) not in coverage_files:
+                errors.append(f"{addition_id} 声明了不在覆盖率范围的模块：{side}/{module_name}")
+                continue
+            known_tests = suite.get((side, relative))
+            if known_tests is None:
+                errors.append(f"{addition_id} 引用了未登记套件文件：{side}/{relative}")
+                continue
+            if not test or test not in known_tests:
+                errors.append(f"{addition_id} 引用的测试节点不存在：{relative}::{test}")
+                continue
+            key = (side, relative, test)
+            if key in owners:
+                errors.append(f"测试节点被重复分类：{relative}::{test} ({owners[key]} / {addition_id})")
+                continue
+            owners[key] = addition_id
+            owner_sources[key] = source
+            if require_sources and source == "ai":
+                prompt = increment_prompt_files.get(f"{side}/{relative}")
+                if not prompt:
+                    errors.append(f"{addition_id} 使用 AI 但没有增量提示词归档映射：{side}/{relative}")
+                elif not (ROOT / prompt).is_file():
+                    errors.append(f"{addition_id} 的增量提示词归档不存在：{prompt}")
+            if require_sources and side == "frontend" and source == "ai" and "[AI生成]" not in test:
+                errors.append(f"AI 生成前端增量用例缺少来源标记：{relative}::{test}")
+            increment_entries.append({
+                "id": addition_id, "side": side, "module": module_name,
+                "function": function, "testFile": relative, "scenario": scenario,
+                "test": test, "source": source, "note": addition.get("note"),
+            })
+
     for (side, relative), names in suite.items():
         for name in names:
             if (side, relative, name) not in owners:
@@ -169,6 +258,17 @@ def validate(manifest_path=MANIFEST, require_sources=False):
         "sourceCounts": source_counts,
         "sourceByFile": source_by_file,
         "promptFiles": prompt_files,
+        "increment": {
+            "path": str(increment_source.resolve()) if increment is not None else None,
+            "additions": len(increment_entries),
+            "scenarioCounts": {
+                scenario: sum(1 for entry in increment_entries if entry["scenario"] == scenario)
+                for scenario in sorted(SCENARIOS)
+            },
+            "promptFiles": increment_prompt_files,
+            "manualReview": increment.get("manualReview") if increment else None,
+        },
+        "incrementEntries": increment_entries,
         "errors": errors,
     }
 

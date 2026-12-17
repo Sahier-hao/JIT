@@ -1,0 +1,66 @@
+F841 Local variable `partition_ids` is assigned to but never used
+    --> backend\jit_baseline\services\user_predictions.py:1023:13
+     |
+1021 |                 model_id, names, dataset_version=dataset_version,
+1022 |             )
+1023 |             partition_ids = info["trainingIds"] or None
+     |             ^^^^^^^^^^^^^
+1024 |             baseline = info["means"]
+1025 |             if not baseline:
+     |
+help: Remove assignment to unused variable `partition_ids`
+     |
+1022 |             )
+     -             partition_ids = info["trainingIds"] or None
+1023 +             info["trainingIds"] or None
+1024 |             baseline = info["means"]
+     |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> backend\tests\test_user_predictions.py:238:5
+    |
+237 |   def test_prediction_evaluation_excludes_unavailable_labels():
+238 | /     from jit_baseline.services.user_predictions import (
+239 | |         _evaluation_state, _label_availability, _threshold_preview,
+240 | |     )
+    | |_____^
+241 |
+242 |       values = [
+    |
+help: Organize imports
+    |
+238 |     from jit_baseline.services.user_predictions import (
+    -         _evaluation_state, _label_availability, _threshold_preview,
+239 +         _evaluation_state,
+240 +         _label_availability,
+241 +         _threshold_preview,
+242 |     )
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> backend\tests\test_user_predictions.py:522:5
+    |
+521 |   def test_prediction_migration_preserves_old_batches_and_marks_label_availability(tmp_path):
+522 | /     from jit_baseline.catalog_storage import CatalogStorage, MIGRATIONS
+523 | |     import sqlite3
+524 | |     from pathlib import Path
+    | |____________________________^
+525 |
+526 |       database = tmp_path / "upgrade.sqlite3"
+    |
+help: Organize imports
+    |
+521 | def test_prediction_migration_preserves_old_batches_and_marks_label_availability(tmp_path):
+    -     from jit_baseline.catalog_storage import CatalogStorage, MIGRATIONS
+522 |     import sqlite3
+523 |     from pathlib import Path
+524 |
+525 +     from jit_baseline.catalog_storage import MIGRATIONS, CatalogStorage
+526 +
+527 |     database = tmp_path / "upgrade.sqlite3"
+    |
+
+Found 3 errors.
+[*] 2 fixable with `--fix` (1 unsafe fix available with `--fix --unsafe-fixes`).
+exit=1

@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "status": "pending",
+  "reviewer": null,
+  "reviewedAt": null,
+  "scope": "Sprint2 单元测试增量用例人工复核（#151 未标注用例与本轮新增分支边界用例）",
+  "note": "本文件仅列出待人工复核项，不修改既有 manual-review.json 的 48 项已签记录，也不由 AI 代签。",
+  "decisions": [
+    {
+      "function": "increment.backend.evaluate.error_unmatched_inputs",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：空记录或风险数量不一致拒绝。"
+    },
+    {
+      "function": "increment.backend.evaluate.error_invalid_label",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：非 0/1 标签拒绝。"
+    },
+    {
+      "function": "increment.backend.evaluate.error_review_cost",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：负成本或非有限成本拒绝。"
+    },
+    {
+      "function": "increment.backend.evaluate.boundary_zero_total_cost",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：零总成本下 Recall/Popt 原因。"
+    },
+    {
+      "function": "increment.backend.evaluate.boundary_one_zero_cost",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：单条零成本时 Popt 未定义。"
+    },
+    {
+      "function": "increment.backend.evaluate.boundary_all_positive",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：全正例时 oracle 与 worst 面积相等。"
+    },
+    {
+      "function": "increment.backend.split_records.error_custom_too_few_groups",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：自定义比例产生空训练分区拒绝。"
+    },
+    {
+      "function": "increment.backend.resolve_preset.boundary_custom_ratios",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：合法自定义三比例预设解析。"
+    },
+    {
+      "function": "increment.backend.resolve_preset.error_invalid_custom_ratios",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：非法自定义比例拒绝。"
+    },
+    {
+      "function": "increment.backend.policy_for_partitions.error_missing_or_empty",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：缺失或空分区策略拒绝。"
+    },
+    {
+      "function": "increment.backend.prediction_input.error_model_id",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：模型 ID 必须是规范 UUID。"
+    },
+    {
+      "function": "increment.backend.prediction_input.error_identity_text",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：项目名/记录 ID 非空与长度上限。"
+    },
+    {
+      "function": "increment.backend.prediction_input.error_commit_id",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：commitId 40 位十六进制校验。"
+    },
+    {
+      "function": "increment.backend.prediction_input.error_dataset_version",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：datasetVersion 非空与长度上限。"
+    },
+    {
+      "function": "increment.backend.prediction_input.error_integer_overflow",
+      "verdict": "pending",
+      "comment": "待负责人人工复核：超大整数特征溢出拒绝。"
+    },
+    {
+      "function": "increment.frontend.toCommit.unscored_preserved",
+      "verdict": "pending",
+      "comment": "待负责人人工复核并确认来源：远端提交 20d41577 未标注 AI 来源与提示词，保留未评分状态映射断言。"
+    }
+  ]
+}

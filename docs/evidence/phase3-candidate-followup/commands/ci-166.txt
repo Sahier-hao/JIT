@@ -1,0 +1,39 @@
+CI 核验对象：PR #166，head b4fec5135bfce7c135b8ab4cc2913ff5784d8649
+工作流：Continuous regression（run 49961742380，event=pull_request）
+
+步骤结果：
+JOB key: failure
+  - Set up job: success
+  - Run actions/checkout@v4: success
+  - Record the checked-out revision: success
+  - Run actions/setup-python@v5: success
+  - Run actions/setup-node@v4: success
+  - Install CPU PyTorch and backend dependencies: success
+  - Prepare isolated fixtures: success
+  - Verify the key scope: success
+  - Key backend tests: success
+  - Integration test delivery audit: failure
+  - Frontend install, typecheck, unit tests and build: skipped
+  - VS Code extension tests: skipped
+  - Job summary: success
+  - Upload key reports: success
+  - Post Run actions/setup-node@v4: skipped
+  - Post Run actions/setup-python@v5: skipped
+  - Post Run actions/checkout@v4: success
+  - Complete job: success
+JOB full: skipped
+
+失败步骤日志摘要（Integration test delivery audit）：
+- validate-cases --require-ready 与 validate-provenance 前置步骤通过
+- run-cases：summary cases=1194, passed=1194, failed=0, failures=[]
+- report 输出：
+  {
+    "passed": false,
+    "machineChecksPassed": true,
+    "humanReviewComplete": false,
+    "machineProblems": 0,
+    "humanReviewProblems": 54
+  }
+- Process completed with exit code 1
+
+结论：机器检查通过（machineChecksPassed=true, machineProblems=0, 1194/1194 案例通过）；失败仅因人工复核 54 项未完成导致 report 退出码 1。按“仅人工复核则保留”原则不修改门禁、不代签；full job 仅在 schedule/workflow_dispatch 运行，本次 PR 事件为 skipped。

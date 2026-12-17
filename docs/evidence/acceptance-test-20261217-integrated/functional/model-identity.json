@@ -1,0 +1,29 @@
+{
+  "selected": {
+    "modelId": "0dbe0a1a-2dec-48bd-81c1-81efb8c74701",
+    "name": "决策树 · openstack-six-v1",
+    "runId": "7f1a4c94-c41c-423a-b89f-db8c0eee6a26"
+  },
+  "requestModelId": "0dbe0a1a-2dec-48bd-81c1-81efb8c74701",
+  "responseModel": {
+    "modelId": "0dbe0a1a-2dec-48bd-81c1-81efb8c74701",
+    "name": "决策树 · openstack-six-v1",
+    "method": "decision-tree-v1",
+    "runId": "7f1a4c94-c41c-423a-b89f-db8c0eee6a26",
+    "artifactRunId": "1f1b88004aba163b72d435d658a87f6a75983f07a1495d4f18f2cbe3422429a5",
+    "featureSchemaVersion": "openstack-six-v1",
+    "artifactDatasetVersion": "openstack-8479e68886f0cfbcbc7cbdb1a6a565ccb02b96e97066cce9f6c0789b518bc48c",
+    "parameters": null,
+    "isDefault": false,
+    "featureNames": [
+      "ns",
+      "nd",
+      "nf",
+      "ent",
+      "la",
+      "ld"
+    ]
+  },
+  "runPrefixVisible": "7f1a4c94-c41",
+  "reopened": true
+}

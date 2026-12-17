@@ -1,0 +1,91 @@
+{
+  "format": "acceptance-metric-recomputation-v1",
+  "model": {
+    "artifactKey": "jit-current-v2-pooled-logistic-regression-l2-v1",
+    "runId": "45f418b71d0b1a77cde3addca9c335d0a64810aab9acc16990d483ffe38395e1",
+    "modelSha256": "24a99953805d7196b424dd0159c949976a282827073ec766b354e102fbe7345b",
+    "method": "logistic-regression-l2-v1",
+    "featureSchemaVersion": "kamei14-git-v2",
+    "datasetVersion": "jit-current-v2-pooled-2022-01-01_2024-12-25"
+  },
+  "split": {
+    "preset": "temporal-70-15-15",
+    "memberSha256": "4147c2233df307f9a5e9fcb80ab68a14bf07b0ce41739edaab2fa627ade4d692",
+    "rule": "four project-local temporal-70-15-15 partitions; mature labels only",
+    "partition": "test",
+    "partitionCount": 1358,
+    "partitionStart": "2024-07-12T15:25:39Z",
+    "partitionEnd": "2024-12-05T08:48:48Z"
+  },
+  "samples": {
+    "records": 1358,
+    "positives": 471,
+    "negatives": 887,
+    "threshold": 0.5
+  },
+  "recomputed": {
+    "confusion": {
+      "tp": 231,
+      "fp": 128,
+      "tn": 759,
+      "fn": 240
+    },
+    "accuracy": 0.7290132547864506,
+    "precision": 0.6434540389972145,
+    "recall": 0.49044585987261147,
+    "f1": 0.5566265060240964,
+    "rocAuc": 0.7654562122855015,
+    "averagePrecision": 0.6289544736257949
+  },
+  "declared": {
+    "summaryRunId": "45f418b71d0b1a77cde3addca9c335d0a64810aab9acc16990d483ffe38395e1",
+    "confusion": {
+      "fn": 240,
+      "fp": 128,
+      "tn": 759,
+      "tp": 231
+    },
+    "metrics": {
+      "accuracy": 0.7290132547864506,
+      "precision": 0.6434540389972145,
+      "recall": 0.49044585987261147,
+      "f1": 0.5566265060240964,
+      "rocAuc": 0.7654562122855015,
+      "averagePrecision": 0.6289544736257949
+    }
+  },
+  "comparison": {
+    "referencePredictionMaxAbsDiff": 0.0,
+    "metricMaxAbsDiff": 0.0
+  },
+  "apiEvaluation": {
+    "batchId": "3ba960d7-1bf8-47c6-8937-3d18bb666221",
+    "modelId": "cbc89403-33a8-4643-90ab-40f9938e2dcd",
+    "runId": "09252cef-2a4a-475b-b864-cd40b5e5172f",
+    "datasetVersion": "jit-current-v2-pooled-2022-01-01_2024-12-25",
+    "partition": "test",
+    "splitPreset": "temporal-70-15-15",
+    "memberSha256": "4147c2233df307f9a5e9fcb80ab68a14bf07b0ce41739edaab2fa627ade4d692",
+    "threshold": 0.5,
+    "counts": {
+      "records": 1358,
+      "labeledAvailable": 1358,
+      "unavailable": 0,
+      "positives": 471,
+      "negatives": 887,
+      "flagged": 359
+    },
+    "confusion": {
+      "tp": 231,
+      "fp": 128,
+      "tn": 759,
+      "fn": 240
+    },
+    "precision": 0.6434540389972145,
+    "recall": 0.49044585987261147,
+    "f1": 0.5566265060240964,
+    "matchesRecomputation": true,
+    "accuracy": 0.7290132547864506,
+    "accuracyMatches": true
+  }
+}

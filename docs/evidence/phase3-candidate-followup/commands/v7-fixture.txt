@@ -1,0 +1,18 @@
+复现与修复前后（临时 SQLite 隔离，SQLite 3.50.4）：
+
+修复前（b4fec513 既有用例）：
+- backend/tests/test_model_policy.py 从最新版手工删表/列模拟 v7，但保留 052/057 等后续迁移创建的表。
+- 保留下来的额外表：ai_review_request、ai_review_suggestion、pr_model_evidence、repository_commit_unscored、repository_public_state、review_reminder_read、review_work、user_deepseek_key。
+- 升级重放迁移 013 的 `DROP TABLE pr_snapshot` 时报 `sqlite3.OperationalError: no such table: main.user_account`（后续表仍引用 user_account/pr_snapshot），catalog.store.initialize() 抛出 STORAGE_UNAVAILABLE。
+- 对照实验：仅删除上述 8 个额外表后同一手动夹具可重放 8~57；用真实历史迁移 1~7 构造的 v7 库可正常升级，证明是夹具残留依赖而非迁移缺陷。
+
+修复后：
+- 用 MIGRATIONS 1~7 的真实 SQL 构造 v7 库并写入实际登记数据（dataset_version、experiment_run、run_location、model_version、registration_event）、管理员 keep-admin 与 repository_sync 历史 completed 记录；模型/事件行内容取自实际登记结果。
+- 验证 v7 库不含 model_policy/model_default 且外键检查通过；连续两次 initialize() 升级后验证：
+  * default_model_id() == min(first, second)
+  * models() 数量与模型 ID 集合保持（2 个模型）
+  * model_version 既有列逐行不变，新增 owner_user_id 为 NULL
+  * registration_event 全行不变，admin_account 保留，历史 repository_sync 的 model_id/status 保留
+  * 升级后 PRAGMA foreign_key_check 为空、PRAGMA integrity_check 为 ok
+- 命令：cd backend && .venv/Scripts/python.exe -m pytest tests/test_model_policy.py -q --basetemp=<TMP>
+- 结果：20 passed in 109.19s，退出码 0（未修改历史迁移文件、未关闭外键/校验、未降低断言）。

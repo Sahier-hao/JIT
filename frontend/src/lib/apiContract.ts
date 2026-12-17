@@ -94,6 +94,15 @@ export function textList(value: unknown, message?: string): string[] {
   return value.map((item) => text(item, message))
 }
 
+/** 表格单元格允许空串：CSV 缺失值或空列在只读明细中按空白展示，不是契约错误。 */
+export function cellList(value: unknown, message?: string): string[] {
+  if (!Array.isArray(value)) contractFailed(message)
+  return value.map((item) => {
+    if (typeof item !== 'string') contractFailed(message)
+    return item
+  })
+}
+
 export function finiteNumber(value: unknown, message?: string): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) contractFailed(message)
   return value

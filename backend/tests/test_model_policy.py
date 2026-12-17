@@ -242,85 +242,67 @@ def test_model_policy_contract_matches_real_responses(policy, tmp_path):
 # [AI生成-人工修改]
 def test_upgrade_from_v7_preserves_models_and_history_and_sets_initial_default(policy, tmp_path):
     import sqlite3
+    from jit_baseline.catalog_storage import MIGRATIONS, _apply, utc_now
     catalog, first, second = policy
-    from jit_baseline.sync import SyncStorage
-    SyncStorage(catalog.store).create({'id': 'historical', 'repository_url': 'https://example.com/a.git',
-        'branch': 'HEAD', 'requested_strategy': 'generic-model', 'status': 'completed', 'stage': 'completed',
-        'model_id': first, 'created_at': '2024-01-01', 'updated_at': '2024-01-01'})
     before_models = catalog.models()
-    with sqlite3.connect(catalog.store.path) as db:
-        # 先移除当前版本新增结构，再重建真实 v7 结构。
-        for table in ('training_experiment_task', 'training_experiment',
-                      'user_session', 'dataset_owner', 'dataset_share', 'model_share',
-                      'model_lifecycle_event', 'model_evaluation_report',
-                      'model_package_import_item',
-                      'model_package_import',
-                          'user_prediction_explanation', 'explanation_narrative',
-                          'user_prediction_record', 'user_prediction_batch',
-                      'pr_batch_item', 'pr_batch', 'training_task', 'pr_auto_attempt',
-                      'pr_auto_intent', 'project_event', 'pr_list_page', 'pr_cache', 'pr_watch',
-                      'project_trend_view', 'pr_analysis_intent', 'pr_legacy_analysis_binding',
-                      'repository_overview'):
-            db.execute(f'DROP TABLE {table}')
-        db.execute('DROP INDEX repository_sync_source')
-        db.execute('DROP INDEX repository_sync_pr_source')
-        db.execute('DROP INDEX model_version_owner')
-        db.execute('DROP INDEX model_lifecycle')
-        db.execute('ALTER TABLE model_version DROP COLUMN lifecycle_state')
-        db.execute('ALTER TABLE model_version DROP COLUMN owner_user_id')
-        db.execute('DROP TABLE IF EXISTS check_publication')
-        db.execute('DROP TABLE IF EXISTS github_installation')
-        db.execute('DROP INDEX IF EXISTS repository_owner')
-        for column in ('owner_user_id', 'publish_check', 'publish_enabled_by', 'publish_enabled_at'):
-            db.execute(f'ALTER TABLE repository DROP COLUMN {column}')
-        db.execute('DROP TABLE user_account')
-        for column in ('source_kind', 'source_snapshot_id', 'origin', 'feature_schema_version',
-                       'distribution_rule', 'feature_source_json', 'algorithm',
-                           'split_preset', 'split_policy_json',
-                           'admission_degrade_reason', 'maturity_policy',
-                           'maturity_json'):
-            db.execute(f'ALTER TABLE repository_sync DROP COLUMN {column}')
-        db.execute('DROP TABLE dataset_build_task')
-        db.execute('DROP TABLE model_policy')
-        db.execute('DROP TABLE model_default')
-        db.execute('ALTER TABLE repository_sync DROP COLUMN resolved_model_id')
-        # Reconstruct a real v7 schema, including removal of later task-control columns.
-        db.execute('DROP TABLE repository_explanation')
-        db.execute('DROP TABLE repository_watch')
-        db.execute('DROP TABLE pr_analysis')
-        db.execute('DROP TABLE pr_file_content')
-        db.execute('DROP TABLE pr_latest')
-        db.execute('DROP TABLE pr_snapshot')
-        for column in ('started_at', 'deadline_at', 'cancel_requested_at'):
-            db.execute(f'ALTER TABLE repository_sync DROP COLUMN {column}')
-        db.execute('ALTER TABLE repository_commit DROP COLUMN file_paths_json')
-        db.execute('ALTER TABLE commit_record DROP COLUMN defect_type')
-        db.execute('DROP TABLE commit_label_evidence')
-        db.execute('DROP TABLE pr_candidate')
-        db.execute('DROP TABLE pr_candidate_run')
-        for column in ('label_origin', 'label_rule_version', 'label_binarization_rule',
-                       'observed_through', 'maturity_days', 'usage', 'source_sync_id'):
-            db.execute(f'ALTER TABLE dataset_record DROP COLUMN {column}')
-        # v7 的 model_version 只有这些列；升级新增的列（如 owner_user_id）由迁移补齐，
-        # 但既有行的内容本身不得改变。
-        model_columns = [entry[1] for entry in db.execute('PRAGMA table_info(model_version)')]
-        selected = ', '.join(model_columns)
-        db.execute('UPDATE schema_migration SET version=7')
-        before_rows = db.execute(f'SELECT {selected} FROM model_version ORDER BY id').fetchall()
-        before_events = db.execute('SELECT * FROM registration_event ORDER BY id').fetchall()
-        db.execute("INSERT INTO admin_account VALUES ('keep-admin','salt','hash',1)")
-    catalog.store.initialize()
-    catalog.store.initialize()
-    assert catalog.default_model_id() == min(first, second)
-    assert len(catalog.models()) == len(before_models)
-    with catalog.store.connection() as db:
+    with catalog.store.connection() as source:
+        datasets = [tuple(row) for row in source.execute(
+            'SELECT id,artifact_version,source_json FROM dataset_version ORDER BY id')]
+        runs = [tuple(row) for row in source.execute(
+            'SELECT id,artifact_run_id,dataset_id,config_json,schema_json FROM experiment_run ORDER BY id')]
+        locations = [tuple(row) for row in source.execute(
+            'SELECT id,run_id,relative_key,manifest_json,summary_json,verification_json,verified_at '
+            'FROM run_location ORDER BY id')]
+        before_rows = [tuple(row) for row in source.execute(
+            'SELECT id,run_id,preferred_location_id,state,error_code,payload_json '
+            'FROM model_version ORDER BY id')]
+        before_events = [tuple(row) for row in source.execute(
+            'SELECT * FROM registration_event ORDER BY id')]
+    v7_path = tmp_path / 'v7-catalog.sqlite3'
+    raw = sqlite3.connect(v7_path, isolation_level=None)
+    try:
+        raw.execute('PRAGMA foreign_keys=ON')
+        # 用真实历史迁移 1~7 构造 v7 库，避免从最新版手工删表残留后续外键依赖。
+        for number, migration in MIGRATIONS:
+            if number <= 7:
+                _apply(raw, migration)
+        raw.execute('INSERT INTO schema_migration VALUES (?,?)', (7, utc_now()))
+        assert raw.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                           "AND name IN ('model_policy','model_default')").fetchall() == []
+        raw.executemany('INSERT INTO dataset_version VALUES (?,?,?)', datasets)
+        raw.executemany('INSERT INTO experiment_run VALUES (?,?,?,?,?)', runs)
+        raw.executemany(
+            'INSERT INTO run_location VALUES (?,?,?,?,?,?,?)', locations)
+        raw.executemany(
+            'INSERT INTO model_version VALUES (?,?,?,?,?,?)', before_rows)
+        raw.executemany('INSERT INTO registration_event VALUES (?,?,?,?,?,?,?,?,?)', before_events)
+        raw.execute("INSERT INTO admin_account VALUES ('keep-admin','salt','hash',1)")
+        raw.execute(
+            "INSERT INTO repository_sync (id,repository_url,branch,requested_strategy,status,stage,"
+            "model_id,created_at,updated_at) VALUES "
+            "('historical','https://example.com/a.git','HEAD','generic-model','completed','completed',?,"
+            "'2024-01-01','2024-01-01')", (first,))
+        assert raw.execute('PRAGMA foreign_key_check').fetchall() == []
+    finally:
+        raw.close()
+    store = CatalogStorage(v7_path)
+    upgraded = ModelCatalog(store, catalog.root)
+    store.initialize()
+    store.initialize()
+    assert upgraded.default_model_id() == min(first, second)
+    assert len(upgraded.models()) == len(before_models)
+    assert {model['modelId'] for model in upgraded.models()} == {first, second}
+    with store.connection() as db:
         # 既有行的内容不变；迁移新增的列补齐为空值，属于升级预期。
-        assert [tuple(row) for row in db.execute(f'SELECT {selected} FROM model_version ORDER BY id')] == [
-            tuple(row) for row in before_rows]
+        assert [tuple(row) for row in db.execute(
+            'SELECT id,run_id,preferred_location_id,state,error_code,payload_json '
+            'FROM model_version ORDER BY id')] == before_rows
         assert all(row[0] is None for row in db.execute('SELECT owner_user_id FROM model_version'))
         assert [tuple(row) for row in db.execute('SELECT * FROM registration_event ORDER BY id')] == before_events
         assert db.execute('SELECT username FROM admin_account').fetchone()[0] == 'keep-admin'
         assert db.execute("SELECT model_id,status FROM repository_sync WHERE id='historical'").fetchone()[:] == (first, 'completed')
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
 
 
 def test_explicit_override_default_and_disabled_selection(policy, tmp_path):

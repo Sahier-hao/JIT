@@ -1,0 +1,18 @@
+课程单元测试（Sprint2 范围）实际运行：
+
+命令：cd backend && .venv/Scripts/python.exe -m scripts.validate_sprint2_unit_inventory --require-sources
+退出码：1
+错误：快速单元套件存在未分类用例：frontend/src/lib/sprint2Core.test.ts::toCommit 保留未评分状态与原因
+说明：该用例由 main 上 #151（20d41577）新增，基线交付清单未登记；本整合未修改该测试或清单。
+
+命令：cd backend && .venv/Scripts/python.exe -m pytest -c pytest.sprint2.ini tests/test_sprint2_unit_core.py --basetemp=<TMP>
+退出码：0
+结果：144 passed in 6.69s
+覆盖率（同一 coverage 口径）：语句/行 629/780 = 80.64%，分支 198/290 = 68.28%（coverage.py 综合 percent_covered 77.29%）。
+
+命令：cd frontend && npm run test:unit:sprint2
+退出码：0
+结果：1 test file passed, 53 tests passed（较交付清单 52 条多出上述未分类用例）
+覆盖率：Lines 96.26% (103/107)，Statements 91.66% (121/132)，Branches 83.24% (149/179)，Functions 94.28% (33/35)。
+
+人工复核与历史交付包保持原样：未更新 docs/test-delivery/sprint2-unit-test 或 unit_test/ 的已签材料，未放宽任何检查。

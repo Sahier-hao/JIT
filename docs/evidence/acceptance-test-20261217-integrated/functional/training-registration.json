@@ -1,0 +1,9 @@
+{
+  "datasetVersion": "jit-current-v2-pooled-2022-01-01_2024-12-25",
+  "experimentId": "c1b441e5-742a-4839-bafc-f66192eafaca",
+  "taskId": "d17035ac-7168-497f-87a2-64e31579906f",
+  "modelId": "9d35819a-874f-44fe-9788-8c128cbffef0",
+  "method": "logistic-regression-l2-v1",
+  "splitPreset": "temporal-70-15-15",
+  "status": "succeeded"
+}

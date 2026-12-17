@@ -1,0 +1,24 @@
+命令：python backend/scripts/integration_delivery.py generate-cases
+操作：199（业务 195、admin 认证 4）；六场景案例：1194；sourceSha256=7bbce0a80c287d90dab37a2c19db661629d790040aaf8f6862a7663223093fa0（LF 口径）。
+与重新生成前（43d5ef5b）对比：操作/案例/案例 ID 与断言结构完全一致，仅 generatedAt 与 sourceSha256 变化（见 cases-regenerate-diff.txt）。
+
+命令：python backend/scripts/integration_delivery.py run-cases --output <OUT>
+退出码：0；耗时约 949 秒
+结果：{"cases": 1194, "passed": 1194, "failed": 0, "failures": []}
+六场景各 199 条：normal/missing_required/invalid_input/boundary/business_assertion/concurrency_failure 均 passed=199。
+每条结果 gitHead=984f5449ae8070a1eecd1c76d61f6f2487cf98cd。
+
+命令：python backend/scripts/integration_delivery.py build-matrix --results integration_test/evidence/case-results.jsonl --output integration_test/evidence/matrix.json
+退出码：0
+结果：passed=true, operations=199, cases=1194, problems=[]
+
+命令：python backend/scripts/integration_delivery.py report --results integration_test/evidence/case-results.jsonl --provenance integration_test/provenance/manifest.json --review integration_test/provenance/review/review-template.json --json integration_test/evidence/report.json --markdown integration_test/evidence/report.md
+退出码：1（仅因人工复核未完成；符合既定门禁）
+结果：passed=false, machineChecksPassed=true, machineProblems=0, humanReviewComplete=false, humanReviewProblems=54
+145 个既有已签操作（870 个 accepted 场景）与基线逐字节一致（忽略换行）；新增 54 个操作（324 场景）保持待签。
+
+命令：python backend/scripts/integration_delivery.py package
+退出码：0；fileCount=41；sourceRunId=6e0aeb6594d98e3674d5834c05b02ab8f7696ab0a16eead88f8a45f915e9dc85；MANIFEST gitHead=984f5449ae8070a1eecd1c76d61f6f2487cf98cd。
+
+命令：python backend/scripts/integration_delivery.py verify-package
+退出码：0；{"passed": true, "problems": []}
