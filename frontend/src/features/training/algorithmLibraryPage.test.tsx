@@ -130,7 +130,7 @@ it('browses visual algorithm structures and method details', async () => {
   expect(screen.getByText('特征标准化')).toBeVisible()
   expect(await screen.findByText('研究与试用')).toBeVisible()
   expect(screen.getByRole('link', { name: '查看证据' })).toHaveAttribute('href',
-    '#/docs/multilanguage-capabilities?section=end-to-end-validation')
+    '#/docs/multilanguage-capabilities?section=unified-intersection-validation')
   expect(screen.getByText('apache/commons-lang')).toBeVisible()
   expect(screen.getByText('提交说明与提交标签')).toBeVisible()
   expect(screen.getByText('由管理员部署已验证的消息模型包')).toBeVisible()
@@ -211,6 +211,40 @@ it('shows end-to-end multilanguage evidence with real failures', async () => {
           reason: '文本旁车缺少可编码 diff',
         }],
         limitations: ['单仓库仓库内时间切分，不是未见仓库泛化'],
+        rigor: {
+          schema: 'multilanguage-jit-rigor-v1',
+          bootstrap: { runs: 1000, seed: 2026, confidence: 0.95 },
+          intersection: { members: 94, positives: 11, memberSha256: 'abc123' },
+          methods: {
+            'logistic-regression-l2-v1': {
+              metrics: {
+                averagePrecision: 0.4, rocAuc: 0.7, recall20Loc: 0.3, popt: 0.8,
+              },
+              intervals: {
+                averagePrecision: { low: 0.3, high: 0.5, validRuns: 1000 },
+                rocAuc: { low: 0.6, high: 0.8, validRuns: 1000 },
+                recall20Loc: { low: 0.1, high: 0.5, validRuns: 1000 },
+                popt: { low: 0.7, high: 0.9, validRuns: 1000 },
+              },
+              comparisons: {
+                time: {
+                  averagePrecision: { delta: 0.05, low: -0.02, high: 0.12, validRuns: 1000, verdict: 'no-significant-difference' },
+                  rocAuc: { delta: 0.02, low: -0.05, high: 0.09, validRuns: 1000, verdict: 'no-significant-difference' },
+                  recall20Loc: { delta: 0.01, low: -0.08, high: 0.1, validRuns: 1000, verdict: 'no-significant-difference' },
+                  popt: { delta: 0.01, low: -0.03, high: 0.05, validRuns: 1000, verdict: 'no-significant-difference' },
+                },
+                random: {
+                  averagePrecision: { delta: 0.08, low: 0.01, high: 0.15, validRuns: 1000, verdict: 'better' },
+                  rocAuc: { delta: 0.03, low: -0.04, high: 0.1, validRuns: 1000, verdict: 'no-significant-difference' },
+                  recall20Loc: { delta: 0.02, low: -0.06, high: 0.1, validRuns: 1000, verdict: 'no-significant-difference' },
+                  popt: { delta: 0.02, low: -0.02, high: 0.06, validRuns: 1000, verdict: 'no-significant-difference' },
+                },
+              },
+              comparisonSummary: '相对时间顺序：四项指标均无显著差异',
+            },
+          },
+          limitations: ['区间来自测试提交的有放回重采样'],
+        },
       }],
       boundaries: ['端到端验证不产生新的可选模型。'],
     },
@@ -224,4 +258,7 @@ it('shows end-to-end multilanguage evidence with real failures', async () => {
   expect(screen.getByText(/PR #5918/)).toBeVisible()
   expect(screen.getByText('文本旁车缺少可编码 diff')).toBeVisible()
   expect(screen.getByText('端到端验证不产生新的可选模型。')).toBeVisible()
+  expect(screen.getByText(/统一交集 94 条 \/ 11 正例/)).toBeVisible()
+  expect(screen.getByText(/AP 0.4000 \[0.3000, 0.5000\]/)).toBeVisible()
+  expect(screen.getByText('相对时间顺序：四项指标均无显著差异')).toBeVisible()
 })

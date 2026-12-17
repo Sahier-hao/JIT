@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import math
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Annotated, Literal
@@ -101,6 +103,7 @@ class _Repository(_Evidence):
     totalSeconds: _Duration | None
     methods: list[_Method] = Field(min_length=1)
     limitations: list[_Text]
+    rigor: dict | None = None
 
 
 class _EndToEnd(_Evidence):
@@ -120,6 +123,121 @@ def _validate_end_to_end(evidence):
     for repo in entry.repositories:
         if any(m.status == "completed" and not m.available for m in repo.methods):
             raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "已完成的方法必须标记为可用")
+        _validate_rigor(repo.rigor)
+        if repo.rigor is not None:
+            declared = {method.method for method in repo.methods}
+            unknown = set(repo.rigor.get("methods") or {}) - declared
+            if unknown:
+                raise BaselineError("MULTILANG_CAPABILITIES_INVALID",
+                                    "rigor 包含未在方法列表声明的方法")
+
+
+_RIGOR_VERDICTS = {"better", "worse", "no-significant-difference", "insufficient-evidence"}
+
+
+def _ratio_or_none(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 1
+
+
+_RIGOR_METRICS = ("averagePrecision", "rocAuc", "recall20Loc", "popt")
+
+
+def _is_int(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) \
+        and math.isfinite(value)
+
+
+def _rigor_interval(interval, where):
+    if not isinstance(interval, dict):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"{where} 必须是对象")
+    low, high = interval.get("low"), interval.get("high")
+    if low is not None and not _ratio_or_none(low):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"{where}.low 必须在 0..1")
+    if high is not None and not _ratio_or_none(high):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"{where}.high 必须在 0..1")
+    if low is not None and high is not None and low > high:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"{where} 下界大于上界")
+    if not _is_int(interval.get("validRuns")) or interval["validRuns"] < 0:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", f"{where}.validRuns 无效")
+
+
+def _validate_rigor(rigor):
+    if rigor is None:
+        return
+    if not isinstance(rigor, dict):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 必须是对象")
+    if rigor.get("schema") != "multilanguage-jit-rigor-v1":
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor schema 不受支持")
+    bootstrap = rigor.get("bootstrap")
+    if not isinstance(bootstrap, dict):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 缺少 bootstrap 设置")
+    if not _is_int(bootstrap.get("runs")) or bootstrap["runs"] != 1000:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor runs 必须为 1000")
+    if not _is_int(bootstrap.get("seed")) or bootstrap["seed"] < 0:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor seed 无效")
+    if bootstrap.get("confidence") != 0.95:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor confidence 必须为 0.95")
+    intersection = rigor.get("intersection")
+    if not isinstance(intersection, dict):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 缺少统一交集")
+    members, positives = intersection.get("members"), intersection.get("positives")
+    if not _is_int(members) or members < 1 or not _is_int(positives) \
+            or not 1 <= positives < members:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 交集计数无效")
+    member_sha = intersection.get("memberSha256")
+    if not isinstance(member_sha, str) or not re.fullmatch(r"[a-f0-9]{64}", member_sha):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 成员哈希无效")
+    limitations = rigor.get("limitations")
+    if not isinstance(limitations, list) or not limitations \
+            or any(not isinstance(item, str) or not item.strip() for item in limitations):
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 限制说明无效")
+    methods = rigor.get("methods")
+    if not isinstance(methods, dict) or not methods:
+        raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 缺少方法结果")
+    for method, value in methods.items():
+        if not isinstance(method, str) or not method or not isinstance(value, dict):
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 方法结果无效")
+        metrics = value.get("metrics")
+        intervals = value.get("intervals")
+        comparisons = value.get("comparisons")
+        if not isinstance(metrics, dict) or set(metrics) != set(_RIGOR_METRICS):
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 指标集不完整")
+        for name in _RIGOR_METRICS:
+            if metrics[name] is not None and not _ratio_or_none(metrics[name]):
+                raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 指标越界")
+        if not isinstance(intervals, dict) or set(intervals) != set(_RIGOR_METRICS):
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 区间集不完整")
+        for name in _RIGOR_METRICS:
+            _rigor_interval(intervals[name], f"rigor.{method}.{name}")
+        if not isinstance(comparisons, dict) or set(comparisons) != {"time", "random"}:
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 基线集不完整")
+        for baseline, entries in comparisons.items():
+            if not isinstance(entries, dict) or set(entries) != set(_RIGOR_METRICS):
+                raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对指标不完整")
+            for name, entry in entries.items():
+                if not isinstance(entry, dict) \
+                        or set(entry) != {"delta", "low", "high", "validRuns", "verdict"}:
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对字段不完整")
+                if entry["delta"] is not None and not _is_finite(entry["delta"]):
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对差值无效")
+                if entry["low"] is not None and not _is_finite(entry["low"]):
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对下界无效")
+                if entry["high"] is not None and not _is_finite(entry["high"]):
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对上界无效")
+                if entry["low"] is not None and entry["high"] is not None \
+                        and entry["low"] > entry["high"]:
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对下界大于上界")
+                if not _is_int(entry["validRuns"]) or entry["validRuns"] < 0:
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 配对次数无效")
+                if entry["verdict"] not in _RIGOR_VERDICTS:
+                    raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 结论无效")
+        summary = value.get("comparisonSummary")
+        if not isinstance(summary, str) or not summary.strip():
+            raise BaselineError("MULTILANG_CAPABILITIES_INVALID", "rigor 缺少配对结论摘要")
 
 
 def load_capabilities(path: str | Path | None = None) -> dict:

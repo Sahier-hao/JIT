@@ -5679,6 +5679,10 @@ components:
         limitations:
           type: array
           items: {type: string, minLength: 1}
+        rigor:
+          oneOf:
+          - $ref: '#/components/schemas/MultilanguageRigor'
+          - type: 'null'
     MultilanguageEvidenceMethod:
       type: object
       additionalProperties: false
@@ -5697,6 +5701,183 @@ components:
         records: {type: [integer, 'null'], minimum: 0}
         positives: {type: [integer, 'null'], minimum: 0}
         reason: {type: [string, 'null']}
+    MultilanguageRigor:
+      type: object
+      additionalProperties: false
+      required: [schema, bootstrap, intersection, methods, baselines, limitations,
+                 repository, methodsByIdentity, labels]
+      properties:
+        schema: {const: multilanguage-jit-rigor-v1}
+        bootstrap: {$ref: '#/components/schemas/MultilanguageRigorBootstrap'}
+        intersection: {$ref: '#/components/schemas/MultilanguageRigorIntersection'}
+        methods:
+          type: object
+          minProperties: 1
+          additionalProperties:
+            $ref: '#/components/schemas/MultilanguageRigorMethod'
+        baselines: {$ref: '#/components/schemas/MultilanguageRigorBaselines'}
+        limitations:
+          type: array
+          minItems: 1
+          items: {type: string, minLength: 1}
+        repository: {$ref: '#/components/schemas/MultilanguageRigorRepository'}
+        methodsByIdentity:
+          type: object
+          minProperties: 1
+          additionalProperties:
+            $ref: '#/components/schemas/MultilanguageRigorMethodIdentity'
+        labels: {$ref: '#/components/schemas/MultilanguageRigorLabels'}
+    MultilanguageRigorBootstrap:
+      type: object
+      additionalProperties: false
+      required: [runs, seed, confidence, unit, resampling, randomBaselineSeed]
+      properties:
+        runs: {const: 1000}
+        seed: {type: integer, minimum: 0}
+        confidence: {const: 0.95}
+        unit: {const: commit}
+        resampling: {const: with-replacement}
+        randomBaselineSeed: {const: 2026}
+    MultilanguageRigorIntersection:
+      type: object
+      additionalProperties: false
+      required: [members, positives, negatives, memberSha256, methods, ordering]
+      properties:
+        members: {type: integer, minimum: 1}
+        positives: {type: integer, minimum: 1}
+        negatives: {type: integer, minimum: 0}
+        memberSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        methods:
+          type: array
+          minItems: 1
+          items: {type: string, minLength: 1}
+        ordering: {const: 'epoch-asc,id-asc'}
+    MultilanguageRigorMetrics:
+      type: object
+      additionalProperties: false
+      required: [averagePrecision, rocAuc, recall20Loc, popt]
+      properties:
+        averagePrecision: {type: [number, 'null'], minimum: 0, maximum: 1}
+        rocAuc: {type: [number, 'null'], minimum: 0, maximum: 1}
+        recall20Loc: {type: [number, 'null'], minimum: 0, maximum: 1}
+        popt: {type: [number, 'null'], minimum: 0, maximum: 1}
+    MultilanguageRigorInterval:
+      type: object
+      additionalProperties: false
+      required: [low, high, validRuns]
+      properties:
+        low: {type: [number, 'null'], minimum: 0, maximum: 1}
+        high: {type: [number, 'null'], minimum: 0, maximum: 1}
+        validRuns: {type: integer, minimum: 0}
+    MultilanguageRigorIntervals:
+      type: object
+      additionalProperties: false
+      required: [averagePrecision, rocAuc, recall20Loc, popt]
+      properties:
+        averagePrecision: {$ref: '#/components/schemas/MultilanguageRigorInterval'}
+        rocAuc: {$ref: '#/components/schemas/MultilanguageRigorInterval'}
+        recall20Loc: {$ref: '#/components/schemas/MultilanguageRigorInterval'}
+        popt: {$ref: '#/components/schemas/MultilanguageRigorInterval'}
+    MultilanguageRigorComparison:
+      type: object
+      additionalProperties: false
+      required: [delta, low, high, validRuns, verdict]
+      properties:
+        delta: {type: [number, 'null'], minimum: -1, maximum: 1}
+        low: {type: [number, 'null'], minimum: -1, maximum: 1}
+        high: {type: [number, 'null'], minimum: -1, maximum: 1}
+        validRuns: {type: integer, minimum: 0}
+        verdict:
+          type: string
+          enum: [better, worse, no-significant-difference, insufficient-evidence]
+    MultilanguageRigorComparisonSet:
+      type: object
+      additionalProperties: false
+      required: [averagePrecision, rocAuc, recall20Loc, popt]
+      properties:
+        averagePrecision: {$ref: '#/components/schemas/MultilanguageRigorComparison'}
+        rocAuc: {$ref: '#/components/schemas/MultilanguageRigorComparison'}
+        recall20Loc: {$ref: '#/components/schemas/MultilanguageRigorComparison'}
+        popt: {$ref: '#/components/schemas/MultilanguageRigorComparison'}
+    MultilanguageRigorComparisons:
+      type: object
+      additionalProperties: false
+      required: [time, random]
+      properties:
+        time: {$ref: '#/components/schemas/MultilanguageRigorComparisonSet'}
+        random: {$ref: '#/components/schemas/MultilanguageRigorComparisonSet'}
+    MultilanguageRigorBaseline:
+      type: object
+      additionalProperties: false
+      required: [metrics, intervals]
+      properties:
+        metrics: {$ref: '#/components/schemas/MultilanguageRigorMetrics'}
+        intervals: {$ref: '#/components/schemas/MultilanguageRigorIntervals'}
+    MultilanguageRigorBaselines:
+      type: object
+      additionalProperties: false
+      required: [time, random]
+      properties:
+        time: {$ref: '#/components/schemas/MultilanguageRigorBaseline'}
+        random: {$ref: '#/components/schemas/MultilanguageRigorBaseline'}
+    MultilanguageRigorMethod:
+      type: object
+      additionalProperties: false
+      required: [label, metrics, intervals, comparisons, comparisonSummary]
+      properties:
+        label: {type: string, minLength: 1}
+        metrics: {$ref: '#/components/schemas/MultilanguageRigorMetrics'}
+        intervals: {$ref: '#/components/schemas/MultilanguageRigorIntervals'}
+        comparisons: {$ref: '#/components/schemas/MultilanguageRigorComparisons'}
+        comparisonSummary: {type: string, minLength: 1}
+    MultilanguageRigorRepository:
+      type: object
+      additionalProperties: false
+      required: [id, language, repository, revision, datasetVersion, window,
+                 manifestSha256, fullTestMembers, jitlineTestMembers, jitlineMeta,
+                 axisTestOnly, jitlineTestOnly]
+      properties:
+        id: {type: string, minLength: 1}
+        language: {type: string, minLength: 1}
+        repository: {type: string, minLength: 1}
+        revision: {type: string, pattern: '^[a-f0-9]{40,64}$'}
+        datasetVersion: {type: string, minLength: 1}
+        window: {type: string, minLength: 1}
+        manifestSha256: {type: string, pattern: '^[a-f0-9]{64}$'}
+        fullTestMembers: {type: integer, minimum: 0}
+        jitlineTestMembers: {type: integer, minimum: 0}
+        jitlineMeta:
+          type: object
+          additionalProperties: false
+          required: [filteredRecords, missingText, splitTest]
+          properties:
+            filteredRecords: {type: integer, minimum: 0}
+            missingText: {type: integer, minimum: 0}
+            splitTest: {type: integer, minimum: 0}
+        axisTestOnly: {type: integer, minimum: 0}
+        jitlineTestOnly: {type: integer, minimum: 0}
+    MultilanguageRigorMethodIdentity:
+      type: object
+      additionalProperties: false
+      required: [modelId, runId, artifactKey]
+      properties:
+        modelId: {type: string, minLength: 1}
+        runId: {type: string, minLength: 1}
+        artifactKey: {type: string, minLength: 1}
+    MultilanguageRigorLabels:
+      type: object
+      additionalProperties: false
+      required: [averagePrecision, rocAuc, recall20Loc, popt, better, worse,
+                 no-significant-difference, insufficient-evidence]
+      properties:
+        averagePrecision: {type: string, minLength: 1}
+        rocAuc: {type: string, minLength: 1}
+        recall20Loc: {type: string, minLength: 1}
+        popt: {type: string, minLength: 1}
+        better: {type: string, minLength: 1}
+        worse: {type: string, minLength: 1}
+        no-significant-difference: {type: string, minLength: 1}
+        insufficient-evidence: {type: string, minLength: 1}
     TrainingThresholdSelection:
       type: object
       required: [strategy]

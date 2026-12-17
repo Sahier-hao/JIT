@@ -10,18 +10,18 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from ..algorithms import get_algorithm, param_specs, resolve_params
-from ..catalog import ModelCatalog, TRAINING_SCHEMAS
+from ..catalog import TRAINING_SCHEMAS, ModelCatalog
 from ..catalog_storage import CatalogStorage, utc_now
-from ..config import BACKEND
+from ..config import BACKEND, env_positive_int
 from ..data import BaselineError, sha256
 from ..datasets import load_all, load_manifest, manifest_relative
+from ..label_maturity import resolve_policy
 from ..metrics import get_metric_set
 from ..research.methods import RESEARCH_METHODS, is_research_method
+from ..split_preview import validate_dataset_split
+from ..splits import resolve_preset, resolve_split
 from ..task_process import OwnedProcess
 from ..training import TrainingExecutor
-from ..splits import resolve_preset, resolve_split
-from ..split_preview import validate_dataset_split
-from ..label_maturity import resolve_policy
 from .training_evaluation import evaluate_thresholds, split_member_sha
 
 ACTIVE = ("queued", "running")
@@ -384,14 +384,15 @@ class TrainingTaskStorage:
 
 class TrainingTaskService:
     def __init__(self, storage=None, catalog=None, artifact_root=None,
-                 dataset_root=None, timeout=TRAINING_TIMEOUT, runner=None):
+                 dataset_root=None, timeout=None, runner=None):
         self.storage = storage if storage is not None else CatalogStorage()
         self.tasks = TrainingTaskStorage(self.storage)
         self.catalog = catalog or ModelCatalog(self.storage, artifact_root)
         self.artifact_root = Path(
             artifact_root if artifact_root is not None else BACKEND / "artifacts").resolve()
         self.dataset_root = Path(dataset_root) if dataset_root is not None else None
-        self.timeout = timeout
+        self.timeout = (env_positive_int("JIT_TRAINING_TIMEOUT", TRAINING_TIMEOUT)
+                        if timeout is None else timeout)
         self._runner = runner
         self.training = TrainingExecutor(self.catalog, self.artifact_root)
         self._isolated = runner is None

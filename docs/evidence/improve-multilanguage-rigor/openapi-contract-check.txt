@@ -1,0 +1,196 @@
+# 多语言能力严格 OpenAPI 契约验证（2026-12-16，q3-evaluation-rigor）
+
+## 修正前：基线 a257e2f9 的人工契约
+
+```powershell
+$ git show a257e2f9:docs/api/openapi.yaml > <临时目录>/openapi.yaml
+$ python docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py --openapi <临时目录>/openapi.yaml
+```
+
+```json
+{
+  "openapiSha256": "b508964da3cfbb547ee5ee430014b0f1a8203c675f01cc070ba0c18973e8153d",
+  "httpStatus": 200,
+  "repositories": 3,
+  "rigorMethods": 15,
+  "rigorBaselines": 6,
+  "currentEvidenceValid": false,
+  "legacyEvidenceValid": true,
+  "negativeCases": 0,
+  "negativeCasesRejected": 0,
+  "responseSample": {
+    "repository": "python-flask",
+    "rigorKeys": [
+      "schema",
+      "bootstrap",
+      "intersection",
+      "methods",
+      "baselines",
+      "limitations",
+      "repository",
+      "methodsByIdentity",
+      "labels"
+    ],
+    "bootstrap": {
+      "runs": 1000,
+      "seed": 2026,
+      "confidence": 0.95,
+      "unit": "commit",
+      "resampling": "with-replacement",
+      "randomBaselineSeed": 2026
+    },
+    "intersection": {
+      "members": 254,
+      "positives": 30,
+      "negatives": 224,
+      "ordering": "epoch-asc,id-asc"
+    },
+    "method": {
+      "id": "logistic-regression-l2-v1",
+      "label": "逻辑回归 · L2",
+      "metrics": {
+        "averagePrecision": 0.28851735007528184,
+        "rocAuc": 0.7561011904761905,
+        "recall20Loc": 0.0,
+        "popt": 0.856814335570904
+      },
+      "averagePrecisionInterval": {
+        "low": 0.17594417764894565,
+        "high": 0.4656469607490436,
+        "validRuns": 1000
+      },
+      "averagePrecisionComparisons": {
+        "time": {
+          "delta": 0.16251360249414362,
+          "low": 0.06881102049045634,
+          "high": 0.32524275239427847,
+          "validRuns": 1000,
+          "verdict": "no-significant-difference"
+        },
+        "random": {
+          "delta": 0.17235803188134385,
+          "low": 0.06167827204187064,
+          "high": 0.34019092361238323,
+          "validRuns": 1000,
+          "verdict": "no-significant-difference"
+        }
+      },
+      "comparisonSummary": "时间顺序：ROC-AUC 更好、Popt 更好；随机顺序：ROC-AUC 更好"
+    }
+  },
+  "errors": [
+    "endToEndEvidence.repositories.0: Additional properties are not allowed ('rigor' was unexpected)",
+    "endToEndEvidence.repositories.1: Additional properties are not allowed ('rigor' was unexpected)",
+    "endToEndEvidence.repositories.2: Additional properties are not allowed ('rigor' was unexpected)",
+    "current: repositories.0: Additional properties are not allowed ('rigor' was unexpected)",
+    "current: repositories.1: Additional properties are not allowed ('rigor' was unexpected)",
+    "current: repositories.2: Additional properties are not allowed ('rigor' was unexpected)"
+  ]
+}
+```
+
+退出码：1。三个仓库的 `rigor` 均被严格契约拒绝，旧报告缺少 `rigor` 仍通过。
+
+## 修正后：当前分支
+
+```powershell
+$ python docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py
+```
+
+```json
+{
+  "openapiSha256": "4f3353a2dd0c9b8c467227dafde5dfb902b20c15285047304fac634d13adef1e",
+  "httpStatus": 200,
+  "repositories": 3,
+  "rigorMethods": 15,
+  "rigorBaselines": 6,
+  "currentEvidenceValid": true,
+  "legacyEvidenceValid": true,
+  "negativeCases": 4,
+  "negativeCasesRejected": 4,
+  "responseSample": {
+    "repository": "python-flask",
+    "rigorKeys": [
+      "schema",
+      "bootstrap",
+      "intersection",
+      "methods",
+      "baselines",
+      "limitations",
+      "repository",
+      "methodsByIdentity",
+      "labels"
+    ],
+    "bootstrap": {
+      "runs": 1000,
+      "seed": 2026,
+      "confidence": 0.95,
+      "unit": "commit",
+      "resampling": "with-replacement",
+      "randomBaselineSeed": 2026
+    },
+    "intersection": {
+      "members": 254,
+      "positives": 30,
+      "negatives": 224,
+      "ordering": "epoch-asc,id-asc"
+    },
+    "method": {
+      "id": "logistic-regression-l2-v1",
+      "label": "逻辑回归 · L2",
+      "metrics": {
+        "averagePrecision": 0.28851735007528184,
+        "rocAuc": 0.7561011904761905,
+        "recall20Loc": 0.0,
+        "popt": 0.856814335570904
+      },
+      "averagePrecisionInterval": {
+        "low": 0.17594417764894565,
+        "high": 0.4656469607490436,
+        "validRuns": 1000
+      },
+      "averagePrecisionComparisons": {
+        "time": {
+          "delta": 0.16251360249414362,
+          "low": 0.06881102049045634,
+          "high": 0.32524275239427847,
+          "validRuns": 1000,
+          "verdict": "no-significant-difference"
+        },
+        "random": {
+          "delta": 0.17235803188134385,
+          "low": 0.06167827204187064,
+          "high": 0.34019092361238323,
+          "validRuns": 1000,
+          "verdict": "no-significant-difference"
+        }
+      },
+      "comparisonSummary": "时间顺序：ROC-AUC 更好、Popt 更好；随机顺序：ROC-AUC 更好"
+    }
+  },
+  "errors": []
+}
+```
+
+退出码：0。真实 `GET /api/v1/capabilities/multilanguage` 响应、当前证据与旧报告均通过；额外字段、缺失基线与非法结论、越界指标四个反例全部被拒绝。
+
+换行说明：Git 仓库内为该文本保存 LF；本机 `core.autocrlf=true`，工作区检出为 CRLF。`verify_openapi_contract.py` 按实际读取文件的字节计算 SHA，因此上面的基线临时文件（`git show` 导出的 LF）为 `b508964d…`，当前工作区（CRLF）为 `4f3353a2…`。同一内容按 Git LF 内容哈希为 `b508964d…` → `0d48af7d…`，按 Windows 工作区 CRLF 字节为 `073575b3…` → `4f3353a2…`；两种口径都表明本次契约内容 SHA 已变化。
+
+## 相关检查
+
+```text
+$ python -m ruff check backend/tests/test_multilanguage_openapi_contract.py docs/evidence/improve-multilanguage-rigor/verify_openapi_contract.py
+All checks passed!
+
+$ python backend/scripts/check_openapi_paths.py
+OpenAPI 路径检查通过：代码 199 个操作均在人工契约或已知缺口清单中。
+
+$ cd backend && python -m pytest tests/test_multilanguage_openapi_contract.py tests/test_multilanguage_api.py tests/test_multilang_rigor.py tests/test_rigor_reproduction.py -q --basetemp=<临时目录>
+26 passed, 2 warnings in 15.09s
+
+$ cd frontend && npm run check:api-types && npm run typecheck
+OpenAPI 生成类型与 docs/api/openapi.yaml 一致。
+
+$ openspec validate multilanguage-jit-validation --type spec --strict
+Specification 'multilanguage-jit-validation' is valid
+```
