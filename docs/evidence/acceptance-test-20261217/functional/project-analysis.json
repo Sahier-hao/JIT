@@ -1,0 +1,12 @@
+{
+  "repositoryId": "848a9c67-bad0-50cc-a0bc-822fd66810da",
+  "syncId": "2a4d54eb-6ba9-4f95-95bf-a0afc2b8b634",
+  "model": {
+    "modelId": "086d8f50-d2ea-4e40-997e-96a0f8ddf56b",
+    "name": "深度 · FT-Transformer · kamei14-git-v2",
+    "method": "ft-transformer-v1",
+    "schema": "kamei14-git-v2"
+  },
+  "totalCommits": 7,
+  "scoredCommits": 7
+}

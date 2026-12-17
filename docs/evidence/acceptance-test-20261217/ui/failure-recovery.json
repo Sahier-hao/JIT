@@ -1,0 +1,6 @@
+{
+  "emptyState": "还没有训练记录",
+  "failureMessage": "无法连接后端服务，请确认服务正在运行后重试",
+  "recovered": true,
+  "abortedOnce": true
+}

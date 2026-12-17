@@ -1,0 +1,15 @@
+{
+  "dataset": "import-acceptance-user-a-acceptance-import-2024-01-02_2024-01-07",
+  "rawRows": 9,
+  "rawPositive": 4,
+  "includedRows": 6,
+  "positiveLabels": 3,
+  "excluded": {
+    "missingRequiredField": 0,
+    "noAddedLines": 1,
+    "outsideWindow": 0,
+    "tooManyFiles": 1,
+    "tooMuchChurn": 1
+  },
+  "fileSha256": "6155f38b59571937aaac1aa22bcd90e275d5f2b3629c3ff0ceace3f8531ab810"
+}

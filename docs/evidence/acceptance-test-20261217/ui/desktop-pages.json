@@ -1,0 +1,42 @@
+{
+  "routes": [
+    {
+      "route": "/#/projects",
+      "heading": "项目"
+    },
+    {
+      "route": "/#/my-data",
+      "heading": "我的数据"
+    },
+    {
+      "route": "/#/my-predictions",
+      "heading": "缺陷预测"
+    },
+    {
+      "route": "/#/my-models",
+      "heading": "模型库"
+    },
+    {
+      "route": "/#/my-training",
+      "heading": "我的训练"
+    },
+    {
+      "route": "/#/algorithms",
+      "heading": "算法库"
+    },
+    {
+      "route": "/#/model-evaluation",
+      "heading": "模型评估"
+    },
+    {
+      "route": "/#/docs",
+      "heading": "产品文档"
+    },
+    {
+      "route": "/#/notifications",
+      "heading": "站内提醒"
+    }
+  ],
+  "replacementChars": false,
+  "overflow": false
+}
