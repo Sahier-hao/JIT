@@ -62,6 +62,7 @@ removePath(resolve(root, 'docs/evidence/_run/fixtures'))
 const env = {
   ...process.env,
   PYTHONDONTWRITEBYTECODE: '1',
+  PYTHONIOENCODING: 'utf-8',
   JIT_ACCEPTANCE_ROOT: runtime,
   JIT_CATALOG_DATABASE: resolve(runtime, 'catalog.sqlite3'),
   JIT_ARTIFACT_ROOT: resolve(runtime, 'artifacts'),
