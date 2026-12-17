@@ -1,8 +1,8 @@
 {
   "format": "integration-test-cases-v1",
-  "generatedAt": "2026-12-14T20:57:57.432170+00:00",
+  "generatedAt": "2026-12-17T00:37:42.449355+00:00",
   "source": "docs/api/openapi.yaml",
-  "sourceSha256": "f29b7d0fccbbb050bc30e9add3a0408313ede0eaad7a7ec853a150ea1897b9c7",
+  "sourceSha256": "7bbce0a80c287d90dab37a2c19db661629d790040aaf8f6862a7663223093fa0",
   "scenarios": [
     "normal",
     "missing_required",

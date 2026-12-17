@@ -159,7 +159,11 @@ def _now() -> str:
 
 
 def _sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """按 LF 字节计算文本文件摘要，避免检出换行差异改变来源身份。"""
+    data = path.read_bytes()
+    if b"\x00" not in data[:4096]:
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
 
 
 def load_openapi(path: Path = DEFAULT_OPENAPI) -> dict:
