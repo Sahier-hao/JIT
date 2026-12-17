@@ -71,8 +71,11 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   const [highlightRanking, setHighlightRanking] = useState(true)
   const [rankingFocus, setRankingFocus] = useState<{ line: number; fromCommit: string | null }>()
   const modelRuns = analyses.filter(item => item.contextValid && item.hasModelEvidence)
-  // 语义融合分析只保存提交级证据（含提交分与语义块解释），不产生行级模型输出。
-  const lineRuns = modelRuns.filter(item => item.sync.featureSchemaVersion !== 'codebert-semantic-pr-v1')
+  // 语义融合和 DeepJIT 消息版只提供提交分，行级接口不接受这两类分析。
+  const lineRuns = modelRuns.filter(({ sync }) => {
+    const schema = sync.featureSchemaVersion
+    return schema !== 'codebert-semantic-pr-v1' && !schema?.startsWith('deepjit-message-')
+  })
   const activeRankingRunId = rankingRunId && lineRuns.some(item => item.sync.syncId === rankingRunId)
     ? rankingRunId : undefined
   const rankingRun = lineRuns.find(item => item.sync.syncId === activeRankingRunId) ?? lineRuns[0]
