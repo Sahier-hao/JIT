@@ -417,7 +417,7 @@ def evaluate_functional(tree, base="system_test/functional"):
     ]
     report_rel = next(
         (p for p in report_candidates if "报告" in p.rsplit("/", 1)[-1]),
-        next((p for p in report_candidates if p == f"{base}/README.md"), None),
+        None,
     )
     scripts = [p for p in files if p.startswith(f"{base}/scripts/")]
     screenshots = [
@@ -480,10 +480,8 @@ def evaluate_functional(tree, base="system_test/functional"):
     real_execution = bool(results_summary and results_summary["total"] > 0 and valid_shots)
     if not real_execution:
         return result("directory-only", evidence=evidence, problems=problems, details=details)
-    pending = any(problem in (
-        "missing_source_column", "pending_review_marker", "failed_cases", "report_placeholder",
-    ) for problem in problems)
-    status = "pending-signature" if pending else "present"
+    # 有执行记录并不代表报告、用例及来源齐备。任何未解决项都要保留在盘点结果中。
+    status = "pending-signature" if problems else "present"
     return result(status, evidence=evidence, problems=problems, details=details)
 
 
