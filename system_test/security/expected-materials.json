@@ -1,0 +1,50 @@
+{
+  "format": "security-evidence-inventory-v1",
+  "acceptance_paths": {
+    "sonarqube": [
+      "system_test/security/sonarqube-report.pdf",
+      "docs/evidence/security/sonarqube"
+    ],
+    "zap": [
+      "system_test/security/zap-report.html",
+      "docs/evidence/security/zap"
+    ]
+  },
+  "tools": {
+    "sonarqube": {
+      "label": "SonarQube 静态扫描",
+      "report_path": "system_test/security/sonarqube-report.pdf",
+      "report_format": "pdf",
+      "evidence_dir": "docs/evidence/security/sonarqube",
+      "provenance_path": "docs/evidence/security/sonarqube/provenance.json",
+      "required_sections": [
+        "scan_overview",
+        "quality_gate",
+        "issues_by_severity",
+        "coverage",
+        "duplication"
+      ],
+      "content_markers": [],
+      "min_screenshots": 1
+    },
+    "zap": {
+      "label": "OWASP ZAP 动态扫描",
+      "report_path": "system_test/security/zap-report.html",
+      "report_format": "html",
+      "evidence_dir": "docs/evidence/security/zap",
+      "provenance_path": "docs/evidence/security/zap/provenance.json",
+      "required_sections": [
+        "scan_target",
+        "alerts_by_risk_and_confidence",
+        "request_response_evidence",
+        "remediation_advice"
+      ],
+      "content_markers": [
+        "zap",
+        "alert",
+        "risk"
+      ],
+      "min_screenshots": 1
+    }
+  }
+}
