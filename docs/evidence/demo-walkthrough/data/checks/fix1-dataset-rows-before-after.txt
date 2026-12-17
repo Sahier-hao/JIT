@@ -1,0 +1,41 @@
+## 修复前后复核：数据明细空白单元格（frontend/src/lib/apiContract.ts、userClient.ts）
+复现方式：仅将基线 51cab4f3 的源代码文件临时还原，保留 HEAD 的回归测试；运行后立即恢复 HEAD。
+命令：cd frontend && npx vitest run src/features/datasets/mydata/DatasetRowsTable.test.tsx src/features/reviews/components/PullRequestPreview.test.tsx
+修复前（基线 51cab4f3 源码）：退出码 1；联合运行 2 个文件 3 项失败 | 3 项通过；DatasetRowsTable 两项失败，空白单元格（空串）被 textList 拒绝，页面显示“服务返回的数据与约定不一致，未展示结果”。（节选 DatasetRowsTable 失败关键行）
+ ❯ src/features/datasets/mydata/DatasetRowsTable.test.tsx (2 tests | 2 failed) 20093ms
+   × renders blank CSV cells as empty cells instead of a contract failure 10075ms
+   × reads the dataset rows and pages through them 10014ms
+…
+ FAIL  src/features/datasets/mydata/DatasetRowsTable.test.tsx > renders blank CSV cells as empty cells instead of a contract failure
+TestingLibraryElementError: Unable to find an element with the text: 52 行 · 4 列. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+…
+        服务返回的数据与约定不一致，未展示结果
+…
+ ❯ src/features/datasets/mydata/DatasetRowsTable.test.tsx:24:23
+…
+ FAIL  src/features/datasets/mydata/DatasetRowsTable.test.tsx > reads the dataset rows and pages through them
+TestingLibraryElementError: Unable to find an element with the text: 52 行 · 4 列. This could be because the text is broken up by multiple elements. In this case, you can provide a function for your text matcher to make your matcher more flexible.
+…
+ Test Files  2 failed (2)
+      Tests  3 failed | 3 passed (6)
+   Start at  16:54:30
+   Duration  32.14s (tests 39%, import 29%, environment 19%, setup 9%, transform 4%)
+修复后（HEAD 源码）：退出码 0；2 个文件 6 项测试全部通过。
+
+ RUN  v5.1.1 <REPO>/frontend
+
+ ✓ src/features/datasets/mydata/DatasetRowsTable.test.tsx (2 tests) 1050ms
+   ✓ renders blank CSV cells as empty cells instead of a contract failure 629ms
+   ✓ reads the dataset rows and pages through them 418ms
+ ✓ src/features/reviews/components/PullRequestPreview.test.tsx (4 tests) 3646ms
+   ✓ searches commits and explains one commit without leaving the read-only detail 2400ms
+   ✓ opens the fixed semantic explanation when the analysis also has model evidence 522ms
+   ✓ links a candidate outside the diff to fixed source and continues directly in its work sheet 495ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  16:55:10
+   Duration  21.53s (environment 49%, import 23%, tests 13%, setup 11%, transform 4%)
+
+JSON report written to <REPO>/docs/evidence/_run/unit-results.json
+

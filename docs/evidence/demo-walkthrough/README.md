@@ -50,7 +50,7 @@
 |---|---:|---:|---|
 | 我的模型 → 校准模型详情弹窗 | online / offline | 13.69 s / 11.13 s（冷进程首次） | 首次加载需导入 sklearn/joblib 并校验模型产物；预热后再访问约 1.2 s；JIT-Smart 研究模型首次约 58.8 s、热态约 2.5 s。**未修复**，演示脚本建议提前打开预热或口播校验提示 |
 | 项目概览 `claude-scholar` | online / offline | 11.22 s / 9.21 s | GitHub 不可达/缓慢时 3 次连接重试（每次约 3 s）后回退上次缓存并标注“读取于 2026-01-01 08:00，GitHub 暂时不可用”；若缓存命中则 <1 s（首轮调试命中时 0.71 s）。**未修复**，属失败回退语义；离线路线已用真实回退截图验证 |
-| PR 列表刷新失败（离线） | offline | 刷新等待 8.58 s；列表+刷新合计 19.92 s | `refresh_list` 捕获 GitHub 连接失败写入 `errorCode=PR_SOURCE_UNAVAILABLE`，页面保留上次缓存并显示横幅；列表分页本身缓存命中但含 3 次翻页渲染与等待。**未修复** |
+| PR 列表刷新失败（离线） | offline | 刷新等待 8.58 s；列表+刷新合计 19.92 s（第 14 步整步 19,918 ms） | `refresh_list` 捕获 GitHub 连接失败写入 `errorCode=PR_SOURCE_UNAVAILABLE`，页面保留上次缓存并显示横幅；列表分页本身缓存命中但含 3 次翻页渲染与等待。**未修复**；答辩脚本第 9.3 节已建议现场直接走已有缓存与离线截图（`screenshots/offline/21-offline-pr-refresh.png`），不现场等待强制刷新 |
 | 缺陷预测初始（数据版本预览 + 模型列表） | online / offline | 3.59 s / 3.49 s | 首屏后加载数据预览 50 行与模型列表；批次创建 1.08 s、解释 0.86 s、评估 0.91 s 均 <1 s。**未修复**，仅此初始视图略超 3 s |
 
 ## 3. 修复的演示阻断缺陷（3 项）
@@ -64,6 +64,14 @@
 3. **语义融合模型 PR 误触行级排序接口**（`frontend/src/features/reviews/components/ReviewCode.tsx`、`frontend/src/features/reviews/components/PullRequestPreview.test.tsx`）
    - 现象：仅是提交级证据的 `codebert-semantic-pr-v1` 分析被当作行级模型：打开 `apache/commons-cli#418` 只读预览/工作单时请求 `line-ranking` 返回 409 `LINE_RANKING_UNAVAILABLE` 并在代码区顶部显示红色错误+“重试”；点击「行级排序」还会请求 `line-evidence` 命中后端假设 `commits[].lines` 的 500 `INFERENCE_ERROR`（“所选模型推理失败”）。
    - 修复：`ReviewCode` 从行级运行集合排除仅提交级证据的语义 schema；无行级运行时不请求 `line-ranking`/`line-evidence`，行级页签显示中性状态“所选模型只保存提交级模型证据，不提供行级排序。”；测试断言不请求行级接口且点击后显示该说明。
+
+### 3.1 三项修复的前后复核（基线 51cab4f3 vs 最终版本）
+
+- 复核方法：仅将对应源代码文件临时还原到基线 `51cab4f3`，保留 HEAD 的回归测试运行并记录结果，随后立即恢复 HEAD；未修改产品代码或放宽断言。
+- 修复 1（数据明细空白单元格）：基线源码下 `DatasetRowsTable` 2 项失败，页面显示“服务返回的数据与约定不一致，未展示结果”；修复后 2 项通过，联合运行（与 `PullRequestPreview` 两个文件）共 6 passed。见 `data/checks/fix1-dataset-rows-before-after.txt`。
+- 修复 2（保存解释后批次重开/预测评估）：基线源码下 `test_prediction_explanations_are_explicit_per_method_and_keep_legacy_payload` 在 `reopened["threshold"]` 抛 `KeyError: 'threshold'`（1 failed）；修复后 1 passed。见 `data/checks/fix2-prediction-explanation-before-after.txt`。
+- 修复 3（语义融合模型 PR 误触行级接口）：基线源码下 `PullRequestPreview` 仍请求 `/line-ranking`，断言失败（1 failed / 4）；修复后 4/4 passed，不再请求 `/line-ranking` 与 `/line-evidence`，行级页签显示中性说明。见 `data/checks/fix3-pr-review-before-after.txt`。
+- 最终版本浏览器与接口回归补充验证见第 7 节与 `data/checks/acceptance-19.txt`、`data/checks/prediction-explanation-pr-review-regression.txt`。
 
 ## 4. 发现但未修复的问题与文案观察（如实保留）
 
@@ -119,15 +127,23 @@
 
 ## 7. CI 真实状态与人工缺口
 
-- 通过公开 GitHub API 只读查询 `Sahier-hao/JIT`：候选分支 `phase3-integration-candidate` 头部 `51cab4f3…` 最近一次 `Continuous regression`（run `49973334548`，2026-12-17T04:08Z）为 **completed failure**：失败步骤 `Integration test delivery audit`；`report` 因 54 个新增接口（324 场景）尚未人工复核返回非 0（机器检查通过、`humanReviewComplete=false`），后端关键测试步骤成功，前端与 VS Code 扩展测试步骤被跳过；同提交 `Commit analysis report`（run `49973334341`）成功。
+- 通过公开 GitHub API 只读查询 `Sahier-hao/JIT`：
+  - 候选分支 `phase3-integration-candidate` 头部 `51cab4f3…` 最近一次 `Continuous regression`（run `49973334548`，2026-12-17T04:08Z）为 **completed failure**：失败步骤 `Integration test delivery audit`；`report` 因 54 个新增接口（324 场景）尚未人工复核返回非 0（机器检查通过、`humanReviewComplete=false`），后端关键测试步骤成功，前端与 VS Code 扩展测试步骤被跳过；同提交 `Commit analysis report`（run `49973334341`）成功。
+  - 本 PR 草稿分支 `q5-demo-walkthrough-evidence` @ `f0906aef` 的 `Continuous regression`（run `50011105418`，2026-12-17T08:32Z）同样为 **completed failure**，失败步骤只有 `Integration test delivery audit`：`run-cases` 1194/1194 通过，`report` 输出 `passed=false, machineChecksPassed=true, humanReviewComplete=false, machineProblems=0, humanReviewProblems=54` 并退出码 1；`Key backend tests` 成功；`Frontend install, typecheck, unit tests and build` 与 `VS Code extension tests` 因前序失败被跳过；同提交 `Commit analysis report`（run `50011105436`）成功。新增 54 项人工复核未代签、未修改 `review-template.json` 或报告。
 - #166 的 54 个操作/324 个场景保持待人工复核，未代签、未修改 `review-template.json` 或报告；本次未改动 #166 或任何已合并 PR。
 - 真实 DeepSeek 调用缺凭据：`user_deepseek_key` 为 0 行，隔离副本 AI 面板仅显示“请先在个人中心接入自己的 DeepSeek API Key”；#155 的真实调用验收仍待用户提供测试密钥，未用模拟响应冒充真实调用。
-- 本任务本地检查（`data/checks/`）：
+- 本任务本地检查（`data/checks/`，最终版本复跑；首轮失败输出保留）：
   - 前端静态：`npm run typecheck && npm run check:api-types && npm run lint && npm run check:styles && npm run check:modules` → exit 0（lint 仅既有/拆分文件警告）；记录 `frontend-static.txt`。
-  - 前端定向 vitest：`DatasetRowsTable.test.tsx`、`PullRequestPreview.test.tsx` → 6 passed；全量 `npm test -- --maxWorkers=2`：**852 passed / 1 failed**（`src/app/ProductWorkspace.test.tsx` 的 1 个用例在整套并行负载下 15 s 超时，`frontend-vitest.txt`），单独复跑该文件 **8/8 passed**（`frontend-vitest-productworkspace-rerun.txt`）；失败与本次改动无关，如实保留原始输出。
-  - 后端定向：`pytest tests/test_user_predictions.py tests/test_pr_line_ranking.py tests/test_pr_check.py -q`（带 `--basetemp`）→ 32 passed，exit 0；`ruff check` 在改动脚本与后端文件上仅剩 3 条既有未改行问题（`user_predictions.py:1023` 未使用变量、`test_user_predictions.py:238/522` 导入排序；见 `ruff.txt`）。
-  - 文档与规格门禁：`check_docs_links.py` 通过；`check_openapi_paths.py` 通过（199 个操作均在人工契约或空缺口清单）；`openspec validate --all` 与 `--strict` 均 64 passed / 0 failed（`openspec-validate.txt`）。
-  - 浏览器全流程验证：见第 2 节（在线 13 步、离线 14 步真实操作与截图）。
+  - 前端定向 vitest：`DatasetRowsTable.test.tsx`、`PullRequestPreview.test.tsx` → 6 passed。
+  - 前端全量（首轮失败与调查）：`npm test -- --maxWorkers=2` → **852 passed / 1 failed**（`src/app/ProductWorkspace.test.tsx` 第一项在整套并行负载下 15 s 超时；原始输出保留在 `frontend-vitest.txt`）；单独复跑该文件 **8/8 passed**（`frontend-vitest-productworkspace-rerun.txt`，27.76 s，首项 5.9 s / 次项 7.6 s）。该文件默认 `testTimeout=15000`，而首项内部 `findByRole(..., { timeout: 20000 })` 的等待上限为 20 s；首轮全量（16:09:49 起，766.82 s）期间同时运行了后端定向 pytest（`backend-targeted.txt`，耗时 58.29 s，16:11:39–16:12:37），并发加载下首项渲染等待超过 15 s 上限。未修改测试断言或超时；`npm test -- --maxWorkers=4` 全量重跑 → **112 files / 853 passed（412.65 s），exit 0**（`frontend-vitest-full-rerun.txt`；ProductWorkspace 8 tests 21207 ms）。
+  - 后端定向：`pytest tests/test_user_predictions.py tests/test_pr_line_ranking.py tests/test_pr_check.py -q`（带 `--basetemp`）→ 32 passed，exit 0；本轮最终版本复跑 `32 passed in 28.11 s`（`prediction-explanation-pr-review-regression.txt`）。
+  - 后端全量（最终版本，隔离环境）：使用项目 venv（Python 3.14.2、PyTorch 2.14.1+cpu）、只读作者夹具副本 `backend/.cache/author-repos`、与 `backend/artifacts/baseline` 同源的 `backend/artifacts/reproduction` 副本与一次性 basetemp/临时库执行 `pytest -q` → **1639 passed, 2 skipped, 4 warnings in 1900.61 s (0:31:40)，exit 0**（`backend-full.txt`）。跳过 2 项既有环境条件：`tests/test_catalog_api.py:552`（隔离工作树无正式目录库）与 `tests/test_deepseek_secrets.py:294`（Windows POSIX 权限用例）；4 条 warning 为既有 openpyxl/deprecation 告警。首次准备夹具时曾用当前代码重建 `reproduction`（split 含 `admission` 字段），与既有 `baseline` 的 split 结构不一致导致 `test_local_frozen_runs_still_verify_and_reproduce` 失败；改用与 baseline 同源的既有 `reproduction` 副本后复测通过，未修改产品代码或测试。
+  - 课程验收 19 项（最终版本，隔离验收环境）：`JIT_PYTHON=<PROJECT_BACKEND>/.venv/Scripts/python.exe node acceptance_test/scripts/run_acceptance.mjs` → Playwright **19/19 passed（4.8 m）**，exit 0；指标复算 `matchesRecomputation=true`、`accuracyMatches=true`（阈值 0.50、1,358 条、tp=231/fp=128/tn=759/fn=240、acc=0.729013，重算与 API 最大差 0）；文档命令、文档链接、OpenAPI、交付物盘点与版本对照退出码均 0（`acceptance-19.txt`）。运行写入被忽略的 `acceptance_test/execution_records/` 与 `backend/.cache/acceptance-runtime/`，未改写 `docs/evidence/acceptance-test-20261217-integrated/`、`acceptance-test-20261217/` 或其他旧验收证据。
+  - 预测解释与 PR 审查回归（最终版本，隔离 e2e）：`scripts/e2e.mjs predictions` 1 passed（2.5 m，覆盖单条/批量同分、显式保存解释、评估交接）；PR 回归 `line-ranking` 1 passed（46.8 s）、`java-rules-suggestions` 1 passed（47.8 s）、`guided-evidence` 1 passed（39.8 s）；后端定向 32 passed。**既有失败保留**：`scripts/e2e.mjs multi-method-explanations` 1 failed（`e2e/explanation-methods.spec.ts:93` 断言“带符号贡献（概率变化）”，而 `repositoryExplanation.ts` 的 `unitLabel(probability)` 自 `f5f18cfb`（#154）起为“分数变化”；两文件相对基线 `51cab4f3` 无 diff，该专用项目不在 CI 关键浏览器清单中，本次未修改产品文案或断言）。见 `prediction-explanation-pr-review-regression.txt`。
+  - 三项修复前后复核：基线 `51cab4f3` 源码下分别复现 DatasetRowsTable 2 项失败（“服务返回的数据与约定不一致，未展示结果”）、`reopened["threshold"]` 的 `KeyError: 'threshold'`、以及误请求 `/line-ranking` 的断言失败；最终版本分别 2 passed、1 passed、4 passed（联合 6 passed）。见 `fix1-dataset-rows-before-after.txt`、`fix2-prediction-explanation-before-after.txt`、`fix3-pr-review-before-after.txt`。
+  - Ruff 全量与基线核对：在 `backend/` 对当前版本与基线 `51cab4f3`（`git archive` 提取目录）分别执行 `ruff check --no-cache --output-format concise .` → 两者均 exit 1、365 条错误，错误集合新增 0 / 减少 0；本次改动涉及文件仍为 3 条既有未改行问题（`user_predictions.py:1023` 未使用变量、`test_user_predictions.py:238/522` 导入排序；原 `ruff.txt` 保留），新增演示脚本 0 错误（`ruff-baseline-vs-current.txt`）。未做无关重构。
+  - 文档与规格门禁（文档更新后复跑）：`check_docs_links.py` 通过；`check_openapi_paths.py` 通过（199 个操作均在人工契约或空缺口清单）；`openspec validate --all` 与 `--strict` 均 64 passed / 0 failed（`openspec-validate.txt`）。
+  - 浏览器全流程验证：见第 2 节（在线 13 步、离线 14 步真实操作与截图）；离线第 14 步整步 19,918 ms，答辩脚本第 9.3 节已建议现场直接走已有缓存与离线截图，不现场等待强制刷新。
 
 ## 8. 复跑入口（路径占位符）
 

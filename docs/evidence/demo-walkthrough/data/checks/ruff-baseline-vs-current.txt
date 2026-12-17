@@ -1,0 +1,30 @@
+# Ruff 全量与基线核对（51cab4f3）
+
+环境：项目 venv（<PROJECT_BACKEND>/.venv，ruff 0.17.6），在 backend 目录执行。
+注意：以下命令省略本机绝对路径占位符 <VENV_PYTHON>。
+
+## 全量后端（当前 HEAD 与基线 51cab4f3 提取目录）
+
+命令：cd backend && <VENV_PYTHON> -m ruff check --no-cache --output-format concise .
+当前退出码：1；错误条数：365
+基线退出码：1；错误条数：365
+错误集合差异：新增 0，减少 0
+
+## 本次改动涉及的后端文件
+
+当前文件错误（3 条，均位于未改动的既有行）：
+- jit_baseline/services/user_predictions.py: F841 Local variable `partition_ids` is assigned to but never used
+- tests/test_user_predictions.py: I001 [*] Import block is un-sorted or un-formatted
+- tests/test_user_predictions.py: I001 [*] Import block is un-sorted or un-formatted
+基线文件错误（3 条，与当前相同）：
+- jit_baseline/services/user_predictions.py: F841 Local variable `partition_ids` is assigned to but never used
+- tests/test_user_predictions.py: I001 [*] Import block is un-sorted or un-formatted
+- tests/test_user_predictions.py: I001 [*] Import block is un-sorted or un-formatted
+
+## 本次新增的演示脚本
+
+命令：cd backend && <VENV_PYTHON> -m ruff check --no-cache jit_baseline/services/user_predictions.py tests/test_user_predictions.py ../docs/evidence/demo-walkthrough/scripts
+结果：Found 3 errors（与同目录既有 ruff.txt 一致；3 条均为本次未修改的既有行：user_predictions.py 未使用变量、test_user_predictions.py 两处既有 import 排序）。
+新增脚本 docs/evidence/demo-walkthrough/scripts 单独检查：All checks passed!（exit 0）。
+
+结论：本次提交未新增 Ruff 问题；全量 365 条均为基线 51cab4f3 已存在的既有问题，未做无关重构。

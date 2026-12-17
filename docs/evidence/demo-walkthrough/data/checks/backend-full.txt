@@ -1,0 +1,83 @@
+命令：cd backend && <PROJECT_BACKEND>/.venv/Scripts/python.exe -m pytest -q --basetemp=<TMP>/pytest-jit-q5-full2
+环境：Python 3.14.2、PyTorch 2.14.1+cpu、pytest 9.1.1；只读作者夹具副本 backend/.cache/author-repos（复制自本机既有作者材料，未改源目录）；与 baseline 同源的 backend/artifacts/reproduction 副本；独立临时 basetemp 与测试临时库，未读写正式库或正式服务。
+退出码：0
+结果：1639 passed, 2 skipped, 4 warnings in 1900.61s (0:31:40)
+跳过原因（既有环境条件）：
+- tests/test_catalog_api.py:552 真实数据集尚未导入（隔离工作树没有正式目录库 backend/storage/catalog.sqlite3）
+- tests/test_deepseek_secrets.py:294 POSIX permissions only（Windows 平台）
+说明：4 条 warning 为既有 openpyxl WriteOnlyWorksheet 关闭告警及依赖警告，非失败；首次全量准备时曾用当前代码重建 reproduction（split 含 admission 字段），与既有 baseline 不一致导致 test_local_frozen_runs_still_verify_and_reproduce 失败；改用与 baseline 同源的既有 reproduction 副本后复测通过，未改产品代码或测试。
+------------------------------------------------------------------------
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 13%]
+.............................s.......................................... [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 26%]
+.......s................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 43%]
+........................................................................ [ 48%]
+........................................................................ [ 52%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+.........................................................                [100%]
+============================== warnings summary ===============================
+tests/test_deep.py::test_adapter_fits_predicts_and_round_trips[ft-transformer-kwargs2]
+  <LOCAL_PATH> UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer.norm_first was True
+    self.encoder = nn.TransformerEncoder(encoder_layer, num_layers=layers)
+
+tests/test_model_packages.py::test_archive_control_entries_are_rejected[duplicate]
+  <PYTHON_HOME>\Lib\zipfile\__init__.py:1721: UserWarning: Duplicate name: 'models/000/model.joblib'
+    return self._open_to_write(zinfo, force_zip64=force_zip64)
+
+tests/test_release_reports.py::test_release_report_replacement_is_explicit_and_does_not_keep_stale_gates
+  <PROJECT_BACKEND>\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x0000015ADEEE3B40>: None
+  
+  Traceback (most recent call last):
+    File "<PROJECT_BACKEND>\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "<PYTHON_HOME>\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "<PROJECT_BACKEND>\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+  
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+tests/test_release_reports.py::test_release_report_replacement_is_explicit_and_does_not_keep_stale_gates
+  <PROJECT_BACKEND>\.venv\Lib\site-packages\_pytest\unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored while closing generator <generator object WriteOnlyWorksheet._write_rows at 0x0000015ADEEE3840>: None
+  
+  Traceback (most recent call last):
+    File "<PROJECT_BACKEND>\.venv\Lib\site-packages\openpyxl\worksheet\_write_only.py", line 66, in _write_rows
+      with xf.element("sheetData"):
+           ~~~~~~~~~~^^^^^^^^^^^^^
+    File "<PYTHON_HOME>\Lib\contextlib.py", line 148, in __exit__
+      next(self.gen)
+      ~~~~^^^^^^^^^^
+    File "<PROJECT_BACKEND>\.venv\Lib\site-packages\et_xmlfile\xmlfile.py", line 91, in element
+      self._file(f"</{tag}>")
+      ~~~~~~~~~~^^^^^^^^^^^^^
+  ValueError: I/O operation on closed file.
+  
+  
+    warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests/test_catalog_api.py:552: 真实数据集尚未导入
+SKIPPED [1] tests\test_deepseek_secrets.py:294: POSIX permissions only
+1639 passed, 2 skipped, 4 warnings in 1900.61s (0:31:40)
+exit=0
