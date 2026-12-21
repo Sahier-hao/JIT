@@ -123,7 +123,7 @@ def _package_recovery_setup():
                              if item["sourceModelId"] == conflict_model["modelId"])
         corrupt_item = next(item for item in package_manifest["models"]
                             if item["sourceModelId"] == corrupt_new_model["modelId"])
-        # A same-run package pointing at a different target location must conflict.
+        # 同一次运行生成的包若指向不同的目标位置，必须判定为冲突。
         conflict_item["artifactKey"] = "decision-tree-v1"
         corrupt_model_path = f"{corrupt_item['packagePath']}/model.joblib"
         corrupt_bytes = b"e2e corrupt model"

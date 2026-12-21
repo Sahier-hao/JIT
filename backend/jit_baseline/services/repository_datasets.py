@@ -1,4 +1,4 @@
-"""Shared collection-to-registration primitives for analysis and dataset builds."""
+"""分析与数据集构建共用的采集到登记基础流程。"""
 
 # 文件用途：
 # 项目分支分析（sync）与数据集构建任务（dataset_builds）共用的“采集结果落盘并登记”逻辑。
@@ -32,7 +32,7 @@ from ..ml import defect_types as defect_type_rules
 
 def persist_collected_dataset(storage, dataset_root, *, repository_url, since, until,
                               collected, usage, source_id):
-    """Persist one collected branch/PR snapshot without training or scoring.
+    """持久化一次采集到的分支/PR 快照，不做训练或评分。
 
     写入原始 CSV、逐提交标签状态旁车与观察声明；返回可进入成熟训练的成员，
     调用方不能把评分覆盖数当作训练样本数。
@@ -208,7 +208,7 @@ def dataset_manifest_path(value):
 # 输出：None（没有记录）或 manifest 旁车元数据字典 {path, sha256, records, rule}。
 # 关键判断：按内容摘要命名，同名文件内容不同则 DATASET_EXISTS 拒绝覆盖。
 def _persist_defect_types(room, dataset, collected):
-    """Write the defect-type sidecar beside the dataset; return its manifest entry."""
+    """在数据集旁写出缺陷类型旁车文件；返回其清单条目。"""
     records = collected.get("defectTypes") or []
     if not records:
         return None

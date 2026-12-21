@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.project_trends`."""
+"""保留旧的导入路径，实际实现见 `services.project_trends`。"""
 import sys
 import types
 from .services import project_trends as _target

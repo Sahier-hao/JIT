@@ -1,9 +1,7 @@
-"""Post-hoc probability calibration for registered numeric models.
+"""面向已登记数值模型的事后概率校准。
 
-Only the frozen validation partition may fit or select a calibrator. The test
-partition is used exclusively for reporting. A calibrated model is a new
-self-contained run bound to its parent identity; the parent artifact is never
-modified.
+只有冻结的验证分区可以拟合或选择校准器。测试分区仅用于报告。
+校准后的模型是绑定到父模型身份的新自包含运行；父模型产物永远不会被修改。
 """
 from __future__ import annotations
 
@@ -60,7 +58,7 @@ def calibrator_sha256(calibrator):
 
 
 def gate_counts(count, positives, negatives):
-    """Apply the fixed sample gate to already-counted partitions."""
+    """对已计数的分区应用固定样本门槛。"""
     reasons = []
     if count < MIN_RECORDS:
         reasons.append(f"记录 {count} 条，少于所需 {MIN_RECORDS} 条")
@@ -78,7 +76,7 @@ def gate_counts(count, positives, negatives):
 
 
 def availability(records):
-    """Return the fixed sample gate shared by fitting and reporting."""
+    """返回拟合与报告共用的固定样本门槛。"""
     count = len(records)
     positives = sum(1 for record in records if record.get("label") == 1)
     return gate_counts(count, positives, count - positives)
@@ -92,14 +90,12 @@ def _read_declared_file(path, label):
 
 
 def _declared_training_input(snapshot):
-    """Rebuild the training rows from the input the parent artifact names and hashes.
+    """根据父模型产物声明并校验哈希的输入重建训练行。
 
-    Modern runs declare a dataset manifest with its own checksum; the manifest
-    then names the training CSV. Legacy OpenStack baselines predate that
-    declaration and are bound to the locked publisher file instead. Both paths
-    reuse the canonical manifest validation and source parser so labels,
-    features and commit times come from the declared bytes, not from a
-    same-named local database row.
+    现代运行会声明带自身校验和的数据集描述文件，再由该描述文件指定训练 CSV。
+    旧版 OpenStack 基线早于这一声明机制，改为绑定到锁定的发布者文件。
+    两条路径都复用规范的描述文件校验与来源解析器，使标签、特征和提交时间
+    来自声明的字节内容，而不是同名的本地数据库行。
     """
     config = snapshot.manifest["config"]
     summary = snapshot.summary
@@ -161,7 +157,7 @@ def _declared_training_input(snapshot):
 
 
 def _check_test_members(snapshot, records, directory):
-    """The frozen test input and labels must equal the rebuilt verdict rows."""
+    """冻结的测试输入和标签必须与重建的判定行一致。"""
     frozen = snapshot.records
     if [record["id"] for record in frozen] != [record["id"] for record in records]:
         raise BaselineError("ARTIFACT_INVALID", "测试分区成员与父运行冻结输入不一致")
@@ -197,7 +193,7 @@ def _check_test_members(snapshot, records, directory):
 
 
 def _check_catalog_members(snapshot, selected, commits):
-    """The locally registered data version must still match the declared bytes."""
+    """本机登记的数据版本必须仍与声明的字节内容一致。"""
     by_id = {}
     for commit in commits:
         commit_id = commit.get("commitId")
@@ -228,16 +224,12 @@ def _check_catalog_members(snapshot, selected, commits):
 
 
 def frozen_partitions(snapshot, split, *, directory=None, commits=None):
-    """Rebuild every frozen partition from the parent-declared training input.
+    """根据父模型声明的训练输入重建每个冻结分区。
 
-    The rebuilt rows are checked in frozen member order for counts, positive
-    counts and time range against both the frozen split document and the run
-    summary; the test partition is additionally tied to the run's frozen test
-    input order, features and labels.
-    When catalog commits are supplied they must agree row by row, so a
-    same-named local data version with swapped labels or edited features is
-    rejected instead of silently used. Test labels are never used for fitting
-    or selection.
+    重建行按冻结成员顺序，对照冻结切分文档与运行摘要校验数量、正例数和
+    时间范围；测试分区还额外绑定到运行冻结测试输入的成员顺序、特征和标签。
+    提供目录提交记录时，它们必须逐行一致，因此同名但标签被调换或特征被
+    修改的本地数据版本会被拒绝，而不是被静默使用。测试标签绝不用于拟合或选择。
     """
     source = _declared_training_input(snapshot)
     by_id = {record["id"]: record for record in source["records"]}
@@ -298,7 +290,7 @@ def log_loss(probabilities, labels):
 
 
 def reliability_buckets(probabilities, labels, *, bins=10):
-    """Ten equal-width probability buckets with observed and predicted rates."""
+    """十个等宽概率分桶及其观测率与预测率。"""
     buckets = []
     total = len(labels)
     for index in range(bins):
@@ -322,7 +314,7 @@ def reliability_buckets(probabilities, labels, *, bins=10):
 
 
 def probability_report(records, probabilities, *, bins=10, label="分区"):
-    """Brier, log loss, ECE and a reliability table for one fixed member set."""
+    """针对一个固定成员集的 Brier、log loss、ECE 和可靠性表。"""
     gate = availability(records)
     labels = [int(record["label"]) for record in records]
     if gate["status"] != "available":
@@ -375,10 +367,10 @@ def _logit(probability):
 
 
 def fit_platt(probabilities, labels):
-    """Fit ``sigmoid(a * logit(p) + b)`` with deterministic Newton steps.
+    """用确定性牛顿迭代拟合 ``sigmoid(a * logit(p) + b)``。
 
-    A non-positive slope would reverse or destroy the parent ordering, so it is
-    reported as an unusable candidate instead of being silently repaired.
+    非正斜率会逆转或破坏父模型的排序，因此将其报告为不可用候选，
+    而不是静默修复。
     """
     x = np.asarray([_logit(p) for p in probabilities], dtype=np.float64)
     y = np.asarray([int(label) for label in labels], dtype=np.float64)
@@ -457,10 +449,10 @@ def apply_calibrator(calibrator, probabilities):
 
 
 def calibration_problem(entry):
-    """Return a stable reason when a calibration declaration is not self-consistent.
+    """当校准声明自身不一致时返回稳定的原因。
 
-    This checks only the declaration itself. Whether the actual pipeline is the
-    matching calibrated wrapper is checked by ``calibration_pipeline_problem``.
+    这里只检查声明本身。实际流水线是否为匹配的校准封装由
+    ``calibration_pipeline_problem`` 检查。
     """
     if not isinstance(entry, dict):
         return "校准声明必须是对象"
@@ -556,12 +548,11 @@ def _selection_key(candidate):
 
 
 def choose_candidate(candidates):
-    """Apply the fixed validation comparison and report which level decided it.
+    """应用固定的验证集比较规则，并报告由哪一级决定。
 
-    Candidates must be usable and carry a computed validation report. A Brier
-    tie is decided by log loss regardless of which candidate happens to sort
-    first; only an exact tie on both metrics falls back to the monotonic Platt
-    calibrator.
+    候选必须可用且带有已计算的验证报告。Brier 并列时由 log loss 决定，
+    无论哪个候选恰好排在前面；只有两项指标都精确并列时，才回退到
+    单调的 Platt 校准器。
     """
     ordered = sorted(candidates, key=_selection_key)
     chosen = ordered[0]
@@ -580,7 +571,7 @@ def choose_candidate(candidates):
 
 
 def select_calibrator(validation_records, validation_probabilities):
-    """Fit both candidates on validation and apply the fixed selection rule."""
+    """在验证集上拟合两个候选并应用固定选择规则。"""
     gate = availability(validation_records)
     if gate["status"] != "available":
         return {"status": "unavailable", "reason": gate["reason"], "gate": gate,
@@ -617,7 +608,7 @@ def select_calibrator(validation_records, validation_probabilities):
 
 
 def ranking_impact(records, before, after):
-    """Compare ordering metrics on the same members with the same tie rule."""
+    """用相同的并列规则比较同一批成员的排序指标。"""
     before_metrics = evaluate([dict(record) for record in records], list(before), "metric-set-v2")
     after_metrics = evaluate([dict(record) for record in records], list(after), "metric-set-v2")
     groups = {}
@@ -646,10 +637,10 @@ def ranking_impact(records, before, after):
 
 
 class CalibratedPipeline(Pipeline):
-    """A parent pipeline whose positive-class probabilities pass a calibrator.
+    """正类概率经过校准器的父流水线。
 
-    Subclassing ``Pipeline`` keeps every existing loader, feature transform,
-    explanation adapter and artifact check working unchanged.
+    继承 ``Pipeline`` 可让所有现有加载器、特征变换、解释适配器和产物检查
+    保持不变地继续工作。
     """
 
     def __init__(self, steps, *, calibrator=None, parent_model_sha256=None,
@@ -671,7 +662,7 @@ class CalibratedPipeline(Pipeline):
 
 
 def calibration_pipeline_problem(model, entry):
-    """Require the loaded pipeline to be the calibrated wrapper the entry declares."""
+    """要求已加载的流水线是条目声明的校准封装。"""
     if not isinstance(model, CalibratedPipeline):
         return "模型流水线不是校准封装"
     if model.calibration_version != entry.get("format"):
@@ -686,13 +677,11 @@ def calibration_pipeline_problem(model, entry):
 
 
 def verify_calibration(model, config, summary):
-    """Cross-check the run declaration, summary and loaded pipeline.
+    """交叉核对运行声明、摘要和已加载的流水线。
 
-    A plain model that carries an empty or forged calibration block is rejected
-    instead of being registered or served as calibrated; a calibrated wrapper
-    without a declaration is rejected for the same reason. Returns the
-    validated declaration, or ``None`` for an ordinary model. Failures name the
-    run but never expose artifact paths.
+    携带空校准块或伪造校准块的普通模型会被拒绝，不会被登记或作为校准模型
+    提供服务；缺少声明的校准封装同样被拒绝。返回已校验的声明；普通模型返回
+    ``None``。失败信息会指出运行，但绝不暴露产物路径。
     """
     run_id = summary.get("runId") if isinstance(summary, dict) else None
     prefix = f"运行 {str(run_id)[:12]} " if isinstance(run_id, str) and run_id else ""
@@ -727,10 +716,10 @@ def _records_by_id(records):
 
 def build_calibrated_run(parent_snapshot, parent_payload, parent_directory, partitions, output, *,
                          partition_records, created_at):
-    """Write and verify a self-contained calibrated run next to the parent.
+    """在父模型旁写入并校验一个自包含的校准运行。
 
-    ``partitions`` is the parent split summary (ids per partition) and
-    ``partition_records`` maps partition name to rebuilt dataset records.
+    ``partitions`` 是父模型的切分摘要（每个分区的 id），
+    ``partition_records`` 将分区名映射到重建的数据集记录。
     """
     output = Path(output)
     parent_directory = Path(parent_directory)

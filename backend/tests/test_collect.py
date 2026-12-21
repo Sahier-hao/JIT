@@ -104,8 +104,8 @@ def test_collect_v3_uses_decay_rexp_without_changing_v2(tmp_path):
     v2_record = next(record for record in v2["records"] if record["id"] == second)
     v3_record = next(record for record in v3["records"] if record["id"] == second)
 
-    # The prior commit is outside v2's 90-day window but still contributes
-    # one year's decayed weight under v3.
+    # 上次提交已超出 v2 的 90 天窗口，但在
+    # v3 中仍按相隔一年计算衰减权重。
     assert v2_record["metrics"]["rexp"] == 0
     assert v3_record["metrics"]["rexp"] == pytest.approx(
         1.0 / (1.0 + 366.0 / 365.25), rel=1e-12)

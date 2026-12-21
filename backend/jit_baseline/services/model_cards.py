@@ -1,4 +1,4 @@
-"""Safe, read-only model-card projections shared by users and administrators."""
+"""用户与管理员共用、只读且安全的模型卡片投影。"""
 
 # 文件用途：
 # 把“模型目录 + 训练产物摘要 + 诊断报告 + 收益报告 + 发布资格报告”组装成只读的

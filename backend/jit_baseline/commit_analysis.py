@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.commit_analysis`."""
+"""保留旧的导入路径，实际实现见 `ml.commit_analysis`。"""
 import sys
 import types
 from .ml import commit_analysis as _target

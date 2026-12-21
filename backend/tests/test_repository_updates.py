@@ -279,7 +279,7 @@ def test_update_api_and_onboarding(tmp_path):
         assert event['kind'] == 'branch-updated' and event['isCurrent'] is True
         assert event['head'] == 'a' * 40 and event['branch'] == 'main'
         assert client.patch(base + '/updates', json={'enabled': False}).json()['enabled'] is False
-        # Re-adding an existing address preserves the user's paused setting.
+        # 再次添加相同地址时，保留用户之前暂停更新的设置。
         assert client.post('/api/v1/repositories', json={'repositoryUrl': 'https://github.com/example/onboarding', 'autoUpdate': False}).status_code == 200
         assert client.get(base + '/updates').json()['enabled'] is False
         invalid = client.patch(base + '/updates', json={'branch': '--bad'})

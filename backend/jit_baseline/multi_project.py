@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.multi_project`."""
+"""保留旧的导入路径，实际实现见 `reports.multi_project`。"""
 import sys
 import types
 from .reports import multi_project as _target

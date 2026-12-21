@@ -1,4 +1,4 @@
-"""Author-method catalog and material verification."""
+"""作者方法目录与材料校验。"""
 from __future__ import annotations
 
 import hashlib

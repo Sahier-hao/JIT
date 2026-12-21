@@ -1,4 +1,4 @@
-"""Persistent administrator training jobs and their process lifecycle."""
+"""持久化的管理员训练作业及其进程生命周期。"""
 
 # 文件用途：
 # 管理训练任务（training_task）与多方法训练实验（training_experiment）的落库、

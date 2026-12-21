@@ -1,4 +1,4 @@
-"""Frozen, label-independent protocol for the first baseline."""
+"""首个基线的冻结、与标签无关的协议。"""
 import os
 from pathlib import Path
 

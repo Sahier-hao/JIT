@@ -65,11 +65,9 @@ FEATURE_LABELS = {
 
 def model_path(configured: str | Path | None = None,
                language: str | None = None) -> Path:
-    """Resolve the frozen artifact for one language.
+    """解析某种语言的冻结产物。
 
-    An explicit path wins so tests and maintenance commands can point at a
-    disposable copy.  Otherwise the language mapping decides, and an
-    environment variable may override that single model.
+    显式路径优先，便于测试和维护命令指向一次性副本。否则由语言映射决定，并允许环境变量覆盖该单一模型。
     """
     if configured:
         return Path(configured)
@@ -180,7 +178,7 @@ def line_logit(
 
 
 def model_identity(model: dict[str, Any]) -> dict[str, Any]:
-    """Return the business identity already frozen in the artifact."""
+    """返回已冻结在产物中的业务身份。"""
     entry = entry_for_model(model)
     split = model.get("split") or {}
     samples = model.get("samples") or {}
@@ -419,7 +417,7 @@ def score_patch_candidates(
 
 
 def catalog() -> dict[str, Any]:
-    """Read-only inventory of frozen line models; never trains or registers."""
+    """冻结行模型的只读清单；绝不训练或登记。"""
     entries = []
     for entry in line_models.LINE_MODELS:
         item = line_models.public_entry(entry)

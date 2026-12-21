@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `research.line_shadow`."""
+"""保留旧的导入路径，实际实现见 `research.line_shadow`。"""
 from __future__ import annotations
 
 import sys

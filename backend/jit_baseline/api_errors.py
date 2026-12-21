@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `core.api_errors`."""
+"""保留旧的导入路径，实际实现见 `core.api_errors`。"""
 import sys
 import types
 from .core import api_errors as _target

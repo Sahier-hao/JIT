@@ -13,7 +13,7 @@ from ..multilang_languages import SUPPORTED_LANGUAGES, header_language_hint, lan
 
 
 def manifest_text(manifest):
-    """Read and verify the text sidecar declared by a registered dataset manifest."""
+    """读取并校验已注册数据集清单声明的文本旁车文件。"""
     value = manifest.get("text")
     if (not isinstance(value, dict) or not isinstance(value.get("path"), str)
             or not value["path"]):
@@ -58,7 +58,7 @@ def manifest_text(manifest):
 
 
 def added_lines(diff):
-    """Yield (path, text) for added lines in a zero-context unified diff."""
+    """逐条产出零上下文 unified diff 中新增行的 (path, text)。"""
     path = None
     for line in diff.splitlines():
         if line.startswith("diff --git "):
@@ -71,7 +71,7 @@ def added_lines(diff):
 
 
 def commit_text(entry):
-    """Return language-aware added lines and code for one bounded text entry."""
+    """为单条有界文本记录返回按语言识别的添加行与代码。"""
     rows = list(added_lines(entry.get("diff") or ""))
     paths = [path for path, _ in rows]
     hint, state = header_language_hint(paths)
@@ -100,7 +100,7 @@ def commit_text(entry):
 
 
 def dataset_rows(manifest_path):
-    """Load eligible CSV rows plus their verified text and language-specific code."""
+    """加载合规的 CSV 行，以及已校验的文本和按语言处理的代码。"""
     from ..reports.evaluation_matrix import load_dataset
 
     dataset = load_dataset(manifest_path)

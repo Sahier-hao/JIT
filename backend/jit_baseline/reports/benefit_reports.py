@@ -1,4 +1,4 @@
-"""Read-only lookup of frozen model benefit reports by artifact run identity."""
+"""按产物运行身份只读查询冻结模型的收益报告。"""
 import hashlib
 import json
 import os
@@ -49,7 +49,7 @@ def _validate(report):
 
 
 class BenefitReportService:
-    """Find the latest valid benefit report for a model run; never writes."""
+    """为某次模型运行查找最新的有效收益报告；绝不写入。"""
 
     def __init__(self, roots=None, *, limit=DEFAULT_LIMIT):
         self.roots = [Path(root) for root in (roots if roots is not None else default_roots())]

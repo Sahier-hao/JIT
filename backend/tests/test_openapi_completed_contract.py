@@ -221,7 +221,7 @@ def test_auth_profile_health_models_repository_line_and_pr_contracts(tmp_path, m
         assert model['interface']['input'] == 'commit-features'
         assert model['calibrationEligibility']['code'] == 'CALIBRATION_UNAVAILABLE'
 
-        # GitHub link: service token missing, service error, and success.
+        # 分别验证 GitHub 关联时缺少服务令牌、服务报错和成功三种情况。
         from jit_baseline.services import user_api
         monkeypatch.setattr(user_api, 'github_token', lambda: None)
         validate_response(client.post('/api/v1/user/github/link'), '/api/v1/user/github/link', 'post', 409)
@@ -238,7 +238,7 @@ def test_auth_profile_health_models_repository_line_and_pr_contracts(tmp_path, m
         monkeypatch.setattr(user_api, 'github_request', failing)
         validate_response(client.post('/api/v1/user/github/link'), '/api/v1/user/github/link', 'post', 502)
 
-        # Read-only line research model and scoring.
+        # 检查只读的行级研究模型及其评分。
         meta = validate_response(client.get('/api/v1/research/line-model'), '/api/v1/research/line-model')
         assert meta['identity']['id'] == 'line-model-v1'
         validate_response(client.get('/api/v1/research/line-model', params={'language': 'java'}),
@@ -253,7 +253,7 @@ def test_auth_profile_health_models_repository_line_and_pr_contracts(tmp_path, m
             'code': '   \n', 'language': 'javascript'}),
             '/api/v1/research/line-model/score', 'post', 422)
 
-        # Project creation, rename/view selection, history, deletions.
+        # 检查项目创建、重命名、视图切换、历史记录和删除。
         repository = validate_response(client.post('/api/v1/repositories', json={
             'repositoryUrl': 'https://github.com/example/demo', 'autoUpdate': False}),
             '/api/v1/repositories', 'post', 201)
@@ -287,7 +287,7 @@ def test_auth_profile_health_models_repository_line_and_pr_contracts(tmp_path, m
         validate_response(client.delete('/api/v1/repositories/missing'),
                           '/api/v1/repositories/{repositoryId}', 'delete', 404)
 
-        # Fixed PR snapshot static rules.
+        # 检查固定 PR 快照的静态规则。
         pr = {'number': 12, 'title': 'Reset token', 'body': 'Body', 'state': 'open',
               'merged': False, 'user': {'login': 'author'}, 'updated_at': '2026-10-26T00:00:00Z',
               'base': {'sha': 'a' * 40, 'ref': 'main', 'repo': {'full_name': 'example/project'}},

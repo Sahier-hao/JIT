@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.admission`."""
+"""保留旧的导入路径，实际实现见 `ml.admission`。"""
 import sys
 import types
 from .ml import admission as _target

@@ -124,7 +124,7 @@ def repository_id_for(url):
 
 
 def original_commit_url(url, commit_id):
-    """Only a public GitHub HTTPS identity and full Git object ID can form a link."""
+    """只有公开 GitHub HTTPS 身份与完整 Git 对象 ID 才能构成链接。"""
     parsed = urlparse(url or '')
     if (parsed.scheme != 'https' or parsed.netloc.lower() != 'github.com'
             or parsed.query or parsed.fragment or not re.fullmatch(r'[0-9a-fA-F]{40}|[0-9a-fA-F]{64}', commit_id)):
@@ -309,7 +309,7 @@ class SyncStorage:
                            (now, sync_id))
 
     def finish(self, sync_id, status, code, message, **fields):
-        """Late worker responses cannot revive a terminal job."""
+        """迟到的 worker 响应不能让终态任务重新活跃。"""
         with self.storage.connection(write=True) as db:
             row = db.execute('SELECT * FROM repository_sync WHERE id=?', (sync_id,)).fetchone()
             if row is None or row['status'] not in PROGRESS:
@@ -708,7 +708,7 @@ def _holdout(records):
 
 
 def _scoring_maturity(records, policy=None):
-    """Scoring reuses an existing model, so label maturity does not affect admission."""
+    """评分复用已有模型，因此标签成熟度不影响准入。"""
     requested = resolve_policy(policy)
     counts = status_counts(records)
     observed = {

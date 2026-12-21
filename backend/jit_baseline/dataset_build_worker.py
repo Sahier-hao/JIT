@@ -1,4 +1,4 @@
-"""Private process entrypoint for one collection-only dataset build."""
+"""单次纯采集数据集构建的私有进程入口。"""
 import json
 import sys
 import tempfile

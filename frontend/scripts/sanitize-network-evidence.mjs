@@ -1,4 +1,4 @@
-/** Sanitize Playwright HAR files and produce reviewable request/response records. */
+/** 对 Playwright 的 HAR 文件脱敏，生成供复核的请求和响应记录。 */
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -171,7 +171,7 @@ for (const name of ['training-model-evaluation.json', 'prediction-workflows.json
     const value = JSON.parse(readFileSync(path, 'utf8'))
     identities[name] = value
   } catch {
-    // Identity is optional for non-core HARs.
+    // 非核心 HAR 文件可以不提供身份信息。
   }
 }
 writeFileSync(join(OUTPUT, 'network-manifest.json'),

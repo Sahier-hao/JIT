@@ -72,7 +72,7 @@ def test_actual_tcp_unavailable_restart_and_new_model_context(copied_run, tmp_pa
     stages = []
     log = (tmp_path / "own-service.log").open("wb")
     def start():
-        # Base executable avoids a Windows venv launcher child; this exact owned PID is stopped.
+        # 直接使用基础解释器，避免 Windows 虚拟环境启动器再创建子进程。只停止本测试启动的进程。
         return subprocess.Popen([sys._base_executable, "-c", code, str(copied_run), str(port), str(package_path)],
                                 cwd=BACKEND, stdout=log, stderr=subprocess.STDOUT,
                                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
@@ -93,7 +93,7 @@ def test_actual_tcp_unavailable_restart_and_new_model_context(copied_run, tmp_pa
     finally:
         process.terminate()
         process.wait(timeout=5)
-    # Same fitted pipeline, different serialization bytes, hence a different valid run context.
+    # 拟合后的流水线相同，但序列化字节不同，因此属于另一次有效运行。
     model = joblib.load(model_path)
     joblib.dump(model, model_path, protocol=5 if saved[1] != 5 else 4)
     model_hash = sha256(model_path.read_bytes())

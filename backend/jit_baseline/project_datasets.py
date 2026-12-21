@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.project_datasets`."""
+"""保留旧的导入路径，实际实现见 `services.project_datasets`。"""
 import sys
 import types
 from .services import project_datasets as _target

@@ -1,4 +1,4 @@
-"""Read-only split previews backed by one registered dataset manifest."""
+"""由单个已登记数据集描述文件支撑的只读划分预览。"""
 from pathlib import Path
 
 from . import admission
@@ -38,7 +38,7 @@ def _records(manifest):
 def dataset_split_preview(dataset_root, dataset_version, preset=None, maturity_policy=None, *,
                           ratios=None, allow_legacy=False, allow_restricted=False, manifest=None,
                           check_members=None):
-    """Return a no-write preview; invalid membership is data, not a failed request."""
+    """返回不写盘的预览；成员无效属于数据结果，不是请求失败。"""
     preset = resolve_split(preset, ratios)
     maturity_policy = resolve_policy(maturity_policy)
     if manifest is None:

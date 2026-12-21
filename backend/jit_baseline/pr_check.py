@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.pr_check`."""
+"""保留旧的导入路径，实际实现见 `reports.pr_check`。"""
 import sys
 import types
 from .reports import pr_check as _target

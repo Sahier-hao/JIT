@@ -1,4 +1,4 @@
-"""Single feature-input predictions: compute first, atomically publish after commit."""
+"""单条特征输入预测：先计算，提交后再原子发布。"""
 import json
 from uuid import uuid4
 

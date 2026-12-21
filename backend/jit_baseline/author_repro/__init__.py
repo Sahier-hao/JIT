@@ -1,4 +1,4 @@
-"""Source-faithful offline reproduction of five public JIT methods."""
+"""对五个公开 JIT 方法做忠实于源码的离线复现。"""
 
 from .catalog import catalog, method_entry, method_ids
 from .runner import AuthorRun, new_run

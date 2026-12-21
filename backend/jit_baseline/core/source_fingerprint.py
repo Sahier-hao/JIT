@@ -1,8 +1,6 @@
-"""Source fingerprints for run identity.
+"""用于运行身份识别的源码指纹。
 
-Modules are resolved by import path rather than by a file path relative to the
-calling module, so moving a module into a domain package does not change how the
-training-code provenance is computed.
+模块按导入路径解析，而不是按相对调用模块的文件路径解析，因此把模块移入领域包不会改变训练代码来源指纹的计算方式。
 """
 import hashlib
 from importlib import import_module

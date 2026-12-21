@@ -1,4 +1,4 @@
-"""End-user data and training API; every route is scoped to the signed-in user."""
+"""终端用户数据与训练 API；每个路由都限定在已登录用户范围内。"""
 import csv
 import io
 import json

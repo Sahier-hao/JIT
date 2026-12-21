@@ -1,4 +1,4 @@
-"""JITLine commit classifier and LIME token-to-line localization."""
+"""JITLine 提交分类器与 LIME token 到代码行的定位。"""
 from __future__ import annotations
 
 import math
@@ -367,8 +367,8 @@ def run_jitline(*, variant="jitfine-baseline", output=None, seed=42, max_train=N
             f"JITLine SMOTE 需要少数类至少 {smote_k + 1} 条，实际 {minority}",
         )
     try:
-        # imbalanced-learn 0.14 removed the historical SMOTE(n_jobs=...)
-        # argument; this is a compatibility port, not an algorithm change.
+        # imbalanced-learn 0.14 移除了历史上的 SMOTE(n_jobs=...) 参数；
+        # 这里做的是兼容性移植，不改变算法。
         sampler = SMOTE(k_neighbors=smote_k, random_state=seed)
         x_resampled, y_resampled = sampler.fit_resample(x_train, y_train)
     except Exception as exc:

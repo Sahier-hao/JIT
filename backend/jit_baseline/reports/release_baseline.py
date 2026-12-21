@@ -1,4 +1,4 @@
-"""Build the current-schema, multi-project model release baseline."""
+"""构建当前 schema 的跨项目模型发布基线。"""
 from __future__ import annotations
 
 import hashlib
@@ -304,7 +304,7 @@ def run_current_schema_baseline(dataset_manifests, *, output_dir, dataset_root,
 
 def finalize_current_schema_baseline(output_dir, *, artifact_root, database, dataset_root,
                                      approve_default_method, approved_by):
-    """Approve one method for the existing baseline and generate its package."""
+    """为现有基线批准一种方法，并生成其发布包。"""
     output_dir = Path(output_dir)
     report_path = output_dir / "release-baseline.json"
     baseline = artifacts.read_json(report_path)

@@ -1,4 +1,4 @@
-"""Project-scoped dataset projections and verified exports."""
+"""项目范围内的数据集投影与已校验导出。"""
 
 # 文件用途：
 # 为“某个仓库项目的某次分支分析”解析其绑定数据集版本，并生成安全的公开视图与导出文件

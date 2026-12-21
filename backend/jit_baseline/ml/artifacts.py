@@ -1,4 +1,4 @@
-"""Auditable fixed runs and a read-only, label-free inference snapshot."""
+"""可审计的冻结运行与只读、无标签的推理快照。"""
 import json
 import platform
 import time
@@ -218,7 +218,7 @@ def training_performance(duration_seconds, split):
 
 def _label_admission(dataset, records, maturity_policy, *,
                      allow_legacy=False, allow_restricted=False):
-    """Apply the shared admission contract while retaining recorded-v2 datasets."""
+    """在保留 recorded-v2 数据集的同时应用共享准入契约。"""
     input_count = len(records)
     dataset = dataset or {}
     collection = dataset.get("collection") or {}
@@ -520,7 +520,7 @@ def build_run(source_dir, output, schema=None, algorithm=None, metric_set=None, 
                   "citation": "McIntosh & Kamei (2018), Are Fix-Inducing Changes a Moving Target? TSE 44(5), 412–428.",
                   "files": sources, "sha256": SOURCES["openstack.csv"]["sha256"], "quality": quality,
                   "labelRule": "bugcount > 0 为 1；零或空计数为未观测到缺陷引入（0），并非已证实无缺陷。"}
-    # No usable manifest exists until every artifact is written and checked.
+    # 在全部产物写入并校验完成前，不存在可用的清单。
     output.mkdir(parents=True)
     write_json(output / "source.json", source)
     split_rule = explicit_split_rule or rule_text(split_preset)

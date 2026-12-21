@@ -1,8 +1,6 @@
-"""Frozen research line-model catalog.
+"""冻结的研究行模型目录。
 
-Line research models stay outside the model catalog: this module only maps a
-source language to a committed portable artifact.  It never trains, registers
-or changes the project default model.
+行级研究模型不进入模型目录：本模块只把源语言映射到已提交的便携产物。它绝不训练、登记或更改项目默认模型。
 """
 from __future__ import annotations
 

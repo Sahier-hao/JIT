@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.artifacts`."""
+"""保留旧的导入路径，实际实现见 `ml.artifacts`。"""
 import sys
 import types
 from .ml import artifacts as _target

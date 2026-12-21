@@ -558,14 +558,14 @@ def test_real_dataset_commits_page_stays_bounded(real_run, tmp_path):
         if source.execute('SELECT 1 FROM dataset_record WHERE dataset_version=?',
                           (REAL_VERSION,)).fetchone() is None:
             pytest.skip('真实数据集尚未导入')
-    # Upgrade a snapshot in this test's owned directory, never the developer's live catalog.
+    # 只升级测试目录中的快照，保留开发环境的目录库。
     copied = tmp_path / 'real-dataset.sqlite3'
     with sqlite3.connect(f'{REAL_DATABASE.as_uri()}?mode=ro', uri=True) as source:
         with sqlite3.connect(copied) as target:
             source.backup(target)
     storage = CatalogStorage(copied)
     storage.initialize()
-    # The snapshot owns only business-data assertions; use an isolated test account.
+    # 快照仅用于断言业务数据，登录时使用隔离的测试账户。
     with storage.connection(write=True) as db:
         db.execute('DELETE FROM admin_session')
         db.execute('DELETE FROM admin_account')

@@ -261,7 +261,7 @@ def test_service_invokes_loaded_model_and_does_not_read_labels_or_reference(copi
     assert len(snapshot.batch()["records"]) == 1853
     assert calls == [(1853, 6)]
     assert before == {p.name: p.read_bytes() for p in copied_run.iterdir()}
-    # Even startup needs no evaluation labels or reference probabilities.
+    # 启动时也无需评估标签或参考概率。
     assert len(Snapshot.load(copied_run).batch()["records"]) == 1853
 
 

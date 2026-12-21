@@ -1,10 +1,6 @@
-"""Unified author line scores and same-candidate line comparison.
+"""统一的作者行分数与同候选集行比较。
 
-Author line outputs use different score fields and identities.  This module
-keeps only rows that the identity adapter matched to a real Git new-side line,
-emits one stable schema, and compares methods on the exact intersection of
-``(commit, path, line)`` keys.  It never pads a missing method with another
-method's rows and never builds a composite score or leaderboard.
+作者行输出使用不同的分数字段和身份标识。本模块只保留身份适配器已匹配到真实 Git 新侧行的记录，输出单一稳定 schema，并在 ``(commit, path, line)`` 键的精确交集上比较各方法。它不会用其他方法的行补齐缺失的方法，也不会构建综合分数或排行榜。
 """
 from __future__ import annotations
 
@@ -32,11 +28,9 @@ def _score(value):
 
 
 def score_identity_rows(rows, method, *, score_key="lineScore"):
-    """Return unified rows for matched author lines; unmatched rows are omitted.
+    """为已匹配的作者行返回统一记录；未匹配的行会被省略。
 
-    Repeated author rows can resolve to the same Git line.  The unified output
-    keeps one row per ``(commit, path, line)`` and the highest score; the count
-    of collapsed author rows stays visible on the kept row.
+    重复的作者行可能解析到同一 Git 行。统一输出对每个 ``(commit, path, line)`` 只保留一行及最高分；被合并的作者行数量仍会显示在保留行上。
     """
     result = {}
     for row in rows:
@@ -82,7 +76,7 @@ def read_jsonl(path):
 
 
 def score_run(run_dir, method, *, output=None, score_key="lineScore"):
-    """Score one author run's identity output and write ``line-scores.jsonl``."""
+    """对一次作者运行的 identity 输出打分，并写出 ``line-scores.jsonl``。"""
     run_dir = Path(run_dir)
     identity = run_dir / "line-identity" / "author-line-identity.jsonl"
     if not identity.is_file():
@@ -109,7 +103,7 @@ def score_run(run_dir, method, *, output=None, score_key="lineScore"):
 
 
 def _metrics(rows, scores):
-    """Per-commit line metrics with explicit hit-at-K and positive-recall-at-K."""
+    """逐提交的行级指标，明确给出 hit-at-K 与 positive-recall-at-K。"""
     groups = defaultdict(list)
     for row in rows:
         groups[row["commitId"]].append(row)
@@ -183,9 +177,9 @@ def _baseline_scores(rows, name, seed=42):
 
 
 def compare_methods(inputs, output=None, *, baselines=True):
-    """Compare score files on their exact key intersection.
+    """在精确键交集上比较各方法的分数文件。
 
-    ``inputs`` maps display method names to ``line-scores.jsonl`` paths.
+    ``inputs`` 将展示用方法名映射到 ``line-scores.jsonl`` 路径。
     """
     if len(inputs) < 2:
         raise BaselineError("INPUT_INVALID", "同批行比较至少需要两个方法")

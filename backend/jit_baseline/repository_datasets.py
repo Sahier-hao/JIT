@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.repository_datasets`."""
+"""保留旧的导入路径，实际实现见 `services.repository_datasets`。"""
 import sys
 import types
 from .services import repository_datasets as _target

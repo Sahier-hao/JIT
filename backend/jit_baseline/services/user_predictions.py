@@ -1,4 +1,4 @@
-"""User-scoped single and batch scoring over datasets, project commits and CSV."""
+"""面向用户的数据集、项目提交与 CSV 单条及批量评分。"""
 from __future__ import annotations
 
 import csv

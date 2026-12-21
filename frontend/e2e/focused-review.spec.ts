@@ -5,7 +5,7 @@ import { loginOrCreateUser } from './support/user-session.ts'
 import { chooseModel } from './support/model-select.ts'
 
 const account = { username: 'e2e-admin', password: 'isolated-e2e-admin-password' }
-// These reads validate real model artifacts; allow the API to finish on a busy host.
+// 这些读取会校验真实模型产物；在繁忙主机上需给 API 留出完成时间。
 const catalogTimeout = 30_000
 test.beforeEach(async ({ page }) => loginOrCreateUser(page))
 async function noOverflow(page: Page) { expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true) }
@@ -52,7 +52,7 @@ test('建立项目只登记地址，不产生分析', async ({ page }, info) => 
 
 test('真实本地 Git：选择决策树、等待完成、打开提交详情和刷新', async ({ page }, info) => {
   test.setTimeout(180000)
-  // The disposable local Git source is registered through the API; public forms remain HTTP(S)-only.
+  // 用后即弃的本地 Git 源通过 API 登记；公开表单仍只接受 HTTP(S)。
   const created = await page.request.post('/api/v1/repositories', { data: { repositoryUrl: REPOSITORY.replaceAll('\\', '/') } })
   expect(created.ok()).toBe(true)
   const project = await created.json()

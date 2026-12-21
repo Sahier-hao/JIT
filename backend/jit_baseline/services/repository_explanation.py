@@ -1,4 +1,4 @@
-"""Explicit, immutable explanations for one saved repository score."""
+"""针对单条已保存仓库分数的显式、不可变解释。"""
 import json
 import math
 import threading
@@ -414,7 +414,7 @@ class RepositoryExplanationService:
             return semantic
         declaration = self._resolve_method(method)
         method_id = declaration['method']
-        # Serialize bounded single-record work; duplicate requests share the first successful fact.
+        # 串行执行有界的单条记录工作；重复请求共享首次成功的事实。
         with self._lock:
             record, context = self._context(repository_id, commit_id, view_sync_id)
             saved = self._saved(context, method_id)
@@ -663,7 +663,7 @@ class RepositoryExplanationService:
                 )
             result['generatedAt'] = utc_now()
             with self.storage.connection(write=True) as db:
-                # Parent deletion must not leave an orphan explanation or resurrect an analysis.
+                # 父记录被删除后，不能留下孤立解释，也不能让分析重新出现。
                 if not db.execute(
                     'SELECT 1 FROM repository_commit WHERE sync_id=? AND commit_id=?',
                     (view_sync_id, commit_id),
@@ -715,7 +715,7 @@ class RepositoryExplanationService:
         return values
 
     def _training_background(self, dataset_version, partition_ids, names, limit=64):
-        """Read a bounded, real training-partition sample for local explanations."""
+        """读取有界的真实训练分区样本，用于本地解释。"""
         if not dataset_version or not partition_ids:
             return None
         rows = []

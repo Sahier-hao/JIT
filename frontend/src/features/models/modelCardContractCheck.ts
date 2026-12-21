@@ -2,9 +2,9 @@ import type { ModelCard as GeneratedModelCard } from '@/lib/api-generated/types.
 import type { ModelCard } from '@/features/models/modelCardClient'
 
 /**
- * Compile-time alignment check: every field the handwritten model card exposes
- * must remain assignable from the generated public contract. If a field is
- * renamed or its type changes, `npm run typecheck` fails here first.
+ * 编译期对齐检查：手写模型卡公开的每个字段，
+ * 都必须仍可由生成的公共契约赋值。若字段改名或类型改变，
+ * `npm run typecheck` 会首先在这里失败。
  */
 type ScalarKeys =
   | 'available' | 'reason' | 'modelId' | 'name' | 'method' | 'featureSchemaVersion'

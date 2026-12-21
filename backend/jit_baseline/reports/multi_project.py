@@ -1,4 +1,4 @@
-"""Four-project training protocols and cross-project robustness report."""
+"""四项目训练协议与跨项目稳健性报告。"""
 import json
 import statistics
 import time
@@ -100,7 +100,7 @@ def _project_summary(manifest, records, split, boundaries, maturity):
 
 
 def load_projects(dataset_manifests):
-    """Load exactly four compatible Git datasets and their deterministic splits."""
+    """恰好加载四个兼容的 Git 数据集及其确定性切分。"""
     paths = [Path(path) for path in dataset_manifests]
     if len(paths) != REQUIRED_PROJECTS:
         raise BaselineError("PROJECT_COHORT_INVALID",
@@ -188,7 +188,7 @@ def _risk_list(model, records, schema, predictor):
 
 
 def choose_blend_weight(global_risks, local_risks, validation_labels):
-    """Choose the fixed-grid blend on validation Brier score, never on test."""
+    """根据验证集 Brier 分数在固定网格上选择融合权重，绝不使用测试集。"""
     global_risks = np.asarray(global_risks, dtype=np.float64)
     local_risks = np.asarray(local_risks, dtype=np.float64)
     labels = np.asarray(validation_labels, dtype=np.float64)
@@ -204,7 +204,7 @@ def choose_blend_weight(global_risks, local_risks, validation_labels):
 
 
 def aggregate_results(project_metrics):
-    """Macro average, population variance and per-metric worst project."""
+    """宏平均、总体方差以及各指标最差项目。"""
     aggregate = {}
     for metric, direction in AGGREGATE_METRICS.items():
         values = []
@@ -399,7 +399,7 @@ def _protocol_summary(results, failures, protocol):
 
 def run_multi_project(dataset_manifests, output, methods=None, metric_set=None,
                       fitter=None, predictor=None, evaluator=None):
-    """Run four protocols across four projects and write one machine-readable report."""
+    """在四个项目上运行四种协议，并写出一个机器可读报告。"""
     metric_set = metric_set or SUITE_METRIC_SET
     get_metric_set(metric_set)
     method_names = select_methods(methods or CLASSIC_METHODS)

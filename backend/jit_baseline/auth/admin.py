@@ -1,4 +1,4 @@
-"""Local administrator accounts and revocable, expiring browser sessions."""
+"""本地管理员账户，以及可撤销、会过期的浏览器会话。"""
 import hashlib
 import hmac
 import os
@@ -37,11 +37,9 @@ def reset_password(storage, username, password):
 
 # 兼容原有管理接口的路径判断。阅读新管理路由时还要看路由上声明的 require_admin 依赖。
 def protected(path):
-    """Legacy management endpoints that still use the middleware.
+    """仍由中间件保护的旧管理接口。
 
-    Admin routes under ``/api/admin/`` are guarded by ``require_admin`` on their
-    router and are intentionally absent here; this list shrinks as domains move
-    to routers.
+    ``/api/admin/`` 下的管理路由由路由上的 ``require_admin`` 守卫，因此故意不在此列表中；随着各领域迁移到新路由，这份列表会逐步缩短。
     """
     return (path == '/api/review-batch' or
             any(path == prefix or path.startswith(prefix + '/') for prefix in
@@ -130,7 +128,7 @@ def install_admin(app, storage):
         if (not isinstance(username, str) or not 1 <= len(username.strip()) <= 80 or
                 not isinstance(password, str) or not 12 <= len(password) <= 256):
             return error('INPUT_INVALID', '请输入账户名，并设置 12–256 位密码', 422)
-        # First-account creation is serialized and stored atomically, never a default password.
+        # 首个账户创建串行执行并原子存储，绝不使用默认密码。
         def create():
             with setup_lock:
                 salt = secrets.token_hex(16)

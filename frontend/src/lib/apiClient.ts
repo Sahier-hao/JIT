@@ -131,7 +131,7 @@ function downloadName(response: Response): string {
   const disposition = response.headers.get('Content-Disposition') ?? ''
   const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i)?.[1]
   if (encoded) {
-    try { return decodeURIComponent(encoded) } catch { /* Fall through to filename. */ }
+    try { return decodeURIComponent(encoded) } catch { /* 回退到 filename 匹配。 */ }
   }
   return disposition.match(/filename="?([^";]+)"?/i)?.[1] ?? 'download'
 }

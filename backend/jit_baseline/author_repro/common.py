@@ -1,4 +1,4 @@
-"""Shared deterministic helpers for author reproduction runs."""
+"""作者复现运行共用的确定性辅助函数。"""
 from __future__ import annotations
 
 import hashlib

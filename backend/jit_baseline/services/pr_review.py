@@ -1,4 +1,4 @@
-"""Public GitHub source snapshots. Personal review work never enters this store."""
+"""公开 GitHub 源码快照。个人审查工作绝不进入此存储。"""
 import base64
 import http.client
 import json
@@ -44,7 +44,7 @@ def _cli_github_token():
 
 
 def github_token():
-    """Read a server-side token without sending credentials to the browser."""
+    """读取服务端令牌，不向浏览器发送凭据。"""
     for name in ('JIT_GITHUB_TOKEN', 'GITHUB_TOKEN', 'GH_TOKEN'):
         value = os.environ.get(name)
         if isinstance(value, str) and value.strip():
@@ -137,7 +137,7 @@ class PullRequestReview:
         return self.sync.create_repository({'repositoryUrl': f'https://github.com/{owner.lower()}/{name.lower()}'})[0]
 
     def _cached_latest(self, repository_id, owner, name, number):
-        """Return the last saved snapshot before a remote refresh removes access."""
+        """在远程刷新移除访问权限之前，返回最后保存的快照。"""
         query = ('SELECT l.snapshot_id,l.remote_state,l.checked_at,p.payload_json '
                  'FROM pr_latest l JOIN pr_snapshot p ON p.id=l.snapshot_id '
                  'WHERE lower(l.owner)=? AND lower(l.name)=? AND l.number=?')
@@ -164,7 +164,7 @@ class PullRequestReview:
         }
 
     def latest_snapshots(self, limit=50):
-        """Read-only local list of already saved public PR snapshots."""
+        """已保存公开 PR 快照的只读本地列表。"""
         if type(limit) is not int or not 1 <= limit <= 100:
             raise BaselineError('INPUT_INVALID', 'PR 快照分页参数无效')
         with self.storage.connection() as db:

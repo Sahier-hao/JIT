@@ -1,4 +1,4 @@
-"""Frozen train/validation/test diagnostics for legacy model artifacts."""
+"""旧模型产物的冻结训练/验证/测试诊断。"""
 from __future__ import annotations
 
 import hashlib

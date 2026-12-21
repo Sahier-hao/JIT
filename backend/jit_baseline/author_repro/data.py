@@ -1,4 +1,4 @@
-"""Verified readers for author-reproduction materials."""
+"""作者复现材料的已校验读取器。"""
 from __future__ import annotations
 
 import csv

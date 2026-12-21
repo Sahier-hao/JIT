@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.szz`."""
+"""保留旧的导入路径，实际实现见 `ml.szz`。"""
 import sys
 import types
 from .ml import szz as _target

@@ -60,7 +60,7 @@ def main():
     owner = pre['users']['owner']
     password = pre['credentials'][owner]
     snapshot_id = next(item for item in pre['analyses'] if item['syncId'])
-    # The pre-run record does not carry the snapshot; recover it from the downloaded report.
+    # 运行前记录不含快照，从下载的报告中恢复。
     report = json.loads((WORK / 'downloads/report.json').read_text(encoding='utf-8'))
     snapshot_id = report['snapshotId']
     sync_id = report['analysis']['syncId']

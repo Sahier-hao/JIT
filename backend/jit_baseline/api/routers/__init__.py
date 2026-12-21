@@ -1,1 +1,1 @@
-"""FastAPI routers grouped by domain."""
+"""按领域分组的 FastAPI 路由。"""

@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.splits`."""
+"""保留旧的导入路径，实际实现见 `ml.splits`。"""
 import sys
 import types
 from .ml import splits as _target

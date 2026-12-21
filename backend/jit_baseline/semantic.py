@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.semantic`."""
+"""保留旧的导入路径，实际实现见 `ml.semantic`。"""
 import sys
 import types
 from .ml import semantic as _target

@@ -1,10 +1,6 @@
-"""Retrospective benefit evaluation on a frozen model's test partition.
+"""在冻结模型的测试分区上做回顾性收益评估。
 
-The evaluation answers one question only: when the same 20% LOC budget is
-spent in model-score order, newest-first order or a seeded random order, how
-many historical positive labels are covered? It does not select models,
-tune parameters on the test partition, or turn risk scores into defect
-probabilities.
+评估只回答一个问题：当同样的 20% LOC 预算按模型分数顺序、最新提交优先顺序或带种子的随机顺序花费时，能覆盖多少历史正例标签？它不选择模型，不在测试分区上调参，也不把风险分数转换成缺陷概率。
 """
 import hashlib
 import random

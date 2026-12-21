@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.review_benefit`."""
+"""保留旧的导入路径，实际实现见 `reports.review_benefit`。"""
 import sys
 import types
 from .reports import review_benefit as _target

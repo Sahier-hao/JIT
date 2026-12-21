@@ -1,4 +1,4 @@
-/** Headless VS Code extension-host smoke runner using an isolated real Git repo. */
+/** 使用隔离的真实 Git 仓库运行无界面 VS Code 扩展宿主冒烟测试。 */
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const fs = require('node:fs')

@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `core.schemas`."""
+"""保留旧的导入路径，实际实现见 `core.schemas`。"""
 import sys
 import types
 from .core import schemas as _target

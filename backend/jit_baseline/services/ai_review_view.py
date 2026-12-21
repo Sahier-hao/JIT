@@ -1,4 +1,4 @@
-"""Serialized view of one persisted AI review request."""
+"""单条持久化 AI 审查请求的序列化视图。"""
 from __future__ import annotations
 
 import json

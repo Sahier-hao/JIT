@@ -1,4 +1,4 @@
-"""DeepJIT author-code CNN and preprocessing port."""
+"""DeepJIT 作者代码的 CNN 与预处理移植。"""
 from __future__ import annotations
 
 import math

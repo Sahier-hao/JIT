@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `storage.store`."""
+"""保留旧的导入路径，实际实现见 `storage.store`。"""
 import sys
 import types
 from .storage import store as _target

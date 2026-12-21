@@ -1,4 +1,4 @@
-"""Local project analysis, model catalog and historical verification API."""
+"""本地项目分析、模型目录与历史验证 API。"""
 import hashlib
 import json
 import os
@@ -728,7 +728,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     @app.get('/api/v1/repository-models')
     def repository_models(request: Request):
-        # Public selection metadata only: no training evidence, paths or verification reports.
+        # 只提供公开选择元数据：不包含训练证据、路径或验证报告。
         from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
         from ..ml.model_usage import describe_usage
         from ..ml.research_evaluation import LIFECYCLE_LABELS

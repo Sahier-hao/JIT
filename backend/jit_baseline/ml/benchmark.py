@@ -1,4 +1,4 @@
-"""Controlled import of the audited JIT-Fine 14-dimensional benchmark."""
+"""受控导入经审计的 JIT-Fine 14 维基准。"""
 import csv
 import hashlib
 import io
@@ -60,7 +60,7 @@ def _sha256(blob):
 
 
 def _frame_bytes(frames):
-    """Serialize canonical rows deterministically."""
+    """确定性地序列化规范行。"""
     stream = io.StringIO()
     writer = csv.DictWriter(stream, fieldnames=("commit_id", "author_date", "bugcount", "project", *FEATURE_FIELDS),
                             lineterminator="\n")
@@ -84,7 +84,7 @@ def _bool01(value):
 
 
 def normalize_jit_fine_frames(frames):
-    """Validate and normalize the three published JIT-Fine feature frames."""
+    """校验并规范化三个已发布的 JIT-Fine 特征数据框。"""
     import pandas as pd
 
     if set(frames) != set(SPLITS):
@@ -185,7 +185,7 @@ def normalize_jit_fine_frames(frames):
 
 
 def read_jit_fine_frames(archive_path):
-    """Verify the pinned archive and member hashes, then load its feature frames."""
+    """校验固定归档包及成员哈希，然后加载其特征数据框。"""
     import pandas as pd
 
     archive_path = Path(archive_path)
@@ -213,7 +213,7 @@ def read_jit_fine_frames(archive_path):
 
 
 def import_jit_fine(archive_path, csv_path, *, dataset=DATASET_NAME, version=None, root=None):
-    """Normalize JIT-Fine, atomically publish CSV, and register its manifest."""
+    """规范化 JIT-Fine、原子发布 CSV，并登记其描述文件。"""
     frames = read_jit_fine_frames(archive_path)
     rows, source = normalize_jit_fine_frames(frames)
     blob = _frame_bytes(rows)

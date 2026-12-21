@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.deep`."""
+"""保留旧的导入路径，实际实现见 `ml.deep`。"""
 import sys
 import types
 from .ml import deep as _target

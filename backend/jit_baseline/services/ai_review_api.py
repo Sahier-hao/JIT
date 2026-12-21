@@ -1,4 +1,4 @@
-"""User-level DeepSeek key and AI fix-suggestion routes."""
+"""用户级 DeepSeek 密钥与 AI 修复建议路由。"""
 from __future__ import annotations
 
 from fastapi import Request

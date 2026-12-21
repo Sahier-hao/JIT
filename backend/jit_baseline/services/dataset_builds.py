@@ -1,4 +1,4 @@
-"""Persistent collection-only dataset build tasks, isolated from project analysis."""
+"""持久化的纯采集数据集构建任务，与项目分析隔离。"""
 
 # 文件用途：
 # 管理“只做仓库采集、不做训练/评分”的数据集构建任务（dataset_build_task）。

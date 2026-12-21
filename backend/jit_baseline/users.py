@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `auth.users`."""
+"""保留旧的导入路径，实际实现见 `auth.users`。"""
 import sys
 import types
 from .auth import users as _target

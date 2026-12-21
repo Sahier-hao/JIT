@@ -22,7 +22,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await loginOrCreateUser(page)
   const stopNetwork = captureNetworkEvidence(page, 'guided-evidence')
 
-  // Real training method directory -> inline explanation -> restore default.
+  // 真实训练方法目录 -> 内联说明 -> 恢复默认值。
   const csv = 'commit_id,author_date,bugcount,ns,nd,nf,ent,la,ld\n'
     + `${'a'.repeat(40)},1350000000,1,1,1,1,0,1,0\n`
   const imported = await page.request.post('/api/v1/user/datasets/import?dataset=guided-evidence&schema=openstack-six-v1&filename=guided.csv', {
@@ -46,7 +46,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await expect(cInput).toHaveValue('1')
   await training.getByRole('button', { name: '取消', exact: true }).click()
 
-  // IDE guide is a stable workspace route and has no fake download.
+  // IDE 指南是稳定的工作区路由，不提供虚假下载。
   await page.goto('/#/plugins/vscode')
   await expect(page.getByRole('heading', { name: 'IDE 插件', exact: true })).toBeVisible()
   await expect(page.getByText('本页不提供稳定 VSIX 下载。请从本地构建产物或已核对的 CI artifact 安装，并确认包版本与当前交付一致。')).toBeVisible()
@@ -57,7 +57,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await page.setViewportSize({ width: 390, height: 844 })
   await noOverflow(page)
 
-  // Seed a real branch analysis and open the fixed commit that introduced TypeScript.
+  // 预置一次真实分支分析，并打开首次引入 TypeScript 的固定提交。
   const fixture = await (await page.request.get(`${api}/__test/context`)).json()
   const project = { repositoryId: fixture.repositoryId }
   const job = { syncId: fixture.branchSyncId }
@@ -94,7 +94,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/commit-line-evidence-${info.project.name}.png`, fullPage: false })
   await page.keyboard.press('Escape')
 
-  // A second real fixed PR contains TypeScript; delay one response before reaching the service.
+  // 第二个真实固定 PR 包含 TypeScript；在请求到达服务前延迟一次响应。
   const pr2 = await page.request.post('/api/v1/review-sources', { data: { url: `${preview}/pull/2` } })
   expect(pr2.ok()).toBeTruthy()
   const source2 = (await pr2.json()).snapshot
@@ -123,7 +123,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await noOverflow(page)
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/pr-line-evidence-${info.project.name}.png`, fullPage: false })
 
-  // The Python PR remains an explicit unsupported-language result.
+  // Python PR 仍明确返回不支持该语言的结果。
   const pr1 = await page.request.post('/api/v1/review-sources', { data: { url: `${preview}/pull/1` } })
   expect(pr1.ok()).toBeTruthy()
   const source1 = (await pr1.json()).snapshot

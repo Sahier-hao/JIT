@@ -1,8 +1,6 @@
-"""Read-only projection of SZZ label runs for an accessible dataset version.
+"""针对可访问数据集版本的 SZZ 标签运行只读投影。
 
-The endpoint never re-runs SZZ. It reads the frozen collection metadata and the
-verified evidence sidecar, then presents the recorded steps, gaps and evidence.
-Missing metadata is reported as a gap instead of being inferred.
+该端点绝不重新运行 SZZ。它读取冻结的采集元数据与已校验的证据旁车文件，然后展示记录的步骤、缺口和证据。缺失元数据会报告为缺口，而不是推断得出。
 """
 from __future__ import annotations
 
@@ -108,10 +106,9 @@ def _text(value):
 
 
 def _read_evidence(manifest):
-    """Return (evidence, source, gaps) without exposing local paths.
+    """返回 (evidence, source, gaps)，不暴露本地路径。
 
-    A declared sidecar is verified before use. Inline evidence is only a
-    fallback for older manifests that do not declare a file.
+    声明了的旁车文件在使用前会先校验。内联证据仅作为未声明文件的旧清单的回退。
     """
     gaps = []
     collection = _dict(manifest.get("collection"))
@@ -166,7 +163,7 @@ def _read_evidence(manifest):
 
 
 def _read_defect_types(manifest):
-    """Read the hash-protected defect-type sidecar; return records, source, gaps."""
+    """读取受哈希保护的缺陷类型旁车文件；返回记录、来源和缺口。"""
     gaps = []
     collection = _dict(manifest.get("collection"))
     entry = manifest.get("defectTypesFile") or collection.get("defectTypesFile")
@@ -544,7 +541,7 @@ def _defect_type_block(manifest, records, source, gaps, type_filter, offset, lim
 
 def build_szz_flow(manifest, version, *, offset=0, limit=DEFAULT_EVIDENCE_LIMIT, comparisons=None,
                    defect_type=None, defect_offset=0, defect_limit=DEFAULT_DEFECT_TYPE_LIMIT):
-    """Project one manifest without re-running SZZ or exposing local paths."""
+    """投影单个清单，不重跑 SZZ，也不暴露本地路径。"""
     collection = _dict(manifest.get("collection"))
     declared = _dict(manifest.get("label"))
     rule = _text(declared.get("rule")) or _text(_dict(collection.get("label")).get("rule")) \
@@ -617,7 +614,7 @@ def _sample_window(manifest):
 
 
 def comparison_runs(manifest, version, registry, allowed_versions):
-    """Only compare real runs with the same dataset, revision and sample window."""
+    """只比较数据集、修订版本和样本窗口相同的真实运行。"""
     current_rule = (_text(_dict(manifest.get("label")).get("rule"))
                     or _text(_dict(_dict(manifest.get("collection")).get("szz")).get("rule")))
     current_mode = _mode(current_rule)

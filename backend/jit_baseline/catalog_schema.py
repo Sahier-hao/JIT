@@ -1,4 +1,4 @@
-"""Public projection of the existing schema declaration, not a second registry."""
+"""现有 schema 声明的公开投影，不是第二套注册表。"""
 from dataclasses import asdict
 
 from .artifacts import identity

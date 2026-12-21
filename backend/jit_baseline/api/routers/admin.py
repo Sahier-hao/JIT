@@ -1,8 +1,6 @@
-"""Admin-only HTTP routes.
+"""仅管理员可访问的 HTTP 路由。
 
-Every route on this router declares ``require_admin`` as a router-level
-dependency. The middleware no longer authenticates these paths from a
-hard-coded prefix list; it only keeps Origin/CSRF and no-store headers.
+该路由上的每个接口都声明了路由级 ``require_admin`` 依赖。中间件不再根据硬编码前缀列表认证这些路径，只保留 Origin/CSRF 与 no-store 响应头。
 """
 import os
 from pathlib import Path
@@ -22,7 +20,7 @@ from ..schemas.common import SharingResponse, SharingUpdate
 
 
 def require_trainable_dataset(registry_root, dataset_version):
-    """Shared data must be usable for the same split/training path shown to users."""
+    """共享数据必须能用于向用户展示的同一套切分与训练流程。"""
     try:
         preview = dataset_split_preview(registry_root, dataset_version)
     except BaselineError as exc:

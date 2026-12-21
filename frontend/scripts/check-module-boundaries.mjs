@@ -1,7 +1,7 @@
 /**
- * Frontend module boundary guard.
+ * 检查前端模块边界。
  *
- * Stable rules:
+ * 长期适用的规则如下。
  * - app owns the application entry and route composition.
  * - components/ui is the primitive layer and cannot depend on features.
  * - components/shared cannot depend on a business feature.

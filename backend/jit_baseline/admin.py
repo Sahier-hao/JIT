@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `auth.admin`."""
+"""保留旧的导入路径，实际实现见 `auth.admin`。"""
 import sys
 import types
 from .auth import admin as _target

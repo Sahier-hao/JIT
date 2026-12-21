@@ -1,8 +1,6 @@
-"""Read-only access to existing multi-project experiment reports.
+"""只读访问现有跨项目实验报告。
 
-Reports are produced offline by ``jit_baseline.cli run-multi-project`` and are
-never trained or modified here. The browser only supplies a content-derived
-identifier; every filesystem path comes from the configured report roots.
+报告由 ``jit_baseline.cli run-multi-project`` 离线生成，此处绝不训练或修改。浏览器只提供由内容派生的标识符；每个文件系统路径都来自配置的报告根目录。
 """
 import hashlib
 import json
@@ -97,7 +95,7 @@ def _validate(report):
 
 
 class MultiProjectReportService:
-    """List and load frozen reports from fixed roots; never writes or trains."""
+    """从固定根目录列出并加载冻结报告；绝不写入或训练。"""
 
     def __init__(self, roots=None, *, limit=DEFAULT_LIMIT):
         self.roots = [Path(root) for root in (roots if roots is not None else default_roots())]

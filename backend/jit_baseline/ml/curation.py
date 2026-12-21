@@ -1,4 +1,4 @@
-"""Preview and derive curated dataset versions without modifying the source."""
+"""在不修改源数据的前提下预览并派生整理后的数据集版本。"""
 import csv
 import hashlib
 import io

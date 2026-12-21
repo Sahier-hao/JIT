@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.evaluation_evidence`."""
+"""保留旧的导入路径，实际实现见 `reports.evaluation_evidence`。"""
 import sys
 import types
 from .reports import evaluation_evidence as _target

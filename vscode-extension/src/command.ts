@@ -67,7 +67,7 @@ export function buildAnalyzeArgs(options: AnalyzeCommandOptions): string[] {
 // buildAnalyzeCommand 生成用户可复制到终端执行的完整命令（先 cd 到后端目录，再运行 Python）。
 // 扩展只把它写入剪贴板，不会自动执行；用户在终端运行后再用「导入提交分析报告」导入 JSON。
 // 选项名保持原样，其它参数由 quoted() 加上双引号并转义。
-/** Build a copyable command; the extension never executes it. */
+/** 生成可复制的命令；扩展本身从不执行它。 */
 export function buildAnalyzeCommand(options: AnalyzeCommandOptions): string {
   const args = buildAnalyzeArgs(options)
   return `cd ${quoted(options.backend)} && ${quoted(options.python)} ${args

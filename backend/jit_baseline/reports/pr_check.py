@@ -1,4 +1,4 @@
-"""Offline PR check bundle and report; reads saved scores without loading models."""
+"""离线 PR 检查包与报告；只读取已保存分数，不加载模型。"""
 import hashlib
 import json
 from pathlib import Path

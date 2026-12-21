@@ -1,8 +1,6 @@
-"""review-benefit-v3 dataset-level time-out evaluation.
+"""review-benefit-v3 数据集级时间外评估。
 
-Runs the frozen methods on a registered dataset's temporal test partition and
-reports the same whole-commit budget comparison used by the matrix and model
-benefit report. It does not select a default model or tune on the test split.
+在已注册数据集的时序测试分区上运行冻结方法，并报告与矩阵及模型收益报告相同的整提交预算比较。它不选择默认模型，也不在测试切分上调参。
 """
 from __future__ import annotations
 
@@ -102,7 +100,7 @@ def _cases(dataset, test_records, risks, status_by_id):
 
 
 def model_selected_selection(module, records, order):
-    """Return the selected ids for one order under the main budget rule."""
+    """按主要预算规则返回某一排序下被选中的 ID。"""
     _, coverage = module.select(records, order)
     return coverage["selected"]
 

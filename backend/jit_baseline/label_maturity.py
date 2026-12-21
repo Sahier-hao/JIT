@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.label_maturity`."""
+"""保留旧的导入路径，实际实现见 `ml.label_maturity`。"""
 import sys
 import types
 from .ml import label_maturity as _target

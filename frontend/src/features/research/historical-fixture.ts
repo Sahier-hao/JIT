@@ -1,4 +1,4 @@
-// Small invented contract fixture for behavior tests; never a real experiment.
+// 行为测试用的小型虚构契约夹具，不是真实实验。
 export function historicalFixture(runId = 'a'.repeat(64)) {
   const sha256 = 'b'.repeat(64)
   const datasetVersion = 'fixture-six-v1'

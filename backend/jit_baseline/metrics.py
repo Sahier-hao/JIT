@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.metrics`."""
+"""保留旧的导入路径，实际实现见 `ml.metrics`。"""
 import sys
 import types
 from .ml import metrics as _target

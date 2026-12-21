@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.release_baseline`."""
+"""保留旧的导入路径，实际实现见 `reports.release_baseline`。"""
 import sys
 import types
 from .reports import release_baseline as _target

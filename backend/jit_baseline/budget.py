@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.budget`."""
+"""保留旧的导入路径，实际实现见 `services.budget`。"""
 import sys
 import types
 from .services import budget as _target

@@ -6,7 +6,7 @@
 //  - 会话令牌通过回调从 VS Code SecretStorage 读取，只放在 Authorization: Bearer 头里，不写入日志或 Webview；
 //  - 每个请求组合外部 AbortSignal 与超时（AbortController），错误统一归类为 LocalServiceError 错误码；
 //  - 响应逐个字段校验，结构不合法时抛 LOCAL_SERVICE_RESPONSE_INVALID，不把未知数据直接展示。
-/** Loopback-only, read-only client for explicitly enabled local JIT mode. */
+/** 仅在显式启用本机 JIT 模式时使用、只访问回环地址的只读客户端。 */
 
 // LocalPullRequest 是本机服务返回的 PR 列表项：snapshotId 用于后续读取详情，owner/name/number 标识 PR，
 // headSha 为提交 SHA，updatedAt 可为空，remoteState 是 PR 远端状态。

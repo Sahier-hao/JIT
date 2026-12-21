@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.benchmark`."""
+"""保留旧的导入路径，实际实现见 `ml.benchmark`。"""
 import sys
 import types
 from .ml import benchmark as _target

@@ -155,7 +155,7 @@ def main():
             finally:
                 process.terminate()
                 process.wait(timeout=15)
-        # Reopen the persisted result in a new service process, same DB, no retraining.
+        # 新服务进程使用同一数据库重新读取已保存结果，无需再次训练。
         with (OUTPUT / 'catalog-system-restart.log').open('w', encoding='utf-8') as log:
             process = subprocess.Popen([sys.executable,'-m','uvicorn','jit_baseline.api:app','--host','127.0.0.1',
                                         '--port',str(port)],cwd=BACKEND,env=env,stdout=log,stderr=log,

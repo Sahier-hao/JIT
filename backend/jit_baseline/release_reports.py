@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.release_reports`."""
+"""保留旧的导入路径，实际实现见 `reports.release_reports`。"""
 import sys
 import types
 from .reports import release_reports as _target

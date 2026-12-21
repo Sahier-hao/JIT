@@ -1,4 +1,4 @@
-"""Orchestration for post-hoc probability calibration of registered models."""
+"""已注册模型事后概率校准的编排。"""
 from __future__ import annotations
 
 import os
@@ -19,9 +19,9 @@ class ModelCalibrationService:
     def __init__(self, catalog: ModelCatalog):
         self.catalog = catalog
 
-    # --- read-only eligibility -------------------------------------------------
+    # --- 只读资格判定 ---------------------------------------------------------
     def eligibility(self, model_id):
-        """Cheap UI hint; the write path re-verifies the parent artifact."""
+        """轻量 UI 提示；写入路径会重新校验父产物。"""
         try:
             identity = self.catalog.identity(model_id)
         except BaselineError as exc:
@@ -137,13 +137,13 @@ class ModelCalibrationService:
         result.update(available=True, reason=None)
         return result
 
-    # --- write path ------------------------------------------------------------
+    # --- 写入路径 --------------------------------------------------------------
     def calibrate(self, model_id, *, channel, require_owner=None):
         identity = self.catalog.identity(model_id)
         owner_user_id = identity.get("ownerUserId")
         if require_owner is not None and owner_user_id != require_owner:
             raise RequestError("MODEL_FORBIDDEN")
-        # Idempotency: return the existing derived model before re-fitting.
+        # 幂等性：在重新拟合前直接返回已有的派生模型。
         for model in self.catalog.registered_models():
             entry = model.get("calibration")
             if (isinstance(entry, dict) and entry.get("parentModelId") == model_id
@@ -246,7 +246,7 @@ class ModelCalibrationService:
 
 
 def calibration_identity(identity):
-    """Project only user-visible calibration facts from a validated declaration."""
+    """只从已校验声明中投影用户可见的校准事实。"""
     entry = identity.get("calibration")
     if not isinstance(entry, dict) or calibration.calibration_problem(entry) is not None:
         return None

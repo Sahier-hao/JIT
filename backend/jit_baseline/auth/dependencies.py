@@ -1,9 +1,6 @@
-"""Unified authentication dependencies for FastAPI routers.
+"""FastAPI 路由器统一的认证依赖。
 
-Admin routes declare ``dependencies=[Depends(require_admin)]`` instead of
-relying on a hard-coded path whitelist. The dependency reads the same
-HttpOnly session cookie and storage-backed session table as the existing
-auth helpers, so behavior and expiry are unchanged.
+管理路由声明 ``dependencies=[Depends(require_admin)]``，不再依赖硬编码路径白名单。该依赖读取的 HttpOnly 会话 Cookie 与存储型会话表跟现有认证辅助函数一致，因此行为和过期规则保持不变。
 """
 from fastapi import Request
 

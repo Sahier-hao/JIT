@@ -2693,9 +2693,9 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
         batch_ids[key] = batch_id
     fixtures.update(batch_ids)
 
-    # Case execution must observe the same active-work deduplication contract
-    # consistently; failing workers would otherwise finish between concurrent
-    # requests and turn a reuse assertion into a race.
+    # 用例需要稳定验证进行中任务的去重逻辑。
+    # 如果失败任务在两次并发请求之间提前结束，
+    # 能否复用就取决于执行时序。
     app.state.sync._executor.shutdown(wait=True)
     app.state.sync._executor = _DeferredExecutor()
     app.state.dataset_builds._executor.shutdown(wait=True)
@@ -3068,7 +3068,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
         "unknownImportTaskId": "ffffffffffffffffffffffffffffffff",
     })
 
-    # ---- auth/profile fixtures -------------------------------------------
+    # ---- 认证与个人资料测试数据 ----
     fixtures["loginUserUsername"] = create_user("fixture-login-user", "login-user-password")
     fixtures["loginUserPassword"] = "login-user-password"
     fixtures["profileUserUsername"] = create_user(
@@ -3129,7 +3129,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
             f"fixture-register-exp-{suffix.lower()}", fixtures["registerExpPassword"],
         )
 
-    # ---- CSV and ZIP import bodies --------------------------------------
+    # ---- CSV 和 ZIP 导入请求体 ----
     def openstack_csv(dataset, rows=30, start_epoch=1_350_000_000, step=86_400 * 2):
         seed = hashlib.sha1(dataset.encode()).hexdigest()[:8]
         stream = io.StringIO()
@@ -3217,7 +3217,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
     fixtures["userZipBoundaryVersion"] = boundary_versions[0]["version"]
     fixtures["userZipRowCount"] = boundary_versions[0]["quality"]["includedRows"]
 
-    # ---- profile owned dataset ------------------------------------------
+    # ---- 个人账户拥有的数据集 ----
     profile_blob = openstack_csv("fixture-profile-dataset", rows=12)
     profile_manifests, _ = import_csv(
         storage, dataset_root, fixtures["profileUserUsername"],
@@ -3226,7 +3226,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
     )
     fixtures["profileDatasetVersion"] = profile_manifests[0]["version"]
 
-    # ---- curation source, recipes and derived fixtures ------------------
+    # ---- 数据整理的来源、处理方案与派生测试数据 ----
     curation_dataset = "integration-curation-source"
     curation_room = dataset_root / curation_dataset
     curation_room.mkdir(parents=True, exist_ok=True)
@@ -3307,7 +3307,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
         raise RuntimeError("admin compare derived version mismatch")
     fixtures["curationAdminCompareDerivedVersion"] = derived_result["dataset"]["version"]
 
-    # ---- labeled trainable dataset for sharing and split preview --------
+    # ---- 用于共享和划分预览的带标签训练数据集 ----
     def labeled_records(count=120, seed_prefix="sharing"):
         names = resolve("kamei14-git-v2").in_model_names()
         base = dict(ns=1, nd=2, nf=3, entropy=0.5, la=10, ld=1, lt=100,
@@ -3392,7 +3392,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
     fixtures["splitValidationRecords"] = p80["partitions"]["validation"]["records"]
     fixtures["splitTestRecords"] = p80["partitions"]["test"]["records"]
 
-    # ---- disposable user datasets ---------------------------------------
+    # ---- 一次性用户数据集 ----
     delete_versions = {}
     for key, dataset in (
         ("deleteOwnNormalVersion", "fixture-delete-normal"),
@@ -3407,7 +3407,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
         delete_versions[key] = manifests[0]["version"]
     fixtures.update(delete_versions)
 
-    # ---- repository and sync fixtures -----------------------------------
+    # ---- 仓库与同步测试数据 ----
     def create_repository(url):
         repo, _ = app.state.sync.create_repository({"repositoryUrl": url})
         return repo["repositoryId"]
@@ -3467,7 +3467,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
     fixtures["deleteSyncConcurrentId"] = seed_sync(
         sync_repo_id, sync_repo_url, "completed", "delete-concurrent")
 
-    # ---- PR candidate snapshots -----------------------------------------
+    # ---- PR 候选快照 ----
     candidate_path = "src/candidate_demo.py"
     candidate_content = "try:\n    pass\nexcept:\n    pass\n"
     candidate_patch = (
@@ -3549,7 +3549,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
     fixtures["candidateEmptySnapshotId"] = seed_candidate_snapshot(
         "empty", 204, analyze=False)
 
-    # ---- line research model identities ---------------------------------
+    # ---- 行级研究模型标识 ----
     for key, language in (("Default", "typescript"), ("Java", "java")):
         model = line_preview.load_model(None, language)
         identity = line_preview.model_identity(model)
@@ -3558,7 +3558,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
             identity.get("artifactSha256") or model.get("artifactSha256")
         )
 
-    # ---- training experiment/task fixtures ------------------------------
+    # ---- 训练实验与任务测试数据 ----
     manifest_path, digest, split_policy = training._prepare_dataset(
         fixtures["trainingDatasetVersion"], "temporal-70-15-15", "mature-only",
     )
@@ -3691,7 +3691,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
         "outsider", outsider, "succeeded", method="random-forest-v1",
     )
 
-    # ---- user dataset build task fixtures -------------------------------
+    # ---- 用户数据集构建任务测试数据 ----
     def seed_build(key, status, owner, branch, dataset_version=None, **extra):
         task_id = str(uuid4())
         stage = {
@@ -3761,7 +3761,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
         dataset_version=fixtures["datasetVersion"],
     )
 
-    # ---- dataset import job fixtures ------------------------------------
+    # ---- 数据集导入任务测试数据 ----
     imports = app.state.dataset_imports
     seeded_blob = openstack_csv("fixture-import-seeded", rows=10)
     seeded_task = imports.create(
@@ -4008,9 +4008,9 @@ def _run_cases(
     from jit_baseline.api import create_app
 
     git_head = _git_head()
-    # ``tempfile.mkdtemp`` creates directories with an ACL that SQLite cannot
-    # reopen in the Windows sandbox used for verification. A default-created
-    # child directory is writable and is removed after the isolated run.
+    # 在 Windows 验证沙箱中，tempfile.mkdtemp 设置的目录权限
+    # 会使 SQLite 无法重新打开数据库。这里改用默认权限创建
+    # 可写子目录，并在隔离运行结束后移除。
     temp_root = ROOT / "backend" / f"integration-cases-{uuid4().hex}"
     temp_root.mkdir()
     database = temp_root / "catalog.sqlite3"

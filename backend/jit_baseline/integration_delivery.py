@@ -1,4 +1,4 @@
-"""Integration-test case catalog and evidence validation."""
+"""集成测试用例目录与证据校验。"""
 from __future__ import annotations
 
 import copy

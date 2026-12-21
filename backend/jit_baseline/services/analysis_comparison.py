@@ -1,4 +1,4 @@
-"""Compare saved analysis snapshots without loading model artifacts or labels."""
+"""比较已保存的分析快照，不加载模型产物或标签。"""
 import json
 import math
 

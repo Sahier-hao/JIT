@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.repository_explanation`."""
+"""保留旧的导入路径，实际实现见 `services.repository_explanation`。"""
 import sys
 import types
 from .services import repository_explanation as _target
