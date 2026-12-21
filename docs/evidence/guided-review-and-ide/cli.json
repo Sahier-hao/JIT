@@ -1,0 +1,26 @@
+{
+  "codebert-semantic-pr-v1": {
+    "candidateFiles": 1,
+    "commitsScored": 1,
+    "commitsTotal": 1,
+    "format": "jit-commit-analysis-v2"
+  },
+  "deepjit-message-multilanguage-v1": {
+    "candidateFiles": 1,
+    "commitsScored": 1,
+    "commitsTotal": 1,
+    "format": "jit-commit-analysis-v2"
+  },
+  "jitfine-git-multilanguage-v1": {
+    "candidateFiles": 1,
+    "commitsScored": 1,
+    "commitsTotal": 1,
+    "format": "jit-commit-analysis-v2"
+  },
+  "jitsmart-git-multilanguage-v1": {
+    "candidateFiles": 1,
+    "commitsScored": 1,
+    "commitsTotal": 1,
+    "format": "jit-commit-analysis-v2"
+  }
+}

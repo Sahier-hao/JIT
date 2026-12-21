@@ -27,7 +27,7 @@ from .model_calibration import ModelCalibrationService, calibration_identity
 from .pr_review import github_request, github_token
 from .published_dataset_imports import MAX_UPLOAD_BYTES, import_projects
 from .review_works import ReviewWorkService
-from .user_predictions import UserPredictionService
+from .user_predictions import MAX_RECORDS, UserPredictionService
 
 MAX_EXPORT_BYTES = 64 * 1024 * 1024
 # 明细表分页上限与缓存上限：只缓存中小体量 CSV，超大文件按请求流式读取。
@@ -930,6 +930,48 @@ def install_user_routes(app, storage, dataset_root, training_service, catalog,
     async def create_user_prediction_batch(request: Request):
         username = _user(request)
         data = await read_object(request)
+        if 'source' in data:
+            if set(data) - {'source', 'modelId', 'threshold'}:
+                raise BaselineError('INPUT_INVALID', '预测请求包含未声明字段')
+            model_id = data.get('modelId')
+            source = data.get('source')
+            if not isinstance(model_id, str) or not model_id.strip():
+                raise BaselineError('INPUT_INVALID', '缺少模型')
+            if not isinstance(source, dict) or source.get('kind') != 'project':
+                raise BaselineError('INPUT_INVALID', '批量预测来源只能是项目分析')
+            repository_id, sync_id = source.get('repositoryId'), source.get('syncId')
+            if not all(isinstance(value, str) and value.strip() for value in (repository_id, sync_id)):
+                raise BaselineError('INPUT_INVALID', '项目来源缺少仓库或分析标识')
+            if sync_service is None:
+                raise BaselineError('PROJECT_UNAVAILABLE', '项目分析来源不可用')
+            job = sync_service.get(sync_id.strip())
+            if job.get('repositoryId') != repository_id.strip() or job.get('status') != 'completed':
+                raise BaselineError('NOT_FOUND', '项目分析不存在或尚未完成')
+            from .analysis_access import job_is_visible, model_visible
+            if not job_is_visible(job, lambda kind, model: model_visible(catalog, username, kind, model)):
+                raise BaselineError('MODEL_FORBIDDEN', '当前账户无权读取项目分析')
+            records = sync_service.project_commits(sync_id.strip(), MAX_RECORDS)
+            project = sync_service.repository(repository_id.strip())
+            project_source = {
+                'kind': 'batch-project',
+                'label': '项目分析提交（批量）',
+                'datasetName': project.get('displayName') or job.get('repositoryUrl'),
+                'reference': {
+                    'repositoryId': repository_id.strip(),
+                    'syncId': sync_id.strip(),
+                    'branch': job.get('branch'),
+                    'commitCount': len(records),
+                },
+            }
+            result = await run_in_threadpool(
+                predictions.create_project_batch, username, model_id.strip(), records,
+                project_source, data.get('threshold', 0.5),
+                job.get('featureSchemaVersion') or None,
+            )
+            request.state.business_ids = (
+                result['model']['modelId'], result['model']['runId'], result['batchId'],
+            )
+            return result
         if set(data) - {'datasetVersion', 'modelId', 'threshold', 'partition',
                         'splitSource', 'splitPreset'}:
             raise BaselineError('INPUT_INVALID', '预测请求包含未声明字段')

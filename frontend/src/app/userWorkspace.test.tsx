@@ -71,7 +71,7 @@ it('opens the data rows in a dialog instead of stacking them on the page', async
     if (value.includes('/api/v1/user/datasets?scope=')) return Response.json({ datasets: [DATASET] })
     if (value.includes('/rows')) return Response.json({
       version: DATASET.version, columns: ['commit_id', 'la'],
-      rows: [['abc123def', '7']], total: 1, offset: 0, limit: 50,
+      rows: [['abc123def', ''], ['', '7']], total: 2, offset: 0, limit: 50,
     })
     if (value.includes('/split-preview')) return Response.json(SPLIT)
     return Response.json({})
@@ -83,7 +83,7 @@ it('opens the data rows in a dialog instead of stacking them on the page', async
   await user.click(screen.getByRole('button', { name: '数据明细' }))
   const dialog = await screen.findByRole('dialog')
   expect(within(dialog).getByText('数据明细')).toBeVisible()
-  expect(within(dialog).getByText('1 行 · 2 列')).toBeVisible()
+  expect(within(dialog).getByText('2 行 · 2 列')).toBeVisible()
   expect(await within(dialog).findByText('abc123def')).toBeVisible()
 })
 

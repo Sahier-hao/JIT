@@ -130,7 +130,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await page.goto(`/#/reviews/preview/project/1?snapshotId=${source1.snapshotId}&mode=preview`)
   await page.getByLabel('预览文件').selectOption('review.py')
   await page.getByRole('button', { name: '行级排序', exact: true }).click()
-  await expect(page.getByText(/当前文件语言不在行级研究模型覆盖范围/)).toBeVisible()
+  await expect(page.getByText(/当前文件语言不在行级语义模型覆盖范围/)).toBeVisible()
 
   await page.setViewportSize({ width: 390, height: 844 })
   await noOverflow(page)

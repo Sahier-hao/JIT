@@ -201,4 +201,34 @@ describe('AiFixSuggestions', () => {
       startLine={4} endLine={4} onAdd={vi.fn()} onOpenProfile={vi.fn()}/>))
     await waitFor(() => expect(screen.queryByText('空 catch 忽略异常')).not.toBeInTheDocument())
   })
+
+  it('sends one explicit file-change request when an auto request token arrives', async () => {
+    const handled = vi.fn()
+    const view = render(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={10} endLine={12} onAdd={vi.fn()} onOpenProfile={vi.fn()}
+      autoRequest={{ token: 1, startLine: 10, endLine: 12 }} onAutoRequestHandled={handled}/>))
+    await waitFor(() => {
+      const posts = vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'POST')
+      expect(posts).toHaveLength(1)
+      expect(JSON.parse(String(posts[0][1]?.body))).toMatchObject({
+        snapshotId: 'snap-1', path: FILE.path, side: 'head', startLine: 10, endLine: 12,
+      })
+    })
+    expect(handled).toHaveBeenCalledTimes(1)
+    view.rerender(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={10} endLine={12} onAdd={vi.fn()} onOpenProfile={vi.fn()}
+      autoRequest={{ token: 1, startLine: 10, endLine: 12 }} onAutoRequestHandled={handled}/>))
+    expect(vi.mocked(fetch).mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1)
+  })
+
+  it('does not auto-generate without an eligible DeepSeek key and keeps profile guidance', async () => {
+    settingsValue = settings(false, 'DEEPSEEK_KEY_REQUIRED')
+    const handled = vi.fn()
+    render(wrap('alice', 1, <AiFixSuggestions source={SNAPSHOT} file={FILE} side="head"
+      startLine={10} endLine={12} onAdd={vi.fn()} onOpenProfile={vi.fn()}
+      autoRequest={{ token: 1, startLine: 10, endLine: 12 }} onAutoRequestHandled={handled}/>))
+    expect(await screen.findByText('请先在个人中心接入自己的 DeepSeek API Key')).toBeVisible()
+    expect(vi.mocked(fetch).mock.calls.some(([, init]) => init?.method === 'POST')).toBe(false)
+    expect(handled).not.toHaveBeenCalled()
+  })
 })

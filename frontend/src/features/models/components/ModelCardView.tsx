@@ -370,7 +370,7 @@ export function ModelCardView({ card, retry }: { card: ModelCard; retry?: () => 
       <dl className="grid gap-1 text-sm [&>div]:grid [&>div]:grid-cols-[92px_minmax(0,1fr)] [&>div]:gap-2 [&>div]:border-t [&>div]:border-border-soft [&>div]:py-1.5 [&_dt]:text-xs [&_dt]:text-foreground-3 [&_dd]:m-0 [&_dd]:break-words">
         <div><dt>生命周期</dt><dd>{card.lifecycleLabel ?? '已发布'}{card.lifecycleState ? `（${card.lifecycleState}）` : ''}</dd></div>
         <div><dt>用途</dt><dd>{card.usage?.label ?? '管理员预装'}{card.usage?.reason ? ` · ${card.usage.reason}` : ''}</dd></div>
-        <div><dt>来源</dt><dd>{card.usage?.kind === 'admin-preinstalled' ? '论文方法试用包' : '账户自训研究包'}</dd></div>
+        <div><dt>来源</dt><dd>{card.usage?.kind === 'admin-preinstalled' ? '管理员预装模型包' : '账户自训模型包'}</dd></div>
         <div><dt>输入</dt><dd>{MODEL_INPUT_LABELS[trial.input] ?? trial.input}</dd></div>
         <div><dt>覆盖语言</dt><dd>{modelLanguageText(trial.languages) || '未声明'}</dd></div>
         <div><dt>输出</dt><dd>{trial.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') || '未声明'}</dd></div>

@@ -195,3 +195,46 @@ export function fileStatusText(file: PRLineRankingFile | undefined): string {
     .filter(reason => reason !== label)
   return reasons.length ? `${label} · ${reasons.join('、')}` : label
 }
+
+/** 行分最多保留 3 位有效数字，避免 2.9e-5 这类小分被固定小数位截成 0。 */
+export function formatScoreNumber(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  if (value === 0) return '0'
+  const text = value.toPrecision(3)
+  if (text.includes('e')) return text
+  return text.includes('.') ? text.replace(/\.?0+$/, '') : text
+}
+
+export function formatSignedScore(value: number): string {
+  if (!Number.isFinite(value)) return '—'
+  return `${value > 0 ? '+' : ''}${formatScoreNumber(value)}`
+}
+
+/** LIME 词元贡献模型里 0 表示该行没有推高分数的正向词元，不是缺陷概率。 */
+export function formatLineScore(score: number | null, kind?: string): string {
+  if (score === null) return '无行分'
+  if (score === 0 && kind === 'lime-token-contribution') return '0（无正向贡献）'
+  return formatScoreNumber(score)
+}
+
+export function lineScoreLegend(kind: string): string | null {
+  if (kind === 'lime-token-contribution') {
+    return '行分 = 该行正向 LIME 词元贡献之和，用于比较同一提交内哪一行更值得先看；不是缺陷概率。0 表示没有正向贡献词元（不代表该行无缺陷）；没有 LIME 词元贡献的行不参与排序。'
+  }
+  if (kind === 'cls-attention') return '行分 = 最后一层 CLS 注意力之和，不是缺陷概率；无行分的行不参与排序。'
+  if (kind === 'line-classifier-score') return '行分 = HAN 行分类分，不是缺陷概率；无行分的行不参与排序。'
+  return null
+}
+
+/** 行级排序按名次排列，第一条正分即 PR 内最高正分行。 */
+export function highestPositiveLine(ranking: PRLineRanking | undefined): PRLineRankingLine | undefined {
+  if (!ranking) return undefined
+  for (const line of ranking.lines) {
+    if (line.score > 0) return line
+  }
+  return undefined
+}
+
+export function positiveLinesByFile(ranking: PRLineRanking | undefined, path: string): PRLineRankingLine[] {
+  return (ranking?.lines ?? []).filter(line => line.path === path && line.score > 0)
+}

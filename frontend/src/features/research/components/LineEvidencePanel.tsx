@@ -12,7 +12,7 @@ function signed(value: number, digits = 3): string {
 function statusText(status: LineReviewEvidence['status'], reason: string | null,
   languages: string[] = []): string {
   if (reason === 'LINE_PREVIEW_CONTEXT_REQUIRED') {
-    return '当前行级研究模型需要完整文件上下文；该版本不会猜测缺失的上下文'
+    return '当前行级语义模型需要完整文件上下文；该版本不会猜测缺失的上下文'
   }
   if (reason === 'patch-candidate-limit') {
     return '本次改动行超过研究预览上限，未生成排序'
@@ -20,15 +20,15 @@ function statusText(status: LineReviewEvidence['status'], reason: string | null,
   const covered = languages.length ? languages.map(languageName).join('、') : null
   return {
     'unsupported-language': covered
-      ? `当前文件语言不在行级研究模型覆盖范围，只覆盖 ${covered}`
-      : '当前文件语言不在行级研究模型覆盖范围',
+      ? `当前文件语言不在行级语义模型覆盖范围，只覆盖 ${covered}`
+      : '当前文件语言不在行级语义模型覆盖范围',
     'generated-or-skipped-path': '该路径属于生成产物、测试或模型未覆盖的源码范围',
     deleted: '删除文件没有目标侧代码行',
     'patch-incomplete': '固定 patch 不完整，不能确认真实新增行',
     'no-candidates': '固定 patch 没有可分析的新增或修改代码行',
     'content-unavailable': '行级特征无法计算，已保留原因，不补造分数',
     'source-unavailable': '固定提交或 PR 来源暂不可读取',
-    'model-unavailable': '行级研究模型产物不可用，请核验研究产物',
+    'model-unavailable': '行级语义模型产物不可用，请核验模型产物',
     supported: '可用',
   }[status] ?? '行级研究证据不可用'
 }

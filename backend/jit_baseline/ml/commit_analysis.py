@@ -32,11 +32,16 @@ def _commit_feature_names():
 
 
 def compatible_models(catalog):
-    """列出可由提交采集直接生成特征的真实模型。
+    """列出可由提交检查直接使用的真实模型。
 
-    只返回目录库状态为 ready、当前启用且所有入模字段都能由提交采集生成的模型；
-    产物加载或 schema 校验失败时跳过，不猜测、不回退到其他模型。
+    表格模型只返回目录库状态为 ready、当前启用且所有入模字段都能由提交采集
+    生成的模型；语义模型按目录库登记的 schema 追加（本地提交链路提供提交分，
+    JIT-Smart/JIT-Fine/JITLine 另提供行级证据；CodeBERT 需要本机编码器与依赖）。
+    产物加载、schema 校验或本地运行依赖不满足时跳过，不猜测、不回退到其他模型。
     """
+    from . import commit_analysis_trial as trial
+    from .catalog import JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS
+
     required = _commit_feature_names()
     result = []
     for saved in catalog.registered_models(state="ready"):
@@ -44,6 +49,41 @@ def compatible_models(catalog):
             continue
         model_id = saved.get("modelId")
         if not model_id:
+            continue
+        schema_version = saved.get("featureSchemaVersion")
+        if schema_version in JITLINE_SCHEMAS:
+            declared = saved.get("languages")
+            if not isinstance(declared, list) or not declared:
+                declared = ["java"] if schema_version == "jitline-git-java-v1" else []
+            result.append({
+                "modelId": model_id,
+                "name": saved.get("name"),
+                "method": saved.get("method") or saved.get("artifactModelId"),
+                "featureSchema": schema_version,
+                "isDefault": bool(saved.get("isDefault")),
+                "runId": saved.get("artifactRunId") or saved.get("runId"),
+                "capability": "commit-score+lime-line-evidence",
+                "languages": list(declared),
+            })
+            continue
+        if schema_version in PR_TRIAL_SCHEMAS:
+            if trial.local_availability_reason(schema_version) is not None:
+                continue
+            declared = saved.get("languages")
+            if not isinstance(declared, list) or not declared or not all(
+                isinstance(item, str) and item for item in declared
+            ):
+                declared = ["java"] if schema_version.endswith("-java-v1") else []
+            result.append({
+                "modelId": model_id,
+                "name": saved.get("name"),
+                "method": saved.get("method") or saved.get("artifactModelId"),
+                "featureSchema": schema_version,
+                "isDefault": bool(saved.get("isDefault")),
+                "runId": saved.get("artifactRunId") or saved.get("runId"),
+                "capability": trial.CAPABILITIES.get(schema_version, "commit-score"),
+                "languages": list(declared),
+            })
             continue
         try:
             snapshot, payload = catalog.load_model(model_id)
@@ -98,9 +138,8 @@ def resolve_range(repo_path, base, head_ref):
     return repo, base_sha, head_sha, ids
 
 
-def collect_features(repo, head_sha, wanted):
+def _features_from_entries(entries, wanted, *, schema=collect.SCHEMA_NAME):
     """沿第一父链重建历史状态，只为指定提交计算真实 Kamei 特征。"""
-    entries, unparsed = collect._entries(repo, head_sha)
     remaining = {commit["id"]: 0 for commit in entries}
     for commit in entries:
         if commit["parents"] and commit["parents"][0] in remaining:
@@ -126,7 +165,7 @@ def collect_features(repo, head_sha, wanted):
                 states.pop(commit["id"], None)
             continue
         if commit["id"] in wanted and commit["files"]:
-            metrics = state.features(commit)
+            metrics = state.features(commit, schema=schema)
             metrics.pop("_negativeFileAges", None)
             records.append({
                 "id": commit["id"], "epoch": commit["epoch"],
@@ -140,7 +179,13 @@ def collect_features(repo, head_sha, wanted):
         if remaining[commit["id"]] == 0:
             states.pop(commit["id"], None)
     records.sort(key=lambda item: item["epoch"])
-    return records, unparsed
+    return records
+
+
+def collect_features(repo, head_sha, wanted, *, schema=collect.SCHEMA_NAME):
+    """沿第一父链重建历史状态，只为指定提交计算真实 Kamei 特征。"""
+    entries, unparsed = collect._entries(repo, head_sha)
+    return _features_from_entries(entries, wanted, schema=schema), unparsed
 
 
 def _candidate_coverage(repo, head_sha, paths, limit=50):
@@ -420,12 +465,49 @@ def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
     return result
 
 
+def _registered_identity(catalog, model_id):
+    """读取已登记模型的只读身份，仅用于选择本地分析链路与声明语言。"""
+    identity = getattr(catalog, "identity", None)
+    if not callable(identity):
+        return None
+    try:
+        view = identity(model_id)
+    except BaselineError:
+        return None
+    return view if isinstance(view, dict) else None
+
+
 def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
             max_candidate_files=50, methods=None):
     repo, base_sha, head_sha, ids = resolve_range(repo_path, base, head_ref)
     if len(ids) > max_commits:
         raise CommitAnalysisError(
             "INPUT_INVALID", f"范围内提交数 {len(ids)} 超过上限 {max_commits}", 4)
+    from .catalog import JITLINE_SCHEMAS, PR_TRIAL_SCHEMAS, SEMANTIC_PR_SCHEMA
+
+    registered = _registered_identity(catalog, model_id)
+    schema_hint = registered.get("featureSchemaVersion") if registered else None
+    if schema_hint in JITLINE_SCHEMAS:
+        from .commit_analysis_jitline import analyze_jitline
+
+        return analyze_jitline(
+            repo, base_sha, head_sha, ids, catalog, model_id, schema_hint,
+            max_candidate_files=max_candidate_files, identity=registered,
+        )
+    if schema_hint in PR_TRIAL_SCHEMAS:
+        if schema_hint == SEMANTIC_PR_SCHEMA:
+            from .commit_analysis_semantic import analyze_semantic
+
+            return analyze_semantic(
+                repo, base_sha, head_sha, ids, catalog, model_id, schema_hint,
+                max_candidate_files=max_candidate_files, identity=registered,
+            )
+        from .commit_analysis_trial import analyze_pr_trial
+
+        return analyze_pr_trial(
+            repo, base_sha, head_sha, ids, catalog, model_id, schema_hint,
+            max_candidate_files=max_candidate_files, identity=registered,
+        )
     records, unparsed = collect_features(repo, head_sha, set(ids))
     if not records:
         raise CommitAnalysisError("NO_CHANGES", "范围内没有带文件改动的可分析提交", 2)
@@ -594,6 +676,14 @@ def markdown_report(report):
         line_status = commit.get("lineEvidence") or {}
         if line_status.get("status") != "available":
             lines.append(f"- 行级研究证据不可用：{line_status.get('reason') or '未运行行级研究模型'}")
+            lines.append("")
+        elif line_status.get("lines"):
+            for item in line_status["lines"][:20]:
+                lines.append(
+                    f"- `{item.get('path')}:{item.get('line')}` 研究排序分 "
+                    f"{float(item.get('score') or 0.0):.6f}（非缺陷概率）："
+                    f"{str(item.get('text') or '')[:80]}"
+                )
             lines.append("")
     if report["candidates"]:
         lines += ["", "## 静态候选", ""]

@@ -50,8 +50,8 @@ it('groups paper trial models separately from shared models', async () => {
 
   await user.click(screen.getByRole('combobox', { name: '模型' }))
 
-  expect(await screen.findByText('论文方法试用')).toBeVisible()
-  expect(await screen.findByRole('option', { name: 'JITLine · 多语言试用 · 六语言' })).toBeVisible()
+  expect(await screen.findByText('语义模型（试用）')).toBeVisible()
+  expect(await screen.findByRole('option', { name: 'JITLine · 多语言试用 · 六语言（不含 Java）' })).toBeVisible()
   expect(await screen.findByRole('option', { name: '共享逻辑回归' })).toBeVisible()
   expect(await screen.findByRole('option', { name: '我的决策树' })).toBeVisible()
 })
@@ -75,7 +75,7 @@ it('moves released research models into their own group and shows Java coverage'
     value="" onValueChange={vi.fn()} label="模型"
   />)
   await user.click(screen.getByRole('combobox', { name: '模型' }))
-  expect(await screen.findByText('研究模型')).toBeVisible()
-  expect(screen.queryByText('论文方法试用')).not.toBeInTheDocument()
+  expect(await screen.findByText('语义模型（已发布）')).toBeVisible()
+  expect(screen.queryByText('语义模型（试用）')).not.toBeInTheDocument()
   expect(await screen.findByRole('option', { name: 'JITLine · Java · Java' })).toBeVisible()
 })

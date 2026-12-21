@@ -146,7 +146,7 @@ it('shows a preinstalled trial with its declared language coverage', () => {
     partitions: [],
   })}/>)
   expect(screen.getByText('管理员预装 · 由管理员部署的试用包提供')).toBeVisible()
-  expect(screen.getByText('论文方法试用包')).toBeVisible()
+  expect(screen.getByText('管理员预装模型包')).toBeVisible()
   expect(screen.getByText('固定 Git 提交及代码改动')).toBeVisible()
   expect(screen.getByText('Java、Python')).toBeVisible()
   expect(screen.getByText('LIME 词元贡献')).toBeVisible()
@@ -219,7 +219,7 @@ it('shows a released research model with its evaluation report', () => {
 it('shows user research training metrics and explicit missing partitions', () => {
   render(<ModelCardView card={card({
     lifecycleState: 'trial', lifecycleLabel: '试用',
-    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: '该研究模型由账户在自建文本数据上训练' },
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: '该语义模型由账户在自建文本数据上训练' },
     modelInterface: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
     trial: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution', prPredictionSupported: true },
     partitions: [],
@@ -244,7 +244,7 @@ it('shows user research training metrics and explicit missing partitions', () =>
   expect(screen.getByText('repo-data-v1')).toBeVisible()
   expect(screen.getByText('temporal-70-15-15')).toBeVisible()
   expect(screen.getByText('验证分区没有正例')).toBeVisible()
-  expect(screen.getByText('账户自训研究包')).toBeVisible()
+  expect(screen.getByText('账户自训模型包')).toBeVisible()
 })
 
 it('shows the semantic encoder and three-scheme evidence on a trial card', () => {

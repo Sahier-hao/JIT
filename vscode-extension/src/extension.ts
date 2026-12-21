@@ -7,14 +7,29 @@ import * as path from 'node:path'
 import { promisify } from 'node:util'
 import {
   identity, parseReport, validLine, type AnalysisCandidate, type AnalysisCommit,
-  type AnalysisLineTier, type CommitAnalysisReport, type IdentityResult,
+  type AnalysisLineEvidence, type AnalysisLineRanking, type AnalysisLineTier,
+  type CommitAnalysisReport, type IdentityResult,
 } from './report'
 import { buildAnalyzeCommand } from './command'
 import { analyzeCommitRange, errorText } from './analyze'
 import { candidateEntries, formatRisk, summarize } from './checker'
 import { explanationMarkdown } from './explanation'
-import { listCommitModels, modelChoices, type CommitModel } from './models'
-import { lineRankingHoverText, renderWorkbench, type WorkbenchLocalState, type WorkbenchMessage } from './workbench'
+import { groupModels, listCommitModels, modelChoices, recommendedModels, type CommitModel } from './models'
+import { lineEvidenceTargets, SEMANTIC_MODEL_NOTE, suggestionClipboardText } from './review'
+import {
+  buildCodeLensDescriptors, findCandidateForLocation, isJitDiagnosticSource,
+  planReviewCodeActions,
+} from './reviewActions'
+import {
+  lineRankingHoverText, renderWorkbench, EMPTY_AI_STATE,
+  type WorkbenchAiState, type WorkbenchLocalState, type WorkbenchMessage,
+} from './workbench'
+import {
+  aiOutputText, buildCodeSnippet, buildExplainPrompt, buildFixPrompt, callDeepSeek,
+  DEEPSEEK_DEFAULT_BASE_URL, DEEPSEEK_DEFAULT_MODEL, languageForPath, MAX_SNIPPET_CHARS,
+  redactSecret, validateDeepSeekKey,
+  type AiCodeSnippet, type BuiltPrompt,
+} from './ai'
 import { LocalServiceClient, LocalServiceError, parseLocalServiceUrl } from './localService'
 import {
   defaultInterpreter, readSettings, resolveEnvironment, resolveSettings, type CheckSettings,
@@ -24,7 +39,10 @@ import {
 const run = promisify(execFile)
 const REPORT_KEY = 'jitReport.path'
 const LOCAL_SESSION_KEY = 'jitReport.localSession'
+const DEEPSEEK_KEY_SECRET = 'jitReport.deepSeekKey'
 const MAX_BYTES = 64 * 1024 * 1024
+const MAX_AI_FILE_BYTES = 1024 * 1024
+const MAX_AI_SOURCE_FILES = 3
 
 type Node =
   | { kind: 'status' }
@@ -127,8 +145,11 @@ let tree: ReportTree
 let extensionContext: vscode.ExtensionContext
 let statusBar: vscode.StatusBarItem
 let diagnostics: vscode.DiagnosticCollection
+let codeLensProvider: ReviewCodeLensProvider | undefined
 let lineDecorations: Record<AnalysisLineTier, vscode.TextEditorDecorationType> | undefined
+let lineEvidenceDecoration: vscode.TextEditorDecorationType | undefined
 let decoratedLines = 0
+let decoratedEvidenceLines = 0
 let outputChannel: vscode.OutputChannel
 let repoRoot: string | null = null
 let lastHead: string | null = null
@@ -137,6 +158,9 @@ let checking = false
 let pendingCheck = false
 let missingConfigNotified = false
 let explanationSequence = 0
+let aiState: WorkbenchAiState = { ...EMPTY_AI_STATE }
+let aiSequence = 0
+let aiReportKey = ''
 
 /** 只读虚拟 Markdown 文档；报告内容只作为文本数据，不注入 Webview 或命令。 */
 class ExplanationProvider implements vscode.TextDocumentContentProvider {
@@ -161,6 +185,77 @@ class ExplanationProvider implements vscode.TextDocumentContentProvider {
 }
 
 let explanationProvider: ExplanationProvider
+
+/** 供 vscode.diff 读取指定 git 提交中的只读文件内容。 */
+class GitBlobProvider implements vscode.TextDocumentContentProvider {
+  private readonly values = new Map<string, string>()
+
+  put(key: string, content: string): vscode.Uri {
+    const uri = vscode.Uri.parse(`jit-git-blob:/${encodeURIComponent(key)}`)
+    this.values.set(uri.toString(), content)
+    return uri
+  }
+
+  provideTextDocumentContent(uri: vscode.Uri): string {
+    return this.values.get(uri.toString()) ?? ''
+  }
+
+  dispose(): void {
+    this.values.clear()
+  }
+}
+
+let gitBlobProvider: GitBlobProvider | undefined
+
+async function readGitBlob(root: string, ref: string, relativePath: string): Promise<string | null> {
+  try {
+    const { stdout } = await run('git', ['-C', root, 'show', `${ref}:${relativePath}`], {
+      env: gitEnv(), maxBuffer: 8 * 1024 * 1024, timeout: 10_000,
+    })
+    const text = String(stdout)
+    return text.includes('\0') ? null : text
+  } catch {
+    return null
+  }
+}
+
+async function openCommitFileDiff(commitId: string, relativePath: string): Promise<void> {
+  const report = tree.report
+  const safe = safeAiRelativePath(relativePath)
+  if (!report || !/^[a-f0-9]{40}$/i.test(commitId) || !report.commits.some(item => item.commitId === commitId)) {
+    void vscode.window.showWarningMessage('目标文件不属于当前报告的提交。')
+    return
+  }
+  if (!safe) {
+    void vscode.window.showWarningMessage('目标文件路径无效，拒绝打开 diff。')
+    return
+  }
+  const folder = workspaceFolder()
+  const root = repoRoot ?? (folder ? await gitRoot(folder) : null)
+  if (!root || !gitBlobProvider) {
+    void vscode.window.showWarningMessage('当前没有可用的本地 Git 仓库，无法打开该提交 diff。')
+    return
+  }
+  let parent: string | null = null
+  try {
+    const { stdout } = await run('git', ['-C', root, 'rev-list', '--parents', '-n', '1', commitId], { env: gitEnv(), timeout: 10_000 })
+    const parts = stdout.trim().split(/\s+/)
+    if (parts[0]?.toLowerCase() !== commitId.toLowerCase()) throw new Error('commit mismatch')
+    parent = parts[1] ?? null
+  } catch {
+    void vscode.window.showWarningMessage('该提交不在当前本地 Git 仓库中，无法打开 diff（导入的 PR 报告请回到 Web 或使用行号定位）。')
+    return
+  }
+  const rightText = await readGitBlob(root, commitId, safe)
+  const leftText = parent ? await readGitBlob(root, parent, safe) : ''
+  if (rightText === null && (leftText === null || leftText === '')) {
+    void vscode.window.showWarningMessage(`无法读取该提交中的文件内容：${safe}`)
+    return
+  }
+  const left = gitBlobProvider.put(`${parent ?? 'empty'}:${safe}`, leftText ?? '')
+  const right = gitBlobProvider.put(`${commitId}:${safe}`, rightText ?? '')
+  await vscode.commands.executeCommand('vscode.diff', left, right, `${safe} (${commitId.slice(0, 8)})`)
+}
 
 class WorkbenchProvider implements vscode.WebviewViewProvider {
   private view: vscode.WebviewView | undefined
@@ -212,6 +307,7 @@ class WorkbenchProvider implements vscode.WebviewViewProvider {
       tree?.identity ?? null,
       nonce,
       localState,
+      aiState,
     )
   }
 
@@ -224,12 +320,56 @@ class WorkbenchProvider implements vscode.WebviewViewProvider {
       await openAt(message.path, Number(message.line))
       return
     }
+    if (message.type === 'openFileDiff') {
+      if (typeof message.path !== 'string' || !message.path || typeof message.commitId !== 'string') return
+      await openCommitFileDiff(message.commitId, message.path)
+      return
+    }
+    if (message.type === 'copySuggestion') {
+      if (typeof message.path !== 'string' || !message.path
+          || !Number.isSafeInteger(message.line) || Number(message.line) < 1
+          || typeof message.ruleId !== 'string') return
+      await copySuggestionForLocation(message.path, Number(message.line), message.ruleId)
+      return
+    }
+    if (message.type === 'copyAiResult') {
+      if (aiState.status !== 'ready' || !aiState.content.trim()) {
+        void vscode.window.showWarningMessage('当前没有可复制的 AI 内容。')
+        return
+      }
+      const kind = aiState.kind === 'explain' ? 'explain' : 'fix'
+      const text = aiOutputText(
+        kind, aiState.model || DEEPSEEK_DEFAULT_MODEL, aiState.target, aiState.content,
+      )
+      await vscode.env.clipboard.writeText(text)
+      void vscode.window.showInformationMessage(
+        kind === 'fix' ? '已复制 AI 建议文本；不会修改代码。' : '已复制 AI 内容文本；不会修改代码。')
+      return
+    }
+    if (message.type === 'aiExplain') {
+      await vscode.commands.executeCommand('jitReport.aiExplain')
+      return
+    }
+    if (message.type === 'aiFix') {
+      if (message.path !== undefined || message.line !== undefined) {
+        if (typeof message.path !== 'string' || !message.path
+            || !Number.isSafeInteger(message.line) || Number(message.line) < 1) return
+        await generateAiFix({ path: message.path, line: Number(message.line) })
+      } else {
+        await generateAiFix()
+      }
+      return
+    }
     if (message.type === 'importReport') {
       await importReport()
     } else if (message.type === 'refresh') {
       await recomputeIdentity()
     } else if (message.type === 'selectModel') {
       await vscode.commands.executeCommand('jitReport.selectModel')
+    } else if (message.type === 'setDeepSeekKey') {
+      await vscode.commands.executeCommand('jitReport.setDeepSeekKey')
+    } else if (message.type === 'clearDeepSeekKey') {
+      await vscode.commands.executeCommand('jitReport.clearDeepSeekKey')
     } else if (message.type === 'checkHead') {
       await runCheck('manual')
     } else if (message.type === 'loadPullRequests') {
@@ -388,6 +528,7 @@ async function recomputeIdentity(): Promise<void> {
     diagnostics?.clear()
     clearLineDecorations()
     tree.refresh()
+    codeLensProvider?.refresh()
     return
   }
   const folder = workspaceFolder()
@@ -397,13 +538,21 @@ async function recomputeIdentity(): Promise<void> {
   tree.refresh()
   await refreshDiagnostics()
   await refreshLineDecorations()
+  codeLensProvider?.refresh()
 }
 
 async function load(pathValue: string, silent = false): Promise<void> {
   const stat = await vscode.workspace.fs.stat(vscode.Uri.file(pathValue))
   if (stat.size > MAX_BYTES) throw new Error('报告超过 64 MiB，拒绝读取')
   const raw = await readFile(pathValue, 'utf8')
-  tree.report = parseReport(JSON.parse(raw))
+  const parsed = parseReport(JSON.parse(raw))
+  const nextKey = `${parsed.repository.headSha}:${parsed.model.runId}:${parsed.analysisId}`
+  if (nextKey !== aiReportKey) {
+    aiReportKey = nextKey
+    aiSequence += 1
+    aiState = { ...EMPTY_AI_STATE, keyConfigured: aiState.keyConfigured }
+  }
+  tree.report = parsed
   tree.reportPath = pathValue
   await extensionContext.workspaceState.update(REPORT_KEY, pathValue)
   await recomputeIdentity()
@@ -459,6 +608,18 @@ async function openAt(relativePath: string, line: number | null, codeText?: stri
   } catch {
     vscode.window.showWarningMessage(`文件不可用：${relativePath}`)
   }
+}
+
+async function copySuggestionForLocation(relativePath: string, line: number, ruleId?: string): Promise<void> {
+  const report = tree.report
+  const candidate = report ? findCandidateForLocation(report, relativePath, line, ruleId) : null
+  const text = candidate ? suggestionClipboardText(candidate) : null
+  if (!text) {
+    void vscode.window.showWarningMessage('当前报告没有这条候选的修复建议文本。')
+    return
+  }
+  await vscode.env.clipboard.writeText(text)
+  void vscode.window.showInformationMessage('已复制修复建议文本；不会修改代码。')
 }
 
 async function importReport(pathValue?: string): Promise<void> {
@@ -611,50 +772,177 @@ function diagnosticCount(): number {
 
 function clearLineDecorations(uri?: vscode.Uri): void {
   decoratedLines = 0
-  if (!lineDecorations) return
+  decoratedEvidenceLines = 0
   for (const editor of vscode.window.visibleTextEditors) {
     if (uri && editor.document.uri.toString() !== uri.toString()) continue
-    for (const tier of Object.keys(lineDecorations) as AnalysisLineTier[]) {
-      editor.setDecorations(lineDecorations[tier], [])
+    if (lineDecorations) {
+      for (const tier of Object.keys(lineDecorations) as AnalysisLineTier[]) {
+        editor.setDecorations(lineDecorations[tier], [])
+      }
     }
+    if (lineEvidenceDecoration) editor.setDecorations(lineEvidenceDecoration, [])
   }
 }
 
-/** 只把报告中的 PR 范围档位画到当前内容与报告逐行一致的目标侧行。 */
+function hoverMarkdown(text: string): vscode.MarkdownString {
+  const markdown = new vscode.MarkdownString()
+  text.split('\n').forEach((line, index) => {
+    if (index) markdown.appendMarkdown('  \n')
+    markdown.appendText(line)
+  })
+  return markdown
+}
+
+/** 只把 PR 范围档位和本地行级证据画到当前内容与报告逐行一致的目标侧行。 */
 async function refreshLineDecorations(): Promise<void> {
-  if (!lineDecorations) return
+  if (!lineDecorations && !lineEvidenceDecoration) return
   clearLineDecorations()
   const report = tree.report
   const folder = workspaceFolder()
-  if (!report?.lineRanking || !folder || !repoRoot) return
+  if (!report || !folder || !repoRoot) return
   if (tree.identity?.state !== 'match' && tree.identity?.state !== 'dirty') return
   const changed = tree.identity.state === 'dirty' ? await gitChangedPaths(repoRoot) : new Set<string>()
   if (tree.report !== report) return
+  const showEvidence = lineEvidenceDecoration !== undefined && readSettings(folder).showLineEvidence
   for (const editor of vscode.window.visibleTextEditors) {
     if (editor.document.uri.scheme !== 'file' || editor.document.isDirty) continue
     const relative = path.relative(repoRoot, editor.document.uri.fsPath).replace(/\\/g, '/')
     if (!relative || relative.startsWith('../') || path.isAbsolute(relative)) continue
     if (changed.has(relative)) continue
-    const file = report.lineRanking.files.find(item => item.path === relative)
-    if (!file || file.status !== 'scored') continue
     const text = editor.document.getText()
     const documentLines = text.split(/\r\n|\r|\n/)
-    const grouped: Record<AnalysisLineTier, vscode.DecorationOptions[]> = { top: [], elevated: [], baseline: [] }
-    for (const line of report.lineRanking.lines) {
-      if (line.path !== relative || !validLine(text, line.line)) continue
-      if (documentLines[line.line - 1] !== line.text) continue
-      const hoverMessage = new vscode.MarkdownString()
-      hoverMessage.appendText(lineRankingHoverText(report.lineRanking, line))
-      grouped[line.tier].push({
-        hoverMessage,
-        range: new vscode.Range(line.line - 1, 0, line.line - 1,
-          documentLines[line.line - 1].length),
-      })
+    if (lineDecorations && report.lineRanking) {
+      const file = report.lineRanking.files.find(item => item.path === relative)
+      if (file && file.status === 'scored') {
+        const grouped: Record<AnalysisLineTier, vscode.DecorationOptions[]> = { top: [], elevated: [], baseline: [] }
+        for (const line of report.lineRanking.lines) {
+          if (line.path !== relative || !validLine(text, line.line)) continue
+          if (documentLines[line.line - 1] !== line.text) continue
+          const hoverMessage = new vscode.MarkdownString()
+          hoverMessage.appendText(lineRankingHoverText(report.lineRanking, line))
+          grouped[line.tier].push({
+            hoverMessage,
+            range: new vscode.Range(line.line - 1, 0, line.line - 1,
+              documentLines[line.line - 1].length),
+          })
+        }
+        for (const tier of Object.keys(grouped) as AnalysisLineTier[]) {
+          editor.setDecorations(lineDecorations[tier], grouped[tier])
+          decoratedLines += grouped[tier].length
+        }
+      }
     }
-    for (const tier of Object.keys(grouped) as AnalysisLineTier[]) {
-      editor.setDecorations(lineDecorations[tier], grouped[tier])
-      decoratedLines += grouped[tier].length
+    if (showEvidence && lineEvidenceDecoration) {
+      const options: vscode.DecorationOptions[] = []
+      const seen = new Set<number>()
+      for (const commit of report.commits) {
+        for (const target of lineEvidenceTargets(commit.lineEvidence, relative, documentLines)) {
+          if (seen.has(target.line) || !validLine(text, target.line)) continue
+          seen.add(target.line)
+          options.push({
+            range: new vscode.Range(target.line - 1, 0, target.line - 1,
+              documentLines[target.line - 1].length),
+            hoverMessage: hoverMarkdown(target.hoverText),
+            renderOptions: { after: { contentText: target.markerText } },
+          })
+        }
+      }
+      if (options.length) {
+        editor.setDecorations(lineEvidenceDecoration, options)
+        decoratedEvidenceLines += options.length
+      }
     }
+  }
+}
+
+function workspaceRelativePath(root: string, absolute: string): string | null {
+  const relative = path.relative(root, absolute).replace(/\\/g, '/')
+  if (!relative || relative.startsWith('../') || path.isAbsolute(relative)) return null
+  return relative
+}
+
+/** 编辑器行上方 CodeLens：仅当前报告身份 match/dirty、文档未修改且行文本匹配时显示。 */
+class ReviewCodeLensProvider implements vscode.CodeLensProvider {
+  private readonly changed = new vscode.EventEmitter<void>()
+  readonly onDidChangeCodeLenses = this.changed.event
+
+  refresh(): void {
+    this.changed.fire()
+  }
+
+  dispose(): void {
+    this.changed.dispose()
+  }
+
+  async provideCodeLenses(document: vscode.TextDocument): Promise<vscode.CodeLens[]> {
+    if (document.uri.scheme !== 'file' || document.isDirty) return []
+    const report = tree?.report
+    const folder = workspaceFolder()
+    if (!report || !folder || !repoRoot) return []
+    if (tree.identity?.state !== 'match' && tree.identity?.state !== 'dirty') return []
+    if (!readSettings(folder).showCodeLens) return []
+    const relative = workspaceRelativePath(repoRoot, document.uri.fsPath)
+    if (!relative) return []
+    if (tree.identity.state === 'dirty') {
+      const changed = await gitChangedPaths(repoRoot)
+      if (tree.report !== report) return []
+      if (changed.has(relative)) return []
+    }
+    const documentLines = document.getText().split(/\r\n|\r|\n/)
+    return buildCodeLensDescriptors(report, relative, documentLines).map(item => new vscode.CodeLens(
+      new vscode.Range(item.line - 1, 0, item.line - 1, 0),
+      {
+        title: item.label,
+        command: 'jitReport.aiFix',
+        arguments: [{ path: item.path, line: item.line }],
+      },
+    ))
+  }
+}
+
+/** Problems / 快速修复菜单中的 JIT 审核动作；仅在状态与诊断匹配时提供。 */
+class ReviewCodeActionProvider implements vscode.CodeActionProvider {
+  provideCodeActions(
+    document: vscode.TextDocument,
+    _range: vscode.Range | vscode.Selection,
+    context: vscode.CodeActionContext,
+  ): vscode.CodeAction[] {
+    const report = tree?.report
+    if (!report || !repoRoot) return []
+    if (tree.identity?.state !== 'match' && tree.identity?.state !== 'dirty') return []
+    if (document.uri.scheme !== 'file' || document.isDirty) return []
+    const relative = workspaceRelativePath(repoRoot, document.uri.fsPath)
+    if (!relative) return []
+    const diagnostics = context.diagnostics
+      .filter(item => isJitDiagnosticSource(item.source))
+      .map(item => ({
+        source: item.source,
+        code: item.code as unknown,
+        line: item.range.start.line + 1,
+      }))
+    const plans = planReviewCodeActions(report, tree.identity?.state ?? null, relative, diagnostics)
+    const actions: vscode.CodeAction[] = []
+    for (const plan of plans) {
+      const action = new vscode.CodeAction(plan.title, vscode.CodeActionKind.QuickFix)
+      if (plan.kind === 'aiFix') {
+        action.isPreferred = true
+        action.command = {
+          command: 'jitReport.aiFix',
+          title: plan.title,
+          arguments: [{ path: plan.path, line: plan.line }],
+        }
+      } else if (plan.kind === 'copySuggestion') {
+        action.command = {
+          command: 'jitReport.copySuggestionAt',
+          title: plan.title,
+          arguments: [{ path: plan.path, line: plan.line, ruleId: plan.ruleId }],
+        }
+      } else {
+        action.command = { command: 'jitReport.openWorkbench', title: plan.title }
+      }
+      actions.push(action)
+    }
+    return actions
   }
 }
 
@@ -846,6 +1134,475 @@ async function showExplanation(commit?: AnalysisCommit): Promise<void> {
   await vscode.window.showTextDocument(uri, { preview: true })
 }
 
+/** 仅接受工作区内的相对源码路径；拒绝 `.git`、绝对路径和越界路径。 */
+function safeAiRelativePath(value: string): string | null {
+  if (typeof value !== 'string' || !value || value.length > 1024 || /[\0\r\n]/.test(value)) return null
+  const normalized = value.replace(/\\/g, '/')
+  if (normalized.startsWith('/') || /^[A-Za-z]:/.test(normalized)) return null
+  const parts = normalized.split('/')
+  if (!parts.length || parts.some(part => !part || part === '.' || part === '..')) return null
+  if (parts.some(part => part.toLowerCase() === '.git')) return null
+  return parts.join('/')
+}
+
+function reportHasPath(report: CommitAnalysisReport, relativePath: string): boolean {
+  return report.candidates.some(item => item.path === relativePath)
+    || report.commits.some(commit => commit.lineEvidence.lines.some(item => item.path === relativePath))
+    || Boolean(report.lineRanking?.lines.some(item => item.path === relativePath))
+    || Boolean(report.lineRanking?.files.some(item => item.path === relativePath))
+}
+
+function commitTargetLines(report: CommitAnalysisReport, commit: AnalysisCommit): Map<string, number[]> {
+  const map = new Map<string, Set<number>>()
+  const add = (value: string, line: number): void => {
+    const safe = safeAiRelativePath(value)
+    if (!safe || !Number.isSafeInteger(line) || line < 1) return
+    const set = map.get(safe) ?? new Set<number>()
+    set.add(line)
+    map.set(safe, set)
+  }
+  for (const candidate of report.candidates) {
+    if (commit.filePaths.length && !commit.filePaths.includes(candidate.path)) continue
+    add(candidate.path, candidate.line)
+  }
+  for (const item of commit.lineEvidence.lines) add(item.path, item.line)
+  if (report.lineRanking) {
+    const ranked = report.lineRanking.lines.filter(item => item.commitId === commit.commitId)
+    const source = ranked.length
+      ? ranked
+      : report.lineRanking.lines.filter(item => commit.filePaths.includes(item.path))
+    for (const item of source) add(item.path, item.line)
+  }
+  const result = new Map<string, number[]>()
+  for (const [key, value] of map) result.set(key, [...value])
+  return result
+}
+
+function commitSnippetPaths(report: CommitAnalysisReport, commit: AnalysisCommit,
+                            targets: Map<string, number[]>): string[] {
+  const ordered: string[] = []
+  const push = (value: string): void => {
+    const safe = safeAiRelativePath(value)
+    if (safe && !ordered.includes(safe)) ordered.push(safe)
+  }
+  for (const value of commit.filePaths) push(value)
+  for (const value of targets.keys()) push(value)
+  for (const candidate of report.candidates) {
+    if (!commit.filePaths.length || commit.filePaths.includes(candidate.path)) push(candidate.path)
+  }
+  for (const item of commit.lineEvidence.lines) push(item.path)
+  const withTargets = ordered.filter(value => (targets.get(value)?.length ?? 0) > 0)
+  const withoutTargets = ordered.filter(value => !(targets.get(value)?.length ?? 0))
+  return [...withTargets, ...withoutTargets].slice(0, MAX_AI_SOURCE_FILES)
+}
+
+/** 只读取报告提交涉及的文件；先取固定提交内容，读不到时回退到当前工作区文件。 */
+async function readRepoFileText(root: string, commitId: string | null,
+                               relativePath: string): Promise<string | null> {
+  const safe = safeAiRelativePath(relativePath)
+  if (!safe || !root) return null
+  if (commitId && /^[a-f0-9]{40}$/i.test(commitId)) {
+    try {
+      const { stdout } = await run('git', ['-C', root, 'show', `${commitId}:${safe}`], {
+        env: gitEnv(), maxBuffer: MAX_AI_FILE_BYTES, timeout: 5000,
+      })
+      const text = String(stdout)
+      if (text && !text.includes('\0')) return text
+    } catch {
+      // 提交不在本地或文件过大时尝试当前工作区文件。
+    }
+  }
+  const absolute = insideWorkspace(root, safe)
+  if (!absolute) return null
+  try {
+    const stat = await vscode.workspace.fs.stat(vscode.Uri.file(absolute))
+    if ((stat.type & vscode.FileType.Directory) !== 0 || stat.size > MAX_AI_FILE_BYTES) return null
+    const bytes = await vscode.workspace.fs.readFile(vscode.Uri.file(absolute))
+    const text = Buffer.from(bytes).toString('utf8')
+    return text.includes('\0') ? null : text
+  } catch {
+    return null
+  }
+}
+
+async function collectCommitSnippets(root: string | null, report: CommitAnalysisReport,
+                                     commit: AnalysisCommit): Promise<AiCodeSnippet[]> {
+  if (!root) return []
+  const targets = commitTargetLines(report, commit)
+  const paths = commitSnippetPaths(report, commit, targets)
+  if (!paths.length) return []
+  const perFileBudget = Math.max(1000, Math.floor(MAX_SNIPPET_CHARS / paths.length))
+  const snippets: AiCodeSnippet[] = []
+  for (const relativePath of paths) {
+    const text = await readRepoFileText(root, commit.commitId, relativePath)
+    if (text == null) continue
+    const lines = text.split(/\r\n|\r|\n/)
+    snippets.push(buildCodeSnippet(
+      relativePath,
+      languageForPath(relativePath),
+      lines,
+      targets.get(relativePath) ?? [],
+      { contextLines: 10, maxLines: 120, maxChars: perFileBudget },
+    ))
+  }
+  return snippets
+}
+
+async function loadAiKeyState(): Promise<void> {
+  try {
+    const value = await extensionContext.secrets.get(DEEPSEEK_KEY_SECRET)
+    aiState = { ...aiState, keyConfigured: Boolean(value) }
+    workbench?.refresh()
+  } catch {
+    // 读不到密钥状态时保持未知，不影响其它功能。
+  }
+}
+
+async function setDeepSeekKey(): Promise<void> {
+  const key = await vscode.window.showInputBox({
+    title: '设置 DeepSeek 密钥',
+    prompt: '密钥只存入 VS Code SecretStorage，不会写入设置、日志或 Webview。',
+    password: true,
+    placeHolder: 'sk-...',
+    ignoreFocusOut: true,
+  })
+  if (key === undefined) return
+  let validated: string
+  try {
+    validated = validateDeepSeekKey(key)
+  } catch (error) {
+    void vscode.window.showErrorMessage(error instanceof Error ? error.message : 'DeepSeek 密钥格式无效')
+    return
+  }
+  await extensionContext.secrets.store(DEEPSEEK_KEY_SECRET, validated)
+  aiState = { ...aiState, keyConfigured: true }
+  workbench?.refresh()
+  void vscode.window.showInformationMessage('DeepSeek 密钥已保存到 VS Code SecretStorage。')
+}
+
+async function clearDeepSeekKey(): Promise<void> {
+  await extensionContext.secrets.delete(DEEPSEEK_KEY_SECRET)
+  aiState = { ...aiState, keyConfigured: false }
+  workbench?.refresh()
+  void vscode.window.showInformationMessage('已清除 DeepSeek 密钥。')
+}
+
+async function confirmAiSend(message: string): Promise<boolean> {
+  const choice = await vscode.window.showWarningMessage(message, { modal: true }, '发送到 DeepSeek')
+  return choice === '发送到 DeepSeek'
+}
+
+async function invokeDeepSeek(prompt: BuiltPrompt, credentials: {
+  apiKey: string
+  model: string
+  baseUrl: string
+}): Promise<Awaited<ReturnType<typeof callDeepSeek>>> {
+  return vscode.window.withProgress(
+    { location: vscode.ProgressLocation.Notification, title: 'JIT AI 正在调用 DeepSeek…' },
+    () => callDeepSeek({
+      apiKey: credentials.apiKey,
+      model: credentials.model,
+      baseUrl: credentials.baseUrl,
+      systemPrompt: prompt.systemPrompt,
+      userPrompt: prompt.userPrompt,
+    }),
+  )
+}
+
+function setAiErrorState(
+  kind: 'explain' | 'fix', title: string, target: string, model: string, message: string,
+): void {
+  aiState = {
+    ...EMPTY_AI_STATE, kind, status: 'error', title, target, model, error: message,
+    updatedAt: new Date().toISOString(), keyConfigured: true,
+  }
+  workbench?.refresh()
+}
+
+function notifyMissingDeepSeekKey(): void {
+  void vscode.window.showWarningMessage(
+    '尚未配置 DeepSeek 密钥。请运行「JIT: 设置 DeepSeek 密钥」。', '设置密钥',
+  ).then(action => {
+    if (action === '设置密钥') void setDeepSeekKey()
+  })
+}
+
+async function generateAiExplain(commitArg?: AnalysisCommit): Promise<void> {
+  const report = tree.report
+  if (!report) {
+    void vscode.window.showWarningMessage('先导入或生成一份提交分析报告。')
+    return
+  }
+  let commit: AnalysisCommit | null = null
+  if (commitArg) {
+    commit = report.commits.find(item => item.commitId === commitArg.commitId) ?? null
+    if (!commit) {
+      void vscode.window.showWarningMessage('所选提交不属于当前报告。')
+      return
+    }
+  } else if (report.commits.length === 1) {
+    commit = report.commits[0]
+  } else if (report.commits.length === 0) {
+    void vscode.window.showWarningMessage('当前报告没有可解读的提交。')
+    return
+  } else {
+    const picked = await vscode.window.showQuickPick(
+      report.commits.map(item => ({
+        label: `${item.commitId.slice(0, 10)} · 提交级预测分数 ${item.risk.toFixed(3)}`,
+        description: item.subject,
+        detail: item.explanation?.summary,
+        commit: item,
+      })),
+      { title: '选择要解读的提交', matchOnDescription: true },
+    )
+    if (!picked) return
+    commit = picked.commit
+  }
+  if (!commit) return
+  const folder = workspaceFolder()
+  const settings = folder ? readSettings(folder) : null
+  const model = settings?.deepSeekModel || DEEPSEEK_DEFAULT_MODEL
+  const baseUrl = settings?.deepSeekBaseUrl || DEEPSEEK_DEFAULT_BASE_URL
+  const target = `提交 ${commit.commitId.slice(0, 10)}`
+  const apiKey = await extensionContext.secrets.get(DEEPSEEK_KEY_SECRET)
+  if (!apiKey) {
+    aiState = {
+      ...EMPTY_AI_STATE, kind: 'explain', status: 'unconfigured', title: 'AI 缺陷说明',
+      target, model, keyConfigured: false,
+    }
+    workbench?.refresh()
+    notifyMissingDeepSeekKey()
+    return
+  }
+  aiState = { ...aiState, keyConfigured: true }
+  const accepted = await confirmAiSend(
+    `将把当前提交 ${commit.commitId.slice(0, 10)} 的报告摘要与相关代码片段发送到 DeepSeek 生成缺陷说明。`
+    + '不会发送密钥；不会自动修改源码。')
+  if (!accepted) return
+  const sequence = ++aiSequence
+  aiState = {
+    ...EMPTY_AI_STATE, kind: 'explain', status: 'loading', title: 'AI 缺陷说明',
+    target, model, keyConfigured: true,
+  }
+  workbench?.refresh()
+  try {
+    const root = repoRoot ?? (folder ? await gitRoot(folder) : null)
+    const snippets = await collectCommitSnippets(root, report, commit)
+    const prompt = buildExplainPrompt({ report, commit, snippets })
+    const response = await invokeDeepSeek(prompt, { apiKey, model, baseUrl })
+    if (sequence !== aiSequence) return
+    aiState = {
+      ...EMPTY_AI_STATE, kind: 'explain', status: 'ready', title: 'AI 缺陷说明',
+      target, model: response.model || model, content: response.content,
+      updatedAt: new Date().toISOString(), keyConfigured: true,
+    }
+    outputChannel.appendLine(
+      `[${new Date().toISOString()}] AI 缺陷说明已生成（模型 ${response.model || model}）`)
+    workbench?.refresh()
+    try { await vscode.commands.executeCommand('jitReport.workbench.focus') } catch { /* 保持结果 */ }
+  } catch (error) {
+    if (sequence !== aiSequence) return
+    const message = redactSecret(error instanceof Error ? error.message : 'AI 缺陷说明失败', apiKey)
+    setAiErrorState('explain', 'AI 缺陷说明', target, model, message)
+    outputChannel.appendLine(`[${new Date().toISOString()}] AI 缺陷说明失败：${message}`)
+    void vscode.window.showErrorMessage(`AI 缺陷说明失败：${message}`)
+  }
+}
+
+async function generateAiFix(target?: { path?: unknown; line?: unknown }): Promise<void> {
+  const report = tree.report
+  const folder = workspaceFolder()
+  const root = repoRoot ?? (folder ? await gitRoot(folder) : null)
+  let explicit: { path: string; line: number } | null = null
+  let editorTarget: {
+    path: string
+    startLine: number
+    endLine: number
+    source: 'selection' | 'current-line'
+    lines: string[]
+  } | null = null
+  if (target && (target.path !== undefined || target.line !== undefined)) {
+    if (typeof target.path !== 'string' || !target.path
+        || !Number.isSafeInteger(target.line) || Number(target.line) < 1) return
+    const normalized = safeAiRelativePath(target.path)
+    if (!normalized) {
+      void vscode.window.showWarningMessage('目标路径不受支持，拒绝发送。')
+      return
+    }
+    if (!report || !reportHasPath(report, normalized)) {
+      void vscode.window.showWarningMessage('目标位置不属于当前报告，拒绝发送。')
+      return
+    }
+    explicit = { path: normalized, line: Number(target.line) }
+  } else {
+    const editor = vscode.window.activeTextEditor
+    if (!editor || editor.document.uri.scheme !== 'file') {
+      void vscode.window.showWarningMessage('请先在编辑器中打开源码文件并选中要核对的代码行。')
+      return
+    }
+    if (!root) {
+      void vscode.window.showWarningMessage('当前没有可用工作区仓库，无法确定文件路径。')
+      return
+    }
+    const absolute = editor.document.uri.fsPath
+    if (!withinRoot(root, absolute)) {
+      void vscode.window.showWarningMessage('当前文件不在工作区仓库内，拒绝发送。')
+      return
+    }
+    const relative = safeAiRelativePath(path.relative(root, absolute).replace(/\\/g, '/'))
+    if (!relative) {
+      void vscode.window.showWarningMessage('当前文件路径不受支持，拒绝发送。')
+      return
+    }
+    const lines = editor.document.getText().split(/\r\n|\r|\n/)
+    const selection = editor.selection
+    let startLine: number
+    let endLine: number
+    let source: 'selection' | 'current-line'
+    if (selection && !selection.isEmpty) {
+      startLine = selection.start.line + 1
+      let endLine0 = selection.end.line
+      if (selection.end.character === 0 && selection.end.line > selection.start.line) endLine0 -= 1
+      endLine = endLine0 + 1
+      if (endLine < startLine) endLine = startLine
+      source = 'selection'
+    } else {
+      startLine = (selection?.active.line ?? 0) + 1
+      endLine = startLine
+      source = 'current-line'
+    }
+    startLine = Math.min(Math.max(startLine, 1), lines.length)
+    endLine = Math.min(Math.max(endLine, startLine), lines.length)
+    editorTarget = { path: relative, startLine, endLine, source, lines }
+  }
+  const relativePath = explicit ? explicit.path : editorTarget!.path
+  const startLine = explicit ? explicit.line : editorTarget!.startLine
+  const endLine = explicit ? explicit.line : editorTarget!.endLine
+  const source: 'selection' | 'current-line' | 'workbench' = explicit
+    ? 'workbench' : editorTarget!.source
+  const targetLabel = `${relativePath}:${startLine}${endLine > startLine ? `–${endLine}` : ''}`
+  const settings = folder ? readSettings(folder) : null
+  const model = settings?.deepSeekModel || DEEPSEEK_DEFAULT_MODEL
+  const baseUrl = settings?.deepSeekBaseUrl || DEEPSEEK_DEFAULT_BASE_URL
+  const apiKey = await extensionContext.secrets.get(DEEPSEEK_KEY_SECRET)
+  if (!apiKey) {
+    aiState = {
+      ...EMPTY_AI_STATE, kind: 'fix', status: 'unconfigured', title: 'AI 修复建议',
+      target: targetLabel, model, keyConfigured: false,
+    }
+    workbench?.refresh()
+    notifyMissingDeepSeekKey()
+    return
+  }
+  aiState = { ...aiState, keyConfigured: true }
+  const scopeText = source === 'selection'
+    ? '选中代码片段'
+    : source === 'current-line' ? '当前行附近的代码片段' : '目标行附近的代码片段'
+  const accepted = await confirmAiSend(
+    `将把 ${targetLabel} 的${scopeText}发送到 DeepSeek 生成修复建议。不会发送密钥；不会自动修改文件。`)
+  if (!accepted) return
+  let lines: string[]
+  if (explicit) {
+    if (!root) {
+      const message = '当前没有可用工作区仓库，无法读取目标文件。'
+      setAiErrorState('fix', 'AI 修复建议', targetLabel, model, message)
+      void vscode.window.showWarningMessage(message)
+      return
+    }
+    const text = await readRepoFileText(root, report?.repository.headSha ?? null, explicit.path)
+    if (text == null) {
+      const message = `无法读取目标文件：${explicit.path}`
+      setAiErrorState('fix', 'AI 修复建议', targetLabel, model, message)
+      void vscode.window.showWarningMessage(message)
+      return
+    }
+    lines = text.split(/\r\n|\r|\n/)
+    if (explicit.line > lines.length) {
+      const message = `目标行超出文件范围：${explicit.path} 只有 ${lines.length} 行。`
+      setAiErrorState('fix', 'AI 修复建议', targetLabel, model, message)
+      void vscode.window.showWarningMessage(message)
+      return
+    }
+  } else {
+    lines = editorTarget!.lines
+  }
+  const sequence = ++aiSequence
+  aiState = {
+    ...EMPTY_AI_STATE, kind: 'fix', status: 'loading', title: 'AI 修复建议',
+    target: targetLabel, model, keyConfigured: true,
+  }
+  workbench?.refresh()
+  try {
+    const language = languageForPath(relativePath)
+    const rangeTargets = startLine === endLine ? [startLine] : [startLine, endLine]
+    const snippet = buildCodeSnippet(
+      relativePath, language, lines, rangeTargets,
+      { contextLines: 10, maxLines: 120, maxChars: MAX_SNIPPET_CHARS },
+    )
+    const candidates = report
+      ? report.candidates.filter(item => item.path === relativePath)
+      : []
+    const lineEvidence: AnalysisLineEvidence | null = report
+      ? report.commits.map(item => item.lineEvidence)
+        .find(item => item.status === 'available'
+          && item.lines.some(line => line.path === relativePath)) ?? null
+      : null
+    const lineRanking: AnalysisLineRanking | null = report?.lineRanking ?? null
+    const prompt = buildFixPrompt({
+      path: relativePath, language, startLine, endLine, source, snippet,
+      candidates, lineEvidence, lineRanking,
+    })
+    const response = await invokeDeepSeek(prompt, { apiKey, model, baseUrl })
+    if (sequence !== aiSequence) return
+    aiState = {
+      ...EMPTY_AI_STATE, kind: 'fix', status: 'ready', title: 'AI 修复建议',
+      target: targetLabel, model: response.model || model, content: response.content,
+      updatedAt: new Date().toISOString(), keyConfigured: true,
+    }
+    outputChannel.appendLine(
+      `[${new Date().toISOString()}] AI 修复建议已生成（${targetLabel}，模型 ${response.model || model}）`)
+    workbench?.refresh()
+    try { await vscode.commands.executeCommand('jitReport.workbench.focus') } catch { /* 保持结果 */ }
+  } catch (error) {
+    if (sequence !== aiSequence) return
+    const message = redactSecret(error instanceof Error ? error.message : 'AI 修复建议失败', apiKey)
+    setAiErrorState('fix', 'AI 修复建议', targetLabel, model, message)
+    outputChannel.appendLine(`[${new Date().toISOString()}] AI 修复建议失败：${message}`)
+    void vscode.window.showErrorMessage(`AI 修复建议失败：${message}`)
+  }
+}
+
+type ModelPickItem = vscode.QuickPickItem & { modelId?: string; showAll?: boolean }
+
+async function chooseModelFromAll(models: CommitModel[], currentId: string): Promise<string | undefined> {
+  const items: ModelPickItem[] = []
+  for (const group of groupModels(models, currentId)) {
+    items.push({
+      label: group.models.length > 1
+        ? `${group.label} · ${group.models.length} 个训练运行`
+        : group.label,
+      kind: vscode.QuickPickItemKind.Separator,
+    })
+    for (const choice of modelChoices(group.models, currentId)) {
+      const runSuffix = group.models.length > 1 ? ` · run ${choice.model.runId.slice(0, 8)}` : ''
+      items.push({
+        label: `${choice.label}${runSuffix}`,
+        description: choice.description,
+        detail: choice.detail,
+        modelId: choice.model.modelId,
+      })
+    }
+  }
+  const picked = await vscode.window.showQuickPick(items, {
+    title: `全部本地提交模型（${models.length} 个）`,
+    placeHolder: SEMANTIC_MODEL_NOTE,
+    matchOnDescription: true,
+    matchOnDetail: true,
+    ignoreFocusOut: true,
+  })
+  return picked?.modelId
+}
+
 async function chooseModel(environment: ResolvedEnvironment, currentId: string): Promise<string | undefined> {
   let models: CommitModel[]
   try {
@@ -866,22 +1623,40 @@ async function chooseModel(environment: ResolvedEnvironment, currentId: string):
       '目录库中没有已启用、ready 且支持提交采集字段的模型。请先在 JIT 管理工作区登记并启用模型。')
     return undefined
   }
-  const choices = modelChoices(models, currentId).map(choice => ({
-    label: choice.label,
-    description: choice.description,
-    detail: choice.detail,
-    modelId: choice.model.modelId,
-  }))
-  const picked = await vscode.window.showQuickPick(choices, {
-    title: '选择提交检查模型',
-    placeHolder: currentId
-      ? `当前模型 ${currentId}；从真实可用模型中选择`
-      : '只列出已启用、ready 且与提交采集字段兼容的模型',
+  const recommended = recommendedModels(models, currentId)
+  const items: ModelPickItem[] = [
+    { label: '推荐模型', kind: vscode.QuickPickItemKind.Separator },
+  ]
+  for (const choice of modelChoices(recommended.models, currentId)) {
+    items.push({
+      label: choice.label,
+      description: choice.description,
+      detail: choice.detail,
+      modelId: choice.model.modelId,
+    })
+  }
+  if (models.length > recommended.models.length) {
+    items.push({ label: '更多', kind: vscode.QuickPickItemKind.Separator })
+    items.push({
+      label: `显示全部模型（${models.length} 个）`,
+      description: '包含同名不同训练运行与其它兼容模型',
+      detail: SEMANTIC_MODEL_NOTE,
+      showAll: true,
+    })
+  }
+  const placeholder = recommended.currentUnavailable
+    ? `当前已保存模型 ${currentId} 不在本地兼容列表；不会自动替换。${SEMANTIC_MODEL_NOTE}`
+    : `${currentId ? `当前模型 ${currentId}；` : ''}${SEMANTIC_MODEL_NOTE}`
+  const picked = await vscode.window.showQuickPick(items, {
+    title: '选择提交检查模型（推荐模型）',
+    placeHolder: placeholder,
     matchOnDescription: true,
     matchOnDetail: true,
     ignoreFocusOut: true,
   })
-  return picked?.modelId
+  if (!picked) return undefined
+  if (picked.showAll) return chooseModelFromAll(models, currentId)
+  return picked.modelId
 }
 
 async function configure(): Promise<void> {
@@ -1080,6 +1855,7 @@ async function watchGitState(root: string): Promise<void> {
           const commit = repository.state.HEAD?.commit ?? null
           if (!commit || commit === lastHead) return
           lastHead = commit
+          void recomputeIdentity()
           scheduleCheck()
         })
       }
@@ -1098,6 +1874,7 @@ async function watchGitState(root: string): Promise<void> {
       const head = await gitHead(root)
       if (!head || head === lastHead) return
       lastHead = head
+      await recomputeIdentity()
       scheduleCheck()
     })()
   }, 15000)
@@ -1124,6 +1901,7 @@ async function startWatching(): Promise<void> {
   updateIdleStatus(readSettings(folder))
   await refreshDiagnostics()
   await refreshLineDecorations()
+  codeLensProvider?.refresh()
   await watchGitState(root)
 }
 
@@ -1160,17 +1938,43 @@ export function activate(context: vscode.ExtensionContext): {
       after: { contentText: '  其余', color: new vscode.ThemeColor('editorInfo.foreground') },
     }),
   }
+  lineEvidenceDecoration = vscode.window.createTextEditorDecorationType({
+    isWholeLine: true,
+    backgroundColor: new vscode.ThemeColor('inputValidation.infoBackground'),
+    overviewRulerColor: new vscode.ThemeColor('editorInfo.foreground'),
+    overviewRulerLane: vscode.OverviewRulerLane.Right,
+    after: { color: new vscode.ThemeColor('editorInfo.foreground') },
+  })
   outputChannel = vscode.window.createOutputChannel('JIT 提交分析')
   explanationProvider = new ExplanationProvider()
+  gitBlobProvider = new GitBlobProvider()
   workbench = new WorkbenchProvider()
+  codeLensProvider = new ReviewCodeLensProvider()
   context.subscriptions.push(
-    statusBar, diagnostics, outputChannel, explanationProvider,
+    statusBar, diagnostics, outputChannel, explanationProvider, gitBlobProvider, codeLensProvider,
     ...Object.values(lineDecorations),
+    lineEvidenceDecoration,
+    vscode.languages.registerCodeLensProvider({ scheme: 'file' }, codeLensProvider),
+    vscode.languages.registerCodeActionsProvider({ scheme: 'file' }, new ReviewCodeActionProvider(), {
+      providedCodeActionKinds: [vscode.CodeActionKind.QuickFix],
+    }),
     vscode.workspace.registerTextDocumentContentProvider('jit-commit-explanation', explanationProvider),
+    vscode.workspace.registerTextDocumentContentProvider('jit-git-blob', gitBlobProvider),
     vscode.workspace.onDidChangeTextDocument(event => {
       if (event.contentChanges.length) {
         diagnostics.delete(event.document.uri)
         clearLineDecorations(event.document.uri)
+        codeLensProvider?.refresh()
+      }
+    }),
+    vscode.workspace.onDidChangeConfiguration(event => {
+      if (event.affectsConfiguration('jitCommitAnalysis.showCandidates')
+          || event.affectsConfiguration('jitCommitAnalysis.showLineEvidence')) {
+        void refreshDiagnostics()
+        void refreshLineDecorations()
+      }
+      if (event.affectsConfiguration('jitCommitAnalysis.showCodeLens')) {
+        codeLensProvider?.refresh()
       }
     }),
     vscode.workspace.onDidSaveTextDocument(document => {
@@ -1198,10 +2002,14 @@ export function activate(context: vscode.ExtensionContext): {
     }),
     vscode.commands.registerCommand('jitReport.clear', async () => {
       tree.report = null; tree.identity = null; tree.reportPath = ''
+      aiReportKey = ''
+      aiSequence += 1
+      aiState = { ...EMPTY_AI_STATE, keyConfigured: aiState.keyConfigured }
       await context.workspaceState.update(REPORT_KEY, undefined)
       diagnostics.clear()
       clearLineDecorations()
       tree.refresh()
+      codeLensProvider?.refresh()
     }),
     vscode.commands.registerCommand('jitReport.copyGenerateCommand', copyAnalyzeCommand),
     vscode.commands.registerCommand('jitReport.checkHead', async () => { await runCheck('manual') }),
@@ -1210,6 +2018,21 @@ export function activate(context: vscode.ExtensionContext): {
     vscode.commands.registerCommand('jitReport.configureLocalService', configureLocalService),
     vscode.commands.registerCommand('jitReport.setLocalSession', setLocalSession),
     vscode.commands.registerCommand('jitReport.clearLocalSession', clearLocalSession),
+    vscode.commands.registerCommand('jitReport.setDeepSeekKey', setDeepSeekKey),
+    vscode.commands.registerCommand('jitReport.clearDeepSeekKey', clearDeepSeekKey),
+    vscode.commands.registerCommand('jitReport.aiExplain', async (commit?: AnalysisCommit) => {
+      await generateAiExplain(commit)
+    }),
+    vscode.commands.registerCommand('jitReport.aiFix', async (target?: { path?: unknown; line?: unknown }) => {
+      await generateAiFix(target)
+    }),
+    vscode.commands.registerCommand('jitReport.copySuggestionAt',
+      async (target?: { path?: unknown; line?: unknown; ruleId?: unknown }) => {
+        if (!target || typeof target.path !== 'string' || !target.path
+            || !Number.isSafeInteger(target.line) || Number(target.line) < 1) return
+        await copySuggestionForLocation(target.path, Number(target.line),
+          typeof target.ruleId === 'string' ? target.ruleId : undefined)
+      }),
     vscode.commands.registerCommand('jitReport.toggleAutoCheck', toggleAutoCheck),
     vscode.commands.registerCommand('jitReport.showExplanation', showExplanation),
     vscode.commands.registerCommand('jitReport.openCommit', async (commit: AnalysisCommit) => {
@@ -1223,6 +2046,7 @@ export function activate(context: vscode.ExtensionContext): {
   )
   const saved = context.workspaceState.get<string>(REPORT_KEY)
   if (saved) void load(saved, true).catch(() => { /* 旧路径失效时保持空视图 */ })
+  void loadAiKeyState()
   void startWatching()
   return {
     importReport: (pathValue: string) => load(pathValue),
@@ -1241,11 +2065,14 @@ export function activate(context: vscode.ExtensionContext): {
         baseline: tree.report.lineRanking.population.baseline,
       } : null,
       decoratedLines,
+      decoratedEvidenceLines,
       identity: tree.identity,
       statusBar: statusBar.text,
       diagnostics: diagnosticCount(),
       checking,
       autoCheck: workspaceFolder() ? readSettings(workspaceFolder()).autoCheck : false,
+      aiStatus: aiState.status,
+      aiKeyConfigured: aiState.keyConfigured,
     }),
   }
 }

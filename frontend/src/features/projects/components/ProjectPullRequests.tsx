@@ -17,7 +17,10 @@ import { Risk } from '@/components/shared/Risk'
 import { record, recordList } from '@/lib/apiContract'
 import { displayTime } from '@/lib/domain'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
-import { ModelSelect, usableModel } from '@/features/models/components/ModelSelect'
+import { usableModel } from '@/features/models/components/ModelSelect'
+import { RecommendedModelSelect } from '@/features/models/components/RecommendedModelSelect'
+import { recommendModels } from '@/features/models/modelRecommendation'
+import { useRepositoryLanguages } from '@/features/projects/repositoryLanguages'
 import { analyzeProjectPR, cancelProjectPRBatch, getTracking, latestProjectPRBatch, projectPRs, retryProjectPRBatch, type PRBatch, type PRState, type PRTracking, type ProjectPR, type ProjectPRPage } from '@/features/projects/projectActivityClient'
 import { readWorks, remoteStateLabels as remoteLabel, workKey } from '@/features/reviews/prReview'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
@@ -95,6 +98,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   const [reanalyzeModel, setReanalyzeModel] = useState('')
   const [reanalyzeBusy, setReanalyzeBusy] = useState(false)
   const [models, setModels] = useState<ModelChoice[]>([])
+  const reanalyzeManual = useRef(false)
+  const { dominant: dominantLanguage } = useRepositoryLanguages(repositoryId)
   const automatic = useRef(new Set<string>()), refreshRequested = useRef(false)
   const trackBatch = useCallback((value: PRBatch) => {
     const id = `pr-batch:${value.batchId}`
@@ -162,6 +167,11 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }, [])
   const batchActive = Boolean(batch && ['discovering', 'running'].includes(batch.status))
   const batchPolling = Boolean(batch && (batchActive || batch.counts.queued || batch.counts.running))
+  const batchItemByNumber = new Map((batch?.items ?? []).map(item => [item.number, item]))
+  const failedBatchItems = batch ? batch.items.filter(item => item.effectiveStatus === 'failed') : []
+  const batchFailureReasons = [...new Set(failedBatchItems.flatMap(item => item.errorMessage ? [item.errorMessage] : []))]
+  const incompatibleModelFailure = failedBatchItems.length > 0
+    && failedBatchItems.every(item => item.errorCode === 'INPUT_SCHEMA_MISMATCH')
   useEffect(() => {
     const controller = new AbortController()
     latestProjectPRBatch(repositoryId, controller.signal)
@@ -198,8 +208,16 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   }
   function openReanalyze(pr: ProjectPR) {
     const candidates = models.filter(model => usableModel(model) && model.modelId !== pr.modelId)
-    setReanalyzing(pr); setReanalyzeModel((candidates.find(model => model.isDefault) ?? candidates[0])?.modelId ?? '')
+    reanalyzeManual.current = false
+    setReanalyzing(pr)
+    setReanalyzeModel(recommendModels(candidates, 'pr', dominantLanguage).recommended[0]?.model.modelId ?? '')
   }
+  useEffect(() => {
+    if (!reanalyzing || reanalyzeManual.current) return
+    const pool = models.filter(model => usableModel(model) && model.modelId !== reanalyzing.modelId)
+    const next = recommendModels(pool, 'pr', dominantLanguage).recommended[0]?.model.modelId ?? ''
+    setReanalyzeModel(previous => previous === next ? previous : next)
+  }, [reanalyzing, dominantLanguage, models])
   async function reanalyze() {
     if (!reanalyzing || !reanalyzeModel) return
     setReanalyzeBusy(true); setAnalysisError('')
@@ -222,7 +240,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
     } finally { setAnalyzingNumber(null) }
   }
   const modelName = (id?: string | null) => id ? (models.find(model => model.modelId === id)?.name ?? id.slice(0, 8)) : ''
-  const reanalyzeCandidates = reanalyzing
+  const reanalyzePool = reanalyzing
     ? models.filter(model => usableModel(model) && model.modelId !== reanalyzing.modelId)
     : []
   const hasRunning = Boolean(result?.pullRequests.some(pr => analysisGroup(pr.analysisStatus) === 'running'))
@@ -293,6 +311,12 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
               {batch.counts.cancelled || batch.counts.interrupted ? <span>取消/中断 {batch.counts.cancelled + batch.counts.interrupted}</span> : null}
               {batch.counts.queued || batch.counts.running ? <span>分析中 {batch.counts.queued + batch.counts.running}</span> : null}
               <span>模型 {modelName(batch.modelId)}</span>
+              {batchFailureReasons.length ? <span role="status" className="basis-full text-xs text-rose-deep">
+                失败原因：{batchFailureReasons[0]}{batchFailureReasons.length > 1 ? `（共 ${batchFailureReasons.length} 类原因，见各 PR）` : ''}
+              </span> : null}
+              {incompatibleModelFailure && !batchActive ? <span className="basis-full text-xs text-amber-deep">
+                当前模型不兼容这些改动；“仅重试失败项”沿用当前模型，请更换兼容模型后重新批量分析。
+              </span> : null}
               {batch.error ? <span role="alert" className="text-rose">{batch.error.message}</span> : null}
               {batchError ? <span role="alert" className="text-rose">{batchError}</span> : null}
               {batch.status !== 'cancelled' && (batch.status === 'discovering' || batch.status === 'running') ? <Button size="sm" disabled={batchBusy || cancelBusy || batch.cancelRequested} onClick={() => setCancelOpen(true)} variant="outline" type="button">{batch.cancelRequested || cancelBusy ? '正在取消…' : '取消批次'}</Button> : null}
@@ -310,6 +334,10 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
               const hasWork = Boolean(result.owner && result.name && localWorks.has(workKey(result.owner, result.name, pr.number)))
               const group = analysisGroup(pr.analysisStatus)
               const rowRunning = group === 'running'
+              const batchItem = batchItemByNumber.get(pr.number)
+              const rowFailureReason = pr.analysisStatus === 'failed' && batchItem?.effectiveStatus === 'failed'
+                && batchItem.errorMessage && (!pr.syncId || !batchItem.syncId || batchItem.syncId === pr.syncId)
+                ? batchItem.errorMessage : null
               const rowLabel = analyzingNumber === pr.number ? '提交中…' : rowRunning ? '分析中…' : group === 'failed' ? '重试分析' : '分析'
               const statusText = pr.analysisStatus ? analysisLabel[pr.analysisStatus] ?? pr.analysisStatus : '尚无分析'
               const statusTone = group === 'completed' ? 'bg-teal-soft text-teal-deep'
@@ -337,6 +365,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
                       {pr.scoredCommits != null ? <span className="whitespace-nowrap text-foreground-4">{pr.scoredCommits} 条有分数</span> : null}
                     </div> : null}
                   </div>
+                  {rowFailureReason ? <p className="text-xs text-rose-deep [overflow-wrap:anywhere]">失败原因：{rowFailureReason}</p> : null}
                   {pr.commits.length ? <details className="rounded-md border border-border-soft bg-sunken/30 px-2.5 py-1.5">
                     <summary className="cursor-pointer text-xs text-foreground-3">提交列表（{pr.commits.length}）</summary>
                     <ul className="mt-1.5 max-h-36 overflow-y-auto text-[11px] text-foreground-3">
@@ -377,8 +406,15 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
         <Button onClick={() => setCancelOpen(false)} variant="outline" type="button">返回</Button>
         <Button variant='destructive' onClick={() => void cancelBatch()} disabled={Boolean(cancelBusy)} type="button">{cancelBusy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}确认取消</Button>
       </div></AlertDialogContent></AlertDialog>
-    <Dialog open={Boolean(reanalyzing)} onOpenChange={next => { if (!next) setReanalyzing(null) }}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${480}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{reanalyzing ? `换模型分析 #${reanalyzing.number}` : '换模型分析'}</DialogTitle></DialogHeader>{reanalyzeCandidates.length
-        ? <ModelSelect models={reanalyzeCandidates} value={reanalyzeModel} onValueChange={setReanalyzeModel} label="重新分析模型"/>
+    <Dialog open={Boolean(reanalyzing)} onOpenChange={next => { if (!next) setReanalyzing(null) }}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${480}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{reanalyzing ? `换模型分析 #${reanalyzing.number}` : '换模型分析'}</DialogTitle></DialogHeader>{reanalyzePool.length
+        ? <div className="grid gap-2">
+          <RecommendedModelSelect models={reanalyzePool} value={reanalyzeModel}
+            onValueChange={value => { reanalyzeManual.current = true; setReanalyzeModel(value) }}
+            label="重新分析模型" task="pr" language={dominantLanguage}/>
+          {!reanalyzeModel ? <p className="text-xs text-amber-deep" role="status">
+            没有兼容当前仓库语言{dominantLanguage ? `（${dominantLanguage.name}）` : ''}的可用模型。
+          </p> : null}
+        </div>
         : <p className="text-xs text-foreground-3">没有其他可用的兼容模型</p>}<DialogFooter>{<><Button onClick={() => setReanalyzing(null)} variant="outline" type="button">取消</Button><Button variant='default' disabled={Boolean(!reanalyzeModel) || Boolean(reanalyzeBusy)} onClick={() => void reanalyze()} type="button">{reanalyzeBusy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}开始分析</Button></>}</DialogFooter></DialogContent></Dialog>
   </section>
 }

@@ -175,8 +175,9 @@ def build_input(snapshot, file, side, start, end, *, candidates=None,
         'defectTypes': _defect_types(explanation),
         'constraints': [
             '只针对上述目标行和片段提出建议，不假设片段外代码。',
-            '若没有把握，返回空 suggestions 或较少条目。',
-            '行号使用目标侧实际行号，必须在 diff.startLine 与 diff.endLine 之间。',
+            '对目标行范围内给出 1 到 3 条具体、可执行的建议；不要仅因范围较大、片段被截断或文件是测试代码就返回空 suggestions。',
+            '没有明显缺陷时，给出低风险的边界条件、断言补充或可维护性建议，并把 risk 标为 low；不要编造片段中不存在的问题。',
+            '行号使用目标侧实际行号，必须在 diff.startLine 与 diff.endLine 之间，且出现在输入片段中。',
             '文字使用简体中文；patch 必须是 unified diff 片段，不能修改无关代码。',
         ],
     }

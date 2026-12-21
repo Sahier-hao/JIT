@@ -646,7 +646,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
                 supported = name == 'kamei14-git-v2'
                 reason = (('缺少依赖：' + '、'.join(missing)) if missing
                           else (None if research_available
-                                else '该研究方法需要包含提交说明与代码文本的 kamei14-git-v2 数据版本'))
+                                else '该方法需要包含提交说明与代码文本的 kamei14-git-v2 数据版本'))
             methods.append({
                 'method': method, 'name': entry['name'], 'label': entry['label'],
                 'category': entry['category'], 'requires': list(entry['requires']),

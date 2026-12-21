@@ -10,6 +10,8 @@ export interface CommitModel {
   featureSchema: string
   isDefault: boolean
   runId: string
+  capability?: string
+  languages?: string[]
 }
 
 export interface CommitModelOptions {
@@ -25,6 +27,21 @@ export interface ModelChoice {
   description: string
   detail: string
   model: CommitModel
+}
+
+export interface RecommendedModelSelection {
+  models: CommitModel[]
+  current: CommitModel | null
+  currentUnavailable: boolean
+  total: number
+}
+
+export interface ModelGroup {
+  key: string
+  label: string
+  method: string | null
+  featureSchema: string
+  models: CommitModel[]
 }
 
 function fail(message: string): never {
@@ -67,6 +84,10 @@ export function parseModelList(raw: unknown): CommitModel[] {
       featureSchema: text(value.featureSchema, `models[${index}].featureSchema`),
       isDefault: value.isDefault,
       runId: text(value.runId, `models[${index}].runId`),
+      capability: typeof value.capability === 'string' && value.capability.trim() ? value.capability.trim() : undefined,
+      languages: Array.isArray(value.languages)
+        ? value.languages.filter((language): language is string => typeof language === 'string' && language.trim() !== '')
+        : undefined,
     }
   })
 }
@@ -81,12 +102,127 @@ export function parseModelListOutput(output: string): CommitModel[] {
   return parseModelList(raw)
 }
 
+const CAPABILITY_LABELS: Record<string, string> = {
+  'commit-score+line-ranking': '提交分 + 行级排序',
+  'commit-score+attention': '提交分 + 注意力行排序',
+  'commit-score+lime-line-evidence': '提交分 + LIME 行级证据',
+  'commit-score': '仅提交分',
+}
+
+function capabilityLabel(capability: string | undefined): string {
+  if (!capability) return ''
+  return CAPABILITY_LABELS[capability] ?? capability
+}
+
+function languagesLabel(languages: string[] | undefined): string {
+  if (!languages?.length) return ''
+  return languages.join('、')
+}
+
 export function modelChoices(models: CommitModel[], currentId = ''): ModelChoice[] {
   return models.map(model => ({
     label: `${model.name}${model.isDefault ? ' · 默认' : ''}${model.modelId === currentId ? ' · 当前' : ''}`,
-    description: `${model.method ?? '方法未提供'} · ${model.featureSchema}`,
+    description: `${model.method ?? '方法未提供'} · ${model.featureSchema}`
+      + `${capabilityLabel(model.capability) ? ` · ${capabilityLabel(model.capability)}` : ''}`
+      + `${languagesLabel(model.languages) ? ` · ${languagesLabel(model.languages)}` : ''}`,
     detail: `modelId ${model.modelId} · run ${model.runId.slice(0, 12)}`,
     model,
+  }))
+}
+
+function schemaVersion(schema: string): number {
+  const match = /(\d+)\s*$/.exec(schema)
+  return match ? Number(match[1]) : 0
+}
+
+function isCalibrated(model: CommitModel): boolean {
+  return /校准|calibrat/i.test(model.name)
+}
+
+function familyKey(model: CommitModel): string {
+  return model.method ?? `name:${model.name}`
+}
+
+function compareRepresentatives(left: { model: CommitModel; index: number },
+                                 right: { model: CommitModel; index: number }): number {
+  if (left.model.isDefault !== right.model.isDefault) return left.model.isDefault ? -1 : 1
+  const schemaDiff = schemaVersion(right.model.featureSchema) - schemaVersion(left.model.featureSchema)
+  if (schemaDiff !== 0) return schemaDiff
+  const calibrationDiff = Number(isCalibrated(left.model)) - Number(isCalibrated(right.model))
+  if (calibrationDiff !== 0) return calibrationDiff
+  const lengthDiff = left.model.name.length - right.model.name.length
+  if (lengthDiff !== 0) return lengthDiff
+  return left.index - right.index
+}
+
+/**
+ * 推荐模型只收口展示层：默认模型、当前模型优先，其余按方法族各取一个代表。
+ * 返回的每一项都保留真实 modelId/runId；不会替换已保存配置。
+ */
+export function recommendedModels(models: CommitModel[], currentId = ''): RecommendedModelSelection {
+  const current = models.find(model => model.modelId === currentId) ?? null
+  const selected: CommitModel[] = []
+  const seen = new Set<string>()
+  const covered = new Set<string>()
+  const add = (model: CommitModel): void => {
+    if (seen.has(model.modelId)) return
+    seen.add(model.modelId)
+    selected.push(model)
+    covered.add(familyKey(model))
+  }
+  if (current) add(current)
+  for (const model of models) {
+    if (model.isDefault) add(model)
+  }
+  const families = new Map<string, { model: CommitModel; index: number }[]>()
+  models.forEach((model, index) => {
+    const key = familyKey(model)
+    const entries = families.get(key) ?? []
+    entries.push({ model, index })
+    families.set(key, entries)
+  })
+  for (const [key, entries] of families) {
+    if (covered.has(key)) continue
+    const best = [...entries].sort(compareRepresentatives)[0]
+    add(best.model)
+  }
+  return {
+    models: selected,
+    current,
+    currentUnavailable: Boolean(currentId) && current === null,
+    total: models.length,
+  }
+}
+
+/** 完整列表按 名称+方法+schema 分组，避免同名不同 run 铺满一屏。 */
+export function groupModels(models: CommitModel[], currentId = ''): ModelGroup[] {
+  const groups = new Map<string, ModelGroup>()
+  const order = new Map<string, number>()
+  models.forEach((model, index) => {
+    order.set(model.modelId, index)
+    const key = `${model.name}\u0000${model.method ?? ''}\u0000${model.featureSchema}\u0000${languagesLabel(model.languages)}`
+    let group = groups.get(key)
+    if (!group) {
+      group = {
+        key,
+        label: `${model.name} · ${model.method ?? '方法未提供'} · ${model.featureSchema}${capabilityLabel(model.capability) ? ` · ${capabilityLabel(model.capability)}` : ''}${languagesLabel(model.languages) ? ` · ${languagesLabel(model.languages)}` : ''}`,
+        method: model.method,
+        featureSchema: model.featureSchema,
+        models: [],
+      }
+      groups.set(key, group)
+    }
+    group.models.push(model)
+  })
+  return [...groups.values()].map(group => ({
+    ...group,
+    models: [...group.models].sort((left, right) => {
+      if (left.isDefault !== right.isDefault) return left.isDefault ? -1 : 1
+      const leftCurrent = left.modelId === currentId
+      const rightCurrent = right.modelId === currentId
+      if (leftCurrent !== rightCurrent) return leftCurrent ? -1 : 1
+      return (order.get(left.modelId) ?? 0) - (order.get(right.modelId) ?? 0)
+    }),
   }))
 }
 

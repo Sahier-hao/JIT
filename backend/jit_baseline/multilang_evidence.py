@@ -124,7 +124,7 @@ def _status(report: dict, previous: dict | None) -> dict:
             "为 JIT-Fine/JIT-Smart 补齐本地迁移或记录完整 50 epoch 的设备阻塞；当前只有 Java 作者数据小跑。",
             "为 C++/Go 增加可复核的本地 adapter 或明确样本不足；当前 C++ 只有 released Qt 表，Go 仍阻塞。",
             "在 second fresh-unseen 仓库上复核冻结行模型的 LLP-07 全指标门槛；未通过时保持研究预览。",
-            "只有真实登记、发布资格和人工批准完成后，才把研究模型接入产品选择。",
+            "只有真实登记、发布资格和人工批准完成后，才把语义模型接入产品选择。",
         ],
     }
 

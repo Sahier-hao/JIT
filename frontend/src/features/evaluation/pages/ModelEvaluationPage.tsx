@@ -17,7 +17,7 @@ import type {
   TrainingExperiment, TrainingExperimentComparison,
 } from '@/features/admin/adminContracts'
 import {
-  fetchThresholdEvaluation, thresholdCandidate, type ThresholdEvaluation,
+  fetchThresholdEvaluation, parseTrainingThresholdPreview, thresholdCandidate, type ThresholdEvaluation,
 } from '@/features/training/trainingComparison'
 import { trainingMethodName } from '@/features/training/trainingPresentation'
 import {
@@ -49,6 +49,11 @@ function count(value: number) {
 
 function sourceLabel(source?: Source) {
   return source === 'training' ? '评估本次训练' : source === 'prediction' ? '评估预测结果' : '模型评估'
+}
+
+function hasThresholdPreview(metricsByPartition: Record<string, unknown> | null | undefined) {
+  const validation = metricsByPartition?.validation as { thresholdPreview?: unknown } | undefined
+  return parseTrainingThresholdPreview(validation?.thresholdPreview) !== null
 }
 
 export function ModelEvaluationPage({
@@ -89,8 +94,16 @@ export function ModelEvaluationPage({
       if (!experimentId) {
         setLoading(true)
         userExperiments(controller.signal).then(value => {
-          if (!controller.signal.aborted) setExperiments(value.filter(experiment =>
-            experiment.tasks.some(task => task.status === 'succeeded' && task.modelId)))
+          if (controller.signal.aborted) return
+          const eligible = value.filter(experiment =>
+            experiment.tasks.some(task => task.status === 'succeeded' && task.modelId))
+          setExperiments(eligible)
+          if (eligible.length) {
+            const preferred = eligible.find(experiment => experiment.tasks.some(task =>
+              task.status === 'succeeded' && task.modelId && hasThresholdPreview(task.metricsByPartition)))
+              ?? eligible[0]
+            navigate({ name: 'model-evaluation', source: 'training', experimentId: preferred.experimentId })
+          }
         }).catch(failure => {
           if (!controller.signal.aborted) fail(failure, '训练记录读取失败')
         }).finally(() => {
@@ -103,14 +116,18 @@ export function ModelEvaluationPage({
     setExperiments(null)
     if (!batchId) setLoading(true)
     predictionBatches(controller.signal).then(value => {
-      if (!controller.signal.aborted) setBatches(value)
+      if (controller.signal.aborted) return
+      setBatches(value)
+      if (!batchId && value.length) {
+        navigate({ name: 'model-evaluation', source: 'prediction', batchId: value[0].batchId })
+      }
     }).catch(failure => {
       if (!controller.signal.aborted) fail(failure, '预测批次读取失败')
     }).finally(() => {
       if (!controller.signal.aborted && !batchId) setLoading(false)
     })
     return () => controller.abort()
-  }, [source, experimentId, batchId, onLoginRequired])
+  }, [source, experimentId, batchId, navigate, onLoginRequired])
 
   useEffect(() => {
     if (source !== 'training' || !experimentId) return
@@ -125,6 +142,7 @@ export function ModelEvaluationPage({
         const candidates = next.methods.filter(method => method.status === 'succeeded')
         const chosen = candidates.find(method => method.taskId === taskId)
           ?? candidates.find(method => method.modelId === modelId)
+          ?? candidates.find(method => thresholdCandidate(method) !== null)
           ?? candidates[0]
         setSelectedTaskId(chosen?.taskId ?? '')
       })
@@ -227,13 +245,13 @@ export function ModelEvaluationPage({
 
   return <section className="mx-auto grid w-full max-w-[78rem] min-w-0 gap-5">
     <WorkspacePageHeader title={source ? sourceLabel(source) : '模型评估'}
-      meta="用真实保存的模型输出、标签和缺陷阈值核对分类结果。"
+      meta="选定一个缺陷阈值，查看告警、命中、误报、漏报与 Precision / Recall / F1；不重新训练或重新推理。"
       actions={<DocsHelpLink article="labels-and-metrics" section="evaluation-metrics" label="怎么看评估指标"/>}/>
 
     <section className="grid gap-3 rounded-xl border border-border-soft bg-card p-4 sm:p-5" aria-label="评估入口">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h2 className="text-sm font-semibold">选择评估来源</h2>
-          <p className="mt-1 text-xs text-foreground-3">训练使用固定验证与测试分区；预测结果读取已保存批次，不重新推理。</p></div>
+          <p className="mt-1 text-xs text-foreground-3">评估本次训练：在验证集选择阈值，再用同一阈值复核冻结测试集。评估预测结果：按已保存批次的风险分重算，不重新推理。</p></div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant={source === 'training' ? 'default' : 'outline'} onClick={() => chooseSource('training')}>
             <FlaskConical aria-hidden="true"/>评估本次训练
@@ -286,7 +304,7 @@ export function ModelEvaluationPage({
     {source === 'prediction' && !batchId && !loading && batches?.length === 0
       ? <EmptyState title="还没有预测结果"><Button type="button" onClick={() => navigate({ name: 'my-predictions' })}>生成预测结果</Button></EmptyState> : null}
 
-    {source === 'training' && comparison && method && preview ? <>
+    {source === 'training' && comparison && method ? <>
       <IdentityCard
         modelName={trainingMethodName(method.method, method.methodName)}
         modelId={testEvaluation?.methods[0]?.modelId ?? method.modelId}
@@ -296,37 +314,49 @@ export function ModelEvaluationPage({
         partition="冻结测试分区"
         memberSha256={comparison.methods.find(item => item.taskId === method.taskId)?.splitMemberSha256}
         mode={mode} formal={formal} reason={reason} sampleCounts={sampleCounts ?? null}
+        unavailable={!preview}
       />
-      <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 sm:p-5" aria-label="验证集缺陷阈值">
-        <div><h2 className="text-sm font-semibold">在验证集选择缺陷阈值</h2>
-          <p className="mt-1 text-xs text-foreground-3">只看验证集；确认后才会用同一阈值读取冻结测试集。</p></div>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-foreground-3">缺陷阈值</span>
-          <output className="rounded-lg bg-sunken px-3 py-1.5 text-sm font-semibold tabular-nums">{(tick / 100).toFixed(2)}</output>
-        </div>
-        <Slider label="缺陷阈值" value={[tick]} onValueChange={values => { setTick(values[0]); setTestEvaluation(null) }}/>
-        {point ? <EvaluationPanel point={point}/> : null}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-3">
-          <p className="text-xs text-foreground-3">测试集目前未显示结果；下面是验证集工作点。</p>
-          <Button type="button" disabled={busy || method.status !== 'succeeded'} onClick={() => void evaluateTrainingTest()}>
-            {busy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : null}
-            {busy ? '正在复核测试集…' : '在测试集复核'}
-          </Button>
-        </div>
-      </section>
-      {testEvaluation?.methods[0] && testEvidence ? <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 sm:p-5" aria-label="测试集正式复核">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div><h2 className="text-sm font-semibold">冻结测试集结果</h2>
-            <p className="mt-1 text-xs text-foreground-3">固定成员 · 阈值 {testEvaluation.methods[0].threshold.toFixed(2)}</p></div>
-          <span className={cn('rounded-md px-2 py-1 text-xs font-medium',
-            testEvidence.formalAvailable ? 'bg-accent-soft text-accent' : 'bg-amber-soft text-amber-deep')}>
-            {testEvidence.formalAvailable ? '正式评估' : '探索性复核'}
-          </span>
-        </div>
-        <ClassificationPanel value={testEvaluation.methods[0].test} threshold={testEvaluation.methods[0].threshold}/>
-        <LabelPolicy policy={testEvidence.labelPolicy} sampleCounts={testEvidence.sampleCounts ?? null}/>
-      </section> : null}
+      {preview ? <>
+        <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 sm:p-5" aria-label="验证集缺陷阈值">
+          <div><h2 className="text-sm font-semibold">在验证集选择缺陷阈值</h2>
+            <p className="mt-1 text-xs text-foreground-3">只看验证集；确认后才会用同一阈值读取冻结测试集。</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs text-foreground-3">缺陷阈值</span>
+            <output className="rounded-lg bg-sunken px-3 py-1.5 text-sm font-semibold tabular-nums">{(tick / 100).toFixed(2)}</output>
+          </div>
+          <Slider label="缺陷阈值" value={[tick]} onValueChange={values => { setTick(values[0]); setTestEvaluation(null) }}/>
+          {point ? <EvaluationPanel point={point}/> : null}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-soft pt-3">
+            <p className="text-xs text-foreground-3">测试集目前未显示结果；下面是验证集工作点。</p>
+            <Button type="button" disabled={busy || method.status !== 'succeeded'} onClick={() => void evaluateTrainingTest()}>
+              {busy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : null}
+              {busy ? '正在复核测试集…' : '在测试集复核'}
+            </Button>
+          </div>
+        </section>
+        {testEvaluation?.methods[0] && testEvidence ? <section className="grid gap-4 rounded-xl border border-border-soft bg-card p-4 sm:p-5" aria-label="测试集正式复核">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div><h2 className="text-sm font-semibold">冻结测试集结果</h2>
+              <p className="mt-1 text-xs text-foreground-3">固定成员 · 阈值 {testEvaluation.methods[0].threshold.toFixed(2)}</p></div>
+            <span className={cn('rounded-md px-2 py-1 text-xs font-medium',
+              testEvidence.formalAvailable ? 'bg-accent-soft text-accent' : 'bg-amber-soft text-amber-deep')}>
+              {testEvidence.formalAvailable ? '正式评估' : '探索性复核'}
+            </span>
+          </div>
+          <ClassificationPanel value={testEvaluation.methods[0].test} threshold={testEvaluation.methods[0].threshold}/>
+          <LabelPolicy policy={testEvidence.labelPolicy} sampleCounts={testEvidence.sampleCounts ?? null}/>
+        </section> : null}
+      </> : <section className="grid gap-3 rounded-xl border border-amber/20 bg-amber-soft px-4 py-4 text-xs leading-5 text-amber-deep sm:px-5" aria-label="阈值评估不可用" role="status">
+        <h2 className="text-sm font-semibold">这个方法不能做阈值评估</h2>
+        <p>{trainingMethodName(method.method, method.methodName)} 属于文本语义模型，训练时没有保存验证集逐阈值结果；本页目前只支持经典与深度表格方法在验证集选择阈值并复核冻结测试集。</p>
+        <p>要看它的测试指标（AP、ROC-AUC、Popt、Recall@20%LOC），请在训练记录的模型对比中查看。</p>
+        <div><Button size="sm" variant="outline" type="button" onClick={() => navigate({ name: 'my-training', experimentId: comparison.experimentId })}>查看训练记录</Button></div>
+      </section>}
     </> : null}
+    {source === 'training' && comparison && !method ? <EmptyState title="这个实验没有可评估的模型"
+      description="需要至少一个已成功训练并登记到模型库的方法。">
+      <Button type="button" onClick={() => navigate({ name: 'my-training', experimentId: comparison.experimentId })}>查看训练记录</Button>
+    </EmptyState> : null}
 
     {source === 'prediction' && prediction && preview && point ? <>
       <IdentityCard
@@ -356,7 +386,7 @@ export function ModelEvaluationPage({
 
 function IdentityCard({
   modelName, modelId, runId, method, datasetVersion, partition, memberSha256,
-  mode, formal, reason, sampleCounts,
+  mode, formal, reason, sampleCounts, unavailable = false,
 }: {
   modelName: string
   modelId?: string | null
@@ -369,6 +399,7 @@ function IdentityCard({
   formal?: boolean
   reason?: string | null
   sampleCounts?: { included: number; positives: number; negatives: number; excluded: number } | null
+  unavailable?: boolean
 }) {
   return <section className="overflow-hidden rounded-xl border border-border-soft bg-card">
     <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-4 sm:px-5">
@@ -378,7 +409,7 @@ function IdentityCard({
       </div>
       <span className={cn('rounded-md px-2 py-1 text-xs font-medium',
         formal ? 'bg-accent-soft text-accent' : 'bg-amber-soft text-amber-deep')}>
-        {formal ? '正式评估' : mode === 'exploratory' ? '探索性复核' : '等待测试复核'}
+        {unavailable ? '不支持阈值评估' : formal ? '正式评估' : mode === 'exploratory' ? '探索性复核' : '等待测试复核'}
       </span>
     </div>
     <dl className="grid grid-cols-2 divide-x divide-y divide-border-soft border-t border-border-soft text-xs sm:grid-cols-4 sm:divide-y-0 [&>div]:min-w-0 [&>div]:px-4 [&>div]:py-3">

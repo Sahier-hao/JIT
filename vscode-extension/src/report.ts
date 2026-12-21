@@ -135,7 +135,12 @@ export interface CommitAnalysisReport {
   contentSha256: string | null
   repository: { path: string; baseSha: string; headSha: string; commitsInRange: number }
   model: { modelId: string | null; name: string | null; runId: string; method: string | null; featureSchema: string | null }
-  coverage: { commitsTotal: number; commitsScored: number; candidateFiles: number }
+  coverage: {
+    commitsTotal: number
+    commitsScored: number
+    candidateFiles: number
+    candidatesSkipped?: { path: string; reason: string }[]
+  }
   explanationsStatus?: 'supported' | 'not-supported'
   commits: AnalysisCommit[]
   methodDirectory: AnalysisMethod[]
@@ -311,6 +316,25 @@ function explanation(value: unknown, commitId: string): AnalysisExplanation | nu
   }
 }
 
+function skippedCandidates(coverage: Record<string, unknown>): { path: string; reason: string }[] {
+  if (!Array.isArray(coverage.candidatesSkipped)) return []
+  const result: { path: string; reason: string }[] = []
+  for (const item of coverage.candidatesSkipped) {
+    if (item === null || typeof item !== 'object' || Array.isArray(item)) continue
+    const raw = item as Record<string, unknown>
+    if (typeof raw.path !== 'string' || !raw.path.trim()) continue
+    let candidatePath: string
+    try {
+      candidatePath = safeRelativePath(raw.path)
+    } catch {
+      continue
+    }
+    const reason = typeof raw.reason === 'string' && raw.reason.trim() ? raw.reason.trim() : 'unknown'
+    result.push({ path: candidatePath, reason })
+  }
+  return result
+}
+
 /** 把报告解析为固定结构；格式或关键字段不合法时直接拒绝。内容一律视为数据。 */
 export function parseReport(raw: unknown): CommitAnalysisReport {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('报告不是 JSON 对象')
@@ -324,6 +348,7 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
   const model = value.model as Record<string, unknown>
   const coverage = value.coverage as Record<string, unknown>
   if (!repository || !model || !coverage) fail('报告缺少仓库、模型或覆盖信息')
+  const skipped = skippedCandidates(coverage)
   return {
     format,
     analysisId: text(value.analysisId, 'analysisId'),
@@ -345,6 +370,7 @@ export function parseReport(raw: unknown): CommitAnalysisReport {
       commitsTotal: number(coverage.commitsTotal, 'coverage.commitsTotal'),
       commitsScored: number(coverage.commitsScored, 'coverage.commitsScored'),
       candidateFiles: number(coverage.candidateFiles ?? 0, 'coverage.candidateFiles'),
+      ...(skipped.length ? { candidatesSkipped: skipped } : {}),
     },
     commits: list(value.commits).map(item => {
       const commit = item as Record<string, unknown>

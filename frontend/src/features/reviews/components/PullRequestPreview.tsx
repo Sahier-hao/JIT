@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { X, Search, ChevronDown, ArrowLeft } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
@@ -14,8 +13,8 @@ import { ReviewCode } from '@/features/reviews/components/ReviewCode'
 
 
 import { PRModelClues } from '@/features/reviews/components/PRModelClues'
+import { CommitPrediction } from '@/features/reviews/components/CommitPrediction'
 import { Markdown } from '@/components/shared/Markdown'
-import { RepositoryExplanation } from '@/features/projects/components/RepositoryExplanation'
 import { HistoricRepairEvidence } from '@/features/projects/components/HistoricRepairEvidence'
 import type { PRCandidate, PRSnapshot } from '@/features/reviews/prReviewClient'
 import { addAiToRound, addCandidateToRound, openReviewVersion, readWorks, saveWork, workKey, type PRWork, type ReviewQuestion } from '@/features/reviews/prReview'
@@ -47,13 +46,13 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
   const [fileOrder, setFileOrder] = useState<'risk' | 'path'>('risk')
   const [selectedCommit, setSelectedCommit] = useState('')
   const [filesOpen, setFilesOpen] = useState(false)
-  const [explanationOpen, setExplanationOpen] = useState(false)
+  const [jumpLocation, setJumpLocation] = useState<{ path: string; line: number; request: number }>()
   const [commitOrder, setCommitOrder] = useState<'risk' | 'order'>('risk')
   const [draftError, setDraftError] = useState('')
   const checks = usePRCandidateChecks(filesOpen ? source.snapshotId : '')
   const analysis = useSnapshotAnalyses(source.snapshotId, source.totalCommits)
   const { fileRisks, commitRisks } = analysis
-  useEffect(() => { setSelectedCommit(''); setFilesOpen(false); setExplanationOpen(false); setCommitFilter(''); setPath(firstPath); setDraftError('') }, [source.snapshotId, firstPath])
+  useEffect(() => { setSelectedCommit(''); setFilesOpen(false); setJumpLocation(undefined); setCommitFilter(''); setPath(firstPath); setDraftError('') }, [source.snapshotId, firstPath])
   function addAiQuestion(question: ReviewQuestion) {
     try {
       const account = requireAccount(reviewAccount)
@@ -102,17 +101,20 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
     return right - left
   })
   const scoredCommitCount = source.commits.filter(commit => commitRisks[commit.sha]?.risk != null).length
-  const explanationRepository = analysis.primary?.sync.repositoryId ?? repositoryId ?? null
-  const explanationRisk = selectedCommit ? commitRisks[selectedCommit]?.risk : undefined
   const selectedEvidence = selectedCommit ? commitRisks[selectedCommit]?.labelEvidence ?? [] : []
   function openCommit(sha: string) {
     setSelectedCommit(sha)
     setFilesOpen(true)
-    setExplanationOpen(false)
+    setJumpLocation(undefined)
     const touched = commitRisks[sha]?.files ?? []
     if (touched.length && !touched.includes(path)) setPath(touched[0])
   }
-  function backToCommits() { setFilesOpen(false); setSelectedCommit(''); setExplanationOpen(false) }
+  function backToCommits() { setFilesOpen(false); setSelectedCommit(''); setJumpLocation(undefined) }
+  function openLocation(nextPath: string, line: number) {
+    if (!source.files.some(item => item.path === nextPath)) return
+    setPath(nextPath)
+    setJumpLocation({ path: nextPath, line, request: (jumpLocation?.request ?? 0) + 1 })
+  }
   const selectedFiles = selectedCommit ? commitRisks[selectedCommit]?.files ?? [] : null
   const scopedFiles = selectedFiles && selectedFiles.length ? source.files.filter(file => selectedFiles.includes(file.path)) : source.files
   const visibleFiles = needle ? scopedFiles.filter(file => file.path.toLowerCase().includes(needle)) : scopedFiles
@@ -167,8 +169,9 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
         {selectedCommit ? <><code className="font-mono text-xs text-foreground-3">{selectedCommit.slice(0, 12)}</code>{commitRisks[selectedCommit]?.files.length
           ? <Button size="sm" variant="ghost" title="退出这次提交的范围，看整个 PR" onClick={() => setSelectedCommit('')} type="button">全部 {source.files.length} 个文件</Button>
           : <span className="text-xs text-foreground-3" title="这条提交没有文件映射，文件栏展示整个 PR">全部 {source.files.length} 个文件</span>}</> : <span className="text-xs text-foreground-3">全部 {source.files.length} 个文件</span>}
-        {selectedCommit && explanationRisk != null && explanationRepository && analysis.canExplainCommit ? <Button size="sm" variant="ghost" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}
       </div>
+      {selectedCommit ? <CommitPrediction source={source} analysis={analysis} commitId={selectedCommit}
+        suggestionPath={path && selectedFiles?.includes(path) ? path : null}/> : null}
       {selectedEvidence.length ? <details className="rounded-sm border border-border-soft bg-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs text-foreground-2 [&::-webkit-details-marker]:hidden">
           <span>后续修复证据 <b className="font-mono font-normal text-foreground-3">{selectedEvidence.length}</b></span>
@@ -179,27 +182,18 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
             snapshotCommits={source.commits.map(commit => commit.sha)}/>
         </div>
       </details> : null}
-      <Dialog open={explanationOpen && analysis.canExplainCommit && Boolean(selectedCommit && explanationRepository && explanationRisk != null && analysis.primary)} onOpenChange={setExplanationOpen}><DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{width: `min(92vw, ${560}px)`, maxWidth: 'none'}}><DialogHeader><DialogTitle>{"模型解释"}</DialogTitle></DialogHeader>{selectedCommit && explanationRepository && explanationRisk != null && analysis.primary ? <RepositoryExplanation heading={false} suggestionPath={path && selectedFiles?.includes(path) ? path : null} context={{
-          repositoryId: explanationRepository,
-          viewSyncId: analysis.primary.sync.syncId,
-          commitId: selectedCommit,
-          risk: explanationRisk,
-          modelId: analysis.primary.sync.modelId,
-          runId: analysis.primary.sync.runId,
-          datasetVersion: analysis.primary.sync.datasetVersion,
-        }}/> : null}</DialogContent></Dialog>
       <div className="grid min-w-0 overflow-hidden rounded-lg border border-border-strong bg-card lg:grid-cols-[220px_minmax(0,1fr)] xl:h-[clamp(436px,calc(100dvh-280px),790px)]">
         <aside className="flex min-h-0 flex-col border-b border-border-soft lg:border-b-0 lg:border-r" aria-label="PR 文件">
           <div className="flex items-baseline justify-between gap-2 px-3 py-2">
             <h2 className="text-sm font-semibold text-foreground">文件</h2><span className="text-xs text-foreground-3">{source.files.length}/{source.totalFiles}</span>
           </div>
-          <div className="px-3 pb-2"><ToggleGroup type="single" value={String(fileOrder)} onValueChange={nextValue => { if (nextValue) (value => setFileOrder(value as 'risk' | 'path'))(nextValue as typeof fileOrder); }} aria-label="文件排序">{([{ label: '按提交分', value: 'risk' }, { label: '按路径', value: 'path' }]).map(option => <ToggleGroupItem key={String(option.value)} value={String(option.value)} disabled={'disabled' in option && option.disabled === true}>{option.label}</ToggleGroupItem>) }</ToggleGroup></div>
+          <div className="px-3 pb-2"><ToggleGroup type="single" value={String(fileOrder)} onValueChange={nextValue => { if (nextValue) (value => setFileOrder(value as 'risk' | 'path'))(nextValue as typeof fileOrder); }} aria-label="文件排序">{([{ label: '按提交分', value: 'risk' }, { label: '按路径', value: 'path' }]).map(option => <ToggleGroupItem key={String(option.value)} value={String(option.value)} title={option.value === 'risk' ? '按文件涉及提交的最高模型分数排序；没有单独的文件级模型' : undefined} disabled={'disabled' in option && option.disabled === true}>{option.label}</ToggleGroupItem>) }</ToggleGroup></div>
           {selectedCommit && !(commitRisks[selectedCommit]?.files.length) ? <p className="px-3 pb-2 text-xs text-amber-deep">{scoredCommitCount === 0 ? '此版本尚未分析，无法按提交筛选文件；显示全部文件。' : '这条提交没有文件映射（旧分析），显示全部文件。'}</p> : null}
           <div className="px-3 pb-2"><Input placeholder="筛选路径" aria-label="筛选 PR 文件路径" value={filter} onChange={event => setFilter(event.target.value)}/></div>
           <div className="max-h-44 min-h-0 flex-1 overflow-auto px-2 pb-2 lg:max-h-none" role="listbox" aria-label="PR 文件列表">
             {files.map((item, index) => {
               const check = checks.fileResult(item.path)
-              return <Button variant="ghost" key={item.path} type="button" role="option" aria-selected={path === item.path} className={cn('h-auto min-w-0 flex w-full items-start justify-between gap-2 whitespace-normal rounded-sm border-0 bg-transparent px-1.5 py-1.5 text-left text-xs transition-colors', path === item.path ? 'bg-accent-soft text-foreground' : 'text-foreground-2 hover:bg-hover')} onClick={() => setPath(item.path)}>
+              return <Button variant="ghost" key={item.path} type="button" role="option" aria-selected={path === item.path} className={cn('h-auto min-w-0 flex w-full items-start justify-between gap-2 whitespace-normal rounded-sm border-0 bg-transparent px-1.5 py-1.5 text-left text-xs transition-colors', path === item.path ? 'bg-accent-soft text-foreground' : 'text-foreground-2 hover:bg-hover')} onClick={() => { setPath(item.path); setJumpLocation(undefined) }}>
               <span className="min-w-0 flex-1" title={item.path}>
                 <span className="block truncate font-medium">{item.path.slice(item.path.lastIndexOf('/') + 1)}</span>
                 <span className="block truncate text-[11px] text-foreground-4">{files[index - 1]?.path.slice(0, files[index - 1].path.lastIndexOf('/')) === item.path.slice(0, item.path.lastIndexOf('/')) ? '' : item.path.slice(0, item.path.lastIndexOf('/'))}</span>
@@ -222,7 +216,10 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
           {file ? <ReviewCode key={JSON.stringify([source.snapshotId, file.path])} source={source} file={file} checks={checks}
             view={diffView} onViewChange={setDiffView} onAdd={addCandidateQuestion}
             onAddAi={addAiQuestion} aiViewSyncId={analysis.primary?.sync.syncId ?? null}
-            onOpenProfile={requestProfile} analyses={analysis.analyses} selectedCommit={selectedCommit}/>
+            onOpenProfile={requestProfile} analyses={analysis.analyses} selectedCommit={selectedCommit}
+            location={jumpLocation?.path === file.path ? { side: 'head', line: jumpLocation.line } : undefined}
+            locationRequest={jumpLocation?.request ?? 0}
+            onOpenLocation={openLocation}/>
             : <p className="p-4 text-xs text-foreground-3">这个 PR 没有可展示的文件。</p>}
           {draftError ? <p className="border-t border-border-soft px-3 py-2 text-xs text-rose-deep" role="alert">{draftError}</p> : null}
         </main>

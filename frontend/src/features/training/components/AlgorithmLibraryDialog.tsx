@@ -6,7 +6,14 @@ import { ArrowRight, BookOpenText, CheckCircle2, TriangleAlert } from 'lucide-re
 import { useEffect, useState } from 'react'
 import type { MethodChoice } from '@/features/models/modelClient'
 
-const CATEGORY: Record<string, string> = { classic: '经典模型', deep: '深度模型' }
+type Category = 'all' | 'classic' | 'deep' | 'research'
+const CATEGORY: Record<string, string> = { classic: '经典机器学习', deep: '深度表格模型', research: '文本语义模型' }
+const CATEGORY_TABS: { id: Category; label: string }[] = [
+  { id: 'all', label: '全部' },
+  { id: 'classic', label: '经典' },
+  { id: 'deep', label: '深度' },
+  { id: 'research', label: '文本语义' },
+]
 
 export function AlgorithmLibraryDialog({ open, onOpenChange, methods, schema, initialMethod }: {
   open: boolean
@@ -15,16 +22,23 @@ export function AlgorithmLibraryDialog({ open, onOpenChange, methods, schema, in
   schema: string
   initialMethod?: string
 }) {
-  const [category, setCategory] = useState<'all' | 'classic' | 'deep'>('all')
+  const [category, setCategory] = useState<Category>('all')
   const [focused, setFocused] = useState<string>()
 
   useEffect(() => {
     if (!open) { setFocused(undefined); return }
     const target = initialMethod ? methods.find(item => item.method === initialMethod) : undefined
     setFocused(target?.method)
-    if (target) setCategory(target.category === 'deep' ? 'deep' : target.category === 'classic' ? 'classic' : 'all')
+    if (target) setCategory(target.category === 'deep' || target.category === 'classic' || target.category === 'research'
+      ? target.category : 'all')
   }, [open, initialMethod, methods])
 
+  const counts = {
+    all: methods.length,
+    classic: methods.filter(item => item.category === 'classic').length,
+    deep: methods.filter(item => item.category === 'deep').length,
+    research: methods.filter(item => item.category === 'research').length,
+  }
   const visible = methods
     .filter(item => category === 'all' || item.category === category)
     .sort((a, b) => (a.method === focused ? -1 : b.method === focused ? 1 : 0))
@@ -46,9 +60,9 @@ export function AlgorithmLibraryDialog({ open, onOpenChange, methods, schema, in
         </section>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <ToggleGroup type="single" size="sm" value={category} onValueChange={value => { if (value) setCategory(value as 'all' | 'classic' | 'deep') }} className="rounded-lg bg-sunken p-1" aria-label="算法分类">
-            {([['all', '全部'], ['classic', '经典'], ['deep', '深度']] as const).map(([id, label]) =>
-              <ToggleGroupItem key={id} value={id} className="text-xs">{label}</ToggleGroupItem>)}
+          <ToggleGroup type="single" size="sm" value={category} onValueChange={value => { if (value) setCategory(value as Category) }} className="rounded-lg bg-sunken p-1" aria-label="算法分类">
+            {CATEGORY_TABS.map(tab =>
+              <ToggleGroupItem key={tab.id} value={tab.id} className="text-xs">{tab.label} {counts[tab.id]}</ToggleGroupItem>)}
           </ToggleGroup>
           <span className="text-[11px] text-foreground-4">{visible.length} 个方法</span>
         </div>

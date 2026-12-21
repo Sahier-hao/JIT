@@ -116,7 +116,7 @@ test('algorithm library keeps sticky list below the header and stays usable at p
 
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect(page.getByRole('button', { name: '以此方法训练' })).toBeVisible()
-  await expect(page.getByRole('region', { name: '已登记研究模型' })).toBeVisible()
+  await expect(page.getByRole('region', { name: '已开放的文本语义模型' })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/#/algorithms/random-forest-v1')
   await expect(page.getByRole('heading', { name: '随机森林 · 200 棵 CART', level: 2 })).toBeVisible()

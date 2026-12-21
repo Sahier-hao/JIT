@@ -7,15 +7,22 @@ import { cn } from '@/lib/utils'
 import {
   Boxes, CheckCircle2, Cpu, RefreshCw, ShieldCheck, TriangleAlert,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { trainingMethods, repositoryModels, type MethodChoice, type ModelChoice } from '@/features/models/modelClient'
-import { MODEL_TASK_LABELS, modelLanguageCoverage, modelLifecycleLabel } from '@/features/models/modelUsage'
+import { MODEL_TASK_LABELS, modelLanguageCoverageDetail, modelLifecycleLabel } from '@/features/models/modelUsage'
 import { DocsHelpLink } from '@/features/docs/components/DocsHelpLink'
 import { AlgorithmDiagram } from '@/features/training/components/AlgorithmDiagram'
 import { MultilanguageCapabilityPanel } from '@/features/training/components/MultilanguageCapabilityPanel'
 import type { Route } from '@/app/navigation'
 
-const CATEGORY_LABELS: Record<string, string> = { classic: '经典模型', deep: '深度模型' }
+type Category = 'all' | 'classic' | 'deep' | 'research'
+const CATEGORY_TABS: { id: Category; label: string }[] = [
+  { id: 'all', label: '全部' },
+  { id: 'classic', label: '经典' },
+  { id: 'deep', label: '深度' },
+  { id: 'research', label: '文本语义' },
+]
+const CATEGORY_LABELS: Record<string, string> = { classic: '经典机器学习', deep: '深度表格模型', research: '文本语义模型' }
 const PREPROCESS_LABELS: Record<string, string> = { scale: '特征标准化' }
 const EXPLANATION_LABELS: Record<string, string> = { 'occlusion-mean-v1': '遮挡式均值归因' }
 
@@ -24,21 +31,26 @@ function valueText(values: string[], labels: Record<string, string>, empty: stri
   return values.map(value => labels[value] ?? value).join('、')
 }
 
+function availabilityLabel(method: MethodChoice): string {
+  if (method.available) return '可训练'
+  return (method.reason ?? '').includes('数据版本') ? '需选数据' : '不可用'
+}
+
 function MethodListItem({ method, selected, onSelect }: {
   method: MethodChoice
   selected: boolean
   onSelect: () => void
 }) {
   return <Button variant="ghost" type="button" onClick={onSelect} aria-current={selected ? 'true' : undefined}
-    className={cn('grid h-auto w-full min-w-0 gap-1 rounded-md border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+    className={cn('grid h-auto w-full min-w-0 grid-cols-1 gap-1 whitespace-normal rounded-md border px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
       selected ? 'border-accent/35 bg-accent-soft' : 'border-transparent hover:bg-sunken')}>
     <span className="flex min-w-0 items-start justify-between gap-2">
-      <strong className="min-w-0 text-sm font-medium text-foreground">{method.name}</strong>
+      <strong className="min-w-0 text-left text-sm font-medium leading-snug text-foreground [overflow-wrap:anywhere]">{method.name}</strong>
       <span className={cn('shrink-0 rounded-sm px-1.5 py-0.5 text-[10px]', method.available ? 'bg-teal-soft text-teal-deep' : 'bg-amber-soft text-amber-deep')}>
-        {method.available ? '可训练' : '不可用'}
+        {availabilityLabel(method)}
       </span>
     </span>
-    <span className="truncate text-[11px] text-foreground-3">{method.guide.summary}</span>
+    <span className="line-clamp-2 text-left text-[11px] leading-4 text-foreground-3">{method.guide.summary}</span>
   </Button>
 }
 
@@ -49,13 +61,12 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
 }) {
   const [methods, setMethods] = useState<MethodChoice[] | null>(null)
   const [schema, setSchema] = useState('')
-  const [category, setCategory] = useState<'all' | 'classic' | 'deep'>('all')
+  const [category, setCategory] = useState<Category>('all')
   const [selected, setSelected] = useState('')
   const [error, setError] = useState('')
   const [reload, setReload] = useState(0)
   const [researchModels, setResearchModels] = useState<ModelChoice[] | null>(null)
   const [researchError, setResearchError] = useState('')
-  const parametersRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -83,7 +94,7 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
     }).catch(failure => {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
-      else setResearchError(failure instanceof Error ? failure.message : '研究模型读取失败')
+      else setResearchError(failure instanceof Error ? failure.message : '文本语义模型读取失败')
     })
     return () => controller.abort()
   }, [onLoginRequired, reload])
@@ -103,15 +114,8 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
     all: methods?.length ?? 0,
     classic: methods?.filter(method => method.category === 'classic').length ?? 0,
     deep: methods?.filter(method => method.category === 'deep').length ?? 0,
+    research: methods?.filter(method => method.category === 'research').length ?? 0,
   }), [methods])
-
-  useEffect(() => {
-    if (!method || selectedMethod?.method !== method) return
-    const section = parametersRef.current
-    if (!section) return
-    section.scrollIntoView?.({ block: 'start' })
-    section.focus({ preventScroll: true })
-  }, [method, selectedMethod])
 
   function select(methodId: string) {
     setSelected(methodId)
@@ -138,10 +142,10 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
       <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-border-soft bg-card lg:h-full">
         <div className="border-b border-border-soft p-3">
           <ToggleGroup type="single" value={category} aria-label="算法分类"
-            onValueChange={value => { if (value) setCategory(value as typeof category) }}>
-            <ToggleGroupItem value="all" size="sm">全部 {counts.all}</ToggleGroupItem>
-            <ToggleGroupItem value="classic" size="sm">经典 {counts.classic}</ToggleGroupItem>
-            <ToggleGroupItem value="deep" size="sm">深度 {counts.deep}</ToggleGroupItem>
+            onValueChange={value => { if (value) setCategory(value as Category) }}>
+            {CATEGORY_TABS.map(tab => <ToggleGroupItem key={tab.id} value={tab.id} size="sm">
+              {tab.label} {counts[tab.id]}
+            </ToggleGroupItem>)}
           </ToggleGroup>
         </div>
         <div className="grid max-h-[460px] min-h-0 flex-1 content-start auto-rows-max gap-1 overflow-y-auto p-2 lg:max-h-none">
@@ -204,8 +208,7 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
           </dl>
         </section>
 
-        <section ref={parametersRef} tabIndex={-1} className="grid scroll-mt-24 gap-2 border-t border-border-soft pt-3 outline-none"
-          aria-labelledby="algorithm-parameters">
+        <section className="grid gap-2 border-t border-border-soft pt-3" aria-labelledby="algorithm-parameters">
           <div className="flex items-center justify-between gap-2">
             <h3 id="algorithm-parameters" className="text-xs font-medium text-foreground-2">可配置参数</h3>
             <span className="text-[10px] text-foreground-4">{selectedMethod.params.length ? `${selectedMethod.params.length} 项` : '使用冻结声明'}</span>
@@ -225,25 +228,25 @@ export function AlgorithmLibraryPage({ onLoginRequired, method, navigate }: {
         </section>
 
         <div className="flex flex-wrap gap-3 border-t border-border-soft pt-3 text-[11px] text-foreground-4">
-          <span className="inline-flex items-center gap-1"><Boxes aria-hidden="true" size={12}/>{selectedMethod.category === 'deep' ? '神经网络结构' : '经典表格模型'}</span>
+          <span className="inline-flex items-center gap-1"><Boxes aria-hidden="true" size={12}/>{selectedMethod.category === 'deep' ? '神经网络结构' : selectedMethod.category === 'research' ? '文本与代码语义' : '经典表格模型'}</span>
           <span className="inline-flex items-center gap-1"><Cpu aria-hidden="true" size={12}/>{selectedMethod.requires.length ? '需要额外运行依赖' : '当前环境可直接运行'}</span>
           <span className="inline-flex items-center gap-1"><ShieldCheck aria-hidden="true" size={12}/>图示不代表已验证性能</span>
         </div>
       </article> : null}
     </div>
-    <section className="grid gap-2 rounded-lg border border-border-soft bg-card p-4" aria-label="已登记研究模型">
+    <section className="grid gap-2 rounded-lg border border-border-soft bg-card p-4" aria-label="已开放的文本语义模型">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold text-foreground">已登记研究模型</h2>
+        <h2 className="text-sm font-semibold text-foreground">已开放的文本语义模型</h2>
         <span className="text-xs text-foreground-3">{researchModels ? `${researchModels.length} 个` : ''}</span>
       </div>
       {researchError ? <p className="text-xs text-rose" role="alert">{researchError}</p>
-        : researchModels === null ? <p className="text-xs text-foreground-3" role="status">正在读取研究模型。</p>
+        : researchModels === null ? <p className="text-xs text-foreground-3" role="status">正在读取文本语义模型。</p>
           : researchModels.length ? <ul className="grid gap-1.5">
             {researchModels.map(model => <li key={model.modelId} className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border-soft pt-1.5 text-xs">
               <strong className="font-medium text-foreground">{model.name}</strong>
-              <span className="text-foreground-3">{modelLanguageCoverage(model.modelInterface?.languages) || '语言未声明'} · {model.lifecycleLabel || modelLifecycleLabel(model.lifecycleState)} · {model.modelInterface?.tasks.length ? model.modelInterface.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') : '任务未声明'}</span>
+              <span className="text-foreground-3">{modelLanguageCoverageDetail(model.modelInterface?.languages) || '语言未声明'} · {model.lifecycleLabel || modelLifecycleLabel(model.lifecycleState)} · {model.modelInterface?.tasks.length ? model.modelInterface.tasks.map(task => MODEL_TASK_LABELS[task] ?? task).join('、') : '任务未声明'}</span>
             </li>)}
-          </ul> : <p className="text-xs text-foreground-3">当前实例没有已登记研究模型。</p>}
+          </ul> : <p className="text-xs text-foreground-3">当前实例没有已开放的文本语义模型。</p>}
     </section>
     <MultilanguageCapabilityPanel/>
   </section>

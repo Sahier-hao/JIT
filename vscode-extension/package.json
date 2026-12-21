@@ -1,8 +1,8 @@
 {
   "name": "jit-commit-analysis",
   "displayName": "JIT Commit Analysis",
-  "description": "JIT 多方法解释、行级证据与只读 PR 审查工作台",
-  "version": "0.5.0",
+  "description": "JIT 多方法解释、行级证据、AI 缺陷说明与只读 PR 审查工作台",
+  "version": "0.8.4",
   "publisher": "local",
   "private": true,
   "engines": {
@@ -24,7 +24,11 @@
     "onCommand:jitReport.setLocalSession",
     "onCommand:jitReport.clearLocalSession",
     "onView:jitReport.view",
-    "onView:jitReport.workbench"
+    "onView:jitReport.workbench",
+    "onCommand:jitReport.setDeepSeekKey",
+    "onCommand:jitReport.clearDeepSeekKey",
+    "onCommand:jitReport.aiExplain",
+    "onCommand:jitReport.aiFix"
   ],
   "contributes": {
     "commands": [
@@ -79,6 +83,22 @@
       {
         "command": "jitReport.clearLocalSession",
         "title": "JIT: 清除本机服务会话"
+      },
+      {
+        "command": "jitReport.setDeepSeekKey",
+        "title": "JIT: 设置 DeepSeek 密钥"
+      },
+      {
+        "command": "jitReport.clearDeepSeekKey",
+        "title": "JIT: 清除 DeepSeek 密钥"
+      },
+      {
+        "command": "jitReport.aiExplain",
+        "title": "JIT: AI 解读本次提交"
+      },
+      {
+        "command": "jitReport.aiFix",
+        "title": "JIT: AI 生成修复建议"
       }
     ],
     "viewsContainers": {
@@ -141,6 +161,13 @@
           "when": "view == jitReport.view",
           "group": "navigation"
         }
+      ],
+      "editor/context": [
+        {
+          "command": "jitReport.aiFix",
+          "when": "editorHasSelection",
+          "group": "1_modification"
+        }
       ]
     },
     "configuration": {
@@ -188,6 +215,16 @@
           "default": true,
           "description": "把可疑代码行写入 Problems 并标在对应行号。"
         },
+        "jitCommitAnalysis.showLineEvidence": {
+          "type": "boolean",
+          "default": true,
+          "description": "在编辑器中高亮当前提交的行级研究证据行，并显示研究排序分与悬停说明。"
+        },
+        "jitCommitAnalysis.showCodeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "在当前报告匹配的编辑器行上方显示 JIT CodeLens（行级研究排序分或规则候选与 AI 修复建议入口）。"
+        },
         "jitCommitAnalysis.localServiceEnabled": {
           "type": "boolean",
           "default": false,
@@ -204,13 +241,23 @@
           "minimum": 500,
           "maximum": 30000,
           "description": "本机服务读取超时（毫秒）。"
+        },
+        "jitCommitAnalysis.deepSeekModel": {
+          "type": "string",
+          "default": "deepseek-chat",
+          "description": "DeepSeek 模型名（默认 deepseek-chat，也可设为 deepseek-reasoner）。"
+        },
+        "jitCommitAnalysis.deepSeekBaseUrl": {
+          "type": "string",
+          "default": "https://api.deepseek.com",
+          "description": "DeepSeek / OpenAI 兼容 API 根地址；默认请求 /chat/completions，以 /v1 结尾时请求 /v1/chat/completions。"
         }
       }
     }
   },
   "scripts": {
     "compile": "tsc -p .",
-    "test": "npm run compile && node --test test/report.test.js test/command.test.js test/checker.test.js test/models.test.js test/explanation.test.js test/python.test.js test/real-repository.test.js test/multi-method-workbench.test.js",
+    "test": "npm run compile && node --test test/report.test.js test/command.test.js test/checker.test.js test/models.test.js test/explanation.test.js test/python.test.js test/real-repository.test.js test/multi-method-workbench.test.js test/line-evidence.test.js test/ai.test.js test/review-actions.test.js",
     "test:host": "npm run compile && node test/run-host.js",
     "package": "npx --yes @vscode/vsce package --no-dependencies"
   },

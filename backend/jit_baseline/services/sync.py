@@ -1037,7 +1037,7 @@ class SyncService:
             schema_version = self._pr_model_schema(model_id)
             if (_pr_source is None and schema_version in PR_TRIAL_SCHEMAS
                     and schema_version != SEMANTIC_PR_SCHEMA):
-                raise BaselineError('INPUT_SCHEMA_MISMATCH', '该研究模型只支持 PR 分析')
+                raise BaselineError('INPUT_SCHEMA_MISMATCH', '该语义模型只支持 PR 分析')
         resolved_model_id = model_id
         if not model_id and data['requestedStrategy'] != 'force-train':
             resolved_model_id = self.catalog.default_model_id()
@@ -1141,6 +1141,15 @@ class SyncService:
         return {"syncId": sync_id, "status": item["status"], "total": total, "limit": limit,
                 "offset": offset, "search": text or None, "start": start, "end": end,
                 "sort": sort, "commits": rows}
+
+    def project_commits(self, sync_id, limit):
+        """读取一次已完成项目分析的全部提交特征，供无标签批量预测。"""
+        self.get(sync_id)
+        rows, total = self.sync.commits(sync_id, limit + 1, 0, sort="time")
+        if total > limit:
+            raise BaselineError("PREDICTION_TOO_LARGE",
+                                f"一次最多预测 {limit:,} 条记录；当前有 {total:,} 条")
+        return rows
 
     def commit(self, sync_id, commit_id):
         item = self.get(sync_id)
@@ -1783,7 +1792,7 @@ class SyncService:
                 return
             if item['featureSchemaVersion'] in PR_TRIAL_SCHEMAS:
                 if item['featureSchemaVersion'] != SEMANTIC_PR_SCHEMA:
-                    raise BaselineError('INPUT_SCHEMA_MISMATCH', '该研究模型只支持 PR 分析')
+                    raise BaselineError('INPUT_SCHEMA_MISMATCH', '该语义模型只支持 PR 分析')
                 self._run_semantic_branch(item, started)
                 return
             reused = self._reuse_pr_features(item)

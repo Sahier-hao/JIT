@@ -21,9 +21,9 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { repositoryRoute } from '@/app/navigation'
 import { ReviewCode } from '@/features/reviews/components/ReviewCode'
 import { PRModelClues } from '@/features/reviews/components/PRModelClues'
+import { CommitPrediction } from '@/features/reviews/components/CommitPrediction'
 import { Markdown } from '@/components/shared/Markdown'
 import { useSnapshotAnalyses } from '@/features/projects/useSnapshotAnalyses'
-import { RepositoryExplanation } from '@/features/projects/components/RepositoryExplanation'
 import { ProgressBar } from '@/features/projects/components/JobProgress'
 import { PullRequestPreview } from '@/features/reviews/components/PullRequestPreview'
 import { ReviewSyncNotice } from '@/features/reviews/components/ReviewSyncNotice'
@@ -92,7 +92,6 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   const [fileOrder, setFileOrder] = useState<'risk' | 'path'>('risk')
   const [selectedCommit, setSelectedCommit] = useState<string | null>(null)
   const [reviewView, setReviewView] = useState<'commits' | 'files'>('commits')
-  const [explanationOpen, setExplanationOpen] = useState(false)
   const [commitOrder, setCommitOrder] = useState<'risk' | 'order'>('risk')
   const [diffView, setDiffView] = useState<'unified' | 'split'>('unified')
   const version = work?.viewedSnapshotId ?? ''
@@ -198,6 +197,13 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
     setFilesOpen(false)
     setEvidenceError('')
   }
+  function openLocation(nextPath: string, line: number) {
+    if (!live.files.some(item => item.path === nextPath)) return
+    changeRound(r => ({ ...r, reviewView: 'files', currentFile: nextPath, location: { side: 'head', line } }))
+    setFilesOpen(false)
+    setEvidenceError('')
+    setLocationRequest(request => request + 1)
+  }
   function addCandidate(item: PRCandidate) {
     const next = addCandidateToRound(current.current!.rounds[version], item)
     changeRound(() => next)
@@ -209,7 +215,6 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
     setSelectedId(next.selectedQuestionId ?? '')
   }
   function selectCommit(sha: string | null) {
-    setExplanationOpen(false)
     setSelectedCommit(sha)
     setReviewView('files')
     const files = sha ? commitRisks[sha]?.files ?? [] : []
@@ -279,8 +284,6 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   const needle = filter.trim().toLowerCase()
   const scoredCommits = live.commits.filter(commit => commitRisks[commit.sha]?.risk != null).length
   const selectedFiles = selectedCommit ? commitRisks[selectedCommit]?.files ?? [] : null
-  const explanationRisk = selectedCommit ? commitRisks[selectedCommit]?.risk ?? null : null
-  const explanationRepositoryId = analysis.primary?.sync.repositoryId ?? repositoryId ?? null
   const scopedFiles = selectedFiles && selectedFiles.length ? live.files.filter(file => selectedFiles.includes(file.path)) : live.files
   const filesWithDrafts = new Set(round.questions.filter(q => q.status === 'open' || q.requiresRecheck)
     .flatMap(q => [...q.relatedFiles, ...q.evidence.filter(e => e.snapshotId === version).map(e => e.path)]))
@@ -357,6 +360,9 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
 
     <PRModelClues key={`model:${version}`} analysis={analysis}/>
 
+    {selectedCommit ? <CommitPrediction source={live} analysis={analysis} commitId={selectedCommit}
+      suggestionPath={path && selectedFiles?.includes(path) ? path : null}/> : null}
+
     {reviewView === 'commits' ? <ReviewCommitTable commits={live.commits} commitRisks={commitRisks} order={commitOrder} onOrder={setCommitOrder} onSelect={selectCommit} commitsComplete={live.commitsComplete} totalCommits={live.totalCommits}/> : null}
 
     {reviewView === 'files' && evidenceError ? <Alert variant="destructive"><AlertTitle>{evidenceError}</AlertTitle></Alert> : null}
@@ -371,7 +377,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
         <div className={paneHead}><h2 className="text-sm font-semibold text-foreground">文件</h2><span className="text-xs text-foreground-3">{selectedCommit ? `${scopedFiles.length} 个文件` : `${live.files.length}/${live.totalFiles}`}</span></div>
         <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
           <Button size="sm" onClick={showCommitList} variant="ghost" type="button">{<ArrowLeft aria-hidden="true" focusable="false" strokeWidth={1.5} />}提交列表</Button>
-          {selectedCommit ? <><code className="font-mono text-foreground-3">{selectedCommit.slice(0, 12)}</code><Button variant="link" size="sm" onClick={() => selectCommit(null)} type="button">全部文件</Button>{explanationRisk != null && analysis.canExplainCommit && explanationRepositoryId ? <Button variant="link" size="sm" onClick={() => setExplanationOpen(true)} type="button">查看模型解释</Button> : null}</> : <span className="text-foreground-3">全部文件</span>}
+          {selectedCommit ? <><code className="font-mono text-foreground-3">{selectedCommit.slice(0, 12)}</code><Button variant="link" size="sm" onClick={() => selectCommit(null)} type="button">全部文件</Button></> : <span className="text-foreground-3">全部文件</span>}
         </div>
         {selectedCommit && !(commitRisks[selectedCommit]?.files.length) ? <p className="px-3 pb-2 text-xs text-amber-deep">{scoredCommits === 0 ? '此版本尚未分析，无法按提交筛选文件；下方显示全部文件。' : '这条提交没有文件映射（旧分析），下方仍显示全部文件。'}</p> : null}
         <div className="grid gap-2 px-3 pb-2">
@@ -411,7 +417,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
           view={diffView} onViewChange={setDiffView} drafts={drafts} compactInspector
           location={round.location} locationRequest={locationRequest} onAnchor={anchor} onAdd={addCandidate}
           onAddAi={addAiQuestion} aiViewSyncId={analysis.primary?.sync.syncId ?? null}
-          onOpenProfile={requestProfile}
+          onOpenProfile={requestProfile} onOpenLocation={openLocation}
           decisions={round.candidateDecisions}
           onDecision={(key, decision) => changeRound(r => ({ ...r, candidateDecisions: { ...r.candidateDecisions, [key]: decision } }))}
           actions={readable => <>
@@ -430,21 +436,6 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
           </>}/> : <><p className="p-4 text-sm text-foreground-3">这个版本没有可展示的文件。</p>{drafts}</>}
       </section>
     </section> : null}
-
-    <Dialog open={explanationOpen && analysis.canExplainCommit && Boolean(selectedCommit && explanationRisk != null && analysis.primary && explanationRepositoryId)} onOpenChange={setExplanationOpen}>
-      <DialogContent aria-describedby={undefined} className="max-h-[90vh] overflow-auto" style={{ width: `min(92vw, ${560}px)`, maxWidth: 'none' }}>
-        <DialogHeader><DialogTitle>模型解释</DialogTitle></DialogHeader>
-        {selectedCommit && explanationRisk != null && analysis.primary && explanationRepositoryId ? <RepositoryExplanation heading={false} suggestionPath={path && selectedFiles?.includes(path) ? path : null} context={{
-          repositoryId: explanationRepositoryId,
-          viewSyncId: analysis.primary.sync.syncId,
-          commitId: selectedCommit,
-          risk: explanationRisk,
-          modelId: analysis.primary.sync.modelId,
-          runId: analysis.primary.sync.runId,
-          datasetVersion: analysis.primary.sync.datasetVersion,
-        }}/> : null}
-      </DialogContent>
-    </Dialog>
 
     <Sheet open={drawer === 'source'} onOpenChange={next => {  if (!next) (() => setDrawer(null))(); }}><SheetContent side="right" aria-describedby={undefined} className="max-h-[90vh] overflow-auto h-full max-h-none" style={{width: `min(100vw, ${600}px)`, maxWidth: 'none'}}><SheetHeader><SheetTitle>{"代码版本与作者说明"}</SheetTitle></SheetHeader><div className="grid gap-3">
         <label className="grid gap-1.5"><span className="text-xs font-medium text-foreground-2">正在阅读的版本</span>

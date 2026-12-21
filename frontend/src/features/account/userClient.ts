@@ -269,7 +269,7 @@ export async function datasetRows(version: string, offset: number, limit: number
   }))
   return {
     version: text(body.version),
-    columns: textList(body.columns),
+    columns: cellList(body.columns),
     rows: (Array.isArray(body.rows) ? body.rows : []).map(row => cellList(row)),
     total: finiteNumber(body.total),
     offset: finiteNumber(body.offset),

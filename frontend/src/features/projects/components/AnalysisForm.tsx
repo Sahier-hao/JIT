@@ -4,8 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { FailureNotice } from '@/components/shared/Feedback'
 import { ModelCardDialog } from '@/features/models/components/ModelCardDialog'
-import { ModelSelect, usableModel } from '@/features/models/components/ModelSelect'
+import { usableModel } from '@/features/models/components/ModelSelect'
+import { RecommendedModelSelect } from '@/features/models/components/RecommendedModelSelect'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
+import { recommendModels } from '@/features/models/modelRecommendation'
 import { projectsChanged } from '@/features/projects/projectEvents'
 import type { SyncView } from '@/features/projects/repositoryContract'
 import { createRepositorySync } from '@/lib/repositoryApiClient'
@@ -73,10 +75,10 @@ export function AnalysisForm({ repositoryUrl, defaultBranch, onStarted, onCancel
   const savedSelection = Boolean(saved.choice)
   const blocked = Boolean(modelError) || !usableModel(selected)
 
-  // 没有原选模型时自动落到默认模型，再退到第一个可选模型；原选模型不可用时不静默替换。
+  // 没有原选模型时自动落到推荐模型（默认模型优先，其次本人模型），再退到第一个可选模型；原选模型不可用时不静默替换。
   useEffect(() => {
     if (!models || choice) return
-    const preferred = models.find(model => model.isDefault && usableModel(model)) ?? models.find(usableModel)
+    const preferred = recommendModels(models, 'branch', null).recommended[0]?.model ?? models.find(usableModel)
     if (preferred) setChoice(preferred.modelId)
   }, [models, choice])
 
@@ -112,8 +114,8 @@ export function AnalysisForm({ repositoryUrl, defaultBranch, onStarted, onCancel
         <div className="grid min-w-0 content-start gap-1.5">
           <div className="grid min-w-0 gap-1.5">
             <span className="text-xs font-medium text-foreground-2">模型</span>
-            <ModelSelect models={models ?? []} value={choice} onValueChange={setChoice} label="模型来源"
-              disabled={busy || models === null}
+            <RecommendedModelSelect models={models ?? []} value={choice} onValueChange={setChoice} label="模型来源"
+              task="branch" disabled={busy || models === null}
               placeholder={models === null ? '正在读取模型' : noneUsable ? '没有可用模型' : '选择模型'}
               missingLabel={models === null ? '正在核对原选模型…' : '原选模型（已停用或不可用）'}/>
           </div>

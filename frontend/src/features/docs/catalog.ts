@@ -3,9 +3,12 @@ import branchRiskTrends from '../../../content/docs/articles/branch-risk-trends.
 import prReviewUpdates from '../../../content/docs/articles/pr-review-updates.md?raw'
 import dataTrainingEvaluation from '../../../content/docs/articles/data-training-evaluation.md?raw'
 import dataQuality from '../../../content/docs/articles/data-quality.md?raw'
+import dataCleaning from '../../../content/docs/articles/data-cleaning.md?raw'
+import modelLibrary from '../../../content/docs/articles/model-library-and-calibration.md?raw'
 import vscodeCommitCheck from '../../../content/docs/articles/vscode-commit-check.md?raw'
 import whatIsJit from '../../../content/docs/articles/what-is-jit.md?raw'
 import readingResults from '../../../content/docs/articles/reading-results.md?raw'
+import modelScoresAndTraining from '../../../content/docs/articles/model-scores-and-training.md?raw'
 import labelsAndMetrics from '../../../content/docs/articles/labels-and-metrics.md?raw'
 import multilanguageCapabilities from '../../../content/docs/articles/multilanguage-capabilities.md?raw'
 import references from '../../../content/docs/articles/references.md?raw'
@@ -72,17 +75,33 @@ export const DOC_ARTICLES: DocArticle[] = [
   {
     slug: 'data-quality',
     title: '数据质量评价',
-    summary: '理解完整性、一致性、准确性三个维度、报告状态，以及从问题进入清洗的路径。',
+    summary: '读懂完整性、一致性、准确性三个维度、检查项阈值、报告状态，以及从问题进入清洗和对比来源版本。',
     group: 'guides',
     order: 5,
     body: dataQuality,
+  },
+  {
+    slug: 'data-cleaning',
+    title: '数据清洗与派生版本',
+    summary: '在清洗与预处理页预览规则、生成不可变派生版本，并验证清洗效果。',
+    group: 'guides',
+    order: 6,
+    body: dataCleaning,
+  },
+  {
+    slug: 'model-library-and-calibration',
+    title: '模型库、语义模型与概率校准',
+    summary: '分清模型分组与兼容状态、语义模型的试用/发布/自训来源，以及概率校准的资格、读法和边界。',
+    group: 'guides',
+    order: 7,
+    body: modelLibrary,
   },
   {
     slug: 'ai-fix-suggestions',
     title: 'AI 修复建议与自己的 DeepSeek 密钥',
     summary: '接入自己的 DeepSeek 密钥，在公开 PR 手动生成并保存未经验证的修复建议。',
     group: 'guides',
-    order: 6,
+    order: 8,
     body: aiFixSuggestions,
   },
   {
@@ -90,7 +109,7 @@ export const DOC_ARTICLES: DocArticle[] = [
     title: '在 VS Code 中检查提交',
     summary: '安装扩展、选择真实兼容模型，读取提交分数和代码候选。',
     group: 'guides',
-    order: 7,
+    order: 9,
     body: vscodeCommitCheck,
   },
   {
@@ -98,7 +117,7 @@ export const DOC_ARTICLES: DocArticle[] = [
     title: '什么是 JIT 缺陷预测',
     summary: '用一次短提交说明模型输入、风险分和审查者的下一步。',
     group: 'background',
-    order: 6,
+    order: 10,
     body: whatIsJit,
   },
   {
@@ -106,15 +125,23 @@ export const DOC_ARTICLES: DocArticle[] = [
     title: '怎么看风险分和代码线索',
     summary: '区分提交级风险分、文件排序、静态规则命中和行级研究排序。',
     group: 'background',
-    order: 7,
+    order: 11,
     body: readingResults,
+  },
+  {
+    slug: 'model-scores-and-training',
+    title: '模型分数怎么算、哪些模型能自己训练',
+    summary: '提交分与行级贡献分的计算来源、为什么行级不是概率、文件排序含义，以及可训练与仅管理员预置的研究方法。',
+    group: 'background',
+    order: 12,
+    body: modelScoresAndTraining,
   },
   {
     slug: 'labels-and-metrics',
     title: '缺陷标签与评估指标',
     summary: '理解观察期、标签成熟度、阈值、分类指标和未覆盖状态。',
     group: 'background',
-    order: 8,
+    order: 13,
     body: labelsAndMetrics,
   },
   {
@@ -122,7 +149,7 @@ export const DOC_ARTICLES: DocArticle[] = [
     title: '多语言能力与证据',
     summary: '分清论文验证、作者复现、目标语言测试和产品可选四个事实。',
     group: 'background',
-    order: 9,
+    order: 14,
     body: multilanguageCapabilities,
   },
   {
@@ -130,7 +157,7 @@ export const DOC_ARTICLES: DocArticle[] = [
     title: '参考论文与来源',
     summary: '按方法、数据、语义模型和评价口径列出系统参考的 JIT 论文、原文链接与本项目使用边界。',
     group: 'background',
-    order: 10,
+    order: 15,
     body: references,
   },
   {
@@ -138,7 +165,7 @@ export const DOC_ARTICLES: DocArticle[] = [
     title: '常见问题',
     summary: '排查仓库访问、GitHub 授权、模型为空、限流和评估入口问题。',
     group: 'faq',
-    order: 11,
+    order: 16,
     body: faq,
   },
 ]

@@ -14,7 +14,8 @@ import { ReviewCandidates } from '@/features/reviews/components/ReviewCandidates
 import { getPRContext, type PRCandidate, type PRCodeLocation, type PRContext, type PRFile, type PRSnapshot } from '@/features/reviews/prReviewClient'
 import { codeSideLabels, type CandidateDecision } from '@/features/reviews/prReview'
 import { changeLabels } from '@/features/reviews/pages/reviewShared'
-import { LINE_TIERS, TIER_LABELS, fileStatusText, rankingFile, rankingLinesByFile } from '@/features/reviews/lineRanking'
+import { LINE_TIERS, TIER_LABELS, TIER_SHORT, fileStatusText, formatScoreNumber, highestPositiveLine, positiveLinesByFile, rankingFile, rankingLinesByFile } from '@/features/reviews/lineRanking'
+import { addedHeadLines } from '@/features/reviews/lineRisk'
 import { usePRLineRanking } from '@/features/reviews/usePRLineRanking'
 import { cn } from '@/lib/utils'
 import { useReviewAccount } from '@/features/reviews/reviewAccount'
@@ -25,7 +26,7 @@ const errorMessage = (error: unknown) => error instanceof Error ? error.message 
 
 type DiffView = 'unified' | 'split'
 
-export function ReviewCode({ source, file, checks, view, onViewChange, location, locationRequest = 0, onAnchor, onAdd, onAddAi, aiViewSyncId, onOpenProfile, decisions, onDecision, actions, drafts, compactInspector = false, analyses = [], selectedCommit = null }: {
+export function ReviewCode({ source, file, checks, view, onViewChange, location, locationRequest = 0, onAnchor, onAdd, onAddAi, aiViewSyncId, onOpenProfile, decisions, onDecision, actions, drafts, compactInspector = false, analyses = [], selectedCommit = null, onOpenLocation }: {
   source: PRSnapshot
   file: PRFile
   checks: PRCandidateChecks
@@ -45,6 +46,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   compactInspector?: boolean
   analyses?: SnapshotAnalysis[]
   selectedCommit?: string | null
+  onOpenLocation?: (path: string, line: number) => void
 }) {
   const account = useReviewAccount()
   const code = useRef<HTMLDivElement>(null)
@@ -54,6 +56,9 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   const [aiTarget, setAiTarget] = useState<{ side: PRCodeLocation['side']; start: number; end: number }>({
     side: location?.side ?? 'head', start: location?.line ?? 1, end: location?.line ?? 1,
   })
+  const [aiAuto, setAiAuto] = useState<{ token: number; startLine: number; endLine: number } | null>(null)
+  const [aiNotice, setAiNotice] = useState<string | null>(null)
+  const aiAutoToken = useRef(0)
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const inspectorId = useId()
 
@@ -63,6 +68,46 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   }
   function openAi(side: PRCodeLocation['side'], line: number, end = line) {
     setAiTarget({ side, start: line, end })
+    setAiAuto(null)
+    setAiNotice(null)
+    openInspector('ai')
+  }
+  function reviewFileChanges() {
+    if (!onAddAi) return
+    const lines = addedHeadLines(file.patch)
+    if (!lines.length) {
+      setAiAuto(null)
+      setAiNotice(file.patch ? '固定 patch 中没有目标侧新增行，无法审查文件改动' : '没有固定 patch，无法审查文件改动')
+      openInspector('ai')
+      return
+    }
+    const start = Math.min(...lines), end = Math.max(...lines)
+    const span = end - start + 1
+    if (span > 500) {
+      const top = [...(ranking?.data?.lines ?? [])]
+        .filter(line => line.path === file.path && line.score > 0)
+        .sort((left, right) => left.rank - right.rank)[0]
+      if (top) {
+        const startLine = Math.max(1, top.line - 20)
+        const endLine = top.line + 20
+        setAiTarget({ side: 'head', start: startLine, end: endLine })
+        setAiNotice(`当前文件改动跨 ${span} 行，超过单次 500 行上限；已聚焦行级排序最高行附近（第 ${startLine}–${endLine} 行），可修改起止行审查其他部分`)
+        aiAutoToken.current += 1
+        setAiAuto({ token: aiAutoToken.current, startLine, endLine })
+        openInspector('ai')
+        return
+      }
+      const windowEnd = start + 499
+      setAiTarget({ side: 'head', start, end: windowEnd })
+      setAiAuto(null)
+      setAiNotice(`当前文件改动跨 ${span} 行，超过单次 500 行上限；已把范围设为第 ${start}–${windowEnd} 行，可修改起止行分段审查其余改动`)
+      openInspector('ai')
+      return
+    }
+    setAiTarget({ side: 'head', start, end })
+    setAiNotice(null)
+    aiAutoToken.current += 1
+    setAiAuto({ token: aiAutoToken.current, startLine: start, endLine: end })
     openInspector('ai')
   }
   const [manualViewAt, setManualViewAt] = useState<string>()
@@ -87,6 +132,8 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
   const focusedRankingLine = rankingFocus && rankingFocus.fromCommit === selectedCommit
     ? tierByLine.get(rankingFocus.line) : undefined
   const currentRankingFile = rankingFile(ranking.data, file.path)
+  const bestPositiveLine = highestPositiveLine(ranking.data)
+  const currentFilePositiveLines = positiveLinesByFile(ranking.data, file.path)
   const target = selection?.request === locationRequest ? selection.location : location
   const result = checks.fileResult(file.path)
   const base = useQuery({
@@ -175,6 +222,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         <div className="flex flex-wrap items-center gap-1.5">
           <Button type="button" size="sm" variant={inspectorOpen && inspector === 'line-evidence' ? 'default' : 'outline'}
             onClick={() => openInspector('line-evidence')}>行级排序</Button>
+          {onAddAi ? <Button type="button" size="sm" variant="outline" onClick={reviewFileChanges}><Sparkles aria-hidden="true"/>AI 审查此文件改动</Button> : null}
           {onAddAi ? <Button type="button" size="sm" variant={inspectorOpen && inspector === 'ai' ? 'default' : 'outline'}
             onClick={() => openAi(target?.side ?? 'head', target?.line ?? 1)}><Sparkles aria-hidden="true"/>AI 修复建议</Button> : null}
           <Button type="button" size="sm" onClick={() => { openInspector('checks'); checks.run(file.path) }} disabled={!checks.canCheck}>
@@ -207,17 +255,26 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         </span> : null}
         {highlightRanking && ranking.data && ranking.data.population.scoredLines > 0 ? <ul aria-label="行级研究排序图例" className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {LINE_TIERS.map(tier => <li key={tier} className="inline-flex items-center gap-1 text-foreground-3">
-            <span aria-hidden="true" className={cn('size-2 rounded-sm border',
-              tier === 'top' && 'border-rose/40 bg-rose-soft',
-              tier === 'elevated' && 'border-amber/40 bg-amber-soft',
-              tier === 'baseline' && 'border-accent/30 bg-accent-soft')}/>
-            <span>{TIER_LABELS[tier]} <b className="font-medium tabular-nums text-foreground">{ranking.data.population[tier]}</b></span>
+            <span aria-hidden="true" className={cn('rounded-sm border px-1 font-mono text-[10px] leading-4',
+              tier === 'top' && 'border-rose/40 bg-rose-soft text-rose-deep',
+              tier === 'elevated' && 'border-amber/40 bg-amber-soft text-amber-deep',
+              tier === 'baseline' && 'border-accent/30 bg-accent-soft text-accent')}>{TIER_SHORT[tier]}</span>
+            <span title="行级研究排序档位，不是缺陷概率">{TIER_LABELS[tier]} <b className="font-medium tabular-nums text-foreground">{ranking.data.population[tier]}</b></span>
           </li>)}
           {ranking.data.population.allTied ? <li className="text-amber-deep">全部分数相同</li> : null}
         </ul> : null}
         {highlightRanking && ranking.data && currentRankingFile ? <span className="text-foreground-3">
-          当前文件 {currentRankingFile.scoredLines} 行已排名
+          当前文件 {currentRankingFile.scoredLines} 行已排名{currentFilePositiveLines.length
+            ? ` · ${currentFilePositiveLines.length} 行有正分`
+            : currentRankingFile.scoredLines > 0 ? ' · 无正向贡献行' : ''}
+          {currentRankingFile.scoredLines > 0 && !currentFilePositiveLines.length && bestPositiveLine
+            ? ` · 本 PR 最高正分在 ${bestPositiveLine.path}:${bestPositiveLine.line}（${formatScoreNumber(bestPositiveLine.score)}）` : ''}
         </span> : null}
+        {highlightRanking && ranking.data && currentRankingFile && currentRankingFile.scoredLines > 0
+          && !currentFilePositiveLines.length && bestPositiveLine && bestPositiveLine.path !== file.path && onOpenLocation
+          ? <Button type="button" size="xs" variant="outline" onClick={() => onOpenLocation(bestPositiveLine.path, bestPositiveLine.line)}>
+            打开 {bestPositiveLine.path}:{bestPositiveLine.line}
+          </Button> : null}
       </div> : null}
       {highlightRanking && ranking.data && currentRankingFile && currentRankingFile.status !== 'scored'
         ? <p className="border-b border-border-soft px-4 py-1.5 text-[11px] text-amber-deep">{fileStatusText(currentRankingFile)}</p>
@@ -272,8 +329,11 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
         </TabsContent>
         {drafts ? <TabsContent value="drafts" className="flex min-h-0 flex-col">{drafts}</TabsContent> : null}
         {onAddAi ? <TabsContent value="ai" className="min-h-0 overflow-auto">
+          {aiNotice ? <p className="px-4 pt-3 text-xs text-rose-deep" role="alert">{aiNotice}</p> : null}
           <AiFixSuggestions source={source} file={file} side={aiTarget.side}
             startLine={aiTarget.start} endLine={aiTarget.end} viewSyncId={aiViewSyncId}
+            autoRequest={aiAuto} onAutoRequestHandled={() => setAiAuto(null)}
+            onRangeEdited={() => setAiNotice(null)}
             onAdd={onAddAi} onOpenProfile={onOpenProfile ?? (() => undefined)}/>
         </TabsContent> : null}
         <TabsContent value="line-evidence" className="min-h-0 overflow-auto">
@@ -281,6 +341,7 @@ export function ReviewCode({ source, file, checks, view, onViewChange, location,
             selectedCommit={focusedRankingLine?.commitId ?? selectedCommit}
             selectedRunId={rankingRun?.sync.syncId} onSelectRun={selectRankingRun}
             tierByLine={tierByLine} focusLine={focusedRankingLine?.line}
+            ranking={ranking.data} onOpenLocation={onOpenLocation}
             onLocate={locateSavedEvidence} onAdd={onAdd}
             onAi={onAddAi ? line => openAi('head', line) : undefined}/> : modelRuns.length ? <p className="p-4 text-xs text-foreground-3" role="status">
             所选模型只保存提交级模型证据，不提供行级排序。

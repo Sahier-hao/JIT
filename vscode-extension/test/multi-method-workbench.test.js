@@ -104,6 +104,53 @@ test('workbench escapes report text, adds CSP nonce and keeps methods side by si
   assert.match(html, /当前没有独立的修复结果预测模型/)
 })
 
+test('workbench adds prediction explanation, semantic note and actionable suggestion buttons', () => {
+  const html = renderWorkbench(parseReport(reportV2()), null, 'explain-nonce', {
+    enabled: false, status: 'off', message: '关闭', pullRequests: [], selected: null,
+  })
+  assert.match(html, /预测说明/)
+  assert.match(html, /未校准，不是缺陷概率/)
+  assert.match(html, /模型分数/)
+  assert.match(html, /遮挡/)
+  assert.match(html, /Top 贡献/)
+  assert.match(html, /新增行数/)
+  assert.match(html, /查看完整特征解释/)
+  assert.match(html, /JITLine\/JIT-Fine\/JIT-Smart/)
+  assert.match(html, /复制修复建议/)
+  assert.match(html, /data-copy-suggestion="true"/)
+  assert.match(html, /在编辑器定位/)
+  assert.match(html, /copySuggestion/)
+})
+
+test('workbench explains empty rule candidates and unavailable line evidence with next actions', () => {
+  const raw = reportV2()
+  raw.coverage = {
+    commitsTotal: 1, commitsScored: 1, candidateFiles: 1,
+    candidatesSkipped: [{ path: 'hello.txt', reason: 'unsupported-language' }],
+  }
+  raw.commits[0] = {
+    ...raw.commits[0],
+    filePaths: ['hello.txt'],
+    lineEvidence: {
+      status: 'not-available', reason: 'unsupported-language', researchScore: null,
+      researchScoreLabel: '研究排序分，不是缺陷概率', contributions: [], lines: [],
+    },
+  }
+  raw.candidates = []
+  const html = renderWorkbench(parseReport(raw), null, 'empty-nonce', {
+    enabled: false, status: 'off', message: '关闭', pullRequests: [], selected: null,
+  })
+  assert.match(html, /预测说明/)
+  assert.match(html, /本次提交未命中静态规则/)
+  assert.match(html, /hello\.txt/)
+  assert.match(html, /行级证据不可用原因/)
+  assert.match(html, /行级研究模型覆盖范围/)
+  assert.match(html, /查看预测说明/)
+  assert.match(html, /data-command="selectModel"/)
+  assert.match(html, /模型分数/)
+  assert.doesNotMatch(html, /<img src=x/)
+})
+
 test('local service accepts only explicit loopback HTTP ports', () => {
   assert.equal(parseLocalServiceUrl('http://127.0.0.1:8123').port, '8123')
   for (const value of [
