@@ -58,6 +58,7 @@ export type Route =
  * `#/projects/:id/analyses/:syncId/(commits|plan)`。旧的 `#/repositories/...` 与
  * `#/connect` 继续可解析，已有书签不会断。
  */
+// repositoryId 定位项目，viewSyncId 固定某次分析。再传 commitId 就能打开这次分析中的某条提交。
 export function analysisRoute(repositoryId: string, viewSyncId: string, options: { commitId?: string; view?: 'commits' | 'plan' } = {}): Route {
   return { name: 'analysis', repositoryId, viewSyncId, view: options.view ?? 'commits', ...(options.commitId ? { commitId: options.commitId } : {}) }
 }
@@ -66,6 +67,8 @@ export function repositoryRoute(repositoryId: string, tab?: 'overview' | 'prs' |
   return { name: 'repository', repositoryId, ...(tab ? { tab } : {}), ...(tab === 'trends' && viewId ? { viewId } : {}) }
 }
 
+// 从地址到页面。例如 #/login?role=user 中，路径决定页面，问号后面的参数补充登录身份。
+// 先按斜杠拆分再解码，才能识别藏在单个参数中的路径分隔符。
 export function parseHash(hash: string): Route {
   try {
     const [rawPath, query = ''] = hash.replace(/^#/, '').split('?')
@@ -204,6 +207,7 @@ export function parseHash(hash: string): Route {
     return { name: 'unknown', hash }
   } catch { return { name: 'unknown', hash } }
 }
+// 从页面到地址。新增路由也要检查反方向的解析，否则按钮点得开，刷新后却可能回不到原处。
 export function hashFor(route: Route): string {
   switch (route.name) {
     case 'landing': return '#/'

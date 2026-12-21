@@ -44,6 +44,8 @@ export function parseProjectPRs(raw: unknown, id: string): ProjectPRPage {
   }
 }
 /** 为当前开放 PR 创建或复用一次可追踪批次；进度通过批次接口读取。 */
+// 从按钮追到后台时，搜索路径末尾的 pull-requests/analyze 即可找到对应的 Python 路由。
+// 例如只分析前 5 条时，scope 是 { kind: "limit", limit: 5 }。未选模型时省略 modelId，由后台解析。
 export async function analyzeAllProjectPRs(repositoryId: string, modelId?: string, scope: PRBatchScope = { kind: 'all' }) {
   const body: Record<string, unknown> = { scope }
   if (modelId) body.modelId = modelId
@@ -101,6 +103,8 @@ const parseScope = (raw: unknown): PRBatchScope => {
   if (scope.kind === 'retry') return { kind: 'retry', count: count(scope.count) }
   return contractFailed('批次范围未登记')
 }
+// 网络返回值在编译时无法保证结构，所以入口类型是 unknown。先检查字段，再交给组件展示。
+// 批次有自己的状态，里面每条 PR 还有各自的状态。一条已提交不代表整批都计算完成。
 export function parsePRBatch(raw: unknown, id: string): PRBatch {
   const b = identity(raw, id)
   if (!BATCH_STATUSES.includes(b.status as PRBatchStatus)) contractFailed('批次状态未登记')
@@ -125,6 +129,7 @@ export function parsePRBatch(raw: unknown, id: string): PRBatch {
     }),
   }
 }
+// 重新打开项目时按项目找最近一批，后续查询则带上 batchId，才能跟踪同一批任务。
 export async function latestProjectPRBatch(repositoryId: string, signal?: AbortSignal): Promise<PRBatch | null> {
   const raw = await apiRequest({ path: `${root(repositoryId)}/pull-request-batches/latest`, method: 'GET', signal })
   return raw == null ? null : parsePRBatch(raw, repositoryId)
@@ -132,6 +137,7 @@ export async function latestProjectPRBatch(repositoryId: string, signal?: AbortS
 export async function getProjectPRBatch(repositoryId: string, batchId: string, signal?: AbortSignal) {
   return parsePRBatch(await apiRequest({ path: `${root(repositoryId)}/pull-request-batches/${encodeURIComponent(batchId)}`, method: 'GET', signal }), repositoryId)
 }
+// 失败和中断是两种不同的重试范围。传原批次编号，后台据此读取原模型和条目。
 export async function retryProjectPRBatch(repositoryId: string, batchId: string, kind: 'failed' | 'interrupted' = 'failed') {
   return parsePRBatch(await apiRequest({ path: `${root(repositoryId)}/pull-request-batches/${encodeURIComponent(batchId)}/retry`, method: 'POST', body: { kind } }), repositoryId)
 }

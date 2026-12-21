@@ -11,6 +11,7 @@ interface HashRouterValue {
   navigate: (to: string, options?: { replace?: boolean }) => void
 }
 
+// 把 # 后的地址读成数据，具体显示哪个页面由上层决定。
 function readLocation(): HashLocation {
   if (typeof window === 'undefined') return { pathname: '/', search: '' }
   const raw = window.location.hash.replace(/^#/, '')
@@ -36,17 +37,20 @@ const HashRouterContext = createContext<HashRouterValue>({
  */
 export function HashRouterProvider({ children }: { children: ReactNode }) {
   const [location, setLocation] = useState<HashLocation>(readLocation)
+  // 后退操作可能连续触发多个事件。ref 立即保存刚处理的地址，避免等 React 重绘后才能去重。
   const locationRef = useRef(location)
 
   const apply = useCallback((next: HashLocation) => {
     if (sameLocation(locationRef.current, next)) return
     locationRef.current = next
+    // 首屏预取结果属于旧地址，换页时清掉它。
     invalidateBootPrefetch()
     setLocation(next)
   }, [])
 
   useEffect(() => {
     const sync = () => apply(readLocation())
+    // 同时监听手动改地址和历史记录前进、后退。卸载时使用同一个 sync 引用解除监听。
     window.addEventListener('hashchange', sync)
     window.addEventListener('popstate', sync)
     return () => {

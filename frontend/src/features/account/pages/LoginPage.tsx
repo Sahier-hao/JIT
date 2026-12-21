@@ -13,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/light-
 
 type Role = 'user' | 'admin'
 
+// 登录/注册统一入口：普通用户和管理员通过页签切换身份，
+// 两种身份调用各自的后端接口，登录成功后的去向也不同（项目工作区 vs 管理工作区）。
 /** 登录页：用户与管理员共用入口，按角色调用各自的会话接口。 */
 export function LoginPage({ route, session, navigate, onUser }: {
   route: Extract<Route, { name: 'login' }>
@@ -20,24 +22,38 @@ export function LoginPage({ route, session, navigate, onUser }: {
   navigate: (route: Route) => void
   onUser: (session: UserSession) => void
 }) {
+  // role 决定当前页签和提交到哪个接口；初始值来自地址栏 ?role=admin|user。
   const [role, setRole] = useState<Role>(route.role ?? 'user')
+  // 普通用户可以在“登录”和“注册”两种表单模式间切换；管理员不使用该状态。
   const [mode, setMode] = useState<'login' | 'register'>('login')
+  // 用户名与密码等输入全部受控，便于提交失败后清空密码。
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  // 管理员首次初始化时需要二次输入密码确认。
   const [confirmation, setConfirmation] = useState('')
+  // 当前表单的错误提示（接口失败信息或两次密码不一致）。
   const [error, setError] = useState('')
+  // 提交进行中标记：为 true 时禁用提交按钮并显示加载图标，避免重复提交。
   const [busy, setBusy] = useState(false)
+  // 管理员会话探测结果：
+  // loading=是否仍在检查；authenticated=管理员是否已登录；
+  // setupRequired=系统还没有管理员账户（需要先执行初始化）。
   const [admin, setAdmin] = useState<{ loading: boolean; authenticated: boolean; setupRequired: boolean; username: string | null }>({
     loading: true, authenticated: false, setupRequired: false, username: null,
   })
 
+  // 地址栏里的角色变化时同步页签选择，并清除上一个角色留下的错误信息。
   useEffect(() => { setRole(route.role ?? 'user'); setError('') }, [route.role])
+  // 只有切到管理员页签时才去探测管理员会话；角色切回用户或组件卸载时中止请求。
   useEffect(() => {
     if (role !== 'admin') return
     const controller = new AbortController()
+    // 先标记“检查中”，避免在结果返回前把旧状态当成已确认。
     setAdmin(value => ({ ...value, loading: true }))
+    // GET /api/admin/session 返回 authenticated、setupRequired、username。
     apiRequest({ path: '/api/admin/session', method: 'GET', signal: controller.signal }).then(body => {
       const value = record(body)
+      // 请求在途中角色已切走时丢弃结果，防止覆盖新页签的状态。
       if (controller.signal.aborted) return
       setAdmin({
         loading: false,
@@ -45,38 +61,51 @@ export function LoginPage({ route, session, navigate, onUser }: {
         setupRequired: value.setupRequired === true,
         username: typeof value.username === 'string' ? value.username : null,
       })
+    // 探测失败按“未登录且无需初始化”兜底，让页面仍能展示管理员登录表单。
     }).catch(() => { if (!controller.signal.aborted) setAdmin({ loading: false, authenticated: false, setupRequired: false, username: null }) })
     return () => controller.abort()
   }, [role])
 
+  // 用户登录/注册成功后的衔接：先更新父组件的会话状态，
+  // 若登录前带了合法的 #/... 回跳地址则回到原页面，否则进入项目列表。
   function afterUser(result: UserSession) {
     onUser(result)
     if (route.next && route.next.startsWith('#/')) window.location.hash = route.next.slice(1)
     else navigate({ name: 'repositories' })
   }
+  // 管理员登录/初始化成功后统一进入管理工作区的模型视图。
   function afterAdmin() { navigate({ name: 'admin', view: 'models' }) }
+  // 表单提交处理：按角色和模式分发到不同接口，并统一处理错误与按钮锁定。
   async function submit(event: FormEvent) {
     event.preventDefault()
+    // 每次提交先复位错误并锁定按钮，防止用户连点造成重复请求。
     setBusy(true); setError('')
     try {
       if (role === 'admin') {
         if (admin.setupRequired) {
+          // 首次初始化管理员：两次密码必须一致，否则不发送请求。
           if (password !== confirmation) throw new Error('两次密码输入不一致')
           await apiRequest({ path: '/api/admin/setup', method: 'POST', body: { username, password } })
         } else {
+          // 已存在管理员账户：走普通管理员登录。
           await apiRequest({ path: '/api/admin/login', method: 'POST', body: { username, password } })
         }
         afterAdmin()
       } else {
+        // 普通用户：根据当前模式调用注册或登录接口，返回值即最新会话。
         const result = mode === 'register' ? await userRegister(username, password) : await userLogin(username, password)
         afterUser(result)
       }
     } catch (failure) {
+      // 优先展示接口返回的具体错误；非 Error 对象时按角色给一句兜底提示。
       setError(failure instanceof Error ? failure.message : (role === 'admin' ? '管理员登录失败' : '用户登录失败'))
     } finally { setBusy(false); setPassword(''); setConfirmation('') }
   }
 
+  // 管理员状态检查完成后才算“管理员区域就绪”；
+  // 未就绪时页面会提示“正在检查管理员状态…”，同时表单仍会渲染（见下方条件）。
   const adminReady = role === 'admin' && !admin.loading
+  // 渲染登录页外壳、角色页签与表单；具体状态均由上面的 role/mode/admin/error/busy 驱动。
   return <EntryPage>
     <EntryHeader onHome={() => navigate({ name: 'landing' })} right={<Button variant="ghost" size="sm" onClick={() => navigate({ name: 'landing' })} type="button">返回首页</Button>}/>
     <main className="mx-auto grid w-full max-w-[1040px] flex-1 items-center gap-8 px-5 py-8 md:grid-cols-[minmax(0,1fr)_400px] md:gap-16 md:px-8 md:py-14">

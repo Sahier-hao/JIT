@@ -239,10 +239,12 @@ function matchPath(pattern: string, pathname: string): Params | null {
   return params
 }
 
+// 固定文字比占位参数更具体。例如 new 既可能是功能名，也可能被当成编号，优先选择固定文字。
 function patternScore(pattern: string): number {
   return pattern.split('/').filter(Boolean).reduce((score, part) => score + (part.startsWith(':') ? 1 : 3), 0)
 }
 
+// 先从路径选出最匹配的规则，再把路径参数和查询参数组装成页面需要的 Route。
 export function routeFromLocation(location: { pathname: string; search: string }): Route | null {
   let best: { score: number; route: RouteObject; params: Params } | null = null
   for (const candidate of ROUTES) {

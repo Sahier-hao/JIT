@@ -24,6 +24,7 @@ const DEFERRED_ROUTES = new Set<string>(['my-data', 'my-predictions'])
  * 登录后的工作区外壳：拆到独立分块，公共入口与登录页无需下载应用壳、
  * 下拉菜单、通知与个人中心等仅工作区使用的代码。
  */
+// 这里接收解析后的页面和会话。读某个功能时先找 route.name，再跟进对应组件。
 export function WorkspaceRoutes({ route, navigate, session, setSession, generation, verifying }: {
   route: Route
   navigate: (route: Route, replace?: boolean) => void
@@ -37,14 +38,17 @@ export function WorkspaceRoutes({ route, navigate, session, setSession, generati
   const accountStatus: ReviewAccountStatus = session === null || verifying ? 'verifying' : session.status
   const accountValue = { status: accountStatus, account, generation }
   const [drafts] = useState(() => new Map<string, ReviewDraft>())
+  // 同一项目有多次分析。把账号、项目和任务一起作为身份，避免沿用上一份结果的页面状态。
   const stateKey = route.name === 'analysis' ? `${account ?? ''}:${route.repositoryId}:${route.viewSyncId}` : ''
 
+  // 会话还没有返回时先等待，否则已经登录的人刷新时也会短暂看到登录框。
   if (session === null) return <div className="workspace-boot"><LoadingNotice label="正在确认登录状态"/></div>
   if (!session.authenticated) {
     return <ErrorBoundary><Suspense fallback={<LoadingNotice label="正在加载页面"/>}>
       <LoginPage route={{ name: 'login', role: 'user', next: hashFor(route) }} session={session} navigate={navigate} onUser={setSession}/>
     </Suspense></ErrorBoundary>
   }
+  // 兼容旧链接。原来挂在项目下的数据构建任务现在交给“我的数据”显示，跳转时保留项目和任务编号。
   if (route.name === 'repository' && route.buildTaskId) {
     const target: Route = { name: 'my-data', view: 'builds', buildProjectId: route.repositoryId, taskId: route.buildTaskId }
     return <RedirectRoute target={target}/>

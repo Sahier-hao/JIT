@@ -1,6 +1,23 @@
+// 数据质量报告与清洗配方（CurationRecipe）的接口契约，以及清洗配方在 URL 中的编解码工具。
+// 在链路里的位置：
+//   “我的数据”展示质量报告（维度 / 检查项 / 状态）→ 报告里的检查项附带 cleaningRules →
+//   MyDataPage 用 encodeCurationRecipe 把规则编码进地址栏 → CurationPage 用 decodeCurationRecipe 还原并预填清洗步骤。
+// 输入：后端质量报告 JSON、CurationRecipe 对象；输出：QualityReport、CurationRecipe（解码失败时为 null）。
+// 关键指标与状态（初学者如何读）：
+//   - QualityStatus：pass（通过）/ attention（注意）/ problem（问题）/ not_recorded（未记录），
+//     是质量检查项按 thresholds（passAt / attentionAt）给出的结论，不是模型训练效果。
+//   - QualityCheck 的 hits / total / ratio：命中问题的行数、参与检查的总行数、命中比例；
+//     examples 最多保留 10 条问题提交示例，cleaningRules 是针对该问题建议的清洗规则。
+//   - QualityDimension.summary：该维度下四种状态的检查项个数。
+//   - QualitySource：rawRows / includedRows / evaluatedRows / parseErrors 与来源版本，
+//     说明报告是在哪份数据、多少行上计算出来的。
+//   - QualityComparison：与来源版本对比的 sourceStatus / status 以及 hits / ratio 的差值，
+//     用来判断清洗后问题是否改善（available 为 false 时看 reason）。
+// 配方编码：version 为 1 或 2 的 JSON 经 Base64URL 编码进入地址栏；解码失败返回 null，由清洗页回退到默认规则。
 import { finiteNumber, record, recordList, text, textList } from '@/lib/apiContract'
 import type { CurationRule } from '@/features/datasets/curationContract'
 
+// 质量检查项/维度的四种结论；解析时若出现其它字符串会直接抛错，防止界面按错误状态静默渲染。
 export type QualityStatus = 'pass' | 'attention' | 'problem' | 'not_recorded'
 
 export interface QualityReference {
@@ -214,6 +231,7 @@ function comparisonView(raw: unknown): QualityComparison {
   }
 }
 
+// 入口一：解析质量报告响应；status 字段严格校验，可选字段缺失时用 null / 空数组表示“未记录”。
 export function parseQualityReport(raw: unknown): QualityReport {
   const value = record(raw)
   const source = record(value.source)
@@ -240,6 +258,8 @@ export function parseQualityReport(raw: unknown): QualityReport {
   }
 }
 
+// 入口二：清洗配方与 URL 参数的互转。URL 中只使用 URL 安全的 Base64URL 字符，
+// 避免版本号、中文或规则里的特殊字符破坏路由；调用方传入 version 2 的配方，解码同时接受历史 version 1 与 2。
 function toBase64Url(value: string): string {
   const bytes = new TextEncoder().encode(value)
   let binary = ''
@@ -254,10 +274,12 @@ function fromBase64Url(value: string): string {
   return new TextDecoder().decode(Uint8Array.from(binary, char => char.charCodeAt(0)))
 }
 
+// 把清洗配方序列化为可放入地址栏的字符串；规则越多，编码后的地址就越长。
 export function encodeCurationRecipe(recipe: CurationRecipe): string {
   return toBase64Url(JSON.stringify(recipe))
 }
 
+// 从地址栏还原清洗配方：参数为空、Base64/JSON 损坏、版本号不受支持时一律返回 null（不抛出）。
 export function decodeCurationRecipe(value: string | undefined): CurationRecipe | null {
   if (!value) return null
   try {

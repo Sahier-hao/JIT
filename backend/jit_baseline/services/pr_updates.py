@@ -175,6 +175,7 @@ class PullRequestUpdates:
             raise BaselineError('INPUT_INVALID', 'PR 列表参数无效')
 
     @staticmethod
+    # 把前端传来的范围整理成统一格式。limit 是从头取多少条，page 是取第几页，两个数字含义不同。
     def _batch_scope(payload):
         """校验批量范围；省略时保持全部开放 PR。"""
         if payload is None:
@@ -200,6 +201,8 @@ class PullRequestUpdates:
         _, _, _, supported = self._repository(repository_id)
         return self.review.count_open(repository_id) if supported else {'count': None}
 
+    # 从这里读批量分析。先固定模型和范围，再看项目有没有活跃批次，最后才创建任务。
+    # 这里的锁保护“查到没有进行中的批次，再写入一条新记录”这两个连续动作。
     def analyze_all_prs(self, repository_id, model_id=None, request_id=None, scope=None, *, authorize=None):
         """创建或复用一次「分析全部 PR」持久批次。
 
@@ -246,6 +249,7 @@ class PullRequestUpdates:
             payload['retry'] = True
         return self.review.analyze(snapshot_id, payload, authorize=authorize, can_view=can_view)
 
+    # 只在确定批次身份时读取默认模型。逐条执行时沿用选定的编号，避免中途改默认值造成同一批使用多个模型。
     def _fixed_model(self, model_id=None, *, authorize=None):
         """批次开始时解析并固定模型；未选择时固定当时默认模型。"""
         fixed = model_id or self.service.catalog.default_model_id()
@@ -478,6 +482,7 @@ class PullRequestUpdates:
             row = next((row for row in rows if can_view is None or can_view(row['model_id'])), None)
         return self.batch(repository_id, row['id']) if row else None
 
+    # 先查看原批次中每一项的实际状态。用户点重试时，已经成功的 PR 不应再次排队。
     def retry_batch(self, repository_id, batch_id, request_id=None, kind='failed', *, authorize=None):
         """把指定状态（失败或中断）的条目复制到新批次，固定原模型，不复活原批次。"""
         if kind not in ('failed', 'interrupted'):

@@ -22,6 +22,7 @@ import { NewProjectDialog } from '@/features/projects/components/NewProjectDialo
 
 import { cn } from '@/lib/utils'
 
+// 项目状态圆点的颜色映射：运行中=蓝、已有成功结果/健康=青、失败=红、等待/无结果=灰。
 const TONE_DOT: Record<ProjectTone, string> = {
   active: 'bg-blue',
   ok: 'bg-teal',
@@ -29,29 +30,43 @@ const TONE_DOT: Record<ProjectTone, string> = {
   muted: 'bg-foreground-4',
 }
 
+// 项目列表页：展示仓库项目卡片，并承载新建项目对话框、重命名与删除操作。
+// 数据来自 useRepositories（React Query）；本组件只维护菜单、编辑、确认框和提交中的局部 UI 状态。
+// createOpen 为 true 时（地址 #/projects/new 对应的路由），页面挂载后自动打开“新建项目”对话框。
 export function ProjectsPage({ navigate, createOpen = false }: { navigate: (route: Route, replace?: boolean) => void; createOpen?: boolean }) {
+  // 项目列表及加载/错误/重试能力由 Hook 统一提供；重命名、删除后也通过它刷新。
   const repositories = useRepositories()
+  // menuFor 记录当前展开“管理项目”菜单的项目 id；空字符串表示没有菜单打开。
   const [menuFor, setMenuFor] = useState('')
+  // renamingId 是正在重命名的项目 id；draft 是该行输入框中的临时显示名。
   const [renamingId, setRenamingId] = useState('')
   const [draft, setDraft] = useState('')
+  // confirmingId 是正在确认删除的项目 id；非空时展示二次确认对话框。
   const [confirmingId, setConfirmingId] = useState('')
+  // busy 表示重命名或删除请求进行中，防止重复提交；editorError 展示对应操作的失败原因。
   const [busy, setBusy] = useState(false)
   const [editorError, setEditorError] = useState('')
+  // 新建项目对话框是否打开；直接从 #/projects/new 进入时由 createOpen 初始化为 true。
   const [creating, setCreating] = useState(Boolean(createOpen))
+  // 地址栏入口 createOpen 变化时同步弹窗开关（例如从“新建”路由后退回项目列表）。
   useEffect(() => { setCreating(Boolean(createOpen)) }, [createOpen])
 
+  // 以下汇总仅用于列表顶部的统计文案：总提交数、高风险数和正在分析的项目数。
   const items = repositories.items
   const commits = items.reduce((sum, item) => sum + item.commitCount, 0)
   const high = items.reduce((sum, item) => sum + item.distribution.high, 0)
+  // latestSync 是项目最近一次同步作业；状态属于 ACTIVE_STATUSES 时计为“正在分析”。
   const running = items.filter(item => {
     const job = item.latestSync
     return job != null && (ACTIVE_STATUSES as readonly string[]).includes(job.status)
   }).length
 
+  // 统一的列表刷新入口：调用 useRepositories 暴露的 retry 重新拉取项目列表。
   function reload() {
     repositories.retry()
   }
 
+  // 打开某一行的重命名表单：先关闭菜单与删除确认，清空旧错误，并用当前显示名填充草稿。
   function startRename(repo: RepositoryView) {
     setMenuFor('')
     setConfirmingId('')
@@ -60,6 +75,7 @@ export function ProjectsPage({ navigate, createOpen = false }: { navigate: (rout
     setRenamingId(repo.repositoryId)
   }
 
+  // 打开删除确认对话框：先关闭重命名编辑与菜单状态，避免两个编辑区同时出现。
   function startDelete(repo: RepositoryView) {
     setMenuFor('')
     setRenamingId('')
@@ -67,36 +83,48 @@ export function ProjectsPage({ navigate, createOpen = false }: { navigate: (rout
     setConfirmingId(repo.repositoryId)
   }
 
+  // 提交重命名：成功后收起编辑状态并刷新列表；失败时保留表单并显示服务端原因。
   async function saveName(repositoryId: string) {
+    // busy 为真时忽略重复触发，防止同一个项目的保存请求被并发提交。
     if (busy) return
     setBusy(true)
     setEditorError('')
     try {
+      // 请求层只提交显示名（trim 后），地址、标识与历史分析都不变。
       await renameRepository(repositoryId, draft)
+      // 成功后退出编辑态并让列表重新取数，展示新的显示名。
       setRenamingId('')
       reload()
     } catch (failure) {
+      // 保留编辑框并把错误信息显示在表单内，方便用户修改后重试。
       setEditorError(failure instanceof Error ? failure.message : '重命名失败')
     } finally {
       setBusy(false)
     }
   }
 
+  // 确认删除项目：成功则关闭确认框并刷新列表；失败则保留对话框显示错误。
   async function removeProject(repositoryId: string) {
+    // 与重命名共用 busy 锁，避免同一时刻发起两个修改请求。
     if (busy) return
     setBusy(true)
     setEditorError('')
     try {
+      // 删除是硬删除：项目及其分析记录、提交数据都会被移除，仓库本身不受影响。
       await deleteRepository(repositoryId)
+      // 成功后收起确认框并刷新列表（该项目会从列表中消失）。
       setConfirmingId('')
       reload()
     } catch (failure) {
+      // 服务端拒绝（例如仍有进行中的分析）时在确认框内展示原因。
       setEditorError(failure instanceof Error ? failure.message : '删除失败')
     } finally {
       setBusy(false)
     }
   }
 
+  // 以下是页面渲染：顶部“新建项目”按钮、加载/错误/空状态、项目卡片，
+  // 以及每张卡片内的重命名表单与删除确认框；新建项目使用统一的对话框组件。
   return <section className="grid gap-4">
     <WorkspacePageHeader title="项目" actions={<>
       <Button variant="default" onClick={() => setCreating(true)} type="button"><Plus aria-hidden="true" size={15}/>新建项目</Button>

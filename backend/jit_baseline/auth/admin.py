@@ -35,6 +35,7 @@ def reset_password(storage, username, password):
         db.execute('DELETE FROM admin_session WHERE username=?', (username,))
 
 
+# 兼容原有管理接口的路径判断。阅读新管理路由时还要看路由上声明的 require_admin 依赖。
 def protected(path):
     """Legacy management endpoints that still use the middleware.
 
@@ -56,6 +57,7 @@ def error(code, message, status):
                         status_code=status, headers={'X-Request-Id': request_id, 'Cache-Control': 'no-store'})
 
 
+# 从当前会话查管理员身份。校验发生在服务端，前端显示了哪个菜单不参与判定。
 def session_username(storage, token):
     """解析管理员会话；未登录、过期或 token 无效返回 None。"""
     if not token or len(token) > 256:
@@ -66,6 +68,7 @@ def session_username(storage, token):
     return row['username'] if row else None
 
 
+# 创建应用时执行一次，把会话处理和管理登录接口装到同一个 FastAPI 应用上。
 def install_admin(app, storage):
     setup_lock = threading.Lock()
     attempt_lock = threading.Lock()
@@ -78,6 +81,7 @@ def install_admin(app, storage):
         with storage.connection() as db:
             return db.execute('SELECT COUNT(*) FROM admin_account').fetchone()[0] > 0
 
+    # 登录成功后签发会话，浏览器后续请求会按 Cookie 的作用范围自动携带凭据。
     def issue(username, status=200, secure=False):
         token = secrets.token_urlsafe(32)
         with storage.connection(write=True) as db:
