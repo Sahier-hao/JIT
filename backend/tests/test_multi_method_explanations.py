@@ -34,6 +34,15 @@ def _pipeline(estimator):
 
 
 # [AI生成]
+@pytest.mark.parametrize("disabled", [None, "passthrough"])
+def test_explanation_skips_disabled_preprocessing(disabled):
+    matrix, labels = _data()
+    pipeline = _pipeline(LogisticRegression()).set_params(counts=disabled).fit(matrix, labels)
+    adapter = ExplanationInput(pipeline, ["a", "b", "c"], matrix[0], {})
+    np.testing.assert_allclose(adapter.transform(matrix), pipeline[:-1].transform(matrix))
+
+
+# [AI生成]
 def test_method_catalog_declares_units_cost_and_approximation_metadata():
     matrix, labels = _data()
     tree = _pipeline(DecisionTreeClassifier(random_state=7, max_depth=3)).fit(matrix, labels)

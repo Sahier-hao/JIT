@@ -75,6 +75,68 @@ def _commit_feature_names():
     return frozenset(resolve(collect.SCHEMA_NAME).in_model_names())
 
 
+# 判断加载后的流水线是否为校准派生封装；校准只改变提交级概率尺度，
+# 不改变父模型身份与解释口径。
+def _is_calibrated_model(model):
+    from .calibration import CalibratedPipeline
+
+    return isinstance(model, CalibratedPipeline)
+
+
+# 从已登记 payload 提取可写入报告与模型列表的校准身份摘要。
+# 只有通过 calibration_problem 校验的声明才会被保留；普通模型返回 None。
+def _calibration_identity(payload):
+    entry = payload.get("calibration")
+    if not isinstance(entry, dict):
+        return None
+    try:
+        from .calibration import calibration_problem
+        if calibration_problem(entry) is not None:
+            return None
+    except Exception:
+        return None
+    return {
+        "calibrated": True,
+        "format": entry.get("format"),
+        "method": entry.get("method"),
+        "methodLabel": entry.get("methodLabel"),
+        "calibrator": entry.get("calibrator"),
+        "calibratorSha256": entry.get("calibratorSha256"),
+        "parentModelId": entry.get("parentModelId"),
+        "parentName": entry.get("parentName"),
+        "parentRunId": entry.get("parentRunId"),
+        "parentModelSha256": entry.get("parentModelSha256"),
+    }
+
+
+# 校准派生模型只能解释校准后的概率；以下方法分解父模型原始输出，单位或尺度不同。
+_CALIBRATED_UNSUPPORTED_METHODS = frozenset((
+    explanations.LINEAR_METHOD,
+    explanations.TREE_SHAP_METHOD,
+    explanations.INTEGRATED_GRADIENTS_METHOD,
+))
+_CALIBRATED_EXPLANATION_LIMITATION = (
+    "校准派生模型的解释针对校准后的提交概率；线性 log-odds、TreeSHAP 与 "
+    "Integrated Gradients 分解的是父模型原始输出，不适用于校准后概率。"
+)
+
+
+def _calibrated_method_reason(method_id, calibration):
+    label = ((calibration or {}).get("methodLabel")
+             or (calibration or {}).get("method") or "概率校准")
+    method_names = {
+        explanations.LINEAR_METHOD: "线性 log-odds 分解",
+        explanations.TREE_SHAP_METHOD: "TreeSHAP 概率贡献",
+        explanations.INTEGRATED_GRADIENTS_METHOD: "Integrated Gradients 梯度贡献",
+    }
+    name = method_names.get(method_id, method_id)
+    return (
+        f"校准派生模型（{label}）只解释校准后的提交概率，"
+        f"{name}（{method_id}）分解的是父模型原始输出，与校准后概率口径不同，"
+        "不适用于校准模型。"
+    )
+
+
 # 参数 catalog 是已初始化的模型目录库客户端（ModelCatalog 或兼容测试替身）。
 # 返回一个列表，每项是给 CLI `pr-check-models` / VS Code QuickPick 使用的展示与身份信息：
 #   {modelId, name, method, featureSchema, isDefault, runId, languages?, capability?}
@@ -173,7 +235,7 @@ def compatible_models(catalog):
         # 所以旧 v1 表格模型也能通过；字段名缺失（例如 openstack 的 ent）则跳过。
         if not set(snapshot.schema.in_model_names()).issubset(required):
             continue
-        result.append({
+        entry = {
             "modelId": model_id,
             "name": payload.get("name"),
             # 方法标识优先取登记 payload，缺失时退回产物 manifest 的算法版本。
@@ -182,7 +244,11 @@ def compatible_models(catalog):
             "featureSchema": snapshot.schema.name,
             "isDefault": bool(saved.get("isDefault")),
             "runId": payload.get("artifactRunId") or snapshot.manifest.get("runId"),
-        })
+        }
+        calibration = _calibration_identity(payload)
+        if calibration is not None:
+            entry["calibration"] = calibration
+        result.append(entry)
     # 稳定排序：默认模型优先（not True=False 排前面），再按展示名和 modelId；
     # 这样同一目录库、同一语言环境下列表顺序可预测。
     result.sort(key=lambda item: (not item["isDefault"], item["name"] or "", item["modelId"]))
@@ -320,12 +386,33 @@ def _features_from_entries(entries, wanted, *, schema=collect.SCHEMA_NAME):
     return records
 
 
+# 在特征采集入口校验仓库历史完整性：浅克隆或缺失父提交会让依赖第一父链的
+# Kamei 历史特征静默偏小，必须明确拒绝而不是给出错误分数。
+def _require_complete_history(repo, entries):
+    status = collect._history_status(repo, entries)
+    if status == "complete":
+        return status
+    if status == "shallow":
+        message = (
+            "本地仓库是浅克隆，缺少完整的第一父链历史，无法计算 Kamei 历史特征；"
+            "请先补全历史（例如 git fetch --unshallow）后再分析。"
+        )
+    else:
+        message = (
+            "本地仓库历史不完整，最早可见提交仍缺少父提交，无法计算 Kamei 历史特征；"
+            "请先补全仓库历史后再分析。"
+        )
+    raise CommitAnalysisError("HISTORY_INCOMPLETE", message, 4)
+
+
 # 便捷包装：一次读取仓库历史，再调用 _features_from_entries 计算目标提交特征。
 # 返回 (records, unparsed)；unparsed 是 git log/numstat 解析失败的行数，
 # 会原样写入报告的 coverage.unparsedHistory 供使用者判断覆盖完整性。
+# 历史不完整（浅克隆或缺少父提交）时抛 HISTORY_INCOMPLETE，不返回偏小的特征。
 def collect_features(repo, head_sha, wanted, *, schema=collect.SCHEMA_NAME):
     """沿第一父链重建历史状态，只为指定提交计算真实 Kamei 特征。"""
     entries, unparsed = collect._entries(repo, head_sha)
+    _require_complete_history(repo, entries)
     return _features_from_entries(entries, wanted, schema=schema), unparsed
 
 
@@ -482,8 +569,11 @@ def _single_commit_line_evidence(repo, record):
 #   追加“训练分区基线不可用，缺失字段按零基线计算。”提醒读者。
 def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
                          method_ids):
-    """Generate selected methods independently; one failure never changes a score."""
+    """独立生成所选解释方法；单个方法失败不会改变提交分。"""
     from .model import predict_risks
+
+    calibrated = _is_calibrated_model(snapshot.model)
+    calibration = _calibration_identity(payload) if calibrated else None
 
     # 基线/背景默认空；后续若数据可用则从目录库读取训练分区的字段均值与最多
     # 64 条真实训练提交作为背景。store 需要实现 commit(dataset_version, commit_id)。
@@ -564,6 +654,25 @@ def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
         generated = []
         for declaration in selected:
             method_id = declaration["method"]
+            # 校准模型上不接受直接分解父模型原始输出的方法；返回结构化
+            # not-supported，保留方法、单位、稳定原因码，且不影响提交分。
+            if calibrated and method_id in _CALIBRATED_UNSUPPORTED_METHODS:
+                reason = _calibrated_method_reason(method_id, calibration)
+                generated.append({
+                    "status": "not-supported",
+                    "method": method_id,
+                    "unit": declaration["unit"],
+                    "items": [],
+                    "summary": f"{reason} 提交级预测分数仍然有效。",
+                    "featureSummary": None,
+                    "reasonCode": "EXPLANATION_METHOD_UNSUPPORTED",
+                    "reason": reason,
+                    "limitations": [
+                        *declaration["limitations"],
+                        _CALIBRATED_EXPLANATION_LIMITATION,
+                    ],
+                })
+                continue
             try:
                 # 每个分支都计算两件事：
                 #   explained：当前提交的特征贡献项；
@@ -629,10 +738,20 @@ def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
                     "baselineOutput": explained.get("baselineOutput", 0.0),
                 })
                 summary = explained["summary"]
-                # 基线缺失时把说明追加到每条方法摘要末尾，避免用户误以为
-                # “0 基线”是训练数据的真实均值（注意：这里只追加一次 note）。
-                if note:
+                # 校准模型明确说明解释对象是校准后的概率，并把基线缺失提醒追加到
+                # 摘要末尾，避免把“0 基线”误认为训练数据的真实均值。
+                if calibrated:
+                    label = ((calibration or {}).get("methodLabel")
+                             or (calibration or {}).get("method") or "概率校准")
+                    notes = [f"解释对象为校准后的提交概率（校准方法：{label}）。"]
+                    if note:
+                        notes.append(note)
+                    summary = f"{summary}（{'；'.join(notes)}）"
+                elif note:
                     summary = f"{summary}（{note}）"
+                limitations = list(declaration["limitations"])
+                if calibrated:
+                    limitations.append(_CALIBRATED_EXPLANATION_LIMITATION)
                 generated.append({
                     "status": "supported",
                     "method": method_id,
@@ -657,7 +776,7 @@ def _commit_explanations(catalog, model_id, payload, snapshot, names, records,
                     "completeness": explained.get("completeness"),
                     "approximation": explained.get("approximation"),
                     "stability": stable,
-                    "limitations": list(declaration["limitations"]),
+                    "limitations": limitations,
                 })
             except BaselineError as exc:
                 # 领域错误携带稳定错误码，保留原因和失败的方法身份。
@@ -793,6 +912,14 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
     method_directory = explanations.applicable_methods(
         snapshot.schema.name, snapshot.model,
     )
+    calibrated = _is_calibrated_model(snapshot.model)
+    calibration = _calibration_identity(payload) if calibrated else None
+    if calibrated:
+        # 校准派生模型的方法目录只保留作用于校准后概率的方法。
+        method_directory = [
+            item for item in method_directory
+            if item["method"] not in _CALIBRATED_UNSUPPORTED_METHODS
+        ]
     from .model import predict_risks
     risks = predict_risks(snapshot.model, records, snapshot.schema)
     # 解释失败只影响解释字段，不影响上面的 risk；校验失败（方法不适用）会直接抛错。
@@ -859,6 +986,30 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
         candidate["researchScore"] = None
     # 报告主体；contentSha256 延迟到 body 组装完成后计算（排除生成时间与哈希自身），
     # 因此 report 内容相同（除 generatedAt 外）时哈希稳定。
+    model_section = {
+        "modelId": payload.get("modelId"),
+        "name": payload.get("name"),
+        "runId": snapshot.manifest["runId"],
+        "method": snapshot.manifest["config"].get("algorithmVersion"),
+        "featureSchema": snapshot.schema.name,
+        "parameters": snapshot.manifest["config"].get("model"),
+        "modelSha256": snapshot.summary.get("modelSha256"),
+    }
+    if calibration is not None:
+        # 校准派生模型保留父模型与校准器身份，明确提交分是校准后概率。
+        model_section["calibration"] = calibration
+        model_section["probabilityLabel"] = "校准后概率"
+    report_limitations = [
+        "分数是提交级模型估计，不是缺陷概率，也不是行级定位。",
+        "候选位置来自静态规则，与模型分数分属不同依据，不换算成行级概率。",
+        "历史特征依赖第一父链；合并提交不进入评分。",
+        "行级研究排序分（若提供）不是缺陷概率，也不与提交级特征贡献相加。",
+        "报告默认不评论 PR、不阻断合并、不修改远端配置。",
+    ]
+    if calibration is not None:
+        report_limitations.append(
+            "提交级分数是校准后的概率；解释作用于校准后概率，不分解父模型原始输出。",
+        )
     body = {
         "format": "jit-commit-analysis-v2",
         "generatedAt": utc_now(),
@@ -866,15 +1017,7 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
         "contentSha256": None,
         "repository": {"path": str(repo), "baseSha": base_sha, "headSha": head_sha,
                        "commitsInRange": len(ids)},
-        "model": {
-            "modelId": payload.get("modelId"),
-            "name": payload.get("name"),
-            "runId": snapshot.manifest["runId"],
-            "method": snapshot.manifest["config"].get("algorithmVersion"),
-            "featureSchema": snapshot.schema.name,
-            "parameters": snapshot.manifest["config"].get("model"),
-            "modelSha256": snapshot.summary.get("modelSha256"),
-        },
+        "model": model_section,
         # methodDirectory 是模型支持的方法全集（供前端展示）；selectedMethods 是本次实际运行的方法。
         "methodDirectory": method_directory,
         "selectedMethods": method_ids,
@@ -895,13 +1038,7 @@ def analyze(repo_path, base, head_ref, catalog, model_id, *, max_commits=200,
         # 报告中的提交按风险从高到低展示，同分按 commitId 排序，保证展示稳定。
         "commits": sorted(commits, key=lambda item: (-item["risk"], item["commitId"])),
         "candidates": participants["candidates"],
-        "limitations": [
-            "分数是提交级模型估计，不是缺陷概率，也不是行级定位。",
-            "候选位置来自静态规则，与模型分数分属不同依据，不换算成行级概率。",
-            "历史特征依赖第一父链；合并提交不进入评分。",
-            "行级研究排序分（若提供）不是缺陷概率，也不与提交级特征贡献相加。",
-            "报告默认不评论 PR、不阻断合并、不修改远端配置。",
-        ],
+        "limitations": report_limitations,
     }
     # 内容哈希：排除 generatedAt（每次运行时间不同）和 contentSha256 自身，
     # 覆盖其余所有字段（包括 commits 展示顺序、候选、限制等），用于核对报告是否被改动。

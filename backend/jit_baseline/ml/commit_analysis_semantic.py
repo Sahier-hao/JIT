@@ -166,6 +166,7 @@ def analyze_semantic(repo, base_sha, head_sha, ids, catalog, model_id, schema, *
             f"语义包专家特征 schema 不受支持：{exc}", 5) from exc
     # 读取仓库历史并计算 v2 专家特征（语义融合模型的专家分支固定使用 kamei14-git-v2）。
     entries, unparsed = collect._entries(repo, head_sha)
+    base._require_complete_history(repo, entries)
     entry_by_id = {entry["id"]: entry for entry in entries}
     records = base._features_from_entries(entries, set(ids), schema=collect.SCHEMA_NAME)
     if not records:

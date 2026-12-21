@@ -424,6 +424,7 @@ def analyze_jitline(repo, base_sha, head_sha, ids, catalog, model_id, schema, *,
     feature_schema = (collect.SCHEMA_NAME if schema == JITLINE_MULTILANGUAGE_SCHEMA
                       else collect.REXP_DECAY_SCHEMA)
     entries, unparsed = collect._entries(repo, head_sha)
+    base._require_complete_history(repo, entries)
     entry_by_id = {entry["id"]: entry for entry in entries}
     records = base._features_from_entries(entries, set(ids), schema=feature_schema)
     if feature_schema == collect.REXP_DECAY_SCHEMA:

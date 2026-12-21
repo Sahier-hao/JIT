@@ -660,6 +660,7 @@ def analyze_pr_trial(repo, base_sha, head_sha, ids, catalog, model_id, schema, *
     schema = loaded_schema
     origin = trial_origin(schema)
     entries, unparsed = collect._entries(repo, head_sha)
+    base._require_complete_history(repo, entries)
     entry_by_id = {entry["id"]: entry for entry in entries}
     # 试用模型使用 kamei14-git-v3 特征口径（rexp 为时间衰减累计）。
     records = base._features_from_entries(entries, set(ids), schema=collect.REXP_DECAY_SCHEMA)

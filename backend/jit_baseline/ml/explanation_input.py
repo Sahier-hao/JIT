@@ -1,4 +1,4 @@
-"""Shared numerical adapter for repository explanation methods."""
+"""仓库解释方法共用的数值适配器。"""
 from __future__ import annotations
 
 import math
@@ -11,6 +11,29 @@ from sklearn.tree import DecisionTreeClassifier
 from ..errors import BaselineError
 
 
+class _PreprocessSteps:
+    """按顺序执行最终模型步骤之前的拟合变换。"""
+
+    def __init__(self, steps):
+        self.steps = tuple(steps)
+
+    def transform(self, matrix):
+        values = matrix
+        for _name, step in self.steps:
+            # 与 sklearn 一致，停用的预处理步骤让输入原样通过。
+            if step is None or step == "passthrough":
+                continue
+            values = step.transform(values)
+        return values
+
+
+def _is_calibrated_pipeline(pipeline):
+    """判断流水线是否为校准派生封装，延迟导入以避免模块加载时的循环依赖。"""
+    from .calibration import CalibratedPipeline
+
+    return isinstance(pipeline, CalibratedPipeline)
+
+
 def _finite_vector(values, names):
     if len(values) != len(names):
         raise ValueError("feature vector and names have different lengths")
@@ -21,7 +44,7 @@ def _finite_vector(values, names):
 
 
 class ExplanationInput:
-    """Validated raw input plus fitted preprocessing and prediction functions."""
+    """保存已校验的原始输入，以及已拟合的预处理与预测函数。"""
 
     def __init__(self, pipeline, names, features, baseline, background=None):
         self.pipeline = pipeline
@@ -48,7 +71,14 @@ class ExplanationInput:
         self.estimator = getattr(pipeline, "named_steps", {}).get("model")
         if self.estimator is None:
             raise ValueError("explanation pipeline has no model step")
-        self.preprocess = pipeline[:-1]
+        steps = getattr(pipeline, "steps", None)
+        if not isinstance(steps, (list, tuple)) or not steps:
+            raise ValueError("explanation pipeline has no steps")
+        # 不能直接对 pipeline 切片：校准封装虽继承 Pipeline，但构造签名不接受
+        # memory/verbose，pipeline[:-1] 会触发 TypeError。这里只保留模型步骤之前
+        # 的变换器，按顺序执行 transform，保持与切片得到的预处理相同的数值行为。
+        self.preprocess = _PreprocessSteps(steps[:-1])
+        self.is_calibrated = _is_calibrated_pipeline(pipeline)
 
     @property
     def baseline_vector(self):
@@ -113,6 +143,11 @@ class ExplanationInput:
         return self.background
 
     def require_tree(self):
+        if self.is_calibrated:
+            raise BaselineError(
+                "EXPLANATION_METHOD_UNSUPPORTED",
+                "tree-shap-v1 只适用于未校准树模型；校准派生模型只解释校准后的概率",
+            )
         if not self.is_tree():
             raise BaselineError(
                 "EXPLANATION_METHOD_UNSUPPORTED",
@@ -121,6 +156,11 @@ class ExplanationInput:
         return self.estimator
 
     def require_torch(self):
+        if self.is_calibrated:
+            raise BaselineError(
+                "EXPLANATION_METHOD_UNSUPPORTED",
+                "integrated-gradients-v1 只适用于未校准深度模型；校准派生模型只解释校准后的概率",
+            )
         if not self.is_torch():
             raise BaselineError(
                 "EXPLANATION_METHOD_UNSUPPORTED",
