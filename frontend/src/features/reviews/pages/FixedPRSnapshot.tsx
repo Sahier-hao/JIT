@@ -8,6 +8,7 @@ import { repositoryRoute } from '@/app/navigation'
 import { ReviewCode } from '@/features/reviews/components/ReviewCode'
 import { LoadingNotice } from '@/components/shared/Feedback'
 import { PRModelClues } from '@/features/reviews/components/PRModelClues'
+import { CommitPrediction } from '@/features/reviews/components/CommitPrediction'
 import { useSnapshotAnalyses } from '@/features/projects/useSnapshotAnalyses'
 import { displayTime } from '@/lib/domain'
 import { getPRSnapshot, type PRCandidate, type PRSnapshot } from '@/features/reviews/prReviewClient'
@@ -22,13 +23,14 @@ export function FixedPRSnapshot({ owner, repositoryName, number, repositoryId, s
   const account = reviewAccount.account
   const [source, setSource] = useState<PRSnapshot | null>(null), [error, setError] = useState<unknown>(null), [attempt, setAttempt] = useState(0), [fileIndex, setFileIndex] = useState(0)
   const [diffView, setDiffView] = useState<'unified' | 'split'>('unified')
+  const [jumpLocation, setJumpLocation] = useState<{ path: string; line: number; request: number }>()
   const analysis = useSnapshotAnalyses(snapshotId)
   const checks = usePRCandidateChecks(source?.snapshotId ?? '')
   const [personal] = useState(() => { try { return { works: account ? readWorks(account) : [], error: '' } } catch (failure) { return { works: [], error: message(failure) } } })
   const existing = personal.works.find(w => w.key === workKey(owner, repositoryName, number))
   useEffect(() => {
     const controller = new AbortController()
-    setSource(null); setError(null)
+    setSource(null); setError(null); setJumpLocation(undefined)
     getPRSnapshot(snapshotId, controller.signal).then(value => { if (controller.signal.aborted) return; validateProjectSource(value, owner, repositoryName, number, repositoryId); setSource(value) }).catch(failure => { if (!controller.signal.aborted) setError(failure) })
     return () => controller.abort()
   }, [snapshotId, owner, repositoryName, number, repositoryId, attempt])
@@ -44,6 +46,17 @@ export function FixedPRSnapshot({ owner, repositoryName, number, repositoryId, s
     } catch (failure) { setError(failure) }
   }
   const file = source?.files[fileIndex]
+  const topScoredCommit = source ? source.commits
+    .map(commit => ({ sha: commit.sha, risk: analysis.commitRisks[commit.sha]?.risk }))
+    .filter((item): item is { sha: string; risk: number } => item.risk != null)
+    .sort((left, right) => right.risk - left.risk)[0]?.sha ?? null : null
+  function openLocation(nextPath: string, line: number) {
+    if (!source) return
+    const index = source.files.findIndex(item => item.path === nextPath)
+    if (index < 0) return
+    setFileIndex(index)
+    setJumpLocation({ path: nextPath, line, request: (jumpLocation?.request ?? 0) + 1 })
+  }
   return <section className="grid gap-4 pr-fixed-preview" data-testid="pr-fixed-preview">
     <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => navigate(repositoryId ? repositoryRoute(repositoryId, 'prs') : { name: 'notifications' })} type="button">{<ArrowLeft aria-hidden="true" focusable="false" strokeWidth={1.5} />}返回{repositoryId ? '项目 PR' : '站内提醒'}</Button>
     <WorkspacePageHeader title={`固定快照 · PR #${number}`} meta={`${owner}/${repositoryName} · 版本 ${snapshotId}`}/>
@@ -64,10 +77,14 @@ export function FixedPRSnapshot({ owner, repositoryName, number, repositoryId, s
         <a className="text-xs text-accent underline-offset-2 hover:underline" href={source.url} target="_blank" rel="noreferrer">核对远端 PR</a>
       </div>
       <PRModelClues analysis={analysis} exportSnapshotId={source.snapshotId}/>
-      <label className="grid gap-1.5"><span className="text-xs font-medium text-foreground-2">预览文件</span><NativeSelect aria-label="固定快照预览文件" value={fileIndex} onChange={e => setFileIndex(Number(e.target.value))}>{source.files.map((f, i) => <option key={f.path} value={i}>{f.path}</option>)}</NativeSelect></label>
+      {topScoredCommit ? <CommitPrediction source={source} analysis={analysis} commitId={topScoredCommit}
+        suggestionPath={file && analysis.commitRisks[topScoredCommit]?.files.includes(file.path) ? file.path : null} showCommit/> : null}
+      <label className="grid gap-1.5"><span className="text-xs font-medium text-foreground-2">预览文件</span><NativeSelect aria-label="固定快照预览文件" value={fileIndex} onChange={e => { setFileIndex(Number(e.target.value)); setJumpLocation(undefined) }}>{source.files.map((f, i) => <option key={f.path} value={i}>{f.path}</option>)}</NativeSelect></label>
       {file ? <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border-soft bg-card xl:h-[clamp(436px,calc(100dvh-280px),790px)]">
         <ReviewCode key={JSON.stringify([snapshotId, file.path])} source={source} file={file} checks={checks}
-          view={diffView} onViewChange={setDiffView} onAdd={enter} analyses={analysis.analyses}/>
+          view={diffView} onViewChange={setDiffView} onAdd={enter} analyses={analysis.analyses}
+          location={jumpLocation?.path === file.path ? { side: 'head', line: jumpLocation.line } : undefined}
+          locationRequest={jumpLocation?.request ?? 0} onOpenLocation={openLocation}/>
       </div> : <p className="text-xs text-foreground-3">此版本没有可展示的文件。</p>}
       {!source.filesComplete ? <p className="text-xs text-amber-deep">文件范围未完整加载，已获取 {source.files.length}/{source.totalFiles}；未覆盖不等于没有问题。</p> : null}
     </> : null}

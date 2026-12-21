@@ -16,6 +16,7 @@ it('keeps legacy HEAD scores readable while disclosing their binding limits', as
   const user = userEvent.setup()
   render(<Clues snapshotId="v1"/>)
   expect(await screen.findByText(/最高 0\.700/)).toBeVisible()
+  expect(screen.getByText('模型分数（未校准），不是缺陷概率')).toBeVisible()
   await user.click(screen.getByRole('button', { name: /怎么看代码线索/ }))
   const helpDialog = await screen.findByRole('dialog', { name: '怎么看代码线索' })
   const help = within(helpDialog).getByRole('link', { name: /代码线索先看哪一层/ })
@@ -33,6 +34,19 @@ it('does not add legacy warnings to new snapshot-model bindings', async () => {
   expect(await screen.findByText('尚无分数')).toBeVisible()
   expect(screen.queryByRole('button', { name: '下载分析' })).not.toBeInTheDocument()
   expect(screen.queryByText('旧版 HEAD 绑定')).not.toBeInTheDocument()
+})
+
+it('labels a calibrated model as calibrated probability instead of an uncalibrated score', async () => {
+  const calibrated = { ...modelChoices[0], calibration: {
+    calibrated: true, method: 'platt', methodLabel: 'Platt', calibratorSha256: null,
+    parentModelId: null, parentName: null, parentRunId: null,
+  } }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async path => String(path).endsWith('/repository-models')
+    ? response({ models: [calibrated] })
+    : response({ snapshotId: 'v1', analyses: [{ sync: job(), contextValid: true, bindingKind: 'snapshot-model-v1', bindingLimitations: [], scores: [{ commitId: 'a'.repeat(40), risk: .7 }] }] }))
+  render(<Clues snapshotId="v1"/>)
+  expect(await screen.findByText('校准后概率')).toBeVisible()
+  expect(screen.queryByText(/未校准/)).not.toBeInTheDocument()
 })
 
 it('uses the displayed analysis and surfaces a renewed access denial', async () => {

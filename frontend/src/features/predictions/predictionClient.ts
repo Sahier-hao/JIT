@@ -527,6 +527,23 @@ export async function createPredictionBatch(options: {
   }))
 }
 
+export async function createProjectPredictionBatch(options: {
+  repositoryId: string
+  syncId: string
+  modelId: string
+  threshold: number
+}): Promise<PredictionBatch> {
+  return batch(await apiRequest({
+    path: '/api/v1/user/prediction-batches',
+    method: 'POST',
+    body: {
+      modelId: options.modelId,
+      threshold: options.threshold,
+      source: { kind: 'project', repositoryId: options.repositoryId, syncId: options.syncId },
+    },
+  }))
+}
+
 export async function createSinglePrediction(options: {
   modelId: string
   threshold: number

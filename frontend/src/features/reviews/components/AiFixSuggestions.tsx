@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LoaderCircle, Sparkles } from 'lucide-react'
 
@@ -50,7 +50,11 @@ function RequestCard({ source, file, request, onAdd }: {
     {request.errorCode ? <p className="text-xs text-rose-deep" role="alert">{request.errorMessage ?? request.errorCode}</p> : null}
     {request.status === 'running' ? <p className="text-xs text-foreground-3" role="status">DeepSeek 正在生成建议…</p> : null}
     {request.status === 'completed' && !request.suggestions.length
-      ? <p className="text-xs text-foreground-3">这次响应没有落在输入范围内的建议。</p> : null}
+      ? <p className="text-xs text-foreground-3">
+        {request.droppedCount > 0
+          ? `DeepSeek 返回了 ${request.droppedCount} 条建议，但行号不在输入范围内，已丢弃；请调整起止行后重试。`
+          : 'DeepSeek 没有给出具体修改建议：可能认为该片段没有需要修复的问题，或输入被截断/范围过大；可以缩小到具体函数或几行后重试。'}
+      </p> : null}
     {request.suggestions.map((item, index) => <section key={`${request.requestId}:${index}`} className="grid gap-1.5 rounded-sm bg-sunken p-2.5 text-xs leading-relaxed">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex items-center gap-1.5 font-medium text-foreground">
@@ -67,7 +71,7 @@ function RequestCard({ source, file, request, onAdd }: {
   </article>
 }
 
-export function AiFixSuggestions({ source, file, side, startLine, endLine, viewSyncId, onAdd, onOpenProfile }: {
+export function AiFixSuggestions({ source, file, side, startLine, endLine, viewSyncId, onAdd, onOpenProfile, autoRequest, onAutoRequestHandled, onRangeEdited }: {
   source: PRSnapshot
   file: PRFile
   side: 'base' | 'head'
@@ -76,6 +80,9 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
   viewSyncId?: string | null
   onAdd: (question: ReviewQuestion) => void
   onOpenProfile: () => void
+  autoRequest?: { token: number; startLine: number; endLine: number } | null
+  onAutoRequestHandled?: () => void
+  onRangeEdited?: () => void
 }) {
   const account = useReviewAccount()
   const identity = `${account.account ?? 'anonymous'}:${account.generation}`
@@ -84,6 +91,7 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const [started, setStarted] = useState('')
+  const handledAutoToken = useRef(0)
 
   useEffect(() => {
     setRangeStart(startLine)
@@ -106,9 +114,6 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
     refetchInterval: query => query.state.data?.requests.some(item => item.status === 'running') ? 1500 : false,
   })
 
-  if (!account.account) {
-    return <p className="p-4 text-xs text-foreground-3" role="status">登录后可生成 AI 修复建议。</p>
-  }
   const availability = context.data?.availability
   const running = busy || Boolean(requests.data?.requests.some(item => item.status === 'running'))
   const latest = requests.data?.requests[0]
@@ -121,14 +126,16 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
   const listFailed = requests.isError
   const cannotGenerate = running || rangeInvalid || listFailed || requests.isPending || context.isError
 
-  async function generate() {
-    if (!availability?.eligible || cannotGenerate) return
+  async function generate(start = rangeStart, end = rangeEnd) {
+    const validRange = Number.isInteger(start) && Number.isInteger(end)
+      && start >= 1 && end >= start && end - start < 500
+    if (!account.account || !availability?.eligible || running || listFailed || requests.isPending || context.isError || !validRange) return
     setBusy(true)
     setError(null)
     try {
       const result = await createAiRequest({
         snapshotId: source.snapshotId, path: file.path, side,
-        startLine: rangeStart, endLine: rangeEnd,
+        startLine: start, endLine: end,
         viewSyncId: viewSyncId || null,
       })
       setStarted(result.request.requestId)
@@ -138,6 +145,26 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
     } finally {
       setBusy(false)
     }
+  }
+
+  useEffect(() => {
+    const request = autoRequest
+    if (!account.account || !request || !availability?.eligible) return
+    if (handledAutoToken.current === request.token) return
+    if (context.isError || requests.isPending || listFailed || running) return
+    const { startLine: start, endLine: end } = request
+    const validRange = Number.isInteger(start) && Number.isInteger(end)
+      && start >= 1 && end >= start && end - start < 500
+    if (!validRange) return
+    handledAutoToken.current = request.token
+    onAutoRequestHandled?.()
+    void generate(start, end)
+    // 仅在显式点击文件审查后触发一次；资格或列表状态变化时由 token 去重。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRequest, account.account, availability?.eligible, context.isError, requests.isPending, listFailed, running])
+
+  if (!account.account) {
+    return <p className="p-4 text-xs text-foreground-3" role="status">登录后可生成 AI 修复建议。</p>
   }
 
   return <section className="grid gap-3 p-4" aria-label="AI 修复建议">
@@ -161,11 +188,11 @@ export function AiFixSuggestions({ source, file, side, startLine, endLine, viewS
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-xs text-foreground-3">起始行
           <Input className="h-8 w-20" aria-label="AI 建议起始行" type="number" min={1} value={rangeStart}
-            onChange={event => setRangeStart(Number(event.target.value))}/>
+            onChange={event => { setRangeStart(Number(event.target.value)); onRangeEdited?.() }}/>
         </label>
         <label className="grid gap-1 text-xs text-foreground-3">结束行
           <Input className="h-8 w-20" aria-label="AI 建议结束行" type="number" min={1} value={rangeEnd}
-            onChange={event => setRangeEnd(Number(event.target.value))}/>
+            onChange={event => { setRangeEnd(Number(event.target.value)); onRangeEdited?.() }}/>
         </label>
         <Button size="sm" type="button" disabled={cannotGenerate} onClick={() => void generate()}>
           {running ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}

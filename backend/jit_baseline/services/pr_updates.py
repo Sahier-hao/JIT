@@ -466,8 +466,8 @@ class PullRequestUpdates:
             if sync_ids:
                 marks = ','.join('?' for _ in sync_ids)
                 jobs = {job['id']: job for job in db.execute(
-                    f'SELECT id,status,model_id,resolved_model_id,requested_model_id FROM repository_sync '
-                    f'WHERE id IN ({marks})', sync_ids)}
+                    f'SELECT id,status,model_id,resolved_model_id,requested_model_id,error_code,error_message '
+                    f'FROM repository_sync WHERE id IN ({marks})', sync_ids)}
         return self._batch_view(dict(row), [dict(item) for item in items], jobs)
 
     def latest_batch(self, repository_id, *, can_view=None):
@@ -581,10 +581,13 @@ class PullRequestUpdates:
                 effective = status if status in counts else 'queued'
             counts[effective] = counts.get(effective, 0) + 1
             submission[item['status']] = submission.get(item['status'], 0) + 1
+            error_code, error_message = item['error_code'], item['error_message']
+            if not error_code and job and job['error_code']:
+                error_code, error_message = job['error_code'], job['error_message']
             result.append(dict(number=item['number'], status=item['status'], effectiveStatus=effective,
                                snapshotId=item['snapshot_id'], syncId=item['sync_id'],
-                               modelId=item['model_id'], errorCode=item['error_code'],
-                               errorMessage=item['error_message'], updatedAt=item['updated_at']))
+                               modelId=item['model_id'], errorCode=error_code,
+                               errorMessage=error_message, updatedAt=item['updated_at']))
         scope_kind = row.get('scope_kind') or 'all'
         scope = {'kind': scope_kind}
         if scope_kind == 'limit':

@@ -126,6 +126,8 @@ export async function predictionModels(page: Page, datasetVersion: string) {
 export async function chooseModelByName(page: Page, name: string) {
   const trigger = page.getByRole('combobox', { name: '模型' })
   await expect(trigger).toBeVisible()
+  // 切换批量来源后模型列表会先清空再重新加载；等待下拉可用后再点击，避免在禁用态点击造成选项永远不出现。
+  await expect(trigger).toBeEnabled()
   await trigger.click()
   await page.getByRole('option', { name: new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) }).first().click()
   return trigger

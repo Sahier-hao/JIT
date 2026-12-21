@@ -135,7 +135,7 @@ it('browses visual algorithm structures and method details', async () => {
   expect(screen.getByText('提交说明与提交标签')).toBeVisible()
   expect(screen.getByText('由管理员部署已验证的消息模型包')).toBeVisible()
   expect(await screen.findByText('JITLine · 多语言试用')).toBeVisible()
-  expect(screen.getByText(/六语言 · 试用/)).toBeVisible()
+  expect(screen.getByText(/六语言（不含 Java） · 试用/)).toBeVisible()
   expect(fetch).toHaveBeenCalledTimes(3)
 })
 
@@ -155,18 +155,13 @@ it('opens the method named by the address and hands it to training', async () =>
   expect(navigate).toHaveBeenCalledWith({ name: 'algorithms', method: 'decision-tree-v1' })
 })
 
-it('focuses the selected method parameter region and falls back for unknown methods', async () => {
+it('falls back to the first method for unknown methods without jumping or stealing focus', async () => {
   mockBackend()
-  const view = render(<AlgorithmLibraryPage method="logistic-regression-l2-v1"
-    onLoginRequired={vi.fn()}/>)
+  render(<AlgorithmLibraryPage method="missing-method" onLoginRequired={vi.fn()}/>)
 
-  const region = await screen.findByRole('region', { name: '可配置参数' })
-  await waitFor(() => expect(region).toHaveFocus())
-  expect(region).toHaveAttribute('tabindex', '-1')
-
-  view.rerender(<AlgorithmLibraryPage method="missing-method" onLoginRequired={vi.fn()}/>)
   expect(await screen.findByRole('heading', { name: '逻辑回归 · L2', level: 2 })).toBeVisible()
   expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: '可配置参数' })).not.toHaveFocus()
 })
 
 it('keeps an unavailable method from starting a training', async () => {

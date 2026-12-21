@@ -142,7 +142,7 @@ function ModelDetail({ model, openCard, navigate, onCalibrate }: {
         {model.usage ? <Badge tone={usageTone(model)}>{model.usage.label}</Badge> : null}
         <Badge tone={model.state === 'ready' ? 'bg-teal-soft text-teal-deep' : 'bg-rose-soft text-rose-deep'}>{model.state === 'ready' ? '已校验' : '不可用'}</Badge>
         <Badge>{model.enabled ? '已启用' : '已停用'}</Badge>
-        {research ? <Badge tone="bg-accent-soft text-accent">{model.mine ? '我的研究模型' : '研究模型'}</Badge> : null}
+        {research ? <Badge tone="bg-accent-soft text-accent">{model.mine ? '我的语义模型' : '语义模型'}</Badge> : null}
         {research ? <Badge>{modelLifecycleLabel(model.lifecycleState)}</Badge> : null}
         {calibration ? <Badge tone="bg-teal-soft text-teal-deep">校准后概率</Badge> : null}
         <Badge tone={compatibility.supported ? 'bg-teal-soft text-teal-deep' : 'bg-amber-soft text-amber-deep'}>{compatibility.label}</Badge>
@@ -165,8 +165,8 @@ function ModelDetail({ model, openCard, navigate, onCalibrate }: {
 
     {research ? <p className="rounded-lg bg-sunken px-3 py-2 text-xs leading-5 text-foreground-3">
       {model.repositoryPredictionSupported
-        ? '研究模型可用于项目分支分析和 PR 审查；分数不是缺陷概率。'
-        : '研究模型在项目 PR 审查中选择使用；行级排序分不是缺陷概率。'}
+        ? '语义模型可用于项目分支分析和 PR 审查；分数不是缺陷概率。'
+        : '语义模型在项目 PR 审查中选择使用；行级排序分不是缺陷概率。'}
     </p> : null}
 
     {model.mine && !calibration && eligibility && !eligibility.available
@@ -247,7 +247,7 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
   const selected = models?.find(model => model.modelId === selectedId)
     ?? visible[0] ?? pool[0] ?? null
   const meta = models ? [groups.mine.length ? `${groups.mine.length} 个我的模型` : null,
-    groups.research.length ? `${groups.research.length} 个研究模型` : null,
+    groups.research.length ? `${groups.research.length} 个语义模型` : null,
     groups.shared.length ? `${groups.shared.length} 个管理员开放` : null].filter(Boolean).join(' · ') || '没有可选模型' : undefined
 
   function changeTab(next: ModelTab) {
@@ -294,7 +294,7 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
             <Tabs value={tab} onValueChange={value => changeTab(value as ModelTab)}>
               <TabsList className="grid w-full grid-cols-3" aria-label="模型分组">
                 <TabsTrigger value="mine" className="text-xs">我的 <span className="ml-1 text-[11px] tabular-nums text-foreground-3">{groups.mine.length}</span></TabsTrigger>
-                <TabsTrigger value="research" className="text-xs">研究 <span className="ml-1 text-[11px] tabular-nums text-foreground-3">{groups.research.length}</span></TabsTrigger>
+                <TabsTrigger value="research" className="text-xs">语义模型 <span className="ml-1 text-[11px] tabular-nums text-foreground-3">{groups.research.length}</span></TabsTrigger>
                 <TabsTrigger value="shared" className="text-xs">开放 <span className="ml-1 text-[11px] tabular-nums text-foreground-3">{groups.shared.length}</span></TabsTrigger>
               </TabsList>
             </Tabs>
@@ -304,10 +304,10 @@ export function MyModelsPage({ navigate, onLoginRequired }: {
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-auto overscroll-contain p-2" role="region"
-            aria-label={tab === 'mine' ? '我的模型' : tab === 'research' ? '研究模型' : '管理员开放的模型'}>
+            aria-label={tab === 'mine' ? '我的模型' : tab === 'research' ? '语义模型' : '管理员开放的模型'}>
             {visible.length ? visible.map(model => <ModelListRow key={model.modelId} model={model}
               selected={selected?.modelId === model.modelId} onSelect={() => setSelectedId(model.modelId)}/>)
-              : <p className="px-3 py-6 text-center text-xs text-foreground-3">{pool.length ? '没有匹配的模型。' : tab === 'mine' ? '这个账号还没有自己的模型。' : tab === 'research' ? '当前没有可用的研究模型。' : '当前没有管理员开放的模型。'}</p>}
+              : <p className="px-3 py-6 text-center text-xs text-foreground-3">{pool.length ? '没有匹配的模型。' : tab === 'mine' ? '这个账号还没有自己的模型。' : tab === 'research' ? '当前没有可用的语义模型。' : '当前没有管理员开放的模型。'}</p>}
           </div>
         </div>
       </aside>

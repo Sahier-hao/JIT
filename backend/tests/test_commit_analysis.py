@@ -197,6 +197,50 @@ def test_compatible_models_only_lists_enabled_commit_schema_models():
     }]
 
 
+# [AI生成]
+def test_compatible_models_appends_ready_jitline_models_with_identity_fields():
+    good = make_snapshot()
+
+    class Catalog:
+        def registered_models(self, state=None):
+            assert state == "ready"
+            return [
+                {"modelId": "java-trial", "enabled": True, "isDefault": False,
+                 "featureSchemaVersion": "jitline-git-java-v1",
+                 "name": "JITLine · Java 试用", "method": "jitline-java-trial-v1",
+                 "languages": ["java"], "artifactRunId": "a" * 64, "runId": "u1"},
+                {"modelId": "user-py", "enabled": True, "isDefault": False,
+                 "featureSchemaVersion": "jitline-git-multilanguage-v1",
+                 "name": "JITLine · 我的训练", "method": "jitline-user-v1",
+                 "languages": ["python"], "runId": "u2"},
+                {"modelId": "jitline-disabled", "enabled": False, "isDefault": False,
+                 "featureSchemaVersion": "jitline-git-java-v1",
+                 "name": "停用 JITLine", "method": "jitline-java-trial-v1", "languages": ["java"]},
+                {"modelId": "jitline-no-schema", "enabled": True, "isDefault": False,
+                 "featureSchemaVersion": "jitline-git-multilanguage-v1",
+                 "name": "无语言", "method": "jitline-user-v1", "artifactRunId": "b" * 64},
+                {"modelId": "tabular", "enabled": True, "isDefault": False},
+            ]
+
+        def load_model(self, model_id):
+            assert model_id == "tabular"
+            return good, {"name": "表格模型", "method": "logistic-regression-l2-v1",
+                          "artifactRunId": "run-tabular"}
+
+    models = commit_analysis.compatible_models(Catalog())
+    by_id = {item["modelId"]: item for item in models}
+    assert set(by_id) == {"java-trial", "user-py", "jitline-no-schema", "tabular"}
+    assert by_id["java-trial"] == {
+        "modelId": "java-trial", "name": "JITLine · Java 试用",
+        "method": "jitline-java-trial-v1", "featureSchema": "jitline-git-java-v1",
+        "isDefault": False, "runId": "a" * 64,
+        "capability": "commit-score+lime-line-evidence", "languages": ["java"],
+    }
+    assert by_id["user-py"]["runId"] == "u2" and by_id["user-py"]["languages"] == ["python"]
+    assert by_id["jitline-no-schema"]["languages"] == []
+    assert "capability" not in by_id["tabular"]
+
+
 def test_line_evidence_keeps_language_model_and_location_source(tmp_path, monkeypatch):
     repo, base, head = make_repo(tmp_path)
 

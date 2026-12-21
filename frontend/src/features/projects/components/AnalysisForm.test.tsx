@@ -121,3 +121,41 @@ it('opens a read-only model card without changing the selected model or draft', 
   expect(screen.getByRole('combobox', { name: '模型来源' })).toHaveTextContent('决策树')
   expect(screen.getByLabelText('分支')).toHaveValue('develop-draft')
 })
+
+it('shows recommended models first and reveals other compatible models through the full list toggle', async () => {
+  sessionStorage.clear()
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, options) => {
+    if (options?.method === 'POST') return new Response('{}', { status: 202 })
+    if (String(path).includes('/api/v1/repository-models')) return Response.json({ models: [
+      model('lr', '逻辑回归 · 默认', {
+        isDefault: true, mine: false, shared: true,
+        interface: { input: 'commit-features', languages: null, tasks: ['commit-score'], explanationKind: 'occlusion-mean-v1' },
+      }),
+      model('mine', '我的决策树', {
+        interface: { input: 'commit-features', languages: null, tasks: ['commit-score'], explanationKind: 'occlusion-mean-v1' },
+      }),
+      model('shared', '共享支持向量机', {
+        mine: false, shared: true,
+        interface: { input: 'commit-features', languages: null, tasks: ['commit-score'], explanationKind: 'occlusion-mean-v1' },
+      }),
+    ] })
+    throw new Error(`未处理的请求：${String(path)}`)
+  })
+  render(<AnalysisForm repositoryUrl="https://github.com/example/recommend" onStarted={vi.fn()}/>)
+  const user = userEvent.setup()
+  const select = await screen.findByRole('combobox', { name: '模型来源' })
+  expect(select).toHaveTextContent('逻辑回归 · 默认')
+  await user.click(select)
+  expect(await screen.findByRole('option', { name: /逻辑回归 · 默认/ })).toBeVisible()
+  expect(await screen.findByRole('option', { name: /我的决策树/ })).toBeVisible()
+  expect(screen.getAllByRole('option').some(option => option.textContent?.includes('共享支持向量机'))).toBe(false)
+  await user.keyboard('{Escape}')
+  await user.click(screen.getByRole('button', { name: /显示全部模型（3）/ }))
+  await user.click(select)
+  await user.click(await screen.findByRole('option', { name: /共享支持向量机/ }))
+  expect(select).toHaveTextContent('共享支持向量机')
+  await user.click(screen.getByRole('button', { name: '开始分析' }))
+  await waitFor(() => expect(fetch.mock.calls.some(([, options]) => options?.method === 'POST')).toBe(true))
+  const call = fetch.mock.calls.find(([, options]) => options?.method === 'POST')!
+  expect(JSON.parse(String(call[1]?.body))).toMatchObject({ modelId: 'shared', strategy: 'generic-model' })
+})

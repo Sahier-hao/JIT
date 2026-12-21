@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import * as path from 'node:path'
 import * as vscode from 'vscode'
+import { DEEPSEEK_DEFAULT_BASE_URL, DEEPSEEK_DEFAULT_MODEL } from './ai'
 import { resolvePython } from './python'
 
 export { defaultInterpreter, defaultPython, resolvePython } from './python'
@@ -16,9 +17,13 @@ export interface CheckSettings {
   artifactRoot: string
   riskThreshold: number
   showCandidates: boolean
+  showLineEvidence: boolean
+  showCodeLens: boolean
   localServiceEnabled: boolean
   localServiceUrl: string
   localServiceTimeoutMs: number
+  deepSeekModel: string
+  deepSeekBaseUrl: string
 }
 
 export interface ResolvedSettings {
@@ -31,6 +36,8 @@ export interface ResolvedSettings {
   artifacts: string
   riskThreshold: number
   showCandidates: boolean
+  showLineEvidence: boolean
+  showCodeLens: boolean
 }
 
 export interface ResolvedEnvironment {
@@ -63,12 +70,18 @@ export function readSettings(folder?: vscode.WorkspaceFolder): CheckSettings {
     artifactRoot: (config.get<string>('artifactRoot', '') ?? '').trim(),
     riskThreshold: Number.isFinite(threshold) ? Math.min(Math.max(threshold, 0), 1) : 0.5,
     showCandidates: config.get<boolean>('showCandidates', true),
+    showLineEvidence: config.get<boolean>('showLineEvidence', true),
+    showCodeLens: config.get<boolean>('showCodeLens', true),
     localServiceEnabled: config.get<boolean>('localServiceEnabled', false),
     localServiceUrl: (config.get<string>('localServiceUrl', 'http://127.0.0.1:8000') ?? '').trim(),
     localServiceTimeoutMs: Math.min(
       Math.max(config.get<number>('localServiceTimeoutMs', 5000), 500),
       30000,
     ),
+    deepSeekModel: (config.get<string>('deepSeekModel', DEEPSEEK_DEFAULT_MODEL) ?? '').trim()
+      || DEEPSEEK_DEFAULT_MODEL,
+    deepSeekBaseUrl: (config.get<string>('deepSeekBaseUrl', DEEPSEEK_DEFAULT_BASE_URL) ?? '').trim()
+      || DEEPSEEK_DEFAULT_BASE_URL,
   }
 }
 
@@ -137,6 +150,8 @@ export function resolveSettings(folder: vscode.WorkspaceFolder,
       artifacts: resolved.environment.artifacts,
       riskThreshold: settings.riskThreshold,
       showCandidates: settings.showCandidates,
+      showLineEvidence: settings.showLineEvidence,
+      showCodeLens: settings.showCodeLens,
     },
   }
 }

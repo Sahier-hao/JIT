@@ -46,7 +46,7 @@ export function LineRiskPanel({ source, file, onLocate }: {
   if (!language) {
     return <div className="grid gap-2 p-4 text-xs text-foreground-3">
       <p className="font-medium text-foreground-2">行级排序（研究）</p>
-      <p>当前文件不是 JavaScript/TypeScript，行级研究模型不覆盖此语言。</p>
+      <p>当前文件不是 JavaScript/TypeScript，行级语义模型不覆盖此语言。</p>
       <p>不使用其他模型或提交级分数替代。</p>
     </div>
   }

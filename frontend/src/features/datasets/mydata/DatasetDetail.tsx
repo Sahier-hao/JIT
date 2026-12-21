@@ -62,33 +62,33 @@ export function DatasetDetail({ dataset, belowDataset, preview, previewError, bu
 
   return <>
     <section className="overflow-hidden rounded-xl border border-border-soft bg-card shadow-sm">
-      <div className="px-4 py-4 sm:px-5 sm:py-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="grid gap-4 px-4 py-4 sm:px-5 sm:py-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-2xl [overflow-wrap:anywhere] font-semibold tracking-tight text-foreground">{datasetTitle(dataset)}</h2>
             <CopyIdentifier value={dataset.version} label="数据版本"/>
             {(sourceUrl || sourceUpload) ? <p className="mt-1 max-w-[44rem] truncate text-xs text-foreground-3" title={sourceUrl || sourceUpload}>
               <span className="text-foreground-4">来源 </span>{sourceUrl || sourceUpload}
             </p> : null}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{usageLabel(dataset.usage, dataset)}</span>
-              <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{dataset.mine ? '我的数据' : '共享数据'}</span>
-              {preview == null
-                ? <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-[11px] text-foreground-3"><Clock3 aria-hidden="true" size={12}/>检查训练准入</span>
-                : preview.available
-                  ? <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-medium text-teal-deep"><CheckCircle2 aria-hidden="true" size={12}/>可用于训练</span>
-                  : null}
-            </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={actions.onTrain} disabled={!preview?.available} type="button">用于训练</Button>
-            {actions.onHistory ? <Button size="sm" onClick={actions.onHistory} variant="ghost" type="button">查看训练记录</Button> : null}
-            <Button size="sm" onClick={() => setRowsOpen(true)} variant="outline" type="button"><Table2 aria-hidden="true" size={14}/>数据明细</Button>
-            <Button size="sm" onClick={actions.onPredict} variant="outline" type="button"><Gauge aria-hidden="true" size={14}/>缺陷预测</Button>
-            <Button size="sm" onClick={actions.onExport} variant="outline" type="button">导出</Button>
-            {dataset.mine ? <Button size="sm" variant="outline" onClick={actions.onCuration} type="button">清洗数据</Button> : null}
-            {dataset.mine ? <Button size="sm" variant="ghost" onClick={actions.onDelete} disabled={busy} type="button" aria-label="删除数据版本"><Trash2 aria-hidden="true" size={15}/>删除</Button> : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{usageLabel(dataset.usage, dataset)}</span>
+            <span className="rounded-full border border-border-soft bg-card/80 px-2.5 py-1 text-[11px] text-foreground-2">{dataset.mine ? '我的数据' : '共享数据'}</span>
+            {preview == null
+              ? <span className="inline-flex items-center gap-1 rounded-full bg-soft px-2.5 py-1 text-[11px] text-foreground-3"><Clock3 aria-hidden="true" size={12}/>检查训练准入</span>
+              : preview.available
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-1 text-[11px] font-medium text-teal-deep"><CheckCircle2 aria-hidden="true" size={12}/>可用于训练</span>
+                : null}
           </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={actions.onTrain} disabled={!preview?.available} type="button">用于训练</Button>
+          {actions.onHistory ? <Button size="sm" onClick={actions.onHistory} variant="outline" type="button">查看训练记录</Button> : null}
+          <Button size="sm" onClick={() => setRowsOpen(true)} variant="outline" type="button"><Table2 aria-hidden="true" size={14}/>数据明细</Button>
+          <Button size="sm" onClick={actions.onPredict} variant="outline" type="button"><Gauge aria-hidden="true" size={14}/>缺陷预测</Button>
+          <Button size="sm" onClick={actions.onExport} variant="outline" type="button">导出</Button>
+          {dataset.mine ? <Button size="sm" variant="outline" onClick={actions.onCuration} type="button">清洗数据</Button> : null}
+          {dataset.mine ? <Button size="sm" variant="ghost" className="ml-auto text-rose-deep hover:bg-rose-soft hover:text-rose-deep" onClick={actions.onDelete} disabled={busy} type="button" aria-label="删除数据版本"><Trash2 aria-hidden="true" size={15}/>删除</Button> : null}
         </div>
       </div>
       <dl className="grid grid-cols-2 divide-x divide-y divide-border-soft border-t border-border-soft sm:grid-cols-4 sm:divide-y-0">

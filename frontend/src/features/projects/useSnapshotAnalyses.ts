@@ -45,6 +45,7 @@ export interface SnapshotAnalyses {
   fileRisks: Record<string, number>
   commitRisks: Record<string, CommitRisk>
   modelName: string | null
+  calibrated: boolean
   loading: boolean
   error: unknown
   retry: () => void
@@ -116,7 +117,8 @@ export function useSnapshotAnalyses(snapshotId: string, fallbackTotalCommits = 0
     return [commitId, risk]
   })), [primary])
   const modelId = primary?.sync.modelId ?? primary?.sync.resolvedModelId ?? primary?.sync.requestedModelId ?? null
-  const modelName = modelId ? modelsQuery.data?.find(model => model.modelId === modelId)?.name ?? null : null
+  const primaryModel = modelId ? modelsQuery.data?.find(model => model.modelId === modelId) : undefined
+  const modelName = primaryModel?.name ?? null
   const retry = useCallback(() => { void analysesQuery.refetch() }, [analysesQuery])
   return {
     analyses,
@@ -129,6 +131,7 @@ export function useSnapshotAnalyses(snapshotId: string, fallbackTotalCommits = 0
     fileRisks,
     commitRisks,
     modelName,
+    calibrated: Boolean(primaryModel?.calibration),
     loading: analysesQuery.isPending,
     error: analysesQuery.error,
     retry,

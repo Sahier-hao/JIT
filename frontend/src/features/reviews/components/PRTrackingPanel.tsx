@@ -8,7 +8,10 @@ import { CheckPublicationPanel } from '@/features/reviews/components/CheckPublic
 import { displayTime } from '@/lib/domain'
 import { checkTracking, getTracking, projectPRs, updateTracking, type PRTracking, type ProjectPRPage } from '@/features/projects/projectActivityClient'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
-import { ModelSelect, usableModel } from '@/features/models/components/ModelSelect'
+import { modelUnavailableReason, usableModel } from '@/features/models/components/ModelSelect'
+import { RecommendedModelSelect } from '@/features/models/components/RecommendedModelSelect'
+import { modelLanguageMatch, recommendModels } from '@/features/models/modelRecommendation'
+import { useRepositoryLanguages } from '@/features/projects/repositoryLanguages'
 import { cn } from '@/lib/utils'
 
 const INTERVALS = [300, 600, 900, 1800, 3600]
@@ -26,16 +29,39 @@ export function PRTrackingPanel({ repositoryId, onTracking }: { repositoryId: st
   const [error, setError] = useState<unknown>(null)
   const [attempt, setAttempt] = useState(0)
   const lock = useRef(false)
+  const autoModel = useRef(false)
+  const { dominant: dominantLanguage } = useRepositoryLanguages(repositoryId)
   useEffect(() => {
     const controller = new AbortController()
     setError(null)
     Promise.all([getTracking(repositoryId, controller.signal), repositoryModels(controller.signal, 'pr'), projectPRs(repositoryId, 'open', 1, false, controller.signal)])
-      .then(([config, choices, list]) => { if (controller.signal.aborted) return; setTracking(config); onTracking?.(config); setModels(choices); setScope(list); setModelId(config.modelId ?? ''); setCadence(config.intervalSeconds || 300) })
+      .then(([config, choices, list]) => { if (controller.signal.aborted) return; autoModel.current = false; setTracking(config); onTracking?.(config); setModels(choices); setScope(list); setModelId(config.modelId ?? ''); setCadence(config.intervalSeconds || 300) })
       .catch(failure => { if (!controller.signal.aborted) setError(failure) })
     return () => controller.abort()
   }, [repositoryId, attempt, onTracking])
+  const recommendation = recommendModels(models, 'pr', dominantLanguage)
+  const topRecommended = recommendation.recommended[0]?.model ?? null
+  // 新建自动分析时默认推荐模型；已保存的 modelId 不静默修改。
+  useEffect(() => {
+    if (!tracking || !models.length) return
+    if (!modelId) {
+      if (recommendation.recommended[0]) {
+        autoModel.current = true
+        setModelId(recommendation.recommended[0].model.modelId)
+        setConfirm(false)
+      }
+      return
+    }
+    if (autoModel.current && topRecommended && modelId !== topRecommended.modelId) {
+      setModelId(topRecommended.modelId)
+      setConfirm(false)
+    }
+  }, [tracking, models, modelId, dominantLanguage])
   const compatible = (m: ModelChoice) => usableModel(m)
-  const validModel = models.some(m => m.modelId === modelId && compatible(m))
+  const selectedModel = models.find(m => m.modelId === modelId) ?? null
+  const modelUsable = Boolean(selectedModel && compatible(selectedModel))
+  const languageIncompatible = Boolean(selectedModel && modelLanguageMatch(selectedModel, dominantLanguage) === 'mismatch')
+  const validModel = modelUsable && !languageIncompatible
   const validInterval = INTERVALS.includes(cadence)
   const eligible = scope?.pullRequests.filter(p => p.remoteState === 'open' && !p.draft).length ?? 0
   async function action(run: () => Promise<PRTracking>) {
@@ -74,8 +100,11 @@ export function PRTrackingPanel({ repositoryId, onTracking }: { repositoryId: st
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="grid gap-1.5">
         <span className="text-xs font-medium text-foreground-2">固定分析模型</span>
-        <ModelSelect models={models} value={modelId} onValueChange={value => { setModelId(value); setConfirm(false) }}
-          label="固定自动分析模型" placeholder="选择真实兼容模型" disabled={busy} allowUnavailable
+        <RecommendedModelSelect models={models} value={modelId}
+          onValueChange={value => { autoModel.current = false; setModelId(value); setConfirm(false) }}
+          label="固定自动分析模型" task="pr" language={dominantLanguage}
+          placeholder="选择真实兼容模型" disabled={busy} allowUnavailable
+          unavailableReason={modelUnavailableReason}
           missingLabel={`原选模型 ${modelId.slice(0, 8)}（不可用）`}/>
       </div>
       <div className="grid gap-1.5">
@@ -83,7 +112,10 @@ export function PRTrackingPanel({ repositoryId, onTracking }: { repositoryId: st
         <Select value={cadence == null ? '' : String(cadence)} onValueChange={nextValue => (value => { setCadence(Number(value)); setConfirm(false) })(nextValue === '__jit_empty__' ? '' : nextValue)} disabled={busy}><SelectTrigger aria-label="PR 检查间隔"><SelectValue placeholder={"请选择"}/></SelectTrigger><SelectContent>{([...new Set([...INTERVALS, cadence])].sort((a, b) => a - b).map(value => ({ value, label: `${value / 60} 分钟` }))).map(option => <SelectItem key={String(option.value)} value={String(option.value) || '__jit_empty__'} disabled={'disabled' in option && option.disabled === true}>{option.label}</SelectItem>)}</SelectContent></Select>
       </div>
     </div>
-    {modelId && !validModel ? <p className="text-xs text-rose" role="alert">原选模型已不可用，未自动替换。请明确选择 ready、启用且兼容的模型。</p> : null}
+    {modelId && !modelUsable ? <p className="text-xs text-rose" role="alert">原选模型已不可用，未自动替换。请明确选择 ready、启用且兼容的模型。</p> : null}
+    {languageIncompatible && selectedModel && dominantLanguage ? <p className="text-xs text-amber-deep" role="alert">
+      原选模型「{selectedModel.name}」不支持当前仓库语言 {dominantLanguage.name}，未自动替换。{topRecommended ? `建议改用「${topRecommended.name}」。` : ''}
+    </p> : null}
     {!validInterval ? <p className="text-xs text-rose" role="alert">原检查间隔不在可选范围内，请重新选择。</p> : null}
     <div className="flex flex-wrap items-start justify-between gap-2 rounded-sm border border-border-soft p-2.5">
       <div className="grid gap-0.5">

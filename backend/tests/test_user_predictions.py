@@ -738,3 +738,46 @@ def test_prediction_migration_preserves_old_batches_and_marks_label_availability
         ("commit-1", 1, "available"),
         ("commit-2", None, "unavailable"),
     ]
+
+
+def test_project_batch_prediction_scores_all_commits_as_unlabeled(prediction_fixture):
+    from jit_baseline.services.user_predictions import UserPredictionService
+
+    service = UserPredictionService(
+        prediction_fixture["storage"], prediction_fixture["catalog"],
+    )
+    model = prediction_fixture["model"]
+    commits = prediction_fixture["storage"].commits(DATASET_VERSION)[:3]
+    records = [
+        {"commitId": row["commitId"], "epoch": 1700000000 + index,
+         "features": row["features"]}
+        for index, row in enumerate(commits)
+    ]
+    source = {
+        "kind": "batch-project", "label": "项目分析提交（批量）",
+        "datasetName": "测试项目",
+        "reference": {"repositoryId": "repo-1", "syncId": "sync-1",
+                      "branch": "main", "commitCount": len(records)},
+    }
+    batch = service.create_project_batch(
+        ACCOUNT, model["modelId"], records, source, 0.5,
+        expected_schema=prediction_fixture["manifest"]["schemaName"],
+    )
+    assert batch["mode"] == "batch"
+    assert batch["sourceKind"] == "batch-project"
+    assert batch["source"]["label"] == "项目分析提交（批量）"
+    assert batch["dataset"] == "测试项目"
+    assert batch["datasetVersion"] is None
+    assert batch["counts"]["records"] == 3
+    assert batch["counts"]["labeledAvailable"] == 0
+    assert batch["evaluationEligible"] is False
+    reopened = service.get(ACCOUNT, batch["batchId"], limit=10)
+    assert all(row["label"] is None for row in reopened["records"])
+    assert all(row["labelAvailability"] == "unavailable" for row in reopened["records"])
+    assert any("项目分析提交按无标签批量预测" in item for item in reopened["limitations"])
+    with pytest.raises(Exception) as mismatch:
+        service.create_project_batch(
+            ACCOUNT, model["modelId"], records, source, 0.5,
+            expected_schema="kamei14-git-v2",
+        )
+    assert getattr(mismatch.value, "code", None) == "INPUT_SCHEMA_MISMATCH"

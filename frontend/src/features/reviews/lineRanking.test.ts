@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ContractError } from '@/lib/apiContract'
-import { fileStatusText, parseLineRanking, rankingLinesByFile } from '@/features/reviews/lineRanking'
+import { fileStatusText, formatLineScore, formatScoreNumber, formatSignedScore, highestPositiveLine, lineScoreLegend, parseLineRanking, positiveLinesByFile, rankingLinesByFile } from '@/features/reviews/lineRanking'
 import type { PRSnapshot } from '@/features/reviews/prReviewClient'
 
 const SOURCE: PRSnapshot = {
@@ -61,5 +61,27 @@ describe('parseLineRanking', () => {
     const outside = payload()
     outside.lines[0].path = 'src/other.ts'
     expect(() => parseLineRanking(outside, SOURCE, 'run-1')).toThrow(ContractError)
+  })
+
+  it('formats line scores without truncating tiny values and explains zero for LIME', () => {
+    expect(formatScoreNumber(0)).toBe('0')
+    expect(formatScoreNumber(.123456)).toBe('0.123')
+    expect(formatScoreNumber(2.9e-5)).toBe('0.000029')
+    expect(formatScoreNumber(1)).toBe('1')
+    expect(formatSignedScore(-.012345)).toBe('-0.0123')
+    expect(formatLineScore(0, 'lime-token-contribution')).toBe('0（无正向贡献）')
+    expect(formatLineScore(0, 'line-classifier-score')).toBe('0')
+    expect(formatLineScore(null, 'lime-token-contribution')).toBe('无行分')
+    expect(lineScoreLegend('lime-token-contribution')).toContain('不是缺陷概率')
+    expect(lineScoreLegend('lime-token-contribution')).toContain('不参与排序')
+    expect(lineScoreLegend('commit-message')).toBeNull()
+  })
+
+  it('finds the highest positive line and per-file positive lines from PR-wide ranking', () => {
+    const ranking = parseLineRanking(payload(), SOURCE, 'run-1')
+    expect(highestPositiveLine(ranking)).toMatchObject({ path: 'src/a.ts', line: 10, score: .9 })
+    expect(positiveLinesByFile(ranking, 'src/a.ts').map(line => line.line)).toEqual([10, 11])
+    expect(positiveLinesByFile(ranking, 'src/b.ts').map(line => line.line)).toEqual([2])
+    expect(highestPositiveLine(undefined)).toBeUndefined()
   })
 })

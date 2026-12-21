@@ -1,4 +1,4 @@
-import { render, screen, within } from '@/lib/test-utils'
+import { render, screen, waitFor, within } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ModelEvaluationPage } from './ModelEvaluationPage'
@@ -132,6 +132,96 @@ it('ignores a delayed response after the selected batch changes', async () => {
   expect(await screen.findByText('新模型')).toBeVisible()
   await new Promise(resolve => setTimeout(resolve, 160))
   expect(screen.queryByText('旧模型')).not.toBeInTheDocument()
+})
+
+function experimentSummary(experimentId: string, tasks: Record<string, unknown>[]) {
+  return {
+    experimentId, datasetVersion: 'dataset-v1', datasetManifest: 'dataset.json',
+    manifestSha256: 'a'.repeat(64), metricSet: 'metric-set-v2', splitPreset: 'temporal-70-15-15',
+    classPolicy: null, seed: 2026, requestId: null, createdBy: 'user', ownerUserId: 'user',
+    createdAt: '2026-12-01T00:00:00Z', status: 'succeeded', statusCounts: { succeeded: tasks.length },
+    tasks,
+  }
+}
+
+function listedTask(taskId: string, method: string, modelId: string, withPreview: boolean) {
+  return {
+    taskId, datasetVersion: 'dataset-v1', datasetManifest: 'dataset.json', manifestSha256: 'a'.repeat(64),
+    method, metricSet: 'metric-set-v2', status: 'succeeded', stage: 'completed', error: null,
+    parentTaskId: null, createdBy: 'user', requestId: null, artifactKey: null, artifactRunId: null,
+    runId: 'run-1', modelId, featureSchemaVersion: 'kamei14-git-v2',
+    metrics: {}, metricsByPartition: { validation: withPreview ? { thresholdPreview: preview } : { counts: { records: 3, positive: 1 } } },
+    split: null, splitPreset: 'temporal-70-15-15', splitPolicy: null, maturityPolicy: 'mature-only',
+    maturity: null, releasePolicy: null, releaseStatus: 'not-evaluated', releaseReportId: null, release: null,
+    splitRule: null, dataScale: null, trainingPerformance: null, experimentId: null, ownerUserId: 'user',
+    parameters: null, trainingHistory: null, progress: null, schemes: null, encoder: null,
+    classPolicy: null, classPolicySummary: null, createdAt: '2026-12-01T00:00:00Z',
+    updatedAt: '2026-12-01T00:01:00Z', startedAt: null, deadlineAt: null, cancelRequestedAt: null,
+    completedAt: null, queuePosition: null,
+  }
+}
+
+function methodResult(taskId: string, method: string, methodName: string, modelId: string, withPreview: boolean) {
+  return {
+    taskId, method, methodName, category: method === 'logistic-regression-l2-v1' ? 'classic' : 'research',
+    parameters: null, status: 'succeeded', stage: 'completed', error: null,
+    metrics: {}, metricsByPartition: { validation: withPreview ? { thresholdPreview: preview } : {} },
+    trainingSeconds: 1, runId: 'run-1', artifactRunId: 'artifact-1', modelId,
+    manifestSha256: 'a'.repeat(64), splitMemberSha256: 'b'.repeat(64),
+    splitPreset: 'temporal-70-15-15', classPolicy: null, metricSet: 'metric-set-v2',
+  }
+}
+
+it('auto-opens the latest experiment that can be threshold-evaluated', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input).endsWith('/api/v1/user/training-experiments')) return Response.json({
+      experiments: [
+        experimentSummary('exp-semantic', [listedTask('task-s', 'codebert-semantic-lr-user-train-v1', 'model-s', false)]),
+        experimentSummary('exp-classic', [listedTask('task-c', 'logistic-regression-l2-v1', 'model-c', true)]),
+      ],
+    })
+    throw new Error(String(input))
+  })
+  const navigate = vi.fn()
+  render(<ModelEvaluationPage source="training" navigate={navigate} onLoginRequired={vi.fn()}/>)
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith({
+    name: 'model-evaluation', source: 'training', experimentId: 'exp-classic',
+  }))
+})
+
+it('prefers a method with validation threshold data when none was named in the address', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input).endsWith('/comparison')) return Response.json({
+      ...comparison,
+      methods: [
+        methodResult('task-s', 'codebert-semantic-lr-user-train-v1', 'CodeBERT 语义 + 专家特征（逻辑回归）', 'model-s', false),
+        methodResult('task-c', 'logistic-regression-l2-v1', '逻辑回归 · L2', 'model-c', true),
+      ],
+    })
+    throw new Error(String(input))
+  })
+  render(<ModelEvaluationPage source="training" experimentId="experiment-1" navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  expect(await screen.findByRole('region', { name: '验证集缺陷阈值' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: '逻辑回归', level: 2 })).toBeVisible()
+})
+
+it('explains why a semantic method cannot use threshold evaluation instead of showing a blank page', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    if (String(input).endsWith('/comparison')) return Response.json({
+      ...comparison,
+      methods: [methodResult('task-s', 'codebert-semantic-lr-user-train-v1', 'CodeBERT 语义 + 专家特征（逻辑回归）', 'model-s', false)],
+    })
+    throw new Error(String(input))
+  })
+  const navigate = vi.fn()
+  render(<ModelEvaluationPage source="training" experimentId="experiment-1" taskId="task-s" modelId="model-s"
+    navigate={navigate} onLoginRequired={vi.fn()}/>)
+  const notice = await screen.findByRole('status', { name: '阈值评估不可用' })
+  expect(within(notice).getByText('这个方法不能做阈值评估')).toBeVisible()
+  expect(screen.getByText('不支持阈值评估')).toBeVisible()
+  expect(screen.queryByRole('region', { name: '验证集缺陷阈值' })).not.toBeInTheDocument()
+  await userEvent.click(within(notice).getByRole('button', { name: '查看训练记录' }))
+  expect(navigate).toHaveBeenCalledWith({ name: 'my-training', experimentId: 'experiment-1' })
 })
 
 function evaluationBase(batchId: string, name: string) {

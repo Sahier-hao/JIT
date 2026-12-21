@@ -17,11 +17,12 @@ import { fetchRepositorySyncsPage } from '@/features/projects/projectClient'
 import { fetchRepositorySyncCommits } from '@/lib/repositoryApiClient'
 import type { SyncCommit, SyncView } from '@/features/projects/repositoryContract'
 import {
-  createPredictionBatch, createSinglePrediction, createUnlabeledPrediction,
+  createPredictionBatch, createProjectPredictionBatch, createSinglePrediction, createUnlabeledPrediction,
   predictionModels, predictionSamples, predictionSplits,
   type PredictionBatch, type PredictionModel, type PredictionPartition, type PredictionSample, type PredictionSplitOptions,
 } from '@/features/predictions/predictionClient'
 import { featureLabel } from '@/features/predictions/featureLabels'
+import { orderPredictionModels } from '@/features/models/modelRecommendation'
 import { LABEL_STATUS, PARTITION_LABEL, SAMPLE_PAGE_SIZE, countText, errorMessage, scoreText } from '@/features/predictions/predictionText'
 
 const DatasetRowsTable = lazy(() => import('@/features/datasets/mydata/DatasetRowsTable').then(module => ({ default: module.DatasetRowsTable })))
@@ -39,7 +40,7 @@ function ModelSelect({ models, value, onChange, label = '模型' }: {
         <SelectValue placeholder={models ? '没有兼容的已启用模型' : '正在读取模型'} />
       </SelectTrigger>
       <SelectContent>{(models ?? []).map(item => <SelectItem key={item.modelId} value={item.modelId}>
-        {item.name}{item.calibration ? ' · 校准后概率' : ''}{item.isDefault ? ' · 默认' : ''}{item.mine ? ' · 我的' : item.shared ? ' · 共享' : ''}
+        {item.name}{item.calibration ? ' · 校准后概率' : ''}{item.isDefault ? ' · 推荐（默认）' : ''}{item.mine ? ' · 我的' : item.shared ? ' · 共享' : ''}
       </SelectItem>)}</SelectContent>
     </Select>
   </label>
@@ -77,8 +78,9 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
   onLoginRequired: () => void
   onCreated: (batch: PredictionBatch) => void
 }) {
-  const [sourceMode, setSourceMode] = useState<'dataset' | 'csv'>('dataset')
+  const [sourceMode, setSourceMode] = useState<'dataset' | 'project' | 'csv'>('dataset')
   const [datasetVersion, setDatasetVersion] = useState(initialDatasetVersion)
+  const [projectSelection, setProjectSelection] = useState<ProjectSelection | null>(null)
   const [models, setModels] = useState<PredictionModel[] | null>(null)
   const [modelId, setModelId] = useState('')
   const [threshold, setThreshold] = useState(0.5)
@@ -97,19 +99,26 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
   }, [datasetVersion, datasets])
 
   useEffect(() => {
-    if (sourceMode === 'dataset' && !datasetVersion) {
-      setModels(null)
+    if ((sourceMode === 'dataset' && !datasetVersion)
+      || (sourceMode === 'project' && !projectSelection?.featureSchemaVersion)) {
+      setModels(sourceMode === 'project' ? [] : null)
       setModelId('')
       return
     }
     const controller = new AbortController()
     setModels(null)
-    predictionModels(sourceMode === 'dataset' ? { datasetVersion } : null, controller.signal)
+    const selector = sourceMode === 'dataset'
+      ? { datasetVersion }
+      : sourceMode === 'project'
+        ? { schema: projectSelection?.featureSchemaVersion ?? '' }
+        : null
+    predictionModels(selector, controller.signal)
       .then(({ models: items }) => {
         if (controller.signal.aborted) return
-        setModels(items)
-        setModelId(current => items.some(item => item.modelId === current)
-          ? current : items[0]?.modelId ?? '')
+        const ordered = orderPredictionModels(items)
+        setModels(ordered)
+        setModelId(current => ordered.some(item => item.modelId === current)
+          ? current : ordered[0]?.modelId ?? '')
       })
       .catch((failure) => {
         if (controller.signal.aborted) return
@@ -117,7 +126,7 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
         else setError(errorMessage(failure, '兼容模型读取失败'))
       })
     return () => controller.abort()
-  }, [datasetVersion, onLoginRequired, sourceMode])
+  }, [datasetVersion, onLoginRequired, projectSelection, sourceMode])
 
   useEffect(() => {
     if (sourceMode !== 'dataset' || scope !== 'frozen' || !datasetVersion || !modelId) {
@@ -156,6 +165,11 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
       ? { preset: selectedPreset.id, sha: selectedPreset.memberSha256 ?? '', partition: selectedPreset.partitions[partition] }
       : null
 
+  function selectProjectAnalysis(selection: ProjectSelection) {
+    setProjectSelection(selection)
+    setError('')
+  }
+
   async function submit() {
     if (!modelId || busy) return
     setBusy(true)
@@ -167,6 +181,18 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
           return
         }
         onCreated(await createUnlabeledPrediction(file, { modelId, threshold }))
+        return
+      }
+      if (sourceMode === 'project') {
+        if (!projectSelection?.syncId) {
+          setError('请选择已完成的项目分析。')
+          return
+        }
+        onCreated(await createProjectPredictionBatch({
+          repositoryId: projectSelection.repositoryId,
+          syncId: projectSelection.syncId,
+          modelId, threshold,
+        }))
         return
       }
       if (!datasetVersion) return
@@ -188,8 +214,9 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
     <div className="grid gap-1.5">
       <span className="text-xs font-medium text-foreground-2">批量来源</span>
       <NativeSelect aria-label="批量来源" value={sourceMode}
-        onChange={event => { setSourceMode(event.target.value as 'dataset' | 'csv'); setError('') }}>
+        onChange={event => { setSourceMode(event.target.value as 'dataset' | 'project' | 'csv'); setError('') }}>
         <option value="dataset">数据版本</option>
+        <option value="project">项目分析中的提交</option>
         <option value="csv">无标签 CSV</option>
       </NativeSelect>
     </div>
@@ -263,6 +290,13 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
           </div> : null}
         </> : null}
       </div> : null}
+    </> : sourceMode === 'project' ? <>
+      <ProjectCommitPicker selection={projectSelection} onSelect={selectProjectAnalysis} mode="batch"/>
+      <ModelSelect models={models} value={modelId} onChange={setModelId} />
+      {models && models.length === 0 ? <p className="rounded-lg border border-amber/25 bg-amber-soft px-3 py-2 text-xs text-amber-deep" role="status">
+        该项目分析没有可用的兼容模型；请选择其他分析或登记兼容模型。
+      </p> : null}
+      <SelectedModel model={selectedModel}/>
     </> : <>
       <label className="grid gap-1.5">
         <span className="text-xs font-medium text-foreground-2">无标签 CSV</span>
@@ -285,7 +319,7 @@ export function BatchPredictionSetup({ datasets, initialDatasetVersion, navigate
       <Button type="button" disabled={!modelId || busy
         || (sourceMode === 'dataset'
           ? (!datasetVersion || (scope === 'frozen' && !selectedSplit))
-          : !file)}
+          : sourceMode === 'project' ? !projectSelection?.syncId : !file)}
       onClick={() => void submit()}>
         {busy ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : <Activity aria-hidden="true"/>}
         {busy ? '正在预测…' : '开始批量预测'}
@@ -339,9 +373,10 @@ export function SinglePredictionSetup({ datasets, initialDatasetVersion, navigat
         : null
     predictionModels(selector, controller.signal).then(({ models: items }) => {
       if (controller.signal.aborted) return
-      setModels(items)
-      setModelId(current => items.some(item => item.modelId === current)
-        ? current : items[0]?.modelId ?? '')
+      const ordered = orderPredictionModels(items)
+      setModels(ordered)
+      setModelId(current => ordered.some(item => item.modelId === current)
+        ? current : ordered[0]?.modelId ?? '')
     }).catch((failure) => {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
@@ -541,9 +576,10 @@ function DatasetSampleBrowser({ datasetVersion, selectedRecordId, onSelect }: {
   </div>
 }
 
-function ProjectCommitPicker({ selection, onSelect }: {
+function ProjectCommitPicker({ selection, onSelect, mode = 'single' }: {
   selection: ProjectSelection | null
   onSelect: (selection: ProjectSelection) => void
+  mode?: 'single' | 'batch'
 }) {
   const repositories = useRepositories(true)
   const [repositoryId, setRepositoryId] = useState(selection?.repositoryId ?? '')
@@ -564,7 +600,7 @@ function ProjectCommitPicker({ selection, onSelect }: {
   }, [repositoryId])
 
   useEffect(() => {
-    if (!syncId) { setCommits([]); setTotal(0); return }
+    if (!syncId || mode !== 'single') { setCommits([]); setTotal(0); return }
     const controller = new AbortController()
     setCommits(null); setError('')
     fetchRepositorySyncCommits(syncId, 100, 0, controller.signal).then(page => {
@@ -573,7 +609,7 @@ function ProjectCommitPicker({ selection, onSelect }: {
       setTotal(page.total)
     }).catch(failure => { if (!controller.signal.aborted) setError(errorMessage(failure, '分析提交读取失败')) })
     return () => controller.abort()
-  }, [syncId])
+  }, [mode, syncId])
 
   const selectedSync = syncs?.find(item => item.syncId === syncId) ?? null
   return <div className="grid gap-3 rounded-lg border border-border-soft p-3">
@@ -600,9 +636,9 @@ function ProjectCommitPicker({ selection, onSelect }: {
       </label>
     </div>
     {selectedSync ? <p className="text-[11px] text-foreground-3">schema <code className="font-mono">{selectedSync.featureSchemaVersion ?? '未记录'}</code> · 模型 <code className="font-mono">{selectedSync.modelId?.slice(0, 8) ?? '未记录'}</code></p> : null}
-    {commits === null && syncId ? <LoadingNotice label="正在读取提交" prefix={false}/> : null}
-    {commits && commits.length === 0 && syncId ? <p className="text-xs text-foreground-4">该分析没有可读取的提交。</p> : null}
-    {commits && commits.length > 0 ? <div className="max-h-64 overflow-y-auto rounded-md border border-border-soft">
+    {mode === 'single' && commits === null && syncId ? <LoadingNotice label="正在读取提交" prefix={false}/> : null}
+    {mode === 'single' && commits && commits.length === 0 && syncId ? <p className="text-xs text-foreground-4">该分析没有可读取的提交。</p> : null}
+    {mode === 'single' && commits && commits.length > 0 ? <div className="max-h-64 overflow-y-auto rounded-md border border-border-soft">
       <Table><TableHeader><TableRow><TableHead>提交</TableHead><TableHead>提交级预测分数</TableHead><TableHead className="text-right">操作</TableHead></TableRow></TableHeader>
         <TableBody>{commits.map(commit => <TableRow key={commit.commitId} data-state={selection?.commitId === commit.commitId ? 'selected' : undefined}>
           <TableCell><code className="font-mono text-xs">{commit.commitId.slice(0, 12)}</code><span className="ml-2 text-xs text-foreground-3">{commit.subject ?? ''}</span></TableCell>
@@ -614,7 +650,7 @@ function ProjectCommitPicker({ selection, onSelect }: {
             })}>{selection?.commitId === commit.commitId ? '已选用' : '选用'}</Button></TableCell>
         </TableRow>)}</TableBody></Table>
     </div> : null}
-    {commits && total > commits.length ? <p className="text-[11px] text-foreground-4">仅显示前 {commits.length} 条，共 {countText(total)} 条。</p> : null}
+    {mode === 'single' && commits && total > commits.length ? <p className="text-[11px] text-foreground-4">仅显示前 {commits.length} 条，共 {countText(total)} 条。</p> : null}
   </div>
 }
 

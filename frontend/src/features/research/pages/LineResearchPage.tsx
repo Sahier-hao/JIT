@@ -56,7 +56,7 @@ export function LineResearchPage({ navigate }: { navigate: (route: Route) => voi
         ? current
         : value.languages.includes('typescript') ? 'typescript' : value.languages[0] ?? '')
     }).catch(failure => {
-      if (!controller.signal.aborted) setMetaError(failure instanceof Error ? failure.message : '研究模型读取失败')
+      if (!controller.signal.aborted) setMetaError(failure instanceof Error ? failure.message : '语义模型读取失败')
     })
     return () => controller.abort()
   }, [reload])
@@ -87,7 +87,7 @@ export function LineResearchPage({ navigate }: { navigate: (route: Route) => voi
     <main className="mx-auto grid w-full max-w-[1180px] flex-1 gap-6 px-5 py-10 sm:px-8 sm:py-12">
       <section className="grid max-w-[860px] gap-3.5">
         <p className="text-xs uppercase tracking-[.14em] text-foreground-3">行级模型 · 实验性</p>
-        <h1 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">按行查看研究模型的排序分数</h1>
+        <h1 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">按行查看语义模型的排序分数</h1>
         <p className="flex items-start gap-2 rounded-sm border border-border border-l-[3px] border-l-risk-mid bg-card p-3 text-sm leading-body text-foreground-2" role="note">
           <AlertTriangle aria-hidden="true" focusable="false" strokeWidth={1.5} size={16} className="mt-0.5 shrink-0"/>
           分数来自弱标签抽样，未做概率校准，不是缺陷概率；不参与项目分析、PR 审查或默认模型。
@@ -126,7 +126,7 @@ export function LineResearchPage({ navigate }: { navigate: (route: Route) => voi
               <div><dt>20% 行预算召回</dt><dd>{percent(meta.localization.recallAt20PercentLines)} · 抽样代理</dd></div>
             </dl>
             <ul className="grid list-disc gap-1.5 pl-4 text-xs leading-body text-foreground-3">{meta.limitations.map(item => <li key={item}>{item}</li>)}</ul>
-          </> : <p className="text-xs text-foreground-3">正在读取研究模型…</p>}
+          </> : <p className="text-xs text-foreground-3">正在读取语义模型…</p>}
         </aside>
       </div>}
       {result ? <section className="grid gap-3.5 rounded-lg border border-border bg-card p-5" ref={resultRef} aria-live="polite">

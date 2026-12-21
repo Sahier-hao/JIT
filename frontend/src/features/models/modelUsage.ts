@@ -54,14 +54,31 @@ export function modelLanguageText(languages: string[] | null | undefined): strin
   return (languages ?? []).map(language => MODEL_LANGUAGE_LABELS[language] ?? language).join('、')
 }
 
-/** 选择器里的覆盖范围简称；未声明时返回空字符串，不推断。 */
-export function modelLanguageCoverage(languages: string[] | null | undefined): string {
+function coverageShape(languages: string[] | null | undefined): 'seven' | 'six' | 'java' | null {
+  const values = new Set(languages ?? [])
+  if (!values.size) return null
+  if (values.size === 7 && values.has('java') && MULTILANGUAGE_SET.every(language => values.has(language))) return 'seven'
+  if (values.size === 6 && MULTILANGUAGE_SET.every(language => values.has(language))) return 'six'
+  if (values.size === 1 && values.has('java')) return 'java'
+  return null
+}
+
+/** 明确是否含 Java 的覆盖范围标签，用于模型选择器与能力摘要；未声明时返回空字符串，不推断。 */
+export function modelLanguageCoverageDetail(languages: string[] | null | undefined): string {
   const values = new Set(languages ?? [])
   if (!values.size) return ''
-  if (values.size === 7 && values.has('java') && MULTILANGUAGE_SET.every(language => values.has(language))) return '七语言'
-  if (values.size === 6 && MULTILANGUAGE_SET.every(language => values.has(language))) return '六语言'
-  if (values.size === 1 && values.has('java')) return 'Java'
+  const shape = coverageShape(languages)
+  if (shape === 'seven') return '七语言（含 Java）'
+  if (shape === 'six') return '六语言（不含 Java）'
+  if (shape === 'java') return 'Java'
   return modelLanguageText([...values])
+}
+
+/** 多语言覆盖范围补充标签；单语言或已写成完整语言列表时返回 null。 */
+export function modelLanguageCoverageNote(languages: string[] | null | undefined): string | null {
+  if (!languages || languages.length < 2) return null
+  const detail = modelLanguageCoverageDetail(languages)
+  return detail && detail !== modelLanguageText(languages) ? detail : null
 }
 
 export function modelLifecycleLabel(state: string | null | undefined): string {

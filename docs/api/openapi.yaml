@@ -17129,6 +17129,10 @@ components:
       required: [datasetVersion, modelId, featureSchemaVersion, full, modelSplit, presets]
       additionalProperties: false
     UserPredictionBatchRequest:
+      oneOf:
+      - $ref: '#/components/schemas/UserPredictionDatasetBatchRequest'
+      - $ref: '#/components/schemas/UserPredictionProjectBatchRequest'
+    UserPredictionDatasetBatchRequest:
       type: object
       properties:
         datasetVersion: {type: string, minLength: 1}
@@ -17138,6 +17142,22 @@ components:
         splitSource: {type: string, enum: [model, preset]}
         splitPreset: {type: string}
       required: [datasetVersion, modelId]
+      additionalProperties: false
+    UserPredictionProjectBatchSource:
+      type: object
+      properties:
+        kind: {const: project}
+        repositoryId: {$ref: '#/components/schemas/Uuid'}
+        syncId: {$ref: '#/components/schemas/Uuid'}
+      required: [kind, repositoryId, syncId]
+      additionalProperties: false
+    UserPredictionProjectBatchRequest:
+      type: object
+      properties:
+        modelId: {$ref: '#/components/schemas/Uuid'}
+        threshold: {type: number, minimum: 0, maximum: 1, default: 0.5}
+        source: {$ref: '#/components/schemas/UserPredictionProjectBatchSource'}
+      required: [modelId, source]
       additionalProperties: false
     UserPredictionSingleSource:
       type: object

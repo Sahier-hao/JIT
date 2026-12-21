@@ -25,6 +25,21 @@ test('parses a supported report and keeps suggestion text as data', () => {
   assert.equal(parsed.candidates[0].suggestion.title, '指明异常')
 })
 
+test('keeps rule-coverage skipped files only when provided and safe', () => {
+  const withSkipped = report({
+    coverage: { commitsTotal: 1, commitsScored: 1, candidateFiles: 1,
+      candidatesSkipped: [{ path: 'hello.txt', reason: 'unsupported-language' }] },
+  })
+  assert.deepEqual(parseReport(withSkipped).coverage.candidatesSkipped,
+    [{ path: 'hello.txt', reason: 'unsupported-language' }])
+  assert.equal('candidatesSkipped' in parseReport(report()).coverage, false)
+  const unsafe = report({
+    coverage: { commitsTotal: 1, commitsScored: 1, candidateFiles: 1,
+      candidatesSkipped: [{ path: '/abs/path.py', reason: 'unsupported-language' }] },
+  })
+  assert.equal(parseReport(unsafe).coverage.candidatesSkipped, undefined)
+})
+
 test('rejects wrong format and missing identity', () => {
   assert.throws(() => parseReport({ format: 'other' }), /受支持/)
   assert.throws(() => parseReport(report({ repository: {} })), /repository/)

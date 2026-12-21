@@ -21,4 +21,48 @@ export function trendView(overrides: Partial<TrendView> = {}): TrendView { retur
     { start: '2026-10-15', end: '2026-10-29', commitCount: 6, scoredCount: 4, unknownCount: 2, highCount: 1, highRate: null, riskMean: .55, rateReason: '已评分样本不足 20', coverage: 'observed', partitions: null },
   ], partitionCoverage: { status: 'unknown', reason: 'fixture 未提供分区谱系', preset: null, timezone: null, boundaries: [], partitions: {} }, sources: [{ syncId: 's1', datasetVersion: 'data-1' }, { syncId: 's2', datasetVersion: 'data-2' }], limitations: ['仅代表已保存观测'], ...overrides } }
 export function event(overrides: Partial<ProjectEvent> = {}): ProjectEvent { return { eventId: 'event-1', repositoryId: PROJECT, kind: 'analysis-ready', createdAt: NOW, number: 12, snapshotId: 'v2', syncId: 's2', modelId: 'model-original', title: '新版本分析就绪', message: '固定版本结果可供核对，未知分数不计为低风险。', owner: 'example', name: 'project', ...overrides } }
+export const MULTI_SIX_LANGUAGES = ['c', 'cpp', 'go', 'javascript', 'python', 'typescript']
+export const MULTI_SEVEN_LANGUAGES = [...MULTI_SIX_LANGUAGES, 'java']
+const trialBase = {
+  state: 'ready', enabled: true, repositoryPredictionSupported: false, prPredictionSupported: true,
+  isDefault: false, research: true, lifecycleState: 'trial', lifecycleLabel: '试用',
+  usage: { kind: 'admin-preinstalled', label: '管理员预装', trainable: false, reason: null },
+}
+export const languageModelChoices = [
+  {
+    ...trialBase, modelId: 'jitline-multi', name: 'JITLine · 多语言试用', method: 'jitline-multilanguage-trial-v1',
+    interface: { input: 'pinned-git-commit', languages: MULTI_SIX_LANGUAGES, tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
+  },
+  {
+    ...trialBase, modelId: 'jitsmart', name: 'JIT-Smart · 跨语言试用', method: 'jitsmart-git-multilanguage-v1',
+    interface: { input: 'pinned-git-commit', languages: MULTI_SEVEN_LANGUAGES, tasks: ['commit-score', 'line-ranking'], explanationKind: 'line-classifier-score' },
+  },
+  {
+    ...trialBase, modelId: 'jitfine', name: 'JIT-Fine · 跨语言试用', method: 'jitfine-git-multilanguage-v1',
+    interface: { input: 'pinned-git-commit', languages: MULTI_SEVEN_LANGUAGES, tasks: ['commit-score', 'line-attention'], explanationKind: 'cls-attention' },
+  },
+  {
+    ...trialBase, modelId: 'deepjit', name: 'DeepJIT · 跨语言试用', method: 'deepjit-message-multilanguage-v1',
+    interface: { input: 'pinned-git-commit', languages: MULTI_SEVEN_LANGUAGES, tasks: ['commit-score'], explanationKind: 'commit-message' },
+  },
+  {
+    ...trialBase, modelId: 'jitline-java', name: 'JITLine · Java 试用', method: 'jitline-author-v1',
+    interface: { input: 'pinned-git-commit', languages: ['java'], tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution' },
+  },
+  {
+    modelId: 'table-default', name: '逻辑回归 · 默认', method: 'logistic-regression-l2-v1', state: 'ready', enabled: true,
+    repositoryPredictionSupported: true, prPredictionSupported: true, isDefault: true, shared: true,
+    lifecycleState: 'released', lifecycleLabel: '已发布',
+    usage: { kind: 'trainable', label: '可训练', trainable: true, reason: null },
+    interface: { input: 'commit-features', languages: null, tasks: ['commit-score'], explanationKind: 'occlusion-mean-v1' },
+  },
+]
+export function overview(languages: Array<{ name: string; percent: number; bytes?: number }> = [{ name: 'Java', percent: 97.4, bytes: 974 }]) {
+  return {
+    repositoryId: PROJECT, supported: true, url: 'https://github.com/example/project', displayName: 'project',
+    metadata: null,
+    languages: languages.map((item, index) => ({ name: item.name, bytes: item.bytes ?? Math.max(1, 1000 - index), percent: item.percent })),
+    activity: [], activityCoverage: null, recentCommits: [], fetchedAt: NOW, errorCode: null, stale: false, retryAfter: null,
+  }
+}
 export const response = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })

@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { modelUnavailableReason, ModelSelect, usableModel } from '@/features/models/components/ModelSelect'
+import { modelUnavailableReason, usableModel } from '@/features/models/components/ModelSelect'
+import { RecommendedModelSelect } from '@/features/models/components/RecommendedModelSelect'
 import { repositoryModels, type ModelChoice } from '@/features/models/modelClient'
+import { modelCapability, modelLanguageMatch, selectInitialPrModel } from '@/features/models/modelRecommendation'
 import { analyzeAllProjectPRs, projectPROpenCount, type PRBatch, type PRBatchScope } from '@/features/projects/projectActivityClient'
+import { useRepositoryLanguages } from '@/features/projects/repositoryLanguages'
 
 type ScopeKind = 'all' | 'limit' | 'page'
 
@@ -24,9 +27,12 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
   const [submitError, setSubmitError] = useState('')
   const [models, setModels] = useState<ModelChoice[]>([])
   const [selectedModel, setSelectedModel] = useState('')
+  const [selectionNotice, setSelectionNotice] = useState('')
   const [openCount, setOpenCount] = useState<number | null>(null)
   const [scopeKind, setScopeKind] = useState<ScopeKind>('all')
   const [limitText, setLimitText] = useState('50')
+  const manualSelection = useRef(false)
+  const { dominant: dominantLanguage } = useRepositoryLanguages(repositoryId, open)
 
   useEffect(() => {
     if (!open) return
@@ -41,12 +47,7 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
       if (controller.signal.aborted) return
       setOpenCount(count.status === 'fulfilled' ? count.value : null)
       if (catalog.status === 'fulfilled') {
-        const usable = catalog.value.filter(usableModel)
         setModels(catalog.value)
-        const requested = modelId ? catalog.value.find(model => model.modelId === modelId) : undefined
-        const fallback = usable.find(model => model.isDefault) ?? usable.find(model => model.mine) ?? usable[0]
-        const initialId = requested?.modelId ?? modelId ?? fallback?.modelId ?? ''
-        setSelectedModel(previous => previous || initialId)
       } else {
         setModels([])
         setReadError(catalog.reason instanceof Error ? catalog.reason.message : '读取模型失败')
@@ -55,7 +56,15 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
     }
     void load()
     return () => controller.abort()
-  }, [open, repositoryId, modelId, attempt])
+  }, [open, repositoryId, attempt])
+
+  // 模型目录与仓库主导语言都就绪后选出初始模型；用户手动选择后不再覆盖。
+  useEffect(() => {
+    if (!open || loading || !models.length || manualSelection.current) return
+    const selection = selectInitialPrModel({ models, language: dominantLanguage, requestedModelId: modelId })
+    setSelectedModel(selection.modelId)
+    setSelectionNotice(selection.notice ?? '')
+  }, [open, loading, models, dominantLanguage, modelId])
 
   const limit = Number(limitText)
   const limitValid = Number.isInteger(limit) && limit >= 1 && limit <= 500
@@ -67,7 +76,13 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
   const selected = models.find(model => model.modelId === selectedModel)
   const modelAvailable = Boolean(selected && usableModel(selected))
   const selectedReason = selected && !modelAvailable ? modelUnavailableReason(selected) : null
+  const selectedCapability = selected ? modelCapability(selected) : null
+  const selectedLanguageMismatch = Boolean(selected && modelAvailable && dominantLanguage
+    && modelLanguageMatch(selected, dominantLanguage) === 'mismatch')
   const hasUnavailable = models.some(model => !usableModel(model))
+  const repairHint = selectedCapability?.hasLineRanking
+    ? '分析后可在 PR 中查看行级排序；AI 修复建议需在个人中心接入 DeepSeek 并在文件 Diff 中生成。'
+    : 'AI 修复建议需在个人中心接入 DeepSeek 并在文件 Diff 中生成。'
 
   async function submit() {
     if (loading || submitting || !modelAvailable || !valid) return
@@ -90,6 +105,8 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
       setLoading(true)
       setSubmitError('')
       setSelectedModel('')
+      setSelectionNotice('')
+      manualSelection.current = false
       setScopeKind('all')
     }
     setOpen(next)
@@ -106,18 +123,29 @@ export function PRBatchLauncher({ repositoryId, modelId, openPage, onStarted, va
           <Button variant="outline" size="sm" type="button" onClick={() => setAttempt(value => value + 1)}>重试读取模型</Button>
         </div>
         : <div className="grid gap-3">
-          <label className="grid gap-1.5 text-sm">
-            模型
-            <ModelSelect models={models} value={selectedModel} onValueChange={setSelectedModel}
-              label="批量分析模型" disabled={submitting || models.length === 0}
+          <div className="grid gap-1.5 text-sm">
+            <span>模型</span>
+            <RecommendedModelSelect models={models} value={selectedModel}
+              onValueChange={value => {
+                manualSelection.current = true
+                setSelectionNotice('')
+                setSelectedModel(value)
+              }}
+              label="批量分析模型" task="pr" language={dominantLanguage}
+              disabled={submitting || models.length === 0}
               allowUnavailable unavailableReason={modelUnavailableReason}
               placeholder={models.length ? '选择模型' : '没有可用模型'}/>
-          </label>
+          </div>
+          {selectionNotice ? <p className="text-xs text-amber-deep" role="status">{selectionNotice}</p> : null}
+          {selectedLanguageMismatch && !selectionNotice && dominantLanguage ? <p className="text-xs text-amber-deep" role="status">
+            当前模型不支持当前仓库语言 {dominantLanguage.name}。
+          </p> : null}
           {selectedReason ? <p className="text-xs text-amber-deep" role="status">
             原分析模型不可用（{selectedReason}），未自动替换；请明确选择可用模型。
           </p> : hasUnavailable ? <p className="text-xs text-foreground-3">
             灰色模型不可用于仓库分析；标签中已标明原因。
           </p> : null}
+          {modelAvailable ? <p className="text-xs text-foreground-3">{repairHint}</p> : null}
           <label className="grid gap-1.5 text-sm">
             范围
             <Select value={effectiveKind} onValueChange={value => setScopeKind(value as ScopeKind)} disabled={submitting}>

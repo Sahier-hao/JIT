@@ -7,7 +7,7 @@ import io
 import json
 import math
 from bisect import bisect_left
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from ..catalog_storage import utc_now
@@ -146,6 +146,7 @@ def _source_kind_label(kind):
         "dataset-partition": "冻结分区",
         "single-dataset": "数据版本单条",
         "single-project": "项目分析提交",
+        "batch-project": "项目分析提交（批量）",
         "single-manual": "手工特征",
         "unlabeled-csv": "无标签 CSV",
     }.get(kind, kind)
@@ -1281,6 +1282,42 @@ class UserPredictionService:
             threshold=threshold, split_preset=None, partition=None,
             member_sha256=_member_sha([project_record["commitId"]]),
             extra_limitations=["项目分析提交按无标签单条记录预测，不进入评估。"],
+        )
+
+    def create_project_batch(self, username, model_id, records, source, threshold=0.5,
+                             expected_schema=None):
+        threshold = self._threshold(threshold)
+        if not records:
+            raise BaselineError("DATASET_UNAVAILABLE", "项目分析没有可预测的提交记录")
+        snapshot, model, names = self._visible_model(
+            username, model_id, expected_schema=expected_schema,
+        )
+        prepared = []
+        for record in records:
+            epoch = record.get("epoch")
+            try:
+                time = (datetime.fromtimestamp(int(epoch), timezone.utc)
+                        .isoformat().replace("+00:00", "Z")) if epoch is not None else None
+            except (TypeError, ValueError, OverflowError, OSError):
+                time = None
+            prepared.append({
+                "id": record["commitId"],
+                "time": time,
+                "label": None,
+                "labelStatus": "unavailable",
+                "labelAvailability": "unavailable",
+                "featureMap": record.get("features") or {},
+                "sourceKind": "batch-project",
+                "sourceRef": record["commitId"],
+            })
+        prepared = self._validate_prepared(prepared, names, strict=False)
+        return self._save(
+            username, mode="batch", source_kind="batch-project", source=source,
+            dataset_version=None, dataset_name=source.get("datasetName"),
+            model=model, snapshot=snapshot, names=names, prepared=prepared,
+            threshold=threshold, split_preset=None, partition=None,
+            member_sha256=_member_sha([record["id"] for record in prepared]),
+            extra_limitations=["项目分析提交按无标签批量预测，不进入评估。"],
         )
 
     def create_single_manual(self, username, model_id, features, record_id=None,

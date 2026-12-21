@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { ProjectPullRequests } from '@/features/projects/components/ProjectPullRequests'
 import { PRTrackingPanel } from '@/features/reviews/components/PRTrackingPanel'
-import { modelChoices, NOW, PROJECT, prBatch, prPage, response, tracking } from '@/features/projects/projectActivity.fixture'
+import { languageModelChoices, modelChoices, NOW, overview, PROJECT, prBatch, prPage, response, tracking } from '@/features/projects/projectActivity.fixture'
 import { WORK_KEY } from '@/features/reviews/prReview'
 afterEach(() => { vi.restoreAllMocks(); localStorage.clear() })
 it('loads missing PR cache once without submitting analysis and preserves the project context', async () => {
@@ -65,6 +65,7 @@ it('requires an explicit existing PR confirmation and pins the selected model ra
   render(<PRTrackingPanel repositoryId={PROJECT}/>); const user = userEvent.setup()
   const modelSelect = await screen.findByRole('combobox', { name: '固定自动分析模型' })
   expect(modelSelect).toHaveTextContent('原固定模型')
+  await user.click(screen.getByRole('button', { name: /显示全部模型/ }))
   await user.click(modelSelect)
   expect(await screen.findByRole('option', { name: /停用模型/ })).toHaveAttribute('aria-disabled', 'true')
   await user.keyboard('{Escape}')
@@ -96,6 +97,78 @@ it('shows real batch progress and retries only failed items', async () => {
   await user.click(screen.getByRole('button', { name: '仅重试失败项' }))
   await waitFor(() => expect(fetch.mock.calls.some(([path, init]) => String(path).endsWith('/retry') && init?.method === 'POST' && JSON.parse(String(init.body)).kind === 'failed')).toBe(true))
 })
+it('shows the real batch failure reason on the summary and on the failed PR row', async () => {
+  const reason = '这个 PR 没有可分析的改动（模型支持 C、C++、Go、JavaScript、Python、TypeScript），请选择兼容模型'
+  const failed = { ...prPage().pullRequests[0], number: 13, title: 'Java 改动', analysisStatus: 'failed', modelId: 'model-new', syncId: 's-failed' }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async path => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname.endsWith('/pull-request-batches/latest')) return response(prBatch({
+      modelId: 'model-new', status: 'failed', discovered: 1,
+      counts: { pending: 0, queued: 0, running: 0, completed: 0, failed: 1, cancelled: 0, interrupted: 0, skipped: 0 },
+      submission: { pending: 0, submitted: 0, reused: 0, failed: 1, skipped: 0 },
+      items: [{
+        number: 13, status: 'submitted', effectiveStatus: 'failed', snapshotId: 'v1', syncId: 's-failed',
+        modelId: 'model-new', errorCode: 'INPUT_SCHEMA_MISMATCH', errorMessage: reason, updatedAt: NOW,
+      }],
+    }))
+    if (url.pathname.endsWith('/repository-models')) return response({ models: modelChoices })
+    if (url.pathname.endsWith('/pull-requests')) return response(prPage({ pullRequests: [failed] }))
+    return response(null)
+  })
+  render(<ProjectPullRequests repositoryId={PROJECT} modelId="model-new" navigate={vi.fn()}/>)
+  expect(await screen.findByRole('heading', { name: '#13 Java 改动' })).toBeVisible()
+  expect(await screen.findAllByText(/这个 PR 没有可分析的改动/)).toHaveLength(2)
+  expect(screen.getByText(/当前模型不兼容这些改动/)).toHaveTextContent(/仅重试失败项.*更换兼容模型后重新批量分析/)
+})
+
+it('does not keep an old batch failure reason after the PR is reanalyzed with another sync', async () => {
+  const reason = '旧模型的失败原因'
+  const reanalyzed = { ...prPage().pullRequests[0], analysisStatus: 'failed', syncId: 'new-sync' }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async path => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname.endsWith('/pull-request-batches/latest')) return response(prBatch({
+      status: 'failed', discovered: 1,
+      counts: { pending: 0, queued: 0, running: 0, completed: 0, failed: 1, cancelled: 0, interrupted: 0, skipped: 0 },
+      submission: { pending: 0, submitted: 0, reused: 0, failed: 1, skipped: 0 },
+      items: [{
+        number: 12, status: 'submitted', effectiveStatus: 'failed', snapshotId: 'v1', syncId: 'old-sync',
+        modelId: 'model-original', errorCode: 'INPUT_SCHEMA_MISMATCH', errorMessage: reason, updatedAt: NOW,
+      }],
+    }))
+    if (url.pathname.endsWith('/repository-models')) return response({ models: modelChoices })
+    if (url.pathname.endsWith('/pull-requests')) return response(prPage({ pullRequests: [reanalyzed] }))
+    return response(null)
+  })
+  render(<ProjectPullRequests repositoryId={PROJECT} navigate={vi.fn()}/>)
+  const row = (await screen.findByRole('heading', { name: '#12 修复边界' })).closest('article')
+  expect(row).not.toBeNull()
+  expect(row).not.toHaveTextContent(reason)
+  expect(await screen.findByText(new RegExp(reason))).toBeVisible()
+})
+
+it('shows the selected model supported languages in the batch dialog', async () => {
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async path => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname.endsWith('/repository-models')) return response({
+      models: modelChoices.map(model => model.modelId === 'model-new' ? {
+        ...model,
+        interface: {
+          input: 'pinned-git-commit', languages: ['c', 'cpp', 'go', 'javascript', 'python', 'typescript'],
+          tasks: ['commit-score', 'line-ranking'], explanationKind: 'lime-token-contribution',
+        },
+      } : model),
+    })
+    if (url.pathname.endsWith('/pull-requests/count')) return response({ count: 5 })
+    if (url.pathname.endsWith('/pull-request-batches/latest')) return response(null)
+    return response(prPage())
+  })
+  render(<ProjectPullRequests repositoryId={PROJECT} modelId="model-new" navigate={vi.fn()}/>)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: '批量分析 PR' }))
+  const dialog = await screen.findByRole('dialog', { name: '批量分析 PR' })
+  expect(await within(dialog).findByText('支持语言：C、C++、Go、JavaScript、Python、TypeScript')).toBeVisible()
+})
+
 it('submits a limited batch from the PR toolbar and preserves the chosen model on retry', async () => {
   const submitted: unknown[] = []
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
@@ -292,4 +365,92 @@ it('keeps pagination available when the status filter is empty on this page', as
   await user.click(screen.getByRole('button', { name: '下一页' }))
   expect(await screen.findByRole('heading', { name: '#12 修复边界' })).toBeVisible()
   expect(screen.getByRole('combobox', { name: '本页分析状态' })).toHaveValue('unscored')
+})
+
+it('recommends the next compatible line model when swapping a PR model and shows incompatible options only after expanding', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname === '/api/v1/repository-models') return response({ models: languageModelChoices })
+    if (url.pathname.endsWith('/overview')) return response(overview())
+    if (url.pathname.endsWith('/pull-request-batches/latest')) return response(null)
+    if (url.pathname.endsWith('/pull-requests/12/analyze') && init?.method === 'POST') return response({ snapshotId: 'v1', analyses: [] })
+    if (url.pathname.endsWith('/pull-requests')) return response(prPage({ pullRequests: [{ ...prPage().pullRequests[0], modelId: 'jitline-java' }] }))
+    return response(null)
+  })
+  render(<ProjectPullRequests repositoryId={PROJECT} modelId="jitline-java" navigate={vi.fn()}/>)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: '换模型' }))
+  const dialog = await screen.findByRole('dialog', { name: '换模型分析 #12' })
+  const select = within(dialog).getByRole('combobox', { name: '重新分析模型' })
+  await waitFor(() => expect(select).toHaveTextContent('JIT-Smart · 跨语言试用'))
+  expect(dialog).toHaveTextContent('提交分 + 行级排序 · HAN 行分类分')
+  await user.click(select)
+  expect(await screen.findByRole('option', { name: /JIT-Fine · 跨语言试用/ })).toBeVisible()
+  expect(screen.getAllByRole('option').some(option => option.textContent?.includes('JITLine · 多语言试用'))).toBe(false)
+  await user.keyboard('{Escape}')
+  await user.click(within(dialog).getByRole('button', { name: /显示全部模型（5）/ }))
+  await user.click(select)
+  const incompatible = await screen.findByRole('option', { name: /JITLine · 多语言试用/ })
+  expect(incompatible).toHaveAttribute('aria-disabled', 'true')
+  expect(incompatible).toHaveTextContent('不支持当前仓库语言 Java')
+  await user.keyboard('{Escape}')
+  await user.click(within(dialog).getByRole('button', { name: '开始分析' }))
+  await waitFor(() => expect(fetch.mock.calls.some(([path, init]) => String(path).endsWith('/pull-requests/12/analyze') && init?.method === 'POST')).toBe(true))
+  const call = fetch.mock.calls.find(([path]) => String(path).endsWith('/pull-requests/12/analyze'))
+  expect(JSON.parse(String(call?.[1]?.body))).toEqual({ modelId: 'jitsmart' })
+})
+
+function languageTrackingApi(options: { base?: Record<string, unknown>; languages?: Array<{ name: string; percent: number }>; overviewError?: boolean } = {}) {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (path, init) => {
+    const url = new URL(String(path), 'http://localhost')
+    if (url.pathname === '/api/v1/repository-models') return response({ models: languageModelChoices })
+    if (url.pathname.endsWith('/overview')) {
+      if (options.overviewError) return response({ error: { code: 'UPSTREAM', message: '仓库概览暂不可用', requestId: 'r' } }, 503)
+      return response(overview(options.languages))
+    }
+    if (url.pathname.endsWith('/pr-tracking')) {
+      const base = options.base ?? {}
+      return response(tracking({ ...base, ...(init?.method === 'PATCH' ? JSON.parse(String(init.body)) : {}) }))
+    }
+    if (url.pathname.endsWith('/pull-requests')) return response(prPage())
+    return response(null)
+  })
+}
+
+it('warns about a saved PR tracking model incompatible with the repository language without replacing it', async () => {
+  const fetch = languageTrackingApi({ base: { modelId: 'jitline-multi', enabled: false } })
+  render(<PRTrackingPanel repositoryId={PROJECT}/>)
+  const user = userEvent.setup()
+  const select = await screen.findByRole('combobox', { name: '固定自动分析模型' })
+  expect(await screen.findByText(
+    '原选模型「JITLine · 多语言试用」不支持当前仓库语言 Java，未自动替换。建议改用「JITLine · Java 试用」。',
+  )).toBeVisible()
+  expect(select).toHaveTextContent('JITLine · 多语言试用')
+  expect(screen.getByRole('button', { name: '启用自动分析' })).toBeDisabled()
+  await user.click(select)
+  await user.click(await screen.findByRole('option', { name: /JITLine · Java 试用/ }))
+  expect(screen.queryByText(/不支持当前仓库语言 Java，未自动替换/)).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '启用自动分析' })).toBeEnabled()
+  await user.click(screen.getByRole('button', { name: '启用自动分析' }))
+  await user.click(screen.getByRole('button', { name: '确认启用并处理现有开放 PR' }))
+  await waitFor(() => expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(true))
+  const body = JSON.parse(String(fetch.mock.calls.find(([, init]) => init?.method === 'PATCH')?.[1]?.body))
+  expect(body).toMatchObject({ enabled: true, modelId: 'jitline-java' })
+})
+
+it('defaults a new PR tracking configuration to the recommended model and follows the resolved repository language', async () => {
+  languageTrackingApi({ base: { modelId: null, enabled: false }, languages: [{ name: 'Python', percent: 92 }, { name: 'JavaScript', percent: 8 }] })
+  render(<PRTrackingPanel repositoryId={PROJECT}/>)
+  const select = await screen.findByRole('combobox', { name: '固定自动分析模型' })
+  await waitFor(() => expect(select).toHaveTextContent('JITLine · 多语言试用'))
+  expect(screen.queryByText(/不支持当前仓库语言/)).not.toBeInTheDocument()
+})
+
+it('does not report language incompatibility when the repository overview is unavailable', async () => {
+  languageTrackingApi({ base: { modelId: 'jitline-multi', enabled: false }, overviewError: true })
+  render(<PRTrackingPanel repositoryId={PROJECT}/>)
+  const select = await screen.findByRole('combobox', { name: '固定自动分析模型' })
+  await waitFor(() => expect(select).toHaveTextContent('JITLine · 多语言试用'))
+  expect(screen.queryByText(/不支持当前仓库语言/)).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '启用自动分析' })).toBeEnabled()
 })

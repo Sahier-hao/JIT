@@ -281,3 +281,79 @@ it('rejects an evaluation address whose model is not the batch model', async () 
   />)
   expect(await screen.findByText(/模型与预测批次不一致/)).toBeVisible()
 })
+
+it('orders the default prediction model first and marks it as recommended while keeping other compatible models selectable', async () => {
+  const other = {
+    ...MODEL, modelId: '33333333-3333-4333-8333-333333333333', name: '决策树 · 六字段',
+    method: 'decision-tree-v1', runId: 'run-other', isDefault: false, mine: false, shared: true,
+  }
+  installPageFetch(url => url.includes('/api/v1/user/prediction-models')
+    ? Response.json({ models: [other, MODEL], maxRecords: 20_000 })
+    : null)
+  render(<MyPredictionsPage navigate={vi.fn()} onLoginRequired={vi.fn()}/>)
+  const user = userEvent.setup()
+  const trigger = await screen.findByRole('combobox', { name: '模型' })
+  await waitFor(() => expect(trigger).toHaveTextContent(MODEL.name))
+  expect(screen.getByText(`方法 ${MODEL.method}`)).toBeVisible()
+  expect(screen.getByText(`schema ${MODEL.featureSchemaVersion}`)).toBeVisible()
+  await user.click(trigger)
+  const options = await screen.findAllByRole('option')
+  expect(options[0]).toHaveTextContent(MODEL.name)
+  expect(options[0]).toHaveTextContent('推荐（默认）')
+  expect(options.some(option => option.textContent?.includes(other.name))).toBe(true)
+})
+
+it('batch-predicts every commit from a completed project analysis', async () => {
+  const navigate = vi.fn()
+  const repositoryId = '44444444-4444-4444-8444-444444444444'
+  const syncId = '55555555-5555-4555-8555-555555555555'
+  const now = '2026-12-01T00:00:00Z'
+  const repository = {
+    repositoryId, url: 'https://github.com/example/demo', displayName: 'demo-project',
+    defaultBranch: 'main', latestSyncId: null, latestSyncAt: null, viewSyncId: null,
+    headCommit: null, commitCount: 0, distribution: { high: 0, medium: 0, low: 0, unknown: 0 },
+    distributionRule: 'repo-distribution-v1', createdAt: now, updatedAt: now,
+  }
+  const sync = {
+    syncId, repositoryId, repositoryUrl: repository.url, branch: 'main', since: null, until: null,
+    commitLimit: 500, requestedStrategy: 'generic-model', status: 'completed', stage: 'completed',
+    datasetVersion: null, runId: null, modelId: null, modelStrategy: 'generic-model',
+    degradeReason: null, trainRecords: null, trainPositives: null, featureSchemaVersion: DATASET.schema,
+    createdAt: now, updatedAt: now, requestId: null, error: null,
+  }
+  const projectBatch = {
+    ...BATCH, sourceKind: 'batch-project', datasetVersion: null, dataset: 'demo-project',
+    source: { kind: 'batch-project', label: '项目分析提交（批量）', reference: {} },
+  }
+  const fetch = installPageFetch((url, options) => {
+    if (url.includes('/api/v1/repositories?limit=')) {
+      return Response.json({ repositories: [repository], total: 1, limit: 100, offset: 0 })
+    }
+    if (url.includes(`/api/v1/repositories/${repositoryId}/syncs?`)) {
+      return Response.json({ repositoryId, syncs: [sync], total: 1, limit: 50, offset: 0 })
+    }
+    if (url.includes('/api/v1/user/prediction-models?schema=')) {
+      return Response.json({ models: [MODEL], maxRecords: 20_000 })
+    }
+    if (url.endsWith('/api/v1/user/prediction-batches') && options?.method === 'POST') {
+      return Response.json(projectBatch, { status: 201 })
+    }
+    return null
+  })
+  render(<MyPredictionsPage navigate={navigate} onLoginRequired={vi.fn()}/>)
+  const user = userEvent.setup()
+  await user.selectOptions(await screen.findByRole('combobox', { name: '批量来源' }), 'project')
+  await user.click(await screen.findByRole('combobox', { name: '项目' }))
+  await user.click(await screen.findByRole('option', { name: 'demo-project' }))
+  await user.click(await screen.findByRole('combobox', { name: '项目分析' }))
+  await user.click(await screen.findByRole('option', { name: /main/ }))
+  const submit = screen.getByRole('button', { name: '开始批量预测' })
+  await waitFor(() => expect(submit).toBeEnabled())
+  await user.click(submit)
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith({ name: 'my-predictions', batchId: BATCH.batchId }))
+  const post = fetch.mock.calls.find(([url, options]) => String(url).endsWith('/api/v1/user/prediction-batches') && options?.method === 'POST')
+  expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+    modelId: MODEL.modelId, threshold: 0.5,
+    source: { kind: 'project', repositoryId, syncId },
+  })
+})

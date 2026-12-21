@@ -122,8 +122,8 @@ class Environment:
         self.service.sync.write_commits(job['syncId'], [dict(id=source['headSha'], epoch=1793232000,
             risk=risk, addedLines=1, deletedLines=1, files=1, features={}, label=0)])
 
-    def fail(self, job, code='REPOSITORY_UNAVAILABLE', status='failed'):
-        self.service.sync.update(job['syncId'], status=status, error_code=code, error_message='测试故障', completed_at=self.watcher._now())
+    def fail(self, job, code='REPOSITORY_UNAVAILABLE', status='failed', message='测试故障'):
+        self.service.sync.update(job['syncId'], status=status, error_code=code, error_message=message, completed_at=self.watcher._now())
 
 
 @pytest.fixture
@@ -754,6 +754,51 @@ def test_batch_discovers_remote_scope_and_reports_real_submission(env):
     assert all(item['snapshotId'] and item['syncId'] and item['modelId'] == 'fixed-model'
                for item in done['items'])
     assert len(env.jobs(repo)) == 2
+
+
+def test_batch_surfaces_failed_job_error_reason(env):
+    repo = env.repository()
+    env.github.add(number=1)
+    env.github.add(number=2)
+    batch = env.watcher.analyze_all_prs(repo, 'fixed-model')
+    env.worker.run()
+    jobs = {env.review.get(job['sourceSnapshotId'])['number']: job for job in env.jobs(repo)}
+    reason = '这个 PR 没有可分析的改动（模型支持 C、C++、Go、JavaScript、Python、TypeScript），请选择兼容模型'
+    env.fail(jobs[1], code='INPUT_SCHEMA_MISMATCH', message=reason)
+    view = env.watcher.batch(repo, batch['batchId'])
+    by_number = {item['number']: item for item in view['items']}
+    assert by_number[1]['effectiveStatus'] == 'failed'
+    assert by_number[1]['errorCode'] == 'INPUT_SCHEMA_MISMATCH'
+    assert by_number[1]['errorMessage'] == reason
+    assert by_number[2]['effectiveStatus'] == 'queued'
+    assert by_number[2]['errorCode'] is None and by_number[2]['errorMessage'] is None
+    latest = env.watcher.latest_batch(repo)
+    assert {item['number']: item for item in latest['items']}[1]['errorMessage'] == reason
+    listed = {item['number']: item for item in env.watcher.list_prs(repo)['pullRequests']}
+    assert listed[1]['analysisStatus'] == 'failed'
+    assert listed[1]['syncId'] == jobs[1]['syncId']
+
+
+def test_batch_exposes_failed_job_error_without_hiding_item_errors(env):
+    repo = env.repository()
+    env.github.add(number=1)
+    batch_id = 'batch-errors'
+    _seed_running_batch(env, repo, batch_id, [(1, 'submitted', 'failed-job'), (2, 'failed', None)])
+    now = env.watcher._now()
+    with env.watcher.storage.connection(write=True) as db:
+        db.execute('INSERT INTO repository_sync(id,repository_id,repository_url,branch,status,stage,created_at,updated_at,'
+                   'requested_strategy,model_id,source_kind,error_code,error_message) '
+                   'VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                   ('failed-job', repo, 'https://github.com/example/project', 'a' * 40, 'failed', 'failed',
+                    now, now, 'generic-model', 'fixed-model', 'pr', 'INPUT_SCHEMA_MISMATCH', '任务失败原因'))
+        db.execute("UPDATE pr_batch_item SET error_code='PR_SOURCE_UNAVAILABLE',error_message='条目自身失败' "
+                   'WHERE batch_id=? AND number=2', (batch_id,))
+    view = env.watcher.batch(repo, batch_id)
+    by_number = {item['number']: item for item in view['items']}
+    assert by_number[1]['errorCode'] == 'INPUT_SCHEMA_MISMATCH'
+    assert by_number[1]['errorMessage'] == '任务失败原因'
+    assert by_number[2]['errorCode'] == 'PR_SOURCE_UNAVAILABLE'
+    assert by_number[2]['errorMessage'] == '条目自身失败'
 
 
 def test_batch_reuses_completed_result_and_retries_only_failed_items(env, monkeypatch):

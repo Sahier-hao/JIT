@@ -1,4 +1,4 @@
-import { render, screen, TEST_REVIEW_ACCOUNT, waitFor } from '@/lib/test-utils'
+import { render, screen, within, TEST_REVIEW_ACCOUNT, waitFor } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PullRequestPreview } from '@/features/reviews/components/PullRequestPreview'
@@ -129,6 +129,64 @@ it('opens the fixed semantic explanation when the analysis also has model eviden
   await user.click(screen.getByRole('button', { name: '行级排序' }))
   expect(await screen.findByText('所选模型只保存提交级模型证据，不提供行级排序。')).toBeVisible()
   expect(fetch.mock.calls.some(([path]) => String(path).includes('/line-evidence'))).toBe(false)
+})
+
+function lineRanking() {
+  return {
+    schema: 'pr-line-ranking-v1', snapshotId: 'v1', baseSha: source.baseSha, headSha: source.headSha, syncId: SYNC,
+    model: { modelId: 'model-jitline', method: 'jitline-git-multilanguage-v1', name: 'JITLine · 我的训练', sha256: '9'.repeat(64), releaseState: 'trial' },
+    explanation: { kind: 'lime-token-contribution' },
+    rule: { id: 'pr-line-tier-v1', topPercent: 10, elevatedPercent: 30 },
+    population: { scoredLines: 1, top: 1, elevated: 0, baseline: 0, allTied: false },
+    lines: [{ path: 'src/token.py', line: 1, score: .42, rank: 1, tier: 'top', tieGroupSize: 1, commitId: SHA_A, text: 'new' }],
+    files: [
+      { path: 'src/token.py', status: 'scored', reasonCodes: [], scoredLines: 1, unscoredLines: 0, unmappedLines: 0, patchComplete: true },
+      { path: 'tests/token.py', status: 'not-in-analysis', reasonCodes: [], scoredLines: 0, unscoredLines: 0, unmappedLines: 0, patchComplete: true },
+    ],
+  }
+}
+function lineEvidence(path: string) {
+  return {
+    schema: 'pr-model-evidence-v1', snapshotId: 'v1', baseSha: source.baseSha, headSha: source.headSha, path, syncId: SYNC,
+    model: { modelId: 'model-jitline', name: 'JITLine · 我的训练', sha256: '9'.repeat(64) },
+    explanation: { kind: 'lime-token-contribution' }, headerHint: null, headerHintState: null,
+    commits: [{
+      commitId: SHA_A, coverage: { covered: 2, candidates: 4, lineTruncations: 0 }, skippedFiles: [],
+      lines: [{ path, side: 'head', line: 1, headLine: 1, text: 'new', revision: SHA_A, score: .42,
+        tokens: [{ token: 'new', weight: .42 }, { token: 'reset', weight: -.1 }] }],
+    }],
+  }
+}
+
+it('shows uncalibrated prediction explanation with saved line evidence for JITLine commits', async () => {
+  const runs = analyses()
+  const fixed = { ...runs.analyses[0], hasModelEvidence: true,
+    sync: { ...job(), modelId: 'model-jitline', featureSchemaVersion: 'jitline-git-multilanguage-v1' } }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+    const path = String(input)
+    if (path.endsWith('/repository-models')) return response({ models: [...modelChoices, {
+      ...modelChoices[0], modelId: 'model-jitline', name: 'JITLine · 我的训练', method: 'jitline-user-v1',
+    }] })
+    if (path.includes('/line-ranking?')) return response(lineRanking())
+    if (path.includes('/line-evidence?')) return response(lineEvidence(new URL(path, 'http://x').searchParams.get('path') ?? ''))
+    return response({ ...runs, analyses: [fixed] })
+  })
+  render(<PullRequestPreview source={source} repositoryId={PROJECT} navigate={vi.fn()} onStart={vi.fn()}/>)
+  const user = userEvent.setup()
+  await screen.findByText(/最高 0\.800/)
+  await user.click(screen.getByText('handle expiry'))
+  const summary = await screen.findByTestId('commit-prediction-summary')
+  expect(within(summary).getByText('模型分数（未校准），不是缺陷概率')).toBeVisible()
+  expect(within(summary).getByText('JITLine · 我的训练')).toBeVisible()
+  expect(screen.queryByRole('button', { name: '查看模型解释' })).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: '查看预测说明' }))
+  const dialog = await screen.findByRole('dialog')
+  expect(within(dialog).getByRole('heading', { name: '预测说明' })).toBeVisible()
+  expect(within(dialog).getByText(/300 棵随机森林的正类投票比例/)).toBeVisible()
+  expect(within(dialog).getByText(/模型分数（未校准），不是缺陷概率/)).toBeVisible()
+  expect(within(dialog).getByText(/2\/4 行有词元贡献并参与排序/)).toBeVisible()
+  expect(await within(dialog).findByText(/正向贡献最高行/)).toHaveTextContent('src/token.py:1')
+  expect(within(dialog).getByText(/主要正向词元：new \+0\.42/)).toBeVisible()
 })
 
 it('links a candidate outside the diff to fixed source and continues directly in its work sheet', async () => {

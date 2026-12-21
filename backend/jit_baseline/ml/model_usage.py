@@ -39,7 +39,7 @@ def describe_usage(model):
         if method in USER_PACKAGE_FORMATS:
             return _projection(
                 'trainable', True,
-                '该研究模型由账户在自建文本数据上训练；可在「我的训练」中重新训练。',
+                '该语义模型由账户在自建文本数据上训练；可在「我的训练」中重新训练。',
                 declared.get('input'), list(model.get('languages') or []),
                 list(model.get('tasks') or []), model.get('explanationKind'))
         return _projection(
