@@ -8,6 +8,7 @@
 //  - Webview 发出的消息由 extension.ts 的 WorkbenchProvider.receive() 校验后再处理。
 // 页面结构：无报告时显示空状态与入口按钮；有报告时依次显示标题/身份提示、预测说明卡片、
 // 行级排序摘要、AI 辅助面板、本机只读 PR 模式、方法目录、各提交分层（文件/解释/行级证据/规则）、限制说明。
+// 显式启用本机模式后，空报告页也会显示同一份本机只读 PR 入口。
 // 注意：大量 HTML 在模板字符串（反引号）内生成，本文件的注释只放在模板字符串之外，避免被当成页面文本输出。
 import type {
   AnalysisCandidate, AnalysisExplanation, AnalysisExplanationItem, AnalysisLineEvidence,
@@ -457,6 +458,32 @@ function aiPanel(ai?: WorkbenchAiState): string {
   </section>`
 }
 
+// localModeSection 渲染“本机只读 PR 模式”卡片，仅用户显式启用（local.enabled）时输出：
+// “读取本机 PR”按钮带 data-command="loadPullRequests"，由页面脚本转成同名扩展消息；
+// 状态说明只渲染一次（error 时用 role="alert"），并列出已保存 PR 与当前选中快照的文件/分析/diff 摘要。
+function localModeSection(local?: WorkbenchLocalState): string {
+  if (!local?.enabled) return ''
+  const message = local.message ?? ''
+  const statusLine = local.status === 'error'
+    ? `<p class="unavailable" role="alert">${escape(message)}</p>`
+    : message ? `<p class="boundary">${escape(message)}</p>` : ''
+  return `<section class="card local-mode">
+    <div class="hero"><div><p class="eyebrow">本地只读 PR 模式</p><h2>显式启用</h2></div>
+      <button type="button" id="load-prs" data-command="loadPullRequests">读取本机 PR</button></div>
+    ${statusLine}
+    ${local.pullRequests.length ? `<ul class="pr-list">${local.pullRequests.map(pr => `<li>
+      <button type="button" class="link pr-open" data-snapshot="${escape(pr.snapshotId)}">#${pr.number} ${escape(pr.title)}</button>
+      <span class="badge">${escape(pr.remoteState)}</span>
+      <code>${escape(pr.headSha.slice(0, 12))}</code>
+    </li>`).join('')}</ul>` : ''}
+    ${local.selected ? `<details open><summary>${escape(local.selected.title)} 文件与摘要</summary>
+      <p>文件：${local.selected.files.map(escape).join('、') || '没有保存文件列表'}</p>
+      <p>分析：${local.selected.analyses.map(escape).join('、') || '没有可用分析'}</p>
+      ${local.selected.diffs.length ? `<details><summary>Diff 摘要</summary><pre>${local.selected.diffs.map(escape).join('\n\n')}</pre></details>` : ''}
+    </details>` : ''}
+  </section>`
+}
+
 // renderWorkbench 是整个工作台的渲染入口，返回完整 HTML 文档字符串（含内联 CSS 与页面脚本）：
 // 参数：
 //   report   - 已解析的报告或 null（无报告时渲染空状态与导入/检查/选模型/设密钥入口）；
@@ -468,7 +495,7 @@ function aiPanel(ai?: WorkbenchAiState): string {
 // 结构：空状态页 or 报告页（hero 标题、身份提示、预测说明卡片、行级排序摘要、AI 面板、
 // 本机只读区、方法目录折叠区、提交列表、限制折叠区）；页面脚本只负责把用户点击转成
 // postMessage 消息（含命令白名单校验）以及多方法切换，不直接修改数据。
-/** Render data-only HTML. All report fields are escaped before insertion. */
+/** 渲染仅含数据的 HTML；所有报告字段在插入前都会转义。 */
 export function renderWorkbench(
   report: CommitAnalysisReport | null,
   identity: IdentityResult | null,
@@ -478,6 +505,8 @@ export function renderWorkbench(
 ): string {
   // 空状态页也保留上一次 AI 结果/错误（只要不是 idle），方便用户回看。
   const emptyAi = ai && ai.status !== 'idle' ? aiPanel(ai) : ''
+  // 本机只读入口在空报告页与报告页共用同一份渲染结果，每页只出现一次。
+  const localMode = localModeSection(local)
   // 顶部“设置/更换密钥”按钮根据密钥是否已确认配置显示不同文案。
   const aiConfigured = ai?.keyConfigured === true
   const keyButton = aiConfigured
@@ -504,6 +533,7 @@ export function renderWorkbench(
       <p>${escape(SEMANTIC_MODEL_NOTE)}</p>
     </details>
     ${emptyAi}
+    ${localMode}
   </main>` : `<main id="main">
     <header class="hero">
       <div><h1>JIT 审查工作台</h1>
@@ -519,22 +549,7 @@ export function renderWorkbench(
     ${predictionSummaryCard(report)}
     ${report.lineRanking ? `<section class="card" id="line-ranking"><h2>行级排序</h2><p class="muted">${escape(report.lineRanking.model.name)} · 研究排序：${report.lineRanking.population.scoredLines} 行 · 前 10% ${report.lineRanking.population.top} · 10–30% ${report.lineRanking.population.elevated} · 其余已评分 ${report.lineRanking.population.baseline}</p></section>` : ''}
     ${aiPanel(ai)}
-    ${local?.enabled ? `<section class="card local-mode">
-      <div class="hero"><div><p class="eyebrow">本地只读 PR 模式</p><h2>显式启用</h2></div>
-        <button type="button" id="load-prs">读取本机 PR</button></div>
-      <p class="boundary">${escape(local.message ?? '')}</p>
-      ${local.status === 'error' ? `<p class="unavailable" role="alert">${escape(local.message)}</p>` : ''}
-      ${local.pullRequests.length ? `<ul class="pr-list">${local.pullRequests.map(pr => `<li>
-        <button type="button" class="link pr-open" data-snapshot="${escape(pr.snapshotId)}">#${pr.number} ${escape(pr.title)}</button>
-        <span class="badge">${escape(pr.remoteState)}</span>
-        <code>${escape(pr.headSha.slice(0, 12))}</code>
-      </li>`).join('')}</ul>` : ''}
-      ${local.selected ? `<details open><summary>${escape(local.selected.title)} 文件与摘要</summary>
-        <p>文件：${local.selected.files.map(escape).join('、') || '没有保存文件列表'}</p>
-        <p>分析：${local.selected.analyses.map(escape).join('、') || '没有可用分析'}</p>
-        ${local.selected.diffs.length ? `<details><summary>Diff 摘要</summary><pre>${local.selected.diffs.map(escape).join('\n\n')}</pre></details>` : ''}
-      </details>` : ''}
-    </section>` : ''}
+    ${localMode}
     <details class="card method-details"><summary>方法目录（${report.methodDirectory.length}）</summary>
       <p class="boundary">不同单位和基线分别展示；系统不自动选取“最佳解释”。</p>
       <ul>${report.methodDirectory.map(item => `<li><strong>${escape(item.name)}</strong>

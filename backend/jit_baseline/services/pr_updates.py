@@ -220,6 +220,10 @@ class PullRequestUpdates:
                 if row['model_id'] != fixed_model:
                     raise BaselineError('CONFLICT_ACTIVE_SYNC',
                                         '已有进行中的批量分析，请等待完成或使用同一模型')
+                # 同一个项目的两个标签页可能同时发起分析，不能把上一页的任务当成新范围。
+                active_scope = (row.get('scope_kind') or 'all', row.get('scope_limit'), row.get('scope_page'))
+                if active_scope != (fixed_scope['kind'], fixed_scope['limit'], fixed_scope['page']):
+                    raise BaselineError('CONFLICT_ACTIVE_SYNC', '已有其他范围的批量分析，请等待完成后再提交')
                 return self.batch(repository_id, row['id'])
             batch_id = str(uuid.uuid4())
             now = self._now()

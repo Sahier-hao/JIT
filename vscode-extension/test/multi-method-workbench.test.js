@@ -151,6 +151,83 @@ test('workbench explains empty rule candidates and unavailable line evidence wit
   assert.doesNotMatch(html, /<img src=x/)
 })
 
+function countMatches(html, pattern) {
+  return (html.match(pattern) || []).length
+}
+
+// 解析工作台内联脚本并触发指定按钮的数据集点击，返回 postMessage 发送的消息列表。
+function postMessageOnButtonClick(html, buttonId) {
+  const script = html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)
+  assert.ok(script, 'inline nonce script')
+  const tag = html.match(new RegExp(`<button\\b[^>]*\\bid="${buttonId}"[^>]*>`))
+  assert.ok(tag, `button #${buttonId}`)
+  const dataset = {}
+  for (const match of tag[0].matchAll(/\bdata-([a-z0-9-]+)="([^"]*)"/g)) {
+    const key = match[1].replace(/-([a-z])/g, (_, letter) => letter.toUpperCase())
+    dataset[key] = match[2]
+  }
+  const posted = []
+  let clickHandler = null
+  const document = {
+    addEventListener(type, handler) { if (type === 'click') clickHandler = handler },
+    querySelectorAll() { return [] },
+  }
+  new Function('acquireVsCodeApi', 'document', script[1])(
+    () => ({ postMessage: message => posted.push(message) }),
+    document,
+  )
+  assert.equal(typeof clickHandler, 'function')
+  clickHandler({
+    target: {
+      closest(selector) {
+        if (selector === '[data-command], [data-path][data-line]'
+          && (dataset.command || (dataset.path && dataset.line))) {
+          return { dataset }
+        }
+        return null
+      },
+    },
+  })
+  return posted
+}
+
+test('workbench binds load-PR button and keeps one local entry in empty and report pages', () => {
+  const enabled = {
+    enabled: true, status: 'ready', message: '已显式启用，只允许访问 127.0.0.1；所有交互保持只读。',
+    pullRequests: [], selected: null,
+  }
+  const reportHtml = renderWorkbench(parseReport(reportV2()), null, 'local-report', enabled)
+  assert.equal(countMatches(reportHtml, /class="card local-mode"/g), 1)
+  assert.match(reportHtml, /id="load-prs"[^>]*data-command="loadPullRequests"/)
+  assert.deepEqual(postMessageOnButtonClick(reportHtml, 'load-prs'), [{ type: 'loadPullRequests' }])
+
+  const emptyHtml = renderWorkbench(null, null, 'local-empty', enabled)
+  assert.equal(countMatches(emptyHtml, /class="card local-mode"/g), 1)
+  assert.match(emptyHtml, /本地只读 PR 模式/)
+  assert.match(emptyHtml, /id="load-prs"[^>]*data-command="loadPullRequests"/)
+  assert.match(emptyHtml, /<main class="empty"[\s\S]*读取本机 PR[\s\S]*<\/main>/)
+  assert.deepEqual(postMessageOnButtonClick(emptyHtml, 'load-prs'), [{ type: 'loadPullRequests' }])
+})
+
+test('workbench local mode stays hidden when disabled and renders error once when enabled', () => {
+  const disabled = {
+    enabled: false, status: 'off', message: '本机服务模式默认关闭；只读取本地报告。',
+    pullRequests: [], selected: null,
+  }
+  for (const report of [null, parseReport(reportV2())]) {
+    const html = renderWorkbench(report, null, 'local-off', disabled)
+    assert.equal(countMatches(html, /class="card local-mode"/g), 0)
+    assert.doesNotMatch(html, /读取本机 PR/)
+  }
+  const failed = {
+    enabled: true, status: 'error', message: '本机服务不可用：连接失败', pullRequests: [], selected: null,
+  }
+  const html = renderWorkbench(null, null, 'local-error', failed)
+  assert.equal(countMatches(html, /class="card local-mode"/g), 1)
+  assert.equal(countMatches(html, /本机服务不可用：连接失败/g), 1)
+  assert.match(html, /role="alert">本机服务不可用：连接失败/)
+})
+
 test('local service accepts only explicit loopback HTTP ports', () => {
   assert.equal(parseLocalServiceUrl('http://127.0.0.1:8123').port, '8123')
   for (const value of [

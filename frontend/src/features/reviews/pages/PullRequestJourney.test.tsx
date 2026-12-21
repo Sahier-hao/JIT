@@ -2,7 +2,8 @@ import { render, screen, waitFor, TEST_REVIEW_ACCOUNT } from '@/lib/test-utils'
 import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 import { PullRequestWork } from '@/features/reviews/pages/PullRequestJourney'
-import { adoptVersion, createWork, readWorks, saveWork } from '@/features/reviews/prReview'
+import { act } from 'react'
+import { adoptVersion, createWork, readWorks, saveWork, workKey } from '@/features/reviews/prReview'
 
 import { snapshot } from '@/features/reviews/prReview.fixture'
 
@@ -20,6 +21,13 @@ it('keeps writing and reports unsaved text when browser storage fails', async ()
   await user.type(screen.getByRole('textbox', { name: '个人笔记' }), 'do not lose my note')
   expect(screen.getByRole('textbox', { name: '个人笔记' })).toHaveValue('do not lose my note')
   expect(await screen.findByText(/^尚未保存：/)).toBeVisible()
+  // 存储失败后，服务器同步通知不能把输入框里的新笔记换回旧草稿。
+  act(() => {
+    window.dispatchEvent(new CustomEvent('jit:pr-work-changed', {
+      detail: { source: 'server', account: TEST_REVIEW_ACCOUNT, workKey: workKey('example', 'project', 12) },
+    }))
+  })
+  expect(screen.getByRole('textbox', { name: '个人笔记' })).toHaveValue('do not lose my note')
   await user.click(screen.getByRole('button', { name: '版本与说明' }))
   await user.click(await screen.findByRole('button', { name: '草稿备份与反馈' }))
   expect(screen.getAllByRole('button', { name: '导出完整草稿' })[0]).toBeEnabled()

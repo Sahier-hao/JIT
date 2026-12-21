@@ -117,10 +117,10 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
   // 这样同一帧内连续发生多次修改也不会基于旧 React state 互相覆盖。
   const accountRef = useRef(account)
   const reviewAccountRef = useRef(reviewAccount)
+  // 保存失败后仍要保护内存中的编辑，不能在重绘时用首次加载结果覆盖最新状态。
   const saveErrorRef = useRef(Boolean(initial.error))
   accountRef.current = account
   reviewAccountRef.current = reviewAccount
-  saveErrorRef.current = Boolean(initial.error)
   const current = useRef(work)
   const [saveError, setSaveError] = useState(initial.error)
   // 跨页面/跨标签页的本地同步事件：reviewSync.ts 在 replaceLocalWork（把服务端工作单写回本机）时

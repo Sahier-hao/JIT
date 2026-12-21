@@ -920,6 +920,23 @@ def test_open_count_reads_real_total_without_touching_pr_cache(env):
     assert env.watcher.list_prs(repo)['pullRequests'] == []
 
 
+def test_active_batch_reuse_requires_same_scope(env):
+    repo = env.repository()
+    for number in range(1, 7):
+        env.github.add(number=number)
+    scope = {'kind': 'limit', 'limit': 5}
+    first = env.watcher.analyze_all_prs(repo, 'fixed-model', scope=scope)
+    repeated = env.watcher.analyze_all_prs(repo, 'fixed-model', scope=scope)
+    assert repeated['batchId'] == first['batchId']
+    for other in ({'kind': 'limit', 'limit': 6}, {'kind': 'page', 'page': 2}, None):
+        with pytest.raises(BaselineError) as error:
+            env.watcher.analyze_all_prs(repo, 'fixed-model', scope=other)
+        assert error.value.code == 'CONFLICT_ACTIVE_SYNC'
+    env.worker.run()
+    result = env.watcher.batch(repo, first['batchId'])
+    assert [item['number'] for item in result['items']] == [1, 2, 3, 4, 5]
+
+
 def test_batch_scope_limit_and_page_fix_numbers_at_creation(env):
     repo = env.repository()
     for number in range(1, 41):

@@ -23,6 +23,19 @@ it('checks immediately and shows checking separately from no changes', async () 
   expect(changed).toHaveBeenCalled()
 })
 
+it('手动选择检查频率后保留显示值，并按秒提交', async () => {
+  const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => response(state))
+  render(<RepositoryUpdates repositoryId={REPO} onUpdated={vi.fn()}/>)
+  await userEvent.click(await screen.findByRole('button', { name: /检查分支更新/ }))
+  const trigger = await screen.findByRole('combobox', { name: '仓库检查频率' })
+  await userEvent.click(trigger)
+  await userEvent.click(await screen.findByRole('option', { name: '每 15 分钟' }))
+  expect(trigger).toHaveTextContent('每 15 分钟')
+  await userEvent.click(screen.getByRole('button', { name: '保存并检查' }))
+  const patch = fetch.mock.calls.find(([, options]) => options?.method === 'PATCH')
+  expect(JSON.parse(String(patch?.[1]?.body))).toMatchObject({ intervalSeconds: 900 })
+})
+
 it('saves the reminder setting on the server', async () => {
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async (_path, options) => {
     if (options?.method === 'PATCH') return response({ ...state, enabled: true, nextCheckAt: '2026-10-26T12:05:00Z' })

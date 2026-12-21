@@ -164,7 +164,14 @@ export function RepositoryUpdates({ repositoryId, onUpdated, onAnalyze, ref }: {
           </div>
           <div className="grid gap-1.5">
             <span className="text-xs font-medium text-foreground-2">检查频率</span>
-            <Select value={interval ?? state.intervalSeconds == null ? '' : String(interval ?? state.intervalSeconds)} onValueChange={nextValue => (value => setIntervalValue(Number(value)))(nextValue === '__jit_empty__' ? '' : nextValue)} disabled={busy || running}><SelectTrigger aria-label="仓库检查频率"><SelectValue placeholder={"请选择"}/></SelectTrigger><SelectContent>{([...new Set([300, 900, 1800, 3600, state.intervalSeconds])].sort((a, b) => a - b).map(value => ({ value, label: `每 ${value / 60} 分钟` }))).map(option => <SelectItem key={String(option.value)} value={String(option.value) || '__jit_empty__'} disabled={'disabled' in option && option.disabled === true}>{option.label}</SelectItem>)}</SelectContent></Select>
+            <Select value={String(interval ?? state.intervalSeconds)} onValueChange={value => setIntervalValue(Number(value))} disabled={busy || running}>
+              <SelectTrigger aria-label="仓库检查频率"><SelectValue placeholder="请选择"/></SelectTrigger>
+              <SelectContent>
+                {[...new Set([300, 900, 1800, 3600, state.intervalSeconds])].sort((a, b) => a - b).map(seconds =>
+                  <SelectItem key={seconds} value={String(seconds)}>每 {seconds / 60} 分钟</SelectItem>
+                )}
+              </SelectContent>
+            </Select>
           </div>
           <div className="flex justify-end"><Button type="submit" variant='default' size="sm" disabled={busy || running}>保存并检查</Button></div>
         </form>

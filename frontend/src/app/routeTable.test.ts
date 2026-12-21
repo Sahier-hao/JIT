@@ -26,6 +26,7 @@ const CANONICAL: Route[] = [
   { name: 'my-training', datasetVersion: 'data-1' },
   { name: 'my-training', experimentId: 'experiment-1' },
   { name: 'my-training', method: 'mlp-v1' },
+  { name: 'my-training', schema: 'kamei14-git-v2' },
   { name: 'algorithms' },
   { name: 'algorithms', method: 'mlp-v1' },
   { name: 'ide-plugin' },
