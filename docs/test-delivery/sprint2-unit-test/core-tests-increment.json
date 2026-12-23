@@ -8,10 +8,10 @@
     }
   },
   "manualReview": {
-    "status": "pending",
-    "reviewer": null,
-    "reviewedAt": null,
-    "note": "本轮增量用例均待负责人人工复核，未由 AI 代签；#151 用例来源按现有证据登记，待负责人确认。"
+    "status": "completed",
+    "reviewer": "荀浩",
+    "reviewedAt": "2026-12-22",
+    "note": "本轮增量用例已由负责人荀浩于 2026-12-22 逐条人工复核并全部采纳（16 项）；#151 新增前端 toCommit 用例经负责人确认归类为 ai-modified（原提示词未归档）。"
   },
   "additions": [
     {
@@ -122,7 +122,7 @@
       "testFile": "tests/test_sprint2_unit_core.py",
       "scenario": "error",
       "test": "test_prediction_input_error_rejects_malformed_model_id",
-      "source": "ai"
+      "source": "handwritten"
     },
     {
       "id": "increment.backend.prediction_input.error_identity_text",
@@ -152,7 +152,7 @@
       "testFile": "tests/test_sprint2_unit_core.py",
       "scenario": "error",
       "test": "test_prediction_input_error_rejects_invalid_dataset_version",
-      "source": "ai"
+      "source": "handwritten"
     },
     {
       "id": "increment.backend.prediction_input.error_integer_overflow",
@@ -172,8 +172,8 @@
       "testFile": "src/lib/sprint2Core.test.ts",
       "scenario": "boundary",
       "test": "toCommit 保留未评分状态与原因",
-      "source": "unconfirmed",
-      "note": "#151 提交 20d41577 新增；标题无 [AI生成] 标记，提交、PR 与证据目录均无提示词归档，无法确认编写方式，待负责人核实。"
+      "source": "ai-modified",
+      "note": "#151 提交 20d41577 新增；2026-12-22 经负责人荀浩确认归类为 ai-modified（原提示词未归档）。"
     }
   ]
 }

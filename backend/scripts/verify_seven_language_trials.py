@@ -184,7 +184,7 @@ def main():
     java_methods = [key for key in ('jitline-java', 'deepjit-author', 'deepjit-25', 'jitfine-java', 'jitsmart-java') if key in models]
     multi_methods = [key for key in ('jitline-multi', 'deepjit-author-multi', 'deepjit-25-multi',
                                      'jitfine-multi', 'jitsmart-multi') if key in models]
-    # The package directory names carry the real method keys; map by manifest format.
+    # 包目录名包含真实方法标识，按清单格式建立映射。
     by_format = {}
     for key, model in models.items():
         if key == 'classic':
@@ -193,7 +193,7 @@ def main():
     java_methods = [by_format[value] for value in (
         'jitline-git-java-v1', 'deepjit-message-java-v1', 'deepjit-message-java-v1',
         'jitfine-git-java-v1', 'jitsmart-git-java-v1') if value in by_format]
-    # Two DeepJIT java packages share an input schema; keep both by name fragment.
+    # 两个 DeepJIT Java 包使用相同输入格式，按名称片段区分并保留两者。
     java_methods = []
     for key, model in models.items():
         if key == 'classic':
@@ -241,7 +241,7 @@ def main():
         for language, url, path, methods in cases:
             case(client, models, language, url, path, methods, results)
 
-        # Access control and retry preservation use the completed Java evidence.
+        # 用已完成的 Java 分析证据验证访问控制和重试时的证据保留。
         java = next(item for item in results if item['language'] == 'java')
         completed = next(row for row in java['models'] if row.get('status') == 'completed')
         prefix = f"/api/v1/pr-snapshots/{java['snapshotId']}"

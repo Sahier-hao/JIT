@@ -1,4 +1,4 @@
-/** Fail when the committed generated types differ from the curated contract. */
+/** 检查已提交的生成类型是否与维护的接口契约一致。 */
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'

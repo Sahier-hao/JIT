@@ -1,4 +1,4 @@
-"""Explicitly migrated catalog. Every connection is local to one operation."""
+"""显式完成迁移的目录库；每个连接都只用于一次操作。"""
 import hashlib
 import json
 import sqlite3
@@ -97,8 +97,8 @@ class CatalogStorage:
                              uri=True, timeout=self.timeout, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute('PRAGMA foreign_keys=ON')
-        # WAL keeps long-running reads from blocking writers (and vice versa);
-        # busy_timeout absorbs short write bursts instead of failing immediately.
+        # WAL 让长时间读取不阻塞写入（反之亦然）；
+        # busy_timeout 吸收短时间写入突发，而不是立即失败。
         db.execute('PRAGMA busy_timeout=10000')
         db.execute('PRAGMA journal_mode=WAL')
         db.execute('PRAGMA synchronous=NORMAL')
@@ -621,7 +621,7 @@ class CatalogStorage:
         return [dict(row) for row in rows]
 
     def record_model_package_import(self, report):
-        """Persist one model-package import and its per-item outcomes atomically."""
+        """原子地持久化一次模型包导入及其逐项结果。"""
         with self.connection(write=True) as db:
             db.execute(
                 'INSERT INTO model_package_import VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
@@ -683,7 +683,7 @@ class CatalogStorage:
             return self._model_package_import(db, row) if row is not None else None
 
     def model_package_import_by_sha(self, package_sha256):
-        """Return the latest successful import of one exact package."""
+        """返回某个精确包最近一次成功导入。"""
         with self.connection() as db:
             row = db.execute(
                 "SELECT * FROM model_package_import WHERE package_sha256=? AND status='completed' "

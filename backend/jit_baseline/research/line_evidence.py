@@ -1,4 +1,4 @@
-"""Compose line-level research evidence for immutable review resources."""
+"""为不可变审查资源组合行级研究证据。"""
 from __future__ import annotations
 
 import math

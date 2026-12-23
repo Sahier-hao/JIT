@@ -25,7 +25,7 @@ def _projection(kind, trainable, reason, input_kind, languages, tasks, explanati
 
 
 def describe_usage(model):
-    """Return the user-facing usage class and declared input contract."""
+    """返回面向用户的用途分类和声明的输入契约。"""
     schema = model.get('featureSchemaVersion')
     method = model.get('method')
     if schema in PR_TRIAL_SCHEMAS:

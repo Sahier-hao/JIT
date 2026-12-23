@@ -154,7 +154,7 @@ export function parseHistorical(input: unknown): Dataset {
   const summary = object(raw.summary)
   // 形态分派唯一依据：字段声明的存在性（D1），不是契约版本号。
   const checked = 'featureSchema' in summary ? namedForm(summary, object(raw.model).id, raw.records as unknown[]) : legacyForm(summary, raw.records as unknown[])
-  // Return metadata only after the complete required contract has been checked.
+  // 只有在完整校验必需契约后才返回元数据。
   return { ...envelope.parsed, mode: 'historical', runId: raw.runId as string,
     model: object(raw.model) as unknown as Dataset['model'], summary: checked }
 }

@@ -1,4 +1,4 @@
-"""Fixed offline protocol, explicit independent outputs, localhost serving."""
+"""固定离线协议、显式独立输出、仅在本机提供服务。"""
 import argparse
 import json
 import sys

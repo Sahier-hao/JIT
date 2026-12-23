@@ -1,4 +1,4 @@
-"""Minimal DeepSeek /chat/completions client with fixed base URL."""
+"""固定基础 URL 的最小 DeepSeek /chat/completions 客户端。"""
 from __future__ import annotations
 
 import httpx
@@ -41,7 +41,7 @@ def timeout_for(model: str) -> float:
 
 
 class DeepSeekClient:
-    """One-shot client; never retries and never follows redirects."""
+    """一次性客户端；绝不重试，也绝不跟随重定向。"""
 
     def __init__(self, *, transport=None, base_url: str = BASE_URL):
         self.transport = transport

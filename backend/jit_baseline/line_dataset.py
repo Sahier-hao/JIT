@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `research.line_dataset`."""
+"""保留旧的导入路径，实际实现见 `research.line_dataset`。"""
 import sys
 import types
 from .research import line_dataset as _target

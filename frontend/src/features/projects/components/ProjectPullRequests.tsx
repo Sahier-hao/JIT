@@ -32,8 +32,11 @@ import { ACTIVE_STATUSES, parseSync, type SyncView } from '@/features/projects/r
 import { hasTrackedAnalysisJob, trackAnalysisJob } from '@/features/projects/analysisJobs'
 import { cn } from '@/lib/utils'
 
+// 单个 PR 分析状态的中文映射，用于 PR 行上的状态标签。
 const analysisLabel: Record<string, string> = { checking: '检查中', unchanged: '版本未变', 'snapshot-ready': '快照就绪', queued: '排队中', running: '分析中', completed: '分析完成', failed: '分析失败', cancelled: '已取消', interrupted: '已中断', collecting: '采集中', registering: '登记中', training: '处理中', scoring: '评分中' }
+// 批次状态中文映射，用于批量进度条的标题说明。
 const batchLabel: Record<string, string> = { discovering: '正在获取 PR 范围', running: '正在提交分析', completed: '提交完成', partial: '部分完成', failed: '未能开始', interrupted: '已中断', cancelled: '已取消' }
+// PR 列表的分析状态筛选项；“all”表示不筛选。
 const ANALYSIS_FILTERS = [
   { value: 'all', label: '全部状态' },
   { value: 'unscored', label: '未分析' },
@@ -43,6 +46,8 @@ const ANALYSIS_FILTERS = [
 ] as const
 type AnalysisFilter = typeof ANALYSIS_FILTERS[number]['value']
 
+// 把服务端返回的 analysisStatus（含尚未分析时的 null）归并成四个筛选组：
+// completed=已分析；queued/running 等=分析中；failed/cancelled/interrupted=可重试/失败组；其余=未分析。
 function analysisGroup(status: string | null): Exclude<AnalysisFilter, 'all'> {
   if (status === 'completed') return 'completed'
   if (['queued', 'running', 'checking', 'collecting', 'registering', 'training', 'scoring'].includes(status ?? '')) return 'running'
@@ -50,15 +55,20 @@ function analysisGroup(status: string | null): Exclude<AnalysisFilter, 'all'> {
   return 'unscored'
 }
 
+// 批量分析阶段的展示节点：发现 PR → 提交任务 → 分析评分 → 完成。
 const BATCH_STAGES = ['发现 PR', '提交任务', '分析评分', '完成'] as const
 
+// 批次阶段条：根据批次状态与计数推算出当前停在 4 个阶段中的第几个，用于顶部进度示意。
 function BatchStageBar({ batch }: { batch: PRBatch }) {
+  // 已结束条目数 = 完成 + 失败 + 取消 + 中断；
+  // 阶段索引：正在发现范围停在第 0 步；有排队/运行任务停在第 2 步；已发现条目且全部结束停在第 3 步；否则为提交阶段第 1 步。
   const finished = batch.counts.completed + batch.counts.failed
     + batch.counts.cancelled + batch.counts.interrupted
   const current = batch.status === 'discovering' ? 0
     : batch.counts.queued + batch.counts.running > 0 ? 2
       : finished >= batch.discovered && batch.discovered > 0 ? 3
         : 1
+  // 下方 JSX 逐个渲染阶段节点，已到达/当前阶段高亮，后续阶段使用弱化颜色。
   return <div className="grid grid-cols-4 gap-2" aria-label="批量分析阶段">
     {BATCH_STAGES.map((label, index) => <span key={label}
       className={cn('flex items-center gap-1.5 text-[11px]', index === current ? 'font-medium text-foreground' : index < current ? 'text-foreground-2' : 'text-foreground-4')}>
@@ -68,6 +78,8 @@ function BatchStageBar({ batch }: { batch: PRBatch }) {
   </div>
 }
 
+// 项目 PR 审查视图：负责 PR 列表分页/刷新、批量分析进度条、单 PR 分析/重试/换模型，
+// 以及自动打分设置入口；只要列表有运行中分析或批次仍在推进，就定时轮询刷新。
 export function ProjectPullRequests({ repositoryId, repositoryName = '当前项目', modelId, batchModelId = modelId, navigate }: {
   repositoryId: string
   repositoryName?: string
@@ -75,32 +87,51 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
   batchModelId?: string | null
   navigate: (r: Route) => void
 }) {
+  // 当前查看的 PR 范围（open/closed/all）与页码；切换范围会把页码重置为 1。
   const [state, setState] = useState<PRState>('open')
   const [analysisFilter, setAnalysisFilter] = useState<AnalysisFilter>('all')
+  // 排序方式：按最近更新（服务端顺序）或按最高风险分数降序。
   const [sortBy, setSortBy] = useState<'updated' | 'risk'>('updated')
   const [page, setPage] = useState(1)
+  // attempt 递增会触发下方 useEffect 重新读取当前页 PR 列表与最新批次。
   const [attempt, setAttempt] = useState(0)
+  // listKey 标识“当前仓库 + 范围 + 页码”这一份列表结果；
+  // loaded.key 不一致时认为当前页还没有数据，避免切换筛选时短暂显示上一页的旧结果。
   const listKey = `${repositoryId}:${state}:${page}`
   const [loaded, setLoaded] = useState<{ key: string; value: ProjectPRPage } | null>(null)
   const result = loaded?.key === listKey ? loaded.value : null
+  // error 是 PR 列表读取失败原因；busy 表示当前页请求进行中。
   const [error, setError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
+  // 自动打分设置（PRTracking）与设置对话框开关。
   const [tracking, setTracking] = useState<PRTracking | null>(null)
   const [trackingOpen, setTrackingOpen] = useState(false)
+  // batch 是当前仓库最新一次批量分析批次；batchError 保存批次读取或操作失败原因；
+  // batchBusy 表示重试/取消批次请求进行中，避免重复提交。
   const [batch, setBatch] = useState<PRBatch | null>(null)
   const [batchError, setBatchError] = useState('')
   const [batchBusy, setBatchBusy] = useState(false)
+  // analyzingNumber 记录正在提交单 PR 分析请求的 PR 编号（null 表示空闲）；
+  // analysisError 显示单 PR 分析或换模型操作的失败原因。
   const [analyzingNumber, setAnalyzingNumber] = useState<number | null>(null)
   const [analysisError, setAnalysisError] = useState('')
+  // 取消批次确认框开关与提交中标记。
   const [cancelOpen, setCancelOpen] = useState(false)
   const [cancelBusy, setCancelBusy] = useState(false)
+  // “换模型/选模型”对话框状态：目标 PR、选中模型 id 与提交中标记。
   const [reanalyzing, setReanalyzing] = useState<ProjectPR | null>(null)
   const [reanalyzeModel, setReanalyzeModel] = useState('')
   const [reanalyzeBusy, setReanalyzeBusy] = useState(false)
+  // 当前仓库可用的 PR 模型目录，用于显示模型名称以及计算换模型候选。
   const [models, setModels] = useState<ModelChoice[]>([])
+  // 标记用户在换模型对话框里是否手动选过模型，避免语言异步加载后覆盖选择。
   const reanalyzeManual = useRef(false)
+  // 读取仓库主导语言，用于推荐换模型候选与语言兼容性提示。
   const { dominant: dominantLanguage } = useRepositoryLanguages(repositoryId)
+  // automatic 记录已经自动刷新过的列表 key，保证每个筛选组合只在首次缺缓存时补一次刷新；
+  // refreshRequested 标记下一次列表请求要强制走服务端刷新（POST /pull-requests/refresh）。
   const automatic = useRef(new Set<string>()), refreshRequested = useRef(false)
+  // 把批次登记到全局“活跃任务”列表（顶栏任务指示器）；同一 batchId 只登记一次。
   const trackBatch = useCallback((value: PRBatch) => {
     const id = `pr-batch:${value.batchId}`
     if (hasTrackedAnalysisJob(id)) return
@@ -115,6 +146,7 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
       batchId: value.batchId,
     })
   }, [repositoryId, repositoryName])
+  // 把单个 PR 的分析任务登记到全局活跃任务；只记录仍在进行中的状态，已结束的不占位。
   const trackSync = useCallback((job: SyncView, pr: ProjectPR) => {
     if (!(ACTIVE_STATUSES as readonly string[]).includes(job.status)) return
     const id = `pr:${job.syncId}`
@@ -131,6 +163,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
       snapshotId: job.sourceSnapshotId ?? undefined,
     })
   }, [repositoryId, repositoryName])
+  // analyzeProjectPR 返回的 analyses 里可能同时包含多个同步任务；逐个解析并登记仍在运行的任务。
+  // 响应结构损坏时静默忽略，不影响主流程的请求错误处理。
   const trackActiveSyncs = (raw: unknown, pr: ProjectPR) => {
     try {
       const body = record(raw)
@@ -142,36 +176,48 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
       // 响应损坏时不发布无法追踪的任务，原错误仍由调用方处理。
     }
   }
+  // 读取当前页 PR 列表：
+  // - 首次进入某个“仓库+范围+页码”且服务端尚无 checkedAt 缓存时，自动触发一次 refresh 拉取远端 PR 列表；
+  // - 用户点“刷新 PR 列表”时 refreshRequested=true，直接强制刷新；
+  // - 筛选/翻页/attempt 变化都会取消旧请求并重新加载。
   useEffect(() => {
     const controller = new AbortController(); setBusy(true); setError(null)
     const refresh = refreshRequested.current; refreshRequested.current = false
     async function load() {
       let value = await projectPRs(repositoryId, state, page, refresh, controller.signal)
+      // 服务端还没有同步记录时自动补一次远端刷新；每个 listKey 只自动触发一次，避免循环请求。
       if (!refresh && value.supported && !value.checkedAt && !value.errorCode && !automatic.current.has(listKey)) { automatic.current.add(listKey); value = await projectPRs(repositoryId, state, page, true, controller.signal) }
       if (!controller.signal.aborted) {
         setLoaded({ key: listKey, value })
       }
     }
+    // 发起加载；失败信息写入 error，成功或失败后（请求未被取消时）释放 busy。
     void load().catch(e => { if (!controller.signal.aborted) setError(e) }).finally(() => { if (!controller.signal.aborted) setBusy(false) })
     return () => controller.abort()
   }, [repositoryId, state, page, listKey, attempt])
+  // 读取自动打分设置；失败时静默视为 null（入口仍可打开，由设置面板自行提示）。
   useEffect(() => {
     const controller = new AbortController()
     getTracking(repositoryId, controller.signal).then(value => { if (!controller.signal.aborted) setTracking(value) }).catch(() => { if (!controller.signal.aborted) setTracking(null) })
     return () => controller.abort()
   }, [repositoryId, trackingOpen])
+  // 挂载时读取模型目录（用于把 modelId 显示成模型名、以及换模型候选）；失败不影响 PR 列表。
   useEffect(() => {
     const controller = new AbortController()
     repositoryModels(controller.signal, 'pr').then(value => { if (!controller.signal.aborted) setModels(value) }).catch(() => {})
     return () => controller.abort()
   }, [])
+  // 批次是否仍在“发现范围/进行中”，以及是否需要继续轮询（批次活跃或仍有排队/运行中的条目）。
   const batchActive = Boolean(batch && ['discovering', 'running'].includes(batch.status))
   const batchPolling = Boolean(batch && (batchActive || batch.counts.queued || batch.counts.running))
+  // 以 PR 编号索引批次条目，方便在 PR 行上展示失败原因。
   const batchItemByNumber = new Map((batch?.items ?? []).map(item => [item.number, item]))
+  // 汇总失败条目的去重错误原因；若所有失败都是模型不兼容，界面会提示需要换兼容模型才能重试。
   const failedBatchItems = batch ? batch.items.filter(item => item.effectiveStatus === 'failed') : []
   const batchFailureReasons = [...new Set(failedBatchItems.flatMap(item => item.errorMessage ? [item.errorMessage] : []))]
   const incompatibleModelFailure = failedBatchItems.length > 0
     && failedBatchItems.every(item => item.errorCode === 'INPUT_SCHEMA_MISMATCH')
+  // 每次 attempt 变化时读取仓库最新批次；有进行中的批次就登记到全局任务栏。
   useEffect(() => {
     const controller = new AbortController()
     latestProjectPRBatch(repositoryId, controller.signal)
@@ -179,23 +225,27 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
         if (controller.signal.aborted) return
         setBatch(value)
         setBatchError('')
+        // 如果最新批次还在发现/推进，或仍有排队/运行条目，登记到顶栏活跃任务。
         if (value && (value.status === 'discovering' || value.status === 'running'
             || value.counts.queued > 0 || value.counts.running > 0)) trackBatch(value)
       })
       .catch(failure => { if (!controller.signal.aborted) setBatchError(failure instanceof Error ? failure.message : '批次进度读取失败') })
     return () => controller.abort()
   }, [repositoryId, attempt, trackBatch])
+  // 重试批次中的失败项或中断项：沿用原批次模型，只重新提交对应条目。
   async function retryItems(kind: 'failed' | 'interrupted') {
     if (!batch) return
     setBatchBusy(true); setBatchError('')
     try {
       const next = await retryProjectPRBatch(repositoryId, batch.batchId, kind)
+      // 新批次会立即接管界面进度，并递增 attempt 触发列表与最新批次重新读取。
       trackBatch(next)
       setBatch(next); setAttempt(value => value + 1)
     } catch (failure) {
       setBatchError(failure instanceof Error ? failure.message : '重试批次失败')
     } finally { setBatchBusy(false) }
   }
+  // 取消批次前需要用户在确认框中确认；成功后关闭确认框并刷新批次与列表。
   async function cancelBatch() {
     if (!batch) return
     setCancelBusy(true); setBatchError('')
@@ -206,18 +256,22 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
       setBatchError(failure instanceof Error ? failure.message : '取消批次失败')
     } finally { setCancelBusy(false) }
   }
+  // 打开“换模型/选模型”对话框：候选排除该 PR 当前使用的模型，
+  // 默认推荐兼容当前仓库语言的首个可用模型。
   function openReanalyze(pr: ProjectPR) {
     const candidates = models.filter(model => usableModel(model) && model.modelId !== pr.modelId)
     reanalyzeManual.current = false
     setReanalyzing(pr)
     setReanalyzeModel(recommendModels(candidates, 'pr', dominantLanguage).recommended[0]?.model.modelId ?? '')
   }
+  // 语言或模型目录异步加载完成后，若用户没手动选过，就重新计算推荐的换模型候选。
   useEffect(() => {
     if (!reanalyzing || reanalyzeManual.current) return
     const pool = models.filter(model => usableModel(model) && model.modelId !== reanalyzing.modelId)
     const next = recommendModels(pool, 'pr', dominantLanguage).recommended[0]?.model.modelId ?? ''
     setReanalyzeModel(previous => previous === next ? previous : next)
   }, [reanalyzing, dominantLanguage, models])
+  // 用对话框选定的新模型调用单 PR 分析接口，成功后关闭对话框并刷新列表与批次。
   async function reanalyze() {
     if (!reanalyzing || !reanalyzeModel) return
     setReanalyzeBusy(true); setAnalysisError('')
@@ -228,6 +282,8 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
       setAnalysisError(failure instanceof Error ? failure.message : `提交 #${reanalyzing.number} 重新分析失败`)
     } finally { setReanalyzeBusy(false) }
   }
+  // 直接分析单个 PR：若该 PR 上次分析属于失败/取消/中断组，则带 retry=true 并沿用原模型；
+  // 其它情况使用项目当前模型（modelId）发起新分析。同一时间只允许提交一个 PR 分析请求。
   async function analyzeOne(pr: ProjectPR) {
     if (analyzingNumber !== null) return
     setAnalyzingNumber(pr.number); setAnalysisError('')
@@ -239,27 +295,42 @@ export function ProjectPullRequests({ repositoryId, repositoryName = '当前项�
       setAnalysisError(failure instanceof Error ? failure.message : `提交 #${pr.number} 分析失败`)
     } finally { setAnalyzingNumber(null) }
   }
+  // 根据模型目录把模型 id 转成名称；目录里找不到时退回显示 id 前 8 位。
   const modelName = (id?: string | null) => id ? (models.find(model => model.modelId === id)?.name ?? id.slice(0, 8)) : ''
+  // 换模型候选：必须可用且不同于该 PR 当前使用的模型。
   const reanalyzePool = reanalyzing
     ? models.filter(model => usableModel(model) && model.modelId !== reanalyzing.modelId)
     : []
+  // 当前页是否有正在分析中的 PR，或自动打分订阅是否开启；它们决定下方轮询的间隔。
   const hasRunning = Boolean(result?.pullRequests.some(pr => analysisGroup(pr.analysisStatus) === 'running'))
   const autoPolling = Boolean(tracking?.enabled)
+  // 轮询调度：列表请求进行中时暂停；有运行中 PR 或批次仍在推进时每 4 秒刷新，
+  // 否则只要自动打分开启就每 10 秒刷新一次。
   useEffect(() => {
     if (busy || (!hasRunning && !batchPolling && !autoPolling)) return
     const timer = setTimeout(() => setAttempt(value => value + 1), hasRunning || batchPolling ? 4000 : 10000)
     return () => clearTimeout(timer)
   }, [busy, hasRunning, batchPolling, autoPolling, attempt])
+  // 读取本账户本地保存的审查工作（localStorage），用于把按钮文案切换为“继续审查”；
+  // 本地存储损坏时忽略，仍允许查看远端 PR。
   let localWorks: Set<string> = new Set()
   const { account } = useReviewAccount()
   try { localWorks = account ? new Set(readWorks(account).map(work => work.key)) : new Set() } catch { /* 本地存储损坏时仍允许查看远端 PR */ }
+  // 手动刷新入口：标记强制刷远端 PR 列表，并递增 attempt 触发重新加载。
   const refresh = () => { refreshRequested.current = true; setAttempt(v => v + 1) }
+  // 按当前排序方式生成行数据：风险最高按 maxRisk 降序（无风险值排最后），同分按更新时间倒序；默认保持最近更新顺序。
   const rows = result ? (sortBy === 'risk' ? [...result.pullRequests].sort((a, b) => (b.maxRisk ?? -1) - (a.maxRisk ?? -1) || b.updatedAt.localeCompare(a.updatedAt)) : result.pullRequests) : []
+  // 统计本页各分析状态的数量，供筛选下拉框展示计数（all 使用整页行数，其余按分组累加）。
   const summary = { all: rows.length, completed: 0, running: 0, failed: 0, unscored: 0 }
   for (const pr of rows) summary[analysisGroup(pr.analysisStatus)] += 1
+  // 应用分析状态筛选；“全部”直接显示整页。
   const visible = analysisFilter === 'all' ? rows : rows.filter(pr => analysisGroup(pr.analysisStatus) === analysisFilter)
+  // 私有仓库或非 GitHub 来源没有 PR 读取能力，界面会给出对应说明。
   const privateRepository = result?.errorCode === 'PR_PRIVATE_REPOSITORY'
+  // 当前列表范围的展示名称。
   const scopeLabel = state === 'open' ? '开放' : state === 'closed' ? '已结束' : '全部'
+  // 渲染 PR 工具栏（自动打分设置、刷新、批量分析入口）、筛选与排序、批次进度与重试/取消，
+  // PR 列表行（分析/重试分析/选模型/换模型/查看或继续审查），以及自动打分与换模型弹窗。
   return <section className="grid gap-4" aria-label="项目 PR 审查">
     <h2 className="sr-only">PR 审查</h2>
     {result?.supported === false

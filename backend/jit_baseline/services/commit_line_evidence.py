@@ -1,4 +1,4 @@
-"""Fixed-commit line evidence backed by immutable commit patches."""
+"""由不可变提交补丁支撑的固定提交行级证据。"""
 from __future__ import annotations
 
 import re

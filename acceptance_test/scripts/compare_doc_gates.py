@@ -1,3 +1,19 @@
+# 文件导读：compare_doc_gates.py —— DOC-001～004 文档门禁多版本只读对照
+# 用途：对当前工作区与指定 Git 提交（默认 #158 abd22927、#161 c8d57841，若对象存在）
+#       分别计算四项文档门禁：
+#   DOC-001 README 迁移版本声明与代码一致、部署命令可执行（可叠加实跑结果）
+#   DOC-002 OpenAPI 与真实路由一致（对分支用仓库跟踪的生成契约快照静态核对）
+#   DOC-003 文档链接可解析（与 backend/scripts/check_docs_links.py 同一解析规则）
+#   DOC-004 四类测试交付物齐备（复用 inventory_deliverables.py 的分类规则）
+#       未合入当前 HEAD 的提交标记 unmerged=true、claimComplete=false，只读对照、不宣称完成。
+# 对应验收项：AC-DOC-01～AC-DOC-04 的跨版本对照，由 run_acceptance.mjs 在门禁检查后调用。
+# 依赖：Python 标准库 + 同目录 deliverable_checks.py / inventory_deliverables.py；需要只读 git 命令。
+# 运行方式（仓库根目录）：
+#   backend/.venv/Scripts/python.exe acceptance_test/scripts/compare_doc_gates.py \
+#       --repo . --output acceptance_test/execution_records/docs/doc-gates-by-version.json \
+#       --docs-commands acceptance_test/execution_records/docs/docs-commands.json \
+#       --openapi-paths acceptance_test/execution_records/docs/openapi-paths.json \
+#       --docs-links acceptance_test/execution_records/docs/docs-links.json
 """只读对照当前工作区与未合入分支的 DOC-001～004 文档门禁结果。
 
 * 当前工作区：可结合本次实际执行输出（docs-commands / openapi-paths / docs-links /
@@ -27,7 +43,9 @@ from deliverable_checks import (
     detect_version,
 )
 from inventory_deliverables import build_report
+# 复用交付物盘点的 build_report 实现 DOC-004，保证两处分类规则一致。
 
+# 默认对照的两个历史提交：PR #158 与 #161 对应的提交短哈希；对象不存在时记入 unavailable 而不是报错。
 DEFAULT_TARGETS = (
     ("#158 abd22927", "abd22927"),
     ("#161 c8d57841", "c8d57841"),
@@ -35,10 +53,12 @@ DEFAULT_TARGETS = (
 
 
 def _git(repo, args):
+# 执行只读 git 命令（不切换分支、不改工作区），返回 CompletedProcess 供调用方检查 returncode。
     return subprocess.run(["git", *args], check=False, cwd=str(repo), capture_output=True, timeout=120)
 
 
 def resolve_commit(repo, ref):
+# 把任意 ref 解析成完整提交哈希；解析失败返回 None。
     completed = _git(repo, ["rev-parse", "--verify", f"{ref}^{{commit}}"])
     if completed.returncode != 0:
         return None
@@ -46,12 +66,14 @@ def resolve_commit(repo, ref):
 
 
 def is_merged(repo, commit, head):
+# 判断 commit 是否已是 head 的祖先（即已合入当前分支）。
     if not commit or not head:
         return False
     return _git(repo, ["merge-base", "--is-ancestor", commit, head]).returncode == 0
 
 
 def branch_of(repo, commit):
+# 列出包含指定提交的本地/远程分支名，去重并去掉 worktree 标记“+”。
     completed = _git(repo, ["branch", "-a", "--contains", commit])
     if completed.returncode != 0:
         return []
@@ -64,11 +86,14 @@ def branch_of(repo, commit):
 
 
 def document_001(tree, full_checks=None):
+# DOC-001：静态核对 CLI 源码含 catalog-init/serve、dev.py 含前后端启动关键字、
+# README 迁移版本一致；传入 full_checks（verify_docs_commands.py 的实跑结果）时再要求其 passed 为真。
     version = detect_version(tree)
     cli_rel = "backend/jit_baseline/cli.py"
     cli_text = tree.read_text(cli_rel) if tree.is_file(cli_rel) else ""
     dev_cmd = tree.is_file("scripts/dev.cmd")
     dev_py_text = tree.read_text("scripts/dev.py") if tree.is_file("scripts/dev.py") else ""
+    # 三项静态子检查：CLI 源码关键字、dev.py 关键字、README 声明版本 = 代码版本。
     subchecks = {
         "cliHelpSourceHasCatalogInitAndServe": "catalog-init" in cli_text and "serve" in cli_text,
         "devScriptHasFrontendAndBackend": dev_cmd and dev_py_text
@@ -76,6 +101,7 @@ def document_001(tree, full_checks=None):
         "readmeMigrationVersionMatchesCode": version["passed"],
     }
     passed = all(subchecks.values())
+    # 若调用方提供了 AC-DOC-01 实跑结果，还要叠加执行结果并列出各子项通过情况。
     if full_checks:
         by_id = {item.get("id"): item for item in full_checks.get("checks", [])}
         subchecks["executedCommandsPassed"] = bool(full_checks.get("passed"))
@@ -98,7 +124,10 @@ def document_001(tree, full_checks=None):
 
 
 def document_002(tree, executed=None):
+# DOC-002：用 check_openapi_snapshot 比较生成契约快照与人工契约/豁免清单；
+# 传入实际执行结果时还要求 check_openapi_paths.py 退出码为 0。
     snapshot = check_openapi_snapshot(tree)
+    # PyYAML 缺失时快照返回 None，直接判不通过并标记 pyyaml_missing。
     if snapshot is None:
         return {"id": "DOC-002", "name": "OpenAPI 与真实路由一致", "passed": False,
                 "method": "snapshot", "problems": ["pyyaml_missing"]}
@@ -124,6 +153,8 @@ def document_002(tree, executed=None):
 
 
 def document_003(tree, executed=None):
+# DOC-003：按与 check_docs_links.py 相同的相对链接解析规则检查 Markdown；
+# 传入实际执行结果时还要求退出码为 0。
     problems = check_markdown_links(tree)
     result = {
         "id": "DOC-003",
@@ -144,6 +175,8 @@ def document_003(tree, executed=None):
 
 
 def document_004(tree, repo, head, include_branch_detection):
+# DOC-004：调用 inventory_deliverables.build_report 盘点交付物，只保留门禁摘要、
+# 六类状态计数、缺失项、人工事项与未合入分支信息。
     report = build_report(tree, repo=repo, head=head, include_branch_detection=include_branch_detection)
     return {
         "id": "DOC-004",
@@ -165,14 +198,17 @@ def document_004(tree, repo, head, include_branch_detection):
 
 
 def load_json(path):
+# 读取可选 JSON 文件（run_acceptance 传入的 docs-commands.json 等），不存在返回 None。
     if path and Path(path).is_file():
         return json.loads(Path(path).read_text(encoding="utf-8"))
     return None
 
 
+# 对单个版本计算四道门禁；claimComplete 仅当该提交已合入 HEAD 且四项全部通过时为真。
 def evaluate_target(label, commit, repo, head, tree, *, full_checks=None,
                     openapi_executed=None, links_executed=None, include_branch_detection=False):
     merged = is_merged(repo, commit, head) if commit else None
+    # 判断是否已合入当前 HEAD；未合入时结论只写“只读对照，不宣称完成”。
     docs = [
         document_001(tree, full_checks),
         document_002(tree, openapi_executed),
@@ -195,6 +231,7 @@ def evaluate_target(label, commit, repo, head, tree, *, full_checks=None,
 
 
 def main():
+# 命令行入口：确定 HEAD 与当前分支，按 --target 或默认列表逐一评估，写 JSON 并打印精简摘要。
     parser = argparse.ArgumentParser(description="只读对照 DOC-001～004 在多个版本上的结果")
     parser.add_argument("--repo", type=Path, default=ROOT)
     parser.add_argument("--output", type=Path, required=True)
@@ -204,6 +241,7 @@ def main():
     parser.add_argument("--openapi-paths", type=Path, default=None)
     parser.add_argument("--docs-links", type=Path, default=None)
     args = parser.parse_args()
+    # 解析目标列表：--target label=ref；未指定时使用 current（工作区）+ 默认两个历史提交。
     repo = args.repo.resolve()
     head_completed = _git(repo, ["rev-parse", "HEAD"])
     head = head_completed.stdout.decode("ascii").strip() if head_completed.returncode == 0 else None
@@ -221,6 +259,7 @@ def main():
         specs = [("current", "WORKTREE"), *DEFAULT_TARGETS]
 
     for label, ref in specs:
+        # 当前工作区直接读本地文件（LocalTree），带上实际执行的文档检查结果与分支/脏工作区状态。
         if ref == "WORKTREE" or label == "current":
             tree = LocalTree(repo)
             result = evaluate_target(
@@ -236,6 +275,7 @@ def main():
             )
             targets.append(result)
             continue
+        # 其他版本：通过 GitTree 只读访问提交对象；解析不到就记入 unavailable。
         commit = resolve_commit(repo, ref)
         if not commit:
             explicit_absent.append({"label": label, "ref": ref, "reason": "commit_unavailable"})
@@ -244,6 +284,7 @@ def main():
         result = evaluate_target(label, commit, repo, head, tree)
         targets.append(result)
 
+    # 汇总完整输出（notes 说明未合入分支只做静态/只读核对、不启动服务）。
     output = {
         "format": "acceptance-doc-gates-comparison-v1",
         "headCommit": head,
@@ -259,6 +300,7 @@ def main():
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # 终端只打印精简摘要，完整明细保存在 --output 指定的 JSON 文件。
     printable = {
         "format": output["format"],
         "headCommit": head,

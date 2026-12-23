@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.batch_collection`."""
+"""保留旧的导入路径，实际实现见 `ml.batch_collection`。"""
 import sys
 import types
 from .ml import batch_collection as _target

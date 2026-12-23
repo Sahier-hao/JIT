@@ -1,12 +1,6 @@
-"""Per-user DeepSeek credentials encrypted with Fernet.
+"""使用 Fernet 加密的每用户 DeepSeek 凭据。
 
-The master key comes from ``JIT_SECRET_KEY`` or a key file outside version
-control. Without explicit configuration the file lives in the current user's
-local data directory and is readable only by that user: POSIX mode ``0600``
-and a Windows ACL limited to the current SID. The file is written to a
-private temporary file and published atomically so another process never
-observes an empty or half-written master key. Only ciphertext and the last
-four characters are stored.
+主密钥来自 ``JIT_SECRET_KEY`` 或版本控制之外的密钥文件。未显式配置时，文件位于当前用户的本地数据目录，且仅该用户可读：POSIX 模式 ``0600``，Windows ACL 仅限当前 SID。文件先写入私有临时文件再原子发布，确保其他进程不会看到空文件或写了一半的主密钥。只存储密文和最后四个字符。
 """
 from __future__ import annotations
 
@@ -45,7 +39,7 @@ RETRY_INTERVAL_SECONDS = 0.02
 
 
 def _user_data_directory() -> Path:
-    """Return the per-user application directory outside the repository."""
+    """返回仓库之外的每用户应用目录。"""
     if os.name == 'nt':
         base = os.environ.get('LOCALAPPDATA')
         root = Path(base) if base else Path.home() / 'AppData' / 'Local'
@@ -58,7 +52,7 @@ def _user_data_directory() -> Path:
 
 
 def default_key_path() -> Path:
-    """Resolve the configured or per-user master key file outside the repo."""
+    """解析配置的或每用户的主密钥文件，位置在仓库之外。"""
     configured = os.environ.get('JIT_SECRET_KEY_FILE')
     if configured:
         return Path(configured).expanduser()
@@ -66,7 +60,7 @@ def default_key_path() -> Path:
 
 
 def _decode_fernet_key(raw: bytes) -> bytes | None:
-    """Return a canonical Fernet key, or ``None`` for empty/invalid content."""
+    """返回规范 Fernet 密钥；内容为空或无效时返回 ``None``。"""
     value = raw.strip()
     if not value:
         return None
@@ -80,7 +74,7 @@ def _decode_fernet_key(raw: bytes) -> bytes | None:
 
 
 def _normalize_key(value: bytes | str) -> bytes:
-    """Accept a Fernet key or derive one from an arbitrary passphrase."""
+    """接受 Fernet 密钥，或从任意口令派生密钥。"""
     raw = value.encode('utf-8') if isinstance(value, str) else value
     raw = raw.strip()
     decoded = _decode_fernet_key(raw)
@@ -94,7 +88,7 @@ _WINDOWS_SID: str | None = None
 
 
 def _windows_sid() -> str:
-    """Return the current process token's user SID without PATH dependency."""
+    """返回当前进程令牌的用户 SID，不依赖 PATH。"""
     global _WINDOWS_SID
     if _WINDOWS_SID:
         return _WINDOWS_SID
@@ -149,7 +143,7 @@ def _windows_sid() -> str:
 
 
 def _windows_set_private_acl(path: Path, *, directory: bool) -> None:
-    """Replace the DACL with one ACE granting the current user full control."""
+    """用一个授予当前用户完全控制权的 ACE 替换 DACL。"""
     import ctypes
     from ctypes import wintypes
 
@@ -229,7 +223,7 @@ def _windows_set_private_acl(path: Path, *, directory: bool) -> None:
 
 
 def _restrict_permissions(path: Path, *, directory: bool = False) -> None:
-    """Limit a key file or its directory to the current user."""
+    """将密钥文件或其目录限制为仅当前用户可访问。"""
     try:
         if os.name == 'nt':
             _windows_set_private_acl(path, directory=directory)
@@ -250,7 +244,7 @@ def _ensure_directory(path: Path, *, private: bool) -> None:
 
 
 def _read_key_file(path: Path, *, settle: float) -> bytes | None:
-    """Read a valid key; wait briefly for another writer to finish."""
+    """读取有效密钥；短暂等待其他写入者完成。"""
     deadline = time.monotonic() + settle
     while True:
         try:
@@ -269,7 +263,7 @@ def _read_key_file(path: Path, *, settle: float) -> bytes | None:
 
 
 def _quarantine_key_file(path: Path) -> Path | None:
-    """Move an unusable key file aside so recovery keeps its evidence."""
+    """把不可用的密钥文件移到一旁，使恢复过程保留证据。"""
     stamp = time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())
     candidate = path.with_name(f'{path.name}.corrupt-{stamp}')
     counter = 1
@@ -285,7 +279,7 @@ def _quarantine_key_file(path: Path) -> Path | None:
 
 
 def _publish_key_file(temp: Path, path: Path) -> bool:
-    """Publish a complete key file without overwriting a concurrent winner."""
+    """发布完整密钥文件，不覆盖并发创建的胜出文件。"""
     try:
         os.link(temp, path)
         return True
@@ -306,7 +300,7 @@ def _publish_key_file(temp: Path, path: Path) -> bool:
 
 
 def _write_key_atomically(path: Path, key: bytes) -> bool:
-    """Write the key to a private temporary file, then publish it atomically."""
+    """把密钥写入私有临时文件，然后原子发布。"""
     temp = path.with_name(
         f'.{path.name}.{os.getpid()}.{secrets.token_hex(8)}.tmp')
     flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
@@ -338,7 +332,7 @@ def _write_key_atomically(path: Path, key: bytes) -> bool:
 
 
 def _resolve_key_file(path: Path) -> bytes:
-    """Load the key file, recovering from corruption or a concurrent create."""
+    """加载密钥文件，并从损坏或并发创建中恢复。"""
     deadline = time.monotonic() + INIT_DEADLINE_SECONDS
     while True:
         key = _read_key_file(path, settle=SETTLE_SECONDS)
@@ -365,7 +359,7 @@ def _resolve_key_file(path: Path) -> bytes:
 
 
 class SecretBox:
-    """Load or create the local master key without touching the repository."""
+    """加载或创建本地主密钥，不触碰仓库。"""
 
     def __init__(self, key_path: Path | None = None):
         self._explicit = key_path is not None
@@ -446,7 +440,7 @@ def validate_model(value) -> str:
 
 
 class DeepSeekKeyService:
-    """Read and write one encrypted key row per account."""
+    """为每个账户读写一条加密密钥记录。"""
 
     def __init__(self, storage, *, box: SecretBox | None = None):
         self.storage = storage

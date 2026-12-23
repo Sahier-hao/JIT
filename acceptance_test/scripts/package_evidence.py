@@ -1,3 +1,15 @@
+# 文件导读：package_evidence.py —— 验收证据脱敏打包与核验摘要生成
+# 用途：把 acceptance_test/execution_records 里的结论性证据（截图、下载导出、用例 JSON、
+#       指标复算、文档门禁结果、多版本 DOC 对照）复制到 docs/evidence/acceptance-test-<日期>/；
+#       文本文件复制时脱敏（仓库路径、运行时缓存路径、用户目录、盘符绝对路径）；
+#       再由实际执行结果推导 verification.json（每条 AC-F/D/U/DOC/M 用例是通过、未执行还是不通过）、
+#       README.md 与 SHA-256 清单 MANIFEST.sha256。
+#       不复制 Playwright trace、服务日志、临时 SQLite 与模型权重；未执行的用例不会写成通过。
+# 对应验收项：AC-F-01～AC-F-10、AC-D-01～AC-D-04、AC-U-01～AC-U-05、AC-M-01、
+#       AC-DOC-01～AC-DOC-04 的证据归档与核验汇总。
+# 依赖：仅 Python 标准库。
+# 运行方式（仓库根目录，先执行 run_acceptance.mjs 产生执行记录）：
+#   backend/.venv/Scripts/python.exe acceptance_test/scripts/package_evidence.py
 """把验收执行记录脱敏复制到 docs/evidence，并生成 SHA-256 清单与核验摘要。
 
 只复制可复核的结论性证据：截图、导出文件、用例 JSON、指标复算、文档门禁结果与
@@ -14,6 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "acceptance_test/execution_records"
 TARGET = ROOT / "docs/evidence/acceptance-test-20261217"
+# 打包范围：INCLUDE 中的执行记录子目录会被复制；FILES 是额外的顶层汇总 JSON；
+# BROWSER_CASES 列出 20 条浏览器/指标验收用例及各自期望存在的证据文件。
 INCLUDE = (
     "screenshots",
     "downloads",
@@ -49,6 +63,7 @@ BROWSER_CASES = (
 
 
 def sanitize(text):
+# 文本脱敏：先替换已知的仓库路径与用户目录，再用正则兜底替换运行时缓存目录和任意盘符绝对路径。
     root = str(ROOT)
     replacements = (
         (root, "<repo>"),
@@ -60,6 +75,7 @@ def sanitize(text):
         ("D:\\code\\jit-defect-prediction", "<repo>"),
         ("D:/code/jit-defect-prediction", "<repo>"),
     )
+    # 逐条替换已登记的绝对路径前缀为占位符。
     for source, target in replacements:
         text = text.replace(source, target)
     text = re.sub(r"<repo>(?:[\\/]{1,2})backend(?:[\\/]{1,2})\.cache(?:[\\/]{1,2})[^\"'\s]+",
@@ -70,6 +86,7 @@ def sanitize(text):
 
 
 def evidence_date(target):
+# 从目标目录名 acceptance-test-YYYYMMDD 推出日期（YYYY-MM-DD）；不符合格式返回 None。
     name = target.name
     if name.startswith("acceptance-test-") and len(name) >= len("acceptance-test-YYYYMMDD"):
         compact = name.removeprefix("acceptance-test-")
@@ -80,6 +97,7 @@ def evidence_date(target):
 
 def digest(path):
     """按 LF 字节计算文本证据摘要，避免检出换行差异改变冻结清单。"""
+    # 不含 NUL 字节视为文本，先把 CRLF 归一为 LF 再求 SHA-256，保证不同检出环境的摘要一致。
     data = path.read_bytes()
     if b"\x00" not in data[:4096]:
         data = data.replace(b"\r\n", b"\n")
@@ -87,6 +105,8 @@ def digest(path):
 
 
 def playwright_case_statuses(path):
+# 解析 Playwright 的 JSON 报告，按用例标题里的 AC-XXX-NN 编号汇总状态：
+# 全部 test 状态为 expected 记“通过”，有 skipped 记“未执行”，其余记“不通过”。
     if not path.is_file():
         return {}
     try:
@@ -94,6 +114,7 @@ def playwright_case_statuses(path):
     except ValueError:
         return {}
     statuses = {}
+    # 深度遍历 suites/specs：spec 标题以 AC-大写-数字 开头才纳入统计。
 
     def walk(suites):
         for suite in suites or []:
@@ -106,6 +127,7 @@ def playwright_case_statuses(path):
                     test.get("status")
                     for test in spec.get("tests") or []
                 ]
+                # 一条 spec 可能对应多个 project 的 test，全部 status 为 expected 且 spec.ok 才算通过。
                 ok = bool(spec.get("ok"))
                 if ok and all(status == "expected" for status in statuses_list):
                     statuses[match.group(1)] = "通过"
@@ -120,6 +142,8 @@ def playwright_case_statuses(path):
 
 
 def metrics_case_result(target):
+# AC-M-01 判定：复算分数与参考预测最大差、6 项指标最大差都不超过 1e-12，
+# 且 API 评估与复算的混淆矩阵/正负样本计数一致、accuracy 一致。
     path = target / "metrics/recomputation.json"
     if not path.is_file():
         return "未执行", {}
@@ -137,6 +161,7 @@ def metrics_case_result(target):
         "apiMatchesRecomputation": api_evaluation.get("matchesRecomputation"),
         "apiAccuracyMatches": api_evaluation.get("accuracyMatches"),
     }
+    # 任何一项超差、字段缺失或类型不对都判不通过；recomputation.json 不存在则判未执行。
     passed = (
         isinstance(reference_diff, (int, float)) and abs(reference_diff) <= 1e-12
         and isinstance(metric_diff, (int, float)) and abs(metric_diff) <= 1e-12
@@ -147,6 +172,11 @@ def metrics_case_result(target):
 
 
 def write_verification(target, copied):
+# 生成 verification.json：
+# 1. 把 20 条归档用例（10 条 AC-F、4 条 AC-D、5 条 AC-U、1 条 AC-M）的 Playwright/复算状态
+#    与证据文件是否齐全合并为 通过 / 未执行 / 不通过；
+# 2. 汇总 4 条文档门禁 AC-DOC-01～AC-DOC-04 的结果；
+# 3. 统计总数，附上 DOC 门禁多版本对照摘要与“待人工复核”声明。
     docs_commands = json.loads((target / "docs/docs-commands.json").read_text(encoding="utf-8"))
     openapi = json.loads((target / "docs/openapi-paths.json").read_text(encoding="utf-8"))
     links = json.loads((target / "docs/docs-links.json").read_text(encoding="utf-8"))
@@ -157,6 +187,7 @@ def write_verification(target, copied):
                   if comparison_path.is_file() else None)
     playwright = playwright_case_statuses(target / "playwright-results.json")
     checks = []
+    # 逐条判断：证据文件缺失记入 missingEvidence；AC-M-01 看指标复算结果，其余看 Playwright 状态。
     for case_id, category, name, evidence in BROWSER_CASES:
         missing = [item for item in evidence if not (target / item).is_file()]
         if case_id == "AC-M-01":
@@ -184,6 +215,7 @@ def write_verification(target, copied):
             "evidence": evidence,
             "missingEvidence": missing,
         })
+    # 文档门禁四项直接取各检查结果 JSON 的通过标记，并保留失败子项、退出码与输出摘要。
     doc_checks = [
         {
             "id": "AC-DOC-01", "category": "文档", "name": "部署说明可执行",
@@ -226,12 +258,14 @@ def write_verification(target, copied):
         },
     ]
     checks.extend(doc_checks)
+    # 汇总统计全部 24 条（20 条浏览器/指标用例 + 4 条文档门禁）的结果数量。
     summary = {
         "total": len(checks),
         "passed": sum(1 for item in checks if item["result"] == "通过"),
         "failed": sum(1 for item in checks if item["result"] == "不通过"),
         "notExecuted": sum(1 for item in checks if item["result"] == "未执行"),
     }
+    # 如有 DOC 门禁多版本对照，提取每个版本的合并状态与四项结论摘要。
     version_summary = None
     if comparison:
         version_summary = [
@@ -245,6 +279,7 @@ def write_verification(target, copied):
             }
             for item in comparison.get("targets", [])
         ]
+    # 写出机器可读的核验摘要；humanReview 固定声明人工审核尚未完成，由组员逐条签字。
     (target / "verification.json").write_text(json.dumps({
         "kind": "acceptance-verification",
         "candidateCommit": run_summary.get("candidateCommit"),
@@ -260,13 +295,17 @@ def write_verification(target, copied):
 
 
 def main():
+# 主流程：重建目标证据目录 → 复制并脱敏文本证据 → 生成 verification.json →
+# 写说明 README 与 SHA-256 清单 → 打印打包统计。
     parser = argparse.ArgumentParser(description="打包脱敏验收证据")
     parser.add_argument("--target", type=Path, default=TARGET)
     args = parser.parse_args()
     target = args.target.resolve()
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
+    # 目标目录每次整体重建，避免残留上次打包的旧文件。
     copied = []
+    # 复制执行记录子目录：json/log/md/csv/txt 先脱敏再写，其余（截图、下载文件等）原样复制。
     for directory in INCLUDE:
         source = SOURCE / directory
         if not source.is_dir():
@@ -283,6 +322,7 @@ def main():
             else:
                 shutil.copy2(path, destination)
             copied.append(relative.as_posix())
+    # 复制顶层汇总文件 playwright-results.json 与 run-summary.json（同样脱敏）。
     for name in FILES:
         source = SOURCE / name
         if source.is_file():
@@ -291,8 +331,10 @@ def main():
                                    encoding="utf-8")
             copied.append(name)
 
+    # 生成 verification.json，并把文件名追加到已复制清单。
     run_summary, inventory, comparison = write_verification(target, copied)
 
+    # 读取 run-summary 生成 README 文案与打包摘要。
     commit = run_summary.get("candidateCommit") or ""
     branch = run_summary.get("candidateBranch") or ""
     generated = evidence_date(target) or (run_summary.get("generatedAt") or "")[:10]
@@ -304,6 +346,7 @@ def main():
                 f"{'（未合入，只读对照，不宣称完成）' if item['unmerged'] else ''}；"
                 + "、".join(f"{key} {value}" for key, value in item["summary"].items())
             )
+    # 打包摘要：文件数、总字节数、已脱敏项与明确不复制的内容。
     summary = {
         "format": "acceptance-evidence-package-v1",
         "candidateCommit": commit,
@@ -315,6 +358,7 @@ def main():
         "docGateStatusCounts": inventory.get("statusCounts"),
         "docGateManualSummary": inventory.get("manualSummary"),
     }
+    # 生成供人工阅读的证据包说明 README（候选版本、复现入口、说明与门禁对照）。
     readme_lines = [
         f"# 验收测试证据包（{generated}）",
         "",
@@ -351,9 +395,11 @@ def main():
     ]
     (target / "README.md").write_text("\n".join(readme_lines), encoding="utf-8")
     copied.append("README.md")
+    # 把 README 追加到清单后，统一计算全部已复制文件的 SHA-256，写成两空格分隔的 MANIFEST.sha256 冻结清单。
     manifest = {relative: digest(target / relative) for relative in sorted(copied)}
     (target / "MANIFEST.sha256").write_text(
         "".join(f"{value}  {name}\n" for name, value in manifest.items()), encoding="ascii")
+    # 打印打包摘要（target 使用相对仓库的路径，不输出本机绝对路径）。
     print(json.dumps({"target": str(target.relative_to(ROOT)), **summary}, ensure_ascii=False, indent=2))
 
 

@@ -1,4 +1,4 @@
-"""Bound and validate JSON before any model computation."""
+"""在模型计算前限制 JSON 大小并完成校验。"""
 import json
 import math
 import re

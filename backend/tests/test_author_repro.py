@@ -44,8 +44,8 @@ def test_v3_rexp_uses_decaying_prior_commits_and_excludes_future():
         "files": [{"path": "pkg/a.py", "added": 1, "deleted": 0}],
     }
     metrics = history.features(commit, schema="kamei14-git-v3")
-    # One commit is one year old (0.5), one is current (1.0), and the future
-    # commit is excluded rather than counted as experience.
+    # 一年前的提交权重为 0.5，当前提交权重为 1.0，
+    # 未来的提交不计入经验。
     assert metrics["rexp"] == pytest.approx(1.5)
     assert metrics["_negativeAuthorAges"] == 1
 

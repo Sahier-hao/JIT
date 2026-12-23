@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.model_lineage`."""
+"""保留旧的导入路径，实际实现见 `ml.model_lineage`。"""
 import sys
 import types
 from .ml import model_lineage as _target

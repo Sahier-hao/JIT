@@ -1,4 +1,4 @@
-"""Label maturity policy shared by dataset collection, training and qualification."""
+"""数据集采集、训练与准入共用的标签成熟策略。"""
 
 from ..errors import BaselineError
 
@@ -30,11 +30,10 @@ def status_counts(records):
 
 
 def apply_label_maturity(records, policy=None):
-    """Return filtered records and auditable policy metadata.
+    """返回过滤后的记录和可审计的策略元数据。
 
-    Legacy datasets without maturity columns remain trainable through the
-    legacy-unrecorded path, but they are not eligible for formal release
-    qualification.
+    缺少成熟度列的旧数据集仍可通过 legacy-unrecorded 路径训练，
+    但不具备正式发布准入资格。
     """
     requested = resolve_policy(policy)
     counts = status_counts(records)

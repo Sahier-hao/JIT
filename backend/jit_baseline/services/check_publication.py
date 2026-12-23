@@ -1,8 +1,6 @@
-"""Project-level GitHub Check publication.
+"""项目级 GitHub Check 发布。
 
-Only background automatic PR analysis using the project's fixed model may
-enqueue publication. A publication never changes analysis results; failures are
-stored with bounded retries and a visible reason.
+只有使用项目固定模型的后台自动 PR 分析才能排队发布。发布绝不改变分析结果；失败时以有界重试和可见原因记录。
 """
 from __future__ import annotations
 

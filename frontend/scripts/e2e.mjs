@@ -1,9 +1,9 @@
 /**
- * Run one browser suite from the shared Playwright config.
+ * 用共享 Playwright 配置运行一套浏览器测试。
  *
- * The shared config starts one isolated backend/frontend pair. Suites that need
- * a fixture mode or dedicated ports declare it here instead of copying the
- * whole webServer block into another config file.
+ * 共享配置会启动一组隔离的前后端服务。需要特殊测试数据
+ * 或独立端口的套件在这里声明差异即可，
+ * 无需复制整段 webServer 配置。
  */
 import { spawn } from 'node:child_process'
 

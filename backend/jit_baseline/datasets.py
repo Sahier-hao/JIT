@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.datasets`."""
+"""保留旧的导入路径，实际实现见 `ml.datasets`。"""
 import sys
 import types
 from .ml import datasets as _target

@@ -1,10 +1,6 @@
-"""Server-side personal review work persistence with account isolation.
+"""带账户隔离的服务端个人审查工作持久化。
 
-The browser keeps a local working copy and recovery copy; this service is the
-cross-device source of truth. Every write is scoped to the authenticated account
-and uses an optimistic revision. Rounds, questions, drafts and reading progress
-are stored inside the validated work payload so old and new rounds keep their
-original structure.
+浏览器保留本地工作副本与恢复副本；本服务是跨设备的可信来源。每次写入都限定在已认证账户内，并使用乐观修订号。轮次、问题、草稿和阅读进度都存储在已校验的工作载荷中，因此新旧轮次都能保持各自原有结构。
 """
 from __future__ import annotations
 
@@ -36,7 +32,7 @@ def parse_key(value):
 
 
 def validate_work(key, work):
-    """Validate the fields the server stores and returns a normalized copy."""
+    """校验服务端存储的字段，并返回规范化副本。"""
     if not isinstance(work, dict):
         _invalid('根节点必须是对象')
     owner, name, number = parse_key(key)

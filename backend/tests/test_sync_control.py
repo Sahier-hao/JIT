@@ -133,7 +133,7 @@ def test_cancel_endpoint_public_idempotent_and_has_error_envelope(service):
     app = create_app(database=service.sync.storage.path, artifact_root=service.artifact_root,
                      sync_service=service)
     with TestClient(app) as client:
-        # Create live jobs after startup recovery has processed interrupted jobs.
+        # 先让启动恢复流程处理已中断任务，再创建本轮运行中的任务。
         seed(service, 'queued')
         seed(service, 'completed', 'completed')
         seed(service, 'running', 'collecting')

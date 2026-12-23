@@ -1,4 +1,4 @@
-/** Regenerate TypeScript types from the curated public OpenAPI contract. */
+/** 依据维护的公共 OpenAPI 契约重新生成 TypeScript 类型。 */
 import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 

@@ -1,4 +1,4 @@
-"""Manually triggered AI fix suggestions on fixed public PR snapshots."""
+"""在固定公开 PR 快照上手动触发 AI 修复建议。"""
 from __future__ import annotations
 
 import hashlib
@@ -38,7 +38,7 @@ def _age_seconds(value):
 
 
 class AiReviewService:
-    """Persistence, public-repository checks and one in-flight call per user."""
+    """持久化、公开仓库检查，以及每个用户同时最多一个在途调用。"""
 
     def __init__(self, storage, pr_review, explanation_service, key_service,
                  *, client=None, github_metadata=None, executor=None):

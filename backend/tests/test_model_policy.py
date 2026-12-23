@@ -43,7 +43,7 @@ def test_first_compatible_registration_bootstraps_default_and_reregistration_pre
     catalog.register_key('tree')
     assert catalog.policy(second) == {'enabled': False, 'isDefault': False}
     assert catalog.default_model_id() == first
-    assert catalog.load_model(second)[1]['modelId'] == second  # history may still load
+    assert catalog.load_model(second)[1]['modelId'] == second  # 历史记录仍可加载原模型
 
 
 def test_verified_load_is_reused_but_tampering_still_fails(policy, monkeypatch):
@@ -121,7 +121,7 @@ def test_disabled_or_incompatible_model_cannot_become_default(policy):
     with pytest.raises(BaselineError) as error:
         catalog.update_policy(second, {'isDefault': True})
     assert error.value.code == 'MODEL_DISABLED'
-    # Enabling and setting default is one valid operation.
+    # 允许在一次操作中同时启用模型并将它设为默认。
     catalog.update_policy(second, {'enabled': True, 'isDefault': True})
     assert catalog.default_model_id() == second
     with catalog.store.connection(write=True) as db:
@@ -318,7 +318,7 @@ def test_explicit_override_default_and_disabled_selection(policy, tmp_path):
         assert error.value.code == 'MODEL_DISABLED'
         (catalog.root / 'tree/model.joblib').unlink()
         with pytest.raises(BaselineError):
-            service._generic_model()  # never falls back to a different model
+            service._generic_model()  # 不得自动改用其他模型
     finally:
         service._executor.shutdown(wait=True)
 
@@ -346,7 +346,7 @@ def test_queued_default_is_pinned_and_disabled_model_keeps_completed_results(pol
     repo = _small_repo(tmp_path)
     payload = {'repositoryUrl': str(repo), 'since': '2024-01-01', 'until': '2025-01-01',
                'strategy': strategy}
-    # Hold the single worker so policy changes happen deterministically before execution.
+    # 暂时阻塞唯一的工作线程，确保策略变更发生在任务执行之前。
     from threading import Event
     release = Event()
     service._executor.submit(release.wait)

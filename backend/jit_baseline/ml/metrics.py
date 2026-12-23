@@ -1,4 +1,4 @@
-"""Frozen classification and whole-commit effort evaluation."""
+"""冻结的分类指标与整次提交工作量评价。"""
 import math
 
 from sklearn.metrics import average_precision_score, roc_auc_score

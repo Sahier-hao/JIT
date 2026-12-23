@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.split_preview`."""
+"""保留旧的导入路径，实际实现见 `ml.split_preview`。"""
 import sys
 import types
 from .ml import split_preview as _target

@@ -1,8 +1,6 @@
-"""Parse fixed unified patches into line-level review candidates.
+"""把固定 unified patch 解析为行级审查候选。
 
-Only complete new-side added lines from source files covered by a frozen
-line model are eligible. The parser never reads the working tree or invents
-missing lines.
+只有冻结行模型覆盖的源码文件中、新侧完整新增行才符合条件。解析器从不读取工作区，也不编造缺失的行。
 """
 from __future__ import annotations
 
@@ -46,7 +44,7 @@ def patch_candidates(
     patch_complete: bool,
     expected_additions: int | None = None,
 ) -> dict:
-    """Return candidates and a stable coverage status for one file patch."""
+    """为单个文件补丁返回候选及稳定的覆盖状态。"""
     language = source_language(path)
     if language is None:
         return {"status": "unsupported-language", "language": None, "candidates": []}

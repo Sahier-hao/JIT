@@ -1,4 +1,4 @@
-"""Train-only fixed pipeline and chronological partitioning."""
+"""只在训练集上拟合的固定流水线与按时间划分。"""
 import warnings
 
 import numpy as np

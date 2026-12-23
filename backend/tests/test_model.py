@@ -90,7 +90,7 @@ def test_test_labels_do_not_affect_risks_or_training_statistics():
     assert predict_risks(model, changed) == predict_risks(model, test)
     if "scale" in get_algorithm(DEFAULT_ALGORITHM)["preprocess"]:
         expected_train_mean = np.column_stack([np.log1p(np.array([r["features"] for r in train])[:, [0, 1, 2, 4, 5]]), np.full(40, .5)]).mean(axis=0)
-        # Original column order is retained by the transformation.
+        # 变换后保留原始列顺序。
         assert np.allclose(model.named_steps["scale"].mean_, expected_train_mean[[0, 1, 2, 5, 3, 4]])
 
 

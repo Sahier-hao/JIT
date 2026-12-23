@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.candidate`."""
+"""保留旧的导入路径，实际实现见 `services.candidate`。"""
 import sys
 import types
 from .services import candidate as _target

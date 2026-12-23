@@ -1,4 +1,4 @@
-"""CI report handoff tests. [AI生成]"""
+"""CI 报告交接测试。 [AI生成]"""
 from pathlib import Path
 
 import yaml

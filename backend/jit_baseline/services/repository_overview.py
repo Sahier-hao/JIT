@@ -1,7 +1,6 @@
-"""Cached public GitHub metadata for the repository overview page.
+"""仓库概览页缓存的公开 GitHub 元数据。
 
-This is repository activity, not model output and not a defect rate. It never
-reads labels, runs a model or changes the project's current analysis.
+这是仓库活动，不是模型输出，也不是缺陷率。它绝不读取标签、运行模型或更改项目的当前分析。
 """
 import json
 import os

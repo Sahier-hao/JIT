@@ -1,4 +1,4 @@
-"""Registered chronological split presets and deterministic partition profiles."""
+"""已登记的时间切分预设与确定性分区配置。"""
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -25,7 +25,7 @@ CUSTOM_PATTERN = re.compile(r"^temporal-custom-(\d+)-(\d+)-(\d+)$")
 
 
 def resolve_preset(value=None):
-    """Resolve an omitted preset to the legacy 70/15/15 policy; reject aliases."""
+    """将省略的预设解析为旧版 70/15/15 策略；拒绝别名。"""
     preset = DEFAULT_PRESET if value is None else value
     if not isinstance(preset, str) or (preset not in PRESETS and not _custom_ratios(preset)):
         raise BaselineError("SPLIT_POLICY_INVALID", "切分只支持已注册预设或合计为 100 的三个整数比例")
@@ -58,7 +58,7 @@ def validate_ratios(ratios):
 
 
 def resolve_split(preset=None, ratios=None):
-    """Return the canonical id for a preset or integer ratio policy."""
+    """返回预设或整数比例策略的规范 id。"""
     if preset is not None and ratios is not None:
         raise BaselineError("SPLIT_POLICY_INVALID", "splitPreset 与 splitRatios 只能提交一个")
     if ratios is not None:
@@ -96,7 +96,7 @@ def membership_digest(partitions):
 
 
 def policy_for_partitions(partitions, preset=None):
-    """Describe a fixed member set assembled from local project partitions."""
+    """描述由本地项目分区组装出的固定成员集合。"""
     preset = resolve_preset(preset)
     if not isinstance(partitions, dict) or set(partitions) != set(PARTITIONS):
         raise BaselineError("SPLIT_INVALID", "显式切分必须包含三个分区")
@@ -132,7 +132,7 @@ def policy_for_partitions(partitions, preset=None):
 
 
 def split_records(records, preset=None, *, require_classes=True):
-    """Split unique records by sorted timestamp groups without crossing a boundary."""
+    """按排序后的时间戳分组切分唯一记录，不跨越时间边界。"""
     preset = resolve_preset(preset)
     if not records or len({record["id"] for record in records}) != len(records):
         raise BaselineError("SPLIT_INVALID", "分区为空或提交身份重复")

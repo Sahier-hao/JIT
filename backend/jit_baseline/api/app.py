@@ -1,4 +1,4 @@
-"""Local project analysis, model catalog and historical verification API."""
+"""本地项目分析、模型目录与历史验证 API。"""
 import hashlib
 import json
 import os
@@ -24,6 +24,8 @@ def _supplied_directory():
     return Path(configured) if configured else DEFAULT_RUN
 
 
+# 后端装配入口。先创建应用和共享服务，再把每个 URL 绑定到处理函数。
+# 排查一个按钮时，可以用浏览器的请求路径搜索对应装饰器，再跟进它调用的服务。
 def create_app(directory: Path | None = None, *, database=None, artifact_root=None,
                sync_service=None, dataset_root=None, training_service=None,
                dataset_build_service=None):
@@ -57,6 +59,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
             app.state.ai_review.close()
             await run_in_threadpool(app.state.pr_updates.close)
             await run_in_threadpool(app.state.updates.close)
+            # 只关闭应用自己创建的服务。调用方注入的实例可能还要给别的测试或应用用。
             if owns_sync:
                 await run_in_threadpool(app.state.sync.close)
             if owns_training:
@@ -84,6 +87,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
     from ..catalog_storage import DEFAULT_DATABASE, CatalogStorage
     install_errors(app)
     database = database if database is not None else os.environ.get('JIT_CATALOG_DATABASE', DEFAULT_DATABASE)
+    # 目录库记录有哪些数据集、模型和任务。下面的 ModelCatalog 按登记信息去产物目录查找模型文件。
     storage = CatalogStorage(database)
     from ..admin import install_admin
     install_admin(app, storage)
@@ -229,6 +233,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return pr_updates.refresh_list(repository_id, state=state, page=page, can_view=pr_model_visibility(request))
 
     @app.post('/api/v1/repositories/{repository_id}/pull-requests/analyze')
+    # scope 决定选哪些 PR，modelId 决定用哪个模型。
+    # 把鉴权函数传给服务，这样即使模型由服务端选出，也可以按本次请求的身份检查。
     async def analyze_all_repository_pull_requests(repository_id: str, request: Request):
         body = await request.body()
         payload = await read_object(request) if body else {}
@@ -722,7 +728,7 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
 
     @app.get('/api/v1/repository-models')
     def repository_models(request: Request):
-        # Public selection metadata only: no training evidence, paths or verification reports.
+        # 只提供公开选择元数据：不包含训练证据、路径或验证报告。
         from ..ml.catalog import PR_TRIAL_SCHEMAS, analysis_compatibility
         from ..ml.model_usage import describe_usage
         from ..ml.research_evaluation import LIFECYCLE_LABELS
@@ -1264,6 +1270,8 @@ def create_app(directory: Path | None = None, *, database=None, artifact_root=No
         return record
 
     @app.post('/api/v1/repository-syncs')
+    # 分支分析入口。同步代码交给线程池，避免阻塞其他请求。
+    # 202 表示新任务已受理，200 表示复用已有任务。最终是否成功要看任务详情。
     async def create_sync(request: Request):
         payload = await read_object(request)
         result, created = await run_in_threadpool(sync_service.create, payload,

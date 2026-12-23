@@ -40,7 +40,7 @@ def main():
                                       cwd=ROOT, capture_output=True)
             if filtered.returncode == 0:
                 candidates.add(hashlib.sha256(filtered.stdout).hexdigest())
-        # Specs use Git's normal text/EOL filters. Frozen evidence above is always exact bytes.
+        # 规格文件沿用 Git 的文本和换行规则，上面的冻结证据按原始字节比较。
         assert spec['before'] in candidates, spec['path']
         if (sha(path) if path.is_file() else None) != spec['after']:
             changed.append(spec['path'])

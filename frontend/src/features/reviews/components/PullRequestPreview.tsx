@@ -1,3 +1,4 @@
+import { splitPath } from '@/features/reviews/pages/reviewShared'
 import { Button } from '@/components/ui/button'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { X, Search, ChevronDown, ArrowLeft } from 'lucide-react'
@@ -192,11 +193,13 @@ export function PullRequestPreview({ source, remoteState, repositoryId, navigate
           <div className="px-3 pb-2"><Input placeholder="筛选路径" aria-label="筛选 PR 文件路径" value={filter} onChange={event => setFilter(event.target.value)}/></div>
           <div className="max-h-44 min-h-0 flex-1 overflow-auto px-2 pb-2 lg:max-h-none" role="listbox" aria-label="PR 文件列表">
             {files.map((item, index) => {
+              const { dir, name } = splitPath(item.path)
+              const previousDir = index > 0 ? splitPath(files[index - 1].path).dir : ''
               const check = checks.fileResult(item.path)
               return <Button variant="ghost" key={item.path} type="button" role="option" aria-selected={path === item.path} className={cn('h-auto min-w-0 flex w-full items-start justify-between gap-2 whitespace-normal rounded-sm border-0 bg-transparent px-1.5 py-1.5 text-left text-xs transition-colors', path === item.path ? 'bg-accent-soft text-foreground' : 'text-foreground-2 hover:bg-hover')} onClick={() => { setPath(item.path); setJumpLocation(undefined) }}>
               <span className="min-w-0 flex-1" title={item.path}>
-                <span className="block truncate font-medium">{item.path.slice(item.path.lastIndexOf('/') + 1)}</span>
-                <span className="block truncate text-[11px] text-foreground-4">{files[index - 1]?.path.slice(0, files[index - 1].path.lastIndexOf('/')) === item.path.slice(0, item.path.lastIndexOf('/')) ? '' : item.path.slice(0, item.path.lastIndexOf('/'))}</span>
+                <span className="block truncate font-medium">{name}</span>
+                <span className="block truncate text-[11px] text-foreground-4">{dir === previousDir ? '' : dir}</span>
               </span>
               <span className="flex shrink-0 flex-col items-end gap-0.5 text-[11px] tabular-nums">
                 <span className="flex gap-1">

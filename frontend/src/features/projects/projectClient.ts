@@ -1,7 +1,7 @@
 /**
  * 项目管理接口（change `add-project-management`）。
  *
- * 新项目由服务端准备首次分析；项目页管理自动更新、专项分析与历史记录。
+ * 新项目登记后可开启分支提醒。实际分析有独立的任务和进度。
  * 契约立场与其它请求层一致：形状不符不猜测，删除只接受服务端的成功语义（204）。
  */
 import { useCallback, useEffect, useState } from 'react'
@@ -22,7 +22,8 @@ function projectPath(repositoryId: string): string {
   return `/api/v1/repositories/${encodeURIComponent(repositoryId)}`
 }
 
-/** 接入项目并准备首次分析；重复地址保留既有项目与自动更新设置。 */
+/** 接入项目；重复地址保留既有项目与自动更新设置。 */
+// 登记项目和发起分析是两个动作。这里传的是仓库地址，返回项目身份，后续查看历史记录要用到它。
 export function createRepository(url: string, signal?: AbortSignal): Promise<CreatedRepository> {
   return apiRequestWithStatus({
     path: '/api/v1/repositories',
@@ -71,6 +72,7 @@ export function selectRepositoryView(
 }
 
 /** 项目的分析记录分页（按创建时间倒序）。 */
+// limit 表示这一页最多取多少条，offset 是前面已跳过的条数。例如每页 20 条时第二页从 20 开始。
 export function fetchRepositorySyncsPage(
   repositoryId: string,
   limit = 20,
@@ -94,6 +96,7 @@ export function deleteRepositorySync(syncId: string, signal?: AbortSignal): Prom
   }).then(() => { projectsChanged() })
 }
 
+// 向服务端提出取消任务的请求。它和 AbortSignal 不同，后者只能停止浏览器等待当前网络请求。
 export function cancelRepositorySync(syncId: string, signal?: AbortSignal): Promise<SyncView> {
   return apiRequest({ path: `/api/v1/repository-syncs/${encodeURIComponent(syncId)}/cancel`, method: 'POST', signal })
     .then(body => {

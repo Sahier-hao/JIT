@@ -1,9 +1,9 @@
 /**
- * Capture P7 end-to-end evidence screenshots from an isolated frontend/backend pair.
+ * 在隔离的前后端环境中截取 P7 端到端验证证据。
  *
- * Required env: P7_E2E_USERNAME, P7_E2E_PASSWORD.
- * Optional: P7_FRONTEND_URL (default http://127.0.0.1:4174),
- *           P7_EVIDENCE_DIR (default ../docs/evidence/add-multilanguage-end-to-end-evidence/screenshots),
+ * 必填环境变量为 P7_E2E_USERNAME 和 P7_E2E_PASSWORD。
+ * 可选变量 P7_FRONTEND_URL（默认 http://127.0.0.1:4174）、
+ *           P7_EVIDENCE_DIR（默认 ../docs/evidence/add-multilanguage-end-to-end-evidence/screenshots）、
  *           P7_PROJECT_ID, P7_SNAPSHOT_ID, P7_BATCH_ID, P7_EXPERIMENT_ID.
  */
 import { chromium } from '@playwright/test'

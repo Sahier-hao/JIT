@@ -33,7 +33,7 @@ def test_effort_ties_follow_time_then_identity_without_label_ordering():
     from jit_baseline.metrics import evaluate
     records = examples()
     result = evaluate(records, [.5] * 4)
-    # Latest commit costs 4 and cannot fit budget 2: never skip it for positive labels.
+    # 最新提交的成本为 4，预算只有 2。即使后面有正例，也不能跳过它。
     assert result["effort"]["selectedCount"] == 0
 
 

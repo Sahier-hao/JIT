@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.training_tasks`."""
+"""保留旧的导入路径，实际实现见 `services.training_tasks`。"""
 import sys
 import types
 from .services import training_tasks as _target

@@ -4291,13 +4291,27 @@ export type UserPredictionSplitOptions = {
     }>;
 };
 
-export type UserPredictionBatchRequest = {
+export type UserPredictionBatchRequest = UserPredictionDatasetBatchRequest | UserPredictionProjectBatchRequest;
+
+export type UserPredictionDatasetBatchRequest = {
     datasetVersion: string;
     modelId: Uuid;
     threshold?: number;
     partition?: 'train' | 'validation' | 'test';
     splitSource?: 'model' | 'preset';
     splitPreset?: string;
+};
+
+export type UserPredictionProjectBatchSource = {
+    kind: 'project';
+    repositoryId: Uuid;
+    syncId: Uuid;
+};
+
+export type UserPredictionProjectBatchRequest = {
+    modelId: Uuid;
+    threshold?: number;
+    source: UserPredictionProjectBatchSource;
 };
 
 export type UserPredictionSingleSource = {

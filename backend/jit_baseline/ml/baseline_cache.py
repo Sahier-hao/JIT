@@ -1,11 +1,9 @@
-"""Process-level cache for training-partition feature baselines.
+"""训练分区特征基线的进程级缓存。
 
-Computing a baseline reads every training commit of a dataset version and was the
-dominant cost of a single prediction for fourteen-field models. Baselines depend
-only on the registered model artifact, the dataset version and the training
-partition members, so they are computed once per process and reused. The cache
-key includes the artifact hash and the member hash; replacing the artifact,
-rewriting the split or pointing at another dataset version produces a new key.
+计算基线会读取某个数据集版本的全部训练提交，是十四字段模型单次预测的
+主要开销。基线只依赖已登记的模型产物、数据集版本和训练分区成员，
+因此每个进程只计算一次并复用。缓存键包含产物哈希与成员哈希；
+替换产物、重写划分或指向另一个数据集版本，都会产生新的缓存键。
 """
 from __future__ import annotations
 
@@ -37,7 +35,7 @@ def _split_fingerprint(directory):
 
 
 class FeatureBaselineCache:
-    """Bounded, thread-safe cache keyed by model, artifact, dataset and members."""
+    """有界、线程安全的缓存，以模型、产物、数据集和成员为键。"""
 
     def __init__(self, storage, max_entries=32):
         self.storage = storage
@@ -76,7 +74,7 @@ class FeatureBaselineCache:
 
     def get(self, *, model_id, artifact_sha256, directory, dataset_version,
             names, dataset_manifest_sha256=None):
-        """Return means, member identity and training ids for one model baseline."""
+        """返回单个模型基线的均值、成员身份和训练 id。"""
         names = tuple(names)
         ids, member = self._training_ids(directory, artifact_sha256)
         if not dataset_version:

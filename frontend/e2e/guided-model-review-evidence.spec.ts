@@ -2,6 +2,23 @@
 // [AI生成-人工修改]: 0 条
 // [手写]: 0 条
 // 来源提示词: integration_test/provenance/prompts/integration-delivery.md
+// ============================================================================
+// 文件导读：引导式训练、IDE 插件页与固定 PR/提交行级证据 端到端（E2E）测试
+// ----------------------------------------------------------------------------
+// 本文件属于四类测试中的「E2E 浏览器测试」（前端仓库 e2e 目录的独立版本），
+// 由 Playwright 驱动真实浏览器访问前端与后端，覆盖：
+//   1. 导入小型 CSV 数据集，打开「开始训练」弹窗，检查逻辑回归参数说明、
+//      修改 C 值显示「已修改」、恢复默认值，然后取消；
+//   2. 访问 IDE 插件页，确认有说明且不提供假的 VSIX 下载链接，390px 无溢出；
+//   3. 通过 /__test/context 取固定仓库与同步夹具，找到包含 review.ts 的固定
+//      提交，核对 /line-evidence 返回 supported，并在提交详情弹窗查看行级排序；
+//   4. 为固定 PR #2 抓取快照，人为延迟 review.ts 的行级证据请求后快速切换到
+//      review2.ts，验证页面不会被过期响应覆盖；
+//   5. 打开仅含 Python 的 PR #1，确认明确提示语言不在覆盖范围；
+//   6. 写出证据 JSON 与网络抓包。
+// 依赖：@playwright/test、node:crypto、node:fs 与同目录辅助模块。
+// 环境变量 JIT_REGRESSION_API 可覆盖测试辅助接口地址（默认本地回归端口）。
+// ============================================================================
 import { expect, test, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
@@ -9,20 +26,25 @@ import { ensureDir, runEvidenceDir, runScreenshotDir } from '../evidence.ts'
 import { loginOrCreateUser } from './support/user-session.ts'
 import { captureNetworkEvidence } from './support/network-evidence.ts'
 
+// 受控预览仓库地址（夹具数据，不是真实外网请求目标）。
 const preview = 'https://github.com/preview/project'
+// 隔离回归服务的 API 地址，可用环境变量覆盖，默认指向本地 18860 端口。
 const api = process.env.JIT_REGRESSION_API ?? 'http://127.0.0.1:18860'
 
+// 断言页面无横向溢出。
 async function noOverflow(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 }
 
+// 主用例：训练引导、IDE 页、提交与 PR 行级证据。
 test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/commit line evidence', async ({ page }, info) => {
   test.setTimeout(300_000)
   const runId = randomUUID()
   await loginOrCreateUser(page)
   const stopNetwork = captureNetworkEvidence(page, 'guided-evidence')
 
-  // Real training method directory -> inline explanation -> restore default.
+  // 真实训练方法目录 -> 内联说明 -> 恢复默认值。
+  // 步骤 1：先上传 1 行 CSV 数据集（openstack-six-v1 结构），再进训练页。
   const csv = 'commit_id,author_date,bugcount,ns,nd,nf,ent,la,ld\n'
     + `${'a'.repeat(40)},1350000000,1,1,1,1,0,1,0\n`
   const imported = await page.request.post('/api/v1/user/datasets/import?dataset=guided-evidence&schema=openstack-six-v1&filename=guided.csv', {
@@ -35,10 +57,12 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   const logistic = training.getByRole('checkbox', { name: /逻辑回归/ }).first()
   await expect(logistic).toBeVisible({ timeout: 30_000 })
   await logistic.check()
+  // 展开参数区：每个参数应带有通俗说明、默认值与允许范围。
   await training.locator('summary').filter({ hasText: '参数' }).click()
   await expect(training.getByText('值越大限制越弱；先围绕 1 调整。')).toBeVisible()
   await expect(training.getByText('默认 1', { exact: true })).toBeVisible()
   await expect(training.getByText('范围 0.01–100', { exact: true })).toBeVisible()
+  // 修改 C 为 2：出现「已修改」标记；点恢复默认后输入框回到 1。
   const cInput = training.getByLabel(/逻辑回归 · L2 C/)
   await cInput.fill('2')
   await expect(training.getByText('已修改')).toBeVisible()
@@ -46,7 +70,8 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await expect(cInput).toHaveValue('1')
   await training.getByRole('button', { name: '取消', exact: true }).click()
 
-  // IDE guide is a stable workspace route and has no fake download.
+  // IDE 指南是稳定的工作区路由，不提供虚假下载。
+  // 步骤 2：IDE 插件页应为稳定路由，明示不提供 VSIX 下载，页面中也不存在下载链接。
   await page.goto('/#/plugins/vscode')
   await expect(page.getByRole('heading', { name: 'IDE 插件', exact: true })).toBeVisible()
   await expect(page.getByText('本页不提供稳定 VSIX 下载。请从本地构建产物或已核对的 CI artifact 安装，并确认包版本与当前交付一致。')).toBeVisible()
@@ -57,7 +82,8 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await page.setViewportSize({ width: 390, height: 844 })
   await noOverflow(page)
 
-  // Seed a real branch analysis and open the fixed commit that introduced TypeScript.
+  // 预置一次真实分支分析，并打开首次引入 TypeScript 的固定提交。
+  // 步骤 3：从测试辅助接口取预置的仓库/同步夹具，在提交列表中找含 review.ts 的固定提交。
   const fixture = await (await page.request.get(`${api}/__test/context`)).json()
   const project = { repositoryId: fixture.repositoryId }
   const job = { syncId: fixture.branchSyncId }
@@ -75,6 +101,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
     }
   }
   expect(commit).toBeTruthy()
+  // 该固定提交的 review.ts 行级证据应可用（status=supported）。
   const commitEvidence = await page.request.get(
     `/api/v1/repositories/${project.repositoryId}/commits/${commit!.commitId}/line-evidence`,
     { params: { viewSyncId: job.syncId, path: 'review.ts' } },
@@ -82,6 +109,8 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   expect(commitEvidence.ok()).toBeTruthy()
   expect((await commitEvidence.json()).status).toBe('supported')
 
+  // 以桌面宽度打开提交详情弹窗，展开「行级研究证据」并选择 review.ts，
+  // 核对排序标题、名次提示与「不是缺陷概率」免责文案。
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(`/#/projects/${project.repositoryId}/analyses/${job.syncId}/commits/${commit!.commitId}`)
   const detail = page.getByRole('dialog', { name: '提交详情' })
@@ -94,12 +123,15 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/commit-line-evidence-${info.project.name}.png`, fullPage: false })
   await page.keyboard.press('Escape')
 
-  // A second real fixed PR contains TypeScript; delay one response before reaching the service.
+  // 第二个真实固定 PR 包含 TypeScript；在请求到达服务前延迟一次响应。
+  // 步骤 4：对含 TypeScript 的固定 PR #2 抓取预览快照并打开预览页。
   const pr2 = await page.request.post('/api/v1/review-sources', { data: { url: `${preview}/pull/2` } })
   expect(pr2.ok()).toBeTruthy()
   const source2 = (await pr2.json()).snapshot
   await page.goto(`/#/reviews/preview/project/2?snapshotId=${source2.snapshotId}&mode=preview`)
   await expect(page.getByRole('heading', { name: /TypeScript 行级证据/ })).toBeVisible()
+  // 对 review.ts 的第一次行级证据请求延迟 900ms，再切换到 review2.ts 发起第二次请求，
+  // 断言最终页面显示 review2.ts 的结果（过期响应不得回写覆盖当前文件）。
   let delayed = false
   await page.route(/\/line-evidence\?/, async route => {
     const url = new URL(route.request().url())
@@ -123,7 +155,8 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await noOverflow(page)
   await page.screenshot({ path: `${ensureDir(runScreenshotDir)}/pr-line-evidence-${info.project.name}.png`, fullPage: false })
 
-  // The Python PR remains an explicit unsupported-language result.
+  // Python PR 仍明确返回不支持该语言的结果。
+  // 步骤 5：仅含 Python 的 PR #1 打开 review.py 时应明确提示语言不在覆盖范围。
   const pr1 = await page.request.post('/api/v1/review-sources', { data: { url: `${preview}/pull/1` } })
   expect(pr1.ok()).toBeTruthy()
   const source1 = (await pr1.json()).snapshot
@@ -132,6 +165,7 @@ test('[AI生成] guides training, exposes the IDE page and verifies fixed PR/com
   await page.getByRole('button', { name: '行级排序', exact: true }).click()
   await expect(page.getByText(/当前文件语言不在行级语义模型覆盖范围/)).toBeVisible()
 
+  // 步骤 6：手机宽度下无溢出，写出本次运行的证据摘要 JSON。
   await page.setViewportSize({ width: 390, height: 844 })
   await noOverflow(page)
   const summary = {

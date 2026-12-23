@@ -1,1 +1,1 @@
-"""Fixed public-data baseline; no user-triggered training service."""
+"""固定公开数据基线；不提供用户触发的训练服务。"""

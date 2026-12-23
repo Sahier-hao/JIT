@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.model_cards`."""
+"""保留旧的导入路径，实际实现见 `services.model_cards`。"""
 import sys
 import types
 from .services import model_cards as _target

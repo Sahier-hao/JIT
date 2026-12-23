@@ -1,4 +1,4 @@
-"""Local administrator accounts and revocable, expiring browser sessions."""
+"""本地管理员账户，以及可撤销、会过期的浏览器会话。"""
 import hashlib
 import hmac
 import os
@@ -35,12 +35,11 @@ def reset_password(storage, username, password):
         db.execute('DELETE FROM admin_session WHERE username=?', (username,))
 
 
+# 兼容原有管理接口的路径判断。阅读新管理路由时还要看路由上声明的 require_admin 依赖。
 def protected(path):
-    """Legacy management endpoints that still use the middleware.
+    """仍由中间件保护的旧管理接口。
 
-    Admin routes under ``/api/admin/`` are guarded by ``require_admin`` on their
-    router and are intentionally absent here; this list shrinks as domains move
-    to routers.
+    ``/api/admin/`` 下的管理路由由路由上的 ``require_admin`` 守卫，因此故意不在此列表中；随着各领域迁移到新路由，这份列表会逐步缩短。
     """
     return (path == '/api/review-batch' or
             any(path == prefix or path.startswith(prefix + '/') for prefix in
@@ -56,6 +55,7 @@ def error(code, message, status):
                         status_code=status, headers={'X-Request-Id': request_id, 'Cache-Control': 'no-store'})
 
 
+# 从当前会话查管理员身份。校验发生在服务端，前端显示了哪个菜单不参与判定。
 def session_username(storage, token):
     """解析管理员会话；未登录、过期或 token 无效返回 None。"""
     if not token or len(token) > 256:
@@ -66,6 +66,7 @@ def session_username(storage, token):
     return row['username'] if row else None
 
 
+# 创建应用时执行一次，把会话处理和管理登录接口装到同一个 FastAPI 应用上。
 def install_admin(app, storage):
     setup_lock = threading.Lock()
     attempt_lock = threading.Lock()
@@ -78,6 +79,7 @@ def install_admin(app, storage):
         with storage.connection() as db:
             return db.execute('SELECT COUNT(*) FROM admin_account').fetchone()[0] > 0
 
+    # 登录成功后签发会话，浏览器后续请求会按 Cookie 的作用范围自动携带凭据。
     def issue(username, status=200, secure=False):
         token = secrets.token_urlsafe(32)
         with storage.connection(write=True) as db:
@@ -126,7 +128,7 @@ def install_admin(app, storage):
         if (not isinstance(username, str) or not 1 <= len(username.strip()) <= 80 or
                 not isinstance(password, str) or not 12 <= len(password) <= 256):
             return error('INPUT_INVALID', '请输入账户名，并设置 12–256 位密码', 422)
-        # First-account creation is serialized and stored atomically, never a default password.
+        # 首个账户创建串行执行并原子存储，绝不使用默认密码。
         def create():
             with setup_lock:
                 salt = secrets.token_hex(16)

@@ -124,7 +124,7 @@ def repository_id_for(url):
 
 
 def original_commit_url(url, commit_id):
-    """Only a public GitHub HTTPS identity and full Git object ID can form a link."""
+    """只有公开 GitHub HTTPS 身份与完整 Git 对象 ID 才能构成链接。"""
     parsed = urlparse(url or '')
     if (parsed.scheme != 'https' or parsed.netloc.lower() != 'github.com'
             or parsed.query or parsed.fragment or not re.fullmatch(r'[0-9a-fA-F]{40}|[0-9a-fA-F]{64}', commit_id)):
@@ -227,6 +227,8 @@ def _view(row):
                          if item.get('maturity_json') else None)}
 
 
+# 这一层负责读写任务记录。想看任务何时开始、取消或结束，先读 start、cancel、finish。
+# 想知道为什么选择某个模型，直接跳到下面的 SyncService。
 class SyncStorage:
     """作业与提交结果的持久化；不做业务判断。"""
 
@@ -307,7 +309,7 @@ class SyncStorage:
                            (now, sync_id))
 
     def finish(self, sync_id, status, code, message, **fields):
-        """Late worker responses cannot revive a terminal job."""
+        """迟到的 worker 响应不能让终态任务重新活跃。"""
         with self.storage.connection(write=True) as db:
             row = db.execute('SELECT * FROM repository_sync WHERE id=?', (sync_id,)).fetchone()
             if row is None or row['status'] not in PROGRESS:
@@ -706,7 +708,7 @@ def _holdout(records):
 
 
 def _scoring_maturity(records, policy=None):
-    """Scoring reuses an existing model, so label maturity does not affect admission."""
+    """评分复用已有模型，因此标签成熟度不影响准入。"""
     requested = resolve_policy(policy)
     counts = status_counts(records)
     observed = {
@@ -879,6 +881,7 @@ def sync_input(payload, *, allow_local=False):
             "splitPreset": split_preset, "maturityPolicy": maturity_policy}
 
 
+# 把一次分析分成提交任务和执行任务两步。create 决定任务参数，_run 根据保存的记录执行。
 class SyncService:
     """同步作业编排：单 worker 顺序执行，同参数在途作业直接复用（RCL-08）。"""
 
@@ -1025,6 +1028,8 @@ class SyncService:
             "created_at": now, "updated_at": now})
         return repository_id
 
+    # 调用者可以指定现成模型，也可以让服务解析默认模型。先检查权限和输入格式，再确定最终模型。
+    # 不同模型训练时约定的输入可能不同。例如仅支持 PR 差异的模型不能直接跑整条分支。
     def create(self, payload, request_id=None, *, authorize=None, _pr_source=None, _retry=False, _automatic=False):
         data = sync_input(payload, allow_local=self.allow_local)
         model_id = payload.get('modelId')
@@ -1612,6 +1617,7 @@ class SyncService:
                            feature_schema_version=SEMANTIC_PR_SCHEMA,
                            model_evidence=evidence)
 
+    # 这里处理试用模型的 PR 输入。注意区分模型给整次变更的分数和界面用来定位代码的行级线索。
     def _run_pr_trial(self, item, started):
         from .pr_git_input import fixed_repository, read_trial_commits
 
@@ -1779,6 +1785,7 @@ class SyncService:
         self.sync.update(sync_id, dataset_version=version)
         return manifest_path, version, parsed, admission_view
 
+    # 后台拿到的是任务编号。排队期间任务可能已被取消，所以要重新查状态，再决定是否开始计算。
     def _run(self, sync_id):
         started = time.monotonic()
         item = self.sync.get(sync_id)

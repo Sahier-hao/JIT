@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.sync`."""
+"""保留旧的导入路径，实际实现见 `services.sync`。"""
 import sys
 import types
 from .services import sync as _target

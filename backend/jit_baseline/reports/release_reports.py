@@ -1,4 +1,4 @@
-"""Read-only lookup of frozen release qualification reports by model run."""
+"""按模型运行只读查询冻结的发布资格报告。"""
 import hashlib
 import json
 import os

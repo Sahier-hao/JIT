@@ -1,8 +1,6 @@
-"""Pydantic v2 contracts for the first router migration slice.
+"""首批路由迁移使用的 Pydantic v2 契约。
 
-Only request bodies that were previously validated by hand and have a stable
-shape are modeled here. Responses keep the existing JSON structure; the models
-document it and appear in the generated OpenAPI contract.
+这里只为原先手工校验且结构稳定的请求体建模。响应保持现有 JSON 结构；这些模型用于记录响应结构，并会出现在生成的 OpenAPI 契约中。
 """
 from pydantic import BaseModel, ConfigDict
 

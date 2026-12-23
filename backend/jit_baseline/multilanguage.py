@@ -1,4 +1,4 @@
-"""Seven-language JIT input inventory, evaluation and method coverage matrix."""
+"""七语言 JIT 输入清单、评估与方法覆盖矩阵。"""
 from __future__ import annotations
 
 import json

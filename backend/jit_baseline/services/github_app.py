@@ -1,7 +1,6 @@
-"""Minimal GitHub App client for public-repository Check Runs.
+"""用于公开仓库 Check Run 的最小 GitHub App 客户端。
 
-The App private key is only read from server configuration. Installation tokens
-are cached in memory until shortly before expiry and never persisted or logged.
+App 私钥只从服务器配置读取。安装令牌缓存在内存中，直到临近过期；绝不持久化或记录日志。
 """
 from __future__ import annotations
 

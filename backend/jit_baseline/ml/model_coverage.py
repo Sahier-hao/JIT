@@ -1,4 +1,4 @@
-"""Read-only dataset-by-method coverage derived from artifacts and the catalog."""
+"""由产物和目录派生出的只读数据集-方法覆盖视图。"""
 import os
 from pathlib import Path, PurePosixPath
 
@@ -77,7 +77,7 @@ def _method_cell(method, entry, run, model):
 
 
 def _verified_run(catalog, run):
-    """Mark a discovered run invalid unless one complete location still verifies."""
+    """除非仍有一个完整位置通过校验，否则将发现的运行标记为无效。"""
     if catalog._run_has_verified_location(run):
         return run
     if run.get("artifactState") != "complete":
@@ -91,7 +91,7 @@ def _verified_run(catalog, run):
 
 
 def model_coverage(catalog, *, dataset_version=None, limit=50, offset=0):
-    """Project real training and registration states without mutating either."""
+    """投影真实的训练与登记状态，不修改二者。"""
     runs_page = catalog.experiment_runs(limit=100000)
     runs = runs_page["runs"]
     models = {item.get("modelId"): item for item in catalog.models()}

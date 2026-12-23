@@ -1,4 +1,4 @@
-"""Portable, verifiable model packages for deployment environments."""
+"""用于部署环境的可移植、可校验模型包。"""
 from __future__ import annotations
 
 import json
@@ -139,7 +139,7 @@ def _archive_manifest(path):
 
 
 def inspect_model_package(path):
-    """Validate package structure and return its manifest and content identity."""
+    """校验模型包结构并返回其清单和内容身份。"""
     path = Path(path)
     manifest, names, package_sha = _archive_manifest(path)
     seen_models = set()
@@ -247,7 +247,7 @@ def inspect_model_package(path):
 
 def inspect_bundled_model_package(package=BUNDLED_PACKAGE_PATH, *,
                                   expected_model_count=BUNDLED_MODEL_COUNT):
-    """Validate a repository-managed package against its checksum sidecar."""
+    """对照校验和旁车文件校验由仓库管理的模型包。"""
     package = Path(package)
     checksum = package.with_name(package.name + ".sha256")
     try:
@@ -294,7 +294,7 @@ def _write_zip(path, manifest, directories):
 
 
 def export_model_package(catalog: ModelCatalog, model_ids, output):
-    """Export explicitly selected ready catalog models to one portable ZIP."""
+    """将显式选定的就绪目录模型导出为单个可移植 ZIP。"""
     if not isinstance(model_ids, (list, tuple)) or not model_ids:
         raise RequestError("INPUT_INVALID", field="modelIds")
     if len(set(model_ids)) != len(model_ids):
@@ -367,8 +367,8 @@ def export_model_package(catalog: ModelCatalog, model_ids, output):
             raise
     except Exception:
         temporary.unlink(missing_ok=True)
-        # The output is created only after inspection. Remove it when publishing
-        # the sidecar fails so no caller observes a package that looks complete.
+        # 输出只在检查通过后创建。若发布旁车文件失败，则移除该输出，
+        # 避免调用方看到看似完整的模型包。
         output.unlink(missing_ok=True)
         checksum.unlink(missing_ok=True)
         raise
@@ -476,7 +476,7 @@ def _record_import(storage, *, import_id, package_sha, version, package_name,
 
 
 def import_model_package(catalog: ModelCatalog, package):
-    """Validate and import one package; each model item commits independently."""
+    """校验并导入一个模型包；每个模型条目独立提交。"""
     package = Path(package).resolve()
     import_id = str(uuid4())
     try:
@@ -532,9 +532,8 @@ def import_model_package(catalog: ModelCatalog, package):
                             else:
                                 comparison_error = exc
                         if comparison_error is not None:
-                            # A broken registered model can be recovered only at its
-                            # recorded location. Never replace another run's identity
-                            # or preferred location from a package.
+                            # 损坏的已登记模型只能在其记录位置恢复。绝不能
+                            # 通过模型包替换另一个运行的标识或首选位置。
                             if comparison_error.code != "CONTEXT_MISMATCH":
                                 pass
                             else:
@@ -623,7 +622,7 @@ def _package_is_ready(catalog: ModelCatalog, inspected):
 
 def import_bundled_model_package(catalog: ModelCatalog, package=BUNDLED_PACKAGE_PATH,
                                  *, expected_model_count=BUNDLED_MODEL_COUNT):
-    """Apply a repository-managed package once when its runs are ready."""
+    """仓库管理的模型包在运行就绪后只应用一次。"""
     package = Path(package)
     try:
         inspected = inspect_bundled_model_package(
@@ -668,7 +667,7 @@ def import_bundled_model_package(catalog: ModelCatalog, package=BUNDLED_PACKAGE_
 
 def import_current_schema_model_package(
         catalog: ModelCatalog, package=CURRENT_SCHEMA_PACKAGE_PATH):
-    """Import the versioned current v2 baseline without replacing an existing default."""
+    """导入带版本的当前 v2 基线，不替换已有默认模型。"""
     package = Path(package)
     if not package.exists():
         return {

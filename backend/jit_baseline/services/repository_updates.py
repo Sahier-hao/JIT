@@ -1,4 +1,4 @@
-"""Persistent per-repository monitoring; a changed HEAD creates a reminder, never an analysis."""
+"""按仓库持久监控；HEAD 变化时只创建提醒，绝不触发分析。"""
 import json
 import logging
 import re
@@ -126,7 +126,7 @@ class RepositoryUpdates:
             return self.get(repository_id)
 
     def enroll(self, repository_id):
-        """Enable reminders for a repository; this never starts an analysis."""
+        """为仓库启用提醒；绝不因此启动分析。"""
         self.configure(repository_id, {'enabled': True})
         return self.request(repository_id)
 

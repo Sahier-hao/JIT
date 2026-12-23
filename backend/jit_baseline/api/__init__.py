@@ -1,7 +1,6 @@
-"""HTTP application package.
+"""HTTP 应用包。
 
-``create_app`` remains importable from ``jit_baseline.api`` for CLI, tests and
-external scripts. Routers live under ``jit_baseline.api.routers``.
+``create_app`` 仍可从 ``jit_baseline.api`` 导入，供 CLI、测试和外部脚本使用。路由位于 ``jit_baseline.api.routers``。
 """
 from .app import app, create_app
 

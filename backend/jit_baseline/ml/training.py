@@ -1,4 +1,4 @@
-"""Shared training execution used by admin jobs and repository sync."""
+"""管理员任务与仓库同步共用的训练执行。"""
 from bisect import bisect_left
 from pathlib import Path
 
@@ -15,7 +15,7 @@ from .label_maturity import resolve_policy
 
 
 def validation_threshold_preview(records, risks):
-    """Exact aggregate counts at the 101 supported thresholds, without per-commit scores."""
+    """在 101 个受支持阈值上的精确汇总计数，不返回逐提交分数。"""
     positives, negatives = [], []
     for record, risk in zip(records, risks, strict=True):
         (positives if record["label"] == 1 else negatives).append(risk)
@@ -32,7 +32,7 @@ def validation_threshold_preview(records, risks):
 
 
 class TrainingExecutor:
-    """Run one registered dataset/method and publish only a verified model."""
+    """运行一个已登记的数据集/方法，仅发布通过校验的模型。"""
 
     def __init__(self, catalog=None, artifact_root=None):
         self.catalog = catalog or ModelCatalog()
@@ -80,7 +80,7 @@ class TrainingExecutor:
             split_override=split_override, params=params,
             **({"history_callback": history_callback} if history_callback is not None else {}),
             **({"validation_callback": collect_validation} if include_threshold_preview else {}))
-        # Catalog registration performs full verification before publishing readiness.
+        # 目录登记会先完成完整校验，再发布就绪状态。
         registered = (self.catalog.register_key(output_key, channel=channel, request_id=request_id)
                       if register else None)
         summary = read_json(output / "summary.json")

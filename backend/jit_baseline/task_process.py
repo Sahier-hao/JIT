@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `core.task_process`."""
+"""保留旧的导入路径，实际实现见 `core.task_process`。"""
 import sys
 import types
 from .core import task_process as _target

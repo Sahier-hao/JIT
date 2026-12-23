@@ -19,7 +19,7 @@ export async function createProject(page: Page, repository: string = REPOSITORY)
   return created.json()
 }
 
-/** Create a real local-repository analysis, wait for completion and open its pinned result. */
+/** 创建一次真实本地仓库分析，等待完成并打开其固定结果。 */
 export async function analyzeAndOpen(page: Page, repository: string = REPOSITORY) {
   const project = await createProject(page, repository)
   await page.goto(`/#/projects/${project.repositoryId}/analyses`)

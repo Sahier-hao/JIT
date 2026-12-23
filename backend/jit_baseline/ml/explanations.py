@@ -1,4 +1,4 @@
-"""Registered, deterministic explanation methods for repository scores."""
+"""面向仓库评分的已注册、确定性解释方法。"""
 import math
 
 import numpy as np
@@ -216,7 +216,7 @@ def feature_summary(items, unit, stability=None):
 
 
 def method(method_id=DEFAULT_METHOD):
-    """Return one registered method declaration; unknown ids never fall back."""
+    """返回一个已注册的方法声明；未知 id 绝不回退。"""
     try:
         result = dict(METHODS[method_id])
         result["approximation"] = (
@@ -233,7 +233,7 @@ def _linear_model(pipeline):
 
 
 def applicable_methods(schema_name, pipeline):
-    """Return only methods executable for this input schema and fitted pipeline."""
+    """仅返回适用于当前输入 schema 和已拟合流水线的方法。"""
     if schema_name not in _REPOSITORY_SCHEMAS:
         return []
     from .explanation_input import ExplanationInput
@@ -305,11 +305,10 @@ def _logit_scores(pipeline, matrix):
 
 
 def linear_logodds(pipeline, features, baseline, names, top_k=TOP_K):
-    """Exact logistic-regression decomposition in log-odds units.
+    """以 log-odds 为单位的精确逻辑回归分解。
 
-    Both the current vector and baseline vector pass through the fitted pipeline's
-    preprocessing. Coefficients are therefore applied to the same transformed space
-    used during training. Missing baseline fields use zero before that transform.
+    当前向量与基线向量都会经过已拟合流水线的预处理。因此系数作用在
+    训练时使用的同一变换空间上。缺失的基线字段在变换前按零处理。
     """
     if len(features) != len(names):
         raise ValueError("feature vector and names have different lengths")
@@ -381,7 +380,7 @@ def _linear_summary(items, total):
 
 
 def linear_stability(pipeline, features, baseline, names, rounds=3):
-    """Apply the same legal small perturbation used by occlusion stability."""
+    """应用与遮挡稳定性相同的合法小扰动。"""
     base = linear_logodds(pipeline, features, baseline, names)["items"]
     base_order = [item["feature"] for item in base[:3]]
     orders = []
@@ -419,7 +418,7 @@ def _contribution_items(input_adapter, deltas, top_k=TOP_K):
 
 
 def validate_explanation(declaration, result):
-    """Validate unit-specific ranges and direction before a result is persisted."""
+    """在结果持久化前校验各单位的取值范围和方向。"""
     if not isinstance(declaration, dict):
         declaration = method(declaration)
     unit = declaration["unit"]
@@ -484,7 +483,7 @@ def validate_explanation(declaration, result):
 
 
 def lime_tabular(input_adapter, top_k=TOP_K):
-    """Seeded local surrogate weights on raw feature values."""
+    """基于原始特征值的带种子局部代理权重。"""
     from lime.lime_tabular import LimeTabularExplainer
 
     background = input_adapter.require_background()
@@ -492,8 +491,8 @@ def lime_tabular(input_adapter, top_k=TOP_K):
         background = background[:LIME_BACKGROUND_SAMPLES]
 
     def predict_probability(matrix):
-        # Repository features are non-negative; LIME can sample outside the
-        # observed range, so project each generated row back to the valid domain.
+        # 仓库特征非负；LIME 可能采样到观测范围之外，因此将生成的
+        # 每一行投影回合法定义域。
         positive = input_adapter.predict_probability(np.maximum(matrix, 0.0))
         return np.column_stack((1.0 - positive, positive))
 
@@ -560,7 +559,7 @@ def _positive_shap_values(values, expected, classes):
 
 
 def tree_shap(input_adapter, top_k=TOP_K):
-    """Exact TreeSHAP additive decomposition of positive-class probability."""
+    """对正类概率的精确 TreeSHAP 加性分解。"""
     import shap
 
     estimator = input_adapter.require_tree()
@@ -617,7 +616,7 @@ def tree_shap(input_adapter, top_k=TOP_K):
 
 
 def integrated_gradients(input_adapter, steps=IG_STEPS, top_k=TOP_K):
-    """Deterministic midpoint Integrated Gradients on a model's raw logit."""
+    """在模型原始 logit 上执行确定性的中点积分梯度。"""
     if isinstance(steps, bool) or not isinstance(steps, int) or steps < 2:
         raise ValueError("integrated gradients steps must be at least 2")
     estimator = input_adapter.require_torch()
@@ -691,7 +690,7 @@ def integrated_gradients(input_adapter, steps=IG_STEPS, top_k=TOP_K):
 
 
 def contribution_stability(explain_with_features, input_adapter, rounds=2):
-    """Compare method-specific top-order changes without ranking across units."""
+    """比较方法各自的前序变化，不跨单位排名。"""
     base = explain_with_features(input_adapter.features)
     base_order = [item["feature"] for item in base["items"][:3]]
     orders = []

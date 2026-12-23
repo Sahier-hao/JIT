@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.model_diagnostics`."""
+"""保留旧的导入路径，实际实现见 `reports.model_diagnostics`。"""
 import sys
 import types
 from .reports import model_diagnostics as _target

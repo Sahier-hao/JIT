@@ -1,4 +1,4 @@
-"""Kamei TSE 2013 tabular reproduction and 14-feature local control."""
+"""Kamei TSE 2013 表格特征复现与 14 特征本地对照。"""
 from __future__ import annotations
 
 from datetime import datetime, timezone
@@ -49,7 +49,7 @@ def _matrix(frame, features):
 
 
 def _raw_loc(row) -> float:
-    """Published LA/LD are normalized ratios; LT restores approximate changed LOC."""
+    """已发表的 LA/LD 是归一化比例；LT 用于还原近似的变更代码行数。"""
     return max(0.0, (float(row["la"]) + float(row["ld"])) * float(row["lt"] or 0.0))
 
 
@@ -88,8 +88,8 @@ def _fit_project(frame, features, seed):
         if np.any(train_index[sampled_positions] != sampled):
             position = {value: index for index, value in enumerate(train_index)}
             sampled_positions = np.array([position[value] for value in sampled])
-        # sklearn 1.9 deprecates penalty=None; C=inf is the documented
-        # unpenalized equivalent and does not change the model family.
+        # sklearn 1.9 弃用 penalty=None；文档给出的无惩罚等价写法是 C=inf，
+        # 不改变模型族。
         model = LogisticRegression(C=np.inf, solver="lbfgs", max_iter=5000)
         model.fit(x_train_full[sampled_positions], labels[sampled])
         probability = model.predict_proba(x_test)[:, 1]

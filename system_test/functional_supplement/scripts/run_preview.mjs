@@ -4,6 +4,23 @@
  * 启动 backend/tests/project_review_preview.py 的临时目录、真实 Git 采集与真实模型推理，
  * 受控 GitHub 响应；AI 建议链路使用该测试服务提供的本地 MockTransport（不访问真实 DeepSeek）。
  * 独立端口 19130 / 19131；[AI生成] 本文件与配套断言需人工复核。
+ *
+ * 一、本文件定位（给第一次接触本套件的同学）
+ * - 属于「系统功能测试—补充套件」的预览段（FS-09~FS-13），覆盖管理员多项目实验报告只读核查、
+ *   DeepSeek 密钥与 AI 修复建议安全边界，以及 PR 离线分析包导出 / CLI 报告生成与防篡改（INPUT_INVALID / IDENTITY_MISMATCH）。
+ * - 隔离服务由 backend/tests/project_review_preview.py 提供：临时目录数据库、真实本地 Git 夹具采集、
+ *   真实模型副本推理；GitHub 与 DeepSeek 均使用本地受控响应 / MockTransport，不访问外部网络。
+ *
+ * 二、环境与依赖
+ * - 后端：使用后端虚拟环境和 backend/tests/project_review_preview.py --port 19130 --parent <临时目录>；
+ * - 前端：npm run dev 监听 19131，并把 /api 代理到 127.0.0.1:19130；
+ * - 浏览器：Playwright 1.64.0（frontend/node_modules）启动本机 msedge 无头模式；
+ * - 离线报告：通过 `python -m jit_baseline.cli pr-check-report --bundle … --output … --format json` 调用。
+ *
+ * 三、运行方式（仓库根目录执行）
+ * - 全量：node system_test/functional_supplement/scripts/run_preview.mjs
+ * - 只跑部分：设置环境变量 SUPPLEMENT_ONLY=FS-09,FS-12 后再执行同一命令
+ * - 结果写到 system_test/functional_supplement/results/preview-results.json，截图写到 evidence/screenshots/
  */
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -16,15 +33,21 @@ import {
   selectDefinitions, sleep, snippet, spawnTracked, stopChildren, until, waitForHttp, writeResults,
 } from './supplement_lib.mjs'
 
+// ---- 本段专用端口、运行目录与 Java 规则测试夹具常量（与核心段 19120/19121 错开） ----
 const BACKEND_PORT = 19130
 const FRONTEND_PORT = 19131
 const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}`
 const FRONTEND_URL = `http://127.0.0.1:${FRONTEND_PORT}`
-const RUN_ROOT = join(RUN_DIR, 'preview')
-const JAVA_PATH = 'src/main/java/demo/ReviewHandler.java'
+const RUN_ROOT = join(RUN_DIR, 'preview') // 本段日志、下载包、报告与篡改样本都放在 _run/preview 下
+const JAVA_PATH = 'src/main/java/demo/ReviewHandler.java' // 预览服务内置 Git 夹具中的 Java 文件路径
 const JAVA_FILE = 'ReviewHandler.java'
+// 受控 MockTransport 固定返回的一条建议文本，用于断言建议内容与来源隔离
 const JAVA_SNIPPET = '空 catch 块忽略了异常，失败不会留下可核对记录。'
 
+// 启动持续审查预览后端与前端：
+// - 后端 project_review_preview.py 使用独立临时目录（parentDir）保存库与模型副本，随机生成会话密钥；
+// - 等待 /__test/context 可访问后读取预览上下文（仓库/快照/分析/模型标识），并 POST /__test/seed-deepseek 注入受控响应；
+// - 前端 npm run dev 监听 19131 并代理到 19130；返回 { preview 上下文, backendLog, frontendLog }。
 async function startPreviewServer(children, parentDir) {
   ensureDir(join(RUN_ROOT, 'logs'))
   ensureDir(parentDir)
@@ -67,12 +90,14 @@ async function startPreviewServer(children, parentDir) {
   return { preview, backendLog, frontendLog }
 }
 
+// 统一错误断言：同时核对 HTTP 状态码与 body.error.code，失败时打印期望值与实际值
 function expectError(response, status, code, label) {
   check(response.status === status, `${label}：期望 HTTP ${status}，实际 ${response.status} ${errorText(response.body)}`)
   check(response.body?.error?.code === code,
     `${label}：期望错误码 ${code}，实际 ${response.body?.error?.code ?? '无'} ${snippet(response.body)}`)
 }
 
+// 递归收集任意 JSON 里 key 为 source 且值为字符串的字段，用于检查提交级建议接口是否混入 llm 来源
 function collectSources(value, found = []) {
   if (Array.isArray(value)) {
     for (const item of value) collectSources(item, found)
@@ -85,6 +110,9 @@ function collectSources(value, found = []) {
   return found
 }
 
+// 打开只读预览页并进入 Java 文件视图的通用夹具：
+// 在浏览器上下文内注册一次性账户 → 打开 /#/reviews/preview/project/3 → 等待 Java 规则与模板建议标题 →
+// 点击「调整审查示例 25」行打开源码阅读区
 async function openPreview(browser, username, password) {
   const { context, page } = await newPage(browser, FRONTEND_URL)
   const registered = await http(context.request, 'POST', '/api/user/register', {
@@ -98,6 +126,7 @@ async function openPreview(browser, username, password) {
   return { context, page }
 }
 
+// 在源码阅读页触发规则检查：点击「检查文件」→ 等待规则命中 → 点击首条定位 → 打开「AI 修复建议」面板并返回面板定位器
 async function checkJavaRules(page) {
   await page.getByRole('button', { name: '检查文件', exact: true }).click()
   await page.getByText(/处规则命中/).waitFor({ state: 'visible', timeout: 30000 })
@@ -109,6 +138,7 @@ async function checkJavaRules(page) {
   return aiPanel
 }
 
+// 从页面顶部用户菜单进入「个人中心」并切换到 DeepSeek 标签页，返回对话框定位器
 async function openProfileDeepSeek(page, username) {
   await page.getByTitle(username).click()
   await page.getByRole('menuitem', { name: '个人中心' }).click()
@@ -118,6 +148,7 @@ async function openProfileDeepSeek(page, username) {
   return profile
 }
 
+// 调用离线 CLI 生成 PR 检查报告（不加载模型、不访问网络），返回 { status 退出码, stdout, stderr }
 function runCliPrReport(bundlePath, outputPath, format = 'json') {
   const result = spawnSync(PYTHON, [
     '-m', 'jit_baseline.cli', 'pr-check-report',
@@ -132,6 +163,11 @@ function runCliPrReport(bundlePath, outputPath, format = 'json') {
 }
 
 const DEFINITIONS = [
+  // FS-09（功能点测试 / 正常型，正向）
+  // 目的：验证管理员多项目实验报告可只读查看、页面声明「只读报告；宏平均不是全局最佳模型，不改变默认模型」，
+  //       刷新后保持同一报告地址；模型详情可展示「审查收益」与模型分数表及模型身份。
+  // 断言：匿名访问 /api/admin/multi-project-reports 返回 401 AUTH_REQUIRED；管理员列表非空，详情
+  //       reportId 与列表一致、kind=multi-project-training-report、边界字段 defaultModelChanged/bestMethodDeclared 均为 false。
   {
     id: 'FS-09',
     reqId: 'AWW-01 / AWW-04 / AWW-10',
@@ -149,8 +185,10 @@ const DEFINITIONS = [
       const anon = await makeApi(BACKEND_URL)
       const { context, page } = await newPage(ctx.browser, FRONTEND_URL)
       try {
+        // Arrange（反向/权限）：匿名读取多项目实验报告接口应 401 AUTH_REQUIRED
         const denied = await GET(anon, '/api/admin/multi-project-reports')
         expectError(denied, 401, 'AUTH_REQUIRED', '匿名读取多项目实验报告')
+        // Act：管理员在浏览器上下文完成认证后读取报告列表与某个 complete 报告的详情
         await ensureAdmin(context.request)
         const list = await http(context.request, 'GET', '/api/admin/multi-project-reports')
         check(list.status === 200, `管理员读取多项目实验列表失败：${list.status} ${errorText(list.body)}`)
@@ -159,11 +197,14 @@ const DEFINITIONS = [
         const report = reports.find(item => item.status === 'complete') || reports[0]
         const detail = await http(context.request, 'GET', `/api/admin/multi-project-reports/${encodeURIComponent(report.reportId)}`)
         check(detail.status === 200, `读取多项目报告详情失败：${detail.status} ${errorText(detail.body)}`)
+        // Assert：详情身份与列表一致，报告类型正确，并声明了只读边界（不改默认模型、不宣布最佳方法）
         check(detail.body.reportId === report.reportId, '报告详情标识与列表不一致')
         check(detail.body.report?.kind === 'multi-project-training-report', '报告类型不是 multi-project-training-report')
         check(detail.body.report?.boundary?.defaultModelChanged === false, '报告边界应声明未改变默认模型')
         check(detail.body.report?.boundary?.bestMethodDeclared === false, '报告边界应声明未宣布最佳方法')
 
+        // Assert（浏览器 UI）：打开管理端多项目实验页 → 点「查看」进入报告详情 → 核对只读声明与来源；
+        // 刷新页面后报告标题与只读声明仍在且地址不变（固定地址可恢复）
         await page.goto(`${FRONTEND_URL}/#/admin/experiments`)
         await page.getByRole('heading', { name: '多项目实验', exact: true }).waitFor({ state: 'visible', timeout: 30000 })
         await page.getByRole('button', { name: '查看', exact: true }).first().waitFor({ state: 'visible', timeout: 30000 })
@@ -203,6 +244,12 @@ const DEFINITIONS = [
       }
     },
   },
+  // FS-10（异常处理及容错性测试 / 异常型，反向，重点用例 focus=true）
+  // 目的：验证 DeepSeek 未接入时的拒绝与入口提示、密钥格式/模型/固定地址校验、保存后的脱敏展示与跨账户/管理员隔离。
+  // 断言：未接入时页面提示去个人中心接入，生成请求 409 DEEPSEEK_KEY_REQUIRED 且不产生 AI 请求记录；
+  //       短密钥、未知模型、附带自定义 baseUrl 均 422 INPUT_INVALID；保存固定假密钥后界面与响应只出现脱敏文案
+  //       （如「已接入 · sk-…末 4 位 · deepseek-chat」），baseUrl 固定为官方地址，响应与服务日志都不含明文密钥或密文；
+  //       另一账户 configured=false 且看不到请求记录；管理员访问用户密钥接口 401 AUTH_REQUIRED。
   {
     id: 'FS-10',
     reqId: 'AIRS-01 / AIRS-02 / AIRS-03 / AIRS-06',
@@ -223,6 +270,7 @@ const DEFINITIONS = [
       const other = await makeApi(BACKEND_URL)
       const admin = await makeApi(BACKEND_URL)
       try {
+        // Arrange：在未接入密钥的预览页打开 AI 修复建议面板，核对「去个人中心接入」提示与跳转按钮入口
         await page.getByRole('button', { name: 'AI 修复建议', exact: true }).first().click()
         const aiPanel = page.getByRole('region', { name: 'AI 修复建议' })
         await aiPanel.waitFor({ state: 'visible', timeout: 20000 })
@@ -230,6 +278,7 @@ const DEFINITIONS = [
         await aiPanel.getByRole('button', { name: '去个人中心接入', exact: true }).waitFor({ state: 'visible' })
         const shotNoKey = await screenshot(page, 'ai-no-key-1440.png', { fullPage: false })
 
+        // Assert 1（反向）：未接入密钥时直接提交生成请求应 409 DEEPSEEK_KEY_REQUIRED，且不产生 AI 请求记录
         const login = await POST(userApi, '/api/user/login', { username, password: PASSWORD })
         check(login.status === 200, `登录密钥测试账户失败：${login.status} ${errorText(login.body)}`)
         const status0 = await GET(userApi, '/api/v1/user/deepseek')
@@ -243,6 +292,7 @@ const DEFINITIONS = [
         const noKeyList = await GET(userApi, `/api/v1/user/ai-review-requests?snapshotId=${encodeURIComponent(ctx.preview.javaSnapshotId)}&path=${encodeURIComponent(JAVA_PATH)}`)
         check(noKeyList.status === 200 && (noKeyList.body.requests || []).length === 0, '未接入密钥被拒后不应存在 AI 请求')
 
+        // Assert 2（反向/参数校验）：短密钥、未知模型、附带自定义 baseUrl 三类保存请求都应 422 INPUT_INVALID 且不保存
         const invalidKeys = [
           ['short', { apiKey: 'short', model: 'deepseek-chat' }],
           ['unknown-model', { apiKey: FAKE_DEEPSEEK_KEY, model: 'deepseek-unknown' }],
@@ -255,6 +305,8 @@ const DEFINITIONS = [
         const stillUnset = await GET(userApi, '/api/v1/user/deepseek')
         check(stillUnset.body.configured === false, '非法配置请求不应保存密钥')
 
+        // Act（浏览器）：点击「去个人中心接入」→ 在个人中心 DeepSeek 标签填入固定假密钥并保存 →
+        // 页面只应显示脱敏文案（如 已接入 · sk-…4321 · deepseek-chat），不得包含明文密钥
         await aiPanel.getByRole('button', { name: '去个人中心接入', exact: true }).click()
         const profile = page.getByRole('dialog')
         await profile.getByRole('heading', { name: '个人中心' }).waitFor({ state: 'visible', timeout: 15000 })
@@ -267,6 +319,7 @@ const DEFINITIONS = [
         const shotMasked = await screenshot(page, 'deepseek-key-masked-1440.png', { fullPage: false })
         await profile.getByRole('button', { name: '关闭' }).click()
 
+        // Assert 3：接口状态为已接入、固定 baseUrl，响应文本不含明文密钥或密文
         const saved = await GET(userApi, '/api/v1/user/deepseek')
         check(saved.status === 200 && saved.body.configured === true && saved.body.needsReentry === false,
           `保存后状态异常：${snippet(saved.body)}`)
@@ -276,6 +329,8 @@ const DEFINITIONS = [
         check(!saved.text.includes(FAKE_DEEPSEEK_KEY), '状态接口响应不应包含密钥明文')
         check(!/ciphertext/i.test(saved.text), '状态接口响应不应包含密文')
 
+        // Assert 4（隔离/权限）：另一账户状态独立为未接入且看不到请求；管理员访问用户密钥接口应 401 AUTH_REQUIRED；
+        // 等待日志落盘后检查服务日志不含明文密钥
         await registerUser(other, 'aiother')
         const otherStatus = await GET(other, '/api/v1/user/deepseek')
         check(otherStatus.status === 200 && otherStatus.body.configured === false, '另一账户不应看到该用户密钥状态')
@@ -302,6 +357,12 @@ const DEFINITIONS = [
       }
     },
   },
+  // FS-11（业务流测试 / 正常型，正向，重点用例 focus=true）
+  // 目的：走通「接入假密钥 → 规则命中 → 打开 AI 修复建议 → 确认公开片段提示 → 生成建议 → 刷新复用 → 删除密钥」全流程。
+  // 断言：生成前显示「将把以上公开代码片段发送到 DeepSeek」；生成后显示「AI 生成 · DeepSeek · deepseek-chat · 未验证」
+  //       与受控 MockTransport 返回的固定建议文本；接口记录 source=llm、verified=false、templateVersion=fix-suggest-v1、
+  //       usage.totalTokens=200、建议行号在目标范围内；刷新后建议仍可读且请求仍为 1 条（不重复生成）；
+  //       删除密钥后状态 configured=false 但已保存建议仍可读；提交级 review-suggestions 接口不含 llm 来源。
   {
     id: 'FS-11',
     reqId: 'AIRS-03 / AIRS-04 / AIRS-05 / RSG-01',
@@ -319,21 +380,25 @@ const DEFINITIONS = [
       const username = `fsuppai${STAMP}`
       const { context, page } = await openPreview(ctx.browser, username, PASSWORD)
       try {
+        // Arrange：先通过接口为该账户保存固定假密钥（MockTransport 模式），等待状态 configured=true
         const keySaved = await http(context.request, 'PUT', '/api/v1/user/deepseek', {
           data: { apiKey: FAKE_DEEPSEEK_KEY, model: 'deepseek-chat' },
         })
         check(keySaved.status === 200 && keySaved.body.configured === true, `保存假密钥失败：${keySaved.status} ${errorText(keySaved.body)}`)
 
+        // Act（UI）：运行规则检查并打开 AI 修复建议面板 → 确认公开片段外发提示可见 → 点击「生成建议」
         await checkJavaRules(page)
         const aiPanel = page.getByRole('region', { name: 'AI 修复建议' })
         await aiPanel.getByText('将把以上公开代码片段发送到 DeepSeek', { exact: true }).waitFor({ state: 'visible', timeout: 20000 })
         const generate = aiPanel.getByRole('button', { name: '生成建议', exact: true })
         await generate.waitFor({ state: 'visible', timeout: 15000 })
         await generate.click()
+        // Assert 1：生成后显示固定标签与受控 MockTransport 返回的建议文本
         await aiPanel.getByText('AI 生成 · DeepSeek · deepseek-chat · 未验证', { exact: true }).waitFor({ state: 'visible', timeout: 30000 })
         await aiPanel.getByText(JAVA_SNIPPET, { exact: true }).waitFor({ state: 'visible', timeout: 20000 })
         const shot = await screenshot(page, 'ai-suggestion-1440.png', { fullPage: false })
 
+        // Assert 2：读取服务端 AI 请求记录，核对来源、标签、模板版本、prompt/response 哈希、用量与建议行号
         const listPath = `/api/v1/user/ai-review-requests?snapshotId=${encodeURIComponent(ctx.preview.javaSnapshotId)}&path=${encodeURIComponent(JAVA_PATH)}`
         const listed = await http(context.request, 'GET', listPath)
         check(listed.status === 200 && listed.body.requests?.length === 1,
@@ -351,6 +416,7 @@ const DEFINITIONS = [
         check(record.suggestions[0].risk === 'medium' && record.suggestions[0].problem === JAVA_SNIPPET,
           `建议内容与受控响应不符：${snippet(record.suggestions[0])}`)
 
+        // Assert 3：刷新页面后重新打开面板，已保存建议可见且请求记录仍只有 1 条（复用而非重复生成）
         await page.reload()
         await page.getByRole('heading', { name: /Java 规则与模板建议/ }).waitFor({ state: 'visible', timeout: 40000 })
         await page.getByRole('row', { name: /调整审查示例 25/ }).click()
@@ -360,6 +426,7 @@ const DEFINITIONS = [
         const listedAfterReload = await http(context.request, 'GET', listPath)
         check(listedAfterReload.body.requests?.length === 1, '刷新页面不应新增 AI 请求记录')
 
+        // Act（个人中心）：删除 DeepSeek 密钥，界面状态回到「未接入」
         const profile = await openProfileDeepSeek(page, username)
         await profile.getByRole('button', { name: '删除', exact: true }).click()
         await profile.getByRole('button', { name: '确认删除', exact: true }).click()
@@ -369,6 +436,7 @@ const DEFINITIONS = [
         check(statusAfterDelete.status === 200 && statusAfterDelete.body.configured === false,
           `删除密钥后状态应未接入：${snippet(statusAfterDelete.body)}`)
 
+        // Assert 4：删除密钥后已保存的 AI 建议仍可查看，且请求记录仍是 completed
         if (!(await page.getByRole('region', { name: 'AI 修复建议' }).isVisible().catch(() => false))) {
           await page.getByRole('button', { name: 'AI 修复建议', exact: true }).first().click()
         }
@@ -378,6 +446,7 @@ const DEFINITIONS = [
         check(listedAfterDelete.body.requests?.length === 1 && listedAfterDelete.body.requests[0].status === 'completed',
           '删除密钥后已保存 AI 建议应仍可读取')
 
+        // Assert 5（来源隔离）：提交级 review-suggestions 接口只返回规则/模板来源，不混入 llm 来源或 AI 生成建议文本
         const templatePath = `/api/v1/repositories/${encodeURIComponent(ctx.preview.repositoryId)}/commits/${encodeURIComponent(ctx.preview.javaHeadSha)}/review-suggestions?viewSyncId=${encodeURIComponent(ctx.preview.javaSyncId)}&path=${encodeURIComponent(JAVA_PATH)}`
         const template = await http(context.request, 'GET', templatePath)
         check(template.status === 200, `提交级建议接口读取失败：${template.status} ${errorText(template.body)}`)
@@ -393,6 +462,11 @@ const DEFINITIONS = [
       }
     },
   },
+  // FS-12（功能点测试 / 正常型，正向，重点用例 focus=true）
+  // 目的：验证固定 PR 离线分析包可下载、身份字段自洽，且离线 CLI 能在不重新推理的前提下生成 JSON 报告。
+  // 断言：分析包 format=jit-pr-check-bundle-v1，snapshot/snapshotId/headSha、analysis.syncId、model.modelId/runId
+  //       与预览上下文一致，personalDataIncluded=false，commits 分数在 [0,1] 且有 contentSha256；
+  //       CLI 退出码 0，报告 format=jit-pr-check-v1，身份、提交分数与覆盖计数与分析包一致，personalDataIncluded=false。
   {
     id: 'FS-12',
     reqId: 'PPR-01 / IDC-01 / IDC-03 / PR-check-report',
@@ -410,8 +484,10 @@ const DEFINITIONS = [
       const username = `fsuppoff${STAMP}`
       const { context, page } = await openPreview(ctx.browser, username, PASSWORD)
       try {
+        // Arrange：确认页面有「下载分析」入口并截取导出前证据
         await page.getByRole('button', { name: '下载分析', exact: true }).waitFor({ state: 'visible', timeout: 30000 })
         const shot = await screenshot(page, 'offline-export-1440.png', { fullPage: false })
+        // Act（UI 下载）：打开「下载分析」菜单并点击「CLI 分析包」，等待浏览器下载事件并保存到 _run/preview/downloads
         const downloadsDir = ensureDir(join(RUN_ROOT, 'downloads'))
         const downloadPromise = page.waitForEvent('download', { timeout: 30000 })
         await page.getByRole('button', { name: '下载分析', exact: true }).click()
@@ -419,6 +495,8 @@ const DEFINITIONS = [
         const download = await downloadPromise
         const bundlePath = join(downloadsDir, download.suggestedFilename())
         await download.saveAs(bundlePath)
+        // Assert 1：核对分析包格式、快照/提交/分析/模型/运行身份与预览上下文一致，不含个人数据且提交分数合法、
+        // 带 64 位十六进制 contentSha256
         const bundle = JSON.parse(readFileSync(bundlePath, 'utf8'))
         check(bundle.format === 'jit-pr-check-bundle-v1', `分析包格式异常：${bundle.format}`)
         check(bundle.snapshot?.snapshotId === ctx.preview.javaSnapshotId, '分析包快照标识与预览上下文不一致')
@@ -433,10 +511,12 @@ const DEFINITIONS = [
           '分析包提交风险不在 [0,1]')
         check(/^[0-9a-f]{64}$/.test(bundle.contentSha256 || ''), '分析包缺少 contentSha256')
 
+        // Act（CLI）：用离线 CLI 读取分析包生成 JSON 报告（不加载模型、不重新推理）
         const reportsDir = ensureDir(join(RUN_ROOT, 'reports'))
         const reportPath = join(reportsDir, 'offline-report.json')
         const cli = runCliPrReport(bundlePath, reportPath, 'json')
         check(cli.status === 0, `CLI 生成离线报告失败（退出码 ${cli.status}）：${snippet(cli.stderr || cli.stdout)}`)
+        // Assert 2：报告格式、快照/分析/模型身份、覆盖计数与每条提交身份/分数都与分析包一致，且不含个人数据
         const report = JSON.parse(readFileSync(reportPath, 'utf8'))
         check(report.format === 'jit-pr-check-v1', `报告格式异常：${report.format}`)
         check(report.snapshotId === ctx.preview.javaSnapshotId && report.baseSha === bundle.snapshot.baseSha &&
@@ -460,6 +540,11 @@ const DEFINITIONS = [
   },
 ]
 
+// FS-13（异常处理及容错性测试 / 异常型，反向）
+// 目的：验证离线 CLI 对「被篡改」分析包的防篡改与身份一致性校验，拒绝时不得写出报告文件。
+// 断言：修改提交分数但保留旧 contentSha256 的包 → CLI 退出码非 0、stderr 提示 INPUT_INVALID/哈希，
+//       不生成报告文件；修改 analysis.modelId 并重新计算自洽 contentSha256 的包 → 仍被拒绝，
+//       退出码非 0、stderr 提示 IDENTITY_MISMATCH，不生成报告文件。
 const FS13 = {
   id: 'FS-13',
   reqId: 'PR-check-report / IDENTITY_MISMATCH',
@@ -476,6 +561,7 @@ const FS13 = {
   async run(ctx) {
     const api = await makeApi(BACKEND_URL)
     try {
+      // Arrange：注册普通用户，通过接口导出同一分析包的合法版本作为篡改基线
       await registerUser(api, 'tamper')
       const exported = await GET(api, `/api/v1/pr-snapshots/${encodeURIComponent(ctx.preview.javaSnapshotId)}/analyses/${encodeURIComponent(ctx.preview.javaSyncId)}/export/bundle`)
       check(exported.status === 200, `导出离线分析包失败：${exported.status} ${errorText(exported.body)}`)
@@ -486,6 +572,8 @@ const FS13 = {
       const sourcePath = join(tamperDir, 'source-bundle.json')
       writeFileSync(sourcePath, JSON.stringify(bundle, null, 2), 'utf8')
 
+      // Act + Assert 1（反向/防篡改）：把首条提交分数改掉但保留旧 contentSha256，
+      // CLI 应非 0 退出并提示 INPUT_INVALID/哈希不匹配，且不写出报告文件
       const scoreTampered = JSON.parse(JSON.stringify(bundle))
       scoreTampered.commits[0].risk = scoreTampered.commits[0].risk >= 0.5 ? 0.01 : 0.99
       const scorePath = join(tamperDir, 'score-tampered.json')
@@ -497,6 +585,8 @@ const FS13 = {
         `篡改内容错误信息不符：${snippet(scoreRun.stderr)}`)
       check(!existsSync(scoreReport), '篡改内容被拒绝时不应写出报告文件')
 
+      // Act + Assert 2（反向/身份核对）：用一段内联 Python 修改 analysis.modelId 并重新计算自洽的
+      // contentSha256（模拟"哈希自洽但模型身份被伪造"的包），CLI 仍应拒绝并报 IDENTITY_MISMATCH，不写报告文件
       const identityPath = join(tamperDir, 'identity-tampered.json')
       const code = [
         'import hashlib, json, sys',
@@ -534,9 +624,10 @@ const FS13 = {
 let previewTemp = ''
 
 async function main() {
-  const children = []
+  const children = [] // 托管的后端/前端子进程列表
   let browser
   try {
+    // Arrange：清空本段运行目录与截图目录；为预览服务创建系统临时目录作为隔离父目录（结束时删除）
     resetDir(RUN_ROOT)
     ensureDir(SHOTS_DIR)
     const previewParent = mkdtempSync(join(tmpdir(), 'jit-functional-supplement-preview-'))
@@ -544,6 +635,8 @@ async function main() {
     console.log('[setup] 启动持续审查预览后端与前端（19130 / 19131）…')
     const { preview, backendLog } = await startPreviewServer(children, previewParent)
     browser = await launchBrowser()
+    // 传给用例的上下文：浏览器、预览身份标识（snapshot/sync/model/repository/headSha 等），
+    // backendLog 为惰性读取函数（每次调用读取当前日志全文）
     const ctx = {
       browser,
       preview,
@@ -557,10 +650,12 @@ async function main() {
     }
     const definitions = selectDefinitions([...DEFINITIONS, FS13])
     console.log(`[setup] 服务就绪，执行 ${definitions.length} 条补充用例`)
+    // Act：顺序执行全部（或 SUPPLEMENT_ONLY 选中的）用例
     const entries = []
     for (const definition of definitions) {
       entries.push(await runCase(definition, ctx))
     }
+    // Assert/落盘：写入 preview-results.json 与 meta（端口、视口、隔离范围、外部服务说明）；有失败则退出码 1
     const meta = publicMeta('preview', {
       ports: { backend: BACKEND_PORT, frontend: FRONTEND_PORT },
       viewport: '1440×900',
@@ -576,6 +671,7 @@ async function main() {
     console.error(error)
     process.exitCode = 1
   } finally {
+    // 清理：关闭浏览器、结束托管子进程、删除系统临时父目录
     try {
       if (browser) await browser.close()
     } catch {

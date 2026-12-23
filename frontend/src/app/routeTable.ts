@@ -85,8 +85,8 @@ function reportRoute(params: Params): Route {
 }
 
 /**
- * Canonical path table. The router matches these paths; legacy aliases and
- * unknown/retired addresses fall through to `parseHash` so bookmarks keep working.
+ * 路由优先匹配这里的标准路径。旧别名、已退役和未知地址
+ * 交给 parseHash 处理，让旧书签仍然可用。
  */
 export const ROUTES: RouteObject[] = [
   { path: '/', handle: build(() => ({ name: 'landing' })) },
@@ -103,11 +103,13 @@ export const ROUTES: RouteObject[] = [
     return { name: 'my-data-clean', ...(version ? { version } : {}), ...(recipe ? { recipe } : {}) }
   }) },
   { path: '/my-training', handle: build((_params, query) => {
+    const schema = text(query.get('schema'))
     const datasetVersion = text(query.get('datasetVersion'))
     const method = text(query.get('method'))
     const historyDatasetVersion = text(query.get('historyDatasetVersion'))
     return {
       name: 'my-training',
+      ...(schema ? { schema } : {}),
       ...(datasetVersion ? { datasetVersion } : {}),
       ...(method ? { method } : {}),
       ...(historyDatasetVersion ? { historyDatasetVersion } : {}),
@@ -239,10 +241,12 @@ function matchPath(pattern: string, pathname: string): Params | null {
   return params
 }
 
+// 固定文字比占位参数更具体。例如 new 既可能是功能名，也可能被当成编号，优先选择固定文字。
 function patternScore(pattern: string): number {
   return pattern.split('/').filter(Boolean).reduce((score, part) => score + (part.startsWith(':') ? 1 : 3), 0)
 }
 
+// 先从路径选出最匹配的规则，再把路径参数和查询参数组装成页面需要的 Route。
 export function routeFromLocation(location: { pathname: string; search: string }): Route | null {
   let best: { score: number; route: RouteObject; params: Params } | null = null
   for (const candidate of ROUTES) {
@@ -255,6 +259,6 @@ export function routeFromLocation(location: { pathname: string; search: string }
   }
   if (!best?.route.handle?.build) return null
   const route = best.route.handle.build(best.params, new URLSearchParams(location.search))
-  // The catch-all is a marker: let `parseHash` classify retired and unknown addresses.
+  // 通配项只用于标记，由 parseHash 区分已退役地址和未知地址。
   return route.name === 'unknown' ? null : route
 }

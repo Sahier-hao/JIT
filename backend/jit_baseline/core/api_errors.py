@@ -1,4 +1,4 @@
-"""Local API error envelopes and request diagnostics."""
+"""本地 API 错误封装与请求诊断信息。"""
 import logging
 import re
 from uuid import uuid4

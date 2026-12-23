@@ -1,4 +1,4 @@
-"""Commit and line metrics shared by author reproduction runs."""
+"""作者复现运行共用的提交级与行级指标。"""
 from __future__ import annotations
 
 import math
@@ -16,11 +16,9 @@ def _finite(value, reason):
 
 
 def commit_metrics(records, scores, *, threshold=0.5) -> dict:
-    """Evaluate commit predictions on one frozen member set.
+    """在一个冻结成员集上评估提交预测。
 
-    Popt/IFA and whole-commit Recall@20%LOC reuse the registered metric code.
-    Records must contain id, label, epoch, la and ld; callers that lack a real
-    epoch use the fixed evaluation epoch 0 and disclose that limitation.
+    Popt/IFA 与整提交 Recall@20%LOC 复用已注册的指标代码。记录必须包含 id、label、epoch、la 和 ld；缺少真实 epoch 的调用方使用固定评估 epoch 0，并披露这一限制。
     """
     if len(records) != len(scores) or not records:
         raise ValueError("提交评价的样本与预测数量不一致")
@@ -136,11 +134,9 @@ def _baseline_scores(rows, strategy, seed=42):
 
 
 def line_metrics(rows, *, score_key="lineScore", random_runs=50, seed=42) -> dict:
-    """Evaluate line ordering on all supplied rows.
+    """对提供的全部记录评估行排序。
 
-    Rows must contain commitId, label, score_key, and an ordering identity
-    (path/idx). Positive rows without a score are counted as uncovered when
-    they come through the coverage argument supplied by callers.
+    记录必须包含 commitId、label、score_key 以及排序身份（path/idx）。没有分数的正例行在调用方提供 coverage 参数时会计入未覆盖。
     """
     if not rows:
         return {"samples": 0, "reason": "没有可评价的行"}

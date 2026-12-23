@@ -1,4 +1,4 @@
-"""Local end-user accounts, sessions and ownership helpers."""
+"""本地终端用户账户、会话与归属关系辅助函数。"""
 import hashlib
 import hmac
 import os

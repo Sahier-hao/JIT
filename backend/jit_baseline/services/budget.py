@@ -1,9 +1,6 @@
-"""review-benefit-v3: one whole-commit budget protocol for matrix and benefit reports.
+"""review-benefit-v3：矩阵与收益报告共用的单一整提交预算协议。
 
-Both the multi-repository matrix and the model benefit report call these pure
-functions with the same records, fixed strategies and fixed randomness. Old
-`metric-set-v2` values keep their own prefix-stop semantics and are not
-recomputed through this module.
+多仓库矩阵和模型收益报告使用同一批记录、固定策略和固定随机性调用这些纯函数。旧的 `metric-set-v2` 数值保留各自的前缀停止语义，不会通过本模块重算。
 """
 from __future__ import annotations
 

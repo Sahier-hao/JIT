@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.user_api`."""
+"""保留旧的导入路径，实际实现见 `services.user_api`。"""
 import sys
 import types
 from .services import user_api as _target

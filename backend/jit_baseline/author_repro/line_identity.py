@@ -1,13 +1,8 @@
-"""Map author line tables to real Git new-side line numbers.
+"""把作者行表映射到真实的 Git 新侧行号。
 
-The author JIT-Defect4J tables identify a line by commit, file and an internal
-index.  The index is an enumeration order, not a Git line number.  This module
-uses the commit's zero-context diff and aligns by file plus normalized text.
-Repeated identical lines are reported as ambiguous instead of being assigned a
-made-up line number; author lines absent from the added side stay unmatched.
+作者 JIT-Defect4J 表通过提交、文件和内部索引标识一行。该索引是枚举顺序，并非 Git 行号。本模块使用提交的零上下文 diff，按文件与归一化文本进行对齐。重复的相同行会被报告为有歧义，而不是编造一个行号；未出现在新增侧的作者行保持未匹配。
 
-Only read-only Git commands are used.  Missing repositories are reported as
-``unmapped-project`` so a partial mapping cannot be mistaken for full coverage.
+只使用只读 Git 命令。缺失的仓库会报告为 ``unmapped-project``，避免把部分映射误认为完整覆盖。
 """
 from __future__ import annotations
 
@@ -34,7 +29,7 @@ def _normalize(text) -> str:
 
 
 def _compact(text) -> str:
-    """Undo author token spacing (``UTF_8`` becomes ``UTF 8`` in the table)."""
+    """还原作者分词产生的空格（表中 ``UTF_8`` 会变成 ``UTF 8``）。"""
     return "".join(str(text).replace("_", "").split())
 
 
@@ -73,11 +68,9 @@ def _match_row(row, candidates_by_path, all_candidates):
 
 
 def map_author_lines(rows, repos, *, project_lookup=None, source_run=None):
-    """Return ``(mapped_rows, summary)`` for author line prediction rows.
+    """为作者行预测记录返回 ``(mapped_rows, summary)``。
 
-    ``repos`` maps project names to local Git repositories.  The special key
-    ``"*"`` is used when a row has no project.  ``project_lookup`` may be a
-    mapping or callable from commit id to project name.
+    ``repos`` 将项目名映射到本地 Git 仓库。记录没有项目时使用特殊键 ``"*"``。``project_lookup`` 可以是从提交 ID 到项目名的映射或可调用对象。
     """
     mapped = []
     by_commit = defaultdict(list)
@@ -184,7 +177,7 @@ def map_author_lines(rows, repos, *, project_lookup=None, source_run=None):
 
 
 def author_project_lookup():
-    """Return commit -> JIT-Defect4J project from the author test line table."""
+    """从作者测试行表返回“提交 -> JIT-Defect4J 项目”的映射。"""
     from .data import jitsmart_line_labels
 
     try:
@@ -195,7 +188,7 @@ def author_project_lookup():
 
 
 def map_run(run_dir, repos, *, output=None, project_lookup=None):
-    """Map ``line-predictions.jsonl`` in a saved author run and write evidence."""
+    """映射已保存作者运行中的 ``line-predictions.jsonl`` 并写出证据。"""
     run_dir = Path(run_dir)
     predictions = run_dir / "line-predictions.jsonl"
     if not predictions.is_file():

@@ -34,6 +34,15 @@ function explanationList(commitId: string) {
   return { repositoryId: PROJECT, viewSyncId: SYNC, commitId, modelId: 'model-original', runId: null, datasetVersion: 'data-1', explanations: [] }
 }
 afterEach(() => vi.restoreAllMocks())
+it('根目录文件只显示完整文件名，不把截掉末字母的文件名当作目录', async () => {
+  const root = { ...source, files: [{ ...source.files[0], path: 'README.md' }], totalFiles: 1 }
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async () => response({ snapshotId: 'v1', analyses: [] }))
+  render(<PullRequestPreview source={root} repositoryId={PROJECT} navigate={vi.fn()} onStart={vi.fn()}/>)
+  await userEvent.setup().click(await screen.findByText('handle expiry'))
+  const file = await screen.findByRole('option', { name: /README\.md/ })
+  expect(within(file).getByText('README.md')).toBeVisible()
+  expect(within(file).queryByText('README.m')).toBeNull()
+})
 it('searches commits and explains one commit without leaving the read-only detail', async () => {
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async input => {
     const path = String(input)

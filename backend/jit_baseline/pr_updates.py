@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.pr_updates`."""
+"""保留旧的导入路径，实际实现见 `services.pr_updates`。"""
 import sys
 import types
 from .services import pr_updates as _target

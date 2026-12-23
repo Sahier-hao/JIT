@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `core.errors`."""
+"""保留旧的导入路径，实际实现见 `core.errors`。"""
 import sys
 import types
 from .core import errors as _target

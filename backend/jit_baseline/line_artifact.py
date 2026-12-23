@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `research.line_artifact`."""
+"""保留旧的导入路径，实际实现见 `research.line_artifact`。"""
 import sys
 import types
 from .research import line_artifact as _target

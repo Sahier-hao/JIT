@@ -1,4 +1,4 @@
-"""JIT release qualification: evidence-based, project-aware and not auto-ranking."""
+"""JIT 发布资格：基于证据、区分项目，且不自动排名。"""
 from __future__ import annotations
 
 import os
@@ -81,7 +81,7 @@ def _accuracy(metrics):
 
 
 def release_identity_payload(artifact, projects, policy):
-    """Identity inputs that invalidate a release decision when evidence changes."""
+    """证据变化时会使发布决定失效的身份输入。"""
     if not isinstance(artifact, dict) or not isinstance(projects, list):
         raise BaselineError("REPORT_INVALID", "发布报告缺少身份输入")
     return {
@@ -98,7 +98,7 @@ def release_identity_payload(artifact, projects, policy):
 
 
 def assess_projects(projects, *, policy=None):
-    """Assess already-computed project evaluations against jit-release-v1."""
+    """依据 jit-release-v1 评估已经计算完成的项目结果。"""
     policy = dict(policy or REQUIRED_POLICY)
     gates = []
     for project in projects:
@@ -369,7 +369,7 @@ def write_release_report(run_dir, output=None, target_manifests=None, *, replace
 
 
 def approve_release_default(run_dir, model_id, approved_by):
-    """Record an explicit human approval without rewriting the release report."""
+    """记录显式人工批准，不重写发布报告。"""
     run_dir = Path(run_dir)
     report_path = run_dir / REPORT_FILE
     report = artifacts.read_json(report_path)

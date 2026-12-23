@@ -1,3 +1,21 @@
+// 模型选择与推荐规则（纯函数，不渲染界面）。
+// 它回答两个问题：
+//   1. 选模型：给定模型目录、任务类型（pr / branch / prediction）和仓库主导语言，recommendModels 把模型分成
+//      recommended（推荐）/ others（其他可用）/ incompatible（语言不兼容）/ unavailable（不可用）四组；
+//   2. 初始模型：批量 / 自动 PR 分析时，selectInitialPrModel 根据上次使用的 modelId 与仓库语言决定保留还是替换，
+//      并返回一句说明 notice；原模型不在目录或不可用时保留原值，绝不静默替换成别的模型。
+// 输入：ModelChoice[]（来自 modelClient，含 modelInterface.languages / tasks / explanationKind、isDefault、mine、
+//       enabled、state、prPredictionSupported、repositoryPredictionSupported）、任务类型、仓库语言
+//       （字符串、字符串数组或带 percent / bytes 的对象）。
+// 输出：带能力摘要、语言匹配度、排序结果与原因文案的推荐结构。
+// 初学者如何理解排序：
+//   - 可用性门槛：模型必须 state === 'ready' 且 enabled；分支分析要求 repositoryPredictionSupported；
+//     PR 分析要求 prPredictionSupported 或 repositoryPredictionSupported；预测任务只要求 ready 且 enabled。
+//   - 语言匹配：模型未声明语言 = any；仓库语言未知 = unknown（不隐藏模型、不判不兼容）；
+//     声明了但不包含主导语言 = mismatch（不兼容，被排除出推荐）。
+//   - PR：优先“提交分 + 行级排序”，其次“提交分 + 注意力行排序”，再其次纯行级，最后仅提交分；
+//     同档时行级模型先看声明语言更具体者，再看默认模型。
+//   - 分支 / 预测：默认模型优先，其次本人模型，其余保持原顺序；预测页的 orderPredictionModels 是同一思路的轻量排序。
 import type { ModelChoice } from '@/features/models/modelClient'
 import {
   MODEL_EXPLANATION_LABELS,
@@ -64,6 +82,8 @@ function toRepositoryLanguage(code: string, percent: number | null): RepositoryL
   return { code, name: languageLabel(code), percent }
 }
 
+// 从仓库概览的 languages 中挑主导语言：按 percent 从高到低，其次 bytes，再按传入顺序；
+// 不认识的名称忽略；纯字符串数组按顺序取第一个已知语言。
 /**
  * 从仓库概览的 languages 中取主导语言：只认已知代码映射并按 percent 最高选取，
  * 不认识的名称忽略；纯字符串数组按传入顺序取第一个已知语言。
@@ -124,6 +144,8 @@ export interface ModelCapability {
   text: string
 }
 
+// 能力摘要只依据模型真实声明的 tasks / explanationKind 生成，不猜测；
+// tasks 为空时按旧约定视为“仅提交分”（hasCommitScore 为 true）。
 /** 只按真实声明的 tasks / explanationKind 生成能力说明；空 tasks 视为仅提交分。 */
 export function modelCapability(model: Pick<ModelChoice, 'modelInterface'>): ModelCapability {
   const tasks = model.modelInterface?.tasks ?? []
@@ -153,6 +175,7 @@ export function modelCapability(model: Pick<ModelChoice, 'modelInterface'>): Mod
   }
 }
 
+// 判断模型是否支持仓库主导语言：模型未声明语言返回 any；仓库语言未知返回 unknown；否则按是否包含比较。
 export function modelLanguageMatch(
   model: Pick<ModelChoice, 'modelInterface'>,
   language: RepositoryLanguage | null,
@@ -178,6 +201,7 @@ export function modelOptionNote(model: Pick<ModelChoice, 'modelInterface'>): str
   return model.modelInterface ? modelCapability(model).text : null
 }
 
+// 任务可用性：先要求模型已就绪且启用，再按任务类型检查能力开关。
 export function modelAvailableForTask(model: ModelChoice, task: RecommendationTask): boolean {
   if (model.state !== 'ready' || !model.enabled) return false
   if (task === 'pr') return model.prPredictionSupported || model.repositoryPredictionSupported
@@ -245,6 +269,8 @@ function sortBranchEligible(entries: ModelRecommendationEntry[]): ModelRecommend
     .map(item => item.entry)
 }
 
+// 主入口：先按任务可用性与语言兼容性分组，再按任务规则排序；
+// PR 最多推荐 3 个行级模型（没有行级模型时回退为仅提交分模型），分支/预测优先默认与本人模型，否则最多推荐 2 个。
 /**
  * 按任务与仓库主导语言给出推荐模型、其他模型与不兼容/不可用模型。
  * - PR：优先兼容的行级模型（提交分+行级排序 > 注意力行排序），没有行级模型时回退兼容的仅提交分模型。
@@ -301,6 +327,8 @@ export interface PrInitialModelSelection {
   replaced: boolean
 }
 
+// 初始选择策略（见上方文件头）：无原模型时选最优推荐；原模型不在目录 / 不可用时原样保留交给页面提示；
+// 原模型语言不兼容，或仅支持提交分而推荐里有行级模型时，才改用推荐模型并返回一行替换说明。
 /**
  * 批量/自动 PR 分析的初始模型选择：
  * - 原模型不可用或不在目录时保留并交给原不可用提示，不静默替换；

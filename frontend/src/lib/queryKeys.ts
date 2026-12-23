@@ -1,4 +1,4 @@
-/** Shared React Query keys; keep list and detail keys in one place. */
+/** 共享的 React Query 键；列表键与详情键集中维护在一处。 */
 export const queryKeys = {
   repositories: ['repositories'] as const,
   repository: (repositoryId: string, viewSyncId = '') => ['repository', repositoryId, viewSyncId] as const,

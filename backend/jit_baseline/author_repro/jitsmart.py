@@ -1,4 +1,4 @@
-"""JIT-Smart joint commit/line multi-task reproduction."""
+"""JIT-Smart 提交与行级联合多任务复现。"""
 from __future__ import annotations
 
 import hashlib
@@ -73,8 +73,8 @@ class HANLocator(nn.Module):
 
     @staticmethod
     def _initial(batch, hidden, device):
-        # The author code uses unseeded randn. Zeros preserve the same shape and
-        # bidirectional recurrence while making the reproduction rerunnable.
+        # 作者代码使用无种子的 randn。改用全零保持相同的形状和
+        # 双向循环结构，同时让复现实验可重复运行。
         return (torch.zeros(2, batch, hidden, device=device),
                 torch.zeros(2, batch, hidden, device=device))
 

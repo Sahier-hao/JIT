@@ -1,4 +1,4 @@
-"""JIT-Fine native CodeBERT + expert-feature reproduction."""
+"""JIT-Fine 原生 CodeBERT 与专家特征复现。"""
 from __future__ import annotations
 
 import math

@@ -1,4 +1,4 @@
-"""Reproducible run directory and manifest envelope."""
+"""可复现的运行目录与清单封装。"""
 from __future__ import annotations
 
 import json

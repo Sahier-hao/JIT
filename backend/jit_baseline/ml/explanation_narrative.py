@@ -1,4 +1,4 @@
-"""Evidence-constrained, optional narrative layer for saved explanations."""
+"""面向已保存解释的、受证据约束的可选叙述层。"""
 from __future__ import annotations
 
 import hashlib

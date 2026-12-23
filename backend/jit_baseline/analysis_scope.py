@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `services.analysis_scope`."""
+"""保留旧的导入路径，实际实现见 `services.analysis_scope`。"""
 import sys
 import types
 from .services import analysis_scope as _target

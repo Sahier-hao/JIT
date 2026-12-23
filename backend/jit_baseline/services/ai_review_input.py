@@ -1,4 +1,4 @@
-"""Fixed-snapshot input assembly and strict DeepSeek output validation."""
+"""固定快照输入组装与严格的 DeepSeek 输出校验。"""
 from __future__ import annotations
 
 import hashlib

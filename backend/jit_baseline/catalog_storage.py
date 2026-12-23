@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `storage.catalog_storage`."""
+"""保留旧的导入路径，实际实现见 `storage.catalog_storage`。"""
 import sys
 import types
 from .storage import catalog_storage as _target

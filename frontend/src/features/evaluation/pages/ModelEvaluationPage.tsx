@@ -1,3 +1,21 @@
+// “模型评估”页面入口（路由 #/model-evaluation）。
+// 页面有两条评估来源，由 source 参数决定：
+//   - source='training'（评估本次训练）：选择训练实验与已成功登记到模型库的方法；
+//     先在验证集滑动缺陷阈值，查看告警 / 命中 / 误报 / 漏报与 Precision / Recall / F1；
+//     点击“在测试集复核”后才用同一阈值读取冻结测试集的复核结果（正式评估或探索性复核，不重新训练）。
+//     文本语义模型没有逐阈值计数，页面会提示去训练记录查看 AP / ROC-AUC / Popt / Recall@20%LOC 等指标。
+//   - source='prediction'（评估预测结果）：选择已保存的预测批次，按批次保存的风险分重算阈值指标，不重新推理。
+// 输入：路由参数 source / experimentId / taskId / modelId / batchId、navigate、onLoginRequired。
+// 输出：来源选择器、身份卡（模型 / 运行 / 数据版本 / 参与样本 / 正式或探索性标记）、阈值滑块、
+//       指标表格与柱状图、测试集复核结果、标签口径说明。
+// 状态流转：
+//   1. URL 未指定具体实验或批次时，先拉取可评估列表并自动跳转到第一个候选（训练优先选带阈值预览的实验）；
+//   2. 读取实验对比或预测评估结果，选中方法 / 批次；
+//   3. 阈值刻度 tick（默认 50 即 0.50）驱动 evaluationPoint 实时重算验证集工作点；
+//   4. 训练来源只有点击“在测试集复核”才调用 fetchThresholdEvaluation，并把当前 tick 作为固定阈值发送；
+//      测试集结果返回前界面明确提示“测试集目前未显示结果”；切换方法 / 来源 / 批次会中止旧请求并清空测试结果。
+// 指标：告警 = 命中 + 误报；漏报 = 正例 − 命中；Precision = 命中 / 告警；Recall = 命中 / 正例；F1 为两者调和平均。
+// 失败恢复：401 交给 onLoginRequired；其它错误显示错误条并提供“重新读取”（整页刷新）；空列表给出“开始训练 / 生成预测结果”跳转。
 import { ArrowRight, FlaskConical, Gauge, LoaderCircle, ShieldAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { WorkspacePageHeader } from '@/components/layout/WorkspacePageHeader'
@@ -51,11 +69,13 @@ function sourceLabel(source?: Source) {
   return source === 'training' ? '评估本次训练' : source === 'prediction' ? '评估预测结果' : '模型评估'
 }
 
+// 判断训练任务是否带有可解析的验证集逐阈值预览；自动挑选默认实验时优先选带预览的，避免一进来就落到不支持阈值评估的方法上。
 function hasThresholdPreview(metricsByPartition: Record<string, unknown> | null | undefined) {
   const validation = metricsByPartition?.validation as { thresholdPreview?: unknown } | undefined
   return parseTrainingThresholdPreview(validation?.thresholdPreview) !== null
 }
 
+// 页面入口组件：所有异步加载都绑定 AbortController，切换来源 / 实验 / 批次或卸载时取消旧请求，防止旧响应覆盖新状态。
 export function ModelEvaluationPage({
   source, experimentId, taskId, modelId, batchId, navigate, onLoginRequired,
 }: {
@@ -79,11 +99,14 @@ export function ModelEvaluationPage({
   const [error, setError] = useState('')
   const request = useRef<AbortController | null>(null)
 
+  // 统一错误处理：401 交给登录流程，其他错误写入 error 显示在页面错误条中。
   function fail(failure: unknown, fallback: string) {
     if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
     else setError(failure instanceof Error ? failure.message : fallback)
   }
 
+  // 入口加载：根据 source 拉取候选列表（有成功模型且已登记的实验 / 已保存预测批次）；
+  // URL 未指定具体实验或批次时自动跳转到默认候选，并替换当前路由参数。
   useEffect(() => {
     if (!source) return
     const controller = new AbortController()
@@ -129,6 +152,8 @@ export function ModelEvaluationPage({
     return () => controller.abort()
   }, [source, experimentId, batchId, navigate, onLoginRequired])
 
+  // 训练来源：读取实验对比结果，并按 URL 的 taskId、modelId，或“带阈值预览优先”的规则选中方法；
+  // 切换实验时先清空旧对比结果和测试集复核结果。
   useEffect(() => {
     if (source !== 'training' || !experimentId) return
     const controller = new AbortController()
@@ -155,6 +180,7 @@ export function ModelEvaluationPage({
     return () => controller.abort()
   }, [source, experimentId, taskId, modelId, onLoginRequired])
 
+  // 预测来源：读取已保存预测批次的标签口径、样本计数与逐阈值 preview 计数。
   useEffect(() => {
     if (source !== 'prediction' || !batchId) return
     const controller = new AbortController()
@@ -170,18 +196,24 @@ export function ModelEvaluationPage({
     return () => controller.abort()
   }, [source, batchId, onLoginRequired])
 
+  // 组件卸载时中止进行中的测试集复核请求。
   useEffect(() => () => request.current?.abort(), [])
+  // 切换选中方法 / 来源 / 批次时中止旧的测试集复核请求并清空测试结果，避免把旧方法的结果显示到新方法上。
   useEffect(() => {
     request.current?.abort()
     setTestEvaluation(null)
   }, [selectedTaskId, source, batchId])
 
+  // 当前方法、逐阈值计数与当前刻度的指标点：训练来源取方法的 validation.thresholdPreview，
+  // 预测来源直接使用批次里的 thresholdPreview；二者结构一致，统一交给 evaluationPoint 计算。
   const methods = comparison?.methods.filter(method => method.status === 'succeeded' && method.modelId) ?? []
   const method = methods.find(item => item.taskId === selectedTaskId) ?? null
   const trainingCandidate = method ? thresholdCandidate(method) : null
   const preview = source === 'training' ? trainingCandidate?.preview ?? null : prediction?.thresholdPreview ?? null
   const point = preview ? evaluationPoint(preview, tick) : null
 
+  // 测试集复核：用当前 tick / 100 作为固定阈值请求后端，只针对当前选中的方法；
+  // 请求返回前不展示测试指标，避免把验证集工作点误当成测试集成绩；响应回来时若选择已变化则忽略。
   async function evaluateTrainingTest() {
     if (!comparison || !method || !trainingCandidate) return
     request.current?.abort()
@@ -243,6 +275,7 @@ export function ModelEvaluationPage({
     ),
   } : null
 
+  // 以下按状态渲染：来源切换与选择器 → 加载中 / 错误 / 空状态 → 训练或预测的身份卡、阈值面板与测试复核结果。
   return <section className="mx-auto grid w-full max-w-[78rem] min-w-0 gap-5">
     <WorkspacePageHeader title={source ? sourceLabel(source) : '模型评估'}
       meta="选定一个缺陷阈值，查看告警、命中、误报、漏报与 Precision / Recall / F1；不重新训练或重新推理。"
@@ -384,6 +417,8 @@ export function ModelEvaluationPage({
   </section>
 }
 
+// 身份卡：展示本次评估对应的模型、运行、数据版本、参与样本数与正式/探索性状态；
+// unavailable 表示该方法不支持阈值评估，此时状态标签显示“不支持阈值评估”。
 function IdentityCard({
   modelName, modelId, runId, method, datasetVersion, partition, memberSha256,
   mode, formal, reason, sampleCounts, unavailable = false,
@@ -425,6 +460,7 @@ function IdentityCard({
   </section>
 }
 
+// 指标面板：左侧柱状图展示告警 / 命中 / 误报 / 漏报四个计数，右侧表格展示阈值、计数与 Precision / Recall / F1（空值显示“—”）。
 function EvaluationPanel({ point }: { point: EvaluationPoint }) {
   const colors = useChartColors()
   const option: ChartOption = {
@@ -446,6 +482,8 @@ function EvaluationPanel({ point }: { point: EvaluationPoint }) {
   </div>
 }
 
+// 测试集结果面板：把后端返回的混淆矩阵（tp/fp/tn/fn）与指标转换成 EvaluationPoint，
+// 复用同一个 EvaluationPanel 渲染，保证验证集与测试集表格口径一致。
 function ClassificationPanel({ value, threshold }: { value: { confusion: { tp: number; fp: number; tn: number; fn: number }; precision: { value: number | null }; recall: { value: number | null }; f1: { value: number | null } }; threshold: number }) {
   const point: EvaluationPoint = {
     threshold,
@@ -460,6 +498,8 @@ function ClassificationPanel({ value, threshold }: { value: { confusion: { tp: n
   return <EvaluationPanel point={point}/>
 }
 
+// 标签口径说明：告诉用户哪些标签状态纳入指标、哪些状态被排除以及各排除了多少条，
+// 避免把“无标签 / 未成熟标签”误理解成模型漏报或误报。
 function LabelPolicy({ policy, sampleCounts }: {
   policy: LabelPolicyView
   sampleCounts: SampleCountsView

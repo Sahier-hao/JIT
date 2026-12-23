@@ -1,4 +1,4 @@
-"""Verified publisher bytes and auditable conversion; no fabricated metrics."""
+"""经过校验的发布者字节流与可审计转换；不得伪造指标。"""
 import csv
 import hashlib
 import io
@@ -53,7 +53,7 @@ def fetch_sources(directory, opener=urllib.request.urlopen):
         if len(blob) > 6_000_000 or sha256(blob) != expected:
             raise BaselineError("INTEGRITY_ERROR", f"来源校验不匹配：{filename}")
         verified[filename] = blob
-    # Nothing is written until all three publisher files pass verification.
+    # 三个发布者文件全部通过校验后才写入任何内容。
     directory.mkdir(parents=True, exist_ok=True)
     for filename, blob in verified.items():
         path = directory / filename

@@ -1,9 +1,6 @@
-"""PR-wide tiering for saved line-level research scores.
+"""面向已保存行级研究分数的 PR 级分层。
 
-The module is intentionally pure: it reads a frozen PR snapshot and the saved
-model evidence, and returns the same ranking for the API, the portable report
-and the VS Code extension. It never loads a model, reads source files or writes
-storage.
+本模块有意保持纯函数：读取冻结的 PR 快照与已保存的模型证据，为 API、便携报告和 VS Code 扩展返回同一排序。它从不加载模型、读取源文件或写入存储。
 """
 from __future__ import annotations
 
@@ -37,11 +34,11 @@ SKIP_PRIORITY = (
 
 
 class LineRankingError(ValueError):
-    """The saved evidence cannot be ranked for this snapshot."""
+    """当前快照的已保存证据无法排序。"""
 
 
 class LineRankingUnavailable(LineRankingError):
-    """The analysis has no complete PR-wide line ranking input."""
+    """该分析没有完整的 PR 级行排序输入。"""
 
 
 def has_line_evidence(evidence):
@@ -58,7 +55,7 @@ def has_line_evidence(evidence):
 
 
 def added_head_lines(patch):
-    """Return (line numbers, added count) for the target side of a fixed patch."""
+    """返回固定补丁目标侧的（行号、新增行数）。"""
     if not isinstance(patch, str) or not patch:
         return None
     lines, added, next_line = set(), 0, None
@@ -184,7 +181,7 @@ def _tier(rank, total):
 
 
 def build_line_ranking(snapshot, evidence, *, sync_id=None, model_id=None, model_sha256=None):
-    """Build the deterministic PR-wide ranking payload from saved evidence."""
+    """根据已保存证据构建确定性的 PR 级排序载荷。"""
     model, commits, skipped_commits = _identity(snapshot, evidence, sync_id=sync_id, model_id=model_id,
                                                 model_sha256=model_sha256)
     if snapshot.get("filesComplete") is False:

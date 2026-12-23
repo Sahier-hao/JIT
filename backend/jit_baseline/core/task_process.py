@@ -1,4 +1,4 @@
-"""A task owns its process tree; closing the owner releases all descendants."""
+"""任务拥有自己的进程树；关闭所有者时会释放所有后代进程。"""
 import json
 import os
 import signal
@@ -17,7 +17,7 @@ class OwnedProcess:
         try:
             if os.name == 'nt':
                 self._attach_windows_job()
-            # The worker reads this only after ownership is established.
+            # worker 只有在归属关系建立之后才会读取这些输入。
             self.process.stdin.write(json.dumps(payload))
             self.process.stdin.close()
         except BaseException:
@@ -55,7 +55,7 @@ class OwnedProcess:
             raise ctypes.WinError(ctypes.get_last_error())
         self.job = (kernel, handle)
         limits = ExtendedLimits()
-        limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        limits.basic.flags = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE：关闭作业对象句柄时终止子进程
         if not kernel.SetInformationJobObject(handle, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
             raise ctypes.WinError(ctypes.get_last_error())
         if not kernel.AssignProcessToJobObject(handle, wintypes.HANDLE(int(self.process._handle))):

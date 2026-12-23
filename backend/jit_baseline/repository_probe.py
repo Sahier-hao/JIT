@@ -1,4 +1,4 @@
-"""Bounded, noninteractive remote HEAD lookup in an owned process tree."""
+"""在自有进程树中进行有界、非交互的远程 HEAD 查询。"""
 import json
 import os
 import re

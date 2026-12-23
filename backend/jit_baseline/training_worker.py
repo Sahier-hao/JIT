@@ -1,4 +1,4 @@
-"""Private process entrypoint for one persistent training task."""
+"""单个持久化训练任务的私有进程入口。"""
 import json
 import sys
 import tempfile

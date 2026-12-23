@@ -1,4 +1,4 @@
-"""Register delivered runs without retraining or rewriting their artifacts."""
+"""登记已交付运行，不重新训练也不改写其产物。"""
 import json
 import os
 import threading
@@ -69,11 +69,10 @@ def analysis_compatibility(model):
 
 
 def _valid_calibration(value):
-    """Return a structurally consistent calibration declaration, else None.
+    """返回结构一致的校准声明，否则返回 None。
 
-    Read paths use this to avoid presenting a forged or empty block as a
-    calibrated probability model; the artifact pipeline itself is checked when
-    the model is loaded.
+    读取路径用它避免把伪造或空校准块展示为校准概率模型；实际产物流水线
+    会在加载模型时检查。
     """
     if not isinstance(value, dict):
         return None
@@ -85,9 +84,9 @@ class ModelCatalog:
     def __init__(self, store=None, root=None):
         self.store = store if store is not None else CatalogStorage()
         self.root = Path(root if root is not None else BACKEND / 'artifacts').resolve()
-        # Cache only parsed artifacts. Service-file hashes are verified again when
-        # any file's size or modification time changes, so a replaced artifact is
-        # still rejected without re-reading every file on each prediction.
+        # 只缓存解析后的产物。当任一文件的大小或修改时间变化时，会重新校验
+        # 服务文件哈希，因此被替换的产物仍会被拒绝，而无需在每次预测时
+        # 重读所有文件。
         self._snapshot_cache = lru_cache(maxsize=32)(lambda directory, _manifest_sha: Snapshot.load(directory))
         self._verified_locations = OrderedDict()
         self._verified_guard = threading.Lock()
@@ -116,7 +115,7 @@ class ModelCatalog:
         return path
 
     def _nested_directory(self, key):
-        """Resolve a server-discovered nested artifact without following links."""
+        """解析服务端发现的嵌套产物，不跟随链接。"""
         if not isinstance(key, str) or not key or '\\' in key or ':' in key or key.startswith('/'):
             raise RequestError('INPUT_INVALID')
         parts = PurePosixPath(key).parts
@@ -605,7 +604,7 @@ class ModelCatalog:
                                        owner_user_id=owner_user_id, channel=channel)
 
     def register_user_research(self, key, manifest_hash, *, owner_user_id):
-        """Register a user's own research package; ownership is part of the model identity."""
+        """登记用户自己的研究包；所有权属于模型身份的一部分。"""
         from ..author_repro import jitline_package, pr_text_package
         from ..research import semantic_package
 
@@ -748,7 +747,7 @@ class ModelCatalog:
                 preferred_model_id = str(UUID(preferred_model_id))
             except ValueError as exc:
                 raise RequestError('INPUT_INVALID', field='modelId') from exc
-        # Check storage before expensive verification; never create the catalog implicitly.
+        # 先检查存储再执行昂贵校验；绝不隐式创建模型目录。
         with self.store.connection():
             pass
         try:
@@ -865,7 +864,7 @@ class ModelCatalog:
             raise
 
     def _location_fingerprint(self, directory, names):
-        """Stat manifest and checked files; any write changes the fingerprint."""
+        """统计清单和受检文件；任何写入都会改变指纹。"""
         fingerprint = []
         for name in ('manifest.json', *names):
             try:
@@ -932,11 +931,11 @@ class ModelCatalog:
         return dict(row)
 
     def run_id(self, model_id):
-        """Catalog model's business run identity, without loading the model."""
+        """获取目录模型的业务运行身份，不加载模型。"""
         return self._row(model_id)['run_id']
 
     def artifact_run_id(self, model_id):
-        """Artifact run identity recorded in the model payload (manifest runId)."""
+        """模型 payload 中记录的产物运行身份（manifest runId）。"""
         payload = json.loads(self._row(model_id)['payload_json'])
         value = payload.get('artifactRunId')
         if not isinstance(value, str) or not value:
@@ -944,7 +943,7 @@ class ModelCatalog:
         return value
 
     def identity(self, model_id):
-        """Safe registered identity for an unavailable model; no artifact path."""
+        """不可用模型的安全已登记身份；不包含产物路径。"""
         row = self._row(model_id)
         payload = json.loads(row['payload_json'])
         calibration = _valid_calibration(payload.get('calibration'))
@@ -1008,7 +1007,7 @@ class ModelCatalog:
                               isDefault=bool(row['is_default']))
 
     def model_directory(self, model_id):
-        """Return the verified artifact directory for a registered model."""
+        """返回已登记模型通过校验的产物目录。"""
         row = self._row(model_id)
         return self._nested_directory(row['relative_key'])
 
@@ -1023,7 +1022,7 @@ class ModelCatalog:
         }
 
     def detail(self, model_id):
-        """Read-only model details from the verified preferred run location."""
+        """从通过校验的首选运行位置读取只读模型详情。"""
         registered = self.identity(model_id)
         if registered.get('featureSchemaVersion') in PR_TRIAL_SCHEMAS:
             _, _, manifest_hash, explanation, _ = self.load_pr_trial(model_id)
@@ -1077,8 +1076,8 @@ class ModelCatalog:
                 'isDefault' in changes and changes['isDefault'] is not True or
                 changes.get('isDefault') and changes.get('enabled') is False):
             raise RequestError('INPUT_INVALID')
-        # Verify the actual artifacts before enabling or making a default. Disabling an
-        # invalid artifact remains possible; policy never rewrites its historical identity.
+        # 启用或设为默认前先校验实际产物。仍可停用无效产物；
+        # 策略绝不改写其历史身份。
         if changes.get('enabled') or changes.get('isDefault'):
             identity = self.identity(model_id)
             if changes.get('isDefault') and identity.get('lifecycleState') != 'released':
@@ -1199,7 +1198,7 @@ class ModelCatalog:
                 'createdBy': row['created_by'], 'createdAt': row['created_at']}
 
     def _store_report(self, db, model_id, report, actor):
-        """Validate and persist one report inside the caller's transaction."""
+        """在调用方事务内校验并持久化一条报告。"""
         model = self._report_identity(json.loads(
             db.execute('SELECT payload_json FROM model_version WHERE id=?', (model_id,)).fetchone()[0]))
         normalized = validate_report(report, model)
@@ -1350,7 +1349,7 @@ class ModelCatalog:
         }
 
     def registered_models(self, state=None):
-        """Read the saved verification state, current policy and sharing in one snapshot."""
+        """在一个快照中读取已保存的校验状态、当前策略和共享状态。"""
         with self.store.connection() as db:
             rows = db.execute(
                 'SELECT m.payload_json,m.state,m.error_code,m.owner_user_id,m.lifecycle_state,'
@@ -1401,13 +1400,12 @@ class ModelCatalog:
                 else:
                     payload['calibration'] = calibration
             return payload
-        # Artifact verification is I/O-heavy; keep catalog listing responsive without
-        # changing the per-model integrity checks or their order.
+        # 产物校验 I/O 开销较大；在不改变逐模型完整性检查或其顺序的前提下，
+        # 保持目录列表响应迅速。
         with ThreadPoolExecutor(max_workers=min(8, max(1, len(ids)))) as pool:
             loaded = list(pool.map(load_one, ids))
         result = [payload for payload in loaded if state is None or payload['state'] == state]
-        # All list items share one policy snapshot, even if a default changes
-        # while expensive artifact validation is in progress.
+        # 所有列表项共享同一策略快照，即使默认模型在耗时产物校验期间发生变化。
         with self.store.connection() as db:
             default_id = db.execute('SELECT model_id FROM model_default WHERE singleton=1').fetchone()[0]
             disabled = {row[0] for row in db.execute('SELECT model_id FROM model_policy WHERE enabled=0')}

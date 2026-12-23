@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `ml.training`."""
+"""保留旧的导入路径，实际实现见 `ml.training`。"""
 import sys
 import types
 from .ml import training as _target

@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `core.config`."""
+"""保留旧的导入路径，实际实现见 `core.config`。"""
 import sys
 import types
 from .core import config as _target

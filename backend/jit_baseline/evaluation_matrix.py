@@ -1,4 +1,4 @@
-"""Compatibility proxy; the canonical module is `reports.evaluation_matrix`."""
+"""保留旧的导入路径，实际实现见 `reports.evaluation_matrix`。"""
 import sys
 import types
 from .reports import evaluation_matrix as _target

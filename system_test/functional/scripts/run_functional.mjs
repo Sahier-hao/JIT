@@ -4,6 +4,25 @@
  * 启动独立隔离的后端（临时目录库、模型副本、数据集副本、独立端口）和前端开发服务，
  * 按课程“系统测试—功能测试”要求覆盖功能点、功能组合、业务流、场景和异常处理用例。
  * 每个用例记录实际输出与可复现证据（截图、接口关键响应）；结果写入 results/results.json。
+ *
+ * 一、本文件定位（给第一次接触本套件的同学）
+ * - 属于「系统功能测试（FT）」主套件，顺序执行 FT-01 ~ FT-43 共 43 条用例；
+ *   另有 FT-44 ~ FT-45（PR 审查预览）由配套脚本 run_functional_pr.mjs 执行后再合并进同一份 results.json。
+ * - 用例分为课程要求的五类：功能点测试、功能组合测试、业务流测试、场景测试、异常处理及容错性测试；
+ *   每条用例都写明前置条件、测试输入、操作步骤、预期输出，并记录实际输出与截图证据。
+ *
+ * 二、环境与依赖
+ * - 后端：用 backend/.venv/Scripts/python.exe 运行 frontend/e2e/server.py，监听 18900；
+ *   环境变量把 SQLite 库、模型产物、数据集副本指向 system_test/functional/_run/ 下的临时目录，
+ *   并开启仅供测试的 E2E 预测/训练评估模式；每次运行随机/独立会话密钥，不接触开发数据。
+ * - 前端：npm run dev 监听 18901，并把 /api 代理到 127.0.0.1:18900。
+ * - 浏览器：Playwright 1.64.0（frontend/node_modules）驱动本机 Microsoft Edge（channel: msedge，headless）。
+ * - 夹具：在 _run/fixture-repo 初始化一个含 7 个固定提交的本地 Git 仓库（Python/TypeScript 文件）。
+ *
+ * 三、运行方式（以下命令均在仓库根目录执行）
+ * - 主套件：node system_test/functional/scripts/run_functional.mjs
+ * - PR 补充（先跑主套件后再合并）：node system_test/functional/scripts/run_functional_pr.mjs
+ * - 产物：results/results.json、results/results.md 与 evidence/screenshots/*.png
  */
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync, createWriteStream, copyFileSync } from 'node:fs'
@@ -11,12 +30,13 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium, request as pwRequest } from '../../../frontend/node_modules/playwright/index.mjs'
 
+// ---- 路径、端口与运行目录常量（相对脚本位置推导仓库根目录，不写死本机绝对路径） ----
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url))
 const FUNCTIONAL_DIR = resolve(SCRIPT_DIR, '..')
 const ROOT = resolve(FUNCTIONAL_DIR, '..', '..')
 const BACKEND = join(ROOT, 'backend')
 const FRONTEND = join(ROOT, 'frontend')
-const RUN_DIR = join(FUNCTIONAL_DIR, '_run')
+const RUN_DIR = join(FUNCTIONAL_DIR, '_run') // 隔离运行工作区（临时库、模型/数据副本、夹具仓库、日志）
 const RESULTS_DIR = join(FUNCTIONAL_DIR, 'results')
 const EVIDENCE_DIR = join(FUNCTIONAL_DIR, 'evidence')
 const SHOTS_DIR = join(EVIDENCE_DIR, 'screenshots')
@@ -25,11 +45,12 @@ const BACKEND_PORT = 18900
 const FRONTEND_PORT = 18901
 const BACKEND_URL = `http://127.0.0.1:${BACKEND_PORT}`
 const FRONTEND_URL = `http://127.0.0.1:${FRONTEND_PORT}`
-const FIXTURE_REPO = join(RUN_DIR, 'fixture-repo')
-const STAMP = Date.now().toString(36)
-const PASSWORD = 'Jit-Functional-Test-Pass-2026'
-let userSeq = 0
+const FIXTURE_REPO = join(RUN_DIR, 'fixture-repo') // 固定 7 提交的本地 Git 夹具仓库
+const STAMP = Date.now().toString(36) // 本次运行时间戳，用于唯一用户名
+const PASSWORD = 'Jit-Functional-Test-Pass-2026' // 一次性测试账户统一口令（非真实凭据）
+let userSeq = 0 // 用户名自增序号
 
+// 每次运行前清空并重建工作目录、日志目录、结果目录与证据截图目录，保证结果可复现
 for (const target of [RUN_DIR, LOG_DIR, RESULTS_DIR, EVIDENCE_DIR, SHOTS_DIR]) {
   rmSync(target, { recursive: true, force: true })
   mkdirSync(target, { recursive: true })
@@ -37,12 +58,14 @@ for (const target of [RUN_DIR, LOG_DIR, RESULTS_DIR, EVIDENCE_DIR, SHOTS_DIR]) {
 // 后端与前端进程日志写入 _run/logs（运行工作区，不进入证据与版本控制）。
 function logFile(name) { return join(LOG_DIR, name) }
 
+// 生成唯一一次性用户名：ft + 标签 + 时间戳 + 序号，整体小写
 function uniqueUser(tag) {
   userSeq += 1
   return `ft${tag}${STAMP}${userSeq}`.toLowerCase()
 }
 
 // ---------- 进程与隔离环境 ----------
+// children 记录本脚本启动的后端子进程与前端 npm 进程，结束时用 taskkill 结束整棵进程树
 const children = []
 function killTree(pid) {
   if (!pid) return
@@ -53,6 +76,7 @@ function stopChildren() {
     try { if (child.pid) killTree(child.pid) } catch { /* ignore */ }
   }
 }
+// 轮询 URL 直到返回 2xx 或超时，用来等待隔离后端/前端就绪
 function waitHealth(url, timeoutMs, label) {
   return new Promise((resolvePromise, reject) => {
     const started = Date.now()
@@ -69,6 +93,10 @@ function waitHealth(url, timeoutMs, label) {
   })
 }
 
+// 启动隔离后端与前端开发服务：
+// - 后端环境变量把数据库、产物、数据集全部指向 _run/ 临时目录，并开启测试专用 E2E 模式；
+// - 前端通过 JIT_FRONTEND_PORT 与 JIT_API_PROXY_TARGET 指向隔离后端；
+// - 两个子进程的 stdout/stderr 都写入 _run/logs 下的日志文件。
 async function startServices() {
   const backendLog = createWriteStream(logFile('backend.log'))
   const frontendLog = createWriteStream(logFile('frontend.log'))
@@ -107,6 +135,9 @@ async function startServices() {
   await waitHealth(`${FRONTEND_URL}/`, 120000, '隔离前端')
 }
 
+// 在 _run/fixture-repo 初始化固定夹具 Git 仓库：共 7 个提交（含 3 个 fix: 开头的修复提交），
+// 含 pkg/a.py、pkg/a.ts、pkg/b.py、pkg/c.py、README.md 等文件，提交时间固定在 2024-01-01 ~ 2024-01-07，
+// 供分支分析、提交列表/详情、数据集构建与 UI 流程等用例复用（不访问网络）。
 function initFixtureRepo() {
   mkdirSync(FIXTURE_REPO, { recursive: true })
   const git = (args, env = {}) => execFileSync('git', ['-C', FIXTURE_REPO, ...args], {
@@ -140,9 +171,11 @@ function initFixtureRepo() {
 
 // ---------- 通用断言与辅助 ----------
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms))
+// 最小断言：条件不成立抛出中文说明的错误，由 main() 捕获记为 Failed
 function check(condition, message) {
   if (!condition) throw new Error(message)
 }
+// 轮询等待异步条件成立；超时抛出带最后错误的异常
 async function until(fn, { timeout = 30000, interval = 250, label = '条件' } = {}) {
   const start = Date.now()
   let last
@@ -156,16 +189,20 @@ async function until(fn, { timeout = 30000, interval = 250, label = '条件' } =
   }
   throw new Error(`等待超时（${label}）：${last?.message ?? '条件不满足'}`)
 }
+// 截断过长文本，避免结果里的错误信息过长
 function snippet(value, max = 240) {
   const text = typeof value === 'string' ? value : JSON.stringify(value)
   return text.length > max ? text.slice(0, max) + '…' : text
 }
+// 把接口错误响应格式化为「错误码：消息」
 function errorText(body) {
   if (body && typeof body === 'object' && body.error) return `${body.error.code}：${body.error.message}`
   return snippet(body)
 }
 
+// 基于 Playwright request 创建 API 请求上下文（自动保存会话 Cookie）
 async function newApi() { return pwRequest.newContext({ baseURL: BACKEND_URL, timeout: 180000 }) }
+// 统一 HTTP 封装：返回 status/ok/body/text/buffer/headers；非 JSON 响应（如 ZIP）body 保留为文本
 async function req(api, method, path, options = {}) {
   const init = { method }
   if (options.data !== undefined) init.data = options.data
@@ -184,12 +221,14 @@ const PATCH = (api, path, data) => req(api, 'PATCH', path, { data })
 const PUT = (api, path, data) => req(api, 'PUT', path, { data })
 const DELETE = (api, path) => req(api, 'DELETE', path)
 
+// 注册一次性普通用户（期望 201），返回 { username, password }
 async function registerUser(api, tag = 'u') {
   const username = uniqueUser(tag)
   const result = await POST(api, '/api/user/register', { username, password: PASSWORD })
   check(result.status === 201, `注册测试用户失败：HTTP ${result.status} ${errorText(result.body)}`)
   return { username, password: PASSWORD }
 }
+// 用已注册账户登录（期望 200）
 async function loginUser(api, user) {
   const result = await POST(api, '/api/user/login', { username: user.username, password: user.password })
   check(result.status === 200, `登录测试用户失败：HTTP ${result.status} ${errorText(result.body)}`)
@@ -197,6 +236,7 @@ async function loginUser(api, user) {
 }
 
 /** 读取前端页面标题和主体文本，用于实际输出描述 */
+// 抽取当前页面的 hash/路径、前几个 h1/h2 标题与正文前 180 字，拼入结果 actual 便于人工核对页面
 async function pageSummary(page) {
   return page.evaluate(() => ({
     url: location.hash || location.pathname,
@@ -205,16 +245,21 @@ async function pageSummary(page) {
     body: document.body.innerText.replace(/\s+/g, ' ').slice(0, 180),
   }))
 }
+// 全页截屏到 evidence/screenshots 并返回相对证据路径
 async function screenshot(page, name) {
   await page.screenshot({ path: join(SHOTS_DIR, name), fullPage: true })
   return `evidence/screenshots/${name}`
 }
+// 按基础名与项目（桌面/窄屏）拼出截图文件名
 function queueScreenshotName(base, project = 'desktop') {
   return `${base}-${project}.png`
 }
 
 // ---------- 测试数据 ----------
+// 合法的 openstack-six-v1 CSV 表头（9 列）
 const OPENSTACK_FIELDS = ['commit_id', 'author_date', 'bugcount', 'ns', 'nd', 'nf', 'ent', 'la', 'ld']
+// 生成 rows 行合法 openstack-six-v1 CSV；commit_id 为 40 位十六进制，bugcount 交替 0/1；
+// variant='single-class' 时 bugcount 全为 0（用于单类别场景）
 function makeOpenstackCsv(rows = 10, variant = '') {
   const lines = [OPENSTACK_FIELDS.join(',')]
   for (let index = 0; index < rows; index += 1) {
@@ -225,6 +270,7 @@ function makeOpenstackCsv(rows = 10, variant = '') {
   }
   return lines.join('\n') + '\n'
 }
+// 8 行 kamei14-benchmark-v1 混合 CSV：第 4 行（index=3）的 nd 字段为空，用于质量评价问题项与预填清洗配方用例
 const MIXED_KAMEI14_CSV = [
   'commit_id,author_date,bugcount,ns,nd,nf,entropy,la,ld,lt,fix,ndev,age,nuc,exp,rexp,sexp',
   ...Array.from({ length: 8 }, (_, index) => {
@@ -234,21 +280,28 @@ const MIXED_KAMEI14_CSV = [
     return `${identity},${epoch},${index % 2},1,${nd},3,0.5,${10 + index},1,100,0,2,3,2,4,1,2`
   }),
 ].join('\n') + '\n'
+// 2 行合法无标签 CSV（含 recordId + 六个入模特征列，不含 bugcount 标签列）
 const UNLABELED_GOOD_CSV = 'recordId,ns,nd,nf,ent,la,ld\ncsv-1,1,1,1,0.5,4,1\ncsv-2,2,1,1,0.7,8,2\n'
+// 缺少 nd 等入模字段的非法无标签 CSV（用于验证错误提示与缺列处理）
 const UNLABELED_BAD_CSV = 'recordId,ns\nmissing,1\n'
 
 // 共享状态：自然存在先后依赖的用例之间传递标识（不隐藏失败：前置失败会让依赖用例一起失败）
 const state = {}
 
+// 单条手工预测使用的 six 特征样例值（与 openstack-six-v1 入模字段一致）
 const MODEL_FEATURES = { ns: 1, nd: 1, nf: 1, ent: 0.5, la: 10, ld: 1 }
 
+// 用例注册表：每个 testCase(definition) 定义 id/reqId/type/name/前置/输入/步骤/预期与 run(ctx) 函数
 const CASES = []
 function testCase(definition) { CASES.push(definition) }
 
 // =====================================================================
-// 一、功能点测试
+// 一、功能点测试（FT-01 ~ FT-26）
 // =====================================================================
 
+// FT-01（功能点测试 / 正常型，正向）：新用户注册并自动登录
+// 步骤：注册唯一用户名 → 读取 /api/user/session
+// 断言：注册 201 → 会话 200 且 authenticated=true、username 等于注册名
 testCase({
   id: 'FT-01', reqId: 'UAC-01', type: '功能点测试', name: '新用户注册并自动登录',
   precondition: '服务已启动，用户名未被注册，输入符合规则。',
@@ -266,6 +319,9 @@ testCase({
   },
 })
 
+// FT-02（功能点测试 / 正常+异常反向）：登录成功、错误口令拒绝、退出后会话失效
+// 步骤：注册并退出 → 错误口令登录 → 正确口令登录 → 访问受保护数据接口 → 退出 → 再读会话与受保护接口
+// 断言：错误口令 401 AUTH_INVALID；正确登录 200 且登录后接口 200；退出 204；退出后 authenticated=false 且受保护接口 401 AUTH_REQUIRED
 testCase({
   id: 'FT-02', reqId: 'UAC-02', type: '功能点测试', name: '用户登录成功、错误密码拒绝、退出后会话失效',
   precondition: '存在可用的普通用户账户。',
@@ -294,6 +350,9 @@ testCase({
   },
 })
 
+// FT-03（功能点测试 / 异常反向）：注册与登录的异常输入校验
+// 输入：重复用户名、过短密码、空用户名、错误登录口令
+// 断言：重复 409 USERNAME_TAKEN；短密码/空用户名 422 INPUT_INVALID；错误口令 401 AUTH_INVALID
 testCase({
   id: 'FT-03', reqId: 'UAC-01/UAC-02', type: '功能点测试', name: '注册与登录的异常输入校验',
   precondition: '服务已启动。',
@@ -318,6 +377,11 @@ testCase({
   },
 })
 
+// FT-04（功能点测试 / 正常+异常反向）：管理员首次初始化、重复初始化、登录与退出
+// 步骤：POST /api/admin/setup → 再次 setup → 错误密码登录 → 正确登录读会话 → 退出再读会话
+// 断言：首次 201 authenticated=true；重复 409 AUTH_ALREADY_CONFIGURED；错误密码 401 AUTH_INVALID；
+//       正确登录 200、会话 authenticated=true；退出 204、退出后 authenticated=false；
+//       同时把管理员凭据写入共享 state.admin 供 FT-05/FT-19/FT-20/FT-30 复用
 testCase({
   id: 'FT-04', reqId: 'ADM-01/ADM-03', type: '功能点测试', name: '管理员首次初始化、重复初始化、登录与退出',
   precondition: '隔离环境中还没有管理员账户。',
@@ -349,6 +413,9 @@ testCase({
   },
 })
 
+// FT-05（功能点测试 / 权限与角色隔离，反向）：管理工作区接口的登录要求与角色隔离
+// 断言：匿名访问 /api/v1/models?view=registered → 401 AUTH_REQUIRED；普通用户访问同接口 → 401；
+//       管理员访问 → 200 且返回至少 9 个已登记模型；管理员会话访问用户接口 /api/v1/user/datasets → 401（两套身份互不冒充）
 testCase({
   id: 'FT-05', reqId: 'ADM-02', type: '功能点测试', name: '管理工作区接口的登录要求与角色隔离',
   precondition: '已存在管理员账户与普通用户账户。',
@@ -379,6 +446,11 @@ testCase({
   },
 })
 
+// FT-06（功能点测试 / 正常+边界，正向）：首页与公开文档中心匿名访问、文章及小节直达
+// 步骤：匿名打开首页与文档首页 → 点击文章进入 /#/docs/reading-results → 访问 ?section=commit-score 并刷新 →
+//       打开未知文章地址
+// 断言：首页 h1 非空且「文档」链接 href=#/docs；文档首页含四个分组标题；刷新后小节查询参数仍保留；
+//       未知文章显示「没有这篇文档」及「返回文档首页」按钮
 testCase({
   id: 'FT-06', reqId: 'PD-01/PD-04', type: '功能点测试', name: '首页与公开文档中心匿名访问、文章及小节直达',
   precondition: '用户未登录；已发布的公开文档可读。',
@@ -418,6 +490,8 @@ testCase({
   },
 })
 
+// FT-07（功能点测试 / 正常+边界无结果）：文档本地搜索与无结果提示
+// 断言：搜索 DeepSeek 出现 listbox 且结果中有一条含「AI 修复建议」；搜索不存在的词时出现 status 文本「没有匹配内容」
 testCase({
   id: 'FT-07', reqId: 'PD-05', type: '功能点测试', name: '文档本地搜索与无结果提示',
   precondition: '公开文档页面可访问。',
@@ -448,6 +522,9 @@ testCase({
   },
 })
 
+// FT-08（功能点测试 / 正常正向）：算法库方法列表与方法详情
+// 步骤：登录后打开 #/algorithms → 点击逻辑回归按钮 → 直接访问 #/algorithms/random-forest-v1
+// 断言：逻辑回归详情出现同名二级标题；随机森林详情显示「随机森林 · 200 棵 CART」且「以此方法训练」按钮可见
 testCase({
   id: 'FT-08', reqId: 'CTP-05/CTP-06', type: '功能点测试', name: '算法库方法列表与方法详情',
   precondition: '普通用户已登录。',
@@ -472,6 +549,9 @@ testCase({
   },
 })
 
+// FT-09（功能点测试 / 正常+边界）：模型库分组浏览与只读展示，桌面与窄屏均无横向溢出
+// 断言：「模型库」标题、我的/研究/开放三个标签可见，模型区域加载完成；
+//       1440×900 与 390×844 下 documentElement.scrollWidth - innerWidth <= 0
 testCase({
   id: 'FT-09', reqId: 'MC-24', type: '功能点测试', name: '模型库分组浏览与只读展示',
   precondition: '普通用户已登录，存在管理员开放的已登记模型。',
@@ -502,6 +582,10 @@ testCase({
   },
 })
 
+// FT-10（功能点测试 / 正常+边界）：工作区侧栏导航分组、唯一活动项与窄屏入口
+// 断言：主导航含审查/数据/模型/评估与预测四组；至少 8 个带 svg 图标的链接；初始仅 1 项 aria-current=page；
+//       点击「我的模型」后地址切到 #/my-models 且活动态同步；浏览器后退/前进恢复路由；
+//       390px 下「打开工作区导航」弹出 dialog 并可通过其中链接导航（导航后弹层关闭）
 testCase({
   id: 'FT-10', reqId: 'WSN-08/WSN-11', type: '功能点测试', name: '工作区侧栏导航分组、唯一活动项与窄屏入口',
   precondition: '普通用户已登录。',
@@ -549,6 +633,9 @@ testCase({
   },
 })
 
+// FT-11（功能点测试 / 正常+异常反向）：项目创建、重复地址复用、重命名与删除
+// 断言：首次创建 201 返回非空 repositoryId；相同地址再创建 200 且复用同一 repositoryId；
+//       重命名 200 且 displayName 更新并出现在列表中；删除 204；删除后查询 404 REPOSITORY_UNKNOWN
 testCase({
   id: 'FT-11', reqId: 'RCL-15/RCL-17', type: '功能点测试', name: '项目创建、重复地址复用、重命名与删除',
   precondition: '普通用户已登录。',
@@ -579,6 +666,10 @@ testCase({
   },
 })
 
+// FT-12（功能点测试 / 正常正向）：分支分析——本地真实 Git 仓库固定模型采集并完成评分
+// 步骤：用夹具仓库路径登记项目（201）→ 选 openstack-six-v1 逻辑回归模型 → 提交 /api/v1/repository-syncs（202/成功）
+//       → 轮询分析作业直到终态 → 读取提交结果列表
+// 断言：终态 completed；job.modelId 与请求模型一致；返回 7 条提交；把分析上下文写入 state.analysis 供 FT-13/FT-14/FT-29 使用
 testCase({
   id: 'FT-12', reqId: 'RCL-07/RCL-08/RCL-09', type: '功能点测试', name: '分支分析：本地真实 Git 仓库固定模型采集并完成评分',
   precondition: '隔离环境允许本地 Git 夹具仓库；存在兼容的 openstack-six-v1 现成模型。',
@@ -618,6 +709,10 @@ testCase({
   },
 })
 
+// FT-13（功能点测试 / 正常正向，依赖 FT-12）：分析结果的提交列表排序、搜索与提交详情
+// 断言：提交列表 total=7 且 risk 按降序排列；search=fix 返回 total=3；
+//       首条提交详情 commitId/subject/risk 与列表一致（误差 <1e-12）、filePaths 非空；
+//       记录 commitId 与 firstRisk 到 state.analysis 供 FT-14 复读
 testCase({
   id: 'FT-13', reqId: 'RCL-13/RCL-14/CRR-04/CRR-06', type: '功能点测试', name: '分析结果的提交列表排序、搜索与提交详情',
   precondition: '已完成 FT-12 的固定分支分析，且存在风险分数与提交详情。',
@@ -651,6 +746,9 @@ testCase({
   },
 })
 
+// FT-14（功能点测试 / 正常正向，依赖 FT-12/FT-13）：提交解释方法查询、生成、保存与复读
+// 断言：方法列表 modelAvailable=true 且包含 occlusion-mean-v1；生成解释状态为 supported 且贡献项非空；
+//       已保存解释列表包含该方法；再次读取解释项数一致且解释后提交风险未变化（仍等于 FT-13 记录的分数）
 testCase({
   id: 'FT-14', reqId: 'PEX-06/PEX-07/PEX-09/PEX-10', type: '功能点测试', name: '提交解释方法查询、生成、保存与复读',
   precondition: '已完成 FT-12 分析，模型支持遮挡均值解释。',
@@ -688,6 +786,11 @@ testCase({
   },
 })
 
+// FT-15（功能点测试 / 正常+边界）：CSV 异步导入数据版本、明细分页与导出
+// 流程：提交 10 行 openstack-six-v1 CSV 导入（202）→ 轮询任务至 completed 并取得版本 →
+//       读版本详情与 rows 分页（前 5/后 5）→ 下载导出包
+// 断言：includedRows=10；两页各 5 行且首行不同，列包含 commit_id/bugcount/la；导出 200 且以 PK（ZIP）开头；
+//       写入 state.importData 供 FT-16/FT-17 复用
 testCase({
   id: 'FT-15', reqId: 'UDW-01/DSR-07/DSR-10', type: '功能点测试', name: 'CSV 异步导入数据版本、明细分页与导出',
   precondition: '普通用户已登录，CSV 符合 openstack-six-v1 字段。',
@@ -728,6 +831,9 @@ testCase({
   },
 })
 
+// FT-16（功能点测试 / 正常，依赖 FT-15）：数据质量评价报告三个维度与未记录标注
+// 断言：reportId=dataset-quality-v1；dimensions 恰好 3 个且标题含完整性、一致性、准确性；
+//       每个维度有 status 且 checks 非空
 testCase({
   id: 'FT-16', reqId: 'UDW-10/QUAL-01', type: '功能点测试', name: '数据质量评价报告三个维度与未记录标注',
   precondition: '已存在 FT-15 导入的数据版本。',
@@ -752,6 +858,11 @@ testCase({
   },
 })
 
+// FT-17（功能点测试 / 正常+边界幂等，依赖 FT-15）：数据清洗预览、派生版本、幂等与来源对比
+// 步骤：用配方 {max-value, field: la, value: 15} 预览清洗 → 派生新版本 → 重复提交相同配方 →
+//       读取派生版本质量报告并与来源对比 → 核对来源版本行数
+// 断言：预览 rawRows=10 / includedRows=6 / excludedRows=4（excluded['max-value']=4）；
+//       首次派生 created=true，重复派生返回同一版本且 created=false（幂等）；派生版本质量报告可对比；来源仍 10 行
 testCase({
   id: 'FT-17', reqId: 'CUR-01/CUR-02/CUR-03', type: '功能点测试', name: '数据清洗预览、派生版本、幂等与来源对比',
   precondition: '已存在 FT-15 导入且 la 为 10..19 的 10 行数据版本。',
@@ -784,6 +895,9 @@ testCase({
   },
 })
 
+// FT-18（功能点测试 / 正常正向）：从本地仓库构建带文本旁车（withText）的数据集任务
+// 断言：任务创建成功并轮询至 completed；返回非空 datasetVersion 与 datasetName；
+//       用生成的版本读取质量报告 200 且 reportId=dataset-quality-v1
 testCase({
   id: 'FT-18', reqId: 'RCL-24/UDW-08', type: '功能点测试', name: '从本地仓库构建带文本旁车的数据集任务',
   precondition: '隔离环境允许本地夹具仓库。',
@@ -816,6 +930,11 @@ testCase({
   },
 })
 
+// FT-19（功能点测试 / 正常+反向拒绝）：管理员模型目录、诊断视图与启停/开放共享控制
+// 步骤：管理员登录读 registered（>=9 个模型）与 diagnostics 视图 → 选一个非默认启用共享模型 →
+//       停用后查普通用户可选模型并提交新分析 → 恢复启用 → 取消共享/恢复共享并查用户模型库
+// 断言：停用后普通用户仓库模型列表该项 enabled=false 且新分析 409；恢复启用后 enabled=true；
+//       取消共享后用户模型库不含该模型，恢复共享后重新出现
 testCase({
   id: 'FT-19', reqId: 'ADM-05/MC-08/MC-OWN', type: '功能点测试', name: '管理员模型目录、诊断视图与启停/开放共享控制',
   precondition: '管理员账户已初始化，普通用户已登录，存在多个 ready 共享模型。',
@@ -865,6 +984,9 @@ testCase({
   },
 })
 
+// FT-20（功能点测试 / 正常+反向隐藏）：管理员数据集共享开关与质量报告复用
+// 断言：model-evaluation-labeled 的共享版本初始对普通用户可见；管理员关闭共享后用户列表不出现；
+//       恢复共享后重新出现；管理员读取该版本质量报告 200 且 reportId=dataset-quality-v1
 testCase({
   id: 'FT-20', reqId: 'UDW-06/ADM-07', type: '功能点测试', name: '管理员数据集共享开关与质量报告复用',
   precondition: '管理员已登录，存在被共享给普通用户的数据版本。',
@@ -894,6 +1016,10 @@ testCase({
   },
 })
 
+// FT-21（功能点测试 / 正常正向）：单条与批量预测同模型同输入同分、保存重开与导出
+// 步骤：导入 10 行 openstack 数据 → 用逻辑回归模型批量预测 → 取首条记录分别做单条数据来源预测与单条手工特征预测 →
+//       重新读取批量批次详情 → 导出批次 CSV
+// 断言：三条路径分数差均 <1e-9；批量批次 modelId 与请求一致；重开后 predictionId 与 risk 不变；导出 11 行（表头+10 条）
 testCase({
   id: 'FT-21', reqId: 'FIP-01/FIP-03/FIP-04/FIP-05/UME-07/UME-08', type: '功能点测试', name: '单条与批量预测同模型同输入同分、保存重开与导出',
   precondition: '普通用户已登录；存在 openstack-six-v1 兼容模型与 10 行成熟标签数据版本。',
@@ -953,6 +1079,9 @@ testCase({
   },
 })
 
+// FT-22（功能点测试 / 边界型）：无标签 CSV 批量预测与不可评估边界
+// 断言：无标签预测 201；批次 2 条记录 label=null、labelAvailability='unavailable'；
+//       evaluationEligible=false 且有 evaluationReason；评估接口 200 返回 eligible=false 且有 reason（不产生真实标签指标）
 testCase({
   id: 'FT-22', reqId: 'UME-06/UME-08', type: '功能点测试', name: '无标签 CSV 批量预测与不可评估边界',
   precondition: '普通用户已登录；存在 openstack-six-v1 兼容模型。',
@@ -979,6 +1108,9 @@ testCase({
   },
 })
 
+// FT-23（功能点测试 / 正常正向）：预测结果生成特征归因解释、保存与复读
+// 断言：解释方法接口 modelAvailable=true；生成 linear-logodds-v1 返回 status=supported、
+//       items >=2 且每项 delta 为有限数；已保存解释列表含该方法且状态 supported、项数与生成一致
 testCase({
   id: 'FT-23', reqId: 'PEX-01/PEX-04/PEX-14', type: '功能点测试', name: '预测结果生成特征归因解释、保存与复读',
   precondition: '普通用户已登录；逻辑回归模型支持 linear-logodds-v1 解释。',
@@ -1016,6 +1148,10 @@ testCase({
   },
 })
 
+// FT-24（功能点测试 / 正常正向）：训练实验创建、重复请求幂等与指标比较查询
+// 步骤：普通用户以 decision-tree-v1 + temporal-70-15-15 + metric-set-v2 创建实验 → 用相同参数重复提交 →
+//       轮询任务到终态 → 读取比较接口
+// 断言：重复请求复用同一 experimentId；任务 succeeded；比较接口 200；把训练上下文写入 state.training 供 FT-25/FT-32 使用
 testCase({
   id: 'FT-24', reqId: 'TTM-01/TTM-02/TTM-04/MME-01/MME-07', type: '功能点测试', name: '训练实验创建、重复请求幂等与指标比较查询',
   precondition: '普通用户已登录；存在带成熟标签的 kamei14-git-v1 共享数据版本与对应特征 schema。',
@@ -1060,6 +1196,10 @@ testCase({
   },
 })
 
+// FT-25（功能点测试 / 正常正向，依赖 FT-24）：训练模型登记、带标签批次预测与预测评估交接
+// 断言：首次登记 status=registered 且返回 modelId；重复登记 already-registered 且同 modelId；
+//       用登记模型对带标签数据批量预测 201 且 evaluationEligible=true、批次模型身份一致；
+//       评估 200 返回 positives>0 与 labelStatusCounts；写入 state.trained 供 FT-26/FT-32 使用
 testCase({
   id: 'FT-25', reqId: 'TTM-08/UME-03', type: '功能点测试', name: '训练模型登记、带标签批次预测与预测评估交接',
   precondition: 'FT-24 训练成功且存在任务标识。',
@@ -1094,6 +1234,9 @@ testCase({
   },
 })
 
+// FT-26（功能点测试 / 异常反向，依赖 FT-25）：概率校准不满足门槛时的明确拒绝
+// 断言：POST /calibrations 返回 422 CALIBRATION_UNAVAILABLE，消息提到验证/测试/正例/样本等门槛信息；
+//       校准前后用户模型数量不变（未创建派生模型）
 testCase({
   id: 'FT-26', reqId: 'CAL-03', type: '功能点测试', name: '概率校准不满足门槛时的明确拒绝',
   precondition: 'FT-25 已登记用户训练模型；数据版本样本量不足以进行概率校准。',
@@ -1118,9 +1261,14 @@ testCase({
 })
 
 // =====================================================================
-// 二、功能组合测试与业务流测试
+// 二、功能组合测试与业务流测试（FT-27 ~ FT-34）
 // =====================================================================
 
+// FT-27（功能组合测试 / 正常）：质量评价问题项预填清洗配方并强制重新预览
+// 流程：导入含缺失字段的 kamei14 混合 CSV → 打开数据版本质量评价 → 点击「字段 nd 缺失」→
+//       点击「用此规则预览清洗」→ 跳转到带 recipe 参数的清洗页 → 预览结果
+// 断言：跳转提示「已从质量评价预填 1 条清洗规则」；未点击预览前「生成新版本」按钮禁用；
+//       点击「预览结果」后出现「清洗预览」标题
 testCase({
   id: 'FT-27', reqId: 'CUR-08/QUAL-05', type: '功能组合测试', name: '质量评价问题项预填清洗配方并强制重新预览',
   precondition: '普通用户已登录；导入含缺失字段的 kamei14-benchmark-v1 CSV。',
@@ -1154,6 +1302,12 @@ testCase({
   },
 })
 
+// FT-28（业务流测试 / 正常+异常+边界）：浏览器缺陷预测完整流程（批量→单条同分→无标签 CSV→冻结分区评估）
+// 流程：在 #/my-predictions 点击开始批量预测 → 记录首行记录标识与四位小数分数 → 刷新核对不变 →
+//       新建单条预测搜索同记录并选用 → 核对与批量同记录同分 →
+//       上传缺列 CSV 验证 alert 提示缺少入模字段 → 上传合法无标签 CSV 核对无标签提示且无「去评估」入口 →
+//       新建预测选择评分范围 frozen（默认分区 test）→ 预测后点击「去评估」进入预测评估 →
+//       核对显示「分区 测试集」与混淆矩阵 → 切到 390px 视口核对无横向溢出
 testCase({
   id: 'FT-28', reqId: 'UME-06/UME-08/FIP-04/FIP-05', type: '业务流测试', name: '浏览器缺陷预测完整流程：批量→单条同分→无标签 CSV→冻结分区评估',
   precondition: '普通用户已登录；隔离服务已准备 e2e-prediction 共享数据与 openstack-six-v1 模型。',
@@ -1243,6 +1397,11 @@ testCase({
   },
 })
 
+// FT-29（业务流测试 / 正常正向）：普通用户界面分支分析到提交详情、刷新固定结果
+// 流程：登记夹具仓库项目 → 打开分析页 → 点击分析分支提交并选择逻辑回归模型 → 截获 POST /api/v1/repository-syncs
+//       → 轮询作业 completed → 打开结果进入 /analyses/{syncId}/commits → 点击首条提交查看 →
+//       提交详情 dialog 显示「模型分数」→ Escape 关闭 → 刷新后仍能定位同一提交
+// 断言：分析后记录卡片操作出现、结果地址固定、Esc 关闭后原查看按钮保留、刷新后固定提交可见、页面无横向溢出
 testCase({
   id: 'FT-29', reqId: 'FPR-02/FPR-03/FPR-17/CRR-12', type: '业务流测试', name: '普通用户界面分支分析到提交详情、刷新固定结果',
   precondition: '夹具本地仓库可用；普通用户已登录；存在兼容 openstack-six-v1 逻辑回归模型。',
@@ -1304,6 +1463,10 @@ testCase({
   },
 })
 
+// FT-30（业务流测试 / 正常正向）：管理员登录、模型管理、数据集与模型评估导航、退出
+// 流程：在 #/admin 用 state.admin 登录 → 核对模型管理列表链接数 >=9 → 依次点击数据集、模型管理、模型评估、
+//       验证报告 → 打开用户菜单退出管理
+// 断言：各分区标题正确可见；退出后回到「进入管理工作区」登录页
 testCase({
   id: 'FT-30', reqId: 'ADM-01/ADM-05/ADM-06', type: '业务流测试', name: '管理员登录、模型管理、数据集与模型评估导航、退出',
   precondition: '管理员账户已初始化。',
@@ -1339,6 +1502,10 @@ testCase({
   },
 })
 
+// FT-31（场景测试 / 正常+异常）：浏览器登录错误提示、注册并进入项目工作区
+// 流程：先注册一个账户用于错误密码登录 → 在 #/login?role=user 输入错误密码 → 核对 alert 文案 →
+//       点击「还没有账户？注册一个」填写新用户并提交 → 进入 #/projects
+// 断言：错误密码提示含「账户名或密码不正确」并停留在登录页；注册后跳转 #/projects 并显示「项目」标题
 testCase({
   id: 'FT-31', reqId: 'UAC-01/UAC-02', type: '场景测试', name: '浏览器登录错误提示、注册并进入项目工作区',
   precondition: '服务已启动；存在一个用户账户。',
@@ -1373,6 +1540,11 @@ testCase({
   },
 })
 
+// FT-32（场景测试 / 多账户隔离，异常反向）：多账户之间数据版本、预测批次与私有模型隔离
+// 流程：用户 A 导入 6 行数据并创建批量预测；用户 B 查询数据列表、直接访问 A 的版本/批次、用 A 的版本发起预测；
+//       若 FT-25 已产生 A 的私有模型，则 B 查询模型列表并尝试使用该模型做单条预测
+// 断言：B 的列表不含 A 版本；B 访问 A 的版本/批次返回 403 或 404；B 用 A 数据预测被拒（!ok）；
+//       A 私有模型不出现在 B 列表，B 使用它返回 403/404/409
 testCase({
   id: 'FT-32', reqId: 'UDW-01/MC-OWN', type: '场景测试', name: '多账户之间数据版本、预测批次与私有模型隔离',
   precondition: '两个独立普通用户账户；已有共享模型与一个用户自训私有模型。',
@@ -1423,6 +1595,9 @@ testCase({
   },
 })
 
+// FT-33（场景测试 / 正常+边界，正向）：多视口与四主题下关键页面无横向溢出
+// 流程：在 1440×900 项目页依次切换冷灰/钢青/炭黑/纸墨四主题并每次检查宽度 → 切到 390×844 检查项目页 →
+//       对 #/my-models 与 #/docs 分别在 390、1440、1280 视口检查 scrollWidth <= innerWidth
 testCase({
   id: 'FT-33', reqId: 'NFR-03/IP-05/IP-08/IP-30', type: '场景测试', name: '多视口与四主题下关键页面无横向溢出',
   precondition: '普通用户已登录；应用提供冷灰/钢青/炭黑/纸墨四主题外观偏好。',
@@ -1468,6 +1643,10 @@ testCase({
   },
 })
 
+// FT-34（场景测试 / 故障恢复，异常+反向）：项目列表请求失败时显示错误提示并可重新加载恢复
+// 步骤：page.route 拦截 **/api/v1/repositories**，首次请求直接 route.abort('failed') → 打开项目页 →
+//       检查 alert 含「项目读取失败」→ 取消拦截后点击「重新加载」
+// 断言：失败时有 alert 提示与重新加载入口；恢复后标题「项目」可见且 alert 消失
 testCase({
   id: 'FT-34', reqId: 'NFR-02/IP-11', type: '场景测试', name: '项目列表请求失败时显示错误提示并可重新加载恢复',
   precondition: '普通用户已登录。',
@@ -1501,9 +1680,14 @@ testCase({
 })
 
 // =====================================================================
-// 三、异常处理及容错性测试
+// 三、异常处理及容错性测试（FT-35 ~ FT-43）
+// 这些用例共同特点：提交非法/缺失/越界输入或让外部资源不可用，断言接口明确拒绝并给出错误码，
+// 且不会保存「半成品」（批次总数/实验总数不变、不产生版本或提交）。
 // =====================================================================
 
+// FT-35（异常处理及容错性测试 / 异常反向）：单条预测缺少入模字段时被拒绝且不保存批次
+// 输入：手工特征仅 {ns:1}（缺少 nd、nf、ent、la、ld 五个字段）
+// 断言：HTTP 422、错误码为 INPUT_SCHEMA_MISMATCH 或 INPUT_INVALID、错误消息逐一列出缺少字段名、批次总数不变
 testCase({
   id: 'FT-35', reqId: 'FIP-02', type: '异常处理及容错性测试', name: '单条预测缺少入模字段时被拒绝且不保存批次',
   precondition: '普通用户已登录；存在兼容 openstack-six-v1 模型。',
@@ -1531,6 +1715,9 @@ testCase({
   },
 })
 
+// FT-36（异常处理及容错性测试 / 异常反向，缺陷 DEF-FT-01 回归）：客户端特征输入错误的 HTTP 状态码契约
+// 断言：与 FT-35 相同输入必须返回 422 且错误码为 INPUT_INVALID/INPUT_SCHEMA_MISMATCH（而非 503 FEATURES_INVALID），
+//       消息含「缺少入模字段」并定位所有缺少字段；批次总数保持不变
 testCase({
   id: 'FT-36', reqId: 'FIP-02/INPUT_SCHEMA_MISMATCH/INPUT_INVALID', type: '异常处理及容错性测试', name: '客户端特征输入错误的 HTTP 状态码契约',
   precondition: '普通用户已登录；输入为缺少入模字段的客户端错误。',
@@ -1559,6 +1746,9 @@ testCase({
   },
 })
 
+// FT-37（异常处理及容错性测试 / 异常反向）：非法 CSV 导入整批失败且不登记数据版本
+// 输入：① bugcount 为非数值 x 的 openstack CSV；② 表头不含来源字段（foo,bar）
+// 断言：两次异步导入任务最终 status=failed，versions 为空（不产生部分成功版本），error 同时有 code 与 message
 testCase({
   id: 'FT-37', reqId: 'UDW-01/INPUT_INVALID', type: '异常处理及容错性测试', name: '非法 CSV 导入整批失败且不登记数据版本',
   precondition: '普通用户已登录。',
@@ -1590,6 +1780,9 @@ testCase({
   },
 })
 
+// FT-38（异常处理及容错性测试 / 异常反向）：非法训练切分比例被拒绝且不创建实验
+// 输入：train=70、validation=20、test=20（合计 110%）
+// 断言：切分预览 422 SPLIT_POLICY_INVALID；创建训练实验返回 4xx 且带错误码；实验总数不变
 testCase({
   id: 'FT-38', reqId: 'DSP-01/INPUT_INVALID', type: '异常处理及容错性测试', name: '非法训练切分比例被拒绝且不创建实验',
   precondition: '普通用户已登录；存在可训练的数据版本。',
@@ -1619,6 +1812,9 @@ testCase({
   },
 })
 
+// FT-39（异常处理及容错性测试 / 异常反向）：使用不存在的模型标识被拒绝且不保存预测
+// 输入：不存在的模型 UUID 11111111-1111-4111-8111-111111111111 + 合法数据版本
+// 断言：返回 4xx 且错误体含错误码；预测批次总数不变（不静默回退到默认模型）
 testCase({
   id: 'FT-39', reqId: 'FIP-03/MC-08', type: '异常处理及容错性测试', name: '使用不存在的模型标识被拒绝且不保存预测',
   precondition: '普通用户已登录。',
@@ -1643,6 +1839,9 @@ testCase({
   },
 })
 
+// FT-40（异常处理及容错性测试 / 异常反向）：训练任务取消、取消后不可登记与显式重试
+// 流程：创建 mlp-v1（epochs=50）实验（202）→ 取消任务并轮询到 cancelled → 尝试登记该已取消任务（409 TASK_NOT_READY）
+//       → 对原任务发起重试（202 新 taskId）→ 取消重试任务并轮询到 cancelled
 testCase({
   id: 'FT-40', reqId: 'TTM-03', type: '异常处理及容错性测试', name: '训练任务取消、取消后不可登记与显式重试',
   precondition: '普通用户已登录；存在可训练数据版本与支持取消的长训练方法。',
@@ -1685,6 +1884,10 @@ testCase({
   },
 })
 
+// FT-41（异常处理及容错性测试 / 异常反向）：仓库不可用时分支分析失败并保留可读错误
+// 输入：_run 下一个不存在的本地仓库路径（登记项目本身允许成功）
+// 断言：分析作业终态 failed，error.code=REPOSITORY_UNAVAILABLE 且有可读 message；
+//       该次分析提交结果总数 0（失败结果不伪造成功）；actual 中把仓库路径替换为 <repo> 脱敏
 testCase({
   id: 'FT-41', reqId: 'RCL-08/NFR-02', type: '异常处理及容错性测试', name: '仓库不可用时分支分析失败并保留可读错误',
   precondition: '普通用户已登录；隔离环境允许本地路径登记。',
@@ -1719,6 +1922,9 @@ testCase({
   },
 })
 
+// FT-42（异常处理及容错性测试 / 异常反向）：未知资源请求返回 404 与可读错误体
+// 请求：不存在的仓库、数据版本、预测批次标识
+// 断言：均返回 404，错误体同时包含 error.code、error.message、error.requestId（不是 500 或空响应）
 testCase({
   id: 'FT-42', reqId: '全局错误码表/NOT_FOUND', type: '异常处理及容错性测试', name: '未知资源请求返回 404 与可读错误体',
   precondition: '普通用户已登录。',
@@ -1747,6 +1953,10 @@ testCase({
   },
 })
 
+// FT-43（异常处理及容错性测试 / 异常反向）：单条预测非数值特征被拒绝且不保存批次
+// 输入：手工特征其余合法，但 ns 传字符串 "not-a-number"
+// 断言：返回 4xx，错误消息匹配 ns/数值/字段 定位问题；批次总数不变
+// 注：结果附 note 说明该用例状态码同样受 DEF-FT-01 影响，但拒绝与不保存行为正确
 testCase({
   id: 'FT-43', reqId: 'FIP-02/INPUT_SCHEMA_MISMATCH', type: '异常处理及容错性测试', name: '单条预测非数值特征被拒绝且不保存批次',
   precondition: '普通用户已登录；存在兼容 openstack-six-v1 模型。',
@@ -1773,6 +1983,8 @@ testCase({
 })
 
 // ---------- 执行与结果汇总 ----------
+// 启动隔离服务与夹具仓库 → 启动 Edge 无头浏览器 → 顺序执行全部 CASES →
+// 为每条用例生成含元数据/结果/耗时/证据的条目并写入 results/results.json 与 results.md
 async function main() {
   let browser
   try {
@@ -1781,8 +1993,9 @@ async function main() {
     await startServices()
     initFixtureRepo()
     console.log('[setup] 服务与夹具仓库就绪')
-    browser = await chromium.launch({ channel: 'msedge', headless: true })
+    browser = await chromium.launch({ channel: 'msedge', headless: process.env.HEADED !== '1', slowMo: process.env.HEADED === '1' ? 250 : 0 })
     const results = []
+    // Act：逐条执行用例；run 正常返回默认 Passed，抛出异常则记为 Failed 并记录错误消息
     for (const item of CASES) {
       const t0 = Date.now()
       let outcome
@@ -1793,6 +2006,7 @@ async function main() {
       } catch (error) {
         outcome = { status: 'Failed', actual: `执行失败：${error instanceof Error ? error.message : String(error)}` }
       }
+      // 合并静态用例元数据与本次运行结果（含可选 note/defectId/evidence）
       const entry = {
         id: item.id, reqId: item.reqId, type: item.type, name: item.name,
         precondition: item.precondition, input: item.input, steps: item.steps, expected: item.expected,
@@ -1806,6 +2020,7 @@ async function main() {
       console.log(`[${entry.status}] ${entry.id} ${entry.name} (${entry.durationMs}ms)`)
       if (entry.status !== 'Passed') console.log(`   实际：${entry.actual}`)
     }
+    // Assert/汇总：统计总数、通过、失败与按类型分组的通过/失败数
     const summary = {
       startedAt, finishedAt: new Date().toISOString(),
       environment: {
@@ -1825,6 +2040,7 @@ async function main() {
       },
       results,
     }
+    // 落盘：results.json（完整数据，供 build_report.py 生成 Excel/Markdown）与 results.md（简表）
     writeFileSync(join(RESULTS_DIR, 'results.json'), JSON.stringify(summary, null, 2) + '\n', 'utf-8')
     const lines = ['# 功能测试执行结果', '', `生成时间：${summary.finishedAt}`, '', '| 用例 | 类型 | 需求 | 名称 | 结果 | 耗时(ms) |', '|---|---|---|---|---|---|']
     for (const row of results) lines.push(`| ${row.id} | ${row.type} | ${row.reqId} | ${row.name} | ${row.status} | ${row.durationMs} |`)
@@ -1832,11 +2048,13 @@ async function main() {
     writeFileSync(join(RESULTS_DIR, 'results.md'), lines.join('\n') + '\n', 'utf-8')
     console.log(`[done] 共 ${summary.counts.total} 条，通过 ${summary.counts.passed}，失败 ${summary.counts.failed}`)
   } finally {
+    // 无论成功失败：关闭浏览器并结束托管的后端/前端子进程
     try { if (browser) await browser.close() } catch { /* ignore */ }
     stopChildren()
   }
 }
 
+// 信号处理：Ctrl+C / 终止时先清理子进程再用对应的退出码退出
 process.on('SIGINT', () => { stopChildren(); process.exit(130) })
 process.on('SIGTERM', () => { stopChildren(); process.exit(143) })
 

@@ -1,4 +1,4 @@
-"""CLI adapters for author-method reproduction."""
+"""作者方法复现的 CLI 适配层。"""
 from __future__ import annotations
 
 import json
