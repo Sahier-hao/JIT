@@ -1,3 +1,34 @@
+# ============================================================================
+# 【中文导读】NFR-01 单模型单条 JSON 预测时延测试（NFR-01 性能验收）
+# ----------------------------------------------------------------------------
+# 用途：
+#   对测试账号可见的每个模型，先发 1 次预热请求（记为 coldStartMs），再串行发送
+#   N 次（默认 200 次）合法单条预测请求（source.kind=manual 手动特征）：
+#     - 时延为本客户端测得的 HTTP 墙钟往返时间（毫秒）；
+#     - 成功样本用最近秩法（nearest-rank）计算 P50 / P95 / P99；
+#     - 验收目标：P95 ≤ 2000 ms，且样本中不能有任何失败（meetsThreshold）。
+#   特征取自每个模型 artifact 目录下冻结的 test-input.json 第一条记录，保证输入
+#   满足该模型的 schema；每个响应都必须回传请求的 modelId 且 records 恰为 1，
+#   否则记为失败样本，失败不会被隐藏（记录在 failures 与 failureSamples 中）。
+#
+# 所属环节：
+#   NFR-01 “单条 JSON 预测 2 秒内响应”验收指标（对应 NFR01-M-01..17）。
+#
+# 依赖库：
+#   httpx（HTTP 客户端）、Python 标准库。
+#
+# 前置条件：
+#   prepare_environment.py、provision.py 已完成，隔离服务已启动。
+#
+# 运行示例：
+#   backend/.venv/Scripts/python.exe system_test/performance/scripts/nfr01_models.py \
+#     --context <TMP>/jit-perf-env/context.json
+#   可选参数：--samples 200（每模型样本数）、--models <子串>（按 modelId/名称筛选）、
+#             --label models（输出文件标签）。
+#
+# 输出物（system_test/performance/results/nfr01/）：
+#   {label}.json、{label}.csv、requests-{label}.jsonl（逐请求原始记录）。
+# ============================================================================
 """NFR-01: 200 sequential single-JSON predictions per available model.
 
 For every model visible to the test account, send one warm-up request (recorded
@@ -29,6 +60,7 @@ HERE = Path(__file__).resolve().parent
 RESULTS = HERE.parent / "results"
 
 
+# 最近秩（nearest-rank）分位数：排序后取 ceil(p/100*n)-1 位置的真实观测值。
 def nearest_rank(values: list[float], percentile: float) -> float | None:
     if not values:
         return None
@@ -37,6 +69,9 @@ def nearest_rank(values: list[float], percentile: float) -> float | None:
     return ordered[max(0, min(index, len(ordered) - 1))]
 
 
+# 推算模型产物目录（与前端/后端约定的 artifacts 布局一致）：
+#   openstack-six-v1：逻辑回归在 baseline，其余在方法同名目录；
+#   current-v2：在 jit-current-v2-pooled-<method>。
 def artifact_directory(context: dict[str, Any], model: dict[str, Any]) -> Path:
     root = Path(context["artifactRoot"])
     method = model["method"]
@@ -45,6 +80,7 @@ def artifact_directory(context: dict[str, Any], model: dict[str, Any]) -> Path:
     return root / f"jit-current-v2-pooled-{method}"
 
 
+# 读取模型产物目录下冻结的 test-input.json，取第一条记录的 metrics 字典作为合法手动特征输入。
 def features_for(context: dict[str, Any], model: dict[str, Any]) -> dict[str, float]:
     path = artifact_directory(context, model) / "test-input.json"
     if not path.is_file():
@@ -54,6 +90,8 @@ def features_for(context: dict[str, Any], model: dict[str, Any]) -> dict[str, fl
 
 
 def main() -> None:
+    # 参数：--context 上下文；--samples 每模型请求数（默认 200）；--models 逗号分隔的筛选子串；
+    # --label 输出文件标签（默认 models，可区分 models-openstack 等）。
     parser = argparse.ArgumentParser()
     parser.add_argument("--context", type=Path, default=Path("D:/tmp/jit-perf-env/context.json"))
     parser.add_argument("--samples", type=int, default=200)
@@ -62,6 +100,7 @@ def main() -> None:
     options = parser.parse_args()
     context = json.loads(options.context.read_text(encoding="utf-8"))
     user = context["perUser"][0]
+    # 使用第一个测试账号的会话串行发请求（NFR-01 测的是单用户单条时延，不加并发）。
     client = httpx.Client(base_url=context["baseUrl"], timeout=120.0)
     client.cookies.set("jit_user_session", user["cookie"], path="/api")
 
@@ -72,34 +111,41 @@ def main() -> None:
                   if any(value in item["modelId"] or value in item["name"] for value in selected)]
 
     rows: list[dict[str, Any]] = []
+    # 逐请求原始记录流式写入 JSONL（每行 flush），便于中途查看与复核。
     raw_path = RESULTS / "nfr01" / f"requests-{options.label}.jsonl"
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     raw_handle = raw_path.open("w", encoding="utf-8")
     for model in models:
         features = features_for(context, model)
+        # 手动特征请求体：不依赖数据集记录，直接携带特征字典。
         payload = {
             "modelId": model["modelId"],
             "threshold": 0.5,
             "source": {"kind": "manual", "features": features},
         }
+        # 预热 1 次：触发模型加载等一次性成本，单独记为冷启动耗时，不计入 200 个样本。
         started = time.perf_counter()
         warm = client.post("/api/v1/user/prediction-batches/single", json=payload)
         cold_ms = (time.perf_counter() - started) * 1000
         timings: list[float] = []
         failures: list[dict[str, Any]] = []
         for index in range(options.samples):
+            # 每次请求使用唯一的 recordId 作为幂等键/标识，便于区分样本。
             payload["source"]["recordId"] = f"nfr01-{model['modelId'][:8]}-{index:03d}"
             started = time.perf_counter()
             response = client.post("/api/v1/user/prediction-batches/single", json=payload)
             elapsed = (time.perf_counter() - started) * 1000
             ok = response.status_code == 201
             body = response.json() if ok else {}
+            # 业务校验 1：返回模型身份必须与请求的 modelId 一致。
             if ok and body.get("model", {}).get("modelId") != model["modelId"]:
                 ok = False
                 body = {"error": {"code": "MODEL_ID_MISMATCH"}}
+            # 业务校验 2：单条预测恰好产生 1 条记录。
             if ok and body.get("counts", {}).get("records") != 1:
                 ok = False
                 body = {"error": {"code": "RECORD_COUNT_MISMATCH"}}
+            # 仅成功样本进入分位数统计；失败样本单独登记，不隐藏。
             if ok:
                 timings.append(elapsed)
             else:
@@ -131,6 +177,7 @@ def main() -> None:
             "p99Ms": round(nearest_rank(timings, 99), 2) if timings else None,
             "maxMs": round(max(timings), 2) if timings else None,
             "thresholdMs": 2000,
+            # 达标条件：有成功样本、P95 ≤ 2000 ms 且没有任何失败样本。
             "meetsThreshold": bool(timings) and nearest_rank(timings, 95) <= 2000 and not failures,
             "failureSamples": failures[:5],
         }
@@ -140,6 +187,7 @@ def main() -> None:
                          ensure_ascii=False))
     raw_handle.close()
 
+    # 写出单文件 CSV 表格（只含汇总列）。
     csv_path = RESULTS / "nfr01" / f"{options.label}.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=[
@@ -149,6 +197,7 @@ def main() -> None:
         writer.writeheader()
         for row in rows:
             writer.writerow({key: row[key] for key in writer.fieldnames})
+    # 写出完整 JSON 报告（含明细与通过/失败汇总）。
     report = {
         "kind": "nfr01-models",
         "measuredAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

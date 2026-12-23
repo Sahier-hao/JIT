@@ -1,3 +1,31 @@
+# ============================================================================
+# 【中文导读】把原始性能结果汇总成 Excel 指标表、PNG 图表与 HTML 报告
+# ----------------------------------------------------------------------------
+# 用途：
+#   读取 system_test/performance/results/ 下各脚本产出的原始 JSON/CSV/JSONL，以及
+#   <TMP>/jit-perf-env/environment.json，生成：
+#     - 服务端章节：环境、负载测试（10 并发 warmup/load）、压力测试阶梯（含曲线、
+#       资源图与撤压恢复）、瞬时并发、异步导入、NFR-01（单模型 P95 / 1,853 条历史
+#       列表 / 解释耗时拆分）；
+#     - 前端章节：前端核心指标（FCP/LCP/TBT/CLS/TTFB/Load 等）、LCP/TBT 柱状图、
+#       各页面 Lighthouse 资源瀑布与首屏关键请求表、接口瀑布摘要、交互耗时。
+#   脚本刻意做成“宽容式”：只拼接原始文件存在的章节，因此只跑完部分测试也能生成
+#   真实的部分报告，不编造缺失数据。
+#
+# 所属环节：
+#   服务端与前端性能测试的统一报告生成器（最后一步汇总）。
+#
+# 依赖库：
+#   matplotlib（Agg 无界面后端绘图）、pandas、openpyxl（写 xlsx；导入 pandas 后使用），
+#   Python 标准库。
+#
+# 运行示例（需先跑完各测试脚本产生 results/）：
+#   backend/.venv/Scripts/python.exe system_test/performance/scripts/build_reports.py
+#
+# 输出物（system_test/performance/reports/）：
+#   服务端性能测试报告.html、前端性能测试报告.html、
+#   server-performance-metrics.xlsx、frontend-performance-metrics.xlsx、charts/*.png。
+# ============================================================================
 """Build Excel metric tables, PNG curves and HTML summaries from raw results.
 
 The script is intentionally tolerant: it includes every section whose raw file
@@ -19,22 +47,26 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
+# 目录常量：PERF=performance 目录；RESULTS/C 分别存放原始结果与报告输出。
 HERE = Path(__file__).resolve().parent
 PERF = HERE.parent
 RESULTS = PERF / "results"
 REPORTS = PERF / "reports"
 CHARTS = REPORTS / "charts"
 
+# 中文字体回退链（Windows 雅黑/黑体 → DejaVu Sans），并让负号正常显示。
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 
+# 读取 JSON 文件；文件不存在时返回 None（宽容式报告：缺哪个章节就跳过哪个）。
 def load_json(path: Path) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+# 最近秩（nearest-rank）分位数：排序后取 ceil(p/100*n)-1 位置的真实观测值。
 def nearest_rank(values: list[float], percentile: float) -> float | None:
     if not values:
         return None
@@ -43,6 +75,8 @@ def nearest_rank(values: list[float], percentile: float) -> float | None:
     return ordered[max(0, min(index, len(ordered) - 1))]
 
 
+# 从某个阶段的 requests.jsonl 原始明细重新计算整体（ALL）指标：
+# 样本数、失败数（异常或 HTTP >= 400）、错误率、均值、P50/P95/P99、最大值。
 def raw_aggregate(metrics: dict[str, Any]) -> dict[str, Any] | None:
     path = Path(metrics.get("rawRequests") or "")
     if not path.is_file():
@@ -71,6 +105,10 @@ def raw_aggregate(metrics: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+# 把一个阶段的 metrics.json 展开成表格行：
+#   - 每个接口一行（来自 perEndpoint）；
+#   - 再追加一行 endpoint="ALL" 的总体汇总（优先用原始 JSONL 重算，缺失时回退到
+#     Locust 聚合 CSV 的列值），并附带吞吐量、进程 CPU/RSS 与主机 CPU。
 def endpoint_rows(metrics: dict[str, Any], phase: str) -> list[dict[str, Any]]:
     rows = []
     for name, item in (metrics.get("perEndpoint") or {}).items():
@@ -98,6 +136,7 @@ def endpoint_rows(metrics: dict[str, Any], phase: str) -> list[dict[str, Any]]:
     return rows
 
 
+# 画压力曲线（双 Y 轴）：左轴吞吐量（蓝），右轴单条预测 P95（红），并画出 2 秒目标线。
 def stress_chart(summary: dict[str, Any]) -> Path:
     rows = summary.get("rows", [])
     users = [row["users"] for row in rows]
@@ -120,6 +159,7 @@ def stress_chart(summary: dict[str, Any]) -> Path:
     return path
 
 
+# 画压力资源曲线：左轴进程 CPU 与主机 CPU（%），右轴进程 RSS 峰值（MiB）。
 def stress_resource_chart(summary: dict[str, Any]) -> Path:
     rows = summary.get("rows", [])
     users = [row["users"] for row in rows]
@@ -144,6 +184,7 @@ def stress_resource_chart(summary: dict[str, Any]) -> Path:
     return path
 
 
+# 画单个负载阶段随时间（每秒一个采样点）的进程 CPU 与 RSS 曲线；资源 CSV 不存在则返回 None。
 def load_chart(metrics: dict[str, Any]) -> Path | None:
     resources = Path(metrics.get("resources", ""))
     if not resources.is_file():
@@ -170,6 +211,7 @@ def load_chart(metrics: dict[str, Any]) -> Path | None:
     return path
 
 
+# 画 NFR-01 各模型单条预测 P95 柱状图：达标绿色、未达标红色，并画 2 秒目标虚线。
 def models_chart(report: dict[str, Any]) -> Path:
     rows = report.get("models", [])
     names = [row["name"].replace(" · ", "\n") for row in rows]
@@ -191,6 +233,7 @@ def models_chart(report: dict[str, Any]) -> Path:
     return path
 
 
+# 画前端各页面×设备预设的 LCP 与 TBT 分组柱状图，并画 LCP 2.5 秒参考线。
 def frontend_chart(summary: list[dict[str, Any]]) -> Path:
     labels = [f"{item['scenario']}-{item['preset']}" for item in summary]
     lcp = [item["metrics"]["largestContentfulPaintMs"] or 0 for item in summary]
@@ -213,6 +256,9 @@ def frontend_chart(summary: list[dict[str, Any]]) -> Path:
     return path
 
 
+# 解析 Lighthouse 的 LHR JSON 中 network-requests 审计项，画前 50 个请求的资源瀑布图
+# （按请求类型着色、按开始时间排序），同时返回按顺序排列的前 15 个关键请求摘要列表。
+# 文件不存在或没有网络请求时返回 None。
 def waterfall_chart(lhr_path: Path, label: str) -> tuple[Path, list[dict[str, Any]]] | None:
     if not lhr_path.is_file():
         return None
@@ -222,6 +268,7 @@ def waterfall_chart(lhr_path: Path, label: str) -> tuple[Path, list[dict[str, An
     if not items:
         return None
     items = sorted(items, key=lambda item: item.get("networkRequestTime", 0))[:50]
+    # 以最早请求的开始时间作为 0 时刻，横轴表示相对毫秒数。
     base = min(item.get("networkRequestTime", 0) for item in items)
     colors = {"Document": "#111827", "Script": "#2563eb", "Stylesheet": "#7c3aed",
               "Image": "#059669", "Font": "#d97706", "Fetch": "#dc2626",
@@ -253,6 +300,7 @@ def waterfall_chart(lhr_path: Path, label: str) -> tuple[Path, list[dict[str, An
     return path, sequence
 
 
+# 截短 URL 用于图表标签和表格：去掉协议前缀，超过 90 字符时保留前 50 与后 35 个字符。
 def short_url(url: str) -> str:
     text = url.split("://", 1)[-1]
     if len(text) > 90:
@@ -260,6 +308,7 @@ def short_url(url: str) -> str:
     return text
 
 
+# 把多个 DataFrame 分别写入同一个 xlsx 的不同 sheet（Excel sheet 名最长 31 字符，自动截断）。
 def excel_tables(tables: dict[str, pd.DataFrame], path: Path) -> Path:
     with pd.ExcelWriter(path, engine="openpyxl") as writer:
         for name, frame in tables.items():
@@ -267,6 +316,7 @@ def excel_tables(tables: dict[str, pd.DataFrame], path: Path) -> Path:
     return path
 
 
+# 生成一个自包含的 HTML 报告：把若干 (章节标题, HTML 片段) 顺序拼入模板并写入 reports/<title>.html。
 def html_report(title: str, sections: list[tuple[str, str]]) -> Path:
     body = "\n".join(f"<h2>{name}</h2>{content}" for name, content in sections)
     page = f"""<!doctype html>
@@ -285,17 +335,21 @@ code {{ background: #f3f4f6; padding: 1px 4px; }}
     return path
 
 
+# 把 DataFrame 转成 HTML 表格字符串（不输出索引、带边框、内容做 HTML 转义）。
 def frame_html(frame: pd.DataFrame) -> str:
     return frame.to_html(index=False, border=1, escape=True)
 
 
 def main() -> None:
     CHARTS.mkdir(parents=True, exist_ok=True)
+    # sections/frontend_sections：HTML 报告的章节列表（标题, HTML 片段）；
+    # tables/frontend_tables：Excel 各 sheet 的 DataFrame（键名即 sheet 名）。
     sections: list[tuple[str, str]] = []
     frontend_sections: list[tuple[str, str]] = []
     tables: dict[str, pd.DataFrame] = {}
     frontend_tables: dict[str, pd.DataFrame] = {}
 
+    # 章节 1：测试环境信息（来自 prepare_environment.py 写出的 environment.json）。
     environment = load_json(Path("D:/tmp/jit-perf-env/environment.json")) or {}
     if environment:
         host = environment.get("host", {})
@@ -308,6 +362,7 @@ def main() -> None:
         }])
         sections.append(("环境", frame_html(tables["Environment"])))
 
+    # 章节 2：负载测试（warmup-10 预热 2 分钟 + load-10 正式 10 分钟，各 10 并发）。
     warmup = load_json(RESULTS / "warmup-10" / "metrics.json")
     load = load_json(RESULTS / "load-10" / "metrics.json")
     load_rows = []
@@ -322,6 +377,7 @@ def main() -> None:
         if chart:
             sections.append(("负载资源", f'<img src="charts/{chart.name}" alt="load resources">'))
 
+    # 章节 3：压力测试阶梯表、吞吐—P95 曲线、资源曲线与撤压恢复结果。
     stress = load_json(RESULTS / "stress" / "summary.json")
     if stress:
         tables["Stress"] = pd.DataFrame(stress.get("rows", []))
@@ -330,6 +386,7 @@ def main() -> None:
         sections.append(("压力资源", f'<img src="charts/{stress_resource_chart(stress).name}" alt="stress resources">'))
         sections.append(("撤压恢复", frame_html(pd.DataFrame([stress.get("recovery", {})]))))
 
+    # 章节 4：瞬时并发三类场景汇总（去重任务/批次数、复用数、错误数、跨账号泄漏数）。
     burst = load_json(RESULTS / "burst" / "report.json")
     if burst:
         rows = []
@@ -349,6 +406,7 @@ def main() -> None:
         tables["Burst"] = pd.DataFrame(rows)
         sections.append(("瞬时并发", frame_html(tables["Burst"])))
 
+    # 章节 5：异步导入负载（受理延迟、终态延迟、写入行数等）。
     imports = load_json(RESULTS / "import-load" / "report.json")
     if imports:
         row = {key: imports.get(key) for key in
@@ -357,12 +415,14 @@ def main() -> None:
         tables["Import"] = pd.DataFrame([row])
         sections.append(("异步导入", frame_html(tables["Import"])))
 
+    # 章节 6：NFR-01 单模型 P95 表与柱状图。
     models = load_json(RESULTS / "nfr01" / "models.json")
     if models:
         tables["NFR01-Models"] = pd.DataFrame(models.get("models", []))
         sections.append(("NFR-01 单模型预测", frame_html(tables["NFR01-Models"])))
         sections.append(("NFR-01 模型 P95", f'<img src="charts/{models_chart(models).name}" alt="model p95">'))
 
+    # 章节 7：NFR-01 1,853 条历史列表（单客户端 / 4 本地并发 / 旧版兼容端点）。
     history = load_json(RESULTS / "nfr01" / "history.json")
     if history:
         rows = [{
@@ -384,6 +444,7 @@ def main() -> None:
         tables["NFR01-History"] = pd.DataFrame(rows)
         sections.append(("NFR-01 1,853 条列表", frame_html(tables["NFR01-History"])))
 
+    # 章节 8：解释耗时拆分（推理 / 解释 / 带解释保存 / 不带解释保存的 P95 与均值差）。
     explanation = load_json(RESULTS / "nfr01" / "explanation.json")
     if explanation:
         rows = []
@@ -399,6 +460,8 @@ def main() -> None:
         tables["Explanation"] = pd.DataFrame(rows)
         sections.append(("解释耗时拆分", frame_html(tables["Explanation"])))
 
+    # 前端章节 1：前端核心指标表（FCP/LCP/TBT/CLS/TTFB/Load 映射自 frontend_perf.mjs 的 summary.json）
+    # 与 LCP/TBT 图；并逐个场景读取 Lighthouse LHR 生成资源瀑布图与首屏关键请求表。
     frontend = load_json(RESULTS / "frontend" / "summary.json")
     if frontend:
         rows = []
@@ -417,6 +480,7 @@ def main() -> None:
                 "bytes": item["metrics"]["totalByteWeight"],
             })
         tables["Frontend"] = pd.DataFrame(rows)
+        # Frontend 表只进前端 Excel/HTML，这里从服务端 tables 移到 frontend_tables。
         frontend_tables["Frontend"] = tables.pop("Frontend")
         frontend_sections.append(("前端核心指标", frame_html(frontend_tables["Frontend"])))
         frontend_sections.append(("前端 LCP/TBT", f'<img src="charts/{frontend_chart(frontend).name}" alt="frontend">'))
@@ -429,6 +493,7 @@ def main() -> None:
                                           f'<img src="charts/{path.name}" alt="waterfall {label}">'))
                 frontend_sections.append((f"首屏关键请求 {label}",
                                           frame_html(pd.DataFrame(sequence))))
+    # 前端章节 2：接口瀑布摘要 —— 汇总每个页面每个 /api 路径的调用次数、最长耗时与超过 1 秒的调用数。
     api_rows = []
     for item in frontend:
         label = f"{item['scenario']}-{item['preset']}"
@@ -448,6 +513,7 @@ def main() -> None:
         frontend_tables["API"] = pd.DataFrame(api_rows)
         frontend_sections.append(("接口瀑布摘要", frame_html(frontend_tables["API"])))
 
+    # 前端章节 3：交互耗时（来自 frontend_interactions.mjs 的 interactions.json 中位数）。
     interactions = load_json(RESULTS / "frontend" / "interactions.json")
     if interactions:
         rows = [{
@@ -466,6 +532,7 @@ def main() -> None:
         frontend_tables["Interaction"] = pd.DataFrame(rows)
         frontend_sections.append(("交互耗时", frame_html(frontend_tables["Interaction"])))
 
+    # 写出两套 Excel 与两份 HTML 报告，并在终端打印每个 sheet 的行数。
     excel_tables(tables, REPORTS / "server-performance-metrics.xlsx")
     excel_tables(frontend_tables, REPORTS / "frontend-performance-metrics.xlsx")
     html_report("服务端性能测试报告", sections)

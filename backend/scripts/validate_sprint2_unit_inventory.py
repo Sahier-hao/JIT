@@ -109,7 +109,16 @@ def validate(manifest_path=MANIFEST, require_sources=False, increment_path=None)
             errors.append(f"{function_id} 必须恰有非空的 normal、boundary、error 用例")
         if source not in SOURCES:
             errors.append(f"{function_id} 的来源无效：{source}")
-        if require_sources and source == "ai":
+        case_sources = item.get("caseSources") or {}
+        if not isinstance(case_sources, dict):
+            errors.append(f"{function_id} 的 caseSources 必须为对象")
+            case_sources = {}
+        case_uses_ai = any(
+            case_sources.get(name, source) == "ai"
+            for scenario in SCENARIOS
+            for name in cases.get(scenario, [])
+        )
+        if require_sources and (source == "ai" or case_uses_ai):
             prompt = prompt_files.get(f"{side}/{relative}")
             if not prompt:
                 errors.append(f"{function_id} 使用 AI 但没有提示词归档映射：{side}/{relative}")
@@ -123,6 +132,9 @@ def validate(manifest_path=MANIFEST, require_sources=False, increment_path=None)
             continue
         for scenario in SCENARIOS:
             for name in cases.get(scenario, []):
+                case_source = case_sources.get(name, source)
+                if case_source not in SOURCES:
+                    errors.append(f"{function_id} 的用例来源无效：{name} -> {case_source}")
                 key = (side, relative, name)
                 if name not in known_tests:
                     errors.append(f"{function_id} 引用的测试节点不存在：{relative}::{name}")
@@ -130,9 +142,12 @@ def validate(manifest_path=MANIFEST, require_sources=False, increment_path=None)
                     errors.append(f"测试节点被重复分类：{relative}::{name} ({owners[key]} / {function_id})")
                 else:
                     owners[key] = function_id
-                    owner_sources[key] = source
-                if require_sources and side == "frontend" and source == "ai" and "[AI生成]" not in name:
-                    errors.append(f"AI 生成前端用例缺少来源标记：{relative}::{name}")
+                    owner_sources[key] = case_source
+                if require_sources and side == "frontend":
+                    if case_source == "ai" and "[AI生成]" not in name:
+                        errors.append(f"AI 生成前端用例缺少来源标记：{relative}::{name}")
+                    if case_source == "handwritten" and "[手写]" not in name:
+                        errors.append(f"手写前端用例缺少来源标记：{relative}::{name}")
 
     increment_entries = []
     increment_prompt_files = {}

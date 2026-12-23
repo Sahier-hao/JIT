@@ -1,3 +1,23 @@
+# ============================================================================
+# 文件导读：集成测试交付执行器（命令行工具，负责用例执行、矩阵/报告与交付打包）
+# ----------------------------------------------------------------------------
+# 本文件不是测试用例本身，而是「集成测试运行与交付」工具，属于四类测试中的
+# 集成测试（API 契约级）执行基础设施。主要职责：
+#   · generate-cases / validate-cases：生成并校验 OpenAPI 接口 x 6 场景的用例目录；
+#   · run-cases：在进程内启动隔离 FastAPI 应用（TestClient + 临时 SQLite + 复制
+#     的数据集与模型产物），逐条执行用例并输出 JSONL 结果；
+#   · build-matrix / generate-review / validate-review / validate-provenance / report：
+#     校验结果绑定当前提交、生成与校验人工复核清单、校验来源清单并产出交付报告；
+#   · package / verify-package：把源码与证据复制进 integration_test 交付目录并校验。
+# 依赖：httpx（含 MockTransport 假 DeepSeek）、fastapi.testclient（运行时导入），
+#       以及 backend/jit_baseline 下的 integration_delivery（目录与校验器）、api、
+#       catalog_storage 等模块。
+# 运行方式（在 backend 目录下）：
+#   python scripts/integration_delivery.py validate-cases --require-ready
+#   python scripts/integration_delivery.py run-cases --output <结果.jsonl>
+#   python scripts/integration_delivery.py validate-provenance --manifest <manifest.json>
+#   python scripts/integration_delivery.py verify-package
+# ============================================================================
 """Manage the hardened integration-test case catalog and deliverable."""
 from __future__ import annotations
 
@@ -26,6 +46,7 @@ from uuid import uuid4
 
 import httpx
 
+# 仓库根目录（backend/scripts 向上两级），并把 backend 加入 sys.path 以便导入 jit_baseline。
 ROOT = Path(__file__).resolve().parents[2]
 BACKEND = ROOT / "backend"
 if str(BACKEND) not in sys.path:
@@ -33,6 +54,8 @@ if str(BACKEND) not in sys.path:
 
 from jit_baseline import integration_delivery as delivery  # noqa: E402
 
+# 交付包源码副本映射：左为仓库内源文件，右为 integration_test 交付目录内的相对路径。
+# package 子命令按此表复制并在 MANIFEST.json 记录哈希；verify-package 据此检查副本漂移。
 SOURCE_COPIES = {
     "backend/jit_baseline/integration_delivery.py": "tests/backend/support/integration_delivery.py",
     "backend/scripts/integration_delivery.py": "scripts/integration_delivery.py",
@@ -43,6 +66,7 @@ SOURCE_COPIES = {
     "frontend/e2e/support/network-evidence.ts": "tests/e2e/support/network-evidence.ts",
     "frontend/scripts/sanitize-network-evidence.mjs": "scripts/sanitize-network-evidence.mjs",
 }
+# 可选证据产物映射：E2E 运行产生的截图与证据 JSON，源文件存在时才复制到 integration_test/evidence。
 OPTIONAL_ARTIFACT_COPIES = {
     "docs/evidence/_run/screenshots/training-evaluation-1440-training-evaluation.png": "evidence/screenshots/training-evaluation-1440.png",
     "docs/evidence/_run/screenshots/training-evaluation-1280-training-evaluation.png": "evidence/screenshots/training-evaluation-1280.png",
@@ -61,16 +85,19 @@ OPTIONAL_ARTIFACT_COPIES = {
 }
 
 
+# 读取当前仓库 HEAD 提交哈希；结果会写入执行结果与清单，用于判定结果是否绑定当前提交。
 def _git_head() -> str:
     return subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout.strip()
 
 
+# 计算文件 SHA-256，委托给校验模块的同一实现，保证打包与校验口径一致。
 def _sha256(path: Path) -> str:
     return delivery._sha256(path)
 
 
+# 扫描 integration_test 目录下除 MANIFEST.json 外的全部文件，生成带逐文件哈希的提交清单与整体指纹。
 def _package_manifest() -> dict:
     target = ROOT / "integration_test"
     files = []
@@ -92,6 +119,8 @@ def _package_manifest() -> dict:
     }
 
 
+# 打包交付：按 SOURCE_COPIES 复制源码、按 OPTIONAL_ARTIFACT_COPIES 复制存在的证据，
+# 再生成并写出 MANIFEST.json（含 sourceCopies 漂移核对表），返回清单对象。
 def _package() -> dict:
     target = ROOT / "integration_test"
     target.mkdir(parents=True, exist_ok=True)
@@ -125,6 +154,9 @@ def _package() -> dict:
     return manifest
 
 
+# 校验交付目录完整性，返回问题列表（空列表表示通过）：
+# 文件齐全且哈希未变、无未登记文件、源码与副本一致、脱敏网络证据非空、
+# 证据目录中未残留 Authorization / Cookie / Set-Cookie / password / access_token 等敏感字段。
 def _verify_package() -> list[str]:
     target = ROOT / "integration_test"
     manifest_path = target / "MANIFEST.json"
@@ -169,6 +201,8 @@ def _verify_package() -> list[str]:
     return problems
 
 
+# 把一次 HTTP 响应整理为断言使用的观测字典（状态码、请求 ID、内容类型、错误码/消息、
+# 响应顶层键、以 id 结尾的业务字段、bodySha256 与原始 _body）；后者写证据前会被剔除。
 def _actual(response) -> dict:
     try:
         body = response.json()
@@ -192,6 +226,7 @@ def _actual(response) -> dict:
     }
 
 
+# 深度优先遍历任意嵌套的 JSON 值（dict / list），逐个 yield 每个节点。
 def _walk(value):
     yield value
     if isinstance(value, dict):
@@ -202,6 +237,7 @@ def _walk(value):
             yield from _walk(item)
 
 
+# 提取响应中的业务结构摘要（id 类字段 + count/status/state/stage/total），用于比较并发两次响应的业务结果。
 def _business_signature(value):
     if isinstance(value, dict):
         return {
@@ -215,6 +251,7 @@ def _business_signature(value):
     return value
 
 
+# 只提取 id 类字段的摘要，用于核对并发创建是否指向同一个持久化对象。
 def _identity_signature(value):
     if isinstance(value, dict):
         return {
@@ -227,6 +264,7 @@ def _identity_signature(value):
     return value
 
 
+# 提取排除时间戳字段和 id 类字段后的摘要，用于并发场景核对两次响应是否出现额外副作用。
 def _effect_signature(value):
     if isinstance(value, dict):
         return {
@@ -243,6 +281,7 @@ def _effect_signature(value):
     return value
 
 
+# 按点分路径（如 items.0.modelId）读取嵌套 JSON 中的值；任意一段不存在时返回 None。
 def _value_at_path(value, path: str):
     current = value
     for part in path.split("."):
@@ -258,6 +297,7 @@ def _value_at_path(value, path: str):
     return current
 
 
+# 把断言里的 {{response:path}} 占位符替换为前一步响应 body 中对应路径的值，供 followup 断言沿用上一步输出。
 def _replace_response_tokens(value, body):
     if isinstance(value, str):
         def repl(match):
@@ -278,11 +318,14 @@ def _replace_response_tokens(value, body):
     return value
 
 
+# 先解析夹具占位符，再替换响应占位符，得到断言实际要比较的数值。
 def _resolve_with_response(value, body, case, fixtures):
     resolved = _resolve_fixture(value, _case_fixtures(case, fixtures))
     return _replace_response_tokens(resolved, body)
 
 
+# 判定 followup 断言里单条检查是否通过：支持 status、field_equals、field_present、
+# list_min_length / list_length / list_contains、number_range 与 error_envelope。
 def _followup_check_passes(check, fb, body):
     op = check.get("op")
     payload = fb.get("_body") if isinstance(fb.get("_body"), dict) else None
@@ -331,6 +374,7 @@ def _followup_check_passes(check, fb, body):
     return False
 
 
+# 用与后端一致的 PBKDF2-HMAC-SHA256 参数（600000 轮）重算密码哈希并做常量时间比较，验证落库密码。
 def _password_matches(salt_hex, expected_hash, password):
     if not isinstance(password, str) or not salt_hex or not expected_hash:
         return False
@@ -340,6 +384,7 @@ def _password_matches(salt_hex, expected_hash, password):
     return hmac.compare_digest(digest, expected_hash)
 
 
+# 直接查询 SQLite 的 user_account 表，核对指定账号当前密码是否等于给定明文。
 def _account_password_matches(storage, username, password):
     with storage.connection() as db:
         row = db.execute(
@@ -351,6 +396,8 @@ def _account_password_matches(storage, username, password):
     return _password_matches(row[0], row[1], password)
 
 
+# 收集请求中长度 >= 8 的字符串/数字身份值（ID 等），
+# 供 business_identity 断言判断响应是否原样回显请求里的对象身份。
 def _request_identities(case: dict, fixtures: dict) -> set[str]:
     request = _resolve_fixture(case.get("request") or {}, _case_fixtures(case, fixtures))
     values = set()
@@ -366,6 +413,8 @@ def _request_identities(case: dict, fixtures: dict) -> set[str]:
     return values
 
 
+# 递归替换 {{fixture:key}} 占位符（可嵌在更长的字符串中）；
+# 遇到未知夹具名直接抛出 KeyError，防止用例静默使用错误数据。
 def _resolve_fixture(value, fixtures: dict):
     if isinstance(value, list):
         return [_resolve_fixture(item, fixtures) for item in value]
@@ -388,6 +437,8 @@ def _resolve_fixture(value, fixtures: dict):
     return value
 
 
+# 为当前接口/场景挑选专属夹具：校准模型按场景切换父模型，取消/重试/查询类接口
+# 分别指向进行中、已失败或已完成的任务与批次，确保 6 个场景互不串扰。
 def _case_fixtures(case: dict, fixtures: dict) -> dict:
     values = dict(fixtures)
     operation_id = case["operationId"]
@@ -498,6 +549,8 @@ def _case_fixtures(case: dict, fixtures: dict) -> dict:
     return values
 
 
+# 真正发出 HTTP 请求：解析夹具、渲染路径参数、组装查询串/JSON/二进制请求体与上传文件，
+# 返回 (response, 耗时毫秒, 实际请求路径)。compareRuns、importDataset、无标签预测有专用请求构造。
 def _call(client, case: dict, fixtures: dict, *, suffix: str = ""):
     fixtures = _case_fixtures(case, fixtures)
     request = _resolve_fixture(case.get("request") or {}, fixtures)
@@ -556,6 +609,8 @@ def _call(client, case: dict, fixtures: dict, *, suffix: str = ""):
     return response, elapsed_ms, path
 
 
+# 断言完成后生成可写入结果的观测摘要：去掉原始 _body，并把并发签名字符串替换为其哈希，
+# 避免把响应正文、本地路径等敏感信息写进证据文件。
 def _public_observation(actual: dict) -> dict:
     """断言完成后仅保留并发签名摘要，避免把响应中的本地路径写入证据。"""
     public = {key: value for key, value in actual.items()
@@ -568,6 +623,12 @@ def _public_observation(actual: dict) -> dict:
     return public
 
 
+# 核心函数：执行单条用例并返回结果对象。
+# 1) 若断言含 no_side_effect，先通过 _storage 统计相关表的行数，执行后再对比；
+# 2) concurrency_failure 场景用 ThreadPoolExecutor 并发发出 2 个相同请求并提取并发观测；
+#    普通场景直接调用 _call 一次；
+# 3) 逐条求值断言（状态码、错误码、字段相等、专有契约、followup 等）；
+# 4) 汇总 assertionSummary 与 passed/failed，并附带 gitHead 与耗时。
 def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
     side_effect_tables = sorted({
         table
@@ -579,6 +640,8 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
         delivery.table_counts(fixtures.get("_storage"), side_effect_tables)
         if side_effect_tables else None
     )
+    # 并发场景：2 路并行请求。AI 审查创建接口额外用 threading.Event 闸门让第一个请求保持“在途”，
+    # 直到两次请求都返回，避免把“完成后的再次生成”误判为并发去重。
     if case["scenario"] == "concurrency_failure":
         # 保持第一次生成在途，直到两次创建请求都返回，避免把完成后的重新生成当成重复点击。
         gate = None
@@ -638,6 +701,7 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
     else:
         response, elapsed_ms, request_path = _call(client, case, fixtures)
         actual = _actual(response)
+    # 逐条执行用例声明的断言；每条记录 kind/passed 及必要细节，最终全部通过才把用例判为 passed。
     expected = case.get("expected", {})
     assertion_summary = []
     for assertion in case.get("assertions", []):
@@ -1149,6 +1213,7 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
                 "after": after_counts,
             }
         assertion_summary.append(summary)
+    # 全部断言通过才记为 passed，并组装带 gitHead、请求路径与耗时信息的结果对象。
     status = "passed" if all(item["passed"] for item in assertion_summary) else "failed"
     return {
         "format": "integration-case-result-v1",
@@ -1166,6 +1231,8 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
     }
 
 
+# 按用例要求准备会话状态：需要匿名访问的 missing_required / invalid_input 场景清除会话 Cookie，
+# 其余场景先用夹具管理员登录，角色为 user 或 public 时再登录夹具普通用户。
 def _ensure_sessions(client, case: dict) -> None:
     request = case.get("request") or {}
     auth = case.get("auth") or {}
@@ -1206,6 +1273,8 @@ def _ensure_sessions(client, case: dict) -> None:
             raise RuntimeError(f"user login failed: {user_login.status_code} {user_login.text}")
 
 
+# 返回需要以特定普通用户身份执行的用例凭据（各场景使用不同账号，避免并发、改密等互相影响）；
+# 返回 None 表示沿用默认会话。
 def _case_credentials(case: dict, fixtures: dict) -> tuple[str, str] | None:
     operation = case["operationId"]
     scenario = case["scenario"]
@@ -1271,6 +1340,7 @@ def _case_credentials(case: dict, fixtures: dict) -> tuple[str, str] | None:
     return None
 
 
+# 按用例构造/切换 Cookie 会话（例如设置无效会话令牌、登出边界清除会话、以场景专属账号登录）。
 def _apply_case_session(client, case: dict, fixtures: dict) -> None:
     operation = case["operationId"]
     scenario = case["scenario"]
@@ -1302,6 +1372,10 @@ def _apply_case_session(client, case: dict, fixtures: dict) -> None:
 
 
 @contextmanager
+# 上下文管理器：临时替换接口内部依赖以避免真实外部调用——
+# linkUserGithub 场景注入假的 GitHub token/用户信息（边界场景无 token）；
+# startUserDatasetImport 并发场景把后台导入 worker 换成同步桩，保证并发用例可稳定观测去重；
+# 退出时恢复原实现。
 def _case_dependencies(app, case: dict, fixtures: dict):
     operation = case["operationId"]
     scenario = case["scenario"]
@@ -1359,6 +1433,8 @@ def _case_dependencies(app, case: dict, fixtures: dict):
     yield
 
 
+# 预置核心夹具：登记并共享默认模型、加载数据集、写入各类报告/证据文件，
+# 返回 fixtures 字典（模型、数据集版本、提交、预测批次等 ID 与凭据），供后续所有用例共用。
 def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -> dict:
     from jit_baseline import datasets
     from jit_baseline.model import predict_risks
@@ -1771,6 +1847,8 @@ def _seed_core_fixtures(app, storage, dataset_root: Path, artifact_root: Path) -
     }
 
 
+# 用已登录会话创建带认证的核心夹具：普通用户预测批次、管理员预测批次、报告与评估证据 ID、
+# 跨账户数据集归属与私有校准父模型（供越权 403 场景使用）。
 def _seed_authenticated_fixtures(client, app, fixtures: dict) -> None:
     user = {
         "username": fixtures["userUsername"],
@@ -1855,6 +1933,7 @@ def _seed_authenticated_fixtures(client, app, fixtures: dict) -> None:
     fixtures["calibrationOutsiderParentId"] = outsider_model["modelId"]
 
 
+# 在临时目录写出最小可用的多项目训练报告与评估证据 JSON 文件，返回 (报告根目录, 证据根目录)。
 def _write_report_fixtures(root: Path) -> tuple[Path, Path]:
     report_root = root / "multi-project"
     report_root.mkdir()
@@ -1902,6 +1981,7 @@ def _write_report_fixtures(root: Path) -> tuple[Path, Path]:
     return report_root, evidence_root
 
 
+# 假 GitHub 远端替身：为固定 PR 1/2/3 提供确定的分支、文件列表、patch 与文件内容，测试全程不访问外网。
 class _FakeGitHub:
     """固定远端夹具：PR 1 保留原有单文件场景，PR 2/3 提供行级排序补丁。"""
 
@@ -2068,6 +2148,7 @@ class _FakeGitHub:
         raise RuntimeError(f"unexpected GitHub fixture path: {path}")
 
 
+# 读取仓库内冻结的 JS/TS 行级研究模型身份（ID、方法、名称、SHA-256、输入模式），不训练也不替换模型。
 def _line_ranking_model_identity() -> dict:
     """读取仓库内冻结的 JS/TS 行级研究模型身份，不训练也不替换模型。"""
     from jit_baseline.research import line_preview
@@ -2084,6 +2165,7 @@ def _line_ranking_model_identity() -> dict:
     }
 
 
+# 审查建议模板所需的 Kamei 特征白名单与字段别名（ent -> entropy），用于计算模板期望值与核对断言。
 _REVIEW_KAMEI_FEATURES = {
     "ns", "nd", "nf", "entropy", "la", "ld", "lt", "fix", "ndev",
     "age", "nuc", "exp", "rexp", "sexp",
@@ -2091,6 +2173,7 @@ _REVIEW_KAMEI_FEATURES = {
 _REVIEW_FEATURE_ALIASES = {"ent": "entropy"}
 
 
+# 把数值规整为可比较的 int/float（拒绝布尔、NaN/Inf 等非有限值），供审查建议数值核对使用。
 def _review_number(value):
     if (
         isinstance(value, bool)
@@ -2101,6 +2184,8 @@ def _review_number(value):
     return int(value) if float(value).is_integer() else float(value)
 
 
+# 按冻结规则从已保存解释中读取贡献绝对值最大的 Kamei 字段（同值取较早条目），
+# 独立重算期望的模板建议（不使用建议服务自身实现），作为目录/断言期望值。
 def _review_template_expectation(explanation: dict) -> dict:
     """按冻结规则从已保存解释读取贡献最大的 Kamei 字段，作为断言期望。
 
@@ -2150,6 +2235,7 @@ def _review_template_expectation(explanation: dict) -> dict:
     }
 
 
+# 根据文件状态与 patch 完整性推导行级排序期望的文件状态（deleted / patch-incomplete / not-in-analysis）。
 def _expected_line_ranking_file_status(file: dict) -> str:
     if file.get("status") in ("removed", "deleted"):
         return "deleted"
@@ -2158,6 +2244,9 @@ def _expected_line_ranking_file_status(file: dict) -> str:
     return "not-in-analysis"
 
 
+# 通过真实快照刷新、真实 sync.create/sync.complete 与冻结行级模型，
+# 落库一份可由 getPRLineRanking 查询的行级排序证据（不手写行分数、不替换 API）；
+# prefix 用于区分正常/边界等不同夹具。
 def _seed_line_ranking_run(app, fixtures: dict, repository_id: str, number: int, prefix: str) -> None:
     """用真实快照、真实行级模型与真实完成路径保存一份可排序的集成证据。
 
@@ -2315,6 +2404,8 @@ def _seed_line_ranking_run(app, fixtures: dict, repository_id: str, number: int,
     })
 
 
+# 为扩展接口预置夹具：同步/构建/训练任务状态、仓库与 PR 候选、数据集整理与共享、
+# 用户数据集的导入导出与构建等，写入真实数据库并回填 fixtures 中的各类 ID。
 def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
     from jit_baseline import datasets as dataset_module
     from jit_baseline.data import parse_source, sha256
@@ -2877,6 +2968,9 @@ def _seed_extended_fixtures(client, app, fixtures: dict) -> None:
         )
 
 
+# MockTransport 假 DeepSeek 服务：测试不访问外网，也不读取真实密钥。
+# 收到 ping 时校验假密钥（含 rate 关键字的密钥返回 429）；收到审查请求时返回固定建议
+# （含一条越界行以验证过滤逻辑）；并发闸门用于让第一个请求保持“在途”。
 def _deepseek_handler(fixtures: dict):
     """MockTransport 假 DeepSeek：测试不访问真实网络，也不读取真实密钥。"""
 
@@ -2916,6 +3010,7 @@ def _deepseek_handler(fixtures: dict):
     return handle
 
 
+# 预置 AI 审查夹具：公开/私有 PR 快照、规则命中、DeepSeek 假密钥与限流密钥、AI 请求初始状态等。
 def _seed_ai_review_fixtures(app, fixtures: dict) -> None:
     """一次性库中的公开/私有 PR 快照、规则命中与公开状态缓存。"""
     storage = app.state.storage
@@ -3023,6 +3118,8 @@ def _seed_ai_review_fixtures(app, fixtures: dict) -> None:
     fixtures.setdefault("_ai_calls", [])
 
 
+# 为后续新增的接口批量预置夹具（个人资料、数据集整理/共享/划分、导入任务、构建任务、
+# 训练实验、模型校准等），生成各类 ID 与凭据并写入 fixtures。
 def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path,
                                  artifact_root: Path) -> None:
     from jit_baseline import admission, collect, datasets
@@ -3781,6 +3878,7 @@ def _seed_new_operation_fixtures(client, app, fixtures: dict, dataset_root: Path
     fixtures["userImportForeignTaskId"] = foreign_task["taskId"]
 
 
+# 确保夹具中存在一条已完成的 AI 审查请求：没有则保存假密钥、发起请求并轮询到终态，返回 requestId。
 def _ensure_ai_request(app, fixtures: dict) -> str:
     if fixtures.get("aiRequestId"):
         return fixtures["aiRequestId"]
@@ -3802,6 +3900,7 @@ def _ensure_ai_request(app, fixtures: dict) -> str:
     return request_id
 
 
+# 执行 AI 相关用例前重置现场：记录调用计数、保存假密钥，并按接口与场景准备前置 AI 请求。
 def _prepare_ai_case(app, case: dict, fixtures: dict) -> None:
     operation = case["operationId"]
     if operation not in delivery.DEEPSEEK_OPERATION_IDS and operation not in delivery.AI_REVIEW_OPERATION_IDS:
@@ -3818,6 +3917,8 @@ def _prepare_ai_case(app, case: dict, fixtures: dict) -> None:
         app.state.deepseek_keys.save(username, fixtures["aiTestKey"], "deepseek-chat")
 
 
+# 评测 AI 相关专用断言（DeepSeek 设置/密钥持久化与可用性、AI 审查契约、完成状态、
+# 单请求去重、列表契约、明文密钥不外泄等），返回是否通过。
 def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
                   fixtures: dict, client) -> bool:
     resolved = _resolve_fixture(assertion, _case_fixtures(case, fixtures))
@@ -3994,6 +4095,14 @@ def _ai_assertion(kind: str, assertion: dict, actual: dict, case: dict,
     return False
 
 
+# 端到端隔离运行器：
+# 1) 设置隔离用密钥，运行时导入 FastAPI TestClient 与 create_app；
+# 2) 在 backend 下创建临时目录与空 SQLite（默认权限，兼容 Windows 沙箱），
+#    复制数据集与模型产物，写入报告/证据夹具并初始化 CatalogStorage；
+# 3) 用会抛错的同步/训练/构建 runner 构造服务，确保用例不真正访问网络或启动后台任务；
+# 4) 通过 TestClient 初始化管理员与普通用户、预置各组夹具、把 DeepSeek 换为 MockTransport；
+# 5) 逐条执行用例（adminSetup 的 normal/business_assertion/concurrency_failure 用全新空库单独执行）；
+# 6) 写出 JSONL 结果、打印汇总 JSON 并返回 summary；finally 中清理临时目录。
 def _run_cases(
     catalog: dict,
     output: Path,
@@ -4087,6 +4196,7 @@ def _run_cases(
         fixtures["_storage"] = storage
         fixtures["_datasetRoot"] = dataset_root
         fixtures["_artifactRoot"] = artifact_root
+        # 在进程内以 TestClient 驱动应用：先初始化管理员与普通用户，再按顺序预置各组夹具与假 AI 服务。
         with TestClient(app) as client:
             credentials = {
                 "username": fixtures["username"],
@@ -4124,6 +4234,7 @@ def _run_cases(
                 cases = cases[:limit]
             for case in cases:
                 if (
+                    # adminSetup 的首次设置用例需要全新空数据库，单独建临时 SQLite 与 TestClient 执行后跳过通用流程。
                     case["operationId"] == "adminSetup"
                     and case["scenario"] in {
                         "normal", "business_assertion", "concurrency_failure",
@@ -4144,13 +4255,16 @@ def _run_cases(
                             _evaluate(setup_client, case, fixtures, git_head)
                         )
                     continue
+                # 普通用例：准备 AI 前置、切换会话、进入场景依赖上下文后执行并记录结果。
                 _prepare_ai_case(app, case, fixtures)
                 _ensure_sessions(client, case)
                 _apply_case_session(client, case, fixtures)
                 with _case_dependencies(app, case, fixtures):
                     results.append(_evaluate(client, case, fixtures, git_head))
     finally:
+        # 无论成功失败都清理临时数据库与复制出来的数据集/模型目录。
         shutil.rmtree(temp_root, ignore_errors=True)
+    # 写出每行一条用例结果的 JSONL，并打印汇总（总数、通过数、失败断言摘要）。
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
         "\n".join(json.dumps(item, ensure_ascii=False) for item in results) + "\n",
@@ -4180,6 +4294,9 @@ def _run_cases(
     return summary
 
 
+# 命令行入口：解析参数后分发子命令；校验/报告类子命令返回 0 表示通过、1 表示存在问题。
+# 子命令：generate-cases、validate-cases、run-cases、build-matrix、generate-review、
+# validate-provenance、validate-review、report、package、verify-package。
 def main() -> int:
     parser = argparse.ArgumentParser(description="集成测试案例与交付包工具")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -4215,6 +4332,7 @@ def main() -> int:
     commands.add_parser("verify-package")
     args = parser.parse_args()
 
+    # generate-cases：读取 OpenAPI 文档，生成包含全部接口 x 6 场景的用例目录 JSON。
     if args.command == "generate-cases":
         document = delivery.load_openapi(args.openapi.resolve())
         catalog = delivery.build_case_skeleton(document, args.openapi.resolve())
@@ -4228,6 +4346,7 @@ def main() -> int:
         }, ensure_ascii=False, indent=2))
         return 0
 
+    # run-cases：加载用例目录 JSON，调用隔离运行器执行；有失败用例时返回退出码 1。
     if args.command == "run-cases":
         catalog = json.loads(args.cases.read_text(encoding="utf-8"))
         summary = _run_cases(
@@ -4238,7 +4357,9 @@ def main() -> int:
         )
         return 0 if summary["failed"] == 0 else 1
 
+    # 以下子命令都先加载 OpenAPI 文档，用于生成/校验复核清单、目录与结果矩阵。
     document = delivery.load_openapi()
+    # generate-review：生成人工复核清单（每个接口的 6 个场景待人工签署）。
     if args.command == "generate-review":
         catalog = json.loads(args.cases.read_text(encoding="utf-8"))
         checklist = delivery.build_review_checklist(document, catalog)
@@ -4250,15 +4371,18 @@ def main() -> int:
             "output": str(args.output),
         }, ensure_ascii=False, indent=2))
         return 0
+    # validate-provenance：校验来源清单 manifest.json 的标签、提示词文件与输出摘要。
     if args.command == "validate-provenance":
         problems = delivery.validate_provenance(args.manifest.resolve())
         print(json.dumps({"passed": not problems, "problems": problems}, ensure_ascii=False, indent=2))
         return 0 if not problems else 1
+    # validate-review：校验人工复核记录是否已覆盖并签署所有接口的全部场景。
     if args.command == "validate-review":
         review_value = json.loads(args.review.read_text(encoding="utf-8"))
         problems = delivery.validate_human_review(review_value, document)
         print(json.dumps({"passed": not problems, "problems": problems}, ensure_ascii=False, indent=2))
         return 0 if not problems else 1
+    # report：汇总执行结果、来源清单与人工复核记录，写出 JSON 报告、Markdown 报告与 JUnit XML。
     if args.command == "report":
         results = [
             json.loads(line) for line in args.results.read_text(encoding="utf-8").splitlines()
@@ -4283,14 +4407,17 @@ def main() -> int:
             "humanReviewProblems": len(report_value["humanReviewProblems"]),
         }, ensure_ascii=False, indent=2))
         return 0 if report_value["passed"] else 1
+    # package：复制源码与可选证据到 integration_test 交付目录并生成 MANIFEST.json。
     if args.command == "package":
         manifest = _package()
         print(json.dumps({"fileCount": manifest["fileCount"], "sourceRunId": manifest["sourceRunId"]}, indent=2))
         return 0
+    # verify-package：校验交付目录完整性与敏感信息扫描，有问题时返回退出码 1。
     if args.command == "verify-package":
         problems = _verify_package()
         print(json.dumps({"passed": not problems, "problems": problems}, ensure_ascii=False, indent=2))
         return 0 if not problems else 1
+    # build-matrix：校验结果是否绑定当前 HEAD，并输出每个接口/场景通过情况的执行矩阵。
     if args.command == "build-matrix":
         results = [
             json.loads(line) for line in args.results.read_text(encoding="utf-8").splitlines()
@@ -4316,6 +4443,7 @@ def main() -> int:
         }, ensure_ascii=False, indent=2))
         return 0 if matrix_value["passed"] else 1
 
+    # 默认分支（validate-cases）：校验用例目录结构；带 --require-ready 时还要求所有用例已实现。
     catalog = json.loads(args.cases.read_text(encoding="utf-8"))
     problems = delivery.validate_case_catalog(
         catalog, document, require_ready=args.require_ready,
@@ -4324,5 +4452,6 @@ def main() -> int:
     return 0 if not problems else 1
 
 
+# 直接运行脚本时，以 main() 的返回值作为进程退出码。
 if __name__ == "__main__":
     raise SystemExit(main())

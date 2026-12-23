@@ -1,3 +1,19 @@
+# ============================================================================
+# 文件导读：集成测试用例目录、断言生成与证据校验核心库
+# ----------------------------------------------------------------------------
+# 本模块被 backend/scripts/integration_delivery.py（执行器 CLI）与单元测试共同导入，
+# 属于四类测试中的集成测试（API 契约级）基础设施，本身不发起网络或数据库请求。
+# 核心能力：
+#   · 读取 OpenAPI，把每个接口展开为固定的 6 个场景（normal / missing_required /
+#     invalid_input / boundary / business_assertion / concurrency_failure），生成
+#     请求夹具引用、预期状态码与业务断言，组成用例目录 api-cases.json；
+#   · 提供行级排序、审查建议、DeepSeek/AI 审查、校准模型等专用契约校验函数；
+#   · 校验用例目录、执行结果、执行矩阵、来源清单（provenance）与人工复核记录；
+#   · 生成交付报告（JSON + Markdown）与 JUnit XML。
+# 依赖：PyYAML（读取 OpenAPI）与 Python 标准库。
+# 运行方式：由 backend/scripts/integration_delivery.py 的各子命令调用；
+# 也可在 backend 目录下运行 python -m pytest tests/test_integration_delivery.py。
+# ============================================================================
 """集成测试用例目录与证据校验。"""
 from __future__ import annotations
 
@@ -13,10 +29,13 @@ from pathlib import Path
 
 import yaml
 
+# 仓库根目录，以及默认 OpenAPI 文档与默认用例目录路径；METHODS 为遍历 OpenAPI 时识别的 HTTP 方法顺序。
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OPENAPI = ROOT / "docs" / "api" / "openapi.yaml"
 DEFAULT_CASE_CATALOG = ROOT / "integration_test" / "cases" / "api-cases.json"
 METHODS = ("get", "post", "put", "patch", "delete")
+# 每条接口固定生成的 6 个测试场景：正常、缺必填参数、非法输入、边界、业务断言、并发失败；
+# 目录校验要求每个接口恰好覆盖这 6 个场景。
 SCENARIOS = (
     "normal",
     "missing_required",
@@ -25,12 +44,14 @@ SCENARIOS = (
     "business_assertion",
     "concurrency_failure",
 )
+# 管理员认证流程的 4 个接口（setup/login/session/logout），在目录统计中单独计数。
 ADMIN_AUTH_OPERATION_IDS = {
     "adminSetup",
     "adminLogin",
     "adminSession",
     "adminLogout",
 }
+# 这些接口的 missing_required 场景实际考察“未登录返回 401”，而不是缺少请求体/参数。
 AUTH_ONLY_MISSING_OPERATION_IDS = {
     "configureProjectPRTracking",
     "configureRepositoryUpdates",
@@ -46,14 +67,18 @@ AUTH_ONLY_MISSING_OPERATION_IDS = {
     "deleteUserDeepSeekKey",
     "testUserDeepSeekKey",
 }
+# 质量报告读取接口集合，使用 _quality_report_assertions 生成专用断言。
 QUALITY_REPORT_OPERATION_IDS = {
     "getAdminDatasetQualityReport",
     "getUserDatasetQualityReport",
 }
+# 模型校准写接口集合（管理员校准与用户校准），使用 _calibration_assertions 生成专用断言。
 CALIBRATION_OPERATION_IDS = {
     "calibrateModel",
     "calibrateUserModel",
 }
+# 行级排序接口 ID 与冻结的排名规则（top 10%、elevated 30%、按分数降序/路径/行号排序、
+# 并列取最低合格档），前后端、用例与校验器共用同一口径。
 LINE_RANKING_OPERATION_ID = "getPRLineRanking"
 LINE_RANKING_RULE = {
     "id": "pr-line-tier-v1",
@@ -64,6 +89,8 @@ LINE_RANKING_RULE = {
     "ties": "same-score-lowest-qualifying-tier",
 }
 LINE_RANKING_TIERS = ("top", "elevated", "baseline")
+# 提交级审查建议接口的模板版本、来源边界（rule/template 已实现、llm 未实现）、
+# Kamei 特征白名单与响应各层字段契约常量。
 REVIEW_SUGGESTION_OPERATION_ID = "getRepositoryReviewSuggestions"
 REVIEW_SUGGESTION_TEMPLATE_VERSION = "commit-template-v1"
 REVIEW_SUGGESTION_SOURCES = {
@@ -96,6 +123,8 @@ REVIEW_SUGGESTION_DEFECT_TYPE_FIELDS = frozenset((
 ))
 REVIEW_SUGGESTION_UNITS = frozenset(("probability", "logit", "local-weight", "gradient"))
 REVIEW_SUGGESTION_CONFIDENCE = frozenset(("high", "medium", "low", "none"))
+# DeepSeek 密钥与 AI 审查接口 ID、模板版本，以及只读操作核对副作用时使用的
+# 数据表集合（AI_REVIEW_TABLES 与 SIDE_EFFECT_TABLES）。
 DEEPSEEK_SETTINGS_OPERATION_ID = "getUserDeepSeekSettings"
 DEEPSEEK_SAVE_OPERATION_ID = "saveUserDeepSeekKey"
 DEEPSEEK_DELETE_OPERATION_ID = "deleteUserDeepSeekKey"
@@ -114,6 +143,8 @@ AI_REVIEW_TABLES = frozenset((
     "ai_review_request", "ai_review_suggestion", "user_deepseek_key",
     "repository_public_state", "pr_snapshot", "pr_latest",
 ))
+# 只读操作核对副作用时统计的三张表；READ_ONLY_TABLE_SETS 规定各只读操作
+# 必须核对的固定表集合（审查建议三表、AI 设置/列表接口用 AI_REVIEW_TABLES，其余为空）。
 SIDE_EFFECT_TABLES = frozenset((
     "repository_explanation", "repository_commit", "repository_sync",
 ))
@@ -129,6 +160,7 @@ def expected_side_effect_tables(operation_id: str) -> frozenset[str]:
     return READ_ONLY_TABLE_SETS.get(operation_id, frozenset())
 
 
+# 校准接口按（接口, 状态码）约定的业务错误码表。
 CALIBRATION_ERROR_CODES = {
     ("calibrateModel", 401): "AUTH_REQUIRED",
     ("calibrateModel", 404): "NOT_FOUND",
@@ -137,12 +169,14 @@ CALIBRATION_ERROR_CODES = {
     ("calibrateUserModel", 403): "MODEL_FORBIDDEN",
     ("calibrateUserModel", 404): "NOT_FOUND",
 }
+# 禁止出现在用例中的“空壳断言”种类，目录校验遇到只有这类断言会直接报错。
 FORBIDDEN_ASSERTION_KINDS = {
     "response-not-empty",
     "route-exists",
     "called-once",
     "always-true",
 }
+# 高风险领域集合；命中领域的接口在交付报告中单独统计高风险通过率。
 HIGH_RISK_DOMAINS = {
     "auth-permissions",
     "sync-control",
@@ -154,10 +188,12 @@ HIGH_RISK_DOMAINS = {
 }
 
 
+# 返回当前 UTC 时间的 ISO 8601 字符串，用于结果与报告时间戳。
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+# 计算文本文件 SHA-256 前先把 CRLF 归一为 LF，避免不同平台检出换行导致来源身份变化（二进制文件保持原样）。
 def _sha256(path: Path) -> str:
     """按 LF 字节计算文本文件摘要，避免检出换行差异改变来源身份。"""
     data = path.read_bytes()
@@ -166,6 +202,7 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+# 读取并解析 OpenAPI YAML 文档，必须包含 paths 字典，否则抛出 ValueError。
 def load_openapi(path: Path = DEFAULT_OPENAPI) -> dict:
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(document, dict) or not isinstance(document.get("paths"), dict):
@@ -173,6 +210,7 @@ def load_openapi(path: Path = DEFAULT_OPENAPI) -> dict:
     return document
 
 
+# 按场景与接口文档推导默认预期状态码（成功取最小 2xx，缺失/非法优先 422/400/401/404，边界含 422）。
 def _response_status(operation: dict, scenario: str, *, invalid_request: bool = True) -> int:
     responses = operation.get("responses") or {}
     if scenario in {"normal", "business_assertion", "concurrency_failure"}:
@@ -191,6 +229,7 @@ def _response_status(operation: dict, scenario: str, *, invalid_request: bool = 
     return _response_status(operation, "normal", invalid_request=False)
 
 
+# 把候选状态码与 OpenAPI 文档实际声明的响应码取交集并排序，保证预期状态码不超出文档。
 def _response_statuses(operation: dict, statuses: list[int]) -> list[int]:
     documented = {
         int(code) for code in (operation.get("responses") or {})
@@ -199,6 +238,7 @@ def _response_statuses(operation: dict, statuses: list[int]) -> list[int]:
     return sorted(set(statuses) & documented)
 
 
+# 读取指定状态码 JSON 响应 schema 的字段列表（优先 required，否则全部 properties），用于 schema_fields 断言。
 def _response_fields(document: dict, operation: dict, status: int) -> list[str]:
     response = (operation.get("responses") or {}).get(str(status), {})
     content = (response.get("content") or {}).get("application/json", {})
@@ -215,6 +255,7 @@ def _response_fields(document: dict, operation: dict, status: int) -> list[str]:
     return sorted(properties)
 
 
+# 解析 $ref、allOf、oneOf/anyOf，得到可直接用于生成示例值的 schema。
 def _resolve_schema(document: dict, schema: dict) -> dict:
     if "$ref" in schema:
         name = schema["$ref"].rsplit("/", 1)[-1]
@@ -232,6 +273,7 @@ def _resolve_schema(document: dict, schema: dict) -> dict:
     return schema
 
 
+# 字段名 -> 夹具占位符映射：生成请求模板时，这些字段直接替换为真实夹具名而非通用示例值。
 FIXTURE_VALUES = {
     "repositoryId": "{{fixture:repositoryId}}",
     "syncId": "{{fixture:syncId}}",
@@ -261,6 +303,7 @@ FIXTURE_VALUES = {
 }
 
 
+# 按 schema 递归生成请求示例值（优先夹具映射，其次 example/default/enum，最后按类型给默认值），depth>8 防止递归爆炸。
 def _example_value(document: dict, schema: dict, *, depth: int = 0, name: str | None = None):
     if depth > 8 or not isinstance(schema, dict):
         return None
@@ -321,6 +364,7 @@ def _example_value(document: dict, schema: dict, *, depth: int = 0, name: str | 
     return "fixture"
 
 
+# 合并 path 级与 operation 级 parameters，并解析 $ref 参数引用。
 def _parameters(document: dict, entry: dict) -> list[dict]:
     path_item = document["paths"].get(entry["path"]) or {}
     values = list(path_item.get("parameters") or [])
@@ -338,6 +382,7 @@ def _parameters(document: dict, entry: dict) -> list[dict]:
     return result
 
 
+# 根据 OpenAPI 参数与请求体 schema 生成 normal 场景请求模板，结构为 {pathParams, query, json}。
 def _request_template(document: dict, entry: dict) -> dict:
     path_params, query = {}, {}
     for parameter in _parameters(document, entry):
@@ -358,6 +403,7 @@ def _request_template(document: dict, entry: dict) -> dict:
     return {"pathParams": path_params, "query": query, "json": payload}
 
 
+# 根据 security 声明判断接口是否需要管理员会话（AdminSession）或用户会话（UserSession）。
 def _auth_requirements(operation: dict) -> dict:
     security = operation.get("security") or []
     admin = any(
@@ -371,6 +417,7 @@ def _auth_requirements(operation: dict) -> dict:
     return {"admin": admin, "user": user}
 
 
+# 判断请求模板是否带有任何输入（路径参数、查询、JSON、二进制体或 contentType）。
 def _has_request_input(request: dict) -> bool:
     return bool(
         request.get("pathParams")
@@ -381,10 +428,12 @@ def _has_request_input(request: dict) -> bool:
     )
 
 
+# 取第一个必填字段名；没有必填声明则取第一个属性名。
 def _first_required(properties: dict, required: list[str]) -> str | None:
     return required[0] if required else (next(iter(properties), None))
 
 
+# 质量报告等接口需要真实账户、共享与版本夹具，按场景显式给出请求（其余接口返回 None）。
 def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
     """质量报告六场景需要真实的账户、共享与版本夹具，逐个场景显式给出请求。"""
     operation_id = entry["operationId"]
@@ -503,6 +552,7 @@ def _scenario_request_override(entry: dict, scenario: str) -> dict | None:
     return None
 
 
+# DeepSeek 密钥与 AI 审查接口按场景构造请求体（假密钥、缺字段、限流密钥、越界行等）。
 def _deepseek_request(operation_id: str, scenario: str) -> dict:
     """六场景使用固定假密钥、公开/私有仓库快照和已完成请求夹具。"""
     if operation_id == DEEPSEEK_SETTINGS_OPERATION_ID:
@@ -575,6 +625,8 @@ def _deepseek_request(operation_id: str, scenario: str) -> dict:
     raise AssertionError(operation_id)
 
 
+# 生成指定接口/场景的请求：优先查专用请求覆盖表，否则以 normal 模板为基准；
+# missing_required 删除必填项，invalid_input 改为非法值，boundary 改为边界值。
 def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
     exact = _extra_scenario_request(entry["operationId"], scenario)
     if exact is None:
@@ -642,6 +694,7 @@ def _scenario_request(document: dict, entry: dict, scenario: str) -> dict:
     return request
 
 
+# 逐接口覆盖 normal 请求体（认证、仓库、预测、训练等接口使用真实夹具值而非通用示例）。
 def _operation_request_override(entry: dict, scenario: str) -> dict | None:
     operation_id = entry["operationId"]
     if operation_id == "adminSetup":
@@ -900,10 +953,12 @@ def _operation_request_override(entry: dict, scenario: str) -> dict | None:
     return None
 
 
+# 生成夹具占位符字符串 {{fixture:name}} 的简写。
 def _fx(name: str) -> str:
     return "{{fixture:" + name + "}}"
 
 
+# 构造标准请求字典的工具函数，可选附带二进制请求体夹具名与 contentType。
 def _extra_request(path_params=None, query=None, json_body=None,
                    body_fixture=None, content_type=None) -> dict:
     request = {
@@ -918,6 +973,7 @@ def _extra_request(path_params=None, query=None, json_body=None,
     return request
 
 
+# 认证与个人资料类接口六个场景的显式请求体表（登录、注册、改密、资料、GitHub 绑定等）。
 AUTH_EXTRA_REQUESTS = {
     "userLogin": {
         "normal": {"username": _fx("loginUserUsername"), "password": _fx("loginUserPassword")},
@@ -968,6 +1024,7 @@ AUTH_EXTRA_REQUESTS = {
     },
 }
 
+# 仓库、同步、PR、项目报告与行级模型类接口六个场景的显式请求表。
 REPO_EXTRA_REQUESTS = {
     "deleteRepository": {
         "normal": _extra_request({"repositoryId": _fx("deleteRepoNormalId")}),
@@ -1101,6 +1158,7 @@ REPO_EXTRA_REQUESTS = {
 }
 
 
+# 数据集整理、共享、划分、导入导出、构建与训练类接口六个场景的显式请求表。
 CURATION_EXTRA_REQUESTS = {
     "previewCurationVersion": {
         "normal": _extra_request(json_body={
@@ -1675,13 +1733,16 @@ CURATION_EXTRA_REQUESTS = {
 }
 
 
+# 与 SCENARIOS 顺序一致的场景元组，供状态码表按位置打包。
 ALL_SCENARIOS = ("normal", "missing_required", "invalid_input", "boundary", "business_assertion", "concurrency_failure")
 
 
+# 把六个场景的预期状态码列表依次打包为字典，减少扩展状态码表的重复书写。
 def _status_row(normal, missing, invalid, boundary, business, concurrent):
     return dict(zip(ALL_SCENARIOS, (normal, missing, invalid, boundary, business, concurrent)))
 
 
+# 扩展接口逐接口逐场景的预期状态码覆盖表（比 OpenAPI 通用推导更精确）。
 EXTRA_STATUSES = {
     "userLogin": _status_row([200], [401], [401], [401], [200], [200]),
     "userLogout": _status_row([204], [204], [204], [204], [204], [204]),
@@ -1740,6 +1801,7 @@ EXTRA_STATUSES = {
 }
 
 
+# 在扩展请求表中查找指定接口/场景的显式请求，找不到返回 None。
 def _extra_scenario_request(operation_id: str, scenario: str) -> dict | None:
     if operation_id in AUTH_EXTRA_REQUESTS:
         return _extra_request(
@@ -1763,6 +1825,8 @@ def _extra_scenario_request(operation_id: str, scenario: str) -> dict | None:
     return None
 
 
+# 从 OpenAPI 提取全部接口清单（operationId、方法、路径、角色、是否管理员认证、
+# 风险领域与风险等级），按路径与方法排序，并校验 operationId 唯一。
 def operation_inventory(document: dict) -> list[dict]:
     operations = []
     for path, item in document["paths"].items():
@@ -1797,6 +1861,7 @@ def operation_inventory(document: dict) -> list[dict]:
     return operations
 
 
+# 按路径关键字把接口归入风险领域（解释、同步控制、训练、模型库、PR 分析、数据集导入、认证权限等）。
 def _risk_domain(path: str) -> str:
     if "explanation" in path:
         return "explanation"
@@ -1828,6 +1893,7 @@ def _risk_domain(path: str) -> str:
     return "repository-read"
 
 
+# 质量报告读取接口的专用断言：报告身份与 schema、维度/检查项数量、来源版本对比或业务错误码。
 def _quality_report_assertions(
     entry: dict,
     status: int,
@@ -1866,6 +1932,8 @@ def _quality_report_assertions(
     return [{"kind": "error_code", "value": code}] if code else []
 
 
+# 模型校准接口的专用断言：派生模型身份、父模型关联、校准格式/方法/候选与指标范围，
+# 错误时断言业务错误码（权限、资格、模型不存在等）。
 def _calibration_assertions(
     document: dict,
     entry: dict,
@@ -1942,6 +2010,7 @@ def _calibration_assertions(
     return assertions
 
 
+# 判断是否为非布尔的有限数值（排除 True/False、NaN、Inf）。
 def _finite_number(value) -> bool:
     return (
         isinstance(value, (int, float))
@@ -1950,6 +2019,8 @@ def _finite_number(value) -> bool:
     )
 
 
+# 独立复核行级排序响应：按固定规则从行分数与文件证据重算档位、并列组大小、
+# 跨文件计数与固定 patch 新增行，返回问题列表（空表示通过）。
 def line_ranking_problems(
     payload,
     *,
@@ -2173,6 +2244,7 @@ def line_ranking_problems(
     return unique
 
 
+# 行级排序接口六场景断言生成：成功断言快照/同步/模型身份、母数与分档契约，错误断言业务错误码。
 def _line_ranking_assertions(
     entry: dict,
     scenario: str,
@@ -2243,6 +2315,7 @@ def _line_ranking_assertions(
 _UNSET = object()
 
 
+# 把数值规整为可比较的 int/float（拒绝布尔与 NaN/Inf 等非有限值）。
 def _review_number(value):
     if (
         isinstance(value, bool)
@@ -2253,6 +2326,7 @@ def _review_number(value):
     return int(value) if float(value).is_integer() else float(value)
 
 
+# 以相对/绝对容差 1e-9 比较两个数是否视为相同（布尔值不参与数值容差）。
 def _review_same_number(left, right) -> bool:
     if isinstance(left, bool) or isinstance(right, bool):
         return False
@@ -2261,6 +2335,7 @@ def _review_same_number(left, right) -> bool:
     return math.isclose(float(left), float(right), rel_tol=1e-9, abs_tol=1e-9)
 
 
+# 校验单条审查建议：来源与模板版本、贡献方向与符号、理由文本中的数值、解释方法一致性等。
 def _review_suggestion_item_problems(item, payload, explanation) -> list[str]:
     problems = []
     if not isinstance(item, dict):
@@ -2326,6 +2401,7 @@ def _review_suggestion_item_problems(item, payload, explanation) -> list[str]:
     return problems
 
 
+# 校验建议响应中的缺陷类型对象：状态、范围与 path 自洽、类型集合范围及与期望摘要的一致性。
 def _review_defect_types_problems(value, payload_path, expected) -> list[str]:
     problems = []
     if not isinstance(value, dict):
@@ -2393,6 +2469,8 @@ def _review_defect_types_problems(value, payload_path, expected) -> list[str]:
     return problems
 
 
+# 独立复核提交级审查建议响应（仓库/同步/提交身份、已保存解释来源、贡献方向、
+# 来源边界、模板字段与缺陷类型范围），返回问题列表。
 def review_suggestion_problems(
     payload,
     *,
@@ -2533,6 +2611,7 @@ def review_suggestion_problems(
     return unique
 
 
+# 审查建议接口六场景断言生成：成功断言已保存解释与模板来源夹具，错误断言业务错误码。
 def _review_suggestion_assertions(
     entry: dict,
     scenario: str,
@@ -2598,6 +2677,7 @@ def _review_suggestion_assertions(
     return assertions
 
 
+# 判定并发两次只读响应正文相同，且核对表的集合恰为操作固定预期集合、前后行数不变。
 def same_review_reads(
     hashes: list,
     before: dict | None,
@@ -2614,6 +2694,7 @@ def same_review_reads(
     )
 
 
+# 统计只读操作执行前后指定数据表的行数；未登记的表名直接报错，避免漏核对或核对错表。
 def table_counts(storage, tables: list[str]) -> dict[str, int]:
     """读取只读案例前后的持久化行数，用于核对读取接口没有副作用。"""
     allowed = SIDE_EFFECT_TABLES | AI_REVIEW_TABLES
@@ -2629,6 +2710,8 @@ def table_counts(storage, tables: list[str]) -> dict[str, int]:
     return counts
 
 
+# DeepSeek 密钥与 AI 审查接口六场景断言生成：成功时断言脱敏展示、持久化、
+# 调用契约与单请求去重，错误时断言业务错误码，并始终检查明文密钥不外泄。
 def _deepseek_assertions(entry: dict, scenario: str, status: int,
                          statuses: list[int], request: dict | None) -> list[dict]:
     """用户密钥与 AI 建议六场景：成功断言脱敏/持久化，错误断言业务代码。"""
@@ -2733,6 +2816,8 @@ def _deepseek_assertions(entry: dict, scenario: str, status: int,
     return assertions
 
 
+# 断言统一入口：按接口分派到专用断言生成器（扩展接口、DeepSeek/AI、校准、行级排序、审查建议），
+# 其余接口按状态码生成通用断言（状态码、错误封装、schema 字段、业务身份、状态迁移、并发观察）。
 def _assertions_for(
     document: dict,
     entry: dict,
@@ -2818,6 +2903,7 @@ def _assertions_for(
     return assertions
 
 
+# 以下 _st/_schema_assertion/_err/_eq/_present/_list_* 等是构造断言字典的简写工具，减少样板代码。
 def _st(status, statuses):
     return {"kind": "status", "expected": status, "statuses": statuses}
 
@@ -2887,6 +2973,7 @@ def _c_len(path, value):
     return {"op": "list_length", "path": path, "value": value}
 
 
+# 扩展接口断言的分类分派：认证类、仓库/PR/行级模型类、数据集与训练类。
 def _extra_assertions(document, entry, scenario, status, statuses, request):
     operation_id = entry["operationId"]
     if operation_id in AUTH_EXTRA_REQUESTS or operation_id in {
@@ -2906,6 +2993,7 @@ def _extra_assertions(document, entry, scenario, status, statuses, request):
         document, entry, scenario, status, statuses)
 
 
+# 认证与个人资料类扩展接口的逐场景断言（状态码、错误码、字段值、会话失效与并发注册唯一账号等）。
 def _extra_auth_assertions(document, entry, scenario, status, statuses):
     operation_id = entry["operationId"]
     base_schema = _schema_assertion(document, entry, status)
@@ -3149,6 +3237,7 @@ def _extra_auth_assertions(document, entry, scenario, status, statuses):
     raise AssertionError(operation_id)
 
 
+# 构造二进制 ZIP 下载契约断言：Content-Disposition 需包含的文件名、必需成员与禁止成员。
 def _zip_contract(disposition_includes, members, forbidden=()):
     return {
         "kind": "binary_zip_contract",
@@ -3158,10 +3247,12 @@ def _zip_contract(disposition_includes, members, forbidden=()):
     }
 
 
+# 构造“先发跟进 GET 请求再检查结果”的 followup 断言快捷函数。
 def _repo_followup(path, checks, query=None):
     return _followup(path, checks, query=query)
 
 
+# 仓库、同步、PR、行级模型与项目分析数据集类扩展接口的逐场景断言。
 def _extra_repo_assertions(document, entry, scenario, status, statuses):
     operation_id = entry["operationId"]
     base_schema = _schema_assertion(document, entry, status)
@@ -3535,6 +3626,7 @@ def _extra_repo_assertions(document, entry, scenario, status, statuses):
     raise AssertionError(operation_id)
 
 
+# 数据集整理“预览”类接口的断言模板：来源版本、配方哈希、包含/排除行数与阶段字段。
 def _preview_assertions(prefix, scenario, status, statuses, base_schema):
     result = [
         _st(status, statuses), *base_schema,
@@ -3552,6 +3644,7 @@ def _preview_assertions(prefix, scenario, status, statuses, base_schema):
     return result
 
 
+# 数据集整理“派生”类接口的断言模板：派生版本、预览信息、created 标记与并发持久化身份。
 def _derive_assertions(prefix, scenario, status, statuses, base_schema):
     result = [
         _st(status, statuses), *base_schema,
@@ -3575,6 +3668,7 @@ def _derive_assertions(prefix, scenario, status, statuses, base_schema):
     return result
 
 
+# 数据集整理/共享/划分、导入导出、构建与训练类扩展接口的逐场景断言。
 def _extra_dataset_training_assertions(document, entry, scenario, status, statuses):
     operation_id = entry["operationId"]
     base_schema = _schema_assertion(document, entry, status)
@@ -4360,6 +4454,8 @@ def _extra_dataset_training_assertions(document, entry, scenario, status, status
     raise AssertionError(operation_id)
 
 
+# 生成完整用例目录：对每个接口 x 6 场景生成 caseId、请求、预期状态码与断言，
+# 并附带 OpenAPI 指纹、接口数与用例数等汇总信息，输出格式为 integration-test-cases-v1。
 def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> dict:
     cases = []
     for entry in operation_inventory(document):
@@ -4593,6 +4689,9 @@ def build_case_skeleton(document: dict, source_path: Path = DEFAULT_OPENAPI) -> 
         "caseCount": len(cases),
         "cases": cases,
     }
+# 校验用例目录：必须覆盖全部接口 x 6 场景、caseId 唯一、场景与状态码合法、
+# 断言非空壳、副作用核对表与操作固定集合一致、并发证据充分；
+# require_ready=True 时还要求每条用例 implementationStatus 为 ready。
 def validate_case_catalog(
     catalog: dict,
     document: dict,
@@ -4701,6 +4800,8 @@ def validate_case_catalog(
     return problems
 
 
+# 把执行结果组织成按接口/场景的矩阵，统计各场景 passed/failed/missing/skipped 数量，
+# 列出所有非 passed 单元格的问题并给出整体 passed。
 def build_matrix_from_results(
     results: list[dict],
     document: dict,
@@ -4774,6 +4875,8 @@ def build_matrix_from_results(
     }
 
 
+# 校验执行结果：覆盖全部接口 x 6 场景、无重复或未知结果、绑定当前提交、状态有效，
+# 并检查并发场景至少观察到 2 次并行请求或有故障注入证据。
 def validate_execution_results(
     results: list[dict],
     document: dict,
@@ -4807,6 +4910,8 @@ def validate_execution_results(
     return problems
 
 
+# 校验来源清单：提示词与模型输出摘要文件及必需章节齐全；各源文件头部
+# [AI生成]/[AI生成-人工修改]/[手写] 数量汇总与清单一致；每条用例都带来源标签。
 def validate_provenance(manifest_path: Path) -> list[str]:
     problems = []
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -4858,6 +4963,7 @@ def validate_provenance(manifest_path: Path) -> list[str]:
     return problems
 
 
+# 根据用例目录生成人工复核清单：每个接口 6 个场景列出 caseId、预期与断言，结论初始为空、状态 pending。
 def build_review_checklist(document: dict, catalog: dict) -> dict:
     cases_by_key = {(case["operationId"], case["scenario"]): case for case in catalog["cases"]}
     operations = []
@@ -4890,6 +4996,8 @@ def build_review_checklist(document: dict, catalog: dict) -> dict:
     }
 
 
+# 校验人工复核记录：审核人不能是 AI/模型、日期与总结论齐全、每个接口每个场景
+# 都给出 accepted/rejected 结论并声明已复核核心断言。
 def validate_human_review(review: dict, document: dict) -> list[str]:
     problems = []
     reviewer = review.get("reviewer")
@@ -4925,6 +5033,8 @@ def validate_human_review(review: dict, document: dict) -> list[str]:
     return problems
 
 
+# 汇总执行矩阵、执行结果校验、来源清单校验与人工复核校验，产出最终交付报告；
+# 机器检查与人工复核都通过时 passed 才为 True。
 def build_delivery_report(
     results: list[dict],
     document: dict,
@@ -4984,6 +5094,7 @@ def build_delivery_report(
     }
 
 
+# 把交付报告渲染为 Markdown：概览信息、场景汇总表、机器缺口与人工复核状态说明。
 def report_markdown(report: dict) -> str:
     lines = [
         "# 集成测试交付报告",
@@ -5029,6 +5140,7 @@ def report_markdown(report: dict) -> str:
     return "\n".join(lines)
 
 
+# 把用例结果转换为 JUnit XML 测试套件；失败用例附带实际响应与断言摘要，跳过用例标记 skipped。
 def results_junit(results: list[dict]) -> ET.ElementTree:
     failures = sum(item.get("status") == "failed" for item in results)
     skipped = sum(item.get("status") == "skipped" for item in results)
@@ -5057,6 +5169,7 @@ def results_junit(results: list[dict]) -> ET.ElementTree:
     return ET.ElementTree(suite)
 
 
+# 以 UTF-8、两空格缩进写出 JSON 文件（自动创建父目录）。
 def write_json(path: Path, value: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

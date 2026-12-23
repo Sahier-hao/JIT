@@ -1,21 +1,40 @@
 """生成功能测试用例 Excel 与功能测试报告 Markdown。"""
+# ============================================================================
+# 本文件定位（功能测试主套件 FT 的报告生成器）
+# - 读取 system_test/functional/results/results.json（由 run_functional.mjs 与
+#   run_functional_pr.mjs 两个脚本写入的真实执行结果），生成：
+#   1) system_test/functional/功能测试用例.xlsx：功能测试用例表、统计与说明、缺陷记录、
+#      测试分类说明、证据索引 五个工作表；
+#   2) system_test/functional/功能测试报告.md：汇总报告（范围/命令/结果/缺陷/证据/结论）；
+#   3) results/results.md：精简执行结果表。
+# - 属于课程「系统测试—功能测试」的交付物生成脚本，不是测试用例本身。
+# - 依赖：Python 3 与 openpyxl（读写 xlsx）。
+# - 运行方式（仓库根目录执行）：
+#     backend/.venv/Scripts/python.exe system_test/functional/scripts/build_report.py
+#   （使用已安装 openpyxl 的 Python 环境即可；不启动任何服务）
+# ============================================================================
+# 标准库导入
 import json
 import sys
 from collections import Counter, OrderedDict
 from datetime import datetime
 from pathlib import Path
 
+# 第三方库：openpyxl 负责生成带样式的 Excel 工作簿
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-FUNCTIONAL = Path(__file__).resolve().parents[1]
-ROOT = FUNCTIONAL.parents[1]
-RESULTS = FUNCTIONAL / "results" / "results.json"
-OUT_XLSX = FUNCTIONAL / "功能测试用例.xlsx"
-OUT_REPORT = FUNCTIONAL / "功能测试报告.md"
+# ---- 路径常量：全部相对当前脚本定位，不写死本机绝对路径 ----
+FUNCTIONAL = Path(__file__).resolve().parents[1]  # system_test/functional 目录
+ROOT = FUNCTIONAL.parents[1]  # 仓库根目录
+RESULTS = FUNCTIONAL / "results" / "results.json"  # 输入：执行结果 JSON
+OUT_XLSX = FUNCTIONAL / "功能测试用例.xlsx"  # 输出：Excel 用例与缺陷表
+OUT_REPORT = FUNCTIONAL / "功能测试报告.md"  # 输出：Markdown 汇总报告
 
+# 五类测试的固定展示顺序（与课程《功能测试》分类一一对应）
 TYPE_ORDER = ["功能点测试", "功能组合测试", "业务流测试", "场景测试", "异常处理及容错性测试"]
+# 各测试类型的官方说明文字，写入 Excel「统计与说明」「测试分类说明」两页
 TYPE_DESC = {
     "功能点测试": "测试软件规格定义的功能点是否已实现，含正常功能点与对应反向输入校验。",
     "功能组合测试": "测试相关联功能项组合后能否正确协同实现。",
@@ -24,6 +43,7 @@ TYPE_DESC = {
     "异常处理及容错性测试": "输入异常数据或执行异常操作后，核对系统容错性、错误定位与不保存半成品的健壮性。",
 }
 
+# ---- Excel 配色与样式常量（表头深蓝底白字、通过绿色、失败红色） ----
 DARK = "2F5597"
 LIGHT = "D9E2F3"
 GREEN = "C6EFCE"
@@ -37,10 +57,12 @@ WRAP = Alignment(wrap_text=True, vertical="top")
 CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
 
+# 把内部的 Passed/Failed 状态映射为报表展示用的 Pass/Failed
 def display_status(status):
     return {"Passed": "Pass", "Failed": "Failed"}.get(status, status)
 
 
+# 把文本中的仓库根目录路径替换为 <repo>，避免交付物泄漏本机绝对路径
 def _repo_relative(text):
     """证据中不保留本机绝对路径。"""
     value = str(text)
@@ -49,6 +71,7 @@ def _repo_relative(text):
     return value
 
 
+# 递归脱敏：对字符串、列表、字典逐层执行 _repo_relative
 def _sanitize(value):
     if isinstance(value, str):
         return _repo_relative(value)
@@ -59,6 +82,7 @@ def _sanitize(value):
     return value
 
 
+# 读取 results.json 并做路径脱敏，返回 (summary, results 列表)
 def load_data():
     summary = json.loads(RESULTS.read_text(encoding="utf-8"))
     summary = _sanitize(summary)
@@ -66,6 +90,7 @@ def load_data():
     return summary, results
 
 
+# 给工作表某一行（表头）统一设置深蓝底、白色加粗、居中与边框
 def style_header(ws, row, columns):
     for col in range(1, columns + 1):
         cell = ws.cell(row=row, column=col)
@@ -75,16 +100,18 @@ def style_header(ws, row, columns):
         cell.border = BORDER
 
 
+# 生成「功能测试用例」等工作表的 Excel 工作簿并保存，返回 xlsx 路径
 def build_xlsx(summary, results):
     wb = Workbook()
 
-    # ---- 功能测试用例 ----
+    # ---- 功能测试用例：每条用例一行，10 列依次对应课程要求字段 ----
     ws = wb.active
     ws.title = "功能测试用例"
     columns = ["序号", "被测需求编号", "用例编号", "用例名称", "前置条件", "测试输入数据", "操作步骤", "预期输出", "实际输出", "执行结果"]
     ws.append(columns)
     style_header(ws, 1, len(columns))
     for index, row in enumerate(results, start=1):
+        # 计算 10 列的值；最后两列分别映射为 Pass/Failed（第 10 列）与状态着色
         values = [
             index, row.get("reqId", ""), row["id"], row["name"], row.get("precondition", ""),
             row.get("input", ""), row.get("steps", ""), row.get("expected", ""),
@@ -96,6 +123,7 @@ def build_xlsx(summary, results):
             cell = ws.cell(row=excel_row, column=col)
             cell.border = BORDER
             cell.alignment = CENTER if col in (1, 2, 3, 10) else WRAP
+        # 第 10 列「执行结果」：通过绿色底/深绿字，失败红色底/深红字
         status_cell = ws.cell(row=excel_row, column=10)
         if row["status"] == "Passed":
             status_cell.fill = PatternFill("solid", fgColor=GREEN)
@@ -109,10 +137,10 @@ def build_xlsx(summary, results):
     widths = [6, 20, 9, 30, 30, 30, 36, 40, 48, 10]
     for col, width in enumerate(widths, start=1):
         ws.column_dimensions[get_column_letter(col)].width = width
-    ws.freeze_panes = "A2"
-    ws.auto_filter.ref = f"A1:J{ws.max_row}"
+    ws.freeze_panes = "A2"  # 冻结首行表头
+    ws.auto_filter.ref = f"A1:J{ws.max_row}"  # 首行开启筛选
 
-    # ---- 统计 ----
+    # ---- 统计与说明：测试时间/基线/环境/浏览器、用例计数与通过率、按类型统计、缺陷与未覆盖说明 ----
     stat = wb.create_sheet("统计与说明")
     stat.column_dimensions["A"].width = 24
     stat.column_dimensions["B"].width = 16
@@ -135,6 +163,7 @@ def build_xlsx(summary, results):
         ("通过率", f"{summary['counts']['passed'] / max(1, summary['counts']['total']) * 100:.1f}%"),
     ]
     row_index = 3
+    # 逐行写入键值对，值跨 B~F 列合并
     for label, value in info:
         stat.cell(row=row_index, column=1, value=label).font = Font(bold=True)
         stat.cell(row=row_index, column=2, value=value).alignment = WRAP
@@ -149,6 +178,7 @@ def build_xlsx(summary, results):
     style_header(stat, row_index, 6)
     row_index += 1
     by_type = summary["counts"]["byType"]
+    # 先按固定顺序输出五类测试的统计行（分母为该类型用例数，通过率 = 通过/总数）
     for type_name in TYPE_ORDER:
         data = by_type.get(type_name)
         if not data:
@@ -159,6 +189,7 @@ def build_xlsx(summary, results):
             cell.border = BORDER
             cell.alignment = WRAP if col in (1, 6) else CENTER
         row_index += 1
+    # 再输出不在固定顺序内的其它类型（若有），说明列留空
     for type_name, data in by_type.items():
         if type_name in TYPE_ORDER:
             continue
@@ -177,6 +208,7 @@ def build_xlsx(summary, results):
         "未覆盖范围：管理员训练工作台/多项目实验报告、研究模型人工发布与 GitHub Check 发布、DeepSeek AI 修复建议（依赖外部服务，未接入真实密钥）、VS Code 扩展与 IDE 报告消费。",
         "主套件脚本：scripts/run_functional.mjs（43 条）；PR 审查补充脚本：scripts/run_functional_pr.mjs（2 条）。两组均写入隔离临时目录，不接触开发数据库与模型产物。",
     ]
+    # 若本轮仍有失败用例，在最前插入一条汇总说明（列出编号与名称）
     if open_failed:
         notes.insert(1, f"本轮仍有 {len(open_failed)} 条失败用例：" + "、".join(f"{row['id']} {row['name']}" for row in open_failed) + "，详见缺陷记录表与 results/results.json。")
     for note in notes:
@@ -186,12 +218,13 @@ def build_xlsx(summary, results):
         stat.row_dimensions[row_index].height = 45
         row_index += 1
 
-    # ---- 缺陷记录 ----
+    # ---- 缺陷记录：首轮已修复缺陷 DEF-FT-01 的历史行 + 本轮仍失败的用例动态行 ----
     open_defects = [row for row in results if row["status"] == "Failed"]
     defect_ws = wb.create_sheet("缺陷记录")
     defect_columns = ["缺陷编号", "关联用例", "被测需求编号", "现象与影响", "复现条件（前置+输入+步骤）", "优先级", "处理状态", "证据与说明"]
     defect_ws.append(defect_columns)
     style_header(defect_ws, 1, len(defect_columns))
+    # 固定缺陷历史：首轮发现的 DEF-FT-01，处理状态列（第 7 列）绿底表示已修复
     defect_history = [[
         "DEF-FT-01", "FT-35、FT-36、FT-43（预测输入错误契约）", "FIP-02 / INPUT_SCHEMA_MISMATCH / INPUT_INVALID",
         "首轮发现：用户预测特征输入错误（缺字段/非数值/负数/CSV 缺列）返回 HTTP 503 FEATURES_INVALID，与 FIP-02 及 docs/全局错误码表.md 的 422 输入错误约定不一致；错误提示清晰且未保存批次。",
@@ -211,6 +244,7 @@ def build_xlsx(summary, results):
         defect_ws.cell(row=r, column=7).fill = PatternFill("solid", fgColor=GREEN)
         defect_ws.cell(row=r, column=7).font = Font(bold=True, color=GREEN_FONT)
         defect_ws.row_dimensions[r].height = 130
+    # 本轮动态失败：每条失败用例生成一行「未编号失败（本轮）」，处理状态列红底表示待修复
     for row in open_defects:
         defect_ws.append([
             "未编号失败（本轮）", f"{row['id']} {row['name']}", row.get("reqId", ""),
@@ -231,7 +265,7 @@ def build_xlsx(summary, results):
     for col, width in enumerate([12, 22, 22, 46, 52, 16, 14, 52], start=1):
         defect_ws.column_dimensions[get_column_letter(col)].width = width
 
-    # ---- 测试分类说明 ----
+    # ---- 测试分类说明：每种类型一行，列出定义说明与覆盖的用例编号 ----
     type_ws = wb.create_sheet("测试分类说明")
     type_ws.column_dimensions["A"].width = 22
     type_ws.column_dimensions["B"].width = 70
@@ -247,6 +281,7 @@ def build_xlsx(summary, results):
             cell.border = BORDER
             cell.alignment = WRAP
         type_ws.row_dimensions[r].height = 60
+    # 固定顺序之外的类型（若有）
     other_types = [t for t in {row["type"] for row in results} if t not in TYPE_ORDER]
     for type_name in other_types:
         ids = [row["id"] for row in results if row["type"] == type_name]
@@ -257,7 +292,7 @@ def build_xlsx(summary, results):
             cell.border = BORDER
             cell.alignment = WRAP
 
-    # ---- 证据索引 ----
+    # ---- 证据索引：仅列出带 evidence 字段的用例及其证据文件相对路径 ----
     evidence_ws = wb.create_sheet("证据索引")
     evidence_ws.column_dimensions["A"].width = 10
     evidence_ws.column_dimensions["B"].width = 44
@@ -280,6 +315,7 @@ def build_xlsx(summary, results):
     return OUT_XLSX
 
 
+# 生成 Markdown 汇总报告（功能测试报告.md），包含 7 个章节，返回报告路径
 def build_report(summary, results):
     counts = summary["counts"]
     by_type = counts["byType"]
@@ -287,6 +323,7 @@ def build_report(summary, results):
     pass_rate = counts["passed"] / max(1, counts["total"]) * 100
     lines = []
     add = lines.append
+    # 第 1 节：测试范围与方法（按类型统计表 + 执行方式 + 隔离环境 + 浏览器视口 + 测试数据 + 耗时）
     add("# JIT 系统功能测试报告")
     add("")
     add(f"> 测试时间：{summary.get('finishedAt', '')}　代码基线：`main 4153caf6`（拉取远程最新代码后）")
@@ -314,6 +351,7 @@ def build_report(summary, results):
     add("- **测试数据**：固定 7 个提交的本地 Git 夹具仓库（含 Python 与 TypeScript 文件）；10 行/6 行 openstack-six-v1 CSV；含缺失 `nd` 的混合 kamei14-benchmark-v1 CSV；`model-evaluation-labeled` 成熟标签数据版本；无标签 CSV。")
     add("- **执行耗时**：主套件约 1.6–2 分钟（43 条）；PR 预览套件约 3 分钟（2 条，含隔离服务启动）。")
     add("")
+    # 第 2 节：可复现的执行命令
     add("## 2. 执行命令")
     add("")
     add("```powershell")
@@ -333,6 +371,7 @@ def build_report(summary, results):
     add("cd backend && .venv/Scripts/python.exe -m pytest tests/test_user_predictions.py tests/test_api_route_coverage.py tests/test_api.py -q")
     add("```")
     add("")
+    # 第 3 节：结果汇总与逐条结果表
     add("## 3. 结果汇总")
     add("")
     add(f"- 用例总数：**{counts['total']}**")
@@ -353,6 +392,7 @@ def build_report(summary, results):
     for row in results:
         add(f"| {row['id']} | {row.get('reqId', '')} | {row['type']} | {row['name']} | {display_status(row['status'])} | {row.get('durationMs', 0)} |")
     add("")
+    # 第 4 节：重点通过项节选（按业务域归纳的真实通过点）
     add("## 4. 重点通过项（节选）")
     add("")
     add("- **账户与角色**：用户注册/登录/退出、错误口令与重复注册拒绝；管理员首次初始化、重复初始化 409、登录/退出；普通用户与管理接口互不冒充。")
@@ -365,6 +405,7 @@ def build_report(summary, results):
     add("- **缺陷修复回归**：DEF-FT-01 修复后，FT-35、FT-36、FT-43 均通过；HTTP 422、错误码 `INPUT_SCHEMA_MISMATCH`/`INPUT_INVALID` 与缺少字段定位消息符合 FIP-02，批次总数不变。")
     add("- **PR 审查**：受控 GitHub 响应的 PR 列表同步、PR #1 固定快照只读预览与风险摘要；创建个人审查工作单、保存个人笔记、刷新页面后笔记仍保留。")
     add("")
+    # 第 5 节：缺陷记录与修复复测（固定 DEF-FT-01 说明 + 本轮失败项 + 缺陷文档索引）
     add("## 5. 缺陷记录与修复复测")
     add("")
     add("### DEF-FT-01：客户端特征输入错误的 HTTP 状态码契约（已修复并复测通过）")
@@ -384,6 +425,7 @@ def build_report(summary, results):
     add("缺陷完整记录见 `defects.md` 与 `docs/缺陷记录.md` D-006。")
     add("")
 
+    # 第 6 节：证据索引（逐用例证据路径 + 存在时嵌入关键截图）
     add("## 6. 证据索引")
     add("")
     add("运行结果与逐条实际输出：`results/results.json`、`results/results.md`；测试用例与缺陷表：`功能测试用例.xlsx`；截图证据位于 `evidence/screenshots/`。主要截图如下：")
@@ -419,6 +461,7 @@ def build_report(summary, results):
             add("")
             add(f"*图：{caption}*")
             add("")
+    # 第 7 节：结论与未覆盖边界（根据是否有失败分别措辞）
     add("## 7. 结论与未覆盖边界")
     add("")
     if not failed:
@@ -434,6 +477,8 @@ def build_report(summary, results):
     return OUT_REPORT
 
 
+# 主入口：读取脱敏后的结果并回写（避免交付物含本机路径）→ 重新生成 results.md →
+# 生成 Excel 用例表与 Markdown 汇总报告 → 打印输出路径与计数
 def main():
     summary, results = load_data()
     # 脱敏后的结果写回，避免交付物携带本机绝对路径（证据要求）。

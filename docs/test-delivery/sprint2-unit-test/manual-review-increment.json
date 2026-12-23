@@ -1,90 +1,90 @@
 {
   "schemaVersion": 1,
-  "status": "pending",
-  "reviewer": null,
-  "reviewedAt": null,
+  "status": "completed",
+  "reviewer": "荀浩",
+  "reviewedAt": "2026-12-22",
   "scope": "Sprint2 单元测试增量用例人工复核（#151 未标注用例与本轮新增分支边界用例）",
-  "note": "本文件仅列出待人工复核项，不修改既有 manual-review.json 的 48 项已签记录，也不由 AI 代签。",
+  "note": "2026-12-22 负责人荀浩逐条人工复核 16 项并全部采纳；#151 前端 toCommit 用例来源确认为 ai-modified。不修改既有 manual-review.json 的 48 项已签记录。",
   "decisions": [
     {
       "function": "increment.backend.evaluate.error_unmatched_inputs",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：空记录或风险数量不一致拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：空记录或风险数量不一致拒绝。"
     },
     {
       "function": "increment.backend.evaluate.error_invalid_label",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：非 0/1 标签拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：非 0/1 标签拒绝。"
     },
     {
       "function": "increment.backend.evaluate.error_review_cost",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：负成本或非有限成本拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：负成本或非有限成本拒绝。"
     },
     {
       "function": "increment.backend.evaluate.boundary_zero_total_cost",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：零总成本下 Recall/Popt 原因。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：零总成本下 Recall/Popt 原因。"
     },
     {
       "function": "increment.backend.evaluate.boundary_one_zero_cost",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：单条零成本时 Popt 未定义。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：单条零成本时 Popt 未定义。"
     },
     {
       "function": "increment.backend.evaluate.boundary_all_positive",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：全正例时 oracle 与 worst 面积相等。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：全正例时 oracle 与 worst 面积相等。"
     },
     {
       "function": "increment.backend.split_records.error_custom_too_few_groups",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：自定义比例产生空训练分区拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：自定义比例产生空训练分区拒绝。"
     },
     {
       "function": "increment.backend.resolve_preset.boundary_custom_ratios",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：合法自定义三比例预设解析。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：合法自定义三比例预设解析。"
     },
     {
       "function": "increment.backend.resolve_preset.error_invalid_custom_ratios",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：非法自定义比例拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：非法自定义比例拒绝。"
     },
     {
       "function": "increment.backend.policy_for_partitions.error_missing_or_empty",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：缺失或空分区策略拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：缺失或空分区策略拒绝。"
     },
     {
       "function": "increment.backend.prediction_input.error_model_id",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：模型 ID 必须是规范 UUID。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：模型 ID 必须是规范 UUID。"
     },
     {
       "function": "increment.backend.prediction_input.error_identity_text",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：项目名/记录 ID 非空与长度上限。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：项目名/记录 ID 非空与长度上限。"
     },
     {
       "function": "increment.backend.prediction_input.error_commit_id",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：commitId 40 位十六进制校验。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：commitId 40 位十六进制校验。"
     },
     {
       "function": "increment.backend.prediction_input.error_dataset_version",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：datasetVersion 非空与长度上限。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：datasetVersion 非空与长度上限。"
     },
     {
       "function": "increment.backend.prediction_input.error_integer_overflow",
-      "verdict": "pending",
-      "comment": "待负责人人工复核：超大整数特征溢出拒绝。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳：超大整数特征溢出拒绝。"
     },
     {
       "function": "increment.frontend.toCommit.unscored_preserved",
-      "verdict": "pending",
-      "comment": "待负责人人工复核并确认来源：远端提交 20d41577 未标注 AI 来源与提示词，保留未评分状态映射断言。"
+      "verdict": "accepted",
+      "comment": "负责人荀浩 2026-12-22 复核采纳，并确认来源为 ai-modified：提交 20d41577 新增，原提示词未归档；保留未评分状态映射断言。"
     }
   ]
 }

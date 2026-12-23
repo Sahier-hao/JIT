@@ -4,20 +4,42 @@
 数据源仅为本目录 results/core-results.json 与 preview-results.json 的真实执行输出。
 [AI生成] 本脚本由 AI 生成；覆盖矩阵对 PR #161 的描述来自只读核查记录，不改写其文件。
 """
+# ============================================================================
+# 本文件定位（功能测试补充套件 FS 的结果汇总与报表生成器）
+# - 数据源：results/core-results.json（FS-01~08，由 run_core.mjs 生成）与
+#   results/preview-results.json（FS-09~13，由 run_preview.mjs 生成）；
+# - 输出：
+#   1) results/results.json：合并后的全部用例、统计与 meta；
+#   2) results/results.md：分类统计 + 用例结果表 + 逐条实际输出；
+#   3) coverage_matrix.md：PR #161 只读核查、补充用例矩阵、缺口对照、人工确认边界；
+#   4) 功能测试补充用例.xlsx：「补充用例」「统计与说明」「覆盖矩阵」「缺口对照」四张表。
+# - 反向用例统计口径：每条用例的 reverse 字段为真表示主要或明确包含非法输入/越权/
+#   不存在/拒绝/失败恢复等反向断言；reverseRatio = 反向用例数 / 用例总数。
+# - 依赖：Python 3 与 openpyxl 第三方库；不启动任何服务。
+# - 运行方式（仓库根目录执行）：
+#     backend/.venv/Scripts/python.exe system_test/functional_supplement/scripts/build_report.py
+# ============================================================================
 from __future__ import annotations
 
+# 标准库：JSON 读写、计数与路径处理
 import json
 from collections import Counter
 from pathlib import Path
 
+# 第三方库：openpyxl 生成 Excel 表格与样式
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+# ---- 路径常量：SUPPLEMENT 指向 functional_supplement 目录，结果文件位于 results/ 子目录 ----
 SUPPLEMENT = Path(__file__).resolve().parents[1]
 RESULTS = SUPPLEMENT / "results"
+# 需要合并的两段结果文件名（核心隔离段 + 持续审查预览段）
 SEGMENTS = ("core-results.json", "preview-results.json")
 
+# PR #161 的 45 条功能用例只读核查表：每行 =
+# (用例编号, 被测需求编号, 用例名称, 测试类型, 场景性质(正常/异常/边界), 是否含反向断言)
+# 第 6 个布尔值用于统计 #161 的反向用例占比；不是本补充套件执行结果，仅用于覆盖矩阵对照。
 FT_ROWS = [
     ("FT-01", "UAC-01", "新用户注册并自动登录", "功能点测试", "正常", False),
     ("FT-02", "UAC-02", "用户登录成功、错误密码拒绝、退出后会话失效", "功能点测试", "正常+异常", True),
@@ -66,6 +88,7 @@ FT_ROWS = [
     ("FT-45", "PRW-01/PRW-02/PRW-08/PRR-05", "从只读预览创建个人审查工作单、保存笔记并刷新恢复", "业务流测试", "正常", False),
 ]
 
+# 缺口对照表：每行 = (缺口主题, PR #161 已覆盖情况（只读核查结论）, 对应补充用例编号, 相关需求编号)
 GAP_ROWS = [
     ("数据版本名额边界", "FT-15 只导入 1 个有效版本；FT-37 只覆盖非法 CSV；未验证 20 个名额上限、共享版本不占名额与释放恢复", "FS-01", "UDW-03/UDW-06"),
     ("训练切分与受控参数边界", "FT-38 只验证 70/20/20 合计 110% 被拒；未覆盖自定比例越界/未知预设、未知方法、未声明/越界参数、用户上限与活动实验并发配额", "FS-02", "DSP-01/CTP-01/UDW-03"),
@@ -80,6 +103,8 @@ GAP_ROWS = [
 ]
 
 
+# 读取存在的分段结果 JSON（core-results / preview-results），
+# 返回 (meta 字典：文件名 -> meta, cases 列表按用例编号排序)
 def load_segments():
     meta = {}
     cases = []
@@ -94,6 +119,9 @@ def load_segments():
     return meta, cases
 
 
+# 汇总全部用例的统计口径：
+# total/passed/failed；reverse=反向用例数与占比(reverseRatio，保留 4 位小数)；
+# focus=重点用例数；并按类型、场景性质、执行结果、来源分别计数
 def summarize(cases):
     reverse = [item for item in cases if item.get("reverse")]
     by_type = Counter(item["type"] for item in cases)
@@ -114,11 +142,13 @@ def summarize(cases):
     }
 
 
+# 统计 PR #161 固定用例表 FT_ROWS 中第 6 列为 True 的反向用例数与比例，返回 (反向数, 总数, 比例)
 def ft_reverse_summary():
     reverse = sum(1 for row in FT_ROWS if row[5])
     return reverse, len(FT_ROWS), round(reverse / len(FT_ROWS), 4)
 
 
+# 写出合并结果 results/results.json（meta + counts + cases）与 results/results.md（含逐条实际输出）
 def write_results(meta, cases, summary):
     combined = {
         "meta": {
@@ -191,6 +221,10 @@ def write_results(meta, cases, summary):
     (RESULTS / "results.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
+# 生成覆盖矩阵 Markdown（coverage_matrix.md）：
+# - 合并核算反向比例：PR #161 反向数 + 本补充套件反向数，占两者总用例数之比；
+# - 内容含 #161 45 条矩阵、FS-01~FS-13 补充矩阵、缺口对照与「仍需人工/环境确认」说明；
+# - 返回 (ft_reverse, ft_ratio, total_reverse, total_all, total_ratio) 供 Excel 统计页复用
 def write_matrix(cases, summary):
     ft_reverse, ft_total, ft_ratio = ft_reverse_summary()
     total_reverse = ft_reverse + summary["reverse"]
@@ -270,12 +304,18 @@ def write_matrix(cases, summary):
     return ft_reverse, ft_ratio, total_reverse, total_all, total_ratio
 
 
+# 生成「功能测试补充用例.xlsx」的四个工作表：
+# 1) 补充用例：每条 FS 用例 17 列（编号/需求/名称/类型/性质/反向/重点/前置/输入/步骤/预期/实际/结果/证据/来源/自动化脚本）；
+# 2) 统计与说明：计数、反向占比、重点数、类型/性质分布、隔离环境与外部服务说明；
+# 3) 覆盖矩阵：PR #161 固定 45 条（只读核查）+ 本补充用例的结果与反向标记；
+# 4) 缺口对照：GAP_ROWS 的缺口与补充编号映射。
 def write_excel(cases, summary, matrix_stats):
     ft_reverse, ft_ratio, total_reverse, total_all, total_ratio = matrix_stats
     workbook = Workbook()
     header_fill = PatternFill("solid", fgColor="DCE6F1")
     bold = Font(bold=True)
 
+    # ---- 工作表 1：补充用例（逐条用例明细，反向/重点标记转为「是/否」便于阅读） ----
     ws = workbook.active
     ws.title = "补充用例"
     headers = [
@@ -288,6 +328,7 @@ def write_excel(cases, summary, matrix_stats):
         cell.font = bold
         cell.fill = header_fill
         cell.alignment = Alignment(wrap_text=True, vertical="top")
+    # 数据行：reverse/focus 布尔转「是/否」，evidence 列表用分号连接
     for index, item in enumerate(cases, 1):
         ws.append([
             index, item["id"], item["reqId"], item["name"], item["type"], item["nature"],
@@ -302,6 +343,7 @@ def write_excel(cases, summary, matrix_stats):
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
 
+    # ---- 工作表 2：统计与说明（竖向 key-value，含反向用例数与合并核算占比） ----
     stats = workbook.create_sheet("统计与说明")
     rows = [
         ("补充测试套件", "functional-supplement-v1"),
@@ -331,15 +373,18 @@ def write_excel(cases, summary, matrix_stats):
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
 
+    # ---- 工作表 3：覆盖矩阵（#161 只读核查 45 行 + 本补充用例动态行） ----
     matrix = workbook.create_sheet("覆盖矩阵")
     matrix.append(["来源集", "编号", "需求编号", "用例/功能", "类型", "场景", "反向", "重点", "来源标注", "结果/备注"])
     for cell in matrix[1]:
         cell.font = bold
         cell.fill = header_fill
         cell.alignment = Alignment(wrap_text=True, vertical="top")
+    # #161 行：结果列固定标注「Pass（#161 结果，只读核查）」，不替其补写来源/重点
     for ft_id, req, name, kind, nature, reverse in FT_ROWS:
         matrix.append(["PR #161", ft_id, req, name, kind, nature, "是" if reverse else "否",
                        "未标注", "未标注（无来源列/提示词）", "Pass（#161 结果，只读核查）"])
+    # 补充套件行：反向/重点/来源/结果取自真实执行结果
     for item in cases:
         matrix.append(["补充", item["id"], item["reqId"], item["name"], item["type"], item["nature"],
                        "是" if item["reverse"] else "否", "是" if item["focus"] else "否",
@@ -350,6 +395,7 @@ def write_excel(cases, summary, matrix_stats):
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
 
+    # ---- 工作表 4：缺口对照（GAP_ROWS 原样写入） ----
     gaps = workbook.create_sheet("缺口对照")
     gaps.append(["缺口", "PR #161 覆盖情况", "补充编号", "需求"])
     for cell in gaps[1]:
@@ -366,6 +412,8 @@ def write_excel(cases, summary, matrix_stats):
     workbook.save(SUPPLEMENT / "功能测试补充用例.xlsx")
 
 
+# 主入口：读取并合并两段结果 → 汇总统计 → 写 results.json/results.md →
+# 生成覆盖矩阵 Markdown → 生成 Excel 补充用例表 → 在终端打印统计 JSON
 def main():
     meta, cases = load_segments()
     if not cases:
@@ -374,6 +422,7 @@ def main():
     write_results(meta, cases, summary)
     matrix_stats = write_matrix(cases, summary)
     write_excel(cases, summary, matrix_stats)
+    # 终端输出：供人工快速核对用例总数、通过/失败与反向占比（保留 4 位小数）
     print(json.dumps({
         "cases": summary["total"],
         "passed": summary["passed"],

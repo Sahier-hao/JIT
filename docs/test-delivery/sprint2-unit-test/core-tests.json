@@ -57,7 +57,10 @@
         "boundary": ["test_sha256_boundary_hashes_empty_bytes"],
         "error": ["test_sha256_error_rejects_text_input"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_sha256_boundary_hashes_empty_bytes": "handwritten"
+      }
     },
     {
       "id": "backend.integer",
@@ -97,7 +100,13 @@
           "test_parse_source_error_rejects_invalid_unicode"
         ]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_parse_source_boundary_uses_inclusive_cohort_limits": "handwritten",
+        "test_parse_source_boundary_records_recomputable_observation_status": "handwritten",
+        "test_parse_source_error_rejects_incomplete_header": "handwritten",
+        "test_parse_source_error_rejects_invalid_unicode": "handwritten"
+      }
     },
     {
       "id": "backend.verified_bytes",
@@ -129,7 +138,13 @@
           "test_fetch_sources_error_reports_unavailable_download"
         ]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_fetch_sources_normal_downloads_only_verified_files": "handwritten",
+        "test_fetch_sources_boundary_reuses_verified_local_files": "handwritten",
+        "test_fetch_sources_error_rejects_oversized_payload": "handwritten",
+        "test_fetch_sources_error_reports_unavailable_download": "handwritten"
+      }
     },
     {
       "id": "backend.classification",
@@ -159,7 +174,10 @@
         ],
         "error": ["test_evaluate_error_rejects_out_of_range_risk"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_evaluate_normal_returns_declared_metrics": "handwritten"
+      }
     },
     {
       "id": "backend.get_metric_set",
@@ -197,7 +215,14 @@
           "test_split_records_error_rejects_single_class_partition"
         ]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_split_records_normal_keeps_timestamp_groups_and_preserves_members": "handwritten",
+        "test_split_records_boundary_omitted_preset_keeps_default_identity": "handwritten",
+        "test_split_records_boundary_keeps_same_timestamp_group_in_one_partition": "handwritten",
+        "test_split_records_error_rejects_unknown_preset": "handwritten",
+        "test_split_records_error_rejects_non_integer_epoch": "handwritten"
+      }
     },
     {
       "id": "backend.resolve_preset",
@@ -210,7 +235,10 @@
         "boundary": ["test_resolve_preset_boundary_uses_legacy_default"],
         "error": ["test_resolve_preset_error_rejects_aliases"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_resolve_preset_boundary_uses_legacy_default": "handwritten"
+      }
     },
     {
       "id": "backend.preset_view",
@@ -236,7 +264,10 @@
         "boundary": ["test_policy_for_partitions_boundary_requires_both_labels"],
         "error": ["test_policy_for_partitions_error_rejects_duplicate_members"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_policy_for_partitions_error_rejects_duplicate_members": "handwritten"
+      }
     },
     {
       "id": "backend.rule_text",
@@ -249,7 +280,10 @@
         "boundary": ["test_rule_text_boundary_uses_default_preset"],
         "error": ["test_rule_text_error_rejects_unknown_preset"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_rule_text_error_rejects_unknown_preset": "handwritten"
+      }
     },
     {
       "id": "backend.resolve_params",
@@ -262,7 +296,10 @@
         "boundary": ["test_resolve_params_boundary_returns_frozen_defaults"],
         "error": ["test_resolve_params_error_rejects_out_of_range_value"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_resolve_params_normal_returns_declared_override": "handwritten"
+      }
     },
     {
       "id": "backend.param_specs",
@@ -301,7 +338,10 @@
         "boundary": ["test_params_display_boundary_returns_empty_for_frozen_values"],
         "error": ["test_params_display_error_rejects_unknown_method"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_params_display_normal_lists_only_changed_values": "handwritten"
+      }
     },
     {
       "id": "backend.get_algorithm",
@@ -353,7 +393,10 @@
         "boundary": ["test_method_catalog_boundary_marks_semantic_only_schema_unsupported"],
         "error": ["test_method_catalog_error_rejects_unknown_schema"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_method_catalog_boundary_marks_semantic_only_schema_unsupported": "handwritten"
+      }
     },
     {
       "id": "backend.check_method",
@@ -379,7 +422,10 @@
         "boundary": ["test_model_descriptor_boundary_derives_custom_identity"],
         "error": ["test_model_descriptor_error_rejects_unknown_method"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_model_descriptor_boundary_derives_custom_identity": "handwritten"
+      }
     },
     {
       "id": "backend.feature_matrix",
@@ -415,7 +461,10 @@
         "boundary": ["test_predict_risks_boundary_accepts_zero_and_one"],
         "error": ["test_predict_risks_error_rejects_count_nan_range_missing_positive_and_failure"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_predict_risks_error_rejects_count_nan_range_missing_positive_and_failure": "handwritten"
+      }
     },
     {
       "id": "backend.prediction_input",
@@ -464,7 +513,10 @@
           "test_apply_class_policy_error_rejects_sample_with_single_class"
         ]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_apply_class_policy_boundary_sample_can_expand_negatives": "handwritten"
+      }
     },
     {
       "id": "backend.fit_model",
@@ -506,7 +558,10 @@
         "boundary": ["test_expert_standard_scaler_boundary_without_expert_columns_keeps_values"],
         "error": ["test_expert_standard_scaler_error_rejects_more_experts_than_columns"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "test_expert_standard_scaler_error_rejects_more_experts_than_columns": "handwritten"
+      }
     },
     {
       "id": "frontend.contextKey",
@@ -515,11 +570,14 @@
       "function": "contextKey",
       "testFile": "src/lib/sprint2Core.test.ts",
       "cases": {
-        "normal": ["contextKey 正常组合区分数据来源与运行 [AI生成]"],
+        "normal": ["contextKey 正常组合区分数据来源与运行 [手写]"],
         "boundary": ["contextKey 边界忽略无关可变字段 [AI生成]"],
         "error": ["contextKey 异常数据仍只使用稳定来源字段 [AI生成]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "contextKey 正常组合区分数据来源与运行 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.parseDataset",
@@ -529,10 +587,13 @@
       "testFile": "src/lib/sprint2Core.test.ts",
       "cases": {
         "normal": ["parseDataset 正常保留必填字段与可选度量 [AI生成]"],
-        "boundary": ["parseDataset 边界接受空集合 [AI生成]"],
+        "boundary": ["parseDataset 边界接受空集合 [手写]"],
         "error": ["parseDataset 异常拒绝重复提交身份 [AI生成]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "parseDataset 边界接受空集合 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.validRisk",
@@ -555,10 +616,14 @@
       "testFile": "src/lib/sprint2Core.test.ts",
       "cases": {
         "normal": ["riskLabel 正常格式化为两位小数 [AI生成]"],
-        "boundary": ["riskLabel 边界区分 0 与缺失值 [AI生成]"],
-        "error": ["riskLabel 异常不把坏风险显示成数值 [AI生成]"]
+        "boundary": ["riskLabel 边界区分 0 与缺失值 [手写]"],
+        "error": ["riskLabel 异常不把坏风险显示成数值 [手写]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "riskLabel 边界区分 0 与缺失值 [手写]": "handwritten",
+        "riskLabel 异常不把坏风险显示成数值 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.shanghaiDate",
@@ -582,9 +647,12 @@
       "cases": {
         "normal": ["displayTime 正常输出带日期的上海时间 [AI生成]"],
         "boundary": ["displayTime 边界使用 24 小时制午夜 [AI生成]"],
-        "error": ["displayTime 异常拒绝不可解析时间 [AI生成]"]
+        "error": ["displayTime 异常拒绝不可解析时间 [手写]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "displayTime 异常拒绝不可解析时间 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.queryCommits",
@@ -609,11 +677,14 @@
       "function": "applyQuery",
       "testFile": "src/lib/sprint2Core.test.ts",
       "cases": {
-        "normal": ["applyQuery 正常接受有效日期范围 [AI生成]"],
+        "normal": ["applyQuery 正常接受有效日期范围 [手写]"],
         "boundary": ["applyQuery 边界允许清空日期 [AI生成]"],
         "error": ["applyQuery 异常保留最近有效查询并解释错误 [AI生成]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "applyQuery 正常接受有效日期范围 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.readSeedQuery",
@@ -650,9 +721,12 @@
       "cases": {
         "normal": ["parseRepository 正常返回同步来源与首屏记录 [AI生成]"],
         "boundary": ["parseRepository 边界接受空提交页 [AI生成]"],
-        "error": ["parseRepository 异常拒绝同步与分页身份不一致 [AI生成]"]
+        "error": ["parseRepository 异常拒绝同步与分页身份不一致 [手写]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "parseRepository 异常拒绝同步与分页身份不一致 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.scoreBand",
@@ -662,10 +736,13 @@
       "testFile": "src/lib/sprint2Core.test.ts",
       "cases": {
         "normal": ["scoreBand 正常按 0.25 与 0.10 分档 [AI生成]"],
-        "boundary": ["scoreBand 边界命中 0.10 与 0.25 阈值 [AI生成]"],
+        "boundary": ["scoreBand 边界命中 0.10 与 0.25 阈值 [手写]"],
         "error": ["scoreBand 异常 NaN 不进入高或中档 [AI生成]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "scoreBand 边界命中 0.10 与 0.25 阈值 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.scoreHistogram",
@@ -689,9 +766,12 @@
       "cases": {
         "normal": ["histogramOption 正常把风险桶和分档颜色写入图表 [AI生成]"],
         "boundary": ["histogramOption 边界把 1.0 放入末档并保留空分档 [AI生成]"],
-        "error": ["histogramOption 异常 tooltip 参数回退到首档且缺省分类色回退到主色 [AI生成]"]
+        "error": ["histogramOption 异常 tooltip 参数回退到首档且缺省分类色回退到主色 [手写]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "histogramOption 异常 tooltip 参数回退到首档且缺省分类色回退到主色 [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.bandsOption",
@@ -713,11 +793,15 @@
       "function": "repositorySchemaReason",
       "testFile": "src/lib/sprint2Core.test.ts",
       "cases": {
-        "normal": ["repositorySchemaReason 正常当前 schema 可用于仓库分析 [AI生成]"],
-        "boundary": ["repositorySchemaReason 边界区分旧版与离线 schema [AI生成]"],
+        "normal": ["repositorySchemaReason 正常当前 schema 可用于仓库分析 [手写]"],
+        "boundary": ["repositorySchemaReason 边界区分旧版与离线 schema [手写]"],
         "error": ["repositorySchemaReason 异常缺失或未知 schema 明确不可用 [AI生成]"]
       },
-      "source": "ai"
+      "source": "ai",
+      "caseSources": {
+        "repositorySchemaReason 正常当前 schema 可用于仓库分析 [手写]": "handwritten",
+        "repositorySchemaReason 边界区分旧版与离线 schema [手写]": "handwritten"
+      }
     },
     {
       "id": "frontend.repositoryModelStatus",
