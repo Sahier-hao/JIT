@@ -1,17 +1,17 @@
 {
   "config": {
     "argv": [
-      "D:\\Node\\node.exe",
-      "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "<node>",
+      "<workspace>\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
-      "--project=multi-method-explanations"
+      "--project=predictions"
     ],
-    "configFile": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\playwright.config.ts",
-    "rootDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+    "configFile": "<workspace>\\frontend\\playwright.config.ts",
+    "rootDir": "<workspace>/frontend/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": true,
-    "globalSetup": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e\\repository-setup.ts",
+    "globalSetup": "<workspace>\\frontend\\e2e\\repository-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -23,7 +23,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -31,7 +31,7 @@
         },
         "id": "acceptance",
         "name": "acceptance",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [
           "**/admin-training-workbench.spec.ts",
           "**/experiment-model-promotion.spec.ts",
@@ -42,7 +42,11 @@
           "**/explanation-methods.spec.ts",
           "**/project-workspace.spec.ts",
           "**/admin-experiments.spec.ts",
-          "**/pr-account-continuation.spec.ts"
+          "**/pr-account-continuation.spec.ts",
+          "**/shadcn-workspaces.spec.ts",
+          "**/prediction-workflows.spec.ts",
+          "**/ui-acceptance.spec.ts",
+          "**/szz-acceptance.spec.ts"
         ],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -50,7 +54,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -58,7 +62,7 @@
         },
         "id": "acceptance-wide",
         "name": "acceptance-wide",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [
           "**/admin-training-workbench.spec.ts",
           "**/experiment-model-promotion.spec.ts",
@@ -69,7 +73,11 @@
           "**/explanation-methods.spec.ts",
           "**/project-workspace.spec.ts",
           "**/admin-experiments.spec.ts",
-          "**/pr-account-continuation.spec.ts"
+          "**/pr-account-continuation.spec.ts",
+          "**/shadcn-workspaces.spec.ts",
+          "**/prediction-workflows.spec.ts",
+          "**/ui-acceptance.spec.ts",
+          "**/szz-acceptance.spec.ts"
         ],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -77,7 +85,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -85,7 +93,7 @@
         },
         "id": "admin-training",
         "name": "admin-training",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "admin-training-workbench.spec.ts"
@@ -93,7 +101,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -101,7 +109,7 @@
         },
         "id": "experiments",
         "name": "experiments",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "experiment-model-promotion.spec.ts"
@@ -109,7 +117,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -117,7 +125,7 @@
         },
         "id": "model-package",
         "name": "model-package",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "model-package-recovery.spec.ts"
@@ -125,7 +133,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -133,7 +141,7 @@
         },
         "id": "current-schema",
         "name": "current-schema",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "current-schema-release.spec.ts"
@@ -141,7 +149,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -149,7 +157,7 @@
         },
         "id": "bundled-models",
         "name": "bundled-models",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "bundled-model-bootstrap.spec.ts"
@@ -157,7 +165,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -165,7 +173,7 @@
         },
         "id": "multi-method",
         "name": "multi-method",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "admin-multi-method-experiment.spec.ts"
@@ -173,7 +181,7 @@
         "timeout": 60000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/test-results/default",
+        "outputDir": "<workspace>/frontend/test-results/default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -181,10 +189,58 @@
         },
         "id": "multi-method-explanations",
         "name": "multi-method-explanations",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "explanation-methods.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "<workspace>/frontend/test-results/default",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "training-evaluation",
+        "name": "training-evaluation",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "training-model-evaluation.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "<workspace>/frontend/test-results/default",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "predictions",
+        "name": "predictions",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "prediction-workflows.spec.ts"
+        ],
+        "timeout": 60000
+      },
+      {
+        "outputDir": "<workspace>/frontend/test-results/default",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "issues-acceptance",
+        "name": "issues-acceptance",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "*-acceptance.spec.ts"
         ],
         "timeout": 60000
       }
@@ -193,20 +249,20 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\test-results\\default",
+        "outputDir": "<workspace>\\frontend\\test-results\\default",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
-        "name": "multi-method-explanations",
-        "testDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e",
-        "snapshotDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e",
+        "name": "predictions",
+        "testDir": "<workspace>\\frontend\\e2e",
+        "snapshotDir": "<workspace>\\frontend\\e2e",
         "testIgnore": [],
-        "testMatch": "explanation-methods.spec.ts",
+        "testMatch": "prediction-workflows.spec.ts",
         "timeout": 60000,
         "use": {
-          "baseURL": "http://127.0.0.1:18823",
+          "baseURL": "http://127.0.0.1:18825",
           "browserName": "chromium",
           "channel": "msedge",
           "trace": "retain-on-failure",
@@ -217,7 +273,7 @@
         },
         "dependencies": [],
         "ignoreSnapshots": false,
-        "__projectId": "multi-method-explanations"
+        "__projectId": "predictions"
       }
     ],
     "quiet": false,
@@ -247,33 +303,33 @@
   },
   "suites": [
     {
-      "title": "explanation-methods.spec.ts",
-      "file": "explanation-methods.spec.ts",
+      "title": "prediction-workflows.spec.ts",
+      "file": "prediction-workflows.spec.ts",
       "column": 0,
       "line": 0,
       "specs": [
         {
-          "title": "固定分析生成两种解释并刷新重开、切换提交和窄屏核对",
+          "title": "[AI生成] 缺陷预测单条与批量同分、无标签 CSV、刷新重开和评估交接",
           "ok": true,
           "tags": [],
           "tests": [
             {
-              "timeout": 240000,
+              "timeout": 180000,
               "annotations": [],
               "expectedStatus": "passed",
-              "projectId": "multi-method-explanations",
-              "projectName": "multi-method-explanations",
+              "projectId": "predictions",
+              "projectName": "predictions",
               "results": [
                 {
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 17136,
+                  "duration": 11628,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-11-25T04:40:40.749Z",
+                  "startTime": "2026-12-23T03:46:53.238Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -281,9 +337,9 @@
               "status": "expected"
             }
           ],
-          "id": "babc44bb5361d813cd5a-606c0a133368f72e7313",
-          "file": "explanation-methods.spec.ts",
-          "line": 43,
+          "id": "a067bafb985142d30716-bc6372f48b0811e4c563",
+          "file": "prediction-workflows.spec.ts",
+          "line": 39,
           "column": 1
         }
       ]
@@ -291,8 +347,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-25T04:38:50.721Z",
-    "duration": 130352.03600000001,
+    "startTime": "2026-12-23T03:43:45.768Z",
+    "duration": 202040.203,
     "expected": 1,
     "skipped": 0,
     "unexpected": 0,

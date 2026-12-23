@@ -1,0 +1,230 @@
+{
+  "config": {
+    "argv": [
+      "<node>",
+      "<workspace>\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "--config",
+      "playwright.regression-pr.config.ts",
+      "--project=guided-evidence"
+    ],
+    "configFile": "<workspace>\\frontend\\playwright.regression-pr.config.ts",
+    "rootDir": "<workspace>/frontend/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "pr-account",
+        "name": "pr-account",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "pr-account-continuation.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "guided-evidence",
+        "name": "guided-evidence",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "guided-model-review-evidence.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "java-rules-suggestions",
+        "name": "java-rules-suggestions",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "java-rules-template-suggestions.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "line-ranking",
+        "name": "line-ranking",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "pr-line-ranking-highlight.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "deepseek-ai",
+        "name": "deepseek-ai",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "deepseek-ai-suggestions.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/shadcn-ui/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "shadcn",
+        "name": "shadcn",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "shadcn-workspaces.spec.ts"
+        ],
+        "timeout": 180000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<workspace>\\docs\\evidence\\_run\\regression-pr\\results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "guided-evidence",
+        "testDir": "<workspace>\\frontend\\e2e",
+        "snapshotDir": "<workspace>\\frontend\\e2e",
+        "testIgnore": [],
+        "testMatch": "guided-model-review-evidence.spec.ts",
+        "timeout": 180000,
+        "use": {
+          "baseURL": "http://127.0.0.1:18861",
+          "browserName": "chromium",
+          "channel": "msedge",
+          "trace": "retain-on-failure",
+          "screenshot": "only-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "guided-evidence"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "../docs/evidence/_run/regression-pr/results.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.64.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "guided-model-review-evidence.spec.ts",
+      "file": "guided-model-review-evidence.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "[AI生成] guides training, exposes the IDE page and verifies fixed PR/commit line evidence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "guided-evidence",
+              "projectName": "guided-evidence",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 59224,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T03:54:16.812Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ba5050836e9b6e523992-8ee399ebc82b358b6a01",
+          "file": "guided-model-review-evidence.spec.ts",
+          "line": 19,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-23T03:53:14.462Z",
+    "duration": 123892.723,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
