@@ -1,0 +1,135 @@
+{
+  "pptx": "docs/汇报/终期答辩汇报.pptx",
+  "bytes": 3197607,
+  "widthIn": 13.333,
+  "heightIn": 7.5,
+  "aspect16x9": true,
+  "slideCount": 15,
+  "totalImages": 14,
+  "totalBudgetSec": 600,
+  "sensitiveHits": [],
+  "issues": [],
+  "passed": true,
+  "slides": [
+    {
+      "slide": 1,
+      "shapes": 10,
+      "images": 1,
+      "hasNotes": true,
+      "budgetSec": 15,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 2,
+      "shapes": 37,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 45,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 3,
+      "shapes": 13,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 40,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 4,
+      "shapes": 13,
+      "images": 1,
+      "hasNotes": true,
+      "budgetSec": 50,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 5,
+      "shapes": 27,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 35,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 6,
+      "shapes": 18,
+      "images": 2,
+      "hasNotes": true,
+      "budgetSec": 50,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 7,
+      "shapes": 31,
+      "images": 3,
+      "hasNotes": true,
+      "budgetSec": 50,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 8,
+      "shapes": 24,
+      "images": 4,
+      "hasNotes": true,
+      "budgetSec": 55,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 9,
+      "shapes": 24,
+      "images": 1,
+      "hasNotes": true,
+      "budgetSec": 45,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 10,
+      "shapes": 14,
+      "images": 1,
+      "hasNotes": true,
+      "budgetSec": 45,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 11,
+      "shapes": 13,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 35,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 12,
+      "shapes": 28,
+      "images": 1,
+      "hasNotes": true,
+      "budgetSec": 40,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 13,
+      "shapes": 21,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 35,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 14,
+      "shapes": 37,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 35,
+      "outOfBoundsCount": 0
+    },
+    {
+      "slide": 15,
+      "shapes": 21,
+      "images": 0,
+      "hasNotes": true,
+      "budgetSec": 25,
+      "outOfBoundsCount": 0
+    }
+  ]
+}
