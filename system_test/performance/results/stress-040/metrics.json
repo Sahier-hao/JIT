@@ -1,0 +1,111 @@
+{
+  "kind": "locust-phase",
+  "label": "stress-040",
+  "users": 40,
+  "spawnRate": 40.0,
+  "duration": "2m",
+  "startedAt": "2026-12-23T03:06:19+00:00",
+  "exitCode": 0,
+  "command": [
+    "<tmp>/jit-perf-rerun\\venv\\Scripts\\python.exe",
+    "-m",
+    "locust",
+    "-f",
+    "<tmp>/perf-rerun/candidate\\system_test\\performance\\scripts\\locustfile.py",
+    "--headless",
+    "-u",
+    "40",
+    "-r",
+    "40.0",
+    "-t",
+    "2m",
+    "--host",
+    "http://127.0.0.1:18080",
+    "--csv",
+    "<tmp>/perf-rerun/candidate\\system_test\\performance\\results\\stress-040\\locust",
+    "--html",
+    "<tmp>/perf-rerun/candidate\\system_test\\performance\\results\\stress-040\\locust-report.html"
+  ],
+  "perEndpoint": {
+    "/api/v1/user/prediction-batches": {
+      "samples": 217,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 685.96,
+      "p50Ms": 658.15,
+      "p95Ms": 1441.6,
+      "p99Ms": 2342.1,
+      "maxMs": 2527.73
+    },
+    "/api/v1/user/prediction-batches/single": {
+      "samples": 1641,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 1148.68,
+      "p50Ms": 1115.8,
+      "p95Ms": 1941.98,
+      "p99Ms": 2800.57,
+      "maxMs": 3076.19
+    },
+    "/api/v1/user/prediction-batches/{batchId}": {
+      "samples": 492,
+      "errors": 0,
+      "errorRate": 0.0,
+      "meanMs": 740.24,
+      "p50Ms": 688.46,
+      "p95Ms": 1692.19,
+      "p99Ms": 2398.65,
+      "maxMs": 2767.8
+    }
+  },
+  "locust": {
+    "statsCsv": "<tmp>/perf-rerun/candidate\\system_test\\performance\\results\\stress-040\\locust_stats.csv",
+    "aggregate": {
+      "Type": "",
+      "Name": "Aggregated",
+      "Request Count": "2350",
+      "Failure Count": "0",
+      "Median Response Time": "980",
+      "Average Response Time": "1020.4411990214326",
+      "Min Response Time": "53.49370001931675",
+      "Max Response Time": "3076.19320001686",
+      "Average Content Size": "15129.131063829787",
+      "Requests/s": "19.766682495337733",
+      "Failures/s": "0.0",
+      "50%": "980",
+      "66%": "1100",
+      "75%": "1200",
+      "80%": "1300",
+      "90%": "1500",
+      "95%": "1900",
+      "98%": "2400",
+      "99%": "2700",
+      "99.9%": "3000",
+      "99.99%": "3076",
+      "100%": "3076"
+    }
+  },
+  "resourceSummary": {
+    "samples": 121,
+    "processCpuPercent": {
+      "min": 0.0,
+      "average": 183.68,
+      "max": 399.9
+    },
+    "processRssBytes": {
+      "min": 179589120,
+      "average": 182791143,
+      "max": 184397824
+    },
+    "hostCpuPercent": {
+      "average": 26.57,
+      "max": 44.3
+    },
+    "hostMemoryPercent": {
+      "average": 63.1,
+      "max": 63.5
+    }
+  },
+  "rawRequests": "<tmp>/perf-rerun/candidate\\system_test\\performance\\results\\stress-040\\requests.jsonl",
+  "resources": "<tmp>/perf-rerun/candidate\\system_test\\performance\\results\\stress-040\\resources.csv"
+}

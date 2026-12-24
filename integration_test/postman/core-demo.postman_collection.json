@@ -1,0 +1,595 @@
+{
+  "info": {
+    "name": "JIT 核心接口演示（可运行）",
+    "description": "来源：[AI生成] 8 + [手写] 3（共 11 请求）｜Postman Collection v2.1 核心接口演示集：按顺序验证健康检查、一次性演示用户注册/登录、可用模型列表提取 modelId、合法单条预测与 risk∈[0,1]、缺字段/非法值 422、历史批次包含 batchId、退出后未认证 401。所有请求的断言写在 Tests 脚本中，可直接用 Collection Runner 一键运行；会话 Cookie 由 Postman Cookie Jar 自动保存。前置条件：目标后端至少有一个已启用、已共享且 featureSchemaVersion=openstack-six-v1 的 ready 模型（可在管理端分享模型）。每次运行由注册请求预请求脚本自动生成唯一演示用户名与强口令。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string",
+      "description": "后端地址；默认本机开发服务 http://127.0.0.1:8000"
+    },
+    {
+      "key": "demoUsername",
+      "value": "demo-user-replace-me",
+      "type": "string",
+      "description": "一次性演示普通用户名占位；注册请求预请求脚本每次运行会覆盖为唯一随机用户名"
+    },
+    {
+      "key": "demoPassword",
+      "value": "demo-password-placeholder-2026",
+      "type": "string",
+      "description": "一次性演示普通用户口令占位；注册请求预请求脚本每次运行会覆盖为随机强口令"
+    },
+    {
+      "key": "modelId",
+      "value": "",
+      "type": "string",
+      "description": "由“获取用户可用模型列表并提取 modelId”请求的 Tests 脚本自动保存"
+    },
+    {
+      "key": "batchId",
+      "value": "",
+      "type": "string",
+      "description": "由“合法单条预测并保存 batchId”请求的 Tests 脚本自动保存"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 健康检查 [GET /api/health]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('响应 status 为 ok', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.status).to.eql('ok');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        },
+        "description": "来源：[手写]｜场景：服务健康检查｜期望状态：200｜断言：响应 status 为 ok。"
+      },
+      "response": []
+    },
+    {
+      "name": "02 注册一次性演示普通用户 [POST /api/user/register]",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const suffix = Date.now().toString(36) + '-' + Math.floor(Math.random() * 1000000).toString(36);",
+              "pm.collectionVariables.set('demoUsername', 'demo-user-' + suffix);",
+              "pm.collectionVariables.set('demoPassword', 'Demo-' + suffix + '-Pass!2026');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('返回已认证会话且用户名为 demoUsername', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.authenticated).to.eql(true);",
+              "  pm.expect(body.username).to.eql(pm.collectionVariables.get('demoUsername'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"{{demoUsername}}\",\"password\":\"{{demoPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "register"
+          ]
+        },
+        "description": "来源：[手写]｜场景：注册一次性演示普通用户（预请求脚本每次运行生成唯一用户名与强口令）｜期望状态：201｜断言：authenticated=true、username 与 demoUsername 一致；HttpOnly 会话 Cookie 由 Postman Cookie Jar 自动保存。"
+      },
+      "response": []
+    },
+    {
+      "name": "03 登录并保存会话 [POST /api/user/login]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('登录成功且用户名为 demoUsername', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.authenticated).to.eql(true);",
+              "  pm.expect(body.username).to.eql(pm.collectionVariables.get('demoUsername'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\":\"{{demoUsername}}\",\"password\":\"{{demoPassword}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/user/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "login"
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：演示普通用户登录｜期望状态：200｜断言：authenticated=true、username 与 demoUsername 一致；会话 Cookie jit_user_session 由 Postman Cookie Jar 自动保存并用于后续请求。"
+      },
+      "response": []
+    },
+    {
+      "name": "04 获取用户可用模型列表并提取 modelId [GET /api/v1/user/prediction-models]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('存在六字段可用模型并提取 modelId', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.models).to.be.an('array');",
+              "  const model = body.models.find(function (item) {",
+              "    return item.featureSchemaVersion === 'openstack-six-v1' && Array.isArray(item.featureNames) && item.featureNames.length === 6;",
+              "  });",
+              "  pm.expect(model).to.be.an('object');",
+              "  pm.expect(typeof model.modelId).to.eql('string');",
+              "  pm.expect(model.modelId.length).to.be.above(0);",
+              "  pm.expect(model.featureNames).to.include('ns');",
+              "  pm.expect(model.featureNames).to.include('nd');",
+              "  pm.expect(model.featureNames).to.include('nf');",
+              "  pm.expect(model.featureNames).to.include('ent');",
+              "  pm.expect(model.featureNames).to.include('la');",
+              "  pm.expect(model.featureNames).to.include('ld');",
+              "  pm.collectionVariables.set('modelId', model.modelId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-models",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-models"
+          ]
+        },
+        "description": "来源：[手写]｜场景：列出当前账户可用的缺陷预测模型｜期望状态：200｜断言：存在 featureSchemaVersion=openstack-six-v1、6 个入模字段的模型，并提取 modelId 供后续请求使用。"
+      },
+      "response": []
+    },
+    {
+      "name": "05 合法单条预测并保存 batchId [POST /api/v1/user/prediction-batches/single]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "pm.test('保存 batchId 并固定模型与来源身份', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(typeof body.batchId).to.eql('string');",
+              "  pm.expect(body.batchId.length).to.be.above(0);",
+              "  pm.expect(body.mode).to.eql('single');",
+              "  pm.expect(body.sourceKind).to.eql('single-manual');",
+              "  pm.expect(body.model.modelId).to.eql(pm.collectionVariables.get('modelId'));",
+              "  pm.expect(body.counts.records).to.eql(1);",
+              "  pm.collectionVariables.set('batchId', body.batchId);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"modelId\":\"{{modelId}}\",\"threshold\":0.5,\"source\":{\"kind\":\"manual\",\"features\":{\"ns\":1,\"nd\":1,\"nf\":1,\"ent\":1,\"la\":1,\"ld\":1},\"recordId\":\"demo-row-1\"}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-batches/single",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-batches",
+            "single"
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：用提取的 modelId 对手工六字段特征做单条预测｜期望状态：201｜断言：mode=single、sourceKind=single-manual、model.modelId 与 modelId 一致、counts.records=1，并保存 batchId；响应摘要不含 risk，风险概率在下一步批次详情中核对。"
+      },
+      "response": []
+    },
+    {
+      "name": "06 查询批次详情并断言 risk 位于 [0,1] [GET /api/v1/user/prediction-batches/{{batchId}}]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('返回记录且 risk 为 [0,1] 内数值', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.batchId).to.eql(pm.collectionVariables.get('batchId'));",
+              "  pm.expect(body.records).to.be.an('array');",
+              "  pm.expect(body.records.length).to.be.above(0);",
+              "  const risk = body.records[0].risk;",
+              "  pm.expect(typeof risk).to.eql('number');",
+              "  pm.expect(risk).to.be.at.least(0);",
+              "  pm.expect(risk).to.be.at.most(1);",
+              "  pm.expect(body.records[0].recordId).to.eql('demo-row-1');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-batches/{{batchId}}?limit=5&sort=risk",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-batches",
+            "{{batchId}}"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "5"
+            },
+            {
+              "key": "sort",
+              "value": "risk"
+            }
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：读取刚创建的单条预测批次详情｜期望状态：200｜断言：batchId 一致、records 非空且 recordId=demo-row-1、risk 为 [0,1] 内的数值。"
+      },
+      "response": []
+    },
+    {
+      "name": "07 缺字段单条预测返回 422 [POST /api/v1/user/prediction-batches/single]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 422', function () {",
+              "  pm.response.to.have.status(422);",
+              "});",
+              "pm.test('错误码为 INPUT_SCHEMA_MISMATCH 且指出缺少入模字段', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.error.code).to.eql('INPUT_SCHEMA_MISMATCH');",
+              "  pm.expect(body.error.message).to.include('缺少入模字段');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"modelId\":\"{{modelId}}\",\"threshold\":0.5,\"source\":{\"kind\":\"manual\",\"features\":{\"ns\":1},\"recordId\":\"demo-missing\"}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-batches/single",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-batches",
+            "single"
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：手工特征缺少 nd/nf/ent/la/ld 等必填入模字段｜期望状态：422｜断言：error.code=INPUT_SCHEMA_MISMATCH 且 message 指出缺少入模字段。"
+      },
+      "response": []
+    },
+    {
+      "name": "08 非法负值单条预测返回 422 [POST /api/v1/user/prediction-batches/single]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 422', function () {",
+              "  pm.response.to.have.status(422);",
+              "});",
+              "pm.test('错误码为 INPUT_INVALID 且指出字段不能为负数', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.error.code).to.eql('INPUT_INVALID');",
+              "  pm.expect(body.error.message).to.include('不能为负数');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"modelId\":\"{{modelId}}\",\"threshold\":0.5,\"source\":{\"kind\":\"manual\",\"features\":{\"ns\":-1,\"nd\":1,\"nf\":1,\"ent\":1,\"la\":1,\"ld\":1},\"recordId\":\"demo-invalid\"}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-batches/single",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-batches",
+            "single"
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：手工特征 ns 为负数｜期望状态：422｜断言：error.code=INPUT_INVALID 且 message 指出字段不能为负数。"
+      },
+      "response": []
+    },
+    {
+      "name": "09 查询历史批次列表并核对 batchId [GET /api/v1/user/prediction-batches]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "pm.test('历史列表包含刚创建的 batchId 且非法请求未保存批次', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.batches).to.be.an('array');",
+              "  const ids = body.batches.map(function (item) { return item.batchId; });",
+              "  pm.expect(ids).to.include(pm.collectionVariables.get('batchId'));",
+              "  const recordIds = body.batches.map(function (item) {",
+              "    return item.source && item.source.reference ? item.source.reference.recordId : null;",
+              "  });",
+              "  pm.expect(recordIds).to.not.include('demo-missing');",
+              "  pm.expect(recordIds).to.not.include('demo-invalid');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-batches?limit=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-batches"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：读取本人预测历史列表｜期望状态：200｜断言：batches 包含刚创建的 batchId，且缺字段/非法值请求对应的 recordId 未保存为批次。"
+      },
+      "response": []
+    },
+    {
+      "name": "10 退出普通用户登录 [POST /api/user/logout]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/user/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "user",
+            "logout"
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：注销当前普通用户会话｜期望状态：204｜断言：状态码 204，服务端撤销会话并清除 jit_user_session Cookie。"
+      },
+      "response": []
+    },
+    {
+      "name": "11 未认证访问受保护接口返回 401 [GET /api/v1/user/prediction-batches]",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('状态码为 401', function () {",
+              "  pm.response.to.have.status(401);",
+              "});",
+              "pm.test('返回 AUTH_REQUIRED 且不泄露历史数据', function () {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.error.code).to.eql('AUTH_REQUIRED');",
+              "  pm.expect(body).to.not.have.property('batches');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/user/prediction-batches?limit=20",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "user",
+            "prediction-batches"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "来源：[AI生成]｜场景：退出后以匿名身份访问受保护的预测历史接口｜期望状态：401｜断言：error.code=AUTH_REQUIRED，响应不含 batches 数据。"
+      },
+      "response": []
+    }
+  ]
+}

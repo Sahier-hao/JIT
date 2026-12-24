@@ -9,55 +9,55 @@
     "runs": [
       {
         "index": 1,
-        "acceptedMs": 46,
-        "elapsedMs": 2139,
+        "acceptedMs": 50,
+        "elapsedMs": 2086,
         "status": 202,
-        "datasetName": "perf-ui-mxesdef7-1"
+        "datasetName": "perf-ui-mxzktt78-1"
       },
       {
         "index": 2,
-        "acceptedMs": 42,
-        "elapsedMs": 2062,
+        "acceptedMs": 53,
+        "elapsedMs": 2052,
         "status": 202,
-        "datasetName": "perf-ui-mxesdef7-2"
+        "datasetName": "perf-ui-mxzktt78-2"
       },
       {
         "index": 3,
-        "acceptedMs": 45,
-        "elapsedMs": 2073,
+        "acceptedMs": 47,
+        "elapsedMs": 2000,
         "status": 202,
-        "datasetName": "perf-ui-mxesdef7-3"
+        "datasetName": "perf-ui-mxzktt78-3"
       }
     ],
-    "acceptedMedianMs": 45,
-    "completeMedianMs": 2073
+    "acceptedMedianMs": 50,
+    "completeMedianMs": 2052
   },
   "prediction": {
     "runs": [
       {
         "index": 1,
-        "createdMs": 1421,
-        "elapsedMs": 1534,
+        "createdMs": 887,
+        "elapsedMs": 996,
         "status": 201,
-        "url": "http://127.0.0.1:4174/#/my-predictions/4ec3a6bb-aa1c-4a42-b57e-ba284ba4655d"
+        "url": "http://127.0.0.1:4174/#/my-predictions/45b084b9-1c81-415e-852e-f55935376e79"
       },
       {
         "index": 2,
-        "createdMs": 837,
-        "elapsedMs": 935,
+        "createdMs": 640,
+        "elapsedMs": 784,
         "status": 201,
-        "url": "http://127.0.0.1:4174/#/my-predictions/796fbb59-636e-4127-ac13-a677433a2f62"
+        "url": "http://127.0.0.1:4174/#/my-predictions/c786b28b-6ffd-4970-9b41-c874682b917b"
       },
       {
         "index": 3,
-        "createdMs": 1420,
-        "elapsedMs": 1517,
+        "createdMs": 668,
+        "elapsedMs": 774,
         "status": 201,
-        "url": "http://127.0.0.1:4174/#/my-predictions/30814983-216d-4e49-899c-2def84896a09"
+        "url": "http://127.0.0.1:4174/#/my-predictions/6faf88d7-1b49-489a-b69f-5afc54b89ff6"
       }
     ],
-    "createdMedianMs": 1420,
-    "visibleMedianMs": 1517
+    "createdMedianMs": 668,
+    "visibleMedianMs": 784
   },
   "apiResponses": [
     {
@@ -81,6 +81,11 @@
       "method": "GET"
     },
     {
+      "url": "http://127.0.0.1:4174/api/v1/user/reminder-reads",
+      "status": 200,
+      "method": "GET"
+    },
+    {
       "url": "http://127.0.0.1:4174/api/v1/repositories?limit=100&offset=0",
       "status": 200,
       "method": "GET"
@@ -96,6 +101,66 @@
       "method": "GET"
     },
     {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets?scope=usable",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/split-preview?preset=temporal-70-15-15",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/project-events?limit=20&offset=0",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/reminder-reads",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-builds?limit=20&offset=0",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/quality-report",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets/perf-history-1853-u1-2013-11-11_2014-02-28/szz?offset=0&limit=10&typeOffset=0&typeLimit=20",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports?filename=perf-ui-mxzktt78-1.csv&format=csv&schema=openstack-six-v1",
+      "status": 202,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/00872fd5012f4fb9938afd27e66bf567",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/00872fd5012f4fb9938afd27e66bf567",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
+      "status": 200,
+      "method": "GET"
+    },
+    {
       "url": "http://127.0.0.1:4174/api/v1/user/dataset-builds?limit=20&offset=0",
       "status": 200,
       "method": "GET"
@@ -106,32 +171,37 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/datasets/import-perf-user-1-perf-ui-upload-2-2013-11-11_2014-02-28/split-preview?preset=temporal-70-15-15",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports?filename=perf-ui-mxesdef7-1.csv&format=csv&schema=openstack-six-v1",
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports?filename=perf-ui-mxzktt78-2.csv&format=csv&schema=openstack-six-v1",
       "status": 202,
       "method": "POST"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/742a443481ca4a02838d9a045c2573fa",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/742a443481ca4a02838d9a045c2573fa",
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/f6801f3fa78e4eee82f35b5847e3cf83",
       "status": 200,
       "method": "GET"
     },
     {
       "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/f6801f3fa78e4eee82f35b5847e3cf83",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/f6801f3fa78e4eee82f35b5847e3cf83",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-builds?limit=20&offset=0",
       "status": 200,
       "method": "GET"
     },
@@ -141,9 +211,14 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports?filename=perf-ui-mxesdef7-2.csv&format=csv&schema=openstack-six-v1",
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports?filename=perf-ui-mxzktt78-3.csv&format=csv&schema=openstack-six-v1",
       "status": 202,
       "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/3014b3440e8a4556b1c96221caa401cf",
+      "status": 200,
+      "method": "GET"
     },
     {
       "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
@@ -151,12 +226,7 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/df43968d90b641b9bff955ac6bab1e53",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/df43968d90b641b9bff955ac6bab1e53",
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/3014b3440e8a4556b1c96221caa401cf",
       "status": 200,
       "method": "GET"
     },
@@ -171,32 +241,12 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
+      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/3014b3440e8a4556b1c96221caa401cf",
       "status": 200,
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/datasets?scope=usable",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports?filename=perf-ui-mxesdef7-3.csv&format=csv&schema=openstack-six-v1",
-      "status": 202,
-      "method": "POST"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/907d1b66dce0457b9345c09a710df5a5",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-imports/907d1b66dce0457b9345c09a710df5a5",
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
       "status": 200,
       "method": "GET"
     },
@@ -206,7 +256,17 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
+      "url": "http://127.0.0.1:4174/api/v1/project-events?limit=20&offset=0",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/repositories?limit=100&offset=0",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/reminder-reads",
       "status": 200,
       "method": "GET"
     },
@@ -216,7 +276,12 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-models?datasetVersion=import-perf-user-1-perf-ui-mxesdef7-3-2013-11-11_2014-02-28",
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-models?datasetVersion=import-perf-user-1-perf-ui-mxzktt78-3-2013-11-11_2014-02-28",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets/import-perf-user-1-perf-ui-mxzktt78-3-2013-11-11_2014-02-28/rows?offset=0&limit=50",
       "status": 200,
       "method": "GET"
     },
@@ -226,34 +291,9 @@
       "method": "POST"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches/45b084b9-1c81-415e-852e-f55935376e79?limit=50&offset=0&sort=risk",
       "status": 200,
       "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches/4ec3a6bb-aa1c-4a42-b57e-ba284ba4655d?limit=50&offset=0&sort=risk",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/datasets?scope=usable",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-models?datasetVersion=import-perf-user-1-perf-ui-mxesdef7-3-2013-11-11_2014-02-28",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches",
-      "status": 201,
-      "method": "POST"
     },
     {
       "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
@@ -271,17 +311,12 @@
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/training-experiments",
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets/import-perf-user-1-perf-ui-mxzktt78-3-2013-11-11_2014-02-28/rows?offset=0&limit=50",
       "status": 200,
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/dataset-builds?limit=20&offset=0",
-      "status": 200,
-      "method": "GET"
-    },
-    {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-models?datasetVersion=import-perf-user-1-perf-ui-mxesdef7-3-2013-11-11_2014-02-28",
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-models?datasetVersion=import-perf-user-1-perf-ui-mxzktt78-3-2013-11-11_2014-02-28",
       "status": 200,
       "method": "GET"
     },
@@ -291,12 +326,47 @@
       "method": "POST"
     },
     {
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches/c786b28b-6ffd-4970-9b41-c874682b917b?limit=50&offset=0&sort=risk",
+      "status": 200,
+      "method": "GET"
+    },
+    {
       "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
       "status": 200,
       "method": "GET"
     },
     {
-      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches/30814983-216d-4e49-899c-2def84896a09?limit=50&offset=0&sort=risk",
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets?scope=usable",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/datasets/import-perf-user-1-perf-ui-mxzktt78-3-2013-11-11_2014-02-28/rows?offset=0&limit=50",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-models?datasetVersion=import-perf-user-1-perf-ui-mxzktt78-3-2013-11-11_2014-02-28",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches",
+      "status": 201,
+      "method": "POST"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches/6faf88d7-1b49-489a-b69f-5afc54b89ff6?limit=50&offset=0&sort=risk",
+      "status": 200,
+      "method": "GET"
+    },
+    {
+      "url": "http://127.0.0.1:4174/api/v1/user/prediction-batches?limit=30",
       "status": 200,
       "method": "GET"
     }

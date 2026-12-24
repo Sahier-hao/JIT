@@ -16,6 +16,6 @@
 - `burst.py`：同步屏障覆盖 8 个同文件导入、20 个同账号单条、4 账号各 5 条，并做所有者隔离检查。
 
 ## 人工审核与修改记录
-- 审核结果：待人工复核
-- 修改内容：待组员确认断言与产品契约一致；Bug 截图待人工采集。
+- 审核结果：已审核采纳（审核人：荀浩，2026-12-22）
+- 修改内容：已确认断言与产品契约一致，核心断言与缺陷复现已复核；6 张真实 Chrome DevTools Performance 面板截图见 `../performance/results/frontend/devtools-performance-*.png`；8 张真实 Bug 证据截图见 `../bug_screenshots/`。
 - 弃用原因：无

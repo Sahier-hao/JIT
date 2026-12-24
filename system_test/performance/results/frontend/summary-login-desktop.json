@@ -4,7 +4,7 @@
   "url": "http://127.0.0.1:4174/#/login?role=user",
   "authenticated": false,
   "lighthouseVersion": "13.7.0",
-  "fetchTime": "2026-12-08T14:12:09.237Z",
+  "fetchTime": "2026-12-23T03:31:10.679Z",
   "throttling": {
     "rttMs": 40,
     "throughputKbps": 10240,
@@ -21,37 +21,33 @@
     "disabled": false
   },
   "metrics": {
-    "firstContentfulPaintMs": 249.61,
-    "largestContentfulPaintMs": 579.01,
+    "firstContentfulPaintMs": 262.86,
+    "largestContentfulPaintMs": 262.86,
     "totalBlockingTimeMs": 0,
     "cumulativeLayoutShift": 0,
     "timeToFirstByteMs": 3,
-    "speedIndexMs": 395.22,
-    "observedLoadMs": 85,
-    "observedDomContentLoadedMs": 85,
-    "interactiveMs": 579.27,
-    "totalByteWeight": 278670,
+    "speedIndexMs": 390.61,
+    "observedLoadMs": 123,
+    "observedDomContentLoadedMs": 0,
+    "interactiveMs": 262.86,
+    "totalByteWeight": 188807,
     "performanceScore": 1
   },
   "lcpElement": null,
   "requests": {
-    "count": 8,
+    "count": 11,
     "byType": {
       "Document": {
         "requests": 1,
-        "bytes": 988
+        "bytes": 1928
       },
       "Script": {
-        "requests": 3,
-        "bytes": 206753
+        "requests": 6,
+        "bytes": 110124
       },
       "Stylesheet": {
         "requests": 1,
-        "bytes": 21923
-      },
-      "Font": {
-        "requests": 1,
-        "bytes": 48575
+        "bytes": 27748
       },
       "Fetch": {
         "requests": 1,
@@ -60,6 +56,10 @@
       "Other": {
         "requests": 1,
         "bytes": 157
+      },
+      "Font": {
+        "requests": 1,
+        "bytes": 48576
       }
     },
     "apiCount": 1,
@@ -68,9 +68,9 @@
       {
         "url": "http://127.0.0.1:4174/api/user/session",
         "status": 200,
-        "startMs": 162.75699999928474,
-        "endMs": 170.33299998939037,
-        "durationMs": 7.575999990105629,
+        "startMs": 64.32100000977516,
+        "endMs": 85.83300000429153,
+        "durationMs": 21.511999994516373,
         "transferBytes": 274
       }
     ]
@@ -84,6 +84,7 @@
       "密码"
     ],
     "missing": [],
+    "sidebarReady": true,
     "finalUrl": "http://127.0.0.1:4174/#/login?role=user"
   }
 }

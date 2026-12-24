@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "kind": "sprint2-unit-test-report",
-  "generatedAt": "2026-11-26T17:01:28Z",
+  "generatedAt": "2026-12-18T03:28:14Z",
   "status": "passed",
   "checks": {
     "inventoryComplete": true,
@@ -15,25 +15,27 @@
   },
   "identity": {
     "repository": "D:\\code\\jit-defect-prediction",
-    "gitCommit": "420696fa4d9a858ee32106dbbd90de98e7456905",
-    "identitySha256": "50216663b461a0680403f2f709e3ee9d635e05fbb035654758fc570945684b5b",
+    "gitCommit": "6aa850b6eeee1f24862695051ab30fcd0b557ac4",
+    "identitySha256": "70ee46154a2171b6fd01fa1a11b64a5e9cb3972e5ee5dbf519a515a7ffaf09b3",
     "files": {
-      "backend/jit_baseline/catalog_input.py": "c008d19c49dbe975f3cddda1a6f48a4ed69c58ddf416a01a59a7ac63711fd1ff",
-      "backend/jit_baseline/data.py": "f73d9bae7fdb99a77a1a8dfb4407b861bf3f419c3a2e0008c47b7ac084119192",
+      "backend/jit_baseline/catalog_input.py": "ad18f4e86dd9dec228445b4384470db2d441cf265e91544b182c893427bca067",
+      "backend/jit_baseline/data.py": "8f38a6ab5319e035ab26d07b82375dbe2eb346b902d0d521f246b9fdb91b1a61",
       "backend/jit_baseline/ml/algorithms.py": "65746e3310b933c0a648ff02f4b649e104310f653f67ddac0e8dacd5999b459d",
       "backend/jit_baseline/ml/metrics.py": "a9e9c7a52dc400b4de520b4f65da859f1454114eb43c8ed3ff848f011c8fb1a8",
-      "backend/jit_baseline/ml/model.py": "2a3c4cdbf9fd3033b33d1e04029db469cb1751f3e3667b91d9538bd010517e04",
-      "backend/jit_baseline/ml/splits.py": "511b1210724469ac0887983a19240eb4fa5bcd7a52bb899f8ea83e9e84498f5e",
+      "backend/jit_baseline/ml/model.py": "54a12871eb9e5f7c5d479dee14eebb0f9624115e450ef79597733e463be349a8",
+      "backend/jit_baseline/ml/splits.py": "93674d54b4ee9c52f44e948bf5eb07670594f316c467a68f96b9f09770c1ba90",
       "backend/pytest.sprint2.ini": "8b572a496a7a8c63784dd6057b4dc7a4b389efd14ecde79b9e0e7bb8f63e0683",
-      "backend/requirements.txt": "e3268fafc27c0003e0d1390412385f556be9462ccdc13167bc4925f96e892fa3",
-      "backend/tests/test_sprint2_unit_core.py": "cbc99dd4cf59c10e7020c8e19fee632323f803c8e265b9bb459c6abee683f5d1",
+      "backend/requirements.txt": "75ca2c2733d1a45c854488d5a9fe937c8b9cebbc5047fc99541c4b553ae892ff",
+      "backend/tests/test_sprint2_unit_core.py": "09dbcab587635d30ba2f3b402e4b8e9e47b8731ddca624b26c6abb136899a6d9",
+      "docs/test-delivery/sprint2-unit-test/core-tests-increment.json": "bbeec4aa0b157240bc565a433cf10748c157edf3ec51004336721323e194f6eb",
       "docs/test-delivery/sprint2-unit-test/core-tests.json": "d875bccff0c8602279b76b3a7cb8e7e2a049a78ad150ef56e41dcf806571d794",
-      "frontend/package-lock.json": "41c1b96e77125e2a683027d44c1ee4ff8a14881b3c18c1b7e116cce4a2fdd1ae",
-      "frontend/package.json": "1564379711a244a6a1d4e52cc15ca52cc6367876460bfe8fc7b6ce959ba080fd",
-      "frontend/src/features/models/modelCompatibility.ts": "f4138ecff811f041eec990ded6707485a56c9bf36147560fb6b44b6df008c665",
-      "frontend/src/features/projects/analysisScore.ts": "b07096750ac160793e820a10bec8308501d7806f82222cb95b1064fab545e1b1",
-      "frontend/src/lib/domain.ts": "37851131db567fda9107eabb6c0c0ce8fb905e17f23046796c07f5d9faf15777",
-      "frontend/src/lib/sprint2Core.test.ts": "571a041dd97ca4124da884bc9eb66d3ab2016e952c46eb53cf6204f50123c4ca",
+      "docs/test-delivery/sprint2-unit-test/manual-review-increment.json": "75d49f328a1c5b24dbc91f7ff9cd2b40f491d4cb3df8b4fb42f5ea319b36fde9",
+      "frontend/package-lock.json": "3314330c11739ea13383533e26f9c5f665911556acd746a3a71081576755c24e",
+      "frontend/package.json": "c4b029b8ddc02364a8acd82fb93d1f2d0e6c3d9dc62cc5313590ea3b5fe04ed2",
+      "frontend/src/features/models/modelCompatibility.ts": "2e2a51225c001af506aae6e01b7021b9703c8ade922bd3d3b663a2367aea1784",
+      "frontend/src/features/projects/analysisScore.ts": "4b6f994d4cc6004c490f777ef3e9ca20620071ccb8d0663e8a3d088bd2fd4adf",
+      "frontend/src/lib/domain.ts": "d7923ff094a9890104535d74af58f8eb7668cde26579e88c732eea6e1ba2f2c1",
+      "frontend/src/lib/sprint2Core.test.ts": "213a3e2acdc414d8f2f1627b01ced656a2869cd7116ee9d06668fc93126e9744",
       "frontend/vitest.sprint2.config.ts": "c495716b856576837242f38fbe84568a0a94af029f6405cef44cca0030f757f3"
     }
   },
@@ -53,8 +55,8 @@
     "passed": true,
     "manifest": "D:\\code\\jit-defect-prediction\\docs\\test-delivery\\sprint2-unit-test\\core-tests.json",
     "suiteTests": {
-      "frontend/src/lib/sprint2Core.test.ts": 52,
-      "backend/tests/test_sprint2_unit_core.py": 122
+      "backend/tests/test_sprint2_unit_core.py": 137,
+      "frontend/src/lib/sprint2Core.test.ts": 53
     },
     "functions": 48,
     "scenarioCounts": {
@@ -63,21 +65,29 @@
       "normal": 48
     },
     "sourceCounts": {
-      "ai": 174
+      "ai": 151,
+      "ai-modified": 1,
+      "handwritten": 38
     },
     "sourceByFile": {
       "backend/tests/test_sprint2_unit_core.py": {
-        "ai": 122,
-        "total": 122,
+        "handwritten": 27,
+        "ai": 110,
+        "total": 137,
         "percentages": {
-          "ai": 100.0
+          "handwritten": 19.71,
+          "ai": 80.29
         }
       },
       "frontend/src/lib/sprint2Core.test.ts": {
-        "ai": 52,
-        "total": 52,
+        "ai": 41,
+        "handwritten": 11,
+        "ai-modified": 1,
+        "total": 53,
         "percentages": {
-          "ai": 100.0
+          "ai": 77.36,
+          "handwritten": 20.75,
+          "ai-modified": 1.89
         }
       }
     },
@@ -85,67 +95,263 @@
       "backend/tests/test_sprint2_unit_core.py": "docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-core.md",
       "frontend/src/lib/sprint2Core.test.ts": "docs/test-delivery/sprint2-unit-test/prompts/frontend-sprint2-unit-core.md"
     },
+    "increment": {
+      "path": "D:\\code\\jit-defect-prediction\\docs\\test-delivery\\sprint2-unit-test\\core-tests-increment.json",
+      "additions": 16,
+      "scenarioCounts": {
+        "boundary": 5,
+        "error": 11,
+        "normal": 0
+      },
+      "promptFiles": {
+        "backend/tests/test_sprint2_unit_core.py": "docs/test-delivery/sprint2-unit-test/prompts/backend-sprint2-unit-branch-increment.md"
+      },
+      "manualReview": {
+        "status": "completed",
+        "reviewer": "荀浩",
+        "reviewedAt": "2026-12-18",
+        "note": "本轮增量用例已由负责人荀浩于 2026-12-18 复核确认；#151 用例来源经负责人复核登记为 ai-modified（原提示词未归档）。"
+      }
+    },
+    "incrementEntries": [
+      {
+        "id": "increment.backend.evaluate.error_unmatched_inputs",
+        "side": "backend",
+        "module": "jit_baseline/ml/metrics.py",
+        "function": "evaluate",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_evaluate_error_rejects_empty_or_mismatched_inputs",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.evaluate.error_invalid_label",
+        "side": "backend",
+        "module": "jit_baseline/ml/metrics.py",
+        "function": "evaluate",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_evaluate_error_rejects_invalid_label_value",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.evaluate.error_review_cost",
+        "side": "backend",
+        "module": "jit_baseline/ml/metrics.py",
+        "function": "evaluate",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_evaluate_error_rejects_negative_or_nonfinite_review_cost",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.evaluate.boundary_zero_total_cost",
+        "side": "backend",
+        "module": "jit_baseline/ml/metrics.py",
+        "function": "evaluate",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "boundary",
+        "test": "test_evaluate_boundary_handles_zero_total_cost_without_dividing_by_zero",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.evaluate.boundary_one_zero_cost",
+        "side": "backend",
+        "module": "jit_baseline/ml/metrics.py",
+        "function": "evaluate",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "boundary",
+        "test": "test_evaluate_boundary_reports_undefined_popt_when_one_cost_is_zero",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.evaluate.boundary_all_positive",
+        "side": "backend",
+        "module": "jit_baseline/ml/metrics.py",
+        "function": "evaluate",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "boundary",
+        "test": "test_evaluate_boundary_reports_undefined_popt_when_all_labels_positive",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.split_records.error_custom_too_few_groups",
+        "side": "backend",
+        "module": "jit_baseline/ml/splits.py",
+        "function": "split_records",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_split_records_error_rejects_custom_ratios_with_too_few_groups",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.resolve_preset.boundary_custom_ratios",
+        "side": "backend",
+        "module": "jit_baseline/ml/splits.py",
+        "function": "resolve_preset",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "boundary",
+        "test": "test_resolve_preset_boundary_accepts_registered_custom_ratios",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.resolve_preset.error_invalid_custom_ratios",
+        "side": "backend",
+        "module": "jit_baseline/ml/splits.py",
+        "function": "resolve_preset",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_resolve_preset_error_rejects_invalid_custom_ratios",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.policy_for_partitions.error_missing_or_empty",
+        "side": "backend",
+        "module": "jit_baseline/ml/splits.py",
+        "function": "policy_for_partitions",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_policy_for_partitions_error_rejects_missing_or_empty_partition",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.prediction_input.error_model_id",
+        "side": "backend",
+        "module": "jit_baseline/catalog_input.py",
+        "function": "prediction_input",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_prediction_input_error_rejects_malformed_model_id",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.prediction_input.error_identity_text",
+        "side": "backend",
+        "module": "jit_baseline/catalog_input.py",
+        "function": "prediction_input",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_prediction_input_error_rejects_blank_or_oversized_identity_text",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.prediction_input.error_commit_id",
+        "side": "backend",
+        "module": "jit_baseline/catalog_input.py",
+        "function": "prediction_input",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_prediction_input_error_rejects_invalid_commit_id",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.prediction_input.error_dataset_version",
+        "side": "backend",
+        "module": "jit_baseline/catalog_input.py",
+        "function": "prediction_input",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_prediction_input_error_rejects_invalid_dataset_version",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.backend.prediction_input.error_integer_overflow",
+        "side": "backend",
+        "module": "jit_baseline/catalog_input.py",
+        "function": "prediction_input",
+        "testFile": "tests/test_sprint2_unit_core.py",
+        "scenario": "error",
+        "test": "test_prediction_input_error_rejects_overflowing_integer_feature",
+        "source": "ai",
+        "note": null
+      },
+      {
+        "id": "increment.frontend.toCommit.unscored_preserved",
+        "side": "frontend",
+        "module": "src/lib/domain.ts",
+        "function": "toCommit",
+        "testFile": "src/lib/sprint2Core.test.ts",
+        "scenario": "boundary",
+        "test": "toCommit 保留未评分状态与原因",
+        "source": "ai-modified",
+        "note": "#151 提交 20d41577 新增；经负责人荀浩 2026-12-18 复核确认并采纳；原始提示词未归档，来源登记为 ai-modified。"
+      }
+    ],
     "errors": []
   },
   "manualReview": {
     "passed": true,
     "reviewer": "荀浩",
     "reviewedAt": "2026-11-26",
-    "reviewed": 48,
-    "total": 48,
+    "reviewed": 64,
+    "total": 64,
     "pending": [],
     "missing": [],
     "invalid": []
   },
   "backend": {
-    "tests": 144,
-    "passed": 144,
+    "tests": 175,
+    "passed": 175,
     "failed": 0,
     "skipped": 0,
-    "durationSeconds": 4.814,
+    "durationSeconds": 8.286,
     "failures": [],
     "skippedCases": [],
     "coverage": {
-      "linePercent": 83.76534788540246,
-      "branchPercent": 72.38805970149254,
-      "coveredLines": 614,
-      "totalLines": 733,
-      "coveredBranches": 194,
-      "totalBranches": 268,
+      "linePercent": 84.61538461538461,
+      "branchPercent": 75.51724137931035,
+      "coveredLines": 660,
+      "totalLines": 780,
+      "coveredBranches": 219,
+      "totalBranches": 290,
       "branchGaps": [
         {
           "file": "jit_baseline/catalog_input.py",
-          "branchPercent": 50.0,
-          "missingBranches": 24
+          "branchPercent": 56.25,
+          "missingBranches": 21
         },
         {
-          "file": "jit_baseline/ml/metrics.py",
-          "branchPercent": 66.66666666666667,
-          "missingBranches": 8
+          "file": "jit_baseline/data.py",
+          "branchPercent": 67.10526315789474,
+          "missingBranches": 25
         }
       ],
       "files": [
         {
           "file": "jit_baseline/catalog_input.py",
-          "lines": 62,
+          "lines": 69,
           "statements": 107,
-          "linePercent": 57.94392523364486,
-          "branches": 24,
+          "linePercent": 64.48598130841121,
+          "branches": 27,
           "branchTotal": 48,
-          "branchPercent": 50.0,
-          "missingLines": 45,
-          "missingBranches": 24
+          "branchPercent": 56.25,
+          "missingLines": 38,
+          "missingBranches": 21
         },
         {
           "file": "jit_baseline/data.py",
-          "lines": 142,
-          "statements": 170,
-          "linePercent": 83.52941176470588,
-          "branches": 48,
-          "branchTotal": 68,
-          "branchPercent": 70.58823529411765,
-          "missingLines": 28,
-          "missingBranches": 20
+          "lines": 148,
+          "statements": 186,
+          "linePercent": 79.56989247311827,
+          "branches": 51,
+          "branchTotal": 76,
+          "branchPercent": 67.10526315789474,
+          "missingLines": 38,
+          "missingBranches": 25
         },
         {
           "file": "jit_baseline/ml/algorithms.py",
@@ -160,14 +366,14 @@
         },
         {
           "file": "jit_baseline/ml/metrics.py",
-          "lines": 93,
+          "lines": 99,
           "statements": 100,
-          "linePercent": 93.0,
-          "branches": 16,
+          "linePercent": 99.0,
+          "branches": 23,
           "branchTotal": 24,
-          "branchPercent": 66.66666666666667,
-          "missingLines": 7,
-          "missingBranches": 8
+          "branchPercent": 95.83333333333333,
+          "missingLines": 1,
+          "missingBranches": 1
         },
         {
           "file": "jit_baseline/ml/model.py",
@@ -182,55 +388,58 @@
         },
         {
           "file": "jit_baseline/ml/splits.py",
-          "lines": 72,
-          "statements": 76,
-          "linePercent": 94.73684210526316,
-          "branches": 22,
-          "branchTotal": 26,
-          "branchPercent": 84.61538461538461,
-          "missingLines": 4,
-          "missingBranches": 4
+          "lines": 99,
+          "statements": 107,
+          "linePercent": 92.5233644859813,
+          "branches": 34,
+          "branchTotal": 40,
+          "branchPercent": 85.0,
+          "missingLines": 8,
+          "missingBranches": 6
         }
       ]
     },
-    "processSeconds": 7.356140499992762
+    "processSeconds": 11.402752700028941
   },
   "frontend": {
-    "tests": 52,
-    "passed": 52,
+    "tests": 53,
+    "passed": 53,
     "failed": 0,
     "skipped": 0,
-    "durationSeconds": 1.141179931640625,
+    "durationSeconds": 0.609290283203125,
     "failures": [],
     "skippedCases": [],
     "coverage": {
-      "linePercent": 98.03921568627452,
-      "branchPercent": 86.06060606060606,
-      "coveredLines": 100,
-      "totalLines": 102,
-      "coveredBranches": 142,
-      "totalBranches": 165,
+      "linePercent": 96.26168224299066,
+      "branchPercent": 83.24022346368714,
+      "coveredLines": 103,
+      "totalLines": 107,
+      "coveredBranches": 149,
+      "totalBranches": 179,
       "branchGaps": [],
       "files": [
         {
           "file": "src/features/models/modelCompatibility.ts",
-          "lines": 12,
-          "statements": 12,
-          "branches": 16,
-          "branchTotal": 16,
-          "missingLines": [],
-          "linePercent": 100.0,
-          "branchPercent": 100.0
+          "lines": 14,
+          "statements": 16,
+          "branches": 22,
+          "branchTotal": 28,
+          "missingLines": [
+            32,
+            35
+          ],
+          "linePercent": 87.5,
+          "branchPercent": 78.57142857142857
         },
         {
           "file": "src/features/projects/analysisScore.ts",
-          "lines": 33,
-          "statements": 33,
-          "branches": 22,
-          "branchTotal": 22,
+          "lines": 34,
+          "statements": 34,
+          "branches": 23,
+          "branchTotal": 24,
           "missingLines": [],
           "linePercent": 100.0,
-          "branchPercent": 100.0
+          "branchPercent": 95.83333333333333
         },
         {
           "file": "src/lib/domain.ts",
@@ -239,14 +448,14 @@
           "branches": 104,
           "branchTotal": 127,
           "missingLines": [
-            59,
-            64
+            61,
+            66
           ],
           "linePercent": 96.49122807017544,
           "branchPercent": 81.88976377952756
         }
       ]
     },
-    "processSeconds": 9.168743299960624
+    "processSeconds": 3.1801188999670558
   }
 }

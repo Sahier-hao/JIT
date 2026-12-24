@@ -5,7 +5,7 @@
 - 生成时间：2026-12-16T16:22:04.928Z
 - 执行结果：13/13 通过，失败 0
 - 反向用例：9/13（69.2%）；重点用例 7 条
-- 来源：全部 `[AI生成]`；原始提示词见 `prompts/functional_supplement_01.md`；人工复核待完成
+- 来源：[AI生成] 10、[手写] 3；AI 用例提示词见 `../prompts/functional_supplement_01.md`；人工复核完成：审核人荀浩，2026-12-18
 
 ## 分类统计
 
@@ -40,7 +40,7 @@
 - 需求：UDW-03 / UDW-06
 - 类型 / 性质：功能点测试 / 边界
 - 反向 / 重点：是 / 否
-- 来源：[AI生成]
+- 来源：[手写]
 - 自动化：`system_test/functional_supplement/scripts/run_core.mjs`
 - 前置条件：隔离服务已启动；新注册普通账户；存在管理员共享数据版本。
 - 输入数据：20 份不同的合法 openstack-six-v1 小 CSV；第 21 份 CSV；删除其中 1 个自有版本后再导入 1 份。
@@ -85,7 +85,7 @@
 - 需求：UME-06 / FIP-02
 - 类型 / 性质：异常处理及容错性测试 / 边界
 - 反向 / 重点：是 / 否
-- 来源：[AI生成]
+- 来源：[手写]
 - 自动化：`system_test/functional_supplement/scripts/run_core.mjs`
 - 前置条件：普通账户已登录；存在可用 openstack-six-v1 模型。
 - 输入数据：0 字节文件、仅表头、非 UTF-8 字节、重复 recordId、包含 bugcount 标签列、表头空字段、20000 行合法 CSV 与 20001 行 CSV。
@@ -100,7 +100,7 @@
 - 需求：AWW-01 / AWW-02 / TTM-04 / TTM-05
 - 类型 / 性质：功能点测试 / 正常
 - 反向 / 重点：否 / 是
-- 来源：[AI生成]
+- 来源：[手写]
 - 自动化：`system_test/functional_supplement/scripts/run_core.mjs`
 - 前置条件：隔离服务已初始化管理员；存在可训练的共享成熟标签数据集。
 - 输入数据：匿名与普通用户读取训练任务接口；管理员创建逻辑回归训练任务；管理页训练任务列表与详情地址。

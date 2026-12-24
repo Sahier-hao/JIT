@@ -1,15 +1,18 @@
-# 后端 Sprint2 核心单元用例提示词记录
+# 提示词：后端 Sprint2 核心单元用例
 
-## 使用的 AI 工具
+## 基本信息
 
-- 工具：OpenAI Codex
+- 使用工具：OpenAI Codex
 - 任务入口：`openspec-apply-change`
 - change：`deliver-sprint2-unit-test-report`
+- 使用日期：2026-11-26
+- 关联测试文件：`backend/tests/test_sprint2_unit_core.py`
+- 关联清单：`docs/test-delivery/sprint2-unit-test/core-tests.json`、`docs/test-delivery/sprint2-unit-test/manual-review.json`
 
 本文件记录交给 AI 编码工具、用于生成本轮新增测试与测试基础设施的完整任务提示词。
 它不是对隐藏系统提示、产品运行提示或第三方模型内部提示的归档。
 
-## 完整任务提示词
+## 提示词原文
 
 ```text
 继续实现 OpenSpec change `deliver-sprint2-unit-test-report`。
@@ -30,21 +33,20 @@ continuous-regression、分支保护或 PR 必过规则。
 最终交付必须失败。
 ```
 
-## 采用范围
+## 大模型输出摘要
 
 - 新增 `backend/tests/test_sprint2_unit_core.py`。
 - 新增清单校验器、统一运行器、报告生成器和负向报告测试。
 - 未修改产品运行逻辑、训练算法、API、数据或已归档证据。
 - AI 新增的每个正式用例均以 `# [AI生成]` 标记。
+- 用例到核心函数的映射：`docs/test-delivery/sprint2-unit-test/core-tests.json`。
+- 人工审核记录：`docs/test-delivery/sprint2-unit-test/manual-review.json`。
+- 2026-11-26 补充轮次新增正式预测、特征矩阵、预测输入、类别策略、切分与指标断言的完整提示词见
+  [`unit_test_sprint2_extension_01.md`](unit_test_sprint2_extension_01.md)。本轮新增用例
+  仍标记为 `[AI生成]`，原 48 项核心函数已于 2026-11-26 由荀浩签署，扩展轮次已于 2026-12-22 由荀浩复核采纳。
 
-## 测试文件与定位
+## 人工审核与修改记录
 
-- 测试文件：`backend/tests/test_sprint2_unit_core.py`
-- 用例到核心函数的映射：`docs/test-delivery/sprint2-unit-test/core-tests.json`
-- 人工审核待办：`docs/test-delivery/sprint2-unit-test/manual-review.json`
-
-## 2026-11-26 补充轮次
-
-本轮新增正式预测、特征矩阵、预测输入、类别策略、切分与指标断言的完整提示词见
-[`unit_test_sprint2_extension_01.md`](unit_test_sprint2_extension_01.md)。本轮新增用例
-仍标记为 `[AI生成]`，核心业务断言等待负责人逐条复核，未由 AI 代签。
+- 审核结果：已审核采纳（审核人：荀浩；原 48 项核心函数 2026-11-26 签署，扩展轮次 2026-12-22 复核）
+- 修改内容：已逐条核对核心断言与用例来源，无实质逻辑修改，确认采纳（审核人：荀浩，2026-11-26 / 2026-12-22）
+- 弃用原因：无

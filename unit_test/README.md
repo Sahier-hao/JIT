@@ -1,53 +1,56 @@
-# Sprint2 单元测试交付
+# 单元测试交付
 
-当前基线提交：`be2d7b1f8a6c9bea69f17ea20e8c34374be93d72`。
-旧报告绑定历史提交 `a505859...`，已由本次实际运行结果替代。
+> 四类测试总览见交付包根目录 `README.md`（相对路径 `../README.md`）。
 
-**本地执行状态：通过。** 后端 144 条、前端 52 条，失败 0、跳过 0。
-**正式交付状态：已通过人工复核。** 48 个核心函数全部由负责人荀浩于 2026-11-26 逐条核对；
-报告状态为 `passed`，机器清单、测试结果、覆盖率和人工复核记录一致。
+## 当前状态（2026-12-18 重跑）
 
-## 快速复现
+- 代码基线：`main @ 6aa850b6eeee1f24862695051ab30fcd0b557ac4`
+- 状态：**通过**（`passed`）；后端 **175/175**、前端 **53/53**，失败 0、跳过 0（进程耗时约 11.4s / 3.2s）
+- 范围：48 个核心函数（正常 / 边界 / 异常各 48 条）+ 增量用例；用例定义 190 个测试函数，参数化展开后共执行 228 条
+- 覆盖率（同口径）：后端行 **84.62%** / 分支 **75.52%**；前端行 **96.26%** / 分支 **83.24%**
+- 来源：`[AI生成]` 151 个、`[AI生成-人工修改]` 1 个、`[手写]` 38 个（按测试函数/用例计；参数化展开 228 条 = 179 AI + 1 AI修改 + 48 手写）
+- 人工复核：**64/64** 完成（审核人荀浩；原 48 项 2026-11-26，增量 16 项 2026-12-18）
 
-Windows PowerShell，本机没有可用的 `python3`；`npm.ps1` 可能被执行策略拦截，因此统一使用
-`python` 与 `npm.cmd`。
+## 目录
+
+```text
+unit_test/
+├── README.md                 # 本说明
+├── tests/                    # 测试代码与清单副本（backend/、frontend/、core-tests.json、manual-review*.json 等）
+├── coverage_report/          # 覆盖率报告：report.md / report.json / report-zh.pdf|html|png、coverage HTML/PDF/JSON、junit.xml
+└── prompts/                  # AI 提示词归档（4 个提示词 + README.md）
+```
+
+> 交付包不含 `MANIFEST.json`：仓库根 `unit_test/MANIFEST.json` 是 2026-11-26 旧快照清单，与 2026-12-18 交付包内容不符，未复制；如需清单请以 `coverage_report/report.json` 与 `tests/core-tests.json` 为准。
+
+## 维护源与复跑
+
+交付副本由脚本从仓库测试源生成；真正维护源：
+- 后端：`backend/tests/test_sprint2_unit_core.py`
+- 前端：`frontend/src/lib/sprint2Core.test.ts`
+- 交付源目录：`docs/test-delivery/sprint2-unit-test/`
+
+### 直接跑单元测试 + 生成覆盖率网页（推荐演示）
+
+不依赖清单审核闸门，也不受系统 `Temp` 目录权限限制：
 
 ```powershell
+# 后端（预期 175 passed，-v 逐条显示用例名；跑完自动打开覆盖率网页）
 Set-Location backend
-.\.venv\Scripts\python.exe -m scripts.validate_sprint2_unit_inventory --require-sources
-.\.venv\Scripts\python.exe -m pytest -c pytest.sprint2.ini tests\test_sprint2_unit_core.py
+.\.venv\Scripts\python.exe -m pytest -c pytest.sprint2.ini --basetemp=..\.cache\sprint2-unit\pytest-tmp tests\test_sprint2_unit_core.py -v
+start ..\.cache\sprint2-unit\backend-coverage\index.html
 
+# 前端（预期 53 passed；跑完自动打开覆盖率网页）
 Set-Location ..\frontend
-npm.cmd run test:unit:sprint2
+npm run test:unit:sprint2
+start ..\.cache\sprint2-unit\frontend-coverage\index.html
 ```
 
-一次运行两端并生成报告：
+跑完用浏览器打开仓库根下的 `.cache/sprint2-unit/backend-coverage/index.html` 和 `.cache/sprint2-unit/frontend-coverage/index.html` 即可查看行/分支覆盖率。
 
-```powershell
-Set-Location backend
-.\.venv\Scripts\python.exe -m scripts.run_sprint2_unit
-```
+### 重打包流水线
 
-在隔离副本中验证干净检出、两端耗时和报告身份：
-
-```powershell
-Set-Location backend
-.\.venv\Scripts\python.exe -m scripts.run_sprint2_clean_checkout
-```
-
-`run_sprint2_unit` 的退出码为 0，报告 `checks` 全部为 true。若只看本地测试，请执行上面的
-pytest 与 vitest 命令。
-
-## 中文报告
-
-提交版报告使用中文：
-
-- `coverage_report/report-zh.pdf`：可直接提交的中文 PDF。
-- `coverage_report/report-zh.html`、`coverage_report/report-zh.png`：中文网页与截图版。
-- `coverage_report/report.md`：中文 Markdown 源报告。
-
-`coverage.py` 自动生成的 `backend-coverage.pdf`、`frontend-coverage.pdf` 保留英文工具界面，
-仅作为原始覆盖率底稿，不再作为报告正文。重新生成中文报告：
+> 前置条件：需在已复核清单（`core-tests-increment.json` 无 `unconfirmed`）的分支运行；若 Windows 报系统临时目录权限错（`WinError 5`），先在当前终端将 `$env:TEMP` 与 `$env:TMP` 指向有权限的目录（如项目内 `.cache\tmp`）。
 
 ```powershell
 Set-Location backend
@@ -56,122 +59,4 @@ Set-Location backend
 .\.venv\Scripts\python.exe -m scripts.package_unit_test_submission
 ```
 
-## 范围
-
-- 后端：`jit_baseline/data.py`、`jit_baseline/ml/metrics.py`、`jit_baseline/ml/splits.py`、
-  `jit_baseline/ml/algorithms.py`、`jit_baseline/ml/model.py`、`jit_baseline/catalog_input.py`。
-  兼容转发文件 `jit_baseline/{metrics,splits,algorithms}.py` 不再计入覆盖率分母。
-- 前端：`src/lib/domain.ts`、`src/features/projects/analysisScore.ts`、
-  `src/features/models/modelCompatibility.ts`。
-- 明确排除：React 组件、SQLite、HTTP、真实模型训练/模型包、Playwright 与需要网络的集成测试。
-
-## 同口径覆盖率
-
-下表使用同一范围和同一统计方式；“行”采用 coverage 工具的语句/行口径。
-
-| 端 | 改进前行 | 改进前行分母 | 改进后行 | 改进后行分母 | 改进前分支 | 改进后分支 | 改进后分支分母 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 后端 | 53.89% | 395/733 | 83.77% | 614/733 | 42.91% | 72.39% | 194/268 |
-| 前端 | 52.94% | 54/102 | 98.04% | 100/102 | 60.60% | 86.06% | 142/165 |
-
-主要文件：
-
-| 文件 | 行覆盖 | 行分母 | 分支覆盖 | 分支分母 |
-| --- | ---: | ---: | ---: | ---: |
-| `jit_baseline/data.py` | 83.53% | 142/170 | 70.59% | 48/68 |
-| `jit_baseline/ml/algorithms.py` | 92.63% | 88/95 | 80.56% | 29/36 |
-| `jit_baseline/ml/metrics.py` | 93.00% | 93/100 | 66.67% | 16/24 |
-| `jit_baseline/ml/splits.py` | 94.74% | 72/76 | 84.62% | 22/26 |
-| `jit_baseline/ml/model.py` | 84.86% | 157/185 | 83.33% | 55/66 |
-| `jit_baseline/catalog_input.py` | 57.94% | 62/107 | 50.00% | 24/48 |
-| `src/lib/domain.ts` | 96.49% | 55/57 | 81.89% | 104/127 |
-| `src/features/projects/analysisScore.ts` | 100.00% | 33/33 | 100.00% | 22/22 |
-| `src/features/models/modelCompatibility.ts` | 100.00% | 12/12 | 100.00% | 16/16 |
-
-重要未覆盖分支：
-
-- `catalog_input.py` 只覆盖正式预测入口；登记、批量提升、异步请求读取和 UUID 其他入口未纳入本次核心风险范围。
-- `ml/metrics.py` 的 Popt/IFA 退化分支只在完整评价测试中覆盖，Sprint2 仅覆盖主要评价路径和预算边界。
-- `ml/model.py` 的深度训练历史回调、深度验证损失路径和 `_deep_estimator` 懒加载未覆盖，避免把 torch 训练引入快速单元层。
-- `data.py` 的下载成功写盘、来源多文件组合等路径未覆盖；网络入口在快速层使用受控替身，避免外部依赖。
-
-## 遗留观察
-
-- `scoreHistogram` 使用 `Math.floor(risk / 0.05)` 分桶；由于浮点除法，`0.30 / 0.05`
-  为 `5.999...`，`0.30` 会进入 `0.25 – 0.30` 档而不是 `0.30 – 0.35` 档。本次没有把该行为
-  固化成通过用例，也没有修改产品代码；建议负责人确认分桶契约后单独修复，并补 `0.30`
-  边界用例。
-
-## 用例与来源
-
-- 机器清单：[`core-tests.json`](tests/core-tests.json)，48 个核心函数，正常/边界/异常各 48 个。
-- 测试定义：后端 122 个测试函数、前端 52 个；pytest 参数化展开后共执行 196 条（后端 144、前端 52）。
-- 来源：`[AI生成]` 174 个测试函数（100%）；`[AI生成-人工修改]` 0；`[手写]` 0。
-- 所有新增核心断言均等待负责人逐条复核；复核清单见
-  [`manual-review-checklist.md`](tests/manual-review-checklist.md)。
-- 四组隔离反证（预测列、同时间戳切分、预算触线、分档阈值）见
-  [`mutation-checks.md`](tests/mutation-checks.md)。
-- 提示词归档：[`prompts/backend-sprint2-unit-core.md`](prompts/backend-sprint2-unit-core.md)、
-  [`prompts/frontend-sprint2-unit-core.md`](prompts/frontend-sprint2-unit-core.md)、
-  [`prompts/unit_test_sprint2_extension_01.md`](prompts/unit_test_sprint2_extension_01.md)。
-
-`contextKey` 的“异常”用例验证的是异常 `records` 不会污染稳定上下文键，属于异常输入下的稳定性，
-不是格式校验；数据格式校验由 `parseDataset` 负责。
-
-## 交付目录
-
-仓库测试是唯一维护源；`unit_test/` 是从同一版本生成的可提交副本，包含：
-
-```text
-unit_test/
-├── tests/
-│   ├── backend/test_sprint2_unit_core.py
-│   └── frontend/sprint2Core.test.ts
-├── coverage_report/
-│   ├── backend-coverage.html/
-│   ├── frontend-coverage.html/
-│   ├── backend-coverage.json
-│   ├── frontend-coverage-final.json
-│   ├── backend-junit.xml
-│   ├── frontend-results.json
-│   ├── backend-coverage.pdf
-│   ├── frontend-coverage.pdf
-│   ├── report-zh.html
-│   ├── report-zh.pdf
-│   ├── report-zh.png
-│   ├── report.md
-│   └── report.json
-├── prompts/
-├── README.md
-└── MANIFEST.json
-```
-
-生成命令：
-
-```powershell
-Set-Location backend
-.\.venv\Scripts\python.exe -m scripts.package_unit_test_submission
-```
-
-## 三个验收问题
-
-1. **核心逻辑测到了什么**：正式预测的类别列选择、风险数量和数值边界；特征矩阵的 schema 列序、
-   语义向量拼接与非法输入；预测输入的两种来源与冲突；时间切分的手算成员归属和同时间戳成组；
-   指标的同分排序、预算触线和单类标签；前端 0.10/0.25 分档、未评分处理与模型可用性。
-2. **业务逻辑写错时哪些用例会失败**：固定取预测第二列会触发
-   `test_predict_risks_normal_selects_label_one_column_when_classes_are_reversed`；把预算判断
-   `>` 改成 `>=` 会触发 `test_evaluate_boundary_includes_commit_when_budget_is_exactly_reached`；
-   同一时间戳被拆分会触发
-   `test_split_records_boundary_keeps_same_timestamp_group_in_one_partition`；阈值 `>=` 改成 `>`
-   会触发 `scoreBand 边界命中 0.10 与 0.25 阈值`。
-3. **老师如何复现**：在安装锁定依赖的干净检出中执行 `backend\.venv\Scripts\python.exe -m
-   scripts.run_sprint2_clean_checkout`；本次隔离副本两端合计 11.58 秒，144+52 条通过。报告中的
-   `manualReviewComplete` 仍为 false，表示等待真人签字，不是测试失败。
-
-## 环境与原始结果
-
-- Python 3.14.2；Node `v24.13.0`；npm 11.6.2。
-- 后端进程约 10.00 秒，前端进程约 1.64 秒；单条普通用例毫秒级，无网络、正式库或正式模型包。
-- 原始 JUnit、Vitest JSON、覆盖率 JSON/HTML/PDF 位于 `.cache/sprint2-unit/`，报告生成后复制到
-  `generated/` 与 `unit_test/coverage_report/`。
-- 本目录只服务 Sprint2 一次性交付，不增加长期 PR 门禁，不修改分支保护或 `continuous-regression`。
+详细数值与逐文件覆盖率：`docs/test-delivery/sprint2-unit-test/generated/report.md`（仓库维护源路径）或本目录 `coverage_report/report.md` 与 `report.json`。

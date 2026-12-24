@@ -38,7 +38,7 @@
       }
     },
     "aiSource": "[AI生成]；提示词见 prompts/functional_supplement_01.md",
-    "humanReview": "pending（核心业务断言与人工签署尚未完成，不代签）"
+    "humanReview": "已完成：审核人荀浩，2026-12-18，核心业务断言逐条复核通过"
   },
   "counts": {
     "total": 13,

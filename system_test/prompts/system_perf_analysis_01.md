@@ -16,6 +16,6 @@
 - `export_evidence.py` 仅复制脱敏证据到 `docs/evidence/sprint3-performance-20261208/`。
 
 ## 人工审核与修改记录
-- 审核结果：待人工复核
-- 修改内容：缺陷严重级别、根因与优化建议待组员确认；截图待人工采集。
+- 审核结果：已审核采纳（审核人：荀浩，2026-12-22）
+- 修改内容：缺陷严重级别、根因与优化建议已复核；6 张真实 Chrome DevTools Performance 面板截图见 `../performance/results/frontend/devtools-performance-*.png`；8 张真实 Bug 证据截图见 `../bug_screenshots/`（含 `PERF-DEF-01-before-after.png`、`PERF-DEF-02-before-after.png`）。
 - 弃用原因：无

@@ -1,0 +1,2852 @@
+{
+  "format": "sonarqube-issues-export-v1",
+  "projectKey": "JIT-Defect-Prediction",
+  "projectVersion": "local-scan-20261218",
+  "fetchedAt": "2026-12-23T02:05:00+08:00",
+  "apiEndpoint": "http://127.0.0.1:9000/api/issues/search",
+  "query": {
+    "componentKeys": "JIT-Defect-Prediction",
+    "resolved": "false",
+    "types": "CODE_SMELL,BUG,VULNERABILITY",
+    "additionalFields": "rules",
+    "ps": 500,
+    "p": 1
+  },
+  "total": 48,
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 500,
+    "total": 48
+  },
+  "effortTotal": 471,
+  "facets": [],
+  "rules": [
+    {
+      "key": "typescript:S7773",
+      "name": "Number static methods and properties should be preferred over global equivalents",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "typescript:S6845",
+      "name": "Non-interactive DOM elements should not have the `tabindex` attribute",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "python:S3923",
+      "name": "All branches in a conditional structure should not have exactly the same implementation",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S5332",
+      "name": "Clear-text protocols should not be used",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S6974",
+      "name": "Subclasses of Scikit-Learn's \"BaseEstimator\" should not set attributes ending with \"_\" in the \"__init__\" method",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "typescript:S7737",
+      "name": "Objects should not be used as default parameters",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "python:S5855",
+      "name": "Regex alternatives should not be redundant",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S3516",
+      "name": "Functions returns should not be invariant",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S6729",
+      "name": "np.nonzero should be preferred over np.where when only the condition parameter is set",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S1244",
+      "name": "Floating point numbers should not be tested for equality",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "typescript:S6850",
+      "name": "Heading elements should have accessible content",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "typescript:S7767",
+      "name": "Bitwise operators should not be used to truncate numbers",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "typescript:S6959",
+      "name": "\"Array.reduce()\" calls should include an initial value",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "python:S9152",
+      "name": "Context manager generators should ensure cleanup runs",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S8786",
+      "name": "Regular expressions should not cause non-linear backtracking",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "python:S2245",
+      "name": "Pseudorandom number generators (PRNGs) should not be used in security contexts",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "typescript:S6638",
+      "name": "Binary expressions should not always return the same value",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "typescript:S4822",
+      "name": "Promise rejections should not be caught by \"try\" blocks",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    },
+    {
+      "key": "python:S2612",
+      "name": "File permissions should not be set to world-accessible values",
+      "lang": "py",
+      "status": "READY",
+      "langName": "Python"
+    },
+    {
+      "key": "typescript:S8786",
+      "name": "Regular expressions should not cause non-linear backtracking",
+      "lang": "ts",
+      "status": "READY",
+      "langName": "TypeScript"
+    }
+  ],
+  "components": [
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/datasets/qualityContract.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "qualityContract.ts",
+      "longName": "frontend/src/features/datasets/qualityContract.ts",
+      "path": "frontend/src/features/datasets/qualityContract.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/multilanguage.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "multilanguage.py",
+      "longName": "backend/jit_baseline/multilanguage.py",
+      "path": "backend/jit_baseline/multilanguage.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/reviews/prReview.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "prReview.ts",
+      "longName": "frontend/src/features/reviews/prReview.ts",
+      "path": "frontend/src/features/reviews/prReview.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/projects/components/RepositoryOverview.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "RepositoryOverview.tsx",
+      "longName": "frontend/src/features/projects/components/RepositoryOverview.tsx",
+      "path": "frontend/src/features/projects/components/RepositoryOverview.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/services/sync.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "sync.py",
+      "longName": "backend/jit_baseline/services/sync.py",
+      "path": "backend/jit_baseline/services/sync.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/account/activeJobs.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "activeJobs.ts",
+      "longName": "frontend/src/features/account/activeJobs.ts",
+      "path": "frontend/src/features/account/activeJobs.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/ml/collect.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "collect.py",
+      "longName": "backend/jit_baseline/ml/collect.py",
+      "path": "backend/jit_baseline/ml/collect.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/datasets/pages/MyDataPage.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "MyDataPage.tsx",
+      "longName": "frontend/src/features/datasets/pages/MyDataPage.tsx",
+      "path": "frontend/src/features/datasets/pages/MyDataPage.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/projects/repositoryContract.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "repositoryContract.ts",
+      "longName": "frontend/src/features/projects/repositoryContract.ts",
+      "path": "frontend/src/features/projects/repositoryContract.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "deep.py",
+      "longName": "backend/jit_baseline/ml/deep.py",
+      "path": "backend/jit_baseline/ml/deep.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/ml/explanation_narrative.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "explanation_narrative.py",
+      "longName": "backend/jit_baseline/ml/explanation_narrative.py",
+      "path": "backend/jit_baseline/ml/explanation_narrative.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/releaseEvidence.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "releaseEvidence.tsx",
+      "longName": "frontend/src/releaseEvidence.tsx",
+      "path": "frontend/src/releaseEvidence.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/admin/AdminCatalogLayout.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "AdminCatalogLayout.tsx",
+      "longName": "frontend/src/features/admin/AdminCatalogLayout.tsx",
+      "path": "frontend/src/features/admin/AdminCatalogLayout.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/projects/pages/ProjectPage.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "ProjectPage.tsx",
+      "longName": "frontend/src/features/projects/pages/ProjectPage.tsx",
+      "path": "frontend/src/features/projects/pages/ProjectPage.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/projects/projectActivityClient.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "projectActivityClient.ts",
+      "longName": "frontend/src/features/projects/projectActivityClient.ts",
+      "path": "frontend/src/features/projects/projectActivityClient.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/components/ui/card.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "card.tsx",
+      "longName": "frontend/src/components/ui/card.tsx",
+      "path": "frontend/src/components/ui/card.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/docs/docsContent.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "docsContent.ts",
+      "longName": "frontend/src/features/docs/docsContent.ts",
+      "path": "frontend/src/features/docs/docsContent.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/reports/evaluation_matrix.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "evaluation_matrix.py",
+      "longName": "backend/jit_baseline/reports/evaluation_matrix.py",
+      "path": "backend/jit_baseline/reports/evaluation_matrix.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/app/routeTable.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "routeTable.ts",
+      "longName": "frontend/src/app/routeTable.ts",
+      "path": "frontend/src/app/routeTable.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/admin/AdminTrainingExperimentPage.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "AdminTrainingExperimentPage.tsx",
+      "longName": "frontend/src/features/admin/AdminTrainingExperimentPage.tsx",
+      "path": "frontend/src/features/admin/AdminTrainingExperimentPage.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitline.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "jitline.py",
+      "longName": "backend/jit_baseline/author_repro/jitline.py",
+      "path": "backend/jit_baseline/author_repro/jitline.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/research/line_train.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "line_train.py",
+      "longName": "backend/jit_baseline/research/line_train.py",
+      "path": "backend/jit_baseline/research/line_train.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/lib/bootPrefetch.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "bootPrefetch.ts",
+      "longName": "frontend/src/lib/bootPrefetch.ts",
+      "path": "frontend/src/lib/bootPrefetch.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/research/components/TrendPanels.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "TrendPanels.tsx",
+      "longName": "frontend/src/features/research/components/TrendPanels.tsx",
+      "path": "frontend/src/features/research/components/TrendPanels.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/projects/components/ProjectTrends.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "ProjectTrends.tsx",
+      "longName": "frontend/src/features/projects/components/ProjectTrends.tsx",
+      "path": "frontend/src/features/projects/components/ProjectTrends.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/features/datasets/mydata/format.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "format.ts",
+      "longName": "frontend/src/features/datasets/mydata/format.ts",
+      "path": "frontend/src/features/datasets/mydata/format.ts"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/services/pr_git_input.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "pr_git_input.py",
+      "longName": "backend/jit_baseline/services/pr_git_input.py",
+      "path": "backend/jit_baseline/services/pr_git_input.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitsmart.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "jitsmart.py",
+      "longName": "backend/jit_baseline/author_repro/jitsmart.py",
+      "path": "backend/jit_baseline/author_repro/jitsmart.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/components/shared/Markdown.tsx",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "Markdown.tsx",
+      "longName": "frontend/src/components/shared/Markdown.tsx",
+      "path": "frontend/src/components/shared/Markdown.tsx"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/research/user_training.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "user_training.py",
+      "longName": "backend/jit_baseline/research/user_training.py",
+      "path": "backend/jit_baseline/research/user_training.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/core/api_errors.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "api_errors.py",
+      "longName": "backend/jit_baseline/core/api_errors.py",
+      "path": "backend/jit_baseline/core/api_errors.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "deepjit.py",
+      "longName": "backend/jit_baseline/author_repro/deepjit.py",
+      "path": "backend/jit_baseline/author_repro/deepjit.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction",
+      "enabled": true,
+      "qualifier": "TRK",
+      "name": "JIT-Defect-Prediction",
+      "longName": "JIT-Defect-Prediction"
+    },
+    {
+      "key": "JIT-Defect-Prediction:backend/jit_baseline/ml/defect_type_evaluation.py",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "defect_type_evaluation.py",
+      "longName": "backend/jit_baseline/ml/defect_type_evaluation.py",
+      "path": "backend/jit_baseline/ml/defect_type_evaluation.py"
+    },
+    {
+      "key": "JIT-Defect-Prediction:frontend/src/app/navigation.ts",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "navigation.ts",
+      "longName": "frontend/src/app/navigation.ts",
+      "path": "frontend/src/app/navigation.ts"
+    }
+  ],
+  "issues": [
+    {
+      "key": "e65851dc-5291-4cd1-aca6-03f9b44a1dc2",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 129,
+      "hash": "5b10d79d1cd9d6f2953ad94a03695bf2",
+      "textRange": {
+        "startLine": 129,
+        "endLine": 129,
+        "startOffset": 16,
+        "endOffset": 37
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "d52b25b4-fb7e-42b0-a067-6c7b71b93119",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 130,
+      "hash": "9e5f05d93531cda03da9b29131dbd7db",
+      "textRange": {
+        "startLine": 130,
+        "endLine": 130,
+        "startOffset": 16,
+        "endOffset": 37
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "143cb27a-d482-4c1a-a166-982c75a9868d",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 245,
+      "hash": "6bd89d9ee3f8d996df2a6ef1d2de1939",
+      "textRange": {
+        "startLine": 245,
+        "endLine": 245,
+        "startOffset": 24,
+        "endOffset": 57
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "21303829-b12a-4ca8-91d8-55485ab00fd5",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 246,
+      "hash": "c8a31ac12f8860f99ccf0b7aa48815e1",
+      "textRange": {
+        "startLine": 246,
+        "endLine": 246,
+        "startOffset": 24,
+        "endOffset": 57
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "e344d94a-dc78-4e4b-8293-2c058927660a",
+      "rule": "python:S2245",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 252,
+      "hash": "b834b3810894a447d94b7c4483c25de4",
+      "textRange": {
+        "startLine": 252,
+        "endLine": 252,
+        "startOffset": 29,
+        "endOffset": 70
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "TRUSTWORTHY",
+      "cleanCodeAttributeCategory": "RESPONSIBLE",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "7d67ac06-58d9-405a-bd3a-e519282f94d9",
+      "rule": "python:S2245",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/deepjit.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 253,
+      "hash": "2f0a27b76f2ead8afc57c9b71c779e1b",
+      "textRange": {
+        "startLine": 253,
+        "endLine": 253,
+        "startOffset": 30,
+        "endOffset": 71
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "TRUSTWORTHY",
+      "cleanCodeAttributeCategory": "RESPONSIBLE",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "06ee1b87-c678-461e-bded-2d37dbe4fbf6",
+      "rule": "python:S2245",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitline.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 225,
+      "hash": "777c4ff18201060e4494501611170f8d",
+      "textRange": {
+        "startLine": 225,
+        "endLine": 225,
+        "startOffset": 16,
+        "endOffset": 53
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "TRUSTWORTHY",
+      "cleanCodeAttributeCategory": "RESPONSIBLE",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "1de749dc-a535-4551-9789-243f8187bfa9",
+      "rule": "python:S2245",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitline.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 225,
+      "hash": "777c4ff18201060e4494501611170f8d",
+      "textRange": {
+        "startLine": 225,
+        "endLine": 225,
+        "startOffset": 56,
+        "endOffset": 93
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "TRUSTWORTHY",
+      "cleanCodeAttributeCategory": "RESPONSIBLE",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "a1a115ff-8490-4a6a-b6dc-ab5a0f1f937e",
+      "rule": "python:S2245",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitline.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 226,
+      "hash": "c55a4e8b25b69582723554a34ec0abd5",
+      "textRange": {
+        "startLine": 226,
+        "endLine": 226,
+        "startOffset": 8,
+        "endOffset": 32
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure that using this pseudorandom number generator is safe here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "TRUSTWORTHY",
+      "cleanCodeAttributeCategory": "RESPONSIBLE",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "c41442ad-607d-4145-978e-7c10c899e6d5",
+      "rule": "python:S3923",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitsmart.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 251,
+      "hash": "ed11870e5669a5c85962a300e52969af",
+      "textRange": {
+        "startLine": 251,
+        "endLine": 251,
+        "startOffset": 33,
+        "endOffset": 35
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitsmart.py",
+              "textRange": {
+                "startLine": 251,
+                "endLine": 251,
+                "startOffset": 20,
+                "endOffset": 32
+              },
+              "msg": "Duplicated statements.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/author_repro/jitsmart.py",
+              "textRange": {
+                "startLine": 251,
+                "endLine": 251,
+                "startOffset": 65,
+                "endOffset": 77
+              },
+              "msg": "Duplicated statements.",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "This conditional expression returns the same value whether the condition is \"true\" or \"false\".",
+      "effort": "15min",
+      "debt": "15min",
+      "author": "",
+      "tags": [
+        "convention",
+        "suspicious"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "85bfceee-e6e7-42ce-9935-748445b403e1",
+      "rule": "python:S5855",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/core/api_errors.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 209,
+      "hash": "1159e0081f581706f9cbbba292720757",
+      "textRange": {
+        "startLine": 209,
+        "endLine": 209,
+        "startOffset": 144,
+        "endOffset": 150
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/core/api_errors.py",
+              "textRange": {
+                "startLine": 209,
+                "endLine": 209,
+                "startOffset": 151,
+                "endOffset": 178
+              },
+              "msg": "Alternative to keep",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Remove or rework this redundant alternative.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "regex"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "7e196dd7-cdf4-4383-8103-d2eb02082829",
+      "rule": "python:S5332",
+      "severity": "MINOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/collect.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 81,
+      "hash": "bc4b8d7714a09923420ca1fbaa15e9be",
+      "textRange": {
+        "startLine": 81,
+        "endLine": 81,
+        "startOffset": 15,
+        "endOffset": 24
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Using HTTP protocol is insecure. Use HTTPS instead.",
+      "effort": "30min",
+      "debt": "30min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "cryptography",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "COMPLETE",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "LOW"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "66dfb876-db01-41c0-917d-c7d0fdd4db48",
+      "rule": "python:S2612",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/collect.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 942,
+      "hash": "3432e96c3151dbebe55b6870db4b1a7e",
+      "textRange": {
+        "startLine": 942,
+        "endLine": 942,
+        "startOffset": 27,
+        "endOffset": 32
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Make sure this permission is safe.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "cwe",
+        "former-hotspot"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "VULNERABILITY",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "b153d16f-f5a6-4f68-b4c7-f8060ad8d20f",
+      "rule": "python:S6974",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 129,
+      "hash": "1d645938bd46c4efa81ed1ec4dd6a95d",
+      "textRange": {
+        "startLine": 129,
+        "endLine": 129,
+        "startOffset": 13,
+        "endOffset": 27
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+              "textRange": {
+                "startLine": 118,
+                "endLine": 118,
+                "startOffset": 6,
+                "endOffset": 28
+              },
+              "msg": "The attribute is used in this estimator",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Move this estimated attribute in the `fit` method.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "machine-learning",
+        "scikit-learn"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "97cd81b0-e234-412c-9e30-e4863927248d",
+      "rule": "python:S6974",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 130,
+      "hash": "7a7b93c5e6b06f0576fa5200f5114b19",
+      "textRange": {
+        "startLine": 130,
+        "endLine": 130,
+        "startOffset": 13,
+        "endOffset": 21
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+              "textRange": {
+                "startLine": 118,
+                "endLine": 118,
+                "startOffset": 6,
+                "endOffset": 28
+              },
+              "msg": "The attribute is used in this estimator",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Move this estimated attribute in the `fit` method.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "machine-learning",
+        "scikit-learn"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "1a3d6e01-fa35-4d31-a093-72bd40cbc270",
+      "rule": "python:S6974",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 131,
+      "hash": "20c27be7b8600ed70bf3da51378d2261",
+      "textRange": {
+        "startLine": 131,
+        "endLine": 131,
+        "startOffset": 13,
+        "endOffset": 20
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/deep.py",
+              "textRange": {
+                "startLine": 118,
+                "endLine": 118,
+                "startOffset": 6,
+                "endOffset": 28
+              },
+              "msg": "The attribute is used in this estimator",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Move this estimated attribute in the `fit` method.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "machine-learning",
+        "scikit-learn"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "b7245f2d-031b-4dd3-8ade-850ffed41efc",
+      "rule": "python:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/defect_type_evaluation.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 23,
+      "hash": "a3af0636274fbe58eeffad6233adbb0f",
+      "textRange": {
+        "startLine": 23,
+        "endLine": 23,
+        "startOffset": 29,
+        "endOffset": 36
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "750cd383-6a5f-4928-95fb-2b932a16a383",
+      "rule": "python:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/ml/explanation_narrative.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 173,
+      "hash": "ef616468b89a4b70799faa712f05d777",
+      "textRange": {
+        "startLine": 173,
+        "endLine": 173,
+        "startOffset": 33,
+        "endOffset": 40
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "e07393ac-a834-4a5a-99d4-5c3be9f76c72",
+      "rule": "python:S1244",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/multilanguage.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 182,
+      "hash": "e21a1b8fc467890ef4792fb16511fc31",
+      "textRange": {
+        "startLine": 182,
+        "endLine": 182,
+        "startOffset": 7,
+        "endOffset": 42
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Do not perform equality checks with floating point values.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "pytorch",
+        "data-science",
+        "numpy",
+        "suspicious"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "a494c40b-6202-480d-8282-439bad91cb8d",
+      "rule": "python:S1244",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/reports/evaluation_matrix.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 178,
+      "hash": "0745f3450a82eca8eb214f43ccdf4418",
+      "textRange": {
+        "startLine": 178,
+        "endLine": 178,
+        "startOffset": 58,
+        "endOffset": 66
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Do not perform equality checks with floating point values.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "pytorch",
+        "data-science",
+        "numpy",
+        "suspicious"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "2a5c9214-571c-4c8b-a582-67cc70df7bec",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/research/line_train.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 229,
+      "hash": "bd40b8a8d3f3dfa5fac0ff27bde0bed0",
+      "textRange": {
+        "startLine": 229,
+        "endLine": 229,
+        "startOffset": 34,
+        "endOffset": 54
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "51c798cb-c0dd-4496-b25f-f3f1495808be",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/research/line_train.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 229,
+      "hash": "bd40b8a8d3f3dfa5fac0ff27bde0bed0",
+      "textRange": {
+        "startLine": 229,
+        "endLine": 229,
+        "startOffset": 59,
+        "endOffset": 78
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "a22d3d5b-b81a-48db-b592-7c0ad43f6313",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/research/user_training.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 209,
+      "hash": "6bd89d9ee3f8d996df2a6ef1d2de1939",
+      "textRange": {
+        "startLine": 209,
+        "endLine": 209,
+        "startOffset": 16,
+        "endOffset": 49
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "cf71302f-201d-4c33-8a55-c0b1ede31d49",
+      "rule": "python:S6729",
+      "severity": "CRITICAL",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/research/user_training.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 210,
+      "hash": "c8a31ac12f8860f99ccf0b7aa48815e1",
+      "textRange": {
+        "startLine": 210,
+        "endLine": 210,
+        "startOffset": 16,
+        "endOffset": 49
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use \"np.nonzero\" when only the condition parameter is provided to \"np.where\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "data-science",
+        "numpy"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "02c3c6b4-5f69-469a-a511-9f008131a0a5",
+      "rule": "python:S9152",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/services/pr_git_input.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 123,
+      "hash": "f49a779b592175b38c66cece04e8356c",
+      "textRange": {
+        "startLine": 123,
+        "endLine": 123,
+        "startOffset": 12,
+        "endOffset": 24
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/services/pr_git_input.py",
+              "textRange": {
+                "startLine": 124,
+                "endLine": 124,
+                "startOffset": 12,
+                "endOffset": 38
+              },
+              "msg": "Move this into \"try\"/\"finally\".",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Cleanup after this \"yield\" may be skipped on early exit.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "pitfall"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "COMPLETE",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "d5bc1e80-343f-40bf-98be-cca0edccf03b",
+      "rule": "python:S3516",
+      "severity": "BLOCKER",
+      "component": "JIT-Defect-Prediction:backend/jit_baseline/services/sync.py",
+      "project": "JIT-Defect-Prediction",
+      "line": 950,
+      "hash": "fca8868e606f505d005e4e495e2aa8a4",
+      "textRange": {
+        "startLine": 950,
+        "endLine": 950,
+        "startOffset": 8,
+        "endOffset": 18
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/services/sync.py",
+              "textRange": {
+                "startLine": 956,
+                "endLine": 956,
+                "startOffset": 8,
+                "endOffset": 20
+              },
+              "msg": "returned value",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:backend/jit_baseline/services/sync.py",
+              "textRange": {
+                "startLine": 952,
+                "endLine": 952,
+                "startOffset": 12,
+                "endOffset": 24
+              },
+              "msg": "returned value",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Refactor this method to not always return the same value.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "",
+      "tags": [
+        "design",
+        "confusing"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "BLOCKER"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "d40a30b2-a8b7-4145-9412-5b864f8bf07a",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/app/navigation.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 75,
+      "hash": "b1b0d95b68b004f73f7059a8e4922dd3",
+      "textRange": {
+        "startLine": 75,
+        "endLine": 75,
+        "startOffset": 33,
+        "endOffset": 39
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "ab5f51cd-48f5-4575-9f16-f7b0eedee3d9",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/app/routeTable.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 224,
+      "hash": "d1229fcbb430ae9ddff1d8a8a5ea6958",
+      "textRange": {
+        "startLine": 224,
+        "endLine": 224,
+        "startOffset": 62,
+        "endOffset": 74
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "3e9f1a66-5e2f-4eb2-8b76-2d8aa6960bfb",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/app/routeTable.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 225,
+      "hash": "6e2cb48aac51228b9abd197d6a362cc6",
+      "textRange": {
+        "startLine": 225,
+        "endLine": 225,
+        "startOffset": 61,
+        "endOffset": 73
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "becbb627-dd0b-4b16-8de9-9bf7295bfba0",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/components/shared/Markdown.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 5,
+      "hash": "59fd543d37c53e31c63942f971de5851",
+      "textRange": {
+        "startLine": 5,
+        "endLine": 5,
+        "startOffset": 22,
+        "endOffset": 60
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "2bf9ef58-1a20-4c94-ba81-f5ff93836bbb",
+      "rule": "typescript:S6850",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/components/ui/card.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 32,
+      "hash": "7bbb0578ee9897d673a97250669d8dec",
+      "textRange": {
+        "startLine": 32,
+        "endLine": 36,
+        "startOffset": 4,
+        "endOffset": 6
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Headings must have content and the content must be accessible by a screen reader.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "fb2a0e5b-f704-4dda-839c-be77f842c67b",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/account/activeJobs.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 22,
+      "hash": "ca85241498d192290d463ea39d4fe88c",
+      "textRange": {
+        "startLine": 22,
+        "endLine": 22,
+        "startOffset": 41,
+        "endOffset": 53
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "9bc3e599-0118-466d-8a54-aca6bebbe22d",
+      "rule": "typescript:S6845",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/admin/AdminCatalogLayout.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 33,
+      "hash": "0fad2b4fb0574247988e8893a3f3c840",
+      "textRange": {
+        "startLine": 33,
+        "endLine": 33,
+        "startOffset": 64,
+        "endOffset": 76
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "`tabIndex` should only be declared on interactive elements.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "eda37a03-79df-4013-b18c-56a1a1176816",
+      "rule": "typescript:S6638",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/admin/AdminTrainingExperimentPage.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 164,
+      "hash": "f6b749f0c90ac53864d86d5f3c3c75c9",
+      "textRange": {
+        "startLine": 164,
+        "endLine": 164,
+        "startOffset": 50,
+        "endOffset": 52
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Unexpected constant binary expression. Compares constantly with the right-hand side of the `==`.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "90eb75d1-3f09-4798-9759-2f1bab174031",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/datasets/mydata/format.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 86,
+      "hash": "f477182d9c097a37a227f0d5f1ec441c",
+      "textRange": {
+        "startLine": 86,
+        "endLine": 86,
+        "startOffset": 47,
+        "endOffset": 59
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "199dc8c6-1890-4c70-8e6a-15508d549ba5",
+      "rule": "typescript:S6845",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/datasets/pages/MyDataPage.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 378,
+      "hash": "fbee8141afb0bbf4c7be2dc9bf5f4139",
+      "textRange": {
+        "startLine": 378,
+        "endLine": 378,
+        "startOffset": 323,
+        "endOffset": 335
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "`tabIndex` should only be declared on interactive elements.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "af548121-dc5f-4c2c-a4a2-c920773d09ff",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/datasets/qualityContract.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 247,
+      "hash": "be24182c4e1d0b1606f05cb372a8c63c",
+      "textRange": {
+        "startLine": 247,
+        "endLine": 247,
+        "startOffset": 70,
+        "endOffset": 76
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "1e37e30c-0b24-476a-84ef-2261e98b9bfb",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/docs/docsContent.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 25,
+      "hash": "881159e271588efe829d415f98ea2a1c",
+      "textRange": {
+        "startLine": 25,
+        "endLine": 25,
+        "startOffset": 16,
+        "endOffset": 71
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "94b1069d-250e-4b93-b34e-f20f2fa8fbf5",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/docs/docsContent.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 51,
+      "hash": "fc32254316c4754ad719edc52686e88a",
+      "textRange": {
+        "startLine": 51,
+        "endLine": 51,
+        "startOffset": 13,
+        "endOffset": 37
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "c689fced-06df-483f-b810-168c06b2cff2",
+      "rule": "typescript:S6845",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/projects/components/ProjectTrends.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 287,
+      "hash": "f0e07e2e13c92f80a481957185cfc8c2",
+      "textRange": {
+        "startLine": 287,
+        "endLine": 287,
+        "startOffset": 137,
+        "endOffset": 149
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "`tabIndex` should only be declared on interactive elements.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "690f7fdb-272b-415e-b3cf-35f43ca940a4",
+      "rule": "typescript:S6845",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/projects/components/RepositoryOverview.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 97,
+      "hash": "ccccdf8fd37644d3d4de51b79245983c",
+      "textRange": {
+        "startLine": 97,
+        "endLine": 97,
+        "startOffset": 137,
+        "endOffset": 149
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "`tabIndex` should only be declared on interactive elements.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "d09cbc58-ae7b-40a1-a152-bf656b82d126",
+      "rule": "typescript:S7773",
+      "severity": "MINOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/projects/pages/ProjectPage.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 165,
+      "hash": "d142c65b81deb3502eec306c2c8c7d67",
+      "textRange": {
+        "startLine": 165,
+        "endLine": 165,
+        "startOffset": 52,
+        "endOffset": 55
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Prefer `Number.NaN` over `NaN`.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "",
+      "tags": [
+        "convention",
+        "es2015",
+        "editable-source"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": true,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "84662f4a-b666-4826-86e2-3448e8a4a44f",
+      "rule": "typescript:S7737",
+      "severity": "MINOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/projects/projectActivityClient.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 47,
+      "hash": "c75a53b97d24791a4ec4efcc4415c9e8",
+      "textRange": {
+        "startLine": 47,
+        "endLine": 47,
+        "startOffset": 83,
+        "endOffset": 102
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Do not use an object literal as default for parameter `scope`.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "editable-source",
+        "confusing",
+        "pitfall"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "acb6a1f5-eae0-4ade-89d1-c7127a018592",
+      "rule": "typescript:S8786",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/projects/repositoryContract.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 422,
+      "hash": "7a8e096cd228365a8bb12e69dcaad410",
+      "textRange": {
+        "startLine": 422,
+        "endLine": 422,
+        "startOffset": 30,
+        "endOffset": 36
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+      "effort": "20min",
+      "debt": "20min",
+      "author": "",
+      "tags": [
+        "regex",
+        "performance"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "EFFICIENT",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "9aa973d8-a261-4347-9d50-9e18d379a8d5",
+      "rule": "typescript:S6845",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/research/components/TrendPanels.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 310,
+      "hash": "14ce10e7a58d815a7ea942119b52fbb0",
+      "textRange": {
+        "startLine": 310,
+        "endLine": 310,
+        "startOffset": 73,
+        "endOffset": 85
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "`tabIndex` should only be declared on interactive elements.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "e4a73bfa-0d90-4137-81d8-4cfd37891b82",
+      "rule": "typescript:S7767",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/features/reviews/prReview.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 305,
+      "hash": "2a911f1b5eab8b69f76b674562f91293",
+      "textRange": {
+        "startLine": 305,
+        "endLine": 305,
+        "startOffset": 58,
+        "endOffset": 106
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use `Math.trunc` instead of `| 0`.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "es2015",
+        "confusing"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "CODE_SMELL",
+      "scope": "MAIN",
+      "quickFixAvailable": true,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "40685613-7839-4a8e-974d-a83587fd6c64",
+      "rule": "typescript:S4822",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/lib/bootPrefetch.ts",
+      "project": "JIT-Defect-Prediction",
+      "line": 79,
+      "hash": "80d5b17efc16ace990c07580fc3e85eb",
+      "textRange": {
+        "startLine": 79,
+        "endLine": 79,
+        "startOffset": 2,
+        "endOffset": 5
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "JIT-Defect-Prediction:frontend/src/lib/bootPrefetch.ts",
+              "textRange": {
+                "startLine": 81,
+                "endLine": 81,
+                "startOffset": 72,
+                "endOffset": 85
+              },
+              "msg": "Caught promise",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Consider removing this 'try' statement as promise rejection is already captured by '.catch()' method.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "",
+      "tags": [
+        "es2017",
+        "type-dependent"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "LOGICAL",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    },
+    {
+      "key": "e48b5ef2-ffc8-4d3c-9d18-ac1761922dfb",
+      "rule": "typescript:S6959",
+      "severity": "MAJOR",
+      "component": "JIT-Defect-Prediction:frontend/src/releaseEvidence.tsx",
+      "project": "JIT-Defect-Prediction",
+      "line": 33,
+      "hash": "7df1734a9278b0c32d6cc8128247b9bf",
+      "textRange": {
+        "startLine": 33,
+        "endLine": 33,
+        "startOffset": 19,
+        "endOffset": 25
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Add an initial value to this \"reduce()\" call.",
+      "effort": "2min",
+      "debt": "2min",
+      "author": "",
+      "tags": [
+        "type-dependent"
+      ],
+      "creationDate": "2026-12-23T01:57:33+08:00",
+      "updateDate": "2026-12-23T01:57:33+08:00",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": [],
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "prioritizedRule": false,
+      "fromSonarQubeUpdate": false,
+      "internalTags": [],
+      "linkedTicketStatus": "NOT_LINKED"
+    }
+  ]
+}

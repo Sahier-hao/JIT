@@ -46,30 +46,30 @@
   <h1>Sprint2 单元测试报告</h1>
   <div class="status">报告状态：通过</div>
   <dl class="meta">
-    <dt>代码提交</dt><dd><code>420696fa4d9a858ee32106dbbd90de98e7456905</code></dd>
-    <dt>测试身份</dt><dd><code>50216663b461a0680403f2f709e3ee9d635e05fbb035654758fc570945684b5b</code></dd>
-    <dt>生成时间</dt><dd>2026-11-26T17:01:28Z</dd>
+    <dt>代码提交</dt><dd><code>6aa850b6eeee1f24862695051ab30fcd0b557ac4</code></dd>
+    <dt>测试身份</dt><dd><code>70ee46154a2171b6fd01fa1a11b64a5e9cb3972e5ee5dbf519a515a7ffaf09b3</code></dd>
+    <dt>生成时间</dt><dd>2026-12-18T03:28:14Z</dd>
     <dt>测试函数</dt><dd>48 个；正常、边界、异常各 48 个</dd>
-    <dt>人工复核</dt><dd>已完成，48/48 个核心函数；审核人：荀浩</dd>
+    <dt>人工复核</dt><dd>已完成，64/64 个核心函数；审核人：荀浩</dd>
   </dl>
 
   <h2>一、测试结果汇总</h2>
   <table>
     <thead><tr><th>测试端</th><th>通过</th><th>失败</th><th>跳过</th><th>进程耗时</th><th>行覆盖</th><th>分支覆盖</th></tr></thead>
-    <tbody><tr><td>后端</td><td>144</td><td>0</td><td>0</td><td>7.36 秒</td><td>83.77%</td><td>72.39%</td></tr><tr><td>前端</td><td>52</td><td>0</td><td>0</td><td>9.17 秒</td><td>98.04%</td><td>86.06%</td></tr></tbody>
+    <tbody><tr><td>后端</td><td>175</td><td>0</td><td>0</td><td>11.40 秒</td><td>84.62%</td><td>75.52%</td></tr><tr><td>前端</td><td>53</td><td>0</td><td>0</td><td>3.18 秒</td><td>96.26%</td><td>83.24%</td></tr></tbody>
   </table>
-  <p>参数化展开后共执行 196 条测试；测试函数共 174 个。</p>
+  <p>参数化展开后共执行 228 条测试；测试函数共 190 个。</p>
 
   <h2>二、覆盖率明细</h2>
   <table>
     <thead><tr><th>文件</th><th>行覆盖</th><th>行分子/分母</th><th>分支覆盖</th><th>分支分子/分母</th></tr></thead>
-    <tbody><tr><td><code>jit_baseline/catalog_input.py</code></td><td>57.94%</td><td>62/107</td><td>50.00%</td><td>24/48</td></tr><tr><td><code>jit_baseline/data.py</code></td><td>83.53%</td><td>142/170</td><td>70.59%</td><td>48/68</td></tr><tr><td><code>jit_baseline/ml/algorithms.py</code></td><td>92.63%</td><td>88/95</td><td>80.56%</td><td>29/36</td></tr><tr><td><code>jit_baseline/ml/metrics.py</code></td><td>93.00%</td><td>93/100</td><td>66.67%</td><td>16/24</td></tr><tr><td><code>jit_baseline/ml/model.py</code></td><td>84.86%</td><td>157/185</td><td>83.33%</td><td>55/66</td></tr><tr><td><code>jit_baseline/ml/splits.py</code></td><td>94.74%</td><td>72/76</td><td>84.62%</td><td>22/26</td></tr><tr><td><code>src/features/models/modelCompatibility.ts</code></td><td>100.00%</td><td>12/12</td><td>100.00%</td><td>16/16</td></tr><tr><td><code>src/features/projects/analysisScore.ts</code></td><td>100.00%</td><td>33/33</td><td>100.00%</td><td>22/22</td></tr><tr><td><code>src/lib/domain.ts</code></td><td>96.49%</td><td>55/57</td><td>81.89%</td><td>104/127</td></tr></tbody>
+    <tbody><tr><td><code>jit_baseline/catalog_input.py</code></td><td>64.49%</td><td>69/107</td><td>56.25%</td><td>27/48</td></tr><tr><td><code>jit_baseline/data.py</code></td><td>79.57%</td><td>148/186</td><td>67.11%</td><td>51/76</td></tr><tr><td><code>jit_baseline/ml/algorithms.py</code></td><td>92.63%</td><td>88/95</td><td>80.56%</td><td>29/36</td></tr><tr><td><code>jit_baseline/ml/metrics.py</code></td><td>99.00%</td><td>99/100</td><td>95.83%</td><td>23/24</td></tr><tr><td><code>jit_baseline/ml/model.py</code></td><td>84.86%</td><td>157/185</td><td>83.33%</td><td>55/66</td></tr><tr><td><code>jit_baseline/ml/splits.py</code></td><td>92.52%</td><td>99/107</td><td>85.00%</td><td>34/40</td></tr><tr><td><code>src/features/models/modelCompatibility.ts</code></td><td>87.50%</td><td>14/16</td><td>78.57%</td><td>22/28</td></tr><tr><td><code>src/features/projects/analysisScore.ts</code></td><td>100.00%</td><td>34/34</td><td>95.83%</td><td>23/24</td></tr><tr><td><code>src/lib/domain.ts</code></td><td>96.49%</td><td>55/57</td><td>81.89%</td><td>104/127</td></tr></tbody>
   </table>
 
   <h2>三、用例来源</h2>
   <ul>
-    <li>AI 生成：174 个</li>
-    <li>AI 生成后人工修改：0 个</li>
+    <li>AI 生成：189 个</li>
+    <li>AI 生成后人工修改：1 个</li>
     <li>手写：0 个</li>
   </ul>
   <p class="note">本报告是中文提交版。`coverage.py` 生成的英文 HTML/PDF 仅作为原始工具底稿保留，不作为报告正文。</p>
@@ -83,7 +83,7 @@
   </ul>
 
   <h2>五、结论</h2>
-  <p>本次 Sprint2 单元测试共执行 196 条，失败 0 条，跳过 0 条。后端行覆盖率 83.77%，前端行覆盖率 98.04%，达到本次交付门槛。测试结果、覆盖率和人工复核记录均来自已保存的原始结果。</p>
+  <p>本次 Sprint2 单元测试共执行 228 条，失败 0 条，跳过 0 条。后端行覆盖率 84.62%，前端行覆盖率 96.26%，达到本次交付门槛。测试结果、覆盖率和人工复核记录均来自已保存的原始结果。</p>
 
   <footer>本报告由原始 JUnit、Vitest JSON 和两端覆盖率 JSON 生成；Sprint2 一次性交付，不改变持续回归或 PR 门禁。</footer>
 </main>

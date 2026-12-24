@@ -1,15 +1,15 @@
 {
   "config": {
     "argv": [
-      "D:\\Node\\node.exe",
-      "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\node_modules\\@playwright\\test\\cli.js",
+      "<node>",
+      "<workspace>\\frontend\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "--config",
       "playwright.regression-pr.config.ts",
       "--project=guided-evidence"
     ],
-    "configFile": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\playwright.regression-pr.config.ts",
-    "rootDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+    "configFile": "<workspace>\\frontend\\playwright.regression-pr.config.ts",
+    "rootDir": "<workspace>/frontend/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -25,7 +25,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/docs/evidence/_run/regression-pr/results",
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -33,7 +33,7 @@
         },
         "id": "pr-account",
         "name": "pr-account",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "pr-account-continuation.spec.ts"
@@ -41,7 +41,7 @@
         "timeout": 180000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/docs/evidence/_run/regression-pr/results",
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -49,7 +49,7 @@
         },
         "id": "guided-evidence",
         "name": "guided-evidence",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "guided-model-review-evidence.spec.ts"
@@ -57,7 +57,55 @@
         "timeout": 180000
       },
       {
-        "outputDir": "C:/Users/fgdvf/Desktop/openspec/JIT/docs/evidence/_run/shadcn-ui/results",
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "java-rules-suggestions",
+        "name": "java-rules-suggestions",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "java-rules-template-suggestions.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "line-ranking",
+        "name": "line-ranking",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "pr-line-ranking-highlight.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/regression-pr/results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "deepseek-ai",
+        "name": "deepseek-ai",
+        "testDir": "<workspace>/frontend/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "deepseek-ai-suggestions.spec.ts"
+        ],
+        "timeout": 180000
+      },
+      {
+        "outputDir": "<workspace>/docs/evidence/_run/shadcn-ui/results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -65,7 +113,7 @@
         },
         "id": "shadcn",
         "name": "shadcn",
-        "testDir": "C:/Users/fgdvf/Desktop/openspec/JIT/frontend/e2e",
+        "testDir": "<workspace>/frontend/e2e",
         "testIgnore": [],
         "testMatch": [
           "shadcn-workspaces.spec.ts"
@@ -77,15 +125,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\docs\\evidence\\_run\\regression-pr\\results",
+        "outputDir": "<workspace>\\docs\\evidence\\_run\\regression-pr\\results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "guided-evidence",
-        "testDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e",
-        "snapshotDir": "C:\\Users\\fgdvf\\Desktop\\openspec\\JIT\\frontend\\e2e",
+        "testDir": "<workspace>\\frontend\\e2e",
+        "snapshotDir": "<workspace>\\frontend\\e2e",
         "testIgnore": [],
         "testMatch": "guided-model-review-evidence.spec.ts",
         "timeout": 180000,
@@ -149,12 +197,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12011,
+                  "duration": 59224,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-04T13:36:32.587Z",
+                  "startTime": "2026-12-23T03:54:16.812Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -172,8 +220,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-04T13:35:41.426Z",
-    "duration": 65908.866,
+    "startTime": "2026-12-23T03:53:14.462Z",
+    "duration": 123892.723,
     "expected": 1,
     "skipped": 0,
     "unexpected": 0,

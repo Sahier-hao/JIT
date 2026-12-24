@@ -8,29 +8,40 @@
 |---|---|---|
 | 单元测试 | 不在本任务范围 | 仅复用了 `backend/tests/test_performance.py` 的 P95 口径作参考，未新增或替代单元测试交付 |
 | 集成测试 | 不在本任务范围 | 本轮用真实 HTTP/浏览器链路验证性能，不替代 Postman/接口集成用例集 |
-| 系统测试 | 性能部分完成 | 服务端负载、压力、瞬时并发三类与前端 Lighthouse/交互均已实际执行；功能、安全、Bug 闭环由其他任务/组员承担 |
+| 系统测试 | 性能部分完成（2026-12-23 在候选 `main @ 6aa850b6` 重跑并更新正式报告） | 服务端负载、压力、瞬时并发与 NFR-01、前端 Lighthouse/交互均已实际执行；功能、安全、Bug 闭环由其他任务/组员承担 |
 | 验收测试 | 不在本任务范围 | 未编写验收方案、验收用例或验收结论 |
 
 ## 二、服务端三类
 
 | 场景 | 状态 | 关键结果 | 证据 |
 |---|---|---|---|
-| 负载 10 并发 ×10 分钟 | 完成 | 4,850 请求、8.09 req/s、总 P95 587 ms / P99 1,150 ms、单条 P95 691 ms、错误率 0；进程 CPU 平均 98.1%、RSS 峰值 240 MB | `results/load-10/`、`reports/charts/load-load-10-resources.png` |
-| 压力 5→25 | 完成 | 峰值 8.34 req/s @10；最后稳定档 10（P95 582 ms），拐点 15（P95 3.83 s）；20/25 档 6.51/7.88 s，连续触发停止；无 5xx；撤压 5 并发 P95 354 ms | `results/stress/summary.json`、`reports/charts/stress-*.png` |
-| 瞬时并发 | 完成 | 8 个同文件导入复用 1 个任务；同账号 20 批次唯一；4 账号 20 批次无跨账号读取；导入受理 P95 219 ms、终态 P95 1,840 ms | `results/burst/report.json`、`results/import-load/report.json` |
+| 负载 10 并发 ×10 分钟 | 完成 | 5,356 请求、8.94 req/s、总 P95 265.2 ms / P99 341.9 ms、单条 P95 282.46 ms、错误率 0；进程 CPU 平均 52.71%、峰值 129.60%；RSS 平均 355.6 MiB、峰值 429.0 MiB；主机内存平均 76.02%、峰值 83.8% | `results/load-10/`、`reports/charts/load-load-10-resources.png` |
+| 压力 5→50 | 完成 | 8 档全部完成、未触发连续两档停止判据（`stoppedAtUsers: null`）；吞吐 4.51→20.52 req/s；50 并发单条 P95 2,023.84 ms（<5 秒阈值）、无 5xx、错误率 0；撤压 5 并发 2 分钟 P95 178.54 ms | `results/stress/summary.json`、`reports/charts/stress-*.png` |
+| 瞬时并发 | 完成 | 8 个同文件导入全部 202、复用 1 个任务（7 次复用）；同账号 20 次单条全部 201、20 个不同批次；4 账号 20 批次无跨账号读取（本人 200、他人 404）；导入受理 P95 273.17 ms、到终态 P95 3,360.92 ms（8/8 完成、每任务 1,853 行、无错误） | `results/burst/report.json`、`results/import-load/report.json` |
+
+以上为 2026-12-23 在候选 `main` / `6aa850b6`（`6aa850b6eeee1f24862695051ab30fcd0b557ac4`）隔离环境真实重跑的结果。与历史基线 `02d4ac8`（2026-12-08）相比：负载吞吐 8.94 vs 8.09 req/s、总 P95 265.2 vs 587 ms、单条 P95 282.46 vs 691 ms，错误率仍为 0；压力未复现旧基线 15 并发拐点与 25 档停止；**需关注项**：服务进程 RSS 峰值 429.0 MiB 高于旧记录 240 MiB、主机内存平均 76.02%，异步导入终态 P95 3,360.92 ms 高于旧记录 1,840 ms。
 
 ## 三、前端
 
+2026-12-23 在 `6aa850b6` 隔离副本、干净临时环境（仅 `prepare_environment.py` + `provision.py`，未运行 `import_load`/`burst`）中重测（Lighthouse 13.7.0，单次测量；移动模拟 4G/4×CPU，桌面 1440×900/10 Mbps）：
+
 | 场景 | 状态 | 关键结果 | 证据 |
 |---|---|---|---|
-| 登录页 | 完成 | 桌面 LCP 579 ms；移动 LCP 2,671 ms、TBT 267 ms、CLS 0 | `results/frontend/lighthouse-login-*` |
-| 数据上传页 | 完成 | 桌面 LCP 1,125 ms；移动 LCP 4,812 ms、TBT 486 ms、CLS 0 | `results/frontend/lighthouse-data-*` |
-| 预测结果页 | 完成 | 桌面 LCP 935 ms；移动 LCP 4,119 ms、TBT 280 ms、CLS 0 | `results/frontend/lighthouse-results-*` |
-| 交互耗时 | 完成 | 上传确认→完成中位 2,073 ms；开始预测→结果可见中位 1,517 ms | `results/frontend/interactions.json` |
+| 登录页 | 完成 | 桌面 LCP 262.86 ms；移动 LCP 1,609.38 ms、TBT 172.5 ms、CLS 0；`contentCheck` 通过 | `results/frontend/lighthouse-login-*`、`summary.json` |
+| 数据上传页 | 完成 | 桌面 LCP 629.66 ms；移动 LCP 2,258.63 ms、TBT 410.42 ms、CLS 0；`contentCheck` 通过（12 标记） | `results/frontend/lighthouse-data-*`、`summary.json` |
+| 预测结果页 | 完成 | 桌面 LCP 617.11 ms；移动 LCP 2,518.06 ms（**单次略高于 2.5 秒约 18 ms，需关注**）、TBT 206 ms、CLS 0；`contentCheck` 通过（50 行分页 `1–50 / 1,853`） | `results/frontend/lighthouse-results-*`、`summary.json` |
+| 交互耗时 | 完成 | 上传确认中位 50 ms（50/53/47），确认到导入完成可见中位 2,052 ms（2,086/2,052/2,000）；开始预测中位 668 ms（887/640/668），到结果记录可见中位 784 ms（996/784/774） | `results/frontend/interactions.json` |
 
-以上为 Sprint 3 基线（2026-12-08）。后续首屏优化经复核修订（2026-12-17）：移除 LCP 观察器对业务渲染/请求的控制，预取绑定同一次首屏导航与同一身份并在 TTL 后过期，结果页首屏即请求完整 50 条记录（不再使用 1 行摘要），下方详情、结果表与内置字体在首屏内容完成绘制并进入空闲后按实际内容就绪挂载，结果表逐行解析同样延后到绘制后。在相同隔离环境按同一预设重新实测原基线（`4153caf6`）与修订版生产构建，各 3 次 Lighthouse 中位数：
+- **达标情况**：桌面三页 LCP 全部低于 2.5 秒；移动端登录与数据页低于 2.5 秒，结果页本次单次测量略高于门槛约 18 ms（CLS 全 0）；相比历史基线 `02d4ac8` 移动 LCP 2,671 / 4,812 / 4,119 ms 已大幅下降，但结果页移动端需多次复测确认稳定性。2026-12-17 在旧构建上的优化复核三次中位为移动 933.89 / 2,254.12 / 2,392.30 ms（均 <2,500 ms），仅作历史对比。
+- 证据：`results/frontend/` 与 `reports/前端性能测试报告.html/.pdf`、`reports/frontend-performance-metrics.xlsx`。2026-12-22 生成的 6 份 CDP trace（`traces/`）与 6 张 DevTools Performance 面板截图（`results/frontend/devtools-performance-*.png`，2400×1500，基于 2026-12-22 旧构建 trace）保留，不替换 2026-12-23 正式报告 Lighthouse 数字。
 
-| 页面 | 预设 | 基线 LCP 原始三次 → 中位数 | 修订版 LCP 原始三次 → 中位数 | 基线 / 修订版 CLS 中位数 | 修订版 TBT 中位数 |
+### 历史优化复核记录（2026-12-17，旧构建；非当前 2026-12-23 正式报告数字）
+
+> 以下记录保留当时的移动端首屏优化复核结果，供追溯；当前正式报告以本节上方 2026-12-23 在 `6aa850b6` 上的重跑结果为准。
+
+后续首屏优化经复核修订（2026-12-17）：移除 LCP 观察器对业务渲染/请求的控制，预取绑定同一次首屏导航与同一身份并在 TTL 后过期，结果页首屏即请求完整 50 条记录（不再使用 1 行摘要），下方详情、结果表与内置字体在首屏内容完成绘制并进入空闲后按实际内容就绪挂载，结果表逐行解析同样延后到绘制后。在相同隔离环境按同一预设重新实测原基线（`4153caf6`）与修订版生产构建，各 3 次 Lighthouse 中位数：
+
+| 页面 | 预设 | 历史基线 LCP 原始三次 → 中位数 | 修订版 LCP 原始三次 → 中位数 | 基线 / 修订版 CLS 中位数 | 修订版 TBT 中位数 |
 |---|---:|---|---|---:|---:|
 | 登录 | 移动 | 3,258.42 / 3,261.84 / 3,172.59 → 3,258.42 ms | 941.12 / 913.04 / 933.89 → **933.89 ms** | 0 / 0 | 122.50 ms |
 | 登录 | 桌面 | 724.52 / 821.15 / 739.37 → 739.37 ms | 259.15 / 279.06 / 253.89 → **259.15 ms** | 0 / 0 | 0 ms |
@@ -39,34 +50,35 @@
 | 结果 | 移动 | 4,683.92 / 4,623.08 / 4,535.45 → 4,623.08 ms | 2,389.66 / 2,392.30 / 2,408.91 → **2,392.30 ms** | 0 / 0 | 290.50 ms |
 | 结果 | 桌面 | 1,166.51 / 1,124.79 / 1,079.09 → 1,124.79 ms | 637.11 / 656.74 / 619.35 → **637.11 ms** | 0 / 0 | 0 ms |
 
-修订版三页移动 LCP 中位数均低于 2.5 秒（较同环境基线下降约 48%–71%），桌面端全部低于 2.5 秒；原始 CLS 全部为 0。`contentCheck` 已加强为实际校验数据页来源/质量/标签/文件明细、质量评价与 SZZ 内容，以及结果页完整 50 行、`1–50 / 1,853` 分页、结果边界与预测记录侧栏，全部场景通过。
+修订版（旧构建）三页移动 LCP 中位数均低于 2.5 秒（较同环境基线下降约 48%–71%），桌面端全部低于 2.5 秒；原始 CLS 全部为 0。`contentCheck` 已加强为实际校验数据页来源/质量/标签/文件明细、质量评价与 SZZ 内容，以及结果页完整 50 行、`1–50 / 1,853` 分页、结果边界与预测记录侧栏，全部场景通过。
 
-另以真实浏览器（Playwright 驱动本机 Chrome，不做 Lighthouse 模拟限速/CPU 降速）独立记录完整内容可见且主要控件可交互时间，每个场景 3 次取中位数，并实际执行结果分页下一页、数据明细打开与登录输入：
+另以真实浏览器（Playwright 驱动本机 Chrome，不做 Lighthouse 模拟限速/CPU 降速）独立记录完整内容可见且主要控件可交互时间，每个场景 3 次取中位数，并实际执行结果分页下一页、数据明细打开与登录输入（2026-12-17 历史复核）：
 
-| 页面 | 预设 | 基线完整内容可交互中位数 | 修订版完整内容可交互中位数 | 修订版可交互就绪中位数 |
+| 页面 | 预设 | 历史基线完整内容可交互中位数 | 修订版完整内容可交互中位数 | 修订版可交互就绪中位数 |
 |---|---|---:|---:|---:|
 | 登录 | 移动 / 桌面 | 371.0 / 346.6 ms | 218.1 / 207.7 ms | 218.1 / 207.7 ms |
 | 数据 | 移动 / 桌面 | 766.3 / 823.3 ms | 1,228.0 / 1,269.5 ms | 717.7 / 734.5 ms |
 | 结果 | 移动 / 桌面 | 708.3 / 640.6 ms | 876.2 / 893.2 ms | 876.2 / 893.2 ms |
 
-数据/结果页完整内容（含质量评价、SZZ 与完整 50 行结果）较基线增加约 0.17–0.5 秒，来自自然分块与首屏绘制后再挂载下方详情/结果表；主要控件可交互时间数据页约 0.72–0.73 秒、结果页 0.88–0.89 秒，所有交互验证通过。原始指标、中位数、Lighthouse 报告、真实浏览器结果与截图见 `docs/evidence/optimize-mobile-lcp-performance-recheck/`。上一版 v1 证据保留在 `docs/evidence/optimize-mobile-lcp-performance/` 并已标记被本版本替代（其中 NFR-01/并发补测核验事实不变）。基线原因与修订说明见 `reports/analysis.md` 第 6 节。
+数据/结果页完整内容（含质量评价、SZZ 与完整 50 行结果）较基线增加约 0.17–0.5 秒，来自自然分块与首屏绘制后再挂载下方详情/结果表；主要控件可交互时间数据页约 0.72–0.73 秒、结果页 0.88–0.89 秒，所有交互验证通过。原始指标、中位数、Lighthouse 报告、真实浏览器结果与截图见 `docs/evidence/optimize-mobile-lcp-performance-recheck/`。
 
 ## 四、NFR-01
 
 | 子项 | 状态 | 关键结果 | 证据 |
 |---|---|---|---|
-| 每种可用模型 200 次 | 后续补测完成 | Sprint 3 基线：openstack 9 模型完整 200 次，P95 144–321 ms；v2 8 模型 20 次，P95 4,652–5,625 ms（`PERF-DEF-02`）。PR #141 修复后补测：v2 8 模型各 200 次，P95 103.57–422.88 ms，8/8 通过、失败 0；10/20 并发吞吐 9.10/16.31 req/s，20 并发不低于 10 并发。2026-12-17 核验主目录补测原始文件与已提交证据逐项一致 | `results/nfr01/models.json`（基线）、`docs/evidence/fix-nfr01-single-prediction-latency/`、`docs/evidence/optimize-mobile-lcp-performance/performance-followup/verification.json` |
-| 冷启动/失败/排队/解释 | 完成 | 冷启动 183–11,717 ms 单列；失败 0；单并发无排队；解释开销约 41–44 ms | `results/nfr01/models*.json`、`explanation.json` |
-| 1,853 条列表 | 部分完成 | 单客户端 248 ms；4 回环客户端墙钟 1,875 ms、最大 836 ms；真实 LAN 四客户端与两视口待补测 | `results/nfr01/history.json` |
-| 不可用模型 | 记录 | 开发目录 9 个 invalid v2 模型（`DATASET_UNAVAILABLE`）不在用户可用列表，未采样；PR 试用模型不支持表格单条 JSON | `reports/analysis.md` 5.1 |
+| 每种可用模型 200 次 | 完成重跑（2026-12-23 `6aa850b6`）；历史补测已核验 | 2026-12-23 重跑：17 个 ready 模型（9 个 `openstack-six-v1` + 8 个 `kamei14-git-v2`）×200 次共 3,400 请求，失败 0、**17/17 通过**，P95 64.22–195.22 ms（全部 ≤2 秒；六字段 64.22–133.87 ms，v2 66.43–195.22 ms）；冷启动 37.14–281.03 ms，`深度 · MLP · kamei14-git-v2` 首次冷启动 8,114.62 ms 单列、预热后 P95 71.30 ms。历史：Sprint 3 基线（2026-12-08 `02d4ac8`）v2 仅 20 次/模型 P95 4,652–5,625 ms（`PERF-DEF-02`）；PR #141 修复后 2026-12-17 补测 v2 8 模型各 200 次 P95 103.57–422.88 ms，8/8 通过、失败 0；本轮 2026-12-23 重跑未复现 v2 高耗时 | `results/nfr01/models.json`、`models.csv`（2026-12-23）；历史：`docs/evidence/fix-nfr01-single-prediction-latency/`、`docs/evidence/optimize-mobile-lcp-performance/performance-followup/verification.json` |
+| 冷启动/失败/排队/解释 | 完成 | 冷启动 37.14–8,114.62 ms 单列；失败 0；单并发无排队；解释拆分（30 次/模型，进程内）：逻辑回归 · 六字段 推理 P95 0.50 ms / 解释 P95 1.81 ms / 带解释保存 P95 31.42 ms / 无解释保存 P95 24.51 ms / 平均开销 6.12 ms；FT-Transformer · openstack-six-v1 0.76 / 4.49 / 73.11 / 22.96 ms / 18.20 ms | `results/nfr01/models.json`、`explanation.json` |
+| 1,853 条列表 | 完成（本机回环重跑） | 单客户端 230.58 ms（四页 81.05/52.69/58.30/31.85 ms，1,853 条唯一、批次/模型身份稳定）；4 回环客户端墙钟 1,720.05 ms、最大 540.96 ms、平均 523.08 ms，均完整取回 1,853 条；`/api/review-batch` 未登录 401（8.43 ms）；真实 LAN 四客户端与两视口不纳入本轮范围（负责人确认，2026-12-23），保留本机回环预跑事实（单客户端 230.58 ms、4 回环客户端墙钟 1,720.05 ms、最大 540.96 ms，均完整取回 1,853 条），未在 4 台同网段真实 LAN 机器上复测，不再列为待补/遗留/风险 | `results/nfr01/history.json` |
+| 不可用模型 | 记录 | 隔离环境可见 17 个 ready 模型；非 ready 模型不在用户可用列表，未采样；PR 试用模型不支持表格单条 JSON，不在本项范围 | `reports/analysis.md` 5.1 |
 
 ## 五、证据与缺口
 
-- 脱敏证据（Sprint 3 基线）：`docs/evidence/sprint3-performance-20261208/`，`冻结清单.json` 校验通过，保留不改写。
-- 后续证据：NFR-01 与并发修复 `docs/evidence/fix-nfr01-single-prediction-latency/`；首屏优化修订版 `docs/evidence/optimize-mobile-lcp-performance-recheck/`；上一版 `docs/evidence/optimize-mobile-lcp-performance/` 已标记被替代（NFR-01/并发补测核验保留）。
-- 用例与来源：`test_cases.md`（全部 `[AI生成]`，人工复核待办）。
-- 缺陷：`defects.md` 的 `PERF-DEF-01`（并发吞吐反降）、`PERF-DEF-02`（v2 基线查询）。
-- 待补（缺口未关闭）：4 个真实 LAN 客户端 + 桌面/移动两视口加载 1,853 条历史列表；Chrome DevTools Performance 面板人工截图；课程系统测试计划/总结、Bug 截图与核心断言人工复核由组员完成，AI 不代写。
-- 已完成补测：v2 8 模型各 200 次、10/20 并发修复后负载、三页移动/桌面首屏优化复测；结论以对应证据目录为准。
+- 当前正式证据（2026-12-23 重跑，候选 `main @ 6aa850b6`）：`results/`（Locust CSV/HTML、逐请求 JSONL、CPU/内存、压力阶梯、burst、导入、NFR-01、前端 Lighthouse 与交互）与 `reports/`（服务端/前端 HTML + PDF、Excel 指标表、11 张图表、`analysis.md`），PDF 已校验合法。
+- 历史证据（仓库维护源，未随包打包）：2026-12-08 基线 `docs/evidence/sprint3-performance-20261208/`（保留不改写）；2026-12-17 复核 `docs/evidence/optimize-mobile-lcp-performance-recheck/`；NFR-01/并发修复 `docs/evidence/fix-nfr01-single-prediction-latency/`。
+- 用例与来源：`test_cases.md`（23 条：18 条 `[AI生成]`、5 条 `[手写]`；核心断言与缺陷复现已由荀浩于 2026-12-22 复核）。
+- 缺陷：`defects.md` 的 `PERF-DEF-01`（并发吞吐反降）、`PERF-DEF-02`（v2 基线查询）均已修复并复核（2026-12-22）；本轮 2026-12-23 重跑压力 5→50 全档完成、v2 八模型 8/8 通过，未复现旧问题。
+- 不纳入本轮范围（负责人确认，2026-12-23）：4 个真实 LAN 客户端 + 桌面/移动两视口加载 1,853 条历史列表；保留本机回环重跑事实（单客户端 230.58 ms、4 客户端墙钟 1,720.05 ms、最大 540.96 ms，均完整取回 1,853 条），未在 4 台同网段真实 LAN 机器上复测，不再列为待补/遗留/风险。
+- 已完成补测：Chrome DevTools Performance 面板截图（2026-12-22，`results/frontend/devtools-performance-*.png`）；2026-12-23 在候选 `6aa850b6` 上完成服务端/前端性能重跑并更新正式报告。
+- 需关注项（2026-12-23 重跑）：结果页移动端单次 LCP 2,518.06 ms 略高于 2.5 秒（约 +18 ms，建议多次复测确认稳定性）；服务进程 RSS 峰值 429.0 MiB、主机内存平均 76.02%；异步导入终态 P95 3,360.92 ms 较历史基线 1,840 ms 升高（8/8 全部完成、无错误）。
 - 文档漂移：`docs/api/openapi.yaml` 未列 `POST /api/v1/user/dataset-imports`，但代码与前端在用；`openapi.generated.yaml` 已包含。性能脚本按实际路由执行，不据此改接口。
 - 复测命令：`README.md` 第 3 节与 `gaps.md`。

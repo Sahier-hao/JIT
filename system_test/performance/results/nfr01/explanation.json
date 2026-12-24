@@ -1,6 +1,6 @@
 {
   "kind": "explanation-profile",
-  "measuredAt": "2026-12-08T14:48:28Z",
+  "measuredAt": "2026-12-23T03:17:17Z",
   "samplesPerModel": 30,
   "models": [
     {
@@ -11,33 +11,33 @@
       "samples": 30,
       "inference": {
         "samples": 30,
-        "meanMs": 8.6,
-        "p50Ms": 3.43,
-        "p95Ms": 8.16,
-        "maxMs": 132.81
+        "meanMs": 0.81,
+        "p50Ms": 0.21,
+        "p95Ms": 0.5,
+        "maxMs": 17.63
       },
       "explanation": {
         "samples": 30,
-        "meanMs": 20.25,
-        "p50Ms": 18.44,
-        "p95Ms": 33.34,
-        "maxMs": 36.28
+        "meanMs": 1.41,
+        "p50Ms": 1.36,
+        "p95Ms": 1.81,
+        "maxMs": 1.9
       },
       "saveWithExplanation": {
         "samples": 30,
-        "meanMs": 107.49,
-        "p50Ms": 101.01,
-        "p95Ms": 144.26,
-        "maxMs": 183.99
+        "meanMs": 27.34,
+        "p50Ms": 26.58,
+        "p95Ms": 31.42,
+        "maxMs": 40.24
       },
       "saveWithoutExplanation": {
         "samples": 30,
-        "meanMs": 66.4,
-        "p50Ms": 61.98,
-        "p95Ms": 93.18,
-        "maxMs": 102.95
+        "meanMs": 21.23,
+        "p50Ms": 19.79,
+        "p95Ms": 24.51,
+        "maxMs": 52.63
       },
-      "explanationOverheadMeanMs": 41.09
+      "explanationOverheadMeanMs": 6.12
     },
     {
       "modelId": "b14cdb11-143d-4207-b582-e356a5380f54",
@@ -47,33 +47,33 @@
       "samples": 30,
       "inference": {
         "samples": 30,
-        "meanMs": 3.73,
-        "p50Ms": 2.73,
-        "p95Ms": 8.31,
-        "maxMs": 13.49
+        "meanMs": 0.59,
+        "p50Ms": 0.49,
+        "p95Ms": 0.76,
+        "maxMs": 2.48
       },
       "explanation": {
         "samples": 30,
-        "meanMs": 22.46,
-        "p50Ms": 17.73,
-        "p95Ms": 41.12,
-        "maxMs": 47.2
+        "meanMs": 3.6,
+        "p50Ms": 3.43,
+        "p95Ms": 4.49,
+        "maxMs": 4.63
       },
       "saveWithExplanation": {
         "samples": 30,
-        "meanMs": 97.29,
-        "p50Ms": 92.05,
-        "p95Ms": 132.58,
-        "maxMs": 146.65
+        "meanMs": 38.4,
+        "p50Ms": 30.5,
+        "p95Ms": 73.11,
+        "maxMs": 218.11
       },
       "saveWithoutExplanation": {
         "samples": 30,
-        "meanMs": 53.15,
-        "p50Ms": 51.16,
-        "p95Ms": 69.93,
-        "maxMs": 95.89
+        "meanMs": 20.2,
+        "p50Ms": 19.7,
+        "p95Ms": 22.96,
+        "maxMs": 25.72
       },
-      "explanationOverheadMeanMs": 44.14
+      "explanationOverheadMeanMs": 18.2
     }
   ]
 }

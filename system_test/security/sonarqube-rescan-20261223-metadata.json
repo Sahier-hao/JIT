@@ -1,0 +1,186 @@
+{
+  "format": "sonarqube-rescan-metadata-v1",
+  "generatedAt": "2026-12-23T02:06:42+08:00",
+  "scanType": "real-rescan",
+  "sourceCommit": "6aa850b6eeee1f24862695051ab30fcd0b557ac4",
+  "sourceCommitShort": "6aa850b6",
+  "sourceExport": "git archive --format=zip 6aa850b6 -> extracted to isolated working copy (<tmp>/sonar-rerun/source)",
+  "sonarqube": {
+    "version": "26.12.0.136340",
+    "edition": "Community Build",
+    "database": "embedded H2 (fresh data directory; not the 2026-12-18 database)",
+    "url": "http://127.0.0.1:9000",
+    "serverId": "147B411E-AaKe5TInZ8i2srsL6KMS",
+    "serverVersionApi": "26.12.0.136340",
+    "api": "SonarQube Web API bundled with 26.12.0.136340 (/api/system/status returned status=UP, version=26.12.0.136340)"
+  },
+  "scanner": {
+    "name": "SonarScanner CLI",
+    "version": "7.1.0.4889",
+    "hostJava": "21.0.5 Oracle Corporation",
+    "engineJava": "21.0.13.1 Eclipse Adoptium",
+    "exitCode": 0,
+    "result": "EXECUTION SUCCESS",
+    "startedAt": "2026-12-23T01:57:18+08:00",
+    "finishedAt": "2026-12-23T02:02:12+08:00",
+    "totalTimeSeconds": 295,
+    "ceTaskId": "742541f0-6d77-4cec-9647-ef46058a399b",
+    "ceTaskStatus": "SUCCESS",
+    "analysisDate": "2026-12-23T01:57:33+08:00"
+  },
+  "scanParameters": {
+    "projectKey": "JIT-Defect-Prediction",
+    "projectVersion": "local-scan-20261218",
+    "hostUrl": "http://127.0.0.1:9000",
+    "sources": "backend,frontend/src",
+    "exclusions": "**/node_modules/**,**/.venv/**,**/dist/**,**/build/**,**/__pycache__/**,**/.pytest_cache/**,backend/artifacts/**,backend/data/**,backend/storage/**,backend/model-packages/**",
+    "qualityProfiles": {
+      "py": "Sonar way core",
+      "ts": "Sonar way core",
+      "css": "Sonar way core",
+      "json": "Sonar way comprehensive"
+    },
+    "note": "frontend/node_modules was mounted as a directory junction in the isolated copy for TypeScript type resolution and is excluded by sonar.exclusions; no sonar.tests, sonar.coverage or sonar.scm.provider was set (same as the 2026-12-18 scan)"
+  },
+  "indexedFiles": {
+    "totalIndexed": 900,
+    "pythonRuleExecutionFiles": 427,
+    "javascriptTypeScriptCssAnalysisFiles": 402,
+    "scannerLogLine": "900 files indexed (done) | 427/427 source files have been analyzed (Python) | 402 source files to be analyzed (JavaScript/TypeScript/CSS)"
+  },
+  "project": {
+    "key": "JIT-Defect-Prediction",
+    "name": "JIT-Defect-Prediction",
+    "version": "local-scan-20261218",
+    "analysisDate": "2026-12-23T01:57:33+08:00",
+    "qualifier": "TRK"
+  },
+  "counts": {
+    "total": 48,
+    "bySeverity": {
+      "BLOCKER": 1,
+      "CRITICAL": 11,
+      "MAJOR": 33,
+      "MINOR": 3,
+      "INFO": 0
+    },
+    "byType": {
+      "BUG": 7,
+      "VULNERABILITY": 7,
+      "CODE_SMELL": 34
+    },
+    "byIssueStatus": {
+      "OPEN": 48
+    },
+    "byMqrSoftwareQuality": {
+      "SECURITY": 7,
+      "RELIABILITY": 40,
+      "MAINTAINABILITY": 21
+    },
+    "filesWithIssues": 34,
+    "uniqueRules": 20,
+    "effortTotalMinutes": 471,
+    "vulnerabilityEffortMinutes": 85,
+    "totalFromApiWithoutTypeFilter": 48,
+    "totalFromApiWithTypeFilter": 48
+  },
+  "qualityGate": {
+    "status": "OK",
+    "conditions": 0,
+    "note": "Project quality gate status returned OK (Passed) with default gate; no custom gate conditions were configured in this fresh instance"
+  },
+  "measures": {
+    "coverage": "0.0",
+    "alert_status": "OK",
+    "bugs": "7",
+    "reliability_rating": "3.0",
+    "code_smells": "34",
+    "duplicated_lines_density": "0.8",
+    "security_rating": "3.0",
+    "ncloc": "150285",
+    "vulnerabilities": "7",
+    "security_hotspots": "0",
+    "sqale_rating": "1.0"
+  },
+  "oldBaselineComparison": {
+    "baseline": "2026-12-18 local-scan-20261218 on commit 6aa850b6 / delivery summary counts",
+    "oldTotal": 48,
+    "oldBySeverity": {
+      "BLOCKER": 1,
+      "CRITICAL": 11,
+      "MAJOR": 33,
+      "MINOR": 3,
+      "INFO": 0
+    },
+    "oldByType": {
+      "BUG": 7,
+      "VULNERABILITY": 7,
+      "CODE_SMELL": 34
+    },
+    "oldMqrCards": {
+      "SECURITY": 7,
+      "RELIABILITY": 40,
+      "MAINTAINABILITY": 21
+    },
+    "oldVulnerabilityRemediationEffort": "1h 25min",
+    "totalMatches": true,
+    "bySeverityMatches": true,
+    "byTypeMatches": true,
+    "mqrCardsMatch": true,
+    "effortMatches": true,
+    "note": "Comparison is count-level only: the 2026-12-18 per-issue list was not retained; issue keys and hashes are regenerated for the fresh database"
+  },
+  "differencesFromOldScan": [
+    "New embedded H2 database: issue keys, creationDate, updateDate are new",
+    "Scanner log says 900 files indexed (427 Python / 402 JS-TS-CSS analyzed); old delivery summary stated 820 source files",
+    "No changes in issue totals, severities, types, MQR quality counts or remediation effort"
+  ],
+  "artifacts": {
+    "sonar-issues-full.json": {
+      "bytes": 89374,
+      "sha256": "042de52a679b48435241361882cd4093da3c69f25974a62aeddc33782cdfd844"
+    },
+    "sonar-issues-summary.md": {
+      "bytes": 22708,
+      "sha256": "1d3a0ca6a58f9ea8d5815838fcb24b61f9e09597f34fb6f57725eceaa6dc7791"
+    },
+    "sonar-measures.json": {
+      "bytes": 3113,
+      "sha256": "d11791f4b1f46dbe7e03ca2df089ad506c8418dc4a7db0e33e6a272ee44ceb8c"
+    },
+    "scanner.log": {
+      "bytes": 12203,
+      "sha256": "e9bc7ac4d591ff18b84344e7c40ef64e982543841a7caa03bfaddeb87d73d542"
+    },
+    "ce-task.json": {
+      "bytes": 1300,
+      "sha256": "b37551f12e8179e147dcd24281c292f6e90d0510d8715492843a93ffd2dd46cc"
+    },
+    "screenshots/sonarqube-summary.png": {
+      "bytes": 216715,
+      "sha256": "3f8c7a8fb2f515060fba2d4949b432f4d5940e0f54ba0f002397c67d37c183bc"
+    },
+    "screenshots/sonarqube-issues-full.png": {
+      "bytes": 432755,
+      "sha256": "0e31b6ea7ba907722b2b82c522df71fe3c81fbb276da136694ce5479dd75f648"
+    }
+  },
+  "screenshots": {
+    "capturedAt": "2026-12-23T02:09:39+08:00",
+    "method": "Headless Chrome via Playwright (authenticated session cookie), 1600x2600 viewport",
+    "pages": {
+      "screenshots/sonarqube-summary.png": "http://127.0.0.1:9000/dashboard?id=JIT-Defect-Prediction",
+      "screenshots/sonarqube-issues-full.png": "http://127.0.0.1:9000/project/issues?id=JIT-Defect-Prediction&resolved=false&pageSize=100"
+    },
+    "files": {
+      "screenshots/sonarqube-summary.png": {
+        "bytes": 216715,
+        "sha256": "3f8c7a8fb2f515060fba2d4949b432f4d5940e0f54ba0f002397c67d37c183bc"
+      },
+      "screenshots/sonarqube-issues-full.png": {
+        "bytes": 432755,
+        "sha256": "0e31b6ea7ba907722b2b82c522df71fe3c81fbb276da136694ce5479dd75f648"
+      }
+    }
+  }
+}

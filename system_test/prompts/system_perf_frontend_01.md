@@ -15,6 +15,6 @@
 - 受保护页使用真实登录会话与固定批次，不以公开页代替。
 
 ## 人工审核与修改记录
-- 审核结果：待人工复核
-- 修改内容：DevTools Performance 面板截图待人工采集；当前提供 trace 级网络瀑布与页面截图。
+- 审核结果：已审核采纳（审核人：荀浩，2026-12-22）
+- 修改内容：6 张真实 Chrome DevTools Performance 面板截图已采集，见 `../performance/results/frontend/devtools-performance-*.png`；核心断言与缺陷复现已由荀浩复核；8 张真实 Bug 证据截图见 `../bug_screenshots/`。
 - 弃用原因：无
