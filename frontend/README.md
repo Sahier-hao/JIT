@@ -1,102 +1,113 @@
-# JIT Review 前端
+# JIT 缺陷预测系统 · 前端（React 19 + TypeScript + Vite）
 
-普通用户围绕项目完成分支分析和 PR 审查；管理员在独立工作区登录后维护模型、数据和历史验证。当前产品与运行约定见 [当前产品](../docs/当前产品.md)。
+前端是产品的 Web 入口：公开首页与文档中心、普通用户工作区、管理工作区三套外壳，围绕“项目 → 分支分析 / 趋势 / PR 审查”与“我的数据 → 训练 → 模型 → 预测评估”两条主线。页面行为以[当前产品](../docs/当前产品.md)为准，接口来自[人工 OpenAPI 契约](../docs/api/openapi.yaml)，整体设计见[产品设计文档 v2.0](../docs/产品设计文档.md)。
 
-## 技术栈
+> 旧版 README 中“只读历史验证页面”“已退役手工预测页”“分析时选择训练方法与切分预设”等描述已过时：当前缺陷预测、我的训练、算法库、我的模型、我的审查和模型评估均为在用页面；项目分析只固定使用已有兼容模型，训练参数在“我的训练”配置。
 
-- React 19 + TypeScript + Vite。
-- 路由：React Router 7 的 `createHashRouter`；地址继续使用 `#/projects/...`，旧链接由 `src/app/navigation.ts` 的解析器映射。
-- 样式：Tailwind CSS 4（启用 preflight）+ `styles/tokens.css` 的设计令牌。`index.css` 的 `@theme inline` 把全部令牌映射为 Tailwind 语义色、字号、间距与圆角，四套主题由 `html[data-theme]` 切换，两档密度由 `html[data-density]` 切换。外观规则见 [界面设计规范](../docs/界面设计规范.md)；`npm run check:styles` 检查样式只从登记的位置产生。样式表只保留 `index.css`、`tokens.css`、`base.css` 与 `content.css` 四个。
-- 组件：`src/components/ui/` 由官方 shadcn/ui CLI 4.23.0、`new-york` / Radix registry 添加，配置在 `components.json`。页面直接使用标准组合接口；密码显隐、状态反馈等业务组合独立维护，基础组件不接收旧 `options/title/footer/loading/icon` 兼容参数。
-- 图标：直接使用 lucide-react，品牌标志由 `BrandLogo` 保留。
-- 代码对比：react-diff-view + refractor；项目概览和风险趋势使用 ECharts 的 SVG 渲染，专用封装位于 `components/shared/`。
-- 测试：Vitest + Testing Library（组件）与 Playwright（浏览器验收）。
+## 1. 技术栈
 
-## 目录边界
+- React 19.2 + TypeScript 6 + Vite 8 + React Router 7（hash 路由 `createHashRouter`）；旧地址由 `src/app/navigation.ts` 与路由表映射，退役地址给出明确提示。
+- 样式：Tailwind CSS 4 + `styles/tokens.css` 设计令牌；四套主题由 `html[data-theme]` 切换，两档密度由 `html[data-density]` 切换；`npm run check:styles` 检查样式只从登记位置产生。外观规则见[界面设计规范](../docs/界面设计规范.md)。
+- 组件：`src/components/ui/` 由 shadcn/ui CLI（new-york / Radix）添加；`src/components/shared/` 放跨业务展示组合。
+- 数据与图表：TanStack Query 5、ECharts 6（SVG 渲染）、react-diff-view + refractor、react-markdown + remark-gfm；图标用 lucide-react。
+- 表单：react-hook-form；通知/浮层等用 Radix UI；日期组件 react-day-picker。
+- 测试：Vitest 5 + Testing Library（单元/组件）；Playwright 1.64（浏览器验收与截图证据）；oxlint。
+- API 类型：`npm run types:api` 由人工 OpenAPI 生成 `src/lib/api` 类型与客户端；`npm run check:api-types` 检查类型漂移。
+
+## 2. 目录边界
 
 ```text
-src/app/                  入口、路由、Provider 与应用级编排
+src/app/                  入口、hash 路由表、Provider、会话外壳与旧地址映射
 src/components/ui/        官方 shadcn/ui 基础组件
-src/components/layout/    用户区与管理区的布局外壳
-src/components/shared/    跨业务共享的展示组合与反馈
-src/features/projects/    项目、分析、仓库概览与项目数据
-src/features/reviews/     PR 预览、审查工作单与个人审查状态
-src/features/datasets/    用户数据与数据集拆分/整理请求
-src/features/training/    用户训练工作区
-src/features/models/      用户模型、模型卡与模型展示
-src/features/account/     入口、登录、账户和个人空间
-src/features/admin/       管理工作区、模型、数据、训练和实验
-src/features/research/    历史验证、趋势和研究页面
-src/lib/                  请求基础设施、领域工具和测试工具
+src/components/layout/    用户区与管理区外壳
+src/components/shared/    跨业务展示组合（Markdown、图表、状态等）
+src/features/account/     首页、登录、注册、个人中心
+src/features/docs/        公开文档中心（文章、目录、本地搜索）
+src/features/projects/    项目列表、项目工作台（概览/分支分析/PR 审查）、趋势与对比
+src/features/reviews/     PR 只读预览、个人审查工作单、我的审查
+src/features/datasets/    我的数据、数据清洗、质量评价、SZZ 流程
+src/features/training/    我的训练、多方法实验与阈值试算
+src/features/models/      我的模型、模型卡、概率校准、算法库
+src/features/predictions/ 缺陷预测（单条/批量）与预测评估
+src/features/evaluation/  模型评估入口
+src/features/plugins/     VS Code 插件指南
+src/features/research/    行级研究等只读研究预览
+src/features/admin/       管理工作区（模型、数据、训练、实验、评估、发布）
+src/features/workspace/   用户工作区壳与任务中心
+src/lib/                  请求、API 类型、领域工具与测试工具
+content/docs/articles/    公开文档 Markdown 源
 ```
 
-业务页面、请求、契约和相邻测试放在对应 `features/<name>/` 下；`components/ui` 不依赖业务模块，`components/shared` 不反向依赖业务模块。新增模块后运行 `npm run check:modules`，不要重新建立 `src/pages`、`src/ui` 或根目录业务转发文件。
+业务页面、请求、契约与相邻测试放在对应 `features/<name>/` 下；`components/ui` 不依赖业务模块，`components/shared` 不反向依赖业务模块。新增模块后运行 `npm run check:modules`；不要恢复旧的 `src/pages`、`src/ui` 或根目录业务转发文件。
 
-## 运行
-
-首次安装执行 `npm ci`。后端先备份并运行 `catalog-init` 升级目录库；该命令同时恢复仓库内置九模型包。日常开发在项目根目录运行 `.\scripts\dev.cmd`，前后端会显示在同一个前台窗口，并写入 `temp/dev/backend.log` 与 `temp/dev/frontend.log`；按 `Ctrl+C` 同时停止。
-
-也可以分别启动：
-
-```powershell
-cd backend
-./.venv/Scripts/python.exe -m jit_baseline.cli serve --port 8000
-```
+## 3. 运行
 
 ```powershell
 cd frontend
-npm run dev
+npm ci
+npm run dev          # http://127.0.0.1:4173，代理 /api 到 http://127.0.0.1:8000
 ```
 
-默认前端 `http://127.0.0.1:4173` 代理 API 到 8000。自定义后端时在启动 Vite 前设置 `JIT_API_PROXY_TARGET`，例如 `http://127.0.0.1:18423`。端口被占用时明确退出，不停止其他服务。
+推荐在项目根目录运行 `.\scripts\dev.cmd` 同时启动后端与前端。自定义后端时在启动 Vite 前设置 `JIT_API_PROXY_TARGET`（如 `http://127.0.0.1:18423`）；端口被占用时明确退出，不停止其他服务。生产预览用 `npm run build` 后在 `vite preview` 下验收；构建产物在 `frontend/dist`（默认被忽略）。
 
-## 用户流程
+## 4. 入口、路由与页面
 
-1. 在项目页选择“新建项目”，登记公开 HTTP(S) 仓库地址；登记不会启动分析。
-2. 进入项目，点击“发起分析”，选择分支、真实可用模型或自动策略、训练方法和时间切分预设。
-3. 发起分析后自动跟踪执行状态，完成后打开固定分析的提交明细与单条详情。
-4. 分析记录支持分页、设置当前结果、恢复失败参数后修改重试；删除记录前确认影响范围。
-5. 项目改名、删除和分析完成后，侧栏及项目数据同步更新。表单草稿在同一浏览器会话内保留。
-
-风险是未校准的模型估计，不代表已确认缺陷。分支分析用于风险度量与复盘；PR 的审查进度与结论在 PR 工作单和「我的审查」里。
-
-## 页面
-
-| 页面 | 地址 | 行为 |
+| 页面 | 地址（hash） | 行为 |
 |---|---|---|
-| 项目 | `#/projects` | 项目总览、新建、重命名与删除 |
-| 新建项目 | `#/projects/new` | 只登记仓库 |
-| 项目详情 | `#/projects/{id}` | 分析选项、状态、当前结果与历史记录 |
-| 提交与详情 | `#/projects/{id}/analyses/{syncId}/commits[/{commitId}]` | 始终绑定指定分析 |
-| 旧计划地址 | 同一分析的 `/plan` | 兼容旧链接，显示同一份提交明细 |
-| 管理模型 | `#/admin/models` | 登录后校验、登记本机真实模型产物 |
-| 模型详情 | `#/admin/models/{modelId}` | 登录后核对训练指标、数据版本、运行谱系和限制 |
-| 管理数据 | `#/admin/datasets` | 登录后核对数据、版本、来源与质量 |
-| 数据详情 | `#/admin/datasets/{name}/{version}` | 登录后核对固定版本，并可选择方法创建训练任务 |
-| 训练任务 | `#/admin/training[/{taskId}]` | 登录后查看活动/终态任务，取消、重试并核对成功指标 |
-| 模型比较 | `#/admin/comparisons?models={id},{id}` | 登录后并列指标与口径，不自动选出最佳模型 |
-| 实验登记 | `#/admin/experiment-runs[/{candidateId}]` | 登录后盘点实验、筛选兼容性并选择性登记；训练成功不自动上线 |
-| 管理验证 | `#/admin/reports[/{runId}/{overview|trends|commits}]` | 登录后核对真实历史运行 |
+| 产品介绍 | `#/`、`#/welcome` | 匿名入口；「用户工作区」「管理工作区」和「文档」入口 |
+| 登录/注册 | `#/login?role=user\|admin` | 普通用户登录/注册；管理员登录；首次无管理员时可在同页建立账户 |
+| 公开文档 | `#/docs`、`#/docs/:slug` | 匿名可读；四组导航、稳定小节 `?section=`、本地中文搜索、移动端折叠目录 |
+| 我的数据 | `#/my-data` | 数据资产列表、导入、构建、版本详情（明细、质量、SZZ、缺陷类型） |
+| 数据清洗 | `#/my-data/clean` | 配方规则、预览、生成派生版本、清洗前后对比 |
+| 我的训练 | `#/my-training`、`#/my-training/:experimentId` | 选方法与参数、任务进度、实验对比、阈值试算、登记模型 |
+| 算法库 | `#/algorithms`、`#/algorithms/:method` | 9 个表格方法与语义/研究方法的适用场景、代价、依赖、参数与结构图 |
+| 我的模型 | `#/my-models` | 我的/研究/开放模型双栏；模型卡、覆盖率、概率校准、发布评价状态 |
+| 缺陷预测 | `#/my-predictions`、`#/defect-predictions`（兼容），`/:batchId` | 单条预测（数据版本/项目提交/手工字段）与批量预测（数据版本/冻结分区/时间预设/无标签 CSV）；重开已保存批次 |
+| 预测评估 | `#/my-evaluation?batchId=…&modelId=…`、`#/model-evaluation` | 只重算阈值工作点、混淆矩阵、PR/F1 曲线，不重新调用模型 |
+| 我的审查 | `#/reviews`、`#/reviews/:owner/:repo/:number` | 跨项目工作单列表；服务端持久化的 PR 工作单、轮次、草稿、结论 |
+| 项目 | `#/projects`、`#/projects/new` | 新建、重命名、删除项目，查看最近状态 |
+| 项目工作台 | `#/projects/:id[/overview\|/analyses\|/prs\|/trends[/:viewId]]` | 概览（GitHub 元数据/活跃度）、分支分析（当前结果/历史/趋势）、PR 审查 |
+| 分析详情 | `#/projects/:id/analyses/:viewSyncId/commits[/:commitId]`、`/plan`（兼容） | 固定分析的提交列表、筛选、详情、解释与修复证据 |
+| 分析对比 | `#/projects/:id/compare/:baseSyncId/:targetSyncId` | 两次分析的模型身份与分数差，不判断模型优劣 |
+| 审查工作单 | `#/projects/:id/prs/:owner/:repo/:number` | 项目内打开固定 PR 工作单（`?mode=preview` 只读） |
+| 站内提醒 | `#/notifications` | 事件列表、已读、分页；顶部最近 5 条 |
+| 个人中心 | `#/profile` | 显示名、密码、GitHub 关联、DeepSeek 密钥（密文保存、末 4 位、测试/删除） |
+| VS Code 指南 | `#/plugins/vscode` | 扩展安装、报告导入、提交后检查与 AI 建议 |
+| 行级研究 | `#/research/line-model` | 只读行级研究模型元数据与试用，不进入自动决策 |
+| 管理模型/数据/训练/评估 | `#/admin/models[/{modelId}]`、`#/admin/datasets[/{name}[/{version}]]`、`#/admin/training[/{taskId}]`、`#/admin/experiment-runs`、`#/admin/comparisons`、`#/admin/evaluations`、`#/admin/experiments`、`#/admin/reports` | 仅管理员会话；隐藏菜单不代替服务端鉴权 |
 
-旧项目/分析地址继续映射到原对象；旧报告地址进入管理员登录保护。已经退役的手工预测/演示页面明确提示。管理员接口在服务端鉴权，隐藏菜单不代替权限校验。
+首次打开管理工作区创建管理员（密码至少 12 位，无默认密码）；会话 8 小时到期、退出即撤销；口令与会话不写 localStorage。忘记管理员密码在项目根目录运行后端命令：`backend\.venv\Scripts\python.exe -m jit_baseline.cli admin-reset-password --username 账户名`。
 
-首次打开管理入口创建本机管理员，密码至少 12 位，没有默认密码。会话 8 小时到期，退出撤销；密码和会话不会写入 localStorage。忘记密码可在本机终端运行 `python -m jit_baseline.cli admin-reset-password --username 账户名`，按隐藏输入提示重置。
+## 5. 当前口径与交互约定
 
-## 检查
+- 模型分数：未校准模型显示「模型分数（未校准）」，概率校准派生模型显示「校准后概率」及校准方法；两者都不等于已确认缺陷。分档阈值 0.25 / 0.10 是审查优先档，不是确诊概率。
+- 项目分支分析固定使用已有兼容模型（个人模型需满足可见性），不在项目页临时训练；新建项目只登记，不自动分析；分支更新只提醒，用户点「分析这次更新」后选择模型、日期与上限。
+- PR 自动分析与批量分析可显式启用，服务端固定 `pr_watch.model_id` 与快照；开启 GitHub Check 前需确认「模型名称和分数将公开显示在 GitHub」，只发 neutral Check，5 分钟轮询。
+- 预测批次、阈值试算与评估均只使用已保存分数，不重新推理；无标签或标签未成熟不写成 0，不纳入指标。
+- 公开文档正文来自 `content/docs/articles/*.md`，目录/本地搜索来自 `features/docs/catalog.ts`；文档页不读取工作台项目、模型或报告接口。管理员数据集、私有仓库、账号资料不进入公开构建与搜索。
+- 三栏/窄屏与键盘焦点按设计规范核对；Web 端不直接读写 SQLite，不执行任意本机命令。
+
+## 6. 检查与测试
 
 ```powershell
 npm run typecheck
 npm run check:modules
-npm test -- --maxWorkers=1 --no-file-parallelism
+npm run check:styles
+npm run check:api-types
 npm run lint
+npm test -- --maxWorkers=1            # Vitest（jsdom 负载高时降低并发）
 npm run build
-$env:JIT_FRONTEND_PORT='14373'
-$env:JIT_SERVICE_PORT='18323'
+# Playwright 与隔离服务（示例）
 npm run test:e2e
-npm run test:e2e:admin-training
-npm run test:e2e:experiments
+npm run test:e2e:java-rules-suggestions
 ```
 
-默认浏览器验收使用独立库、9 个真实模型副本和两个本地 Git 夹具，检查 1280/1440 桌面及 390px 窄屏、登录/退出、指定模型的实际结果身份、异步分析、计划刷新及旧链接。大型仓库闭环使用独立 Playwright 配置和新的隔离后端，避免新项目、训练模型和任务污染默认套件；夹具以 300 个固定日期提交采集 `kamei14-git-v1` 数据集，实际完成现有模型、自动训练和强制训练，并从管理员页面创建训练任务、核对指标与谱系。测试不访问生产仓库或重训本机已登记模型。
+浏览器验收使用独立目录库、临时模型副本、独立端口与本地 Git/PR 夹具，不访问生产仓库、不写正式库、不重训已登记模型；截图与证据保存在忽略的 `.cache/` 或 `docs/evidence/<change>/`。运行日志、截图与环境变量约定见[开发验证](../docs/开发验证.md)与[持续回归](../docs/持续回归.md)。
 
-Windows 临时目录受限时为 TEMP/TMP 指定独立可写目录。运行日志和截图位于忽略的 `.cache/`、`docs/evidence/_run/`，不自动冻结。当前验证范围见 [开发验证](../docs/开发验证.md)。
+## 7. 已知边界
+
+- 服务只监听回环；真实局域网多机部署、TLS 与跨设备体验未验收。
+- 移动端 LCP 已在隔离环境优化，完整内容耗时、请求数仍有劣化；Chrome DevTools Performance 面板截图与非开发者真实用户走查未完成。
+- 深色主题与窄屏主要通过截图验收；未做完整无障碍审计。
+- 真实 DeepSeek 调用、真实 GitHub Check 仓库演练尚未执行；页面仅以测试替身与 MockTransport 验证流程。
+- 接口数量与契约状态以 `docs/api/openapi.yaml` 和 `npm run check:api-types` 为准；本文不复制接口计数。
