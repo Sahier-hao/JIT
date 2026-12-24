@@ -1,0 +1,597 @@
+
+> jit-review-workbench@0.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90mC:/Users/ASUS/Doubao/chats/2026-12-24/new-chat/JIT/frontend[39m
+
+ [32m✓[39m src/features/admin/AdminTrainingWorkspace.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 15774[2mms[22m[39m
+   [33m[2m✓[22m[39m loads a successful training task with metrics and lineage[33m 1091[2mms[22m[39m
+   [33m[2m✓[22m[39m retries a failed task through the management API[33m 344[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps an actionable error visible when cancellation fails[33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m polls an active task list and stops after it reaches a terminal state[33m 6361[2mms[22m[39m
+   [33m[2m✓[22m[39m shows an error state and keeps its recovery action keyboard focusable[33m 332[2mms[22m[39m
+   [33m[2m✓[22m[39m filters datasets by branch or PR origin[33m 660[2mms[22m[39m
+   [33m[2m✓[22m[39m previews and confirms PR dataset cleanup[33m 1025[2mms[22m[39m
+   [33m[2m✓[22m[39m searches older versions and keeps the directory beside a fixed version link[33m 1425[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a training task from a dataset detail page[33m 759[2mms[22m[39m
+   [33m[2m✓[22m[39m shows model metrics and compares two models without declaring a winner[33m 578[2mms[22m[39m
+   [33m[2m✓[22m[39m pages past the first twenty training tasks[33m 747[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a multi-method experiment with per-method parameters[33m 825[2mms[22m[39m
+ [32m✓[39m src/app/ProductWorkspace.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 22699[2mms[22m[39m
+   [33m[2m✓[22m[39m offers the new successful result and comparison while preserving the open analysis[33m 11484[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps repository B and its fixed analysis when visiting a report and returning[33m 6192[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a late page from a different analysis instead of showing its scores[33m 388[2mms[22m[39m
+   [33m[2m✓[22m[39m traverses all repository pages and can select an item beyond the first 100[33m 2132[2mms[22m[39m
+   [33m[2m✓[22m[39m ignores an earlier repository response after navigating to another repository[33m 902[2mms[22m[39m
+   [33m[2m✓[22m[39m returns from a report to the same pinned analysis instead of a newer result[33m 1219[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/reviews/pages/PullRequestJourney.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 12702[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps writing and reports unsaved text when browser storage fails[33m 3569[2mms[22m[39m
+   [33m[2m✓[22m[39m updates a version without resolving old questions and restores the old round[33m 415[2mms[22m[39m
+   [33m[2m✓[22m[39m returns from evidence to the original version and code line[33m 718[2mms[22m[39m
+   [33m[2m✓[22m[39m resumes the question being edited after leaving and reopening[33m 3868[2mms[22m[39m
+   [33m[2m✓[22m[39m uses current remote state when directly opening a cached code version[33m 318[2mms[22m[39m
+   [33m[2m✓[22m[39m restores an unfinished delivery note and conclusion choice after reopening[33m 2765[2mms[22m[39m
+   [33m[2m✓[22m[39m opens an old evidence version directly instead of returning to the commit list[33m 730[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/projects/pages/ProjectPage.test.tsx [2m([22m[2m25 tests[22m[2m)[22m[33m 12290[2mms[22m[39m
+   [33m[2m✓[22m[39m opens a comparison of a historical success against the pinned current result without changing it[33m 757[2mms[22m[39m
+   [33m[2m✓[22m[39m reports how many of the top holdout commits carry defect evidence[33m 543[2mms[22m[39m
+   [33m[2m✓[22m[39m turns a cancelled legacy training request into scoring after explicit model selection[33m 816[2mms[22m[39m
+   [33m[2m✓[22m[39m shows queue position and confirms cancellation while preserving the current result[33m 949[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps a cancellation error actionable and prevents repeated submissions[33m 591[2mms[22m[39m
+   [33m[2m✓[22m[39m opens the current analysis dataset without leaving the pinned result[33m 405[2mms[22m[39m
+   [33m[2m✓[22m[39m posts a new analysis with the chosen branch and the default strategy[33m 1013[2mms[22m[39m
+   [33m[2m✓[22m[39m switches the current result from an older completed record[33m 516[2mms[22m[39m
+   [33m[2m✓[22m[39m deletes an ended analysis record from the list[33m 553[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps following a queued job until the result is available[33m 526[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps recent analyses inside the scrollable record card[33m 486[2mms[22m[39m
+   [33m[2m✓[22m[39m restores the bound fallback model on retry even if the administrator default changed[33m 645[2mms[22m[39m
+   [33m[2m✓[22m[39m retries a semantic branch analysis with the original commit, window and model[33m 542[2mms[22m[39m
+   [33m[2m✓[22m[39m switches project subviews without dropping project identity[33m 307[2mms[22m[39m
+   [33m[2m✓[22m[39m opens a PR-sourced record at its fixed snapshot and never offers branch retry[33m 431[2mms[22m[39m
+   [33m[2m✓[22m[39m opens a branch update in the branch analysis tab with the discovered branch[33m 629[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps overview refresh with repository details and uses the branch tab for existing results[33m 457[2mms[22m[39m
+   [33m[2m✓[22m[39m lands on the repository overview before any analysis and starts analysis explicitly[33m 429[2mms[22m[39m
+   [33m[2m✓[22m[39m renders the 52-week activity curve, the language donut, and aggregates extra languages[33m 489[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/projects/components/ProjectPullRequests.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 9487[2mms[22m[39m
+   [33m[2m✓[22m[39m loads missing PR cache once without submitting analysis and preserves the project context[33m 613[2mms[22m[39m
+   [33m[2m✓[22m[39m retries failed discovery and paginates closed and all ranges explicitly[33m 522[2mms[22m[39m
+   [33m[2m✓[22m[39m requires an explicit existing PR confirmation and pins the selected model rather than the new default[33m 1323[2mms[22m[39m
+   [33m[2m✓[22m[39m shows real batch progress and retries only failed items[33m 301[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the selected model supported languages in the batch dialog[33m 383[2mms[22m[39m
+   [33m[2m✓[22m[39m submits a limited batch from the PR toolbar and preserves the chosen model on retry[33m 1373[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps an unavailable current model instead of silently substituting the default[33m 600[2mms[22m[39m
+   [33m[2m✓[22m[39m cancels a running batch only after confirmation[33m 351[2mms[22m[39m
+   [33m[2m✓[22m[39m reanalyzes a completed PR with a different model[33m 316[2mms[22m[39m
+   [33m[2m✓[22m[39m filters analysis status in the main list with page-local counts[33m 315[2mms[22m[39m
+   [33m[2m✓[22m[39m recommends the next compatible line model when swapping a PR model and shows incompatible options only after expanding[33m 1114[2mms[22m[39m
+   [33m[2m✓[22m[39m warns about a saved PR tracking model incompatible with the repository language without replacing it[33m 701[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/app/userWorkspace.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 9964[2mms[22m[39m
+   [33m[2m✓[22m[39m sends a logged-out visitor to the login page[33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m shows data details and sends training to the training workspace[33m 1022[2mms[22m[39m
+   [33m[2m✓[22m[39m opens the data rows in a dialog instead of stacking them on the page[33m 792[2mms[22m[39m
+   [33m[2m✓[22m[39m opens the active build progress dialog from a task deep link[33m 480[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps active training distinct and filters the history by method and status[33m 688[2mms[22m[39m
+   [33m[2m✓[22m[39m follows real epoch updates and hides comparison while fewer than two tasks have succeeded[33m 3130[2mms[22m[39m
+   [33m[2m✓[22m[39m previews, invalidates and derives from the cleaning page[33m 1081[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the training handoff closed when the derived version is not trainable[33m 491[2mms[22m[39m
+   [33m[2m✓[22m[39m adds and reorders dataset preprocessing operations on the cleaning page[33m 577[2mms[22m[39m
+   [33m[2m✓[22m[39m shows submission feedback and immediately publishes the accepted training to the header[33m 619[2mms[22m[39m
+ [32m✓[39m src/app/FocusedProduct.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 7501[2mms[22m[39m
+   [33m[2m✓[22m[39m opens projects immediately without a credential or role step[33m 1269[2mms[22m[39m
+   [33m[2m✓[22m[39m opens account settings in a dialog instead of a full personal-center page[33m 1039[2mms[22m[39m
+   [33m[2m✓[22m[39m opens administrator sign-in instead of showing maintenance data to visitors[33m 3707[2mms[22m[39m
+   [33m[2m✓[22m[39m shows deep methods separately from models that still lack delivered artifacts[33m 658[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/predictions/predictionPage.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 6255[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a fixed dataset/model batch prediction and opens its result[33m 1198[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a frozen preset partition batch with member identity[33m 759[2mms[22m[39m
+   [33m[2m✓[22m[39m selects a dataset row for single prediction using the same model contract[33m 636[2mms[22m[39m
+   [33m[2m✓[22m[39m uploads an unlabeled CSV without manufacturing labels[33m 528[2mms[22m[39m
+   [33m[2m✓[22m[39m reopens saved results, recalculates threshold labels and hands off to evaluation[33m 1084[2mms[22m[39m
+   [33m[2m✓[22m[39m orders the default prediction model first and marks it as recommended while keeping other compatible models selectable[33m 352[2mms[22m[39m
+   [33m[2m✓[22m[39m batch-predicts every commit from a completed project analysis[33m 1194[2mms[22m[39m
+ [32m✓[39m src/features/datasets/components/RepositoryDatasetBuildDialog.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 5783[2mms[22m[39m
+   [33m[2m✓[22m[39m starts a fresh build instead of restoring an old completed task[33m 630[2mms[22m[39m
+   [33m[2m✓[22m[39m builds only a dataset, keeps project analysis untouched, and offers explicit follow-up[33m 4137[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/PullRequestPreview.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 4648[2mms[22m[39m
+   [33m[2m✓[22m[39m 根目录文件只显示完整文件名，不把截掉末字母的文件名当作目录[33m 731[2mms[22m[39m
+   [33m[2m✓[22m[39m searches commits and explains one commit without leaving the read-only detail[33m 1857[2mms[22m[39m
+   [33m[2m✓[22m[39m 行级证据模型不展示不可用的提交解释入口[33m 337[2mms[22m[39m
+   [33m[2m✓[22m[39m opens the fixed semantic explanation when the analysis also has model evidence[33m 541[2mms[22m[39m
+   [33m[2m✓[22m[39m shows uncalibrated prediction explanation with saved line evidence for JITLine commits[33m 517[2mms[22m[39m
+   [33m[2m✓[22m[39m links a candidate outside the diff to fixed source and continues directly in its work sheet[33m 663[2mms[22m[39m
+ [32m✓[39m src/features/training/components/TrainingCreateDialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 4532[2mms[22m[39m
+   [33m[2m✓[22m[39m preselects the method opened from the algorithm library[33m 886[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the selected method in the algorithm library dialog[33m 630[2mms[22m[39m
+   [33m[2m✓[22m[39m explains, marks and restores a changed training parameter[33m 864[2mms[22m[39m
+   [33m[2m✓[22m[39m previews and submits the three custom split ratios[33m 1165[2mms[22m[39m
+   [33m[2m✓[22m[39m blocks submission while custom ratios do not total 100[33m 543[2mms[22m[39m
+ [32m✓[39m src/features/predictions/predictionQueryBinding.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 3592[2mms[22m[39m
+   [33m[2m✓[22m[39m hides previous rows and row actions while paging, searching and sorting until the matching query resolves[33m 2309[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps old rows hidden while retrying a failed query and shows only the retried result[33m 518[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a response whose echoed query differs from the requested query[33m 329[2mms[22m[39m
+   [33m[2m✓[22m[39m discards a late response from the previous query after parameters change[33m 431[2mms[22m[39m
+ [32m✓[39m src/features/admin/AdminModelPolicy.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 3794[2mms[22m[39m
+   [33m[2m✓[22m[39m searches the model directory and scopes policy actions to the visible selection[33m 1668[2mms[22m[39m
+   [33m[2m✓[22m[39m switches default before allowing disable, confirms impact and refreshes saved policy[33m 1005[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the saved policy and a recovery message when a write is rejected[33m 353[2mms[22m[39m
+   [33m[2m✓[22m[39m opens a ready model to users and confirms before stopping sharing[33m 397[2mms[22m[39m
+   [33m[2m✓[22m[39m shows unregistered experiment readiness without counting them as models[33m 366[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/projects/components/ProjectTrends.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 5755[2mms[22m[39m
+   [33m[2m✓[22m[39m opens fixed views via GET only, leaves new sources unapplied, and renders null gaps plus equivalent table[33m 802[2mms[22m[39m
+   [33m[2m✓[22m[39m supports keyboard and touch-compatible bucket actions and preserves each commit sourceSyncId[33m 738[2mms[22m[39m
+   [33m[2m✓[22m[39m does not select another group on a source conflict and allows explicit single-analysis query[33m 705[2mms[22m[39m
+   [33m[2m✓[22m[39m refreshes only with an explicit new fixed view action and keeps the end date exclusive[33m 780[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps a group view with only one original source in group mode when new sources arrive[33m 1218[2mms[22m[39m
+   [33m[2m✓[22m[39m does not offer a foreign source when a drilldown response violates the frozen view[33m 706[2mms[22m[39m
+   [33m[2m✓[22m[39m shows verified partition boundaries as text in the chart legend and equivalent table[33m 472[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/AnalysisForm.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 3323[2mms[22m[39m
+   [33m[2m✓[22m[39m shows a loading state while model metadata is pending without claiming the model is missing[33m 446[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps a saved disabled selection visible and blocks until corrected[33m 654[2mms[22m[39m
+   [33m[2m✓[22m[39m offers real registered models and sends the explicitly selected model[33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m opens a read-only model card without changing the selected model or draft[33m 794[2mms[22m[39m
+   [33m[2m✓[22m[39m shows recommended models first and reveals other compatible models through the full list toggle[33m 692[2mms[22m[39m
+ [32m✓[39m src/features/reviews/pages/ProjectPRJourney.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2526[2mms[22m[39m
+   [33m[2m✓[22m[39m opens notification snapshots read-only without creating a work sheet or changing an existing draft[33m 741[2mms[22m[39m
+   [33m[2m✓[22m[39m restores rule markers in a fixed notification and explicitly saves a candidate into its historical round[33m 367[2mms[22m[39m
+   [33m[2m✓[22m[39m uses base-project context when starting a fork PR and returns to the project[33m 1114[2mms[22m[39m
+ [32m✓[39m src/features/projects/pages/ProjectsPage.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2632[2mms[22m[39m
+   [33m[2m✓[22m[39m renames a project from the management menu without leaving the list[33m 1264[2mms[22m[39m
+   [33m[2m✓[22m[39m asks for confirmation before deleting a project[33m 314[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a project from a dialog and keeps the list in place[33m 726[2mms[22m[39m
+ [32m✓[39m src/features/admin/AdminModelsCoverage.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 2207[2mms[22m[39m
+   [33m[2m✓[22m[39m waits for a chosen model pair before reading comparison details[33m 728[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the nine-method coverage matrix and opens registered model details[33m 692[2mms[22m[39m
+   [33m[2m✓[22m[39m shows package import failures and maintenance commands[33m 308[2mms[22m[39m
+ [32m✓[39m src/app/bootPrefetchApp.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1388[2mms[22m[39m
+   [33m[2m✓[22m[39m opens a prediction deep link on the real boot path and consumes its prefetched full result once[33m 1385[2mms[22m[39m
+ [32m✓[39m src/features/projects/repositoryExplanation.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 2818[2mms[22m[39m
+   [33m[2m✓[22m[39m reads saved explanations without posting and exposes the method selector[33m 406[2mms[22m[39m
+   [33m[2m✓[22m[39m renders a saved semantic explanation with Chinese summary and null block values[33m 384[2mms[22m[39m
+ [32m✓[39m src/features/research/TrendPage.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 2665[2mms[22m[39m
+   [33m[2m✓[22m[39m 分区带与分区清单按时间排序，不跟随 JSON 的键序[33m 442[2mms[22m[39m
+   [33m[2m✓[22m[39m DTD-07 下钻范围由桶自身端点派生：跨月、跨年与非月粒度都不假定"次月"[33m 433[2mms[22m[39m
+ [32m✓[39m src/features/research/pages/AnalysisComparison.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2495[2mms[22m[39m
+   [33m[2m✓[22m[39m opens both exact source analyses and never claims that different-model score changes are improvements[33m 915[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps both pins while changing filters and pages[33m 862[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects another analysis response and retries a failed read without changing current results[33m 325[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/PRLineRankingHighlight.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2290[2mms[22m[39m
+   [33m[2m✓[22m[39m 只有提交说明模型 deepjit-message-java-v1 时不请求行级接口[33m 510[2mms[22m[39m
+   [33m[2m✓[22m[39m shows PR-wide tiers, default toggle and panel focus from a diff marker[33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m clears the current tiers while switching to a different saved analysis[33m 518[2mms[22m[39m
+ [32m✓[39m src/features/training/algorithmLibraryPage.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 2041[2mms[22m[39m
+   [33m[2m✓[22m[39m browses visual algorithm structures and method details[33m 1338[2mms[22m[39m
+ [32m✓[39m src/features/admin/AdminExperimentRunsPage.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1758[2mms[22m[39m
+   [33m[2m✓[22m[39m lists experiment runs and promotes an explicit batch with partial results[33m 1255[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/RepositoryUpdates.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 3596[2mms[22m[39m
+   [33m[2m✓[22m[39m checks immediately and shows checking separately from no changes[33m 1349[2mms[22m[39m
+   [33m[2m✓[22m[39m 手动选择检查频率后保留显示值，并按秒提交[33m 1058[2mms[22m[39m
+   [33m[2m✓[22m[39m saves the reminder setting on the server[33m 503[2mms[22m[39m
+ [32m✓[39m src/features/admin/AdminExperimentsWorkspace.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 3423[2mms[22m[39m
+   [33m[2m✓[22m[39m renders reports while the independent evidence request is still pending[33m 1306[2mms[22m[39m
+   [33m[2m✓[22m[39m lists real report statuses and opens a controlled report id[33m 828[2mms[22m[39m
+   [33m[2m✓[22m[39m shows four protocols, macro mean and variance, fusion weights and failure reasons without filling missing metrics with zero[33m 1042[2mms[22m[39m
+ [32m✓[39m src/features/research/pages/lineResearch.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2534[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the research evidence and scores pasted code[33m 1621[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the ranking readable when an older response has no contributions[33m 815[2mms[22m[39m
+ [32m✓[39m src/features/docs/pages/DocsPage.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2190[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the first-review path, four groups and anonymous search[33m 691[2mms[22m[39m
+   [33m[2m✓[22m[39m supports arrow navigation, Enter and Escape in search[33m 574[2mms[22m[39m
+   [33m[2m✓[22m[39m shows a no-result prompt for an unmatched query[33m 362[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/evaluation/pages/ModelEvaluationPage.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2119[2mms[22m[39m
+   [33m[2m✓[22m[39m evaluates one exact training model on the frozen test partition[33m 1281[2mms[22m[39m
+   [33m[2m✓[22m[39m ignores a delayed response after the selected batch changes[33m 346[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/NewProjectForm.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1866[2mms[22m[39m
+   [33m[2m✓[22m[39m creates a project from the trimmed url and opens the project page[33m 886[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the input and explains a server rejection[33m 572[2mms[22m[39m
+   [33m[2m✓[22m[39m rejects a non-http address before calling the api[33m 405[2mms[22m[39m
+ [32m✓[39m src/features/datasets/importWatcherRefresh.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2015[2mms[22m[39m
+   [33m[2m✓[22m[39m refreshes once when the first watcher observation reports a completed import missing from the list[33m 1288[2mms[22m[39m
+   [33m[2m✓[22m[39m refreshes only once even when the completed import version is still missing after the refresh[33m 317[2mms[22m[39m
+   [33m[2m✓[22m[39m does not send a duplicate dataset request when the first completed import version is already listed[33m 406[2mms[22m[39m
+ [32m✓[39m src/features/admin/AdminModelBenefit.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1423[2mms[22m[39m
+   [33m[2m✓[22m[39m shows model, time and random review coverage with honest sample and label limits[33m 884[2mms[22m[39m
+ [32m✓[39m src/features/datasets/dataFirstScreen.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1812[2mms[22m[39m
+   [33m[2m✓[22m[39m renders the full dataset detail and training eligibility without any performance observer[33m 1206[2mms[22m[39m
+   [33m[2m✓[22m[39m aborts the stale training-eligibility request when the selected dataset changes quickly[33m 603[2mms[22m[39m
+ [32m✓[39m src/features/datasets/mydata/DatasetQualityPanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 957[2mms[22m[39m
+   [33m[2m✓[22m[39m renders three dimension cards and expands examples with a cleaning action[33m 591[2mms[22m[39m
+ [32m✓[39m src/features/predictions/predictionFirstScreen.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1918[2mms[22m[39m
+   [33m[2m✓[22m[39m renders the full first page of 50 result rows and details without any performance observer[33m 1404[2mms[22m[39m
+ [32m✓[39m src/components/ui/date-picker.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1994[2mms[22m[39m
+   [33m[2m✓[22m[39m selects a day from the calendar[33m 894[2mms[22m[39m
+   [33m[2m✓[22m[39m applies a typed date and can clear the value[33m 1098[2mms[22m[39m
+ [32m✓[39m src/features/models/pages/MyModelsPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1702[2mms[22m[39m
+   [33m[2m✓[22m[39m browses model groups and keeps purpose, lifecycle and evaluation available[33m 1283[2mms[22m[39m
+ [32m✓[39m src/features/datasets/mydata/SzzFlowPanel.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2178[2mms[22m[39m
+   [33m[2m✓[22m[39m renders the SZZ steps, gaps, evidence, metadata and real run comparisons[33m 1209[2mms[22m[39m
+   [33m[2m✓[22m[39m filters fix commits by defect type[33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m pages evidence without changing the selected version[33m 324[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/training/components/TrainingComparisonResults.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1882[2mms[22m[39m
+   [33m[2m✓[22m[39m renders the test comparison, train and validation details, and failures[33m 821[2mms[22m[39m
+   [33m[2m✓[22m[39m switches performance metrics and requests frozen tests for the chosen pair[33m 1056[2mms[22m[39m
+ [32m✓[39m src/features/datasets/components/DatasetImportDialog.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 4428[2mms[22m[39m
+   [33m[2m✓[22m[39m selects the Kamei 2013 format from the CSV header[33m 1440[2mms[22m[39m
+   [33m[2m✓[22m[39m asks for the source version when three formats share the same header[33m 1441[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps an unsupported CSV selected and lists the missing columns without uploading[33m 692[2mms[22m[39m
+   [33m[2m✓[22m[39m explains the published labels and hands off the accepted ZIP to a background task[33m 851[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/models/components/ModelCardView.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1849[2mms[22m[39m
+   [33m[2m✓[22m[39m separates fit, validation and frozen test evidence and shows adverse benefit[33m 574[2mms[22m[39m
+   [33m[2m✓[22m[39m shows calibration parent, before/after metrics, reliability curve and equivalent table[33m 511[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/PRBatchLauncher.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2194[2mms[22m[39m
+   [33m[2m✓[22m[39m defaults a Java repository to Java JITLine when the previous batch model is incompatible[33m 1794[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+stderr | src/features/projects/components/AnalysisResultCard.test.tsx > falls back to band counts when the analysis has more commits than the page can read
+Encountered two children with the same key, `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+Encountered two children with the same key, `eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee`. Keys should be unique so that components maintain their identity across updates. Non-unique keys may cause children to be duplicated and/or omitted — the behavior is unsupported and could change in a future version.
+
+ [32m✓[39m src/features/projects/components/AnalysisResultCard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1692[2mms[22m[39m
+   [33m[2m✓[22m[39m charts the score distribution, keeps the top commits and the source in one card[33m 1380[2mms[22m[39m
+ [32m✓[39m src/features/training/pages/MyTrainingPage.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1383[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps training focused on process, parameters and model handoff[33m 639[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/ProjectActivity.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1363[2mms[22m[39m
+   [33m[2m✓[22m[39m marks notifications read locally and syncs read state without touching review work[33m 747[2mms[22m[39m
+   [33m[2m✓[22m[39m previews recent notifications without leaving the current page[33m 359[2mms[22m[39m
+ [32m✓[39m src/app/entryFlow.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1393[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the product introduction and routes to each login role[33m 581[2mms[22m[39m
+   [33m[2m✓[22m[39m logs a user in and continues to the requested page[33m 810[2mms[22m[39m
+ [32m✓[39m src/features/datasets/curationPrefill.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1012[2mms[22m[39m
+   [33m[2m✓[22m[39m prefills the cleaning page from the quality report and still requires a preview[33m 986[2mms[22m[39m
+ [32m✓[39m src/features/account/pages/entryLanguage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1306[2mms[22m[39m
+   [33m[2m✓[22m[39m defaults to Chinese and switches the landing page to English[33m 590[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the Chinese login flow intact without any stored choice[33m 536[2mms[22m[39m
+ [32m✓[39m src/features/admin/AdminModelLifecycle.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1080[2mms[22m[39m
+   [33m[2m✓[22m[39m marks a research model candidate, requires a report before publishing and records the action[33m 1076[2mms[22m[39m
+ [32m✓[39m src/features/datasets/mydata/DatasetRowsTable.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1237[2mms[22m[39m
+   [33m[2m✓[22m[39m renders blank CSV cells as empty cells instead of a contract failure[33m 738[2mms[22m[39m
+   [33m[2m✓[22m[39m reads the dataset rows and pages through them[33m 494[2mms[22m[39m
+ [32m✓[39m src/features/account/components/ProfileDialog.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1139[2mms[22m[39m
+   [33m[2m✓[22m[39m shows a retry instead of loading forever when DeepSeek status fails[33m 893[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/AiFixSuggestions.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1065[2mms[22m[39m
+   [32m✓[39m AiFixSuggestions [2m(10)[22m
+     [33m[2m✓[22m[39m guides an account without a key to the profile and does not generate[33m 506[2mms[22m[39m
+ [32m✓[39m src/components/ui/componentInteractions.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 966[2mms[22m[39m
+   [32m✓[39m 标准控件的键盘交互 [2m(2)[22m
+     [33m[2m✓[22m[39m 方向键移动后可以选择下一项，重复选择不会清空单选[33m 463[2mms[22m[39m
+     [33m[2m✓[22m[39m 受控弹窗用 Esc 关闭后回到原按钮，重开保留表单草稿[33m 502[2mms[22m[39m
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ [32m✓[39m src/features/admin/AdminTrainingExperimentPage.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1127[2mms[22m[39m
+   [33m[2m✓[22m[39m shows experiment comparison and the real epoch history[33m 1120[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/PRModelClues.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1132[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps legacy HEAD scores readable while disclosing their binding limits[33m 768[2mms[22m[39m
+ [32m✓[39m src/features/research/components/LineEvidencePanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1004[2mms[22m[39m
+   [33m[2m✓[22m[39m renders a plain-language ranking and hides technical decomposition until requested[33m 617[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/ReviewCodeAi.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2410[2mms[22m[39m
+   [33m[2m✓[22m[39m sends one AI review request for the whole changed range of the current file[33m 1623[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses to auto-send when the changed range exceeds the 500-line limit[33m 471[2mms[22m[39m
+   [33m[2m✓[22m[39m refuses to auto-send when the patch has no target-side added lines[33m 311[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/ProjectDatasetDialog.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1932[2mms[22m[39m
+   [33m[2m✓[22m[39m loads the pinned analysis dataset and clears the previous version when the analysis changes[33m 1141[2mms[22m[39m
+   [33m[2m✓[22m[39m requests the verified package from the pinned analysis[33m 446[2mms[22m[39m
+   [33m[2m✓[22m[39m shows an actionable error and retries the dataset request[33m 323[2mms[22m[39m
+ [32m✓[39m src/components/layout/AppearanceControl.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1012[2mms[22m[39m
+   [33m[2m✓[22m[39m offers labelled previews and applies theme and density choices[33m 1006[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/LineRiskPanel.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1232[2mms[22m[39m
+   [33m[2m✓[22m[39m ranks only changed lines, shows contributions, and locates a line[33m 821[2mms[22m[39m
+   [33m[2m✓[22m[39m is reachable from the PR code reading toolbar[33m 404[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/CheckPublicationPanel.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1006[2mms[22m[39m
+   [33m[2m✓[22m[39m requires the public confirmation before enabling[33m 693[2mms[22m[39m
+ [32m✓[39m src/features/models/components/ModelSelect.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 955[2mms[22m[39m
+   [33m[2m✓[22m[39m groups paper trial models separately from shared models[33m 716[2mms[22m[39m
+ [32m✓[39m src/components/layout/ActiveJobsIndicator.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1051[2mms[22m[39m
+   [33m[2m✓[22m[39m returns directly to the only active job[33m 478[2mms[22m[39m
+   [33m[2m✓[22m[39m lets the user choose between simultaneous jobs[33m 435[2mms[22m[39m
+ [32m✓[39m src/features/plugins/pages/VSCodePluginPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 925[2mms[22m[39m
+   [33m[2m✓[22m[39m explains the plugin journey, trust boundary and identity states[33m 610[2mms[22m[39m
+   [33m[2m✓[22m[39m copies real commands and reports clipboard failure[33m 312[2mms[22m[39m
+ [32m✓[39m scripts/check-styles.test.mjs [2m([22m[2m7 tests[22m[2m)[22m[33m 867[2mms[22m[39m
+   [32m✓[39m 样式来源守卫 [2m(7)[22m
+     [33m[2m✓[22m[39m 当前仓库没有违规[33m 861[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/PRModelLineEvidence.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 774[2mms[22m[39m
+   [33m[2m✓[22m[39m labels each gap reason instead of treating every missing score as an unmappable token[33m 472[2mms[22m[39m
+ [32m✓[39m src/components/shared/Markdown.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 431[2mms[22m[39m
+   [33m[2m✓[22m[39m renders document headings, internal navigation, external targets and scrollable tables[33m 409[2mms[22m[39m
+ [32m✓[39m src/features/training/algorithmLibrary.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 920[2mms[22m[39m
+   [33m[2m✓[22m[39m explains algorithms, training flow and parameter meaning[33m 915[2mms[22m[39m
+ [32m✓[39m src/features/models/components/ModelEvaluationEvidence.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 490[2mms[22m[39m
+   [33m[2m✓[22m[39m shows method-matched cross-repository evidence and line coverage[33m 446[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/ReviewCandidates.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 477[2mms[22m[39m
+   [33m[2m✓[22m[39m renders new rule examples, manual checks, and the legacy rule-set marker[33m 473[2mms[22m[39m
+ [32m✓[39m src/features/projects/components/AnalysisScopeCard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 992[2mms[22m[39m
+   [33m[2m✓[22m[39m shows the model, dataset and holdout boundaries before the result[33m 817[2mms[22m[39m
+ [32m✓[39m src/features/research/useDataset.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 419[2mms[22m[39m
+ [32m✓[39m src/app/firstScreenNavigation.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 836[2mms[22m[39m
+   [33m[2m✓[22m[39m invalidates boot prefetch when navigating to a different route[33m 568[2mms[22m[39m
+ [32m✓[39m src/components/shared/surfaces.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 826[2mms[22m[39m
+   [32m✓[39m 共享表面 [2m(4)[22m
+     [33m[2m✓[22m[39m 表格使用密度间距与统一表头[33m 665[2mms[22m[39m
+ [32m✓[39m src/components/shared/Icon.test.tsx [2m([22m[2m42 tests[22m[2m)[22m[33m 836[2mms[22m[39m
+ [32m✓[39m src/features/reviews/components/PRLineEvidence.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 908[2mms[22m[39m
+   [33m[2m✓[22m[39m binds evidence to the current file and keeps a late old-file response out[33m 838[2mms[22m[39m
+ [32m✓[39m src/features/account/activeJobs.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 813[2mms[22m[39m
+   [33m[2m✓[22m[39m publishes a tracked branch analysis to the header and reads its live stage[33m 716[2mms[22m[39m
+ [32m✓[39m src/features/projects/reviewSuggestions.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 804[2mms[22m[39m
+   [33m[2m✓[22m[39m renders the fixed template suggestion, values and defect types[33m 676[2mms[22m[39m
+ [32m✓[39m src/app/sessionVerifyingGate.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 970[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps the review account verifying while a cross-tab session recheck runs on #/projects[33m 757[2mms[22m[39m
+ [32m✓[39m src/components/shared/risk.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1465[2mms[22m[39m
+   [32m✓[39m 风险编码 [2m(3)[22m
+     [33m[2m✓[22m[39m 按 60% 分档[33m 436[2mms[22m[39m
+     [33m[2m✓[22m[39m 有效风险渲染条与 60% 刻度，缺失值不渲染条[33m 920[2mms[22m[39m
+ [32m✓[39m src/components/shared/iconSource.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 503[2mms[22m[39m
+   [32m✓[39m 图标来源 [2m(1)[22m
+     [33m[2m✓[22m[39m 业务直接使用 lucide-react，不重新引入旧图标适配层[33m 498[2mms[22m[39m
+ [32m✓[39m src/features/projects/projectClient.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 282[2mms[22m[39m
+ [32m✓[39m src/features/docs/docsContent.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+ [32m✓[39m src/lib/bootPrefetch.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 85[2mms[22m[39m
+ [32m✓[39m src/features/research/named.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m src/features/reviews/prReview.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m src/lib/sprint2Core.test.ts [2m([22m[2m53 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m src/features/projects/projectActivityClient.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/features/research/historical.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m src/app/routeTable.test.ts [2m([22m[2m71 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/lib/apiClient.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m src/components/shared/material.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 41[2mms[22m[39m
+ [32m✓[39m src/features/reviews/reviewSync.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 64[2mms[22m[39m
+ [32m✓[39m src/features/admin/multiProjectReportContracts.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/lib/domain.test.ts [2m([22m[2m29 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m src/features/reviews/workbenchSeed.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/app/workspaceRoutes.test.ts [2m([22m[2m60 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m src/features/projects/repositoryContract.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m src/features/models/modelRecommendation.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/research/lineEvidence.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/projects/repositoryExplanation.parser.test.ts [2m([22m[2m12 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m src/features/reviews/lineRanking.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/features/admin/benefitContracts.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/components/shared/chartTokens.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/research/trendContract.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m src/components/layout/navActive.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/features/datasets/repositoryDataset.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/components/shared/typography.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/features/research/trendInsights.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/components/shared/contrast.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/components/shared/tokens.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/features/reviews/lineRisk.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/features/projects/analysisJobs.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/components/shared/theme.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/features/evaluation/evaluationMetrics.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/features/reviews/aiSuggestions.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m src/features/models/modelCompatibility.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/features/datasets/mydata/DatasetDetail.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m119 passed[39m[22m[90m (119)[39m
+[2m      Tests [22m [1m[32m914 passed[39m[22m[90m (914)[39m
+[2m   Start at [22m 15:36:47
+[2m   Duration [22m 510.22s[2m (environment 39%, import 25%, tests 24%, setup 10%, transform 2%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 119 times[39m[2m · 378.60s total, 39% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+JSON report written to C:/Users/ASUS/Doubao/chats/2026-12-24/new-chat/JIT/docs/evidence/_run/unit-results.json

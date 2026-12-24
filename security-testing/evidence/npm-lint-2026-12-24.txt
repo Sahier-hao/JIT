@@ -1,0 +1,2237 @@
+
+> jit-review-workbench@0.0.0 lint
+> oxlint
+
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/ui/light-tabs.tsx:88:52]
+ 87 | 
+ 88 | export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }
+    :                                                    ^^^^^^^^^^^^^^^^
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/hooks/use-mobile.ts:14:5]
+  7 | 
+  8 |   React.useEffect(() => {
+    :   ^^^^^^^|^^^^^^^
+    :          `-- This is the containing effect
+  9 |     const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+ 10 |     const onChange = () => {
+ 11 |       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+ 12 |     }
+ 13 |     mql.addEventListener("change", onChange)
+ 14 |     setIsMobile(window.innerWidth < MOBILE_BREAKPOINT)
+    :     ^^^^^|^^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 15 |     return () => mql.removeEventListener("change", onChange)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/shared/EChartCanvas.tsx:53:17]
+ 52 | /** 跟随 html[data-theme] 重建图表配色；主题令牌是唯一来源。 */
+ 53 | export function useChartColors(): ChartColors {
+    :                 ^^^^^^^^^^^^^^
+ 54 |   const [colors, setColors] = useState<ChartColors>(readColors)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/shared/EChartCanvas.tsx:63:17]
+ 62 | 
+ 63 | export function escapeHtml(value: string): string {
+    :                 ^^^^^^^^^^
+ 64 |   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] ?? char))
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/components/shared/EChartCanvas.tsx:102:17]
+ 101 | /** 提示框与坐标轴共用同一套主题；只接受已校验的数字与日期文本。 */
+ 102 | export function chartTooltip(colors: ChartColors): ChartOption['tooltip'] {
+     :                 ^^^^^^^^^^^^
+ 103 |   return {
+     `----
+
+  ! react(purity): Cannot call impure function during render
+    ,-[src/components/ui/date-picker.tsx:70:30]
+ 69 |   const selected = parseIso(value)
+ 70 |   const todayIso = formatIso(new Date())
+    :                              ^^^^^|^^^^
+    :                                   `-- Cannot call impure function
+ 71 |   const allowed = (iso: string) => (!min || iso >= min) && (!max || iso <= max)
+    `----
+  help: `Date` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/components/ui/date-picker.tsx:66:15]
+ 64 |   const [draft, setDraft] = useState(value)
+ 65 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 66 |     if (open) setDraft(value)
+    :               ^^^^|^^^
+    :                   `-- Avoid calling setState() directly within an effect
+ 67 |   }, [open, value])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/CommitLineEvidence.tsx:35:5]
+ 23 |   const key = `${viewSyncId}:${commitId}:${path}`
+ 24 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 25 |     if (!open || !path) return
+ 26 |     const context: LineEvidenceContext = {
+ 27 |       sourceKind: 'repository-commit',
+ 28 |       resourceId: repositoryId,
+ 29 |       repositoryId,
+ 30 |       commitId,
+ 31 |       path,
+ 32 |       side: 'head',
+ 33 |     }
+ 34 |     const controller = new AbortController()
+ 35 |     setState({ key, loading: true })
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 36 |     requestCommitLineEvidence(context, viewSyncId, controller.signal).then(value => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/ui/button.tsx:63:18]
+ 62 | 
+ 63 | export { Button, buttonVariants }
+    :                  ^^^^^^^^^^^^^^
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/ui/badge.tsx:47:17]
+ 46 | 
+ 47 | export { Badge, badgeVariants }
+    :                 ^^^^^^^^^^^^^
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/projects/components/ProjectActivity.tsx:87:17]
+ 86 | 
+ 87 | export function eventRoute(event: ProjectEvent): Route {
+    :                 ^^^^^^^^^^
+ 88 |   if (event.snapshotId && event.owner && event.name && event.number) return { name: 'pr-work', repositoryId: event.repositoryId, owner: event.owner, repositoryName: event.name, number: event.number, snapshotId: event.snapshotId }
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/projects/components/ProjectActivity.tsx:147:5]
+ 143 | 
+ 144 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 145 |     if (!enabled) return
+ 146 |     const controller = new AbortController()
+ 147 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 148 |     setError(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/components/PRLineEvidence.tsx:37:5]
+ 26 |   const [state, setState] = useState<State>({ key: '', loading: true })
+ 27 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 28 |     const controller = new AbortController()
+ 29 |     const context: LineEvidenceContext = {
+ 30 |       sourceKind: 'pr-snapshot',
+ 31 |       resourceId: source.snapshotId,
+ 32 |       repositoryId: source.repositoryId,
+ 33 |       commitId: source.headSha,
+ 34 |       path: file.path,
+ 35 |       side: 'head',
+ 36 |     }
+ 37 |     setState({ key, loading: true })
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 38 |     requestPRLineEvidence(context, controller.signal).then(value => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/PRBatchLauncher.tsx:55:5]
+ 50 |   // 关闭对话框或切换仓库时中止在途请求，避免旧结果覆盖新打开的状态。
+ 51 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 52 |     if (!open) return
+ 53 |     const controller = new AbortController()
+ 54 |     // 每次重新加载先置为加载中并清除上一次读取错误。
+ 55 |     setLoading(true)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 56 |     setReadError('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/ProjectDatasetDialog.tsx:32:5]
+ 27 |   const requestSeq = useRef(0)
+ 28 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 29 |     if (!open) return
+ 30 |     const seq = requestSeq.current + 1
+ 31 |     requestSeq.current = seq
+ 32 |     setError(null)
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 33 |     fetchProjectDataset(repositoryId, syncId)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! eslint(no-extra-boolean-cast): Redundant double negation
+    ,-[src/features/projects/components/ProjectDatasetDialog.tsx:76:37]
+ 75 |         <div className="flex flex-wrap gap-2">
+ 76 |           <Button disabled={Boolean(!!downloadBusy) || Boolean(downloadBusy === 'zip')} onClick={() => void download('zip')} variant="outline" type="button">{downloadBusy === 'zip' ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}下载 CSV 包</Button>
+    :                                     ^^^^^^^^^^^^^^
+ 77 |           <Button disabled={Boolean(!!downloadBusy) || Boolean(downloadBusy === 'xlsx')} onClick={() => void download('xlsx')} variant="outline" type="button">{downloadBusy === 'xlsx' ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}下载 XLSX</Button>
+    `----
+  help: Remove the double negation as it will already be coerced to a boolean
+
+  ! eslint(no-extra-boolean-cast): Redundant double negation
+    ,-[src/features/projects/components/ProjectDatasetDialog.tsx:77:37]
+ 76 |           <Button disabled={Boolean(!!downloadBusy) || Boolean(downloadBusy === 'zip')} onClick={() => void download('zip')} variant="outline" type="button">{downloadBusy === 'zip' ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}下载 CSV 包</Button>
+ 77 |           <Button disabled={Boolean(!!downloadBusy) || Boolean(downloadBusy === 'xlsx')} onClick={() => void download('xlsx')} variant="outline" type="button">{downloadBusy === 'xlsx' ? <LoaderCircle className="animate-spin" aria-hidden="true"/> : undefined}下载 XLSX</Button>
+    :                                     ^^^^^^^^^^^^^^
+ 78 |         </div>
+    `----
+  help: Remove the double negation as it will already be coerced to a boolean
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/app/hashRouter.tsx:77:17]
+ 76 | 
+ 77 | export function useHashRouter(): HashRouterValue {
+    :                 ^^^^^^^^^^^^^
+ 78 |   return useContext(HashRouterContext)
+    `----
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/reviews/components/PersonalWorks.tsx:47:13]
+ 46 |   const generationRef = useRef(reviewAccount.generation)
+ 47 |   accountRef.current = account
+    :   ^^^^^|^^^^^^^^|^^^
+    :        |        `-- Cannot update ref value during render
+    :        `-- This value is a ref
+ 48 |   generationRef.current = reviewAccount.generation
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/reviews/components/PersonalWorks.tsx:48:16]
+ 47 |   accountRef.current = account
+ 48 |   generationRef.current = reviewAccount.generation
+    :   ^^^^^^|^^^^^^^^^^|^^^
+    :         |          `-- Cannot update ref value during render
+    :         `-- This value is a ref
+ 49 |   const refreshPersonal = () => setPersonal(loadPersonal(account))
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/components/PersonalWorks.tsx:51:5]
+ 49 |   const refreshPersonal = () => setPersonal(loadPersonal(account))
+ 50 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 51 |     setPersonal(loadPersonal(account))
+    :     ^^^^^|^^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 52 |     setLegacy(null); setLegacyError(''); setLegacyResult('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'refreshPersonal'
+    ,-[src/features/reviews/components/PersonalWorks.tsx:65:6]
+ 56 |       const detail = (event as CustomEvent<{ account?: string }>).detail
+ 57 |       if (!detail?.account || detail.account === accountRef.current) refreshPersonal()
+    :                                                                      ^^^^^^^|^^^^^^^
+    :                                                                             `-- useEffect uses `refreshPersonal` here
+ 58 |     }
+ 59 |     window.addEventListener('jit:pr-work-changed', changed)
+ 60 |     window.addEventListener('storage', refreshPersonal)
+ 61 |     return () => {
+ 62 |       window.removeEventListener('jit:pr-work-changed', changed)
+ 63 |       window.removeEventListener('storage', refreshPersonal)
+ 64 |     }
+ 65 |   }, [account])
+    :      ^^^^^^^^^
+ 66 |   async function checkAll() {
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminTrainingPage.tsx:61:5]
+ 57 | 
+ 58 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 59 |     const controller = new AbortController()
+ 60 |     let timer: number | undefined
+ 61 |     setLoading(true)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 62 |     const load = async () => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminTrainingPage.tsx:91:34]
+ 90 | 
+ 91 |   useEffect(() => { if (!taskId) setTask(null) }, [taskId])
+    :   ^^^^|^^^^                      ^^^|^^^
+    :       |                             `-- Avoid calling setState() directly within an effect
+    :       `-- This is the containing effect
+ 92 | 
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(immutability): Cannot access variable while it is being initialized
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:155:98]
+ 154 |         setChosen([candidate.method])
+ 155 |         setParams(values => values[candidate.method] ? values : { ...values, [candidate.method]: paramsFor(candidate) })
+     :                                                                                                  ^^^^|^^^^
+     :                                                                                                      `-- `paramsFor` is read during its own initialization
+ 156 |       } else if (candidate) {
+     `----
+  help: `paramsFor` is read while its declaration is still being initialized. Move the access after initialization. For a recursive callback, use a named function expression or restructure the callback so it does not capture itself during initialization
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/immutability
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:115:5]
+ 111 | 
+ 112 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 113 |     if (!open) return
+ 114 |     const controller = new AbortController()
+ 115 |     setError('')
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 116 |     setDatasets(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:142:5]
+ 140 | 
+ 141 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 142 |     setMethods([])
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 143 |     setChosen([])
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:166:5]
+ 164 | 
+ 165 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 166 |     setPreview(null)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 167 |     if (!open || !version) return
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'reportFailure'
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:131:6]
+ 127 |     }).catch(failure => {
+ 128 |       if (!controller.signal.aborted) reportFailure(failure, '数据读取失败')
+     :                                       ^^^^^^|^^^^^^
+     :                                             `-- useEffect uses `reportFailure` here
+ 129 |     })
+ 130 |     return () => controller.abort()
+ 131 |   }, [open, initialDatasetVersion, preferredSchema, onLoginRequired])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 132 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'reportFailure'
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:163:6]
+ 159 |     }).catch(failure => {
+ 160 |       if (!controller.signal.aborted) reportFailure(failure, '训练方法读取失败')
+     :                                       ^^^^^^|^^^^^^
+     :                                             `-- useEffect uses `reportFailure` here
+ 161 |     })
+ 162 |     return () => controller.abort()
+ 163 |   }, [open, schema, version, initialMethod, onLoginRequired])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 164 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'reportFailure', and 'ratios'
+     ,-[src/features/training/components/TrainingCreateDialog.tsx:176:6]
+ 169 |         const controller = new AbortController()
+ 170 |         splitPreview(version, splitMode === 'custom' ? { ratios } : preset, controller.signal).then(value => {
+     :                                                          ^^^^^^
+ 171 |           if (!controller.signal.aborted) setPreview(value)
+ 172 |         }).catch(failure => {
+ 173 |           if (!controller.signal.aborted) reportFailure(failure, '时间切分读取失败')
+     :                                           ^^^^^^^^^^^^^
+ 174 |         })
+ 175 |         return () => controller.abort()
+ 176 | ,->   }, [open, version, preset, splitMode, ratios.train, ratios.validation, ratios.test,
+ 177 | `->     ratiosValid, onLoginRequired])
+ 178 |     
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/predictions/pages/MyPredictionsPage.tsx:58:5]
+ 54 |   const historyAllowed = !batchId || paintedBatch === batchId
+ 55 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 56 |     if (!historyAllowed) return
+ 57 |     const controller = new AbortController()
+ 58 |     setHistoryError('')
+    :     ^^^^^^^|^^^^^^^
+    :            `-- Avoid calling setState() directly within an effect
+ 59 |     predictionBatches(controller.signal).then((items) => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/predictions/pages/MyPredictionsPage.tsx:72:5]
+ 68 | 
+ 69 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 70 |     if (batchId) return
+ 71 |     const controller = new AbortController()
+ 72 |     setError('')
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 73 |     void import('@/features/account/datasetClient')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/pages/MyPredictionsPage.tsx:223:7]
+ 215 |   // 完整结果请求随页面立即开始；结果表分块与逐行解析在首屏批次摘要实际绘制后再执行。
+ 216 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 217 |     if (!contentPainted || !currentResult || currentResult.detail) return
+ 218 |     void loadPredictionResultsTable().catch(() => {
+ 219 |       // 预加载失败不影响后续 Suspense 渲染时再次加载并呈现错误边界。
+ 220 |     })
+ 221 |     try {
+ 222 |       const parsed = parsePredictionRecords(currentResult.overview.rawRecords)
+ 223 |       setResult(current => current === currentResult
+     :       ^^^^|^^^^
+     :           `-- Avoid calling setState() directly within an effect
+ 224 |         ? { ...currentResult, detail: { ...currentResult.overview, records: parsed } }
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/pages/MyPredictionsPage.tsx:234:5]
+ 230 | 
+ 231 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 232 |     const controller = new AbortController()
+ 233 |     const requestId = ++requestSeq.current
+ 234 |     setPendingId(queryId)
+     :     ^^^^^^|^^^^^
+     :           `-- Avoid calling setState() directly within an effect
+ 235 |     setFailure(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/pages/MyPredictionsPage.tsx:274:7]
+ 271 | 
+ 272 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 273 |     if (overview && overview.batchId !== tickBatchId) {
+ 274 |       setTick(Math.round(overview.threshold * 100))
+     :       ^^^|^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 275 |       setTickBatchId(overview.batchId)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/projects/projectClient.ts:135:5]
+ 131 |   })
+ 132 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 133 |     const controller = new AbortController()
+ 134 |     let active = true
+ 135 |     setState((previous) => ({ ...previous, state: 'loading', error: '' }))
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 136 |     fetchRepositorySyncs(limit, 0, controller.signal)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/projects/projectClient.ts:174:5]
+ 169 |   })
+ 170 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 171 |     if (repositoryId === '') return
+ 172 |     const controller = new AbortController()
+ 173 |     let active = true
+ 174 |     setState((previous) => ({ ...previous, state: 'loading', error: '' }))
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 175 |     fetchRepositorySyncsPage(repositoryId, limit, offset, controller.signal)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/CommitDetail.tsx:29:21]
+ 28 |   const safeOriginal = original && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/commit\/(?:[a-fA-F0-9]{40}|[a-fA-F0-9]{64})$/.test(original) && original.endsWith('/'+id) ? original : null
+ 29 |   useEffect(() => { setCopied('') }, [id])
+    :   ^^^^|^^^^         ^^^^|^^^^
+    :       |                 `-- Avoid calling setState() directly within an effect
+    :       `-- This is the containing effect
+ 30 |   async function copy() { try { await navigator.clipboard.writeText(id); setCopied('完整提交 ID 已复制') } catch { setCopied('自动复制不可用，可在来源中选择完整 ID。') } }
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/AnalysisResultCard.tsx:49:5]
+ 46 | 
+ 47 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 48 |     const controller = new AbortController()
+ 49 |     setCommits(null)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 50 |     setTotal(0)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! eslint(no-constant-binary-expression): Unexpected constant binary expression
+     ,-[src/features/admin/AdminTrainingExperimentPage.tsx:164:51]
+ 163 |       <div className="flex flex-wrap items-end gap-3">
+ 164 |         <Select value={selectedHistory?.taskId ?? '' == null ? '' : String(selectedHistory?.taskId ?? '')} onValueChange={nextValue => (setHistoryMethod)(nextValue === '__jit_empty__' ? '' : nextValue)}><SelectTrigger aria-label="训练曲线方法"><SelectValue placeholder={"请选择"}/></SelectTrigger><SelectContent>{(historyTasks.map(task => ({ value: task.taskId, label: task.method }))).map(option => <SelectItem key={String(option.value)} value={String(option.value) || '__jit_empty__'} disabled={'disabled' in option && option.disabled === true}>{option.label}</SelectItem>)}</SelectContent></Select>
+     :                                                   ^^^^^^^^^^
+ 165 |       </div>
+     `----
+  help: This compares constantly with the right-hand side of the ==
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:113:5]
+ 109 |   // URL 未指定具体实验或批次时自动跳转到默认候选，并替换当前路由参数。
+ 110 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 111 |     if (!source) return
+ 112 |     const controller = new AbortController()
+ 113 |     setError('')
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 114 |     if (source === 'training') {
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:160:5]
+ 156 |   // 切换实验时先清空旧对比结果和测试集复核结果。
+ 157 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 158 |     if (source !== 'training' || !experimentId) return
+ 159 |     const controller = new AbortController()
+ 160 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 161 |     setComparison(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:187:5]
+ 183 |   // 预测来源：读取已保存预测批次的标签口径、样本计数与逐阈值 preview 计数。
+ 184 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 185 |     if (source !== 'prediction' || !batchId) return
+ 186 |     const controller = new AbortController()
+ 187 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 188 |     setPrediction(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:204:5]
+ 201 |   // 切换选中方法 / 来源 / 批次时中止旧的测试集复核请求并清空测试结果，避免把旧方法的结果显示到新方法上。
+ 202 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 203 |     request.current?.abort()
+ 204 |     setTestEvaluation(null)
+     :     ^^^^^^^^|^^^^^^^^
+     :             `-- Avoid calling setState() directly within an effect
+ 205 |   }, [selectedTaskId, source, batchId])
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fail'
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:153:6]
+ 130 |         }).catch(failure => {
+ 131 |           if (!controller.signal.aborted) fail(failure, '训练记录读取失败')
+     :                                           ^^|^
+     :                                             `-- useEffect uses `fail` here
+ 132 |         }).finally(() => {
+ 133 |           if (!controller.signal.aborted) setLoading(false)
+ 134 |         })
+ 135 |       }
+ 136 |       return () => controller.abort()
+ 137 |     }
+ 138 |     setComparison(null)
+ 139 |     setExperiments(null)
+ 140 |     if (!batchId) setLoading(true)
+ 141 |     predictionBatches(controller.signal).then(value => {
+ 142 |       if (controller.signal.aborted) return
+ 143 |       setBatches(value)
+ 144 |       if (!batchId && value.length) {
+ 145 |         navigate({ name: 'model-evaluation', source: 'prediction', batchId: value[0].batchId })
+ 146 |       }
+ 147 |     }).catch(failure => {
+ 148 |       if (!controller.signal.aborted) fail(failure, '预测批次读取失败')
+ 149 |     }).finally(() => {
+ 150 |       if (!controller.signal.aborted && !batchId) setLoading(false)
+ 151 |     })
+ 152 |     return () => controller.abort()
+ 153 |   }, [source, experimentId, batchId, navigate, onLoginRequired])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 154 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fail'
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:181:6]
+ 174 |       .catch(failure => {
+ 175 |         if (!controller.signal.aborted) fail(failure, '训练评估读取失败')
+     :                                         ^^|^
+     :                                           `-- useEffect uses `fail` here
+ 176 |       })
+ 177 |       .finally(() => {
+ 178 |         if (!controller.signal.aborted) setLoading(false)
+ 179 |       })
+ 180 |     return () => controller.abort()
+ 181 |   }, [source, experimentId, taskId, modelId, onLoginRequired])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 182 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'fail'
+     ,-[src/features/evaluation/pages/ModelEvaluationPage.tsx:197:6]
+ 191 |     }).catch(failure => {
+ 192 |       if (!controller.signal.aborted) fail(failure, '预测评估读取失败')
+     :                                       ^^|^
+     :                                         `-- useEffect uses `fail` here
+ 193 |     }).finally(() => {
+ 194 |       if (!controller.signal.aborted) setLoading(false)
+ 195 |     })
+ 196 |     return () => controller.abort()
+ 197 |   }, [source, batchId, onLoginRequired])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 198 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/projects/components/AnalysisRecords.tsx:52:17]
+ 51 | 
+ 52 | export function datasetRange(version?: string | null) {
+    :                 ^^^^^^^^^^^^
+ 53 |   if (!version) return '未登记'
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/predictions/pages/MyEvaluationPage.tsx:50:5]
+ 46 | 
+ 47 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 48 |     if (!route.batchId) return
+ 49 |     const controller = new AbortController()
+ 50 |     setDetail(null); setError('')
+    :     ^^^^|^^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 51 |     predictionEvaluation(route.batchId, controller.signal).then(value => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/predictions/pages/MyEvaluationPage.tsx:76:7]
+ 73 | 
+ 74 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 75 |     if (detail && detail.batchId !== tickBatchId) {
+ 76 |       setTick(Math.round(detail.threshold * 100))
+    :       ^^^|^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 77 |       setTickBatchId(detail.batchId)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/AnalysisForm.tsx:82:20]
+ 78 |   // 没有原选模型时自动落到推荐模型（默认模型优先，其次本人模型），再退到第一个可选模型；原选模型不可用时不静默替换。
+ 79 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 80 |     if (!models || choice) return
+ 81 |     const preferred = recommendModels(models, 'branch', null).recommended[0]?.model ?? models.find(usableModel)
+ 82 |     if (preferred) setChoice(preferred.modelId)
+    :                    ^^^^|^^^^
+    :                        `-- Avoid calling setState() directly within an effect
+ 83 |   }, [models, choice])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/admin/AdminModelsPage.tsx:151:24]
+ 150 |             list={visible.length ? <ul className="grid gap-1">
+ 151 | ,->           {visible.map(model => {
+ 152 | |               const active = model.modelId === selected?.modelId
+ 153 | |               const status = catalogStatus(model)
+ 154 | |               const remark = [model.isDefault ? '默认' : null, model.shared ? '开放' : null,
+ 155 | |                 model.prTrial ? model.lifecycleLabel : null,
+ 156 | |                 status === 'unavailable' ? '不可用' : status === 'disabled' ? '已停用' : null]
+ 157 | |                 .filter(Boolean).join(' · ')
+ 158 | |               const target: Route = { name: 'admin', view: 'models', selectedModelId: model.modelId }
+ 159 | |               return <li key={model.modelId} className="min-w-0">
+ 160 | |                 <a {...linkTo(target, route => {
+ 161 | |                   navigate(route)
+ 162 | |                   if (window.matchMedia?.('(max-width: 1023px)').matches) detailRef.current?.scrollIntoView?.({ block: 'start' })
+ 163 | |                 })} className={catalogRowClass} aria-current={active ? 'page' : undefined}>
+ 164 | |                   <div className="min-w-0">
+ 165 | |                     <strong className="block truncate text-sm font-medium text-foreground" title={model.name}>{model.name}</strong>
+ 166 | |                     <p className="mt-1 truncate text-[11px] text-foreground-3">{model.featureSchemaVersion}</p>
+ 167 | |                   </div>
+ 168 | |                   <div className="flex items-center gap-1 text-[11px] text-foreground-3">
+ 169 | |                     {remark ? <span className="rounded-md bg-soft px-1.5 py-0.5">{remark}</span> : null}
+ 170 | |                     {active ? <ChevronRight aria-hidden="true" size={14}/> : null}
+ 171 | |                   </div>
+ 172 | |                 </a>
+ 173 | |               </li>
+ 174 | |->           })}
+     : `---- Cannot access ref value during render
+ 175 |             </ul> : <p className="px-3 py-8 text-center text-sm text-foreground-3">{models.length ? '没有匹配的模型' : '尚无已登记模型'}</p>}
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminModelsPage.tsx:58:5]
+ 55 | 
+ 56 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 57 |     const controller = new AbortController()
+ 58 |     setReadError('')
+    :     ^^^^^^|^^^^^
+    :           `-- Avoid calling setState() directly within an effect
+ 59 |     fetchRegisteredAdminModels(controller.signal).then(result => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/components/CheckPublicationPanel.tsx:29:5]
+ 26 | 
+ 27 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 28 |     const controller = new AbortController()
+ 29 |     setError('')
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 30 |     getCheckPublication(repositoryId, controller.signal)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/releaseEvidence.tsx:20:17]
+ 19 | 
+ 20 | export function releaseWorstProject(rawReport: unknown) {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 21 |   const report = record(rawReport)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/releaseEvidence.tsx:36:17]
+ 35 | 
+ 36 | export function releaseEffortDeltas(rawReport: unknown) {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 37 |   const report = record(rawReport)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/features/admin/AdminModelPolicyPanel.tsx:8:17]
+ 7 | 
+ 8 | export function supportsRepositoryScoring(model: AdminModel) {
+   :                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 |   return model.repositorySchemaCompatible
+   `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminModelPolicyPanel.tsx:32:5]
+ 29 | 
+ 30 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 31 |     const controller = new AbortController()
+ 32 |     setError('')
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 33 |     fetchModelLifecycle(model.modelId, controller.signal)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(immutability): Cannot reassign variable after render completes
+     ,-[src/features/research/components/TrendPanels.tsx:270:11]
+ 264 |       {(() => {
+ 265 |         let lastLabelX = -Infinity
+     :             ^^^^^|^^^^
+     :                  `-- `lastLabelX` is declared here
+ 266 |         return buckets.map((bucket, index) => {
+ 267 |           if (index % labelStep !== 0) return null
+ 268 |           const x = midOf(bucket)
+ 269 |           if (x - lastLabelX < 56) return null
+ 270 |           lastLabelX = x
+     :           ^^^^^|^^^^
+     :                `-- Cannot reassign `lastLabelX` after render completes
+ 271 |           return (
+     `----
+  help: Reassigning `lastLabelX` after render has completed can cause inconsistent behavior on subsequent renders. Consider using state instead
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/immutability
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/research/components/TrendPanels.tsx:18:17]
+ 17 | /** 时区在契约里固定为 UTC+08:00，因此 ISO 串的前 7 位就是该桶所在月份。 */
+ 18 | export function monthOf(iso: string): string {
+    :                 ^^^^^^^
+ 19 |   return iso.slice(0, 7)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/research/components/TrendPanels.tsx:26:17]
+ 25 | 
+ 26 | export function signedPoints(value: number): string {
+    :                 ^^^^^^^^^^^^
+ 27 |   const points = (value * 100).toFixed(1)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/research/components/TrendPanels.tsx:107:17]
+ 106 | 
+ 107 | export function drillSearch(bucket: TrendBucket): string {
+     :                 ^^^^^^^^^^^
+ 108 |   const range = drillRange(bucket)
+     `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/predictions/components/PredictionSetup.tsx:98:46]
+ 96 | 
+ 97 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 98 |     if (!datasetVersion && datasets?.length) setDatasetVersion(datasets[0].version)
+    :                                              ^^^^^^^^|^^^^^^^^
+    :                                                      `-- Avoid calling setState() directly within an effect
+ 99 |   }, [datasetVersion, datasets])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:104:7]
+ 100 | 
+ 101 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 102 |     if ((sourceMode === 'dataset' && !datasetVersion)
+ 103 |       || (sourceMode === 'project' && !projectSelection?.featureSchemaVersion)) {
+ 104 |       setModels(sourceMode === 'project' ? [] : null)
+     :       ^^^^|^^^^
+     :           `-- Avoid calling setState() directly within an effect
+ 105 |       setModelId('')
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:133:7]
+ 130 | 
+ 131 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 132 |     if (sourceMode !== 'dataset' || scope !== 'frozen' || !datasetVersion || !modelId) {
+ 133 |       setSplits(null)
+     :       ^^^^|^^^^
+     :           `-- Avoid calling setState() directly within an effect
+ 134 |       setSplitError('')
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:358:46]
+ 356 | 
+ 357 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 358 |     if (!datasetVersion && datasets?.length) setDatasetVersion(datasets[0].version)
+     :                                              ^^^^^^^^|^^^^^^^^
+     :                                                      `-- Avoid calling setState() directly within an effect
+ 359 |   }, [datasetVersion, datasets])
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:363:7]
+ 360 | 
+ 361 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 362 |     if ((sourceType === 'dataset' && !datasetVersion) || (sourceType === 'project' && !projectSelection?.featureSchemaVersion)) {
+ 363 |       setModels(sourceType === 'project' ? [] : null)
+     :       ^^^^|^^^^
+     :           `-- Avoid calling setState() directly within an effect
+ 364 |       setModelId('')
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:392:5]
+ 389 | 
+ 390 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 391 |     if (!selectedModel) return
+ 392 |     setManualFeatures(previous => Object.fromEntries(selectedModel.featureNames.map(name => [name, previous[name] ?? ''])))
+     :     ^^^^^^^^|^^^^^^^^
+     :             `-- Avoid calling setState() directly within an effect
+ 393 |   }, [selectedModel])
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:534:5]
+ 531 | 
+ 532 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 533 |     const controller = new AbortController()
+ 534 |     setLoading(true); setError('')
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 535 |     predictionSamples(datasetVersion, { limit: SAMPLE_PAGE_SIZE, offset, search }, controller.signal)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:542:21]
+ 541 | 
+ 542 |   useEffect(() => { setOffset(0); setSearch(''); setSearchInput('') }, [datasetVersion])
+     :   ^^^^|^^^^         ^^^^|^^^^
+     :       |                 `-- Avoid calling setState() directly within an effect
+     :       `-- This is the containing effect
+ 543 | 
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:593:26]
+ 591 | 
+ 592 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 593 |     if (!repositoryId) { setSyncs([]); return }
+     :                          ^^^^|^^^
+     :                              `-- Avoid calling setState() directly within an effect
+ 594 |     const controller = new AbortController()
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/predictions/components/PredictionSetup.tsx:603:41]
+ 601 | 
+ 602 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 603 |     if (!syncId || mode !== 'single') { setCommits([]); setTotal(0); return }
+     :                                         ^^^^^|^^^^
+     :                                              `-- Avoid calling setState() directly within an effect
+ 604 |     const controller = new AbortController()
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminModelDiagnosticsDialog.tsx:35:5]
+ 32 | 
+ 33 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 34 |     const controller = new AbortController()
+ 35 |     setDiagnosticsError('')
+    :     ^^^^^^^^^|^^^^^^^^^
+    :              `-- Avoid calling setState() directly within an effect
+ 36 |     fetchModelDiagnostics(controller.signal).then(result => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminModelDiagnosticsDialog.tsx:50:5]
+ 47 | 
+ 48 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 49 |     const controller = new AbortController()
+ 50 |     setCoverageError('')
+    :     ^^^^^^^^|^^^^^^^
+    :             `-- Avoid calling setState() directly within an effect
+ 51 |     fetchModelCoverage(controller.signal).then(result => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/projects/components/RepositoryOverview.tsx:181:5]
+ 178 |   const [loading, setLoading] = useState(true)
+ 179 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 180 |     const controller = new AbortController()
+ 181 |     setError(null)
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 182 |     if (attempt === 0) {
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'cache'
+     ,-[src/features/projects/components/RepositoryOverview.tsx:191:6]
+ 182 |     if (attempt === 0) {
+ 183 |       const fresh = readCache<RepositoryOverview>(cache, 10 * 60_000)
+     :                                                   ^^|^^
+     :                                                     `-- useEffect uses `cache` here
+ 184 |       if (fresh) { setOverview(fresh); setLoading(false); return }
+ 185 |     }
+ 186 |     setLoading(true)
+ 187 |     getRepositoryOverview(repositoryId, attempt > 0, controller.signal).then(value => { if (!controller.signal.aborted) { setOverview(value); if (value.supported && !value.errorCode) writeCache(cache, value) } })
+ 188 |       .catch(failure => { if (!controller.signal.aborted) setError(failure) })
+ 189 |       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+ 190 |     return () => controller.abort()
+ 191 |   }, [repositoryId, attempt])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^
+ 192 |   const metadata = overview?.metadata ?? null
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/models/pages/MyModelsPage.tsx:88:5]
+ 85 |   const [revision, setRevision] = useState(0)
+ 86 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 87 |     const controller = new AbortController()
+ 88 |     setCard(null)
+    :     ^^^|^^^
+    :        `-- Avoid calling setState() directly within an effect
+ 89 |     setError(null)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/models/pages/MyModelsPage.tsx:215:5]
+ 212 |   const initialized = useRef(false)
+ 213 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 214 |     const controller = new AbortController()
+ 215 |     setError(null)
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 216 |     userModels(controller.signal).then(value => {
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/datasets/pages/MyDataPage.tsx:97:25]
+ 83 | 
+ 84 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 85 |     if (!contentReady || !importState.loaded) return
+ 86 |     if (lastImportTask.current === (latestImported ?? '')) return
+ 87 |     if (!latestImported) {
+ 88 |       lastImportTask.current = ''
+ 89 |       return
+ 90 |     }
+ 91 |     // 第一次看到已完成的导入或之后出现新的完成导入时，只有当前数据列表缺少其版本才刷新一次；
+ 92 |     // 列表尚未读取时先等待，版本已存在时不发重复请求。
+ 93 |     if (datasets === null) return
+ 94 |     lastImportTask.current = latestImported
+ 95 |     const missingVersion = latestImportedVersions.length === 0
+ 96 |       || latestImportedVersions.some(version => !datasets.some(item => item.version === version))
+ 97 |     if (missingVersion) setReload(value => value + 1)
+    :                         ^^^^|^^^^
+    :                             `-- Avoid calling setState() directly within an effect
+ 98 |   }, [contentReady, importState.loaded, latestImported, latestImportedVersions, datasets])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/pages/MyDataPage.tsx:145:5]
+ 141 | 
+ 142 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 143 |     if (!initialTab) return
+ 144 |     tabInitialized.current = true
+ 145 |     setTab(initialTab)
+     :     ^^^|^^
+     :        `-- Avoid calling setState() directly within an effect
+ 146 |   }, [initialTab])
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/pages/MyDataPage.tsx:151:5]
+ 147 | 
+ 148 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 149 |     if (!initialTaskId && !buildProjectId) return
+ 150 |     tabInitialized.current = true
+ 151 |     setTab('builds')
+     :     ^^^|^^
+     :        `-- Avoid calling setState() directly within an effect
+ 152 |     setBuildSeed(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/pages/MyDataPage.tsx:198:7]
+ 195 | 
+ 196 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 197 |     if (!current || tab === 'builds') {
+ 198 |       setPreview(null)
+     :       ^^^^^|^^^^
+     :            `-- Avoid calling setState() directly within an effect
+ 199 |       setPreviewError('')
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'current'
+     ,-[src/features/datasets/pages/MyDataPage.tsx:211:6]
+ 196 |   useEffect(() => {
+ 197 |     if (!current || tab === 'builds') {
+     :          ^^^|^^^
+     :             `-- useEffect uses `current` here
+ 198 |       setPreview(null)
+ 199 |       setPreviewError('')
+ 200 |       return
+ 201 |     }
+ 202 |     const controller = new AbortController()
+ 203 |     setPreview(null)
+ 204 |     setPreviewError('')
+ 205 |     splitPreview(current.version, DEFAULT_PRESET, controller.signal).then(value => {
+ 206 |       if (!controller.signal.aborted) setPreview(value)
+ 207 |     }).catch(failure => {
+ 208 |       if (!controller.signal.aborted) setPreviewError(failure instanceof Error ? failure.message : '训练准入读取失败')
+ 209 |     })
+ 210 |     return () => controller.abort()
+ 211 |   }, [current?.version, tab])
+     :      ^^^^^^^^^^^^^^^^^^^^^^^
+ 212 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/datasets/components/RepositoryDatasetBuildDialog.tsx:58:5]
+ 54 | 
+ 55 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 56 |     if (!open) return
+ 57 |     const controller = new AbortController()
+ 58 |     setError('')
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 59 |     setTask(null)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/pages/CurationPage.tsx:131:5]
+ 128 |   // 进入页面（或点击重新读取 attempt 变化）时加载可清洗的数据版本；卸载或重试时用 AbortController 取消旧请求。
+ 129 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 130 |     const controller = new AbortController()
+ 131 |     setError('')
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 132 |     userDatasets('usable', controller.signal)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/pages/CurationPage.tsx:144:25]
+ 142 |   // 生成新版本成功后刷新数据版本列表，这样“我的数据”和新版本下拉框中能立刻看到它。
+ 143 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 144 |     if (editor.outcome) setAttempt(value => value + 1)
+     :                         ^^^^^|^^^^
+     :                              `-- Avoid calling setState() directly within an effect
+ 145 |   }, [editor.outcome])
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/pages/CurationPage.tsx:149:28]
+ 147 |   // 拿到新版本后异步检查训练准入；失败时把 derivedTrain 置空（卡片不阻塞显示，但“去训练”保持可用直到确认不可训练）。
+ 148 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 149 |     if (!editor.outcome) { setDerivedTrain(null); return }
+     :                            ^^^^^^^|^^^^^^^
+     :                                   `-- Avoid calling setState() directly within an effect
+ 150 |     const controller = new AbortController()
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/ui/toggle.tsx:44:18]
+ 43 | 
+ 44 | export { Toggle, toggleVariants }
+    :                  ^^^^^^^^^^^^^^
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/components/ui/tabs.tsx:88:52]
+ 87 | 
+ 88 | export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }
+    :                                                    ^^^^^^^^^^^^^^^^
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+   ,-[src/features/models/components/ModelSelect.tsx:7:17]
+ 6 | /** 可参与仓库分析/试算的模型：已校验、启用且字段规范兼容。 */
+ 7 | export function usableModel(model?: ModelChoice | null): boolean {
+   :                 ^^^^^^^^^^^
+ 8 |   return Boolean(model && model.state === 'ready' && model.enabled && model.repositoryPredictionSupported)
+   `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/models/components/ModelSelect.tsx:11:17]
+ 10 | 
+ 11 | export function modelUnavailableReason(model: ModelChoice): string {
+    :                 ^^^^^^^^^^^^^^^^^^^^^^
+ 12 |   if (model.state !== 'ready') return '模型未就绪'
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/projects/repositoryWorkspace.ts:461:5]
+ 455 |   const key = ids.join(',')
+ 456 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 457 |     if (repositoryId === '' || key === '') return
+ 458 |     const wanted = key.split(',')
+ 459 |     const controller = new AbortController()
+ 460 |     let active = true
+ 461 |     setState({ state: 'loading', records: new Map(), failed: [] })
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 462 |     Promise.allSettled(wanted.map(id => apiRequest({
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/pages/ProjectsPage.tsx:52:21]
+ 51 |   // 地址栏入口 createOpen 变化时同步弹窗开关（例如从“新建”路由后退回项目列表）。
+ 52 |   useEffect(() => { setCreating(Boolean(createOpen)) }, [createOpen])
+    :   ^^^^|^^^^         ^^^^^|^^^^^
+    :       |                  `-- Avoid calling setState() directly within an effect
+    :       `-- This is the containing effect
+ 53 | 
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/datasets/components/DatasetImportDialog.tsx:43:5]
+ 40 | 
+ 41 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 42 |     if (!open) return
+ 43 |     setFile(null)
+    :     ^^^|^^^
+    :        `-- Avoid calling setState() directly within an effect
+ 44 |     setName('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/components/ui/sidebar.tsx:724:3]
+ 723 |   SidebarTrigger,
+ 724 |   useSidebar,
+     :   ^^^^^^^^^^
+ 725 | }
+     `----
+
+  ! react(purity): Cannot call impure function during render
+     ,-[src/components/ui/sidebar.tsx:610:26]
+ 609 |   const width = React.useMemo(() => {
+ 610 |     return `${Math.floor(Math.random() * 40) + 50}%`
+     :                          ^^^^^^|^^^^^^
+     :                                `-- Cannot call impure function
+ 611 |   }, [])
+     `----
+  help: `Math.random` is an impure function. Calling an impure function can produce unstable results that update unpredictably when the component re-renders
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/purity
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/predictions/components/PredictionExplanationOverlay.tsx:59:5]
+ 56 | 
+ 57 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 58 |     const controller = new AbortController()
+ 59 |     setLoading(true)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 60 |     setError('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Move your component(s) to a separate file.
+    ,-[src/lib/test-utils.tsx:12:19]
+ 11 | function wrapper(client: QueryClient) {
+ 12 |   return function Wrapper({ children }: { children: ReactNode }) {
+    :                   ^^^^^^^
+ 13 |     return <QueryClientProvider client={client}><ReviewAccountProvider value={{ status: 'authenticated', account: TEST_REVIEW_ACCOUNT, generation: 0 }}><TooltipProvider>{children}</TooltipProvider></ReviewAccountProvider></QueryClientProvider>
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/projects/components/ProjectTrends.tsx:24:17]
+ 23 | const COMMIT_PARTITION_LABELS = { train: '训练', validation: '验证', test: '测试', 'recent-unseen': '近期，未参与训练', unknown: '分区未知' } as const
+ 24 | export function partitionCountsText(counts: TrendPartitionCounts | null): string {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 25 |   if (!counts) return '未提供'
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/projects/components/ProjectTrends.tsx:29:17]
+ 28 | }
+ 29 | export function rateReason(reason: string | null): string { return reason ? ({ insufficient_sample: '已评分样本不足 20', small_sample: '已评分样本不足 20', no_scored_commits: '无已评分提交', uncovered: '未覆盖', no_commits: '无提交', insufficientSample: '已评分样本不足 20', noScoredCommits: '无已评分提交' }[reason] ?? reason) : '比例不可用' }
+    :                 ^^^^^^^^^^
+ 30 | export function coverageLabel(value: unknown): string { if (value == null) return '未知覆盖'; if (typeof value === 'string') return ({ complete: '完整覆盖', partial: '部分覆盖', unknown: '未知覆盖', uncovered: '未覆盖', observed: '仅已保存观测' }[value] ?? value); return JSON.stringify(value) }
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/projects/components/ProjectTrends.tsx:30:17]
+ 29 | export function rateReason(reason: string | null): string { return reason ? ({ insufficient_sample: '已评分样本不足 20', small_sample: '已评分样本不足 20', no_scored_commits: '无已评分提交', uncovered: '未覆盖', no_commits: '无提交', insufficientSample: '已评分样本不足 20', noScoredCommits: '无已评分提交' }[reason] ?? reason) : '比例不可用' }
+ 30 | export function coverageLabel(value: unknown): string { if (value == null) return '未知覆盖'; if (typeof value === 'string') return ({ complete: '完整覆盖', partial: '部分覆盖', unknown: '未知覆盖', uncovered: '未覆盖', observed: '仅已保存观测' }[value] ?? value); return JSON.stringify(value) }
+    :                 ^^^^^^^^^^^^^
+ 31 | export function ProjectTrends({ repositoryId, viewId, currentSyncId, navigate }: { repositoryId: string; viewId?: string; currentSyncId?: string; navigate: (r: Route, replace?: boolean) => void }) {
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/features/projects/components/ProjectTrends.tsx:182:17]
+ 181 | 
+ 182 | export function trendOption(buckets: TrendBucket[], kind: 'risk' | 'rate', colors: ChartColors, coverage?: TrendPartitionCoverage): ChartOption {
+     :                 ^^^^^^^^^^^
+ 183 |   const values = buckets.map(bucket => plotValue(bucket, kind)).filter((value): value is number => value != null)
+     `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/ProjectTrends.tsx:40:63]
+ 39 |   useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+ 40 |   useEffect(() => { const controller = new AbortController(); setGroupsReady(false); trendGroups(repositoryId, controller.signal).then(v => { if (!controller.signal.aborted) { setGroups(v.groups); setLimitations(v.limitations); setGroupsError(null); setGroupsReady(true) } }).catch(e => { if (!controller.signal.aborted) { setGroupsError(e); setGroupsReady(true) } }); return () => controller.abort() }, [repositoryId, attempt])
+    :   ^^^^|^^^^                                                   ^^^^^^^|^^^^^^
+    :       |                                                              `-- Avoid calling setState() directly within an effect
+    :       `-- This is the containing effect
+ 41 |   useEffect(() => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/components/ProjectTrends.tsx:54:20]
+ 52 |   }, [viewId, groupsReady, groupsError, groups, currentSyncId, repositoryId, navigate])
+ 53 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 54 |     if (!viewId) { setView(null); return }
+    :                    ^^^|^^^
+    :                       `-- Avoid calling setState() directly within an effect
+ 55 |     const controller = new AbortController(); setBusy(true); setError(null); setBucket(null); setView(null)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! File is too long to fit on the screen
+  help: src/features/projects/components/ProjectTrends.tsx seems like a minified file
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/datasets/mydata/DatasetDetail.tsx:26:17]
+ 25 | 
+ 26 | export function datasetNeedsRebuild(preview: Pick<UserSplitPreview, 'available' | 'reason'> | null): boolean {
+    :                 ^^^^^^^^^^^^^^^^^^^
+ 27 |   return preview !== null && !preview.available
+    `----
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/projects/pages/ProjectPage.tsx:51:40]
+ 50 |   const lastRepository = useRef(detail.repository)
+ 51 |   if (detail.repository) lastRepository.current = detail.repository
+    :                          ^^^^^^^|^^^^^^^^^^|^^^
+    :                                 |          `-- Cannot update ref value during render
+    :                                 `-- This value is a ref
+ 52 |   // 记录在卡片内滚动查看：一次取最近 100 次，避免在卡片里翻页打断阅读。
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/projects/pages/ProjectPage.tsx:95:38]
+ 94 | 
+ 95 |   if (detail.state === 'loading' && !lastRepository.current) return <ProjectPageSkeleton/>
+    :                                      ^^^^^^^^^^^|^^^^^^^^^^
+    :                                                 `-- Cannot access ref value during render
+ 96 |   if (detail.state === 'error' || !lastRepository.current) {
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/projects/pages/ProjectPage.tsx:95:37]
+ 94 | 
+ 95 |   if (detail.state === 'loading' && !lastRepository.current) return <ProjectPageSkeleton/>
+    :                                     ^^^^^^^^^^^|^^^^^^^^^^^
+    :                                                `-- Cannot access ref value during render
+ 96 |   if (detail.state === 'error' || !lastRepository.current) {
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/projects/pages/ProjectPage.tsx:96:36]
+ 95 |   if (detail.state === 'loading' && !lastRepository.current) return <ProjectPageSkeleton/>
+ 96 |   if (detail.state === 'error' || !lastRepository.current) {
+    :                                    ^^^^^^^^^^^|^^^^^^^^^^
+    :                                               `-- Cannot access ref value during render
+ 97 |     return <EmptyState title="项目读取失败" description={detail.error} tone="alert"><Button onClick={detail.retry} variant="outline" type="button">重新加载</Button><Button onClick={() => navigate({ name: 'repositories' })} variant="outline" type="button">返回项目列表</Button></EmptyState>
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+    ,-[src/features/projects/pages/ProjectPage.tsx:96:35]
+ 95 |   if (detail.state === 'loading' && !lastRepository.current) return <ProjectPageSkeleton/>
+ 96 |   if (detail.state === 'error' || !lastRepository.current) {
+    :                                   ^^^^^^^^^^^|^^^^^^^^^^^
+    :                                              `-- Cannot access ref value during render
+ 97 |     return <EmptyState title="项目读取失败" description={detail.error} tone="alert"><Button onClick={detail.retry} variant="outline" type="button">重新加载</Button><Button onClick={() => navigate({ name: 'repositories' })} variant="outline" type="button">返回项目列表</Button></EmptyState>
+    `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:100:43]
+  99 | 
+ 100 |   const repository = detail.repository ?? lastRepository.current
+     :                                           ^^^^^^^^^^^|^^^^^^^^^^
+     :                                                      `-- Cannot access ref value during render
+ 101 |   const latest = repository.latestSync?.sourceKind !== 'pr' && repository.latestSync
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:100:43]
+  99 | 
+ 100 |   const repository = detail.repository ?? lastRepository.current
+     :                                           ^^^^^^^^^^^|^^^^^^^^^^
+     :                                                      `-- Passing a ref to a function may read its value during render
+ 101 |   const latest = repository.latestSync?.sourceKind !== 'pr' && repository.latestSync
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:210:31]
+ 209 |               <span>默认分支 {repository.defaultBranch ?? '未登记'}</span>
+ 210 |               {branchView && !activeJob ? <>
+     :                               ^^^^|^^^^
+     :                                   `-- Cannot access ref value during render
+ 211 |                 <span aria-hidden="true">·</span>
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:210:30]
+ 209 |               <span>默认分支 {repository.defaultBranch ?? '未登记'}</span>
+ 210 |               {branchView && !activeJob ? <>
+     :                              ^^^^^|^^^^
+     :                                   `-- Cannot access ref value during render
+ 211 |                 <span aria-hidden="true">·</span>
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:210:16]
+ 209 |               <span>默认分支 {repository.defaultBranch ?? '未登记'}</span>
+ 210 |               {branchView && !activeJob ? <>
+     :                ^^^^^^^^^^^^|^^^^^^^^^^^
+     :                            `-- Cannot access ref value during render
+ 211 |                 <span aria-hidden="true">·</span>
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:257:30]
+ 256 |         <ProjectAnalysisHistory records={records} currentNotice={currentNotice} recordError={recordError} stretch={Boolean(context)}>
+ 257 |           {records.syncs.map(job => <RecordRow key={job.syncId} job={job} current={job.syncId === context?.syncId} selecting={selectingId !== ''} onOpen={() => navigate(analysisRoute(repositoryId, job.syncId))} onCompare={context && job.status === 'completed' && job.syncId !== context.syncId ? () => navigate({ name: 'comparison', repositoryId, baseSyncId: job.syncId, targetSyncId: context.syncId }) : undefined} onSelect={() => void makeCurrent(job)} onDelete={() => setDeleteJob(job)} onDetail={() => setDetailJob(job)} onRetry={() => retryRecord(job)} onOpenPR={job.sourceKind === 'pr' && job.sourceSnapshotId ? () => void openPRRecord(job) : undefined} openingPR={openingPR} onCancel={() => setCancelJob(job)} deleteBusy={deleteBusy} cancelBusy={cancelBusy}/>) }
+     :                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     :                                                                                                                                                                                                                                                                                                                                                                                                              `-- Cannot access ref value during render
+ 258 |         </ProjectAnalysisHistory>
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/projects/pages/ProjectPage.tsx:263:52]
+ 262 |         {context ? <AnalysisResultCard key={context.syncId} syncId={context.syncId} scope={scope} distribution={shownDistribution} activeView={activeView}
+ 263 |           historical={Boolean(latestCompletedId && context.syncId !== latestCompletedId)}
+     :                                                    ^^^^^^^^^^^^^^^^^^|^^^^^^^^^^^^^^^^^
+     :                                                                      `-- Cannot access ref value during render
+ 264 |           notice={context.sourceKind === 'pr' ? '当前结果来自旧 PR 分析，不代表分支主线趋势。' : undefined}
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/projects/pages/ProjectPage.tsx:82:5]
+ 80 |   }
+ 81 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 82 |     setScopeView(detail.repository?.viewContext?.scope?.split?.holdout.count ? 'holdout' : 'all')
+    :     ^^^^^^|^^^^^
+    :           `-- Avoid calling setState() directly within an effect
+ 83 |   }, [currentSyncId, detail.repository?.viewContext?.scope?.split?.holdout.count])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminComparisonPage.tsx:29:5]
+ 26 |   const [retry, setRetry] = useState(0)
+ 27 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 28 |     const controller = new AbortController()
+ 29 |     setLoading(true)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 30 |     setError('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminComparisonPage.tsx:44:5]
+ 40 |   }, [expired, retry])
+ 41 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 42 |     if (!first || !second || first === second) return
+ 43 |     const controller = new AbortController()
+ 44 |     setError('')
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 45 |     Promise.all([fetchAdminModel(first, controller.signal), fetchAdminModel(second, controller.signal)])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/mydata/SzzFlowPanel.tsx:203:21]
+ 202 |   const typeLimit = 20
+ 203 |   useEffect(() => { setOffset(0); setDefectType(null); setTypeOffset(0) }, [version])
+     :   ^^^^|^^^^         ^^^^|^^^^
+     :       |                 `-- Avoid calling setState() directly within an effect
+     :       `-- This is the containing effect
+ 204 |   useEffect(() => {
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/mydata/SzzFlowPanel.tsx:206:5]
+ 203 |   useEffect(() => { setOffset(0); setDefectType(null); setTypeOffset(0) }, [version])
+ 204 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 205 |     const controller = new AbortController()
+ 206 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 207 |     setError(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/models/components/ModelCardDialog.tsx:21:5]
+ 17 |   const [revision, setRevision] = useState(0)
+ 18 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 19 |     if (!open || !modelId) return
+ 20 |     const controller = new AbortController()
+ 21 |     setCard(null)
+    :     ^^^|^^^
+    :        `-- Avoid calling setState() directly within an effect
+ 22 |     setError(null)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/account/sessionClient.ts:87:5]
+ 84 |   }, [verify])
+ 85 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 86 |     // 首次挂载时先确认一次当前会话。
+ 87 |     verify()
+    :     ^^^|^^
+    :        `-- Avoid calling setState() directly within an effect
+ 88 |     const storage = (event: StorageEvent) => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/datasets/mydata/DatasetRowsTable.tsx:25:5]
+ 22 | 
+ 23 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 24 |     const controller = new AbortController()
+ 25 |     setPage(null)
+    :     ^^^|^^^
+    :        `-- Avoid calling setState() directly within an effect
+ 26 |     setError('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'dataset', and 'initialVersion'
+     ,-[src/features/datasets/curationEditor.ts:245:6]
+ 230 |   useEffect(() => {
+ 231 |     if (!dataset) return
+     :          ^^^^^^^
+ 232 |     const applyRecipe = !recipeApplied.current
+ 233 |       && (!initialVersion || dataset.version === initialVersion)
+     :            ^^^^^^^^^^^^^^
+ 234 |     const seeded = applyRecipe ? prefilledSteps(dataset, initialRecipeValue.current) : []
+ 235 |     setSteps(seeded.length ? seeded : initialSteps(dataset))
+ 236 |     if (applyRecipe) {
+ 237 |       recipeApplied.current = true
+ 238 |       setPrefilledCount(seeded.length)
+ 239 |     } else {
+ 240 |       setPrefilledCount(0)
+ 241 |     }
+ 242 |     setPreview(null)
+ 243 |     setPreviewRecipe('')
+ 244 |     setError('')
+ 245 |   }, [dataset?.version])
+     :      ^^^^^^^^^^^^^^^^^^
+ 246 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/account/pages/LoginPage.tsx:51:21]
+ 50 |   // 地址栏里的角色变化时同步页签选择，并清除上一个角色留下的错误信息。
+ 51 |   useEffect(() => { setRole(route.role ?? 'user'); setError('') }, [route.role])
+    :   ^^^^|^^^^         ^^^|^^^
+    :       |                `-- Avoid calling setState() directly within an effect
+    :       `-- This is the containing effect
+ 52 |   // 只有切到管理员页签时才去探测管理员会话；角色切回用户或组件卸载时中止请求。
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/account/pages/LoginPage.tsx:57:5]
+ 52 |   // 只有切到管理员页签时才去探测管理员会话；角色切回用户或组件卸载时中止请求。
+ 53 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 54 |     if (role !== 'admin') return
+ 55 |     const controller = new AbortController()
+ 56 |     // 先标记“检查中”，避免在结果返回前把旧状态当成已确认。
+ 57 |     setAdmin(value => ({ ...value, loading: true }))
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 58 |     // GET /api/admin/session 返回 authenticated、setupRequired、username。
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/reviews/reviewSync.ts:219:13]
+ 218 |   const timer = useRef<number | null>(null)
+ 219 |   accountRef.current = account
+     :   ^^^^^|^^^^^^^^|^^^
+     :        |        `-- Cannot update ref value during render
+     :        `-- This value is a ref
+ 220 | 
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/reviews/reviewSync.ts:267:21]
+ 265 | 
+ 266 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 267 |     if (!account) { setState(emptyState); return }
+     :                     ^^^^|^^^
+     :                         `-- Avoid calling setState() directly within an effect
+ 268 |     void refresh()
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/training/pages/AlgorithmLibraryPage.tsx:89:5]
+ 86 | 
+ 87 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 88 |     const controller = new AbortController()
+ 89 |     setResearchError('')
+    :     ^^^^^^^^|^^^^^^^
+    :             `-- Avoid calling setState() directly within an effect
+ 90 |     repositoryModels(controller.signal, 'pr').then(choices => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/training/pages/AlgorithmLibraryPage.tsx:106:5]
+ 101 | 
+ 102 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 103 |     if (!methods || !method) return
+ 104 |     const target = methods.find(item => item.method === method)
+ 105 |     if (!target) return
+ 106 |     setSelected(target.method)
+     :     ^^^^^|^^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 107 |     setCategory(current => current === 'all' || current === target.category ? current : 'all')
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/reviews/reviewAccount.tsx:45:17]
+ 44 | // useReviewAccount 读取当前账户上下文；未提供 Provider 时得到 DEFAULT（verifying/null）。
+ 45 | export function useReviewAccount(): ReviewAccountValue {
+    :                 ^^^^^^^^^^^^^^^^
+ 46 |   return useContext(ReviewAccountContext)
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/reviews/reviewAccount.tsx:52:17]
+ 51 | // 防止在身份尚未最终确认时把草稿写进不确定的账户命名空间。
+ 52 | export function requireAccount(value: ReviewAccountValue): string {
+    :                 ^^^^^^^^^^^^^^
+ 53 |   if (value.status !== 'authenticated' || !value.account) throw new Error('登录身份尚未确认，不能读取或写入个人工作单')
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/reviews/reviewAccount.tsx:61:17]
+ 60 | // 若核验发现身份变化，WorkspaceRoutes 会按新账户重挂载组件，迟到写入不会落到新账户。
+ 61 | export function canWriteReview(value: ReviewAccountValue): boolean {
+    :                 ^^^^^^^^^^^^^^
+ 62 |   // 重新核验期间仍允许写入“上一次已确认的账户”命名空间；写目标由发起编辑时捕获的账户决定，
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/admin/AdminModelDetailPage.tsx:153:5]
+ 150 |   const [revision, setRevision] = useState(0)
+ 151 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 152 |     const controller = new AbortController()
+ 153 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 154 |     fetchModelBenefit(modelId, controller.signal)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/datasets/mydata/DatasetQualityPanel.tsx:25:17]
+ 24 | 
+ 25 | export function qualityStatusLabel(status: QualityStatus): string {
+    :                 ^^^^^^^^^^^^^^^^^^
+ 26 |   return STATUS_META[status].label
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/datasets/mydata/DatasetQualityPanel.tsx:175:5]
+ 172 | 
+ 173 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 174 |     const controller = new AbortController()
+ 175 |     setError('')
+     :     ^^^^|^^^
+     :         `-- Avoid calling setState() directly within an effect
+ 176 |     setReport(null)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/account/components/UserAccount.tsx:15:17]
+ 14 | export const LOGIN_EVENT = 'jit:show-login'
+ 15 | export function requestLogin() {
+    :                 ^^^^^^^^^^^^
+ 16 |   // 记录当前页面的 hash（没有则回项目列表），登录成功后 LoginPage 会优先跳回这里。
+    `----
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+    ,-[src/features/account/components/UserAccount.tsx:24:17]
+ 23 | export const OPEN_PROFILE_EVENT = 'jit:open-profile'
+ 24 | export function requestProfile() {
+    :                 ^^^^^^^^^^^^^^
+ 25 |   // 广播“打开个人中心”事件，由下方 UserAccount 的 useEffect 监听并打开弹窗。
+    `----
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminExperimentsPage.tsx:58:5]
+ 55 | 
+ 56 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 57 |     const controller = new AbortController()
+ 58 |     setLoading(true)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 59 |     setEvidenceLoading(true)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminDatasetTrainingDialog.tsx:44:5]
+ 41 | 
+ 42 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 43 |     const controller = new AbortController()
+ 44 |     setMethodsError('')
+    :     ^^^^^^^|^^^^^^^
+    :            `-- Avoid calling setState() directly within an effect
+ 45 |     trainingMethods(selected.schema, controller.signal).then(value => {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminDatasetTrainingDialog.tsx:61:5]
+ 58 | 
+ 59 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 60 |     const controller = new AbortController()
+ 61 |     setPreview(null)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 62 |     setPreviewError('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/training/components/AlgorithmLibraryDialog.tsx:29:18]
+ 27 | 
+ 28 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 29 |     if (!open) { setFocused(undefined); return }
+    :                  ^^^^^|^^^^
+    :                       `-- Avoid calling setState() directly within an effect
+ 30 |     const target = initialMethod ? methods.find(item => item.method === initialMethod) : undefined
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/admin/AdminDatasetsPage.tsx:119:24]
+ 118 |             list={matches.length ? <ul className="grid gap-1">
+ 119 | ,->           {matches.map(({ name, versions, target: item }) => {
+ 120 | |               const active = name === activeName
+ 121 | |               const route: Route = { name: 'admin', view: 'datasets', resourceId: name, version: item.version }
+ 122 | |               return <li key={name} className="min-w-0">
+ 123 | |                 <a {...linkTo(route, next => {
+ 124 | |                   jumpOnSelect.current = true
+ 125 | |                   navigate(next)
+ 126 | |                   if (item.version === selected?.version) {
+ 127 | |                     jumpOnSelect.current = false
+ 128 | |                     if (window.matchMedia?.('(max-width: 1023px)').matches) detailRef.current?.scrollIntoView?.({ block: 'start' })
+ 129 | |                   }
+ 130 | |                 })} aria-current={active ? 'page' : undefined} className={catalogRowClass}>
+ 131 | |                   <div className="min-w-0">
+ 132 | |                     <strong className="block truncate text-sm font-medium text-foreground" title={name}>{name}</strong>
+ 133 | |                     <p className="mt-1 truncate text-[11px] text-foreground-3">{versions.length} 个版本 · {item.schema}</p>
+ 134 | |                   </div>
+ 135 | |                   {active ? <ChevronRight aria-hidden="true" className="text-foreground-3" size={14}/> : null}
+ 136 | |                 </a>
+ 137 | |               </li>
+ 138 | |->           })}
+     : `---- Cannot access ref value during render
+ 139 |             </ul> : <p className="px-3 py-8 text-center text-sm text-foreground-3">{catalog.length ? '没有匹配的数据集' : '尚无已登记数据集'}</p>}
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/admin/AdminDatasetsPage.tsx:58:5]
+ 55 | 
+ 56 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 57 |     const controller = new AbortController()
+ 58 |     setLoading(true)
+    :     ^^^^^|^^^^
+    :          `-- Avoid calling setState() directly within an effect
+ 59 |     setError('')
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/admin/AdminExperimentRunsPage.tsx:108:5]
+ 105 | 
+ 106 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 107 |     const controller = new AbortController()
+ 108 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 109 |     fetchExperimentRuns({
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/pages/FixedPRSnapshot.tsx:72:5]
+ 69 |   // 组件卸载或依赖变化会 abort 旧请求，避免旧响应覆盖新快照。
+ 70 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 71 |     const controller = new AbortController()
+ 72 |     setSource(null); setError(null); setJumpLocation(undefined)
+    :     ^^^^|^^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 73 |     getPRSnapshot(snapshotId, controller.signal).then(value => { if (controller.signal.aborted) return; validateProjectSource(value, owner, repositoryName, number, repositoryId); setSource(value) }).catch(failure => { if (!controller.signal.aborted) setError(failure) })
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/account/components/ProfileDialog.tsx:135:10]
+ 113 | 
+ 114 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 115 |     const controller = new AbortController()
+ 116 |     deepseekTicket.current += 1
+ 117 |     Promise.all([
+ 118 |       userProfile(controller.signal).then(value => {
+ 119 |         if (controller.signal.aborted) return null
+ 120 |         setProfile(value)
+ 121 |         setDisplayName(value.displayName ?? '')
+ 122 |         return value
+ 123 |       }),
+ 124 |       userExperiments(controller.signal).catch(() => []),
+ 125 |       userModels(controller.signal).catch(() => []),
+ 126 |     ]).then(([, experiments, ownedModels]) => {
+ 127 |       if (controller.signal.aborted) return
+ 128 |       setRecent(experiments.slice(0, 3))
+ 129 |       setModels(ownedModels)
+ 130 |     }).catch(failure => {
+ 131 |       if (controller.signal.aborted) return
+ 132 |       if (failure instanceof ApiError && failure.status === 401) onLoginRequired()
+ 133 |       else setError(failure instanceof Error ? failure.message : '个人资料读取失败')
+ 134 |     })
+ 135 |     void loadDeepseek(controller.signal)
+     :          ^^^^^^|^^^^^
+     :                `-- Avoid calling setState() directly within an effect
+ 136 |     return () => controller.abort()
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/components/PRTrackingPanel.tsx:36:5]
+ 33 |   const { dominant: dominantLanguage } = useRepositoryLanguages(repositoryId)
+ 34 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 35 |     const controller = new AbortController()
+ 36 |     setError(null)
+    :     ^^^^|^^^
+    :         `-- Avoid calling setState() directly within an effect
+ 37 |     Promise.all([getTracking(repositoryId, controller.signal), repositoryModels(controller.signal, 'pr'), projectPRs(repositoryId, 'open', 1, false, controller.signal)])
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/components/PRTrackingPanel.tsx:50:9]
+ 44 |   // 新建自动分析时默认推荐模型；已保存的 modelId 不静默修改。
+ 45 |   useEffect(() => {
+    :   ^^^^|^^^^
+    :       `-- This is the containing effect
+ 46 |     if (!tracking || !models.length) return
+ 47 |     if (!modelId) {
+ 48 |       if (recommendation.recommended[0]) {
+ 49 |         autoModel.current = true
+ 50 |         setModelId(recommendation.recommended[0].model.modelId)
+    :         ^^^^^|^^^^
+    :              `-- Avoid calling setState() directly within an effect
+ 51 |         setConfirm(false)
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has missing dependencies: 'topRecommended.modelId', 'topRecommended', and 'recommendation.recommended'
+    ,-[src/features/reviews/components/PRTrackingPanel.tsx:59:6]
+ 47 |     if (!modelId) {
+ 48 |       if (recommendation.recommended[0]) {
+    :           ^^^^^^^^^^^^^^
+ 49 |         autoModel.current = true
+ 50 |         setModelId(recommendation.recommended[0].model.modelId)
+ 51 |         setConfirm(false)
+ 52 |       }
+ 53 |       return
+ 54 |     }
+ 55 |     if (autoModel.current && topRecommended && modelId !== topRecommended.modelId) {
+    :                              ^^^^^^^^^^^^^^                ^^^^^^^^^^^^^^
+ 56 |       setModelId(topRecommended.modelId)
+ 57 |       setConfirm(false)
+ 58 |     }
+ 59 |   }, [tracking, models, modelId, dominantLanguage])
+    :      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 60 |   const compatible = (m: ModelChoice) => usableModel(m)
+    `----
+  help: Either include it or remove the dependency array.
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/admin/AdminExperimentDetailPage.tsx:109:5]
+ 106 | 
+ 107 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 108 |     const controller = new AbortController()
+ 109 |     setLoading(true)
+     :     ^^^^^|^^^^
+     :          `-- Avoid calling setState() directly within an effect
+ 110 |     fetchMultiProjectReport(reportId, controller.signal)
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/reviews/components/ReviewCode.tsx:242:7]
+ 232 |   // 依赖中的 base.data/head.data 使源码懒加载完成后能再次尝试滚动。
+ 233 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 234 |     const viewport = code.current
+ 235 |     if (!viewport || !targetSide || !targetLine || manualViewAt === jumpKey) return
+ 236 |     const row = viewport.querySelector<HTMLElement>(`[data-code-line="${targetSide}:${targetLine}"]`)
+ 237 |     if (row) {
+ 238 |       const { top, bottom } = viewport.getBoundingClientRect()
+ 239 |       const line = row.getBoundingClientRect()
+ 240 |       if (line.top < top + 32 || line.bottom > bottom) viewport.scrollTop += line.top - top - viewport.clientHeight / 2
+ 241 |     } else if (codeView !== targetSide) {
+ 242 |       setCodeView(targetSide)
+     :       ^^^^^|^^^^^
+     :            `-- Avoid calling setState() directly within an effect
+ 243 |     }
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/projects/components/ProjectPullRequests.tsx:184:47]
+ 182 |   // - 筛选/翻页/attempt 变化都会取消旧请求并重新加载。
+ 183 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 184 |     const controller = new AbortController(); setBusy(true); setError(null)
+     :                                               ^^^|^^^
+     :                                                  `-- Avoid calling setState() directly within an effect
+ 185 |     const refresh = refreshRequested.current; refreshRequested.current = false
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+    ,-[src/features/reviews/components/PullRequestPreview.tsx:56:21]
+ 55 |   const { fileRisks, commitRisks } = analysis
+ 56 |   useEffect(() => { setSelectedCommit(''); setFilesOpen(false); setJumpLocation(undefined); setCommitFilter(''); setPath(firstPath); setDraftError('') }, [source.snapshotId, firstPath])
+    :   ^^^^|^^^^         ^^^^^^^^|^^^^^^^^
+    :       |                     `-- Avoid calling setState() directly within an effect
+    :       `-- This is the containing effect
+ 57 |   function addAiQuestion(question: ReviewQuestion) {
+    `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/reviews/pages/PullRequestJourney.tsx:122:13]
+ 121 |   const saveErrorRef = useRef(Boolean(initial.error))
+ 122 |   accountRef.current = account
+     :   ^^^^^|^^^^^^^^|^^^
+     :        |        `-- Cannot update ref value during render
+     :        `-- This value is a ref
+ 123 |   reviewAccountRef.current = reviewAccount
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(refs): Cannot access refs during render
+     ,-[src/features/reviews/pages/PullRequestJourney.tsx:123:19]
+ 122 |   accountRef.current = account
+ 123 |   reviewAccountRef.current = reviewAccount
+     :   ^^^^^^^^|^^^^^^^^^^^|^^^
+     :           |           `-- Cannot update ref value during render
+     :           `-- This value is a ref
+ 124 |   const current = useRef(work)
+     `----
+  help: React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/refs
+
+  ! react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders
+     ,-[src/features/reviews/pages/PullRequestJourney.tsx:201:5]
+ 199 |   // （evidenceJump=true），强制进入文件视图直达目标行，然后复位该标记。
+ 200 |   useEffect(() => {
+     :   ^^^^|^^^^
+     :       `-- This is the containing effect
+ 201 |     setSelectedCommit(null)
+     :     ^^^^^^^^|^^^^^^^^
+     :             `-- Avoid calling setState() directly within an effect
+ 202 |     const round = current.current?.rounds[version]
+     `----
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+Found 161 warnings and 0 errors.
+Finished in 973ms on 469 files with 116 rules using 8 threads.
