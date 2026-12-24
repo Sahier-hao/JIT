@@ -1,425 +1,326 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2900" viewBox="0 0 1920 1450">
+<svg xmlns="http://www.w3.org/2000/svg" width="4320" height="3330" viewBox="0 0 1440 1110">
 <defs>
-<marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.4" markerHeight="7.4" orient="auto-start-reverse"><path d="M 0 0.8 L 9 5 L 0 9.2" fill="none" stroke="#111111" stroke-width="1.3"/></marker>
-<marker id="dep-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.4" markerHeight="7.4" orient="auto-start-reverse"><path d="M 0 0.8 L 9 5 L 0 9.2" fill="none" stroke="#666666" stroke-width="1.3"/></marker>
+<marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M 0 0.8 L 9 5 L 0 9.2" fill="none" stroke="#111111" stroke-width="1.3"/></marker>
+<marker id="dep-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7.2" markerHeight="7.2" orient="auto-start-reverse"><path d="M 0 0.8 L 9 5 L 0 9.2" fill="none" stroke="#666666" stroke-width="1.3"/></marker>
 </defs>
-<rect x="0" y="0" width="1920" height="1450" rx="0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
-<text x="48" y="57" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="31" font-weight="bold" fill="#111111" text-anchor="start">JIT 缺陷预测系统 · 总体架构图</text>
-<text x="48" y="81" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.4" font-weight="normal" fill="#555555" text-anchor="start">«UML component diagram»   当前实现基线 main @ fd816f20 · 2026-12-24</text>
-<text x="1872" y="57" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.4" font-weight="normal" fill="#333333" text-anchor="end">57 版迁移 · 68 SQLite 表 · 618 列 · 199 OpenAPI 操作</text>
-<text x="1872" y="79" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.1" font-weight="normal" fill="#333333" text-anchor="end">9 个表格方法（5 经典 + 4 深度）· CodeBERT 语义融合 · 研究模型 · 概率校准</text>
-<line x1="48" y1="94" x2="1872" y2="94" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="48" y1="97" x2="1872" y2="97" stroke="#111111" stroke-width="0.5" stroke-linecap="square"/>
-<circle cx="400" cy="116" r="8.6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<line x1="400" y1="124.6" x2="400" y2="143" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="388" y1="132" x2="412" y2="132" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="400" y1="143" x2="390" y2="158" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="400" y1="143" x2="410" y2="158" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<text x="418" y="130" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.4" font-weight="bold" fill="#111111" text-anchor="start">普通用户 / 管理员</text>
-<circle cx="790" cy="116" r="8.6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<line x1="790" y1="124.6" x2="790" y2="143" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="778" y1="132" x2="802" y2="132" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="790" y1="143" x2="780" y2="158" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="790" y1="143" x2="800" y2="158" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<text x="808" y="130" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.4" font-weight="bold" fill="#111111" text-anchor="start">审查员 / 开发者</text>
-<circle cx="1110" cy="116" r="8.6" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<line x1="1110" y1="124.6" x2="1110" y2="143" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="1098" y1="132" x2="1122" y2="132" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="1110" y1="143" x2="1100" y2="158" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<line x1="1110" y1="143" x2="1120" y2="158" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<text x="1128" y="130" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.4" font-weight="bold" fill="#111111" text-anchor="start">运维 / 维护者</text>
-
-<rect x="48" y="211" width="195.0" height="23" rx="0" fill="#F3F3F3" stroke="#111111" stroke-width="1.2"/>
-<rect x="48" y="234" width="1378" height="98" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<text x="59" y="226.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 接入层 · 客户端 / 工具</text>
-<line x1="48" y1="234" x2="243.0" y2="234" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
-<rect x="64" y="246" width="600" height="72" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="81" y="256" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="77" y="259" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="77" y="264.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="100" y="266" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="77" y="287" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="13.8" font-weight="bold" fill="#111111" text-anchor="start">Web SPA · React 19 + TypeScript + Vite</text>
-<text x="77" y="306" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">用户工作区 / 管理工作区 / 公开文档中心 · Hash Router · TanStack Query · ECharts</text>
-<rect x="676" y="246" width="314" height="72" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="693" y="256" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="689" y="259" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="689" y="264.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="712" y="266" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="689" y="287" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="13.8" font-weight="bold" fill="#111111" text-anchor="start">VS Code 扩展 0.8.4</text>
-<text x="689" y="306" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">离线报告 / 本地服务 · 行级证据 · AI 建议</text>
-<rect x="1002" y="246" width="408" height="72" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1019" y="256" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="1015" y="259" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1015" y="264.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="1038" y="266" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="1015" y="287" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="13.8" font-weight="bold" fill="#111111" text-anchor="start">CLI / 运维入口</text>
-<text x="1015" y="306" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">catalog-init · verify · 采集 · 模型包</text>
-<line x1="400" y1="160" x2="400" y2="246" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
-<line x1="790" y1="160" x2="790" y2="246" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
-<line x1="1110" y1="160" x2="1110" y2="246" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
-
-<rect x="48" y="369" width="349.0" height="23" rx="0" fill="#F3F3F3" stroke="#111111" stroke-width="1.2"/>
-<rect x="48" y="392" width="1378" height="124" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<text x="59" y="384.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 接口与访问层 · FastAPI 单应用（127.0.0.1:8000）</text>
-<line x1="48" y1="392" x2="397.0" y2="392" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
-<rect x="64" y="406" width="660" height="96" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="77" y="417" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<g transform="translate(84.5,424.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<rect x="0" y="0" width="1440" height="1110" rx="0" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="28" y="46" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="27" font-weight="bold" fill="#111111" text-anchor="start">JIT 缺陷预测系统 · 总体架构图</text>
+<text x="28" y="68" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="normal" fill="#555555" text-anchor="start">«UML component diagram»   当前实现基线 main @ fd816f20 · 2026-12-24</text>
+<text x="1412" y="46" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.9" font-weight="normal" fill="#2E2E2E" text-anchor="end">57 版迁移 · 68 SQLite 表 · 618 列 · 199 OpenAPI 操作</text>
+<text x="1412" y="64" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.5" font-weight="normal" fill="#2E2E2E" text-anchor="end">9 个表格方法（5 经典 + 4 深度）· CodeBERT 语义融合 · 研究模型 · 概率校准</text>
+<line x1="28" y1="78" x2="1412" y2="78" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<circle cx="280" cy="94" r="7.6" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<line x1="280" y1="101.6" x2="280" y2="118" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="269.5" y1="108" x2="290.5" y2="108" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="280" y1="118" x2="271" y2="131" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="280" y1="118" x2="289" y2="131" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<text x="296" y="107" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">普通用户 / 管理员</text>
+<circle cx="660" cy="94" r="7.6" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<line x1="660" y1="101.6" x2="660" y2="118" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="649.5" y1="108" x2="670.5" y2="108" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="660" y1="118" x2="651" y2="131" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="660" y1="118" x2="669" y2="131" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<text x="676" y="107" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">审查员 / 开发者</text>
+<circle cx="950" cy="94" r="7.6" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<line x1="950" y1="101.6" x2="950" y2="118" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="939.5" y1="108" x2="960.5" y2="108" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="950" y1="118" x2="941" y2="131" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<line x1="950" y1="118" x2="959" y2="131" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<text x="966" y="107" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">运维 / 维护者</text>
+<rect x="28" y="150" width="193.0" height="20" rx="0" fill="#F2F2F2" stroke="#111111" stroke-width="1.1"/>
+<rect x="28" y="170" width="1088" height="88" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<text x="38" y="163.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 接入层 · 客户端 / 工具</text>
+<line x1="28" y1="170" x2="221.0" y2="170" stroke="#111111" stroke-width="1.1" stroke-linecap="square"/>
+<rect x="44" y="180" width="464" height="66" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="55" y="190" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(62.5,197.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="-12" y="-9" width="24" height="18" rx="1"/><path d="M-12 -4 H12"/><circle cx="-8" cy="-6.5" r="1" fill="#111111" stroke="none"/><circle cx="-4.5" cy="-6.5" r="1" fill="#111111" stroke="none"/><path d="M-7 2 H4 M-7 5.5 H7"/>
+</g>
+<text x="76" y="197" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="55" y="217" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.8" font-weight="bold" fill="#111111" text-anchor="start">Web SPA · React 19 + TypeScript + Vite</text>
+<text x="55" y="235" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#555555" text-anchor="start">用户区 / 管理区 / 公开文档 · Hash Router · ECharts</text>
+<rect x="520" y="180" width="292" height="66" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="531" y="190" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(538.5,197.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-4 -6 L-11 -1 L-4 4"/><path d="M4 -6 L11 -1 L4 4"/><path d="M1.5 -8 L-1.5 6"/>
+</g>
+<text x="552" y="197" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="531" y="217" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.8" font-weight="bold" fill="#111111" text-anchor="start">VS Code 扩展 0.8.4</text>
+<text x="531" y="235" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#555555" text-anchor="start">离线报告 / 本地服务 · 行级证据</text>
+<rect x="824" y="180" width="276" height="66" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="835" y="190" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(842.5,197.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<rect x="-12" y="-9" width="24" height="18" rx="1"/><path d="M-7 -3 L-3 0 L-7 3"/><path d="M0 3 H6"/>
+</g>
+<text x="856" y="197" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="835" y="217" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.8" font-weight="bold" fill="#111111" text-anchor="start">CLI / 运维入口</text>
+<text x="835" y="235" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#555555" text-anchor="start">catalog-init · verify · 采集 · 模型包</text>
+<line x1="280" y1="130" x2="280" y2="180" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
+<line x1="660" y1="130" x2="660" y2="180" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
+<line x1="950" y1="130" x2="950" y2="180" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
+<rect x="28" y="288" width="347.0" height="20" rx="0" fill="#F2F2F2" stroke="#111111" stroke-width="1.1"/>
+<rect x="28" y="308" width="1088" height="102" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<text x="38" y="301.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 接口与访问层 · FastAPI 单应用（127.0.0.1:8000）</text>
+<line x1="28" y1="308" x2="375.0" y2="308" stroke="#111111" stroke-width="1.1" stroke-linecap="square"/>
+<rect x="44" y="320" width="500" height="78" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="55" y="330" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(62.5,337.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="-11" y="-10" width="22" height="8" rx="1"/><rect x="-11" y="2" width="22" height="8" rx="1"/><circle cx="-7" cy="-6" r="1" fill="#111111" stroke="none"/><circle cx="-7" cy="6" r="1" fill="#111111" stroke="none"/><path d="M-2 -6 H7 M-2 6 H7"/>
 </g>
-<text x="100" y="427" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="77" y="448" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.4" font-weight="bold" fill="#111111" text-anchor="start">FastAPI 应用进程 · 127.0.0.1:8000</text>
-<text x="77" y="466" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.5" font-weight="normal" fill="#333333" text-anchor="start">199 个 REST 操作 · 174 条路径 · OpenAPI 3.1 人工契约 · 371 组件 schema</text>
-<text x="77" y="487" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.9" font-weight="normal" fill="#555555" text-anchor="start">统一错误信封 + requestId · Pydantic 严格校验 · run_in_threadpool</text>
-<rect x="740" y="406" width="360" height="96" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="753" y="417" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<g transform="translate(760.5,424.5) scale(0.62)" fill="none" stroke="#111111" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+<text x="76" y="337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="55" y="356" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.6" font-weight="bold" fill="#111111" text-anchor="start">FastAPI 应用进程 · 127.0.0.1:8000</text>
+<text x="55" y="373" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#2E2E2E" text-anchor="start">199 REST 操作 · 174 路径 · OpenAPI 3.1 · 371 schema</text>
+<text x="55" y="388" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#555555" text-anchor="start">统一错误信封 + requestId · Pydantic 校验 · run_in_threadpool</text>
+<rect x="556" y="320" width="286" height="78" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="567" y="330" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(574.5,337.5) scale(0.6)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M0 -12 L10 -8 V1 C10 7 5 11 0 12 C-5 11 -10 7 -10 1 V-8 Z"/><path d="M-4 0 L-1 3 L5 -3"/>
 </g>
-<text x="776" y="427" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="753" y="448" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">身份、会话与访问边界</text>
-<rect x="753" y="461.9" width="2.8" height="2.8" fill="#111111"/>
-<text x="765" y="468" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.9" font-weight="normal" fill="#333333" text-anchor="start">普通用户 / 管理员双会话：PBKDF2 · HttpOnly · 8h</text>
-<rect x="753" y="476.5" width="2.8" height="2.8" fill="#111111"/>
-<text x="765" y="482.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.9" font-weight="normal" fill="#333333" text-anchor="start">模型可见性 / 数据归属 / 管理员权限校验</text>
-<rect x="1116" y="406" width="294" height="96" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1129" y="417" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<g transform="translate(1136.5,424.5) scale(0.86)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<text x="588" y="337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="567" y="356" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.4" font-weight="bold" fill="#111111" text-anchor="start">身份、会话与访问边界</text>
+<rect x="567" y="368.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="578" y="375" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">用户 / 管理员双会话 · PBKDF2 · HttpOnly</text>
+<rect x="567" y="383.5" width="3.0" height="3.0" fill="#111111"/>
+<text x="578" y="390.2" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">模型可见性 / 数据归属 / 管理员权限</text>
+<rect x="854" y="320" width="246" height="78" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="865" y="330" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(872.5,337.5) scale(0.82)" fill="none" stroke="#111111" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
 <circle cx="0" cy="0" r="10"/><path d="M-5 0 L-1.5 4 L5.5 -4"/>
 </g>
-<text x="1152" y="427" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="1129" y="448" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">契约与质量门禁</text>
-<rect x="1129" y="460.0" width="2.7" height="2.7" fill="#111111"/>
-<text x="1141" y="466" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.6" font-weight="normal" fill="#333333" text-anchor="start">OpenAPI 3.1：199/199 操作契约一致</text>
-<rect x="1129" y="473.6" width="2.7" height="2.7" fill="#111111"/>
-<text x="1141" y="479.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.6" font-weight="normal" fill="#333333" text-anchor="start">集成案例 199×6 = 1,194 条（机器）</text>
-<rect x="1129" y="487.2" width="2.7" height="2.7" fill="#111111"/>
-<text x="1141" y="493.20000000000005" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.6" font-weight="normal" fill="#333333" text-anchor="start">持续回归：key / full CI（Windows runner）</text>
-
-<rect x="48" y="559" width="376.0" height="23" rx="0" fill="#F3F3F3" stroke="#111111" stroke-width="1.2"/>
-<rect x="48" y="582" width="1378" height="334" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<text x="59" y="574.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 领域服务层 · 8 个应用内模块（领域校验 / 编排 / 事务）</text>
-<line x1="48" y1="582" x2="424.0" y2="582" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
-<rect x="64" y="596" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="81" y="608" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="77" y="611" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="77" y="616.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="100" y="618" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="77" y="641" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">项目与分支分析</text>
-<text x="77" y="657" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">repository / repository_sync / repository_commit</text>
-<line x1="77" y1="665" x2="381" y2="665" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="77" y="675.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="89" y="682" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">项目 ↔ 分析两层 · 仅成功结果作当前视图</text>
-<rect x="77" y="691.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="89" y="697.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">采集 → 登记 → 训练降级 → 打分 状态机</text>
-<rect x="77" y="707.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="89" y="713.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">固定视图 / 对比 / 概览 / 分支只提醒</text>
-<rect x="404" y="596" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="421" y="608" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="417" y="611" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="417" y="616.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="440" y="618" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="417" y="641" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">数据集、SZZ 与质量</text>
-<text x="417" y="657" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">dataset_record / commit_label_evidence / feature_record</text>
-<line x1="417" y1="665" x2="721" y2="665" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="417" y="675.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="429" y="682" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">CSV / Kamei ZIP / 公开 Git 仓库构建</text>
-<rect x="417" y="691.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="429" y="697.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">kamei14-git-v2 · szz-full-v1 标签成熟</text>
-<rect x="417" y="707.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="429" y="713.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">dataset-quality-v1 · 清洗派生 · 8 种切分</text>
-<rect x="744" y="596" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="761" y="608" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="757" y="611" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="757" y="616.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="780" y="618" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="757" y="641" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">训练与多方法实验</text>
-<text x="757" y="657" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">training_task / training_experiment / algorithms</text>
-<line x1="757" y1="665" x2="1061" y2="665" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="757" y="675.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="769" y="682" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">9 个表格方法：5 经典 + 4 深度</text>
-<rect x="757" y="691.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="769" y="697.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">用户训练 · 多方法实验 · 阈值试算</text>
-<rect x="757" y="707.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="769" y="713.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">逐 epoch 进度 · 取消 / 重试 / 登记</text>
-<rect x="1084" y="596" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1101" y="608" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="1097" y="611" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1097" y="616.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="1120" y="618" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="1097" y="641" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">模型目录与发布</text>
-<text x="1097" y="657" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">model_version / model_share / lifecycle_event</text>
-<line x1="1097" y1="665" x2="1401" y2="665" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="1097" y="675.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="1109" y="682" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">登记 · 默认 · 启停 · 管理员开放共享</text>
-<rect x="1097" y="691.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="1109" y="697.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">研究生命周期 trial → candidate → released</text>
-<rect x="1097" y="707.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="1109" y="713.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">jit-release-v1 · 评价报告 · 人工批准</text>
-<rect x="64" y="754" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="81" y="766" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="77" y="769" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="77" y="774.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="100" y="776" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="77" y="799" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">预测、解释与校准</text>
-<text x="77" y="815" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">user_prediction_batch / prediction / calibration</text>
-<line x1="77" y1="823" x2="381" y2="823" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="77" y="833.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="89" y="840" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">单条 / 批量统一 predict_risks 推理路径</text>
-<rect x="77" y="849.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="89" y="855.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">遮挡 · log-odds · TreeSHAP · LIME · IG</text>
-<rect x="77" y="865.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="89" y="871.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">Platt / isotonic 派生模型 · 冻结分区</text>
-<rect x="404" y="754" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="421" y="766" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="417" y="769" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="417" y="774.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="440" y="776" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="417" y="799" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">PR 审查与批量分析</text>
-<text x="417" y="815" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">pr_snapshot / pr_auto_intent / pr_batch / review_work</text>
-<line x1="417" y1="823" x2="721" y2="823" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="417" y="833.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="429" y="840" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">固定 base/head 快照 · 单 PR / 批量 / 自动</text>
-<rect x="417" y="849.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="429" y="855.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">5 分钟轮询 · 租约 · 重试退避</text>
-<rect x="417" y="865.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="429" y="871.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">neutral GitHub Check · 工作单乐观并发</text>
-<rect x="744" y="754" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="761" y="766" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="757" y="769" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="757" y="774.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="780" y="776" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="757" y="799" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">规则、模板与 AI 建议</text>
-<text x="757" y="815" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">pr_candidate / review_suggestions / ai_review_request</text>
-<line x1="757" y1="823" x2="1061" y2="823" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="757" y="833.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="769" y="840" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">python-ast-v2（7 类）· java-rules-v1（8 条）</text>
-<rect x="757" y="849.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="769" y="855.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">模板取已保存解释的 Kamei 最大贡献</text>
-<rect x="757" y="865.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="769" y="871.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">AI 修复建议：用户自带 DeepSeek Key</text>
-<rect x="1084" y="754" width="330" height="144" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1101" y="766" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<rect x="1097" y="769" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1097" y="774.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<text x="1120" y="776" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
-<text x="1097" y="799" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.0" font-weight="bold" fill="#111111" text-anchor="start">账户、权限与通知</text>
-<text x="1097" y="815" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.3" font-weight="normal" fill="#555555" text-anchor="start">user_account / admin_account / project_event</text>
-<line x1="1097" y1="823" x2="1401" y2="823" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
-<rect x="1097" y="833.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="1109" y="840" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">用户与管理员独立登录 · PBKDF2 口令</text>
-<rect x="1097" y="849.4" width="2.9" height="2.9" fill="#111111"/>
-<text x="1109" y="855.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">模型 / 数据 / 工作单按账户隔离</text>
-<rect x="1097" y="865.2" width="2.9" height="2.9" fill="#111111"/>
-<text x="1109" y="871.5999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">站内事件 dedupe_key 幂等 · 已读持久</text>
-
-<rect x="48" y="963" width="406.0" height="23" rx="0" fill="#F3F3F3" stroke="#111111" stroke-width="1.2"/>
-<rect x="48" y="986" width="1378" height="142" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<text x="59" y="978.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 后台任务与调度 · 进程内线程（lifespan 恢复 / 租约 / 幂等）</text>
-<line x1="48" y1="986" x2="454.0" y2="986" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
-<rect x="64" y="1000" width="216" height="114" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<g transform="translate(84,1017) scale(0.62)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
-<text x="97" y="1017" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.1" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«thread»</text>
-<text x="76" y="1034" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">同步 worker</text>
-<rect x="76" y="1044.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="88" y="1051" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">单 worker 串行 · 状态机持久化</text>
-<rect x="76" y="1058.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="88" y="1065.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">采集 → 登记 → 训练降级 → 打分</text>
-<rect x="76" y="1072.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="88" y="1079.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">取消 / 重试 / 中断恢复</text>
-<rect x="290" y="1000" width="216" height="114" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<g transform="translate(310,1017) scale(0.62)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
-<text x="323" y="1017" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.1" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«thread»</text>
-<text x="302" y="1034" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">训练 worker</text>
-<rect x="302" y="1044.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="314" y="1051" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">表格 / 深度 / 语义模型训练</text>
-<rect x="302" y="1058.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="314" y="1065.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">逐 epoch 进度 · 单用户单活动实验</text>
-<rect x="516" y="1000" width="216" height="114" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<g transform="translate(536,1017) scale(0.62)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
-<text x="549" y="1017" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.1" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«thread»</text>
-<text x="528" y="1034" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">数据构建 / 导入</text>
-<rect x="528" y="1044.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="540" y="1051" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">Git 采集 · CSV / Kamei ZIP 导入</text>
-<rect x="528" y="1058.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="540" y="1065.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">构建任务 · 重试取消 · 原子发布</text>
-<rect x="742" y="1000" width="216" height="114" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<g transform="translate(762,1017) scale(0.62)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
-<text x="775" y="1017" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.1" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«scheduler»</text>
-<text x="754" y="1034" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">PR 调度 pr-schedule</text>
-<rect x="754" y="1044.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="766" y="1051" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">5min 周期 · 600s 租约续期</text>
-<rect x="754" y="1058.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="766" y="1065.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">每项目每轮深查 ≤20 PR · 全局排队 2</text>
-<rect x="754" y="1072.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="766" y="1079.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">退避 60/300/900s</text>
-<rect x="968" y="1000" width="216" height="114" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<g transform="translate(988,1017) scale(0.62)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
-<text x="1001" y="1017" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.1" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«scheduler»</text>
-<text x="980" y="1034" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">分支监视 repository-schedule</text>
-<rect x="980" y="1044.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="992" y="1051" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">远端 HEAD 变化 → branch-updated</text>
-<rect x="980" y="1058.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="992" y="1065.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">只写站内提醒 · 不自动创建分析</text>
-<rect x="1194" y="1000" width="216" height="114" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<g transform="translate(1214,1017) scale(0.62)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
-<text x="1227" y="1017" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.1" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«executor»</text>
-<text x="1206" y="1034" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="bold" fill="#111111" text-anchor="start">AI 审查 executor</text>
-<rect x="1206" y="1044.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1218" y="1051" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">ThreadPoolExecutor(2) · 单用户单在途</text>
-<rect x="1206" y="1058.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1218" y="1065.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">60 / 120s 超时 · 失败不影响分数</text>
-
-<rect x="48" y="1173" width="391.0" height="23" rx="0" fill="#F3F3F3" stroke="#111111" stroke-width="1.2"/>
-<rect x="48" y="1196" width="1378" height="208" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<text x="59" y="1188.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 数据与模型资产层 · SQLite 目录库 + 受控产物 + 本地权重</text>
-<line x1="48" y1="1196" x2="439.0" y2="1196" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
-<rect x="64" y="1210" width="700" height="178" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="77" y="1221" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<g transform="translate(84.5,1228.5) scale(0.58)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<text x="886" y="337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="865" y="356" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.4" font-weight="bold" fill="#111111" text-anchor="start">契约与质量门禁</text>
+<rect x="865" y="368.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="876" y="375" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">OpenAPI 199/199 · 案例 1,194 条</text>
+<rect x="865" y="383.5" width="3.0" height="3.0" fill="#111111"/>
+<text x="876" y="390.2" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">持续回归 CI（Windows runner）</text>
+<rect x="28" y="442" width="374.0" height="20" rx="0" fill="#F2F2F2" stroke="#111111" stroke-width="1.1"/>
+<rect x="28" y="462" width="1088" height="280" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<text x="38" y="455.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 领域服务层 · 8 个应用内模块（领域校验 / 编排 / 事务）</text>
+<line x1="28" y1="462" x2="402.0" y2="462" stroke="#111111" stroke-width="1.1" stroke-linecap="square"/>
+<rect x="44" y="474" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="58" y="484" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="54" y="487" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="54" y="492.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="74" y="491" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="54" y="512" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">项目与分支分析</text>
+<line x1="54" y1="520" x2="292" y2="520" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="54" y="538.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">项目 / 分析两层 · 固定成功视图</text>
+<text x="54" y="555.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">采集 → 登记 → 打分 · 趋势对比</text>
+<rect x="310" y="474" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="324" y="484" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="320" y="487" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="320" y="492.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="340" y="491" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="320" y="512" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">数据集、SZZ 与质量</text>
+<line x1="320" y1="520" x2="558" y2="520" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="320" y="538.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">CSV / ZIP / Git 构建 · SZZ 标签</text>
+<text x="320" y="555.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">质量评价 · 清洗派生 · 8 种切分</text>
+<rect x="576" y="474" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="590" y="484" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="586" y="487" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="586" y="492.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="606" y="491" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="586" y="512" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">训练与多方法实验</text>
+<line x1="586" y1="520" x2="824" y2="520" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="586" y="538.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">9 个表格方法（5 经典 + 4 深度）</text>
+<text x="586" y="555.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">用户训练 · 多方法实验 · 阈值试算</text>
+<rect x="842" y="474" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="856" y="484" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="852" y="487" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="852" y="492.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="872" y="491" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="852" y="512" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">模型目录与发布</text>
+<line x1="852" y1="520" x2="1090" y2="520" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="852" y="538.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">登记 · 默认 · 启停 · 开放共享</text>
+<text x="852" y="555.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">研究生命周期 · 发布资格与报告</text>
+<rect x="44" y="600" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="58" y="610" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="54" y="613" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="54" y="618.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="74" y="617" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="54" y="638" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">预测、解释与校准</text>
+<line x1="54" y1="646" x2="292" y2="646" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="54" y="664.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">单条 / 批量统一 predict_risks</text>
+<text x="54" y="681.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">遮挡 / log-odds / LIME / IG · 校准</text>
+<rect x="310" y="600" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="324" y="610" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="320" y="613" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="320" y="618.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="340" y="617" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="320" y="638" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">PR 审查与批量分析</text>
+<line x1="320" y1="646" x2="558" y2="646" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="320" y="664.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">固定 base/head 快照 · 单 PR / 批量</text>
+<text x="320" y="681.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">自动跟踪 · 工作单 · GitHub Check</text>
+<rect x="576" y="600" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="590" y="610" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="586" y="613" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="586" y="618.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="606" y="617" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="586" y="638" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">规则、模板与 AI 建议</text>
+<line x1="586" y1="646" x2="824" y2="646" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="586" y="664.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">Python 7 类 / Java 8 条静态规则</text>
+<text x="586" y="681.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">模板建议 · 用户自带 DeepSeek Key</text>
+<rect x="842" y="600" width="258" height="116" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="856" y="610" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<rect x="852" y="613" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="852" y="618.6" width="6" height="3.4" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<text x="872" y="617" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.4" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«component»</text>
+<text x="852" y="638" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">账户、权限与通知</text>
+<line x1="852" y1="646" x2="1090" y2="646" stroke="#B8B8B8" stroke-width="0.8" stroke-linecap="square" stroke-dasharray="3 3"/>
+<text x="852" y="664.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">用户 / 管理员双会话 · 数据隔离</text>
+<text x="852" y="681.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">模型可见性 · 站内事件与已读</text>
+<rect x="28" y="774" width="404.0" height="20" rx="0" fill="#F2F2F2" stroke="#111111" stroke-width="1.1"/>
+<rect x="28" y="794" width="1088" height="110" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<text x="38" y="787.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 后台任务与调度 · 进程内线程（lifespan 恢复 / 租约 / 幂等）</text>
+<line x1="28" y1="794" x2="432.0" y2="794" stroke="#111111" stroke-width="1.1" stroke-linecap="square"/>
+<rect x="44" y="806" width="169" height="86" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<g transform="translate(59,819) scale(0.55)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="70" y="820" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.0" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«thread»</text>
+<text x="52" y="836" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.6" font-weight="bold" fill="#111111" text-anchor="start">同步 worker</text>
+<text x="52" y="854.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">单 worker 串行</text>
+<text x="52" y="867.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">采集 / 登记 / 训练降级 / 打分</text>
+<rect x="221" y="806" width="169" height="86" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<g transform="translate(236,819) scale(0.55)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="247" y="820" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.0" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«thread»</text>
+<text x="229" y="836" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.6" font-weight="bold" fill="#111111" text-anchor="start">训练 worker</text>
+<text x="229" y="854.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">表格 / 深度 / 语义训练</text>
+<text x="229" y="867.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">逐 epoch 进度 · 取消重试</text>
+<rect x="398" y="806" width="169" height="86" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<g transform="translate(413,819) scale(0.55)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="424" y="820" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.0" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«thread»</text>
+<text x="406" y="836" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.6" font-weight="bold" fill="#111111" text-anchor="start">数据构建 / 导入</text>
+<text x="406" y="854.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">Git 采集 · CSV / ZIP 导入</text>
+<text x="406" y="867.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">构建任务 · 重试 / 取消</text>
+<rect x="575" y="806" width="169" height="86" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<g transform="translate(590,819) scale(0.55)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="601" y="820" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.0" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«scheduler»</text>
+<text x="583" y="836" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.6" font-weight="bold" fill="#111111" text-anchor="start">PR 调度 pr-schedule</text>
+<text x="583" y="854.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">5min 轮询 · 600s 租约</text>
+<text x="583" y="867.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">每轮 ≤20 PR · 排队 2</text>
+<text x="583" y="881.2" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">退避 60/300/900s</text>
+<rect x="752" y="806" width="169" height="86" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<g transform="translate(767,819) scale(0.55)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="778" y="820" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.0" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«scheduler»</text>
+<text x="760" y="836" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.6" font-weight="bold" fill="#111111" text-anchor="start">分支监视</text>
+<text x="760" y="854.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">repository-schedule</text>
+<text x="760" y="867.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">只提醒 · 不自动分析</text>
+<rect x="929" y="806" width="169" height="86" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<g transform="translate(944,819) scale(0.55)"><path d="M1.5 -11 L-7 1 H-1 L-2.5 11 L7 -2 H1 Z" fill="none" stroke="#111111" stroke-width="1.7" stroke-linejoin="round"/></g>
+<text x="955" y="820" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.0" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«executor»</text>
+<text x="937" y="836" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.6" font-weight="bold" fill="#111111" text-anchor="start">AI 审查 executor</text>
+<text x="937" y="854.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">2 线程 · 单用户单在途</text>
+<text x="937" y="867.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#2E2E2E" text-anchor="start">60/120s 超时 · 失败不改分</text>
+<rect x="28" y="936" width="389.0" height="20" rx="0" fill="#F2F2F2" stroke="#111111" stroke-width="1.1"/>
+<rect x="28" y="956" width="1088" height="120" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<text x="38" y="949.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«layer» 数据与模型资产层 · SQLite 目录库 + 受控产物 + 本地权重</text>
+<line x1="28" y1="956" x2="417.0" y2="956" stroke="#111111" stroke-width="1.1" stroke-linecap="square"/>
+<rect x="44" y="968" width="520" height="96" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="55" y="978" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(62.5,985.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 <ellipse cx="0" cy="-7" rx="10" ry="4"/><path d="M-10 -7 V8 C-10 10.2 -5.5 12 0 12 C5.5 12 10 10.2 10 8 V-7"/><path d="M-10 0.5 C-10 2.7 -5.5 4.5 0 4.5 C5.5 4.5 10 2.7 10 0.5"/><path d="M-10 6.5 C-10 8.7 -5.5 10.5 0 10.5 C5.5 10.5 10 8.7 10 6.5"/>
 </g>
-<text x="100" y="1230" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«database»</text>
-<text x="77" y="1252" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.4" font-weight="bold" fill="#111111" text-anchor="start">SQLite 目录库</text>
-<text x="186" y="1252" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.6" font-weight="normal" fill="#555555" text-anchor="start">backend/storage/catalog.sqlite3</text>
-<text x="77" y="1270" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="normal" fill="#333333" text-anchor="start">57 版迁移 · 68 张业务表 · 618 列 · WAL · foreign_keys=ON · busy_timeout=10s</text>
-<rect x="77.0" y="1282" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="158.25" y="1301" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">账户与会话 · 6</text>
-<rect x="247.5" y="1282" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="328.75" y="1301" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">项目与分支分析 · 10</text>
-<rect x="418.0" y="1282" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="499.25" y="1301" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">PR 审查与工作单 · 18</text>
-<rect x="588.5" y="1282" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="669.75" y="1301" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">数据集与 SZZ · 10</text>
-<rect x="77.0" y="1318" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="158.25" y="1337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">训练实验与模型目录 · 12</text>
-<rect x="247.5" y="1318" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="328.75" y="1337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">预测与评估 · 6</text>
-<rect x="418.0" y="1318" width="162.5" height="28" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="0.9"/>
-<text x="499.25" y="1337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#333333" text-anchor="middle">AI 建议与发布 · 6</text>
-<rect x="588.5" y="1318" width="162.5" height="28" rx="0" fill="#111111" stroke="#111111" stroke-width="1.0"/>
-<text x="669.75" y="1337" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.9" font-weight="bold" fill="#FFFFFF" text-anchor="middle">合计 68 张表</text>
-<text x="77" y="1374" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.9" font-weight="normal" fill="#555555" text-anchor="start">迁移账本 schema_migration 单行 = 57 · 升级前 SQLite Backup · 显式 catalog-init</text>
-<rect x="780" y="1210" width="410" height="178" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="793" y="1221" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<g transform="translate(800.5,1228.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<text x="76" y="985" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«database»</text>
+<text x="55" y="1004" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.6" font-weight="bold" fill="#111111" text-anchor="start">SQLite 目录库</text>
+<text x="162" y="1004" font-family="'Consolas','Microsoft YaHei',monospace" font-size="9.8" font-weight="normal" fill="#555555" text-anchor="start">backend/storage/catalog.sqlite3</text>
+<text x="55" y="1022" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#2E2E2E" text-anchor="start">57 版迁移 · 68 表 · 618 列 · WAL · FK · busy_timeout=10s</text>
+<text x="55" y="1042" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#555555" text-anchor="start">7 域：账户 6 · 项目 10 · PR 18 · 数据 10 · 训练 12 · 预测 6 · AI 6</text>
+<rect x="576" y="968" width="300" height="96" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="587" y="978" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(594.5,985.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 <path d="M-11 -11 H5 L11 -5 V11 H-11 Z"/><path d="M5 -11 V-5 H11"/>
 </g>
-<text x="816" y="1230" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«artifact store»</text>
-<text x="793" y="1252" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.2" font-weight="bold" fill="#111111" text-anchor="start">受控产物根</text>
-<rect x="793" y="1271.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="805" y="1278" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#333333" text-anchor="start">运行 manifest / 模型包 / 数据描述与文本旁车</text>
-<rect x="793" y="1293.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="805" y="1300.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#333333" text-anchor="start">PR 固定快照 / 规则候选 / 导出报告</text>
-<rect x="793" y="1315.6" width="2.9" height="2.9" fill="#111111"/>
-<text x="805" y="1322.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#333333" text-anchor="start">相对键 · SHA-256 校验 · 启动恢复重验</text>
-<text x="793" y="1374" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.6" font-weight="normal" fill="#555555" text-anchor="start">文件与 DB 不跨介质原子提交 → 孤儿 / 丢失巡检</text>
-<rect x="1206" y="1210" width="204" height="178" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
-<rect x="1219" y="1221" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
-<g transform="translate(1226.5,1228.5) scale(0.58)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+<text x="608" y="985" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«artifact store»</text>
+<text x="587" y="1004" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.4" font-weight="bold" fill="#111111" text-anchor="start">受控产物根</text>
+<text x="587" y="1023" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#2E2E2E" text-anchor="start">运行产物 / 模型包 / 数据旁车 / PR 快照</text>
+<text x="587" y="1041" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#555555" text-anchor="start">SHA-256 校验 · 启动恢复重验</text>
+<rect x="888" y="968" width="212" height="96" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.1"/>
+<rect x="899" y="978" width="15" height="15" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.0"/>
+<g transform="translate(906.5,985.5) scale(0.55)" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
 <rect x="-8" y="-8" width="16" height="16" rx="1"/><rect x="-4" y="-4" width="8" height="8" rx="0.5"/><path d="M-4 -12 V-8 M4 -12 V-8 M-4 8 V12 M4 8 V12 M-12 -4 H-8 M-12 4 H-8 M8 -4 H12 M8 4 H12"/>
 </g>
-<text x="1242" y="1230" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«library»</text>
-<text x="1219" y="1252" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="13.4" font-weight="bold" fill="#111111" text-anchor="start">CodeBERT 本地权重</text>
-<text x="1219" y="1271" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.9" font-weight="normal" fill="#555555" text-anchor="start">仅本机加载 · 不联网</text>
-<rect x="1219" y="1287.9" width="2.7" height="2.7" fill="#111111"/>
-<text x="1231" y="1294" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="normal" fill="#333333" text-anchor="start">microsoft/codebert-base</text>
-<rect x="1219" y="1305.5" width="2.7" height="2.7" fill="#111111"/>
-<text x="1231" y="1311.6" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="normal" fill="#333333" text-anchor="start">固定 revision · 768 维</text>
-<rect x="1219" y="1323.1" width="2.7" height="2.7" fill="#111111"/>
-<text x="1231" y="1329.1999999999998" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="normal" fill="#333333" text-anchor="start">离线编码 · 缺文本不评分</text>
-<rect x="1219" y="1340.7" width="2.7" height="2.7" fill="#111111"/>
-<text x="1231" y="1346.7999999999997" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="normal" fill="#333333" text-anchor="start">不补零、不回退纯专家分</text>
-
-<rect x="1490" y="369" width="140.0" height="23" rx="0" fill="#F3F3F3" stroke="#111111" stroke-width="1.2"/>
-<rect x="1490" y="392" width="386" height="434" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.4"/>
-<text x="1501" y="384.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«external» 外部系统</text>
-<line x1="1490" y1="392" x2="1630.0" y2="392" stroke="#111111" stroke-width="1.2" stroke-linecap="square"/>
-<rect x="1506" y="406" width="354" height="212" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
-<text x="1519" y="426" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«external system»</text>
-<text x="1519" y="448" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.5" font-weight="bold" fill="#111111" text-anchor="start">GitHub</text>
-<text x="1519" y="464" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="normal" fill="#555555" text-anchor="start">公开仓库 · Pull Request · GitHub App · Check Run</text>
-<rect x="1519" y="481.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1531" y="488" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">公开仓库克隆与 API 元数据（约 10min 缓存）</text>
-<rect x="1519" y="502.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1531" y="509.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">固定 PR base / head 快照与文件内容</text>
-<rect x="1519" y="523.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1531" y="530.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">PR 自动分析调度：5min 轮询（无 webhook）</text>
-<rect x="1519" y="544.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1531" y="551.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">neutral Check 发布：external_id 幂等</text>
-<rect x="1519" y="565.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1531" y="572.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">只接受公开仓库；私有仓库暂未开放</text>
-<rect x="1519" y="586.8" width="2.8" height="2.8" fill="#111111"/>
-<text x="1531" y="593.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#333333" text-anchor="start">裸克隆缓存：TTL 900s · LRU 上限 4 GiB</text>
-<rect x="1506" y="632" width="354" height="178" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
-<text x="1519" y="651" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«external system»</text>
-<text x="1519" y="672" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.0" font-weight="bold" fill="#111111" text-anchor="start">DeepSeek API</text>
-<text x="1519" y="688" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#555555" text-anchor="start">用户自带密钥 · 手动触发 · 仅公开片段</text>
-<rect x="1519" y="704.0" width="2.7" height="2.7" fill="#111111"/>
-<text x="1531" y="710" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.7" font-weight="normal" fill="#333333" text-anchor="start">deepseek-chat / deepseek-reasoner · 不自动回退</text>
-<rect x="1519" y="723.4" width="2.7" height="2.7" fill="#111111"/>
-<text x="1531" y="729.4" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.7" font-weight="normal" fill="#333333" text-anchor="start">Fernet 密文 + 末 4 位 · 明文不落库 / 不写日志</text>
-<rect x="1519" y="742.8" width="2.7" height="2.7" fill="#111111"/>
-<text x="1531" y="748.8" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.7" font-weight="normal" fill="#333333" text-anchor="start">60 / 120s 超时 · 单用户单在途</text>
-<rect x="1519" y="762.2" width="2.7" height="2.7" fill="#111111"/>
-<text x="1531" y="768.1999999999999" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.7" font-weight="normal" fill="#333333" text-anchor="start">失败不覆盖分数 · 不自动重试 / 不切换服务商</text>
-<path d="M 1490 848 H 1858 L 1876 866 V 1404 H 1490 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
-<path d="M 1858 848 V 866 H 1876" fill="none" stroke="#111111" stroke-width="1.2"/>
-<text x="1505" y="878" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.6" font-weight="bold" fill="#111111" text-anchor="start">部署与运行约束</text>
-<text x="1850" y="874" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.8" font-weight="normal" fill="#555555" text-anchor="end" font-style="italic">«note»</text>
-<text x="1505" y="916" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">部署形态</text>
-<rect x="1505" y="931.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="938" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">Uvicorn 单进程监听 127.0.0.1:8000</text>
-<rect x="1505" y="953.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="960.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">开发：scripts/dev.cmd 同起 Vite 127.0.0.1:4173 + API</text>
-<rect x="1505" y="975.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="982.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">浏览器经 Vite 代理 /api；静态资源独立构建</text>
-<text x="1505" y="1018.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">运行与恢复</text>
-<rect x="1505" y="1033.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1040.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">全部 worker 为进程内线程，无外部消息队列</text>
-<rect x="1505" y="1055.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1062.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">启动 lifespan recover：未结束任务标 interrupted</text>
-<rect x="1505" y="1077.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1084.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">SQLite 短事务 + 条件更新 + 租约 + 幂等</text>
-<rect x="1505" y="1099.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1106.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">文件先写暂存再发布，manifest 哈希重验</text>
-<text x="1505" y="1142.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">访问、升级与边界</text>
-<rect x="1505" y="1157.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1164.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">认证：PBKDF2 · HttpOnly Cookie · 8h · SameSite=Strict</text>
-<rect x="1505" y="1179.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1186.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">升级前 SQLite Backup；迁移 001→057 显式执行</text>
-<rect x="1505" y="1201.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1208.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">当前边界：仅回环；真实 LAN / TLS 尚未实现</text>
-<text x="1505" y="1244.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">交付与首次运行</text>
-<rect x="1505" y="1259.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1266.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">模型包随仓库交付：sidecar 哈希 + 加载校验</text>
-<rect x="1505" y="1281.2" width="3.1" height="3.1" fill="#111111"/>
-<text x="1517" y="1288.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.0" font-weight="normal" fill="#333333" text-anchor="start">首次访问管理区：页面创建管理员（无默认密码）</text>
-<path d="M 560 318 V 404" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="572" y="352" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="normal" fill="#222222" text-anchor="start">«HTTP /api · Cookie 会话»</text>
-<path d="M 790 318 V 404" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="802" y="352" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="normal" fill="#222222" text-anchor="start">«local service / API»</text>
-<path d="M 800 516 V 580" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="814" y="551" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#222222" text-anchor="start">«use» 路由 → 领域服务（校验 / 编排）</text>
-<path d="M 622 916 V 984" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<path d="M 678 984 V 918" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="694" y="953" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="normal" fill="#222222" text-anchor="start">«async task» 入队 / «state» 回写</text>
-<path d="M 436 1128 V 1194" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="450" y="1164" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="normal" fill="#222222" text-anchor="start">«state / evidence» 落库 · 产物受控发布</text>
-<path d="M 48 800 H 24 V 1288 H 46" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="13" y="1040" font-family="Microsoft YaHei,Segoe UI,Arial" font-size="9.8" fill="#222222" text-anchor="middle" transform="rotate(-90 13 1040)">«read / write» 同步读写 SQLite / 产物</text>
-<path d="M 1426 600 H 1504" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-<text x="1466" y="591" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.4" font-weight="normal" fill="#222222" text-anchor="middle">«HTTPS»</text>
-<path d="M 1426 1070 H 1458 V 626 H 1690 V 620" fill="none" stroke="#111111" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="5 4" marker-end="url(#dep)"/>
-<path d="M 1426 1032 H 1474 V 720 H 1504" fill="none" stroke="#111111" stroke-width="1.25" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="5 4" marker-end="url(#dep)"/>
-<path d="M 1206 318 V 352 H 1438 V 1288 H 1428" fill="none" stroke="#666666" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="4 4" marker-end="url(#dep-gray)"/>
-<line x1="1490" y1="1215" x2="1427" y2="1215" stroke="#666666" stroke-width="1.0" stroke-linecap="square" stroke-dasharray="3 4"/>
-<line x1="48" y1="1426" x2="82" y2="1426" stroke="#111111" stroke-width="1.4" stroke-linecap="square"/>
-<text x="90" y="1430" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">实线：参与者关联（actor → 接入组件）</text>
-<path d="M 358 1426 H 390" fill="none" stroke="#111111" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="5 3" marker-end="url(#dep)"/>
-<text x="400" y="1430" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">虚线开箭头：依赖（调用 / 数据访问 / 外部系统）</text>
-<path d="M 748 1426 H 780" fill="none" stroke="#666666" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="4 4" marker-end="url(#dep-gray)"/>
-<text x="790" y="1430" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">灰色虚线：CLI / 运维直连（绕过 API）</text>
-<text x="1074" y="1430" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.3" font-weight="normal" fill="#555555" text-anchor="start">«…» 为 UML 构造型</text>
-<text x="1872" y="1430" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.0" font-weight="normal" fill="#777777" text-anchor="end">来源：main @ fd816f20 · docs/产品设计文档.md §4.1.1 · 2026-12-24</text>
+<text x="920" y="985" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«library»</text>
+<text x="899" y="1004" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="13.6" font-weight="bold" fill="#111111" text-anchor="start">CodeBERT 本地权重</text>
+<text x="899" y="1023" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">固定 revision · 768 维</text>
+<text x="899" y="1041" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#555555" text-anchor="start">离线加载 · 缺文本不评分</text>
+<rect x="1144" y="288" width="138.0" height="20" rx="0" fill="#F2F2F2" stroke="#111111" stroke-width="1.1"/>
+<rect x="1144" y="308" width="268" height="256" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.3"/>
+<text x="1154" y="301.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.8" font-weight="bold" fill="#111111" text-anchor="start">«external» 外部系统</text>
+<line x1="1144" y1="308" x2="1282.0" y2="308" stroke="#111111" stroke-width="1.1" stroke-linecap="square"/>
+<rect x="1156" y="320" width="244" height="112" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+<text x="1167" y="336" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«external system»</text>
+<text x="1167" y="355" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.2" font-weight="bold" fill="#111111" text-anchor="start">GitHub</text>
+<text x="1167" y="371" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#555555" text-anchor="start">公开仓库 · PR · App · Check</text>
+<rect x="1167" y="383.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="1178" y="390" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">公开仓库克隆 / PR 快照</text>
+<rect x="1167" y="398.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="1178" y="405.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">5min 轮询 · neutral Check</text>
+<rect x="1167" y="413.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="1178" y="420.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">私有仓库暂未开放</text>
+<rect x="1156" y="444" width="244" height="108" rx="0" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+<text x="1167" y="460" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="start" font-style="italic">«external system»</text>
+<text x="1167" y="479" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="15.0" font-weight="bold" fill="#111111" text-anchor="start">DeepSeek API</text>
+<text x="1167" y="495" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="normal" fill="#555555" text-anchor="start">用户自带密钥 · 手动触发</text>
+<rect x="1167" y="507.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="1178" y="514" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">仅发送公开快照片段</text>
+<rect x="1167" y="522.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="1178" y="529.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">Fernet 密文 · 末 4 位</text>
+<rect x="1167" y="537.3" width="3.0" height="3.0" fill="#111111"/>
+<text x="1178" y="544.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#2E2E2E" text-anchor="start">60/120s 超时 · 不自动重试</text>
+<path d="M 1144 584 H 1396 L 1412 600 V 1076 H 1144 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.2"/>
+<path d="M 1396 584 V 600 H 1412" fill="none" stroke="#111111" stroke-width="1.1"/>
+<text x="1157" y="614" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="14.4" font-weight="bold" fill="#111111" text-anchor="start">部署与运行约束</text>
+<text x="1390" y="609" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="8.6" font-weight="normal" fill="#555555" text-anchor="end" font-style="italic">«note»</text>
+<text x="1157" y="646" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="bold" fill="#111111" text-anchor="start">部署形态</text>
+<rect x="1157" y="659.9" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="667" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">Uvicorn 单进程 · 127.0.0.1:8000</text>
+<rect x="1157" y="680.4" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="687.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">开发：Vite :4173 代理 /api</text>
+<rect x="1157" y="700.9" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="708.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">静态资源独立构建</text>
+<text x="1157" y="742.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="bold" fill="#111111" text-anchor="start">运行与恢复</text>
+<rect x="1157" y="756.4" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="763.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">worker 为进程内线程，无外部队列</text>
+<rect x="1157" y="776.9" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="784.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">lifespan 恢复中断任务</text>
+<rect x="1157" y="797.4" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="804.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">SQLite 短事务 + 租约 + 幂等</text>
+<text x="1157" y="839.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="bold" fill="#111111" text-anchor="start">访问与升级</text>
+<rect x="1157" y="852.9" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="860.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">PBKDF2 · HttpOnly Cookie · 8h</text>
+<rect x="1157" y="873.4" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="880.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">升级前 SQLite Backup</text>
+<rect x="1157" y="893.9" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="901.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">迁移 001→057 显式执行</text>
+<rect x="1157" y="914.4" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="921.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">当前仅回环；LAN / TLS 未实现</text>
+<text x="1157" y="956.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="12.0" font-weight="bold" fill="#111111" text-anchor="start">交付与首次运行</text>
+<rect x="1157" y="969.9" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="977.0" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">模型包 sidecar 哈希校验</text>
+<rect x="1157" y="990.4" width="3.2" height="3.2" fill="#111111"/>
+<text x="1168" y="997.5" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="normal" fill="#2E2E2E" text-anchor="start">首次进入管理区创建管理员</text>
+<path d="M 440 246 V 318" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<text x="452" y="280" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#222222" text-anchor="start">«HTTP /api · Cookie»</text>
+<path d="M 660 246 V 318" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<text x="672" y="280" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#222222" text-anchor="start">«local service / API»</text>
+<path d="M 560 410 V 460" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<text x="572" y="436" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="normal" fill="#222222" text-anchor="start">«use» 路由 → 领域服务（校验 / 编排）</text>
+<path d="M 540 742 V 792" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<path d="M 580 792 V 744" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<text x="592" y="764" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#222222" text-anchor="start">«async task» 入队 / «state» 回写</text>
+<path d="M 500 904 V 954" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<text x="512" y="926" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#222222" text-anchor="start">«state / evidence» 落库 · 产物受控发布</text>
+<path d="M 28 700 H 12 V 1000 H 26" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<text x="6" y="860" font-family="Microsoft YaHei,Segoe UI,Arial" font-size="9.4" fill="#222222" text-anchor="middle" transform="rotate(-90 6 860)">«read / write»</text>
+<path d="M 1116 500 H 1142" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+<path d="M 1116 850 H 1124 V 574 H 1250 V 566" fill="none" stroke="#111111" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="5 4" marker-end="url(#dep)"/>
+<path d="M 962 246 V 274 H 1138 V 1000 H 1118" fill="none" stroke="#666666" stroke-width="1.15" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="4 4" marker-end="url(#dep-gray)"/>
+<line x1="1144" y1="1040" x2="1118" y2="1040" stroke="#666666" stroke-width="0.9" stroke-linecap="square" stroke-dasharray="3 4"/>
+<line x1="28" y1="1092" x2="58" y2="1092" stroke="#111111" stroke-width="1.3" stroke-linecap="square"/>
+<text x="66" y="1096" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#555555" text-anchor="start">实线：参与者关联</text>
+<path d="M 198 1092 H 226" fill="none" stroke="#111111" stroke-width="1.3" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="5 3" marker-end="url(#dep)"/>
+<text x="236" y="1096" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#555555" text-anchor="start">虚线开箭头：依赖（调用 / 数据访问 / 外部系统）</text>
+<path d="M 538 1092 H 566" fill="none" stroke="#666666" stroke-width="1.15" stroke-linecap="square" stroke-linejoin="miter" stroke-dasharray="4 4" marker-end="url(#dep-gray)"/>
+<text x="576" y="1096" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#555555" text-anchor="start">灰色虚线：CLI / 运维直连</text>
+<text x="772" y="1096" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="10.8" font-weight="normal" fill="#555555" text-anchor="start">«…» 为 UML 构造型</text>
+<text x="1412" y="1096" font-family="'Microsoft YaHei','Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="normal" fill="#777777" text-anchor="end">来源：main @ fd816f20 · docs/产品设计文档.md §4.1.1 · 2026-12-24</text>
 </svg>
