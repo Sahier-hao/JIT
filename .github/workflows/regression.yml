@@ -5,8 +5,24 @@ name: Continuous regression
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/api/**'
+      - '!openspec/**'
+      - '!**.md'
+      - '!**.pptx'
+      - '!**.pdf'
   push:
     branches: [main]
+    paths:
+      - '**'
+      - '!docs/**'
+      - 'docs/api/**'
+      - '!openspec/**'
+      - '!**.md'
+      - '!**.pptx'
+      - '!**.pdf'
   schedule:
     - cron: '0 19 * * *'
   workflow_dispatch:
@@ -75,12 +91,24 @@ jobs:
         shell: pwsh
         run: |
           python backend/scripts/integration_delivery.py validate-cases --require-ready
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python backend/scripts/integration_delivery.py validate-provenance --manifest integration_test/provenance/manifest.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -Force -ErrorAction SilentlyContinue `
+            integration_test/evidence/case-results.jsonl, `
+            integration_test/evidence/report.json, `
+            integration_test/evidence/report.md
           python backend/scripts/integration_delivery.py run-cases --output integration_test/evidence/case-results.jsonl
           $caseExit = $LASTEXITCODE
           python backend/scripts/integration_delivery.py report --results integration_test/evidence/case-results.jsonl --provenance integration_test/provenance/manifest.json --review integration_test/provenance/review/review-template.json --json integration_test/evidence/report.json --markdown integration_test/evidence/report.md
           $reportExit = $LASTEXITCODE
-          if ($caseExit -ne 0 -or $reportExit -ne 0) { exit 1 }
+          if (-not (Test-Path integration_test/evidence/report.json)) { exit 1 }
+          $report = Get-Content -Raw -Encoding utf8 integration_test/evidence/report.json | ConvertFrom-Json
+          if (-not $report.humanReviewComplete) {
+            Write-Host "::warning::Integration delivery human review incomplete ($($report.humanReviewProblems.Count) open items); report.json/report.md keep passed=false until sign-off."
+          }
+          if ($caseExit -ne 0 -or -not $report.machineChecksPassed) { exit 1 }
+          if ($reportExit -ne 0 -and $report.machineChecksPassed -and $report.humanReviewComplete) { exit 1 }
       - name: Frontend install, typecheck, unit tests and build
         working-directory: frontend
         shell: pwsh
