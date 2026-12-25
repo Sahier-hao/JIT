@@ -213,9 +213,14 @@ def _windows_set_private_acl(path: Path, *, directory: bool) -> None:
                 ctypes.byref(descriptor), True, acl, False):
             raise OSError(
                 ctypes.get_last_error(), 'SetSecurityDescriptorDacl failed')
-        result = advapi32.SetNamedSecurityInfoW(
-            os.fspath(path), se_file_object,
-            dacl_security_information | protected_dacl, None, None, acl, None)
+        result = 0
+        for attempt in range(5):
+            result = advapi32.SetNamedSecurityInfoW(
+                os.fspath(path), se_file_object,
+                dacl_security_information | protected_dacl, None, None, acl, None)
+            if result not in (32, 33) or attempt == 4:
+                break
+            time.sleep(RETRY_INTERVAL_SECONDS)
         if result != 0:
             raise OSError(result, 'SetNamedSecurityInfoW failed')
     finally:
@@ -243,22 +248,22 @@ def _ensure_directory(path: Path, *, private: bool) -> None:
         _restrict_permissions(path, directory=True)
 
 
-def _read_key_file(path: Path, *, settle: float) -> bytes | None:
-    """读取有效密钥；短暂等待其他写入者完成。"""
+def _read_key_file(path: Path, *, settle: float) -> tuple[str, bytes | None]:
+    """读取有效密钥；短暂等待其他写入者完成，并区分缺失与损坏。"""
     deadline = time.monotonic() + settle
     while True:
         try:
             raw = path.read_bytes()
         except FileNotFoundError:
-            return None
+            return ('missing', None)
         except OSError as exc:
             raise BaselineError(
                 'STORAGE_UNAVAILABLE', '本机密钥文件不可读') from exc
         key = _decode_fernet_key(raw)
         if key is not None:
-            return key
+            return ('valid', key)
         if time.monotonic() >= deadline:
-            return None
+            return ('invalid', None)
         time.sleep(RETRY_INTERVAL_SECONDS)
 
 
@@ -335,11 +340,11 @@ def _resolve_key_file(path: Path) -> bytes:
     """加载密钥文件，并从损坏或并发创建中恢复。"""
     deadline = time.monotonic() + INIT_DEADLINE_SECONDS
     while True:
-        key = _read_key_file(path, settle=SETTLE_SECONDS)
-        if key is not None:
+        state, key = _read_key_file(path, settle=SETTLE_SECONDS)
+        if state == 'valid' and key is not None:
             _restrict_permissions(path)
             return key
-        if path.exists():
+        if state == 'invalid':
             backup = _quarantine_key_file(path)
             if backup is not None:
                 logger.warning(

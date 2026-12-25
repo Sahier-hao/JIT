@@ -579,7 +579,7 @@ export function PullRequestWork({ owner, repositoryName, number, repositoryId, p
     {reviewView === 'commits' ? <ReviewCommitTable commits={live.commits} commitRisks={commitRisks} order={commitOrder} onOrder={setCommitOrder} onSelect={selectCommit} commitsComplete={live.commitsComplete} totalCommits={live.totalCommits}/> : null}
 
     {reviewView === 'files' && evidenceError ? <Alert variant="destructive"><AlertTitle>{evidenceError}</AlertTitle></Alert> : null}
-    {reviewView === 'files' ? <section aria-label="文件审查工作区" className="grid min-w-0 overflow-hidden rounded-lg border border-border-strong bg-card lg:grid-cols-[minmax(156px,18%)_minmax(0,1fr)] xl:h-[clamp(436px,calc(100dvh-280px),790px)]">
+    {reviewView === 'files' ? <section aria-label="文件审查工作区" className="grid min-w-0 overflow-hidden rounded-lg border border-border-strong bg-card lg:grid-cols-[minmax(156px,18%)_minmax(0,1fr)] xl:h-[clamp(520px,calc(100dvh-200px),790px)]">
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-border-soft px-3 py-2 lg:hidden">
         <Button type="button" size="sm" variant="outline" aria-expanded={filesOpen} aria-controls={filesPanelId} onClick={() => setFilesOpen(open => !open)}>
           {filesOpen ? '收起文件列表' : '文件列表'}

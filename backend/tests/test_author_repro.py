@@ -131,7 +131,7 @@ def test_run_identity_is_stable_for_same_inputs(tmp_path):
     assert json.loads((first.directory / "run.json").read_text(encoding="utf-8"))["schema"] == "author-repro-run-v1"
 
 
-def test_author_cli_catalog_and_prepare_are_wired(monkeypatch, capsys):
+def test_author_cli_catalog_and_prepare_are_wired(monkeypatch, capsys, tmp_path):
     from jit_baseline import cli
 
     monkeypatch.setattr(sys, "argv", ["jit_baseline.cli", "author-catalog", "--method", "deepjit"])
@@ -140,11 +140,27 @@ def test_author_cli_catalog_and_prepare_are_wired(monkeypatch, capsys):
     assert output["method"] == "deepjit"
     assert output["entry"]["supportsLine"] is False
 
+    monkeypatch.delenv("JIT_AUTHOR_MATERIAL_ROOT", raising=False)
+    monkeypatch.setattr(sys, "argv", ["jit_baseline.cli", "author-prepare", "--method", "kamei"])
+    cli.main()
+    output = json.loads(capsys.readouterr().out)
+    assert output["schema"] == "author-material-check-v1"
+    assert output["method"] == "kamei"
+    assert output["available"] is True
+    assert output["missing"] == []
+
+    monkeypatch.setenv("JIT_AUTHOR_MATERIAL_ROOT", str(tmp_path))
     monkeypatch.setattr(sys, "argv", ["jit_baseline.cli", "author-prepare", "--method", "jitline"])
     cli.main()
     output = json.loads(capsys.readouterr().out)
     assert output["schema"] == "author-material-check-v1"
-    assert output["available"] is True
+    assert output["method"] == "jitline"
+    assert output["available"] is False
+    assert set(output["missing"]) == {
+        "jitline-source",
+        "jit-fine-jit-defect4j",
+        "jit-smart-line-labels",
+    }
 
 
 def test_author_cli_rejects_unknown_method():
