@@ -655,12 +655,35 @@ def _evaluate(client, case: dict, fixtures: dict, git_head: str) -> dict:
             if gate is not None:
                 gate.set()
                 fixtures.pop("_ai_response_gate", None)
-        response, elapsed_ms, request_path = next(
-            (item for item in responses if 200 <= item[0].status_code < 300),
-            responses[0],
-        )
-        actual = _actual(response)
         observations = [_actual(item[0]) for item in responses]
+
+        def _is_winning_success(item, obs) -> bool:
+            if not (200 <= item[0].status_code < 300):
+                return False
+            if item[0].status_code == 201:
+                return True
+            body = obs.get("_body")
+            if not isinstance(body, dict):
+                return False
+            if body.get("created") is True:
+                return True
+            items = body.get("items")
+            return isinstance(items, list) and any(
+                isinstance(entry, dict) and entry.get("status") == "registered"
+                for entry in items
+            )
+
+        selected_idx = next(
+            (idx for idx, (item, obs) in enumerate(zip(responses, observations))
+             if _is_winning_success(item, obs)),
+            next(
+                (idx for idx, item in enumerate(responses)
+                 if 200 <= item[0].status_code < 300),
+                0,
+            ),
+        )
+        response, elapsed_ms, request_path = responses[selected_idx]
+        actual = _actual(response)
         actual["parallelObservations"] = len(responses)
         actual["parallelStatuses"] = [item[0].status_code for item in responses]
         actual["parallelBodySha256"] = [item["bodySha256"] for item in observations]
