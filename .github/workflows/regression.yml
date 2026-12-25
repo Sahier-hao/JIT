@@ -109,6 +109,7 @@ jobs:
           }
           if ($caseExit -ne 0 -or -not $report.machineChecksPassed) { exit 1 }
           if ($reportExit -ne 0 -and $report.machineChecksPassed -and $report.humanReviewComplete) { exit 1 }
+          exit 0
       - name: Frontend install, typecheck, unit tests and build
         working-directory: frontend
         shell: pwsh
