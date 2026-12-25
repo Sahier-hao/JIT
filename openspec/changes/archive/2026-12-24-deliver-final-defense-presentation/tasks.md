@@ -21,7 +21,7 @@
 
 ## Workflow follow-up
 
-- 若答辩前杨稳婴合入新版定稿架构图或队友补充 `交付包/` 定稿汇总／SonarQube 与 ZAP 安全报告，原位替换架构图槽位并更新对应测试数字后重跑 PPTX 构建脚本。
+- 若答辩前杨稳曌合入新版定稿架构图或队友补充 `交付包/` 定稿汇总／SonarQube 与 ZAP 安全报告，原位替换架构图槽位并更新对应测试数字后重跑 PPTX 构建脚本。
 - 在演示机 Microsoft PowerPoint 或 WPS 中实机试放一遍 `docs/汇报/终期答辩汇报.pptx`，核对中文字体换行、翻页节奏与 10 分钟口播时长。
 - 将最终 `docs/汇报/终期答辩汇报.pptx` 上传至飞书课程结题目录。
 - 完成实施、验证和证据留存后，运行 `openspec-archive-change` 归档 `deliver-final-defense-presentation` 并同步 `final-defense-presentation` 主规格，随后创建对应 GitHub PR。
