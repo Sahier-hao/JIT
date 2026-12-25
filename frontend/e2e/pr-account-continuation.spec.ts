@@ -221,11 +221,12 @@ test('同账号跨浏览器同步、断网恢复与账户隔离', async ({ page,
   }, { timeout: 20_000 }).toBe('第二浏览器更新')
 
   await openNote(page).then(field => field.fill('第一浏览器更新'))
-  await expect(page.getByRole('button', { name: '保留本机并覆盖服务端' })).toBeVisible()
-  await expect(page.getByText('第一浏览器更新')).toBeVisible()
-  await expect(page.getByText('第二浏览器更新')).toBeVisible()
+  const syncNotice = page.getByRole('region', { name: '工作单同步' })
+  await expect(syncNotice.getByRole('button', { name: '保留本机并覆盖服务端' })).toBeVisible()
+  await expect(syncNotice.getByText('第一浏览器更新')).toBeVisible()
+  await expect(syncNotice.getByText('第二浏览器更新')).toBeVisible()
   await page.screenshot({ path: '../docs/evidence/persist-review-work-server-side/conflict-choice.png', fullPage: true })
-  await page.getByRole('button', { name: '保留本机并覆盖服务端' }).click()
+  await syncNotice.getByRole('button', { name: '保留本机并覆盖服务端' }).click()
   await expect.poll(async () => {
     const body = await page.evaluate(async (base: string) => (await fetch(`${base}/api/v1/user/review-works`, { credentials: 'include' })).json(), WEB) as { works: { key: string; work: { rounds: Record<string, { scratch: string }> } }[] }
     const item = body.works.find(value => value.key === workKey)
