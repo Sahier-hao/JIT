@@ -1,0 +1,12 @@
+# npm audit report
+
+vite  8.3.0 - 8.3.6
+Severity: critical
+Vite: Network-exposed development server permits remote code execution - https://github.com/advisories/GHSA-p4f5-76q4-ffq7
+fix available via `npm audit fix`
+node_modules/vite
+
+1 critical severity vulnerability
+
+To address all issues, run:
+  npm audit fix

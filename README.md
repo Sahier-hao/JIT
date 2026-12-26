@@ -48,6 +48,7 @@ npm run dev
 
 ## 文档导航
 
+- [English README](README.en.md) · [English documentation](docs/en/README.md)
 - [项目代码导读](docs/项目代码导读.md) · [项目文件索引](docs/项目文件索引.md)
 - [当前产品与开发入口](docs/当前产品.md)
 - [入口与端点分层清单](docs/架构/入口与端点分层清单.md)

@@ -1,0 +1,70 @@
+# npm audit report
+
+cross-spawn  7.0.0 - 7.1.0
+Severity: critical
+cross-spawn: Command injection on Windows when spawning batch files - https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+cross-spawn: Argument injection on Windows via backslashes before a double quote - https://github.com/advisories/GHSA-m6qr-m48x-3xhh
+cross-spawn: Command injection on Windows when the command is not a plain program name or path - https://github.com/advisories/GHSA-w3gc-668g-rf8f
+fix available via `npm audit fix --force`
+Will install @hey-api/openapi-ts@0.90.10, which is a breaking change
+node_modules/cross-spawn
+  @hey-api/shared  *
+  Depends on vulnerable versions of @hey-api/json-schema-ref-parser
+  Depends on vulnerable versions of cross-spawn
+  Depends on vulnerable versions of semver
+  node_modules/@hey-api/shared
+    @hey-api/openapi-ts  <=0.0.0-next-20260930190945 || >=0.91.0
+    Depends on vulnerable versions of @hey-api/json-schema-ref-parser
+    Depends on vulnerable versions of @hey-api/shared
+    node_modules/@hey-api/openapi-ts
+
+js-yaml  4.0.0 - 4.3.1
+Severity: high
+js-yaml: YAML merge-key chains can force quadratic CPU consumption - https://github.com/advisories/GHSA-52cp-r559-cp3m
+JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported - https://github.com/advisories/GHSA-5p4m-2wfm-xmqj
+js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources - https://github.com/advisories/GHSA-2883-xcg3-v3hh
+fix available via `npm audit fix --force`
+Will install @hey-api/openapi-ts@0.90.10, which is a breaking change
+node_modules/js-yaml
+  @hey-api/json-schema-ref-parser  <=0.0.0-next-20260930190945 || 1.3.0 - 1.3.1 || >=1.4.2
+  Depends on vulnerable versions of js-yaml
+  node_modules/@hey-api/json-schema-ref-parser
+
+parse5  7.0.0 - 8.1.0
+Severity: high
+parse5: denial of service through incorrect low-surrogate pairing - https://github.com/advisories/GHSA-wp8c-jm64-5g84
+fix available via `npm audit fix`
+node_modules/parse5
+
+semver  7.0.0 - 7.8.5
+Severity: moderate
+node-semver has Regular Expression Denial of Service (ReDoS) in range parsing - https://github.com/advisories/GHSA-rfgr-cjwv-66j6
+fix available via `npm audit fix`
+node_modules/semver
+
+undici  7.0.0 - 7.30.0
+Severity: high
+undici vulnerable to Denial of Service via unbounded memory in the EventSource parser - https://github.com/advisories/GHSA-4qv8-2p9j-2685
+undici vulnerable to Subresource Integrity bypass via non-lowercase algorithm tokens - https://github.com/advisories/GHSA-f72v-6w45-q472
+undici vulnerable to Denial of Service via unhandled error on excessive content-encodings - https://github.com/advisories/GHSA-xjj6-f33q-929c
+undici vulnerable to cache poisoning and cross-user disclosure via cross-origin redirects - https://github.com/advisories/GHSA-4w7w-5xrc-9h26
+undici vulnerable to TLS certificate validation bypass via dropped tls options in Agent - https://github.com/advisories/GHSA-2m5v-pch6-74hx
+undici vulnerable to Denial of Service via TLS 1.2 certificate-changing renegotiation - https://github.com/advisories/GHSA-qrxm-fqhp-jwvm
+undici WebSocket client vulnerable to Denial of Service via unbounded automatic PONG buffering - https://github.com/advisories/GHSA-9fm3-97px-rjf6
+undici vulnerable to Denial of Service via unhandled exception in the decompress interceptor - https://github.com/advisories/GHSA-55wc-3pg8-jfw6
+fix available via `npm audit fix`
+node_modules/undici
+
+vite  8.3.0 - 8.3.6
+Severity: critical
+Vite: Network-exposed development server permits remote code execution - https://github.com/advisories/GHSA-p4f5-76q4-ffq7
+fix available via `npm audit fix`
+node_modules/vite
+
+9 vulnerabilities (1 moderate, 4 high, 4 critical)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
